@@ -54,6 +54,8 @@ test("cán bộ xã A nhận việc bằng nút chuyển thẻ; người khác k
     await openMenuItem(page, "Giao việc");
     await page.getByRole("textbox", { name: "Tìm" }).fill(title);
     await page.getByRole("button", { name: "Tìm" }).click();
+    // Chọn kiểu rõ ràng: quản trị org đổi được kiểu mặc định ở chế độ Chỉnh sửa (ADR 0070).
+    await page.getByRole("radiogroup", { name: "Kiểu hiển thị" }).getByText("Kanban", { exact: true }).click();
     const board = page.getByRole("region", { name: "Giao việc" });
     const card = (column: string) => board.getByRole("list", { name: column }).getByRole("link", { name: title });
     await expect(card("Cần làm")).toBeVisible();

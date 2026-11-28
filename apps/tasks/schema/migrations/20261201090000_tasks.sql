@@ -32,9 +32,7 @@ CREATE TABLE app_tasks.tasks (
     updated_at      timestamptz NOT NULL DEFAULT now(),
     -- Việc đang làm, chờ xác nhận hay đã xong phải có người nhận. Không có ràng buộc này thì lãnh đạo (quyền sửa
     -- trạng thái không đặt người nhận) đưa được việc chưa ai nhận sang "Đang làm", và số "đang làm" không có ai làm.
-    CONSTRAINT tasks_assignee_when_started CHECK (status IN ('todo', 'cancelled') OR assignee_id IS NOT NULL),
-    -- Đích của quan hệ ghép từ view việc quá hạn.
-    UNIQUE (tenant_id, id)
+    CONSTRAINT tasks_assignee_when_started CHECK (status IN ('todo', 'cancelled') OR assignee_id IS NOT NULL)
 );
 
 CREATE INDEX tasks_tenant_status ON app_tasks.tasks (tenant_id, status);
