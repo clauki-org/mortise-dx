@@ -87,7 +87,7 @@ export const menuIcon = (value: string | null): MenuIcon | null => MENU_ICONS.fi
 
 export type MenuLink = { to: string; label: string; icon: MenuIcon | null };
 
-/** Một nhóm trên menu. `collapsible`: nhóm phụ, thu gọn lúc đầu và đứng cuối. */
+/** Một nhóm trên menu. `collapsible`: nhóm phụ (mục mẫu của lõi), đứng cuối ô chuyển app, không có ô trên trang chủ. */
 export type MenuGroup = { id: string; label: string; links: MenuLink[]; collapsible: boolean };
 
 // Lõi nạp mục mẫu của nó dưới chủ sở hữu này (`make seed`: app-deploy.py menu --owner core). Lõi không có nghiệp vụ
@@ -115,5 +115,5 @@ export function packageGroups(items: MenuItem[]): MenuGroup[] {
   return [...groups.values()];
 }
 
-/** Nhóm có ô trên trang chủ: nhóm mẫu của lõi chỉ để thử, thanh bên đã thu gọn nó, nên trang chủ không dẫn tới. */
+/** Nhóm có ô trên trang chủ: nhóm mẫu của lõi chỉ để thử, nên trang chủ không dẫn tới. */
 export const homeGroups = (items: MenuItem[]) => packageGroups(items).filter((group) => !group.collapsible);

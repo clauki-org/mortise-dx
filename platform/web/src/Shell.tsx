@@ -148,7 +148,7 @@ export function Shell() {
           luận một mục không có trên thanh bên. */}
       <AppShell.Navbar
         aria-label="Menu chính"
-        aria-busy={!packages.loaded || admin === undefined}
+        aria-busy={(!packages.loaded && !packages.error) || admin === undefined}
         inert={narrow && !opened}
       >
         <AppShell.Section grow component={ScrollArea} p="xs">

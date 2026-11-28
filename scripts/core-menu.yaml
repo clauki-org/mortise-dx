@@ -4,8 +4,8 @@
 # Mục menu mẫu của lõi, cùng dạng mục `menu` trong app.yaml; `make seed` nạp tất cả một lần bằng
 # `scripts/app-deploy.py menu --owner core`. Bộ nạp xóa mục của lõi không có trong tệp này, nên mọi mục mẫu phải
 # nằm ở đây: nạp từng mục một thì mục sau xóa mục trước. Đường dẫn cấu hình tính từ gốc repo.
-# `name` là tên nhóm của các mục này trên menu, như `name` của app.yaml là tên nhóm của gói; giao diện đặt nhóm
-# của lõi cuối cùng và thu gọn vì đây chỉ là mục mẫu (ADR 0044).
+# `name` là tên của các mục này trên ô chuyển app, như `name` của app.yaml là tên app của gói; giao diện đặt nó
+# cuối ô chuyển app và không có ô trên trang chủ vì đây chỉ là mục mẫu (ADR 0044, ADR 0078).
 name: Mẫu thử
 menu:
   # Hỏi văn bản trên hai văn bản mẫu hư cấu (/apps/core/ask-example), để thử trợ lý khi chưa gói nào khai văn bản;
