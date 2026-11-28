@@ -85,7 +85,17 @@ export function openFeed(
   let socket: Socket | null = null;
   const open = () => {
     if (closed) return;
-    const current = connect(url, PROTOCOL);
+    let current: Socket;
+    try {
+      current = connect(url, PROTOCOL);
+    } catch (error) {
+      // Trình duyệt từ chối mở (địa chỉ sai, CSP chặn): coi như mất kết nối và thử lại sau, không làm hỏng khung trang.
+      console.warn("Không mở được kênh thông báo", error);
+      handlers.onStatus(false);
+      schedule(open, RETRY_MS[Math.min(failures, RETRY_MS.length - 1)] ?? 30_000);
+      failures += 1;
+      return;
+    }
     socket = current;
     current.onopen = () => {
       const token = getToken();

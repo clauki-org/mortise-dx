@@ -46,3 +46,28 @@ test("chuông của người duyệt lên số khi có việc mới, bấm vào 
     await dropInstance(request, instance);
   }
 });
+
+test("websocket không gửi token thì Hasura không nhận kết nối", async ({ page }) => {
+  await page.goto("/");
+  // Mở từ trang của bản cài để CSP của trang cũng được kiểm: connect-src 'self' phải cho websocket cùng máy.
+  const pageUrl = new URL(page.url());
+  const url = `${pageUrl.protocol === "https:" ? "wss" : "ws"}://${pageUrl.host}/v1/graphql`;
+  const outcome = await page.evaluate(
+    (address) =>
+      new Promise<string>((resolve) => {
+        const socket = new WebSocket(address, "graphql-transport-ws");
+        const done = (value: string) => {
+          resolve(value);
+          socket.close();
+        };
+        socket.onopen = () => socket.send(JSON.stringify({ type: "connection_init", payload: {} }));
+        socket.onmessage = (event) => done(JSON.parse(String(event.data)).type === "connection_ack" ? "ack" : "khác");
+        socket.onclose = () => done("đóng");
+        socket.onerror = () => done("lỗi");
+        setTimeout(() => done("hết giờ"), 10_000);
+      }),
+    url,
+  );
+  // "lỗi" là CSP hay cổng chặn trước khi tới Hasura; "ack" là Hasura nhận kết nối không token.
+  expect(["đóng", "khác"]).toContain(outcome);
+});

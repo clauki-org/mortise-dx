@@ -88,8 +88,9 @@ Hasura, giữ hai subscription (20 dòng gần nhất, số chưa đọc). Trìn
 nên token đi trong `connection_init` và Hasura tự kiểm JWT; Hasura đóng kết nối khi token hết hạn, giao diện nối lại
 bằng token mới. APISIX có route `graphql-ws` chỉ khớp yêu cầu nâng cấp websocket, không qua bộ kiểm token của cổng,
 giới hạn theo địa chỉ; GET và POST thường vẫn qua route `graphql` và nhận 401 khi thiếu token. CSP giữ
-`connect-src 'self'`: theo CSP Level 3, `'self'` khớp `ws:` và `wss:` cùng máy và cổng với trang, nên không phải ghi
-địa chỉ công khai của từng bản cài vào tệp tĩnh. Bấm một dòng mở `/tasks/<mã việc>`, hay hồ sơ trên mục `cases` của
+`connect-src 'self'` không đổi: theo CSP Level 3, `'self'` khớp `ws:` và `wss:` cùng máy và cổng với trang, nên không
+phải ghi địa chỉ công khai của từng bản cài vào tệp tĩnh; chưa chạy thử trên trình duyệt, bài e2e mở websocket từ
+trang của bản cài để kiểm. Bấm một dòng mở `/tasks/<mã việc>`, hay hồ sơ trên mục `cases` của
 gói có quy trình đó, và đánh dấu đã đọc.
 
 **Kế hoạch, chưa làm:** gửi email, đẩy lên điện thoại; xóa dòng cũ theo thời hạn giữ; người dùng tắt từng loại
@@ -103,6 +104,11 @@ thông báo.
   vai trò dừng (ghi log), quy trình vẫn chạy.
 - Mỗi lần quét đọc mọi tenant ở Flowable, tới trần 2.000 task mỗi truy vấn như bảng việc. Bản cài lớn hơn cần đọc theo
   trang có mốc chặt hơn.
+- Websocket không qua giới hạn theo token của cổng, chỉ giới hạn số lần mở kết nối theo địa chỉ; dữ liệu trong kết
+  nối do Hasura giới hạn. Nhiều người sau một NAT chung hạn mức mở kết nối đó.
+- Người lập không được báo khi hồ sơ vào một bước chờ hẹn giờ, chỉ khi có task mới hay kết thúc; dòng không mang tên
+  hồ sơ, nên nhiều việc cùng bước có cùng một câu.
+- Smoke và e2e để lại dòng chưa đọc trên chuông của tài khoản demo.
 - Người được gán vai trò sau khi task tạo không nhận thông báo cho task đó, nhưng vẫn thấy nó trên bảng việc.
 - Bảng `core.notifications` lớn dần và mỗi lần đánh dấu đã đọc thêm một dòng nhật ký.
 - Bản cài có `.env` cũ chạy `make env` rồi `make seed` để bật thông báo theo vai trò.

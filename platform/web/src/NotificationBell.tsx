@@ -114,21 +114,32 @@ export function NotificationBell({ items }: { items: MenuItem[] }) {
     if (link) navigate(link);
   };
   return (
-    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={340} shadow="md" withinPortal>
-      <Popover.Target>
-        <Indicator label={badgeText(unread)} size={18} disabled={unread === 0} color="red" offset={4}>
+    // trapFocus: danh sách nằm trong portal, ngoài thứ tự Tab của thanh trên; mở ra thì tiêu điểm vào danh sách, Esc
+    // đóng và trả tiêu điểm về chuông.
+    <Popover
+      opened={opened}
+      onChange={setOpened}
+      position="bottom-end"
+      width={340}
+      shadow="md"
+      withinPortal
+      trapFocus
+      returnFocus
+    >
+      {/* Target bọc thẳng nút để aria-expanded, aria-controls rơi vào nút, không vào khung của số đếm. */}
+      <Indicator label={badgeText(unread)} size={18} disabled={unread === 0} color="red" offset={4}>
+        <Popover.Target>
           <ActionIcon
             variant="subtle"
             size="lg"
             aria-label={bellLabel(unread)}
-            aria-expanded={opened}
             aria-busy={!loaded}
             onClick={() => setOpened((current) => !current)}
           >
             <IconBell size={20} aria-hidden />
           </ActionIcon>
-        </Indicator>
-      </Popover.Target>
+        </Popover.Target>
+      </Indicator>
       <Popover.Dropdown p={0}>
         <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}>
           <Text fw={700} size="sm">

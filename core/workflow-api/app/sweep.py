@@ -68,7 +68,8 @@ class Sweep:
             "finished": True,
             "finishedAfter": _flowable_date(since),
             "includeProcessVariables": True,
-            "sort": "id",
+            # Khóa sắp đã dùng với truy vấn này ở history.py; Flowable trả 400 với khóa sắp nó không nhận.
+            "sort": "startTime",
         }
         found = flowable.read_all(
             "/query/historic-process-instances", query, "đọc hồ sơ kết thúc", "mọi tenant"
