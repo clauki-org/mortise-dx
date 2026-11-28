@@ -30,6 +30,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   đâu; bảng trạng thái chuyển sang `docs/status.md`; thêm hướng dẫn quản trị org, người dùng và kịch bản demo 15 phút.
 - **Thương hiệu theo bản cài:** hai mẫu cài có logo riêng trên thanh trên và biểu tượng tab; trang đăng nhập mang
   tên org; mẫu `dien-mat-troi` ẩn nhóm "Mẫu thử" của lõi (`sample_menu: false`) ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)).
+- Trang đăng nhập bằng tiếng Việt, mang logo, màu và tên org của bản cài thay cho giao diện tiếng Anh của Keycloak;
+  bản cài đã có chạy lại `make seed` ([ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
 
 ## [1.0.0] - 2026-11-28
 

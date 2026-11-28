@@ -1,0 +1,71 @@
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# 0076. Trang đăng nhập tiếng Việt mang thương hiệu của bản cài: theme Keycloak chỉ CSS, màu sinh khi seed
+
+- Trạng thái: Đề xuất
+- Ngày: 2026-11-29
+
+## Bối cảnh
+
+Trang đăng nhập là trang Keycloak, không phải trang của giao diện Tầng 2. Trước quyết định này nó dùng theme mặc
+định `keycloak.v2`, tiếng Anh, nền và logo Keycloak; chỉ tên org là của bản cài (seed đặt `displayName`, ADR 0058).
+Hai bản cài cạnh nhau phải cho hai trang đăng nhập khác nhau theo `branding.json` của mỗi bản (ADR 0043, ADR 0063),
+cùng một mã nguồn, không viết cứng cho một org.
+
+Đã kiểm trong image `quay.io/keycloak/keycloak:26.7.5` (giải nén jar theme và jar `server-spi`, 2026-11-29):
+
+- Jar theme có `theme/keycloak.v2/login` (`parent=base`, `styles=css/styles.css`, `darkMode=true`, không có
+  `scripts`) và bản dịch `theme/base/login/messages/messages_vi.properties`. So khóa với `messages_en.properties`, bản
+  vi chỉ thiếu `delegationScopeConsentText` và `didExistsMessage`, không khóa nào của trang đăng nhập, OTP hay
+  Passkey; nên theme không có tệp `messages` riêng.
+- CSP mặc định của Keycloak (`ContentSecurityPolicyBuilder`) chỉ có `frame-src`, `frame-ancestors`, `object-src`;
+  realm không đặt `browserSecurityHeaders`. Tải CSS của theme và ảnh `/brand/logo.svg` cùng origin không bị chặn.
+- PatternFly 5 trong jar vendor dựng lưới hai cột của trang đăng nhập chỉ từ 1200px; dưới đó thẻ chiếm cả bề ngang.
+
+Các lựa chọn để đưa màu và logo vào trang:
+
+1. Script trong theme đọc `/branding.json` lúc chạy. Không cần bước sinh tệp, nhưng phải viết lại phần đọc và
+   kiểm tương phản của `branding.ts` bằng JavaScript không có kiểm thử, trang nháy màu mặc định ở mỗi bước đăng nhập,
+   và smoke không kiểm được màu bằng curl.
+2. Sinh tệp CSS vào thư mục thương hiệu (`MORTISE_BRANDING_DIR`). Thư mục đó có thể là của người vận hành, chỉ đọc,
+   và thư mục mặc định được chép vào image web.
+3. Sinh tệp CSS vào thư mục theme trong checkout, khi `make seed`. Mỗi bản cài là một checkout (ADR 0058) nên mỗi
+   bản có tệp riêng.
+
+## Quyết định
+
+- Theme `mortise` ở `core/keycloak/themes/mortise/login/`: `parent=keycloak.v2`, chỉ thêm CSS, không chép hay sửa
+  mẫu trang (ftl) của Keycloak. Id ô nhập và nút (`#username`, `#password`, `#otp`, `#kc-login`, `#try-another-way`)
+  giữ nguyên. compose gắn thư mục chỉ đọc vào `/opt/keycloak/themes/mortise`.
+- `mortise.css` đổi nền ảnh tối thành nền trang của bản cài, tô nút chính, liên kết, viền thẻ bằng màu chính và vẽ
+  logo phía trên tên org. Mọi giá trị đọc qua `var(--mortise-*, <mặc định>)`, mặc định là blue sắc 8 như giao diện.
+- `make seed` gọi `scripts/login-brand.py` sinh `brand.css` (lựa chọn 3, gitignore) chỉ khai biến: màu chính sắc 8,
+  di chuột sắc 9, nền trang (`gray`, `white`, hay sắc 0 với `tint`), logo nếu khai. Bảng màu có tên lấy sắc của
+  Mantine 9.8.0; mười sắc tự khai lấy chỉ số 0, 8, 9. Chữ trắng trên sắc 8 hay 9 dưới 4,5:1 thì dùng màu mặc định và
+  báo khi seed.
+- Realm: `loginTheme: mortise`, `internationalizationEnabled: true`, `supportedLocales: ["vi"]`, `defaultLocale: vi`,
+  trong tệp realm và trong seed (realm đã có thì `--import-realm` bỏ qua tệp). Chỉ một ngôn ngữ: Keycloak chọn ngôn
+  ngữ theo `Accept-Language` trước `defaultLocale`, nên có thêm `en` thì trình duyệt tiếng Anh nhận trang tiếng Anh.
+- `darkMode=false`: màu thương hiệu chỉ được đo trên nền sáng.
+
+Tương phản đo ngày 2026-11-29 bằng công thức độ chói tương đối của WCAG 2 (hàm `luminance` của
+`scripts/login-brand.py`): chữ trắng trên nút của bản mặc định và `chinh-quyen` (blue sắc 8 `#1971c2`) 5,02:1, di
+chuột (`#1864ab`) 6,09:1; `dien-mat-troi` (`#ad4708`) 5,70:1, di chuột (`#8f3906`) 7,62:1; liên kết cùng màu trên thẻ
+trắng cùng các tỉ số đó. Tên org `#212529` trên nền `#f8f9fa` 14,63:1, trên `#fff3e3` 14,09:1. Mọi bảng màu có tên được
+phép đạt từ 5,02:1 (blue) trở lên ở sắc 8.
+
+## Hệ quả
+
+- Hai bản cài cho hai trang đăng nhập khác tên, logo, màu từ cùng mã nguồn; đổi `branding.json` thì chạy lại
+  `make seed`. Keycloak `start-dev` tắt bộ đệm theme nên không phải khởi động lại.
+- Trước lần seed đầu, `brand.css` chưa có (404) và trang dùng màu mặc định; smoke chạy sau seed nên kiểm tài nguyên
+  của trang vẫn đòi 200.
+- Bảng sắc độ của Mantine chép trong `login-brand.py`; nâng Mantine mà đổi bảng màu thì phải chép lại.
+- Không còn chọn được tiếng Anh trên trang đăng nhập.
+- `make smoke` kiểm trang đăng nhập khi trình duyệt xin tiếng Anh vẫn có `lang="vi"`, nhãn "Mật khẩu", và `brand.css`
+  mà trang tải có đúng màu chính sinh từ thương hiệu; e2e `login-page.spec.ts` kiểm tên org từ `/branding.json`,
+  tiếng Việt và không tràn ngang ở 360px. Chưa chạy trên lõi lúc viết: chờ `make seed`, `make smoke`, `make e2e` ở
+  hai bản cài, và xem bằng mắt logo cùng màu trên cả hai.

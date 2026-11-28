@@ -77,8 +77,8 @@ thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
   `branding.json`. Giao diện vẽ logo cạnh tên trên thanh trên và dùng nó làm biểu tượng tab, không thêm trường mới.
   `make check-fast` báo lỗi khi logo khai trong `branding.json` của mẫu không có tệp.
 - `make seed` chép `name` của thư mục thương hiệu (`MORTISE_BRANDING_DIR`) vào `displayName` và `displayNameHtml`
-  của realm, nên trang đăng nhập của Keycloak mang tên org; mỗi bản cài có Keycloak riêng nên không cần theme đăng
-  nhập riêng. Logo trên trang đăng nhập chưa làm: bộ lọc HTML của Keycloak có giữ thẻ ảnh hay không chưa kiểm.
+  của realm, nên trang đăng nhập của Keycloak mang tên org. Logo và màu trên trang đăng nhập do theme `mortise` vẽ
+  ([ADR 0076](0076-branded-vietnamese-login-page.md)).
 - `sample_menu: false` trong `preset.yaml` (mẫu `dien-mat-troi` dùng) làm bộ cài ghi `MORTISE_SAMPLE_MENU=hidden`
   vào `.env`; `make seed` khi đó nạp mục của nhóm "Mẫu thử" với `on_menu = false`. Mục vẫn còn và mở được theo địa
   chỉ, nên các bài của `make smoke` dùng mục mẫu vẫn chạy; smoke thêm hai bài kiểm tên realm và `on_menu` của mục
