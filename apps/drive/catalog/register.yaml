@@ -29,6 +29,8 @@ list:
   search: [title, doc_no]
   filters: [status]
   sort: { field: created_at, direction: desc }
+  # Biểu mẫu tạo mới đã ra khỏi menu (on_menu: false trong app.yaml, ADR 0078); nút ở đầu danh sách mở nó.
+  actions: [{ form: document, label: Nộp tài liệu }]
 detail:
   title: title
   edit:

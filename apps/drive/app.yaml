@@ -30,6 +30,7 @@ menu:
     component: form
     config: forms/my-folder.yaml
     icon: form
+    on_menu: false
   - id: register
     label: Sổ tài liệu
     component: catalog
@@ -42,9 +43,11 @@ menu:
     config: forms/document.yaml
     icon: form
     roles: [manager]
+    on_menu: false
   - id: folder
     label: Tạo thư mục dùng chung
     component: form
     config: forms/folder.yaml
     icon: form
     roles: [tenant_admin]
+    on_menu: false

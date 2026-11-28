@@ -46,7 +46,9 @@ test("lãnh đạo đăng tin phải đọc, cán bộ xác nhận và tin rời
     const manager = await (await browser.newContext({ baseURL, locale })).newPage();
     await manager.goto("/");
     await signIn(manager, "manager.a");
-    await openMenuItem(manager, "Đăng tin");
+    // Biểu mẫu đăng tin không còn trên menu (ADR 0078): mở bằng nút trên danh sách bảng tin.
+    await openMenuItem(manager, "Bảng tin");
+    await manager.getByRole("link", { name: "Đăng tin", exact: true }).click();
     await manager.getByLabel(/Tiêu đề/).fill(title);
     await manager.getByRole("combobox", { name: "Loại tin" }).click();
     await manager.getByRole("option", { name: "Lịch công tác" }).click();
