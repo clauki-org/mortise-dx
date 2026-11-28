@@ -1,0 +1,110 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bảng, view của gói bảng tin mà Hasura đăng ký và quyền trên chúng; cùng định dạng và cách kiểm như
+# core/hasura/tables.yaml. make app-install áp khi cài gói, bỏ đăng ký khi gỡ. Mọi quyền lọc theo tenant trong token:
+#   user                    đọc tin và lượt xác nhận của cả đơn vị; xác nhận đã đọc cho chính mình
+#   manager, tenant_admin   đăng, sửa, xóa tin (tenant_admin để bộ nạp dữ liệu demo chạy bằng tài khoản quản trị)
+# Người đăng, người xác nhận và tên của họ lấy từ token (set), không vai trò nào ghi được các cột đó.
+
+- table: { schema: app_bulletin, name: posts }
+  array_relationships:
+    - name: acknowledgements
+      using:
+        manual_configuration:
+          remote_table: { schema: app_bulletin, name: acknowledgements }
+          column_mapping: { tenant_id: tenant_id, id: post_id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &post_columns [id, tenant_id, title, body, category, event_on, must_ack, expires_on, created_by,
+                                author_name, created_at, updated_at]
+        filter: &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+    - role: manager
+      permission: { columns: *post_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *post_columns, filter: *tenant }
+  insert_permissions:
+    - role: manager
+      permission:
+        columns: &post_input [title, body, category, event_on, must_ack, expires_on]
+        check: *tenant
+        set: &author_from_token
+          { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id, author_name: X-Hasura-User-Name }
+    - role: tenant_admin
+      permission: { columns: *post_input, check: *tenant, set: *author_from_token }
+  update_permissions:
+    - role: manager
+      permission: { columns: *post_input, filter: *tenant, check: *tenant }
+    - role: tenant_admin
+      permission: { columns: *post_input, filter: *tenant, check: *tenant }
+  delete_permissions:
+    - role: manager
+      permission: { filter: *tenant }
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+# Lượt xác nhận: chỉ thêm, không sửa, không xóa; xác nhận là chứng cứ người đó đã đọc. Kiểm must_ack ở đây để lời báo
+# đến sớm; khóa ngoại của bảng vẫn chặn khi lệnh đi đường khác.
+- table: { schema: app_bulletin, name: acknowledgements }
+  object_relationships:
+    - name: post
+      using:
+        manual_configuration:
+          remote_table: { schema: app_bulletin, name: posts }
+          column_mapping: { tenant_id: tenant_id, post_id: id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &ack_columns [id, tenant_id, post_id, user_id, user_name, confirmed, created_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *ack_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *ack_columns, filter: *tenant }
+  insert_permissions:
+    - role: user
+      permission:
+        columns: [post_id, confirmed]
+        check: { tenant_id: { _eq: X-Hasura-Tenant-Id }, post: { must_ack: { _eq: true } } }
+        set: { tenant_id: X-Hasura-Tenant-Id, user_id: X-Hasura-User-Id, user_name: X-Hasura-User-Name }
+
+# Tin phải đọc còn hiệu lực mà người xem chưa xác nhận: view không biết người xem, quyền đọc lọc theo sub của token qua
+# quan hệ acknowledgements. Xác nhận xong thì tin rời danh sách của người đó, người khác vẫn thấy.
+- table: { schema: app_bulletin, name: pending_posts }
+  array_relationships:
+    - name: acknowledgements
+      using:
+        manual_configuration:
+          remote_table: { schema: app_bulletin, name: acknowledgements }
+          column_mapping: { tenant_id: tenant_id, id: post_id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, tenant_id, title, body, category, event_on, expires_on, author_name, created_at]
+        filter:
+          tenant_id: { _eq: X-Hasura-Tenant-Id }
+          _not: { acknowledgements: { user_id: { _eq: X-Hasura-User-Id } } }
+
+# Số cho bảng điều hành (view, chỉ đọc).
+- table: { schema: app_bulletin, name: bulletin_summary }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &summary_columns [tenant_id, post_count, must_ack_count, ack_count]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *summary_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *summary_columns, filter: *tenant }
+
+- table: { schema: app_bulletin, name: post_ack_counts }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &count_columns [tenant_id, post_id, title, created_at, ack_count]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *count_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *count_columns, filter: *tenant }
