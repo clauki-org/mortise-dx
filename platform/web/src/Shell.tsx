@@ -27,6 +27,7 @@ import { MenuNav } from "./MenuNav";
 import type { MenuGroup, MenuLink } from "./menu";
 import { NotificationBell } from "./NotificationBell";
 import { usePackageMenu } from "./PackagePage";
+import { canDraft } from "./packageDraft";
 import { addPasskey, canAddPasskey } from "./passkey";
 import { useSession } from "./session";
 import { TenantInfo } from "./TenantInfo";
@@ -41,11 +42,13 @@ const SHARED_LINKS: MenuLink[] = [
 const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "settings" };
 // Cách đăng nhập của từng đơn vị (ADR 0079), cũng chỉ cho quản trị org; workflow-api kiểm lại quyền.
 const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon: "settings" };
+// Soạn bản nháp cấu hình gói dành cho mọi quản trị đơn vị, kể cả đơn vị con (ADR 0071), không chỉ quản trị org.
+const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Soạn cấu hình gói", icon: "form" };
 
-const sharedGroup = (orgAdmin: boolean): MenuGroup => ({
+const sharedGroup = (orgAdmin: boolean, drafter: boolean): MenuGroup => ({
   id: "",
   label: "Chung",
-  links: orgAdmin ? [...SHARED_LINKS, APPS_LINK, LOGIN_LINK] : SHARED_LINKS,
+  links: [...SHARED_LINKS, ...(drafter ? [DRAFT_LINK] : []), ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : [])],
   collapsible: false,
 });
 
@@ -108,7 +111,7 @@ export function Shell() {
     }
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
-  const groups = sidebarGroups(sharedGroup(orgAdmin), packages.items, current);
+  const groups = sidebarGroups(sharedGroup(orgAdmin, canDraft(user.access_token)), packages.items, current);
   // Dưới cỡ `sm` thanh bên đóng chỉ bị đẩy ra ngoài màn hình, các liên kết vẫn nhận Tab mà người dùng không thấy tiêu
   // điểm ở đâu. `inert` bỏ cả thanh khỏi thứ tự Tab và cây trợ năng cho tới khi mở menu.
   const narrow = useMatches({ base: true, sm: false }, { getInitialValueInEffect: false });
