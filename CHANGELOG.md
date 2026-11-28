@@ -18,6 +18,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - **Thông báo trong ứng dụng:** chuông trên thanh trên báo việc mới cho người giữ vai trò của bước, việc sắp quá hạn,
   hồ sơ của người lập sang bước mới hay kết thúc, không phải tải lại trang; bấm mở đúng việc hay hồ sơ. Gói khai câu
   bằng `mortise:notify` trong BPMN. Bản cài có `.env` cũ chạy `make env` rồi `make seed` ([ADR 0073](docs/adr/0073-in-app-notifications.md)).
+- Gói `tasks` ("Giao việc") cho mọi org: lãnh đạo thêm việc, cán bộ chuyển thẻ trên Kanban là nhận việc, chỉ lãnh
+  đạo đặt "Xong"; lịch theo hạn, mục "Việc tôi đã nhận", thẻ "Quá hạn" trên bảng điều hành mở đúng các việc đó.
 
 ## [1.0.0] - 2026-11-28
 
