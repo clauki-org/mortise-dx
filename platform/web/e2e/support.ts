@@ -190,11 +190,17 @@ export async function openMenuItem(page: Page, label: string) {
   await expect(nav).toHaveAttribute("aria-busy", "false");
   const link = nav.getByRole("link", { name: label, exact: true });
   if ((await link.count()) === 0) await chooseAppWith(page, label);
-  // Chờ địa chỉ sang đúng mục vừa bấm: chọn app trên ô chuyển app mở trang đầu của app, trang đó có thể có cùng ô nhập
-  // (hai trang trợ lý đều có ô "Câu hỏi"), bài gõ vào trang cũ thì trang mới hiện ra với ô trống.
+  // Chờ trang của mục vừa bấm vẽ xong: chọn app trên ô chuyển app mở trang đầu của app, và địa chỉ đổi trước khi
+  // React thay trang. Trang cũ có thể có cùng ô nhập (hai trang trợ lý đều có ô "Câu hỏi"), bài gõ vào trang cũ thì
+  // trang mới hiện ra với ô trống. Mỗi mục là một khối có key riêng (PackagePage), nên tiêu đề cũ bị gỡ khỏi trang.
   const href = await link.getAttribute("href");
+  const from = new URL(page.url()).pathname;
+  const before = await page.getByRole("heading", { level: 1 }).first().elementHandle();
   await link.click();
-  if (href) await expect(page).toHaveURL((url) => url.pathname === href);
+  // Bấm lại mục đang mở thì trang không đổi, tiêu đề cũ ở nguyên.
+  if (!href || href === from) return;
+  await expect(page).toHaveURL((url) => url.pathname === href);
+  await before?.waitForElementState("hidden");
 }
 
 async function chooseAppWith(page: Page, label: string) {
