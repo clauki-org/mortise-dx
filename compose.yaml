@@ -160,7 +160,8 @@ services:
       HASURA_GRAPHQL_ENABLE_CONSOLE: "true"
       HASURA_GRAPHQL_DEV_MODE: "false"
       HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
-      # Hasura tự kiểm JWT lần nữa sau APISIX (phòng thủ nhiều lớp).
+      # Hasura tự kiểm JWT lần nữa sau APISIX (phòng thủ nhiều lớp). x-hasura-user-name là tên đăng nhập do token đóng
+      # dấu, để quyền insert của gói ghi tên người làm (`set`) thay vì để người dùng tự gõ; không có thì là chuỗi rỗng.
       HASURA_GRAPHQL_JWT_SECRET: >-
         {"jwk_url":"http://keycloak:8080/auth/realms/mortise/protocol/openid-connect/certs",
         "issuer":"${MORTISE_PUBLIC_URL:-http://localhost:9080}/auth/realms/mortise",
@@ -168,6 +169,7 @@ services:
         "x-hasura-allowed-roles":{"path":"$$.realm_access.roles"},
         "x-hasura-default-role":{"path":"$$.mortise_default_role","default":"user"},
         "x-hasura-user-id":{"path":"$$.sub"},
+        "x-hasura-user-name":{"path":"$$.preferred_username","default":""},
         "x-hasura-tenant-id":{"path":"$$.tenant[0]","default":"unassigned"}}}
     ports:
       - "127.0.0.1:${HASURA_PORT:-8082}:8080"
