@@ -81,4 +81,5 @@ thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
   nhập riêng. Logo trên trang đăng nhập chưa làm: bộ lọc HTML của Keycloak có giữ thẻ ảnh hay không chưa kiểm.
 - `sample_menu: false` trong `preset.yaml` (mẫu `dien-mat-troi` dùng) làm bộ cài ghi `MORTISE_SAMPLE_MENU=hidden`
   vào `.env`; `make seed` khi đó nạp mục của nhóm "Mẫu thử" với `on_menu = false`. Mục vẫn còn và mở được theo địa
-  chỉ, nên `make smoke` không đổi; hai bài e2e mở mục từ menu tự bỏ qua. Không ghi là hiện, như trước.
+  chỉ, nên các bài của `make smoke` dùng mục mẫu vẫn chạy; smoke thêm hai bài kiểm tên realm và `on_menu` của mục
+  mẫu theo biến này. Hai bài e2e mở mục từ menu tự bỏ qua. Không ghi là hiện, như trước.

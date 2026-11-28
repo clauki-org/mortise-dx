@@ -7,8 +7,9 @@
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json";
-import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json";
+// ?raw: image web dựng với ngữ cảnh platform/web, không có presets/; tsc không mở tệp ?raw nên build vẫn qua.
+import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json?raw";
+import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json?raw";
 import { Brand } from "./Brand";
 import { type Branding, BrandingContext, DEFAULT_BRANDING, parseBranding } from "./branding";
 
@@ -26,7 +27,7 @@ describe("Brand", () => {
     ["chinh-quyen", chinhQuyen],
     ["dien-mat-troi", dienMatTroi],
   ])("mẫu cài %s đọc được và hiện logo cạnh tên", (_, file) => {
-    const branding = parseBranding(file);
+    const branding = parseBranding(JSON.parse(file));
     expect(branding?.logo).toBe("/brand/logo.svg");
     const html = render(branding as Branding, true);
     // alt rỗng: tên đã đứng ngay cạnh, trình đọc màn hình không đọc tên hai lần.

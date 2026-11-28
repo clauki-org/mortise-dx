@@ -106,8 +106,8 @@ if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$bran
   echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
   exit 1
 fi
-jq -n --arg name "$org_name" '{displayName: $name, displayNameHtml: ($name | @html)}' |
-  kc update realms/mortise -f - >/dev/null
+kc update realms/mortise -s "displayName=$org_name" \
+  -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null
 echo "keycloak: trang đăng nhập mang tên $org_name"
 
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
