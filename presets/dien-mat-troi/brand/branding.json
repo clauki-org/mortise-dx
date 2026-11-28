@@ -7,6 +7,7 @@
   "radius": 4,
   "background": "tint",
   "welcome": {
+    "note": "Dữ liệu minh họa, hư cấu",
     "intro": "Hệ thống vận hành của Công ty Điện mặt trời Mẫu (công ty hư cấu): lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",
     "contacts": [
       { "label": "Tổng đài", "value": "0000 000 002 (số hư cấu)" },

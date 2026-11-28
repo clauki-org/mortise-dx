@@ -37,7 +37,7 @@ function Header({ onSignIn }: { onSignIn: () => void }) {
 }
 
 function Footer() {
-  const { name, logo } = useBranding();
+  const { name, logo, welcome } = useBranding();
   return (
     <Box
       component="footer"
@@ -53,7 +53,7 @@ function Footer() {
             </Text>
           </Group>
           <Text size="sm" c="dimmed">
-            Vận hành trên Mortise DX, phần mềm nguồn mở Apache-2.0
+            Vận hành trên Mortise DX{welcome?.note ? ` · ${welcome.note}` : ""}
           </Text>
         </Group>
       </Container>

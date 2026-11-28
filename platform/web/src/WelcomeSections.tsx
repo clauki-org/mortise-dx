@@ -57,12 +57,18 @@ function SectionTitle({ id, eyebrow, title, sub }: { id: string; eyebrow: string
   );
 }
 
-// Màu của ô biểu tượng xen kẽ màu chính và màu phụ của bản cài (khi có), để lưới thẻ không đơn điệu mà vẫn chỉ dùng
-// màu của thương hiệu. Hình là thành phần không phải chữ: sắc 8 trên sắc 0 vượt 3:1 với mọi bảng màu được nhận.
-function useAccents(): string[] {
+type Accent = { background: string; color: string };
+
+// Màu của ô biểu tượng xen kẽ để lưới thẻ không đơn điệu mà vẫn chỉ dùng màu của thương hiệu: màu chính và màu phụ khi
+// bản cài khai màu phụ, không thì hai sắc của màu chính. Hình là thành phần không phải chữ, cần 3:1: sắc 8 trên sắc 0
+// và sắc 9 trên sắc 1 đều vượt mức đó với mọi bảng màu được nhận.
+function useAccents(): Accent[] {
   const { secondaryColor } = useBranding().theme;
-  if (!secondaryColor) return ["primary-color"];
-  return ["primary-color", `color-${typeof secondaryColor === "string" ? secondaryColor : CUSTOM_SECONDARY}`];
+  const primary = { background: "var(--mantine-primary-color-0)", color: "var(--mantine-primary-color-8)" };
+  if (!secondaryColor)
+    return [primary, { background: "var(--mantine-primary-color-1)", color: "var(--mantine-primary-color-9)" }];
+  const name = typeof secondaryColor === "string" ? secondaryColor : CUSTOM_SECONDARY;
+  return [primary, { background: `var(--mantine-color-${name}-0)`, color: `var(--mantine-color-${name}-8)` }];
 }
 
 export function AppCards({ apps }: { apps: PublicApp[] }) {
@@ -82,10 +88,7 @@ export function AppCards({ apps }: { apps: PublicApp[] }) {
             const accent = accents[index % accents.length];
             return (
               <Paper key={app.name} component="li" withBorder radius="md">
-                <span
-                  className="welcome-app-icon"
-                  style={{ background: `var(--mantine-${accent}-0)`, color: `var(--mantine-${accent}-8)` }}
-                >
+                <span className="welcome-app-icon" style={accent}>
                   <AppIconShape icon={app.icon} />
                 </span>
                 <div style={{ minWidth: 0 }}>

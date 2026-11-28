@@ -8,8 +8,8 @@
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import appSchema from "../../../contracts/app.schema.json";
-import welcomeAppsSchema from "../../../contracts/welcome-apps.schema.json";
+import appSchemaText from "../../../contracts/app.schema.json?raw";
+import welcomeAppsText from "../../../contracts/welcome-apps.schema.json?raw";
 import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json?raw";
 import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json?raw";
 import { type Branding, BrandingContext, DEFAULT_BRANDING, parseBranding } from "./branding";
@@ -50,6 +50,7 @@ describe("Welcome", () => {
     expect(html).toContain("Gói không mô tả");
     expect(html).toContain("vanphong@tinh-mau.example.invalid");
     expect(html).toContain("Giờ làm việc");
+    expect(html).toContain("Vận hành trên Mortise DX · Dữ liệu minh họa, hư cấu");
     expect(html).toContain('href="https://tinh-mau.example.invalid/" target="_blank" rel="noopener noreferrer"');
   });
 
@@ -86,6 +87,7 @@ describe("mục welcome của branding.json", () => {
     ["giờ làm việc rỗng", { hours: [" "] }],
     ["trường lạ", { phone: "0000" }],
     ["giới thiệu quá dài", { intro: "a".repeat(601) }],
+    ["dòng chân trang rỗng", { note: " " }],
   ])("bỏ cả tệp khi %s", (_, welcome) => {
     expect(parseBranding({ ...base, welcome })).toBeNull();
   });
@@ -110,7 +112,10 @@ describe("danh sách ứng dụng công khai", () => {
     ).toEqual([{ name: "Kho", icon: "box" }, { name: "Việc" }]);
   });
 
+  // ?raw như menu.test.ts: image web dựng từ platform/web, nhập JSON thường thì tsc -b phải đọc tệp ngoài thư mục đó.
   it("danh mục biểu tượng trùng hai hợp đồng", () => {
+    const appSchema = JSON.parse(appSchemaText);
+    const welcomeAppsSchema = JSON.parse(welcomeAppsText);
     expect(appSchema.properties.icon.enum).toEqual([...APP_ICONS]);
     expect(welcomeAppsSchema.properties.apps.items.properties.icon.enum).toEqual([...APP_ICONS]);
   });

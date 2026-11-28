@@ -8,7 +8,13 @@
 
 export type WelcomeContact = { label: string; value: string };
 export type WelcomeLink = { label: string; url: string };
-export type Welcome = { intro?: string; contacts: WelcomeContact[]; hours: string[]; links: WelcomeLink[] };
+export type Welcome = {
+  intro?: string;
+  note?: string;
+  contacts: WelcomeContact[];
+  hours: string[];
+  links: WelcomeLink[];
+};
 // Cùng danh mục với `icon` trong contracts/app.schema.json và welcome-apps.schema.json; welcome.test kiểm không lệch.
 export const APP_ICONS = ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"] as const;
 export type AppIcon = (typeof APP_ICONS)[number];
@@ -54,13 +60,14 @@ function link(entry: unknown): WelcomeLink | null {
 // undefined: tệp không có mục welcome; null: mục sai, branding.ts bỏ cả tệp như với trường sai khác.
 export function parseWelcome(value: unknown): Welcome | null | undefined {
   if (value === undefined) return undefined;
-  if (!isRecord(value) || !onlyKeys(value, ["intro", "contacts", "hours", "links"])) return null;
+  if (!isRecord(value) || !onlyKeys(value, ["intro", "note", "contacts", "hours", "links"])) return null;
   const intro = value.intro === undefined ? undefined : text(value.intro, 600);
+  const note = value.note === undefined ? undefined : text(value.note, 120);
   const contacts = list(value.contacts, 6, contact);
   const hours = list(value.hours, 4, (line) => text(line, 120));
   const links = list(value.links, 6, link);
-  if (intro === null || !contacts || !hours || !links) return null;
-  return { contacts, hours, links, ...(intro === undefined ? {} : { intro }) };
+  if (intro === null || note === null || !contacts || !hours || !links) return null;
+  return { contacts, hours, links, ...(intro === undefined ? {} : { intro }), ...(note === undefined ? {} : { note }) };
 }
 
 // Phần tử sai thì bỏ riêng phần tử đó: danh sách do máy sinh từ app.yaml, một gói thiếu mô tả không nên làm mất cả

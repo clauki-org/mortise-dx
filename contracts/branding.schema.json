@@ -89,6 +89,13 @@
           "maxLength": 600,
           "pattern": "\\S"
         },
+        "note": {
+          "description": "Một dòng ở chân trang, sau \"Vận hành trên Mortise DX\"; mẫu cài demo ghi dữ liệu là hư cấu.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
         "contacts": {
           "description": "Dòng liên hệ, ví dụ địa chỉ, điện thoại, thư điện tử. Hiện thành chữ, không thành liên kết.",
           "type": "array",

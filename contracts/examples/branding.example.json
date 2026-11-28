@@ -5,6 +5,7 @@
   "color": "indigo",
   "welcome": {
     "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Mẫu (hư cấu).",
+    "note": "Dữ liệu minh họa, hư cấu",
     "contacts": [
       { "label": "Điện thoại", "value": "0000 000 000 (số hư cấu)" },
       { "label": "Thư điện tử", "value": "lienhe@tinh-mau.example.invalid" }
