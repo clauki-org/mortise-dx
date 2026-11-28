@@ -190,7 +190,11 @@ export async function openMenuItem(page: Page, label: string) {
   await expect(nav).toHaveAttribute("aria-busy", "false");
   const link = nav.getByRole("link", { name: label, exact: true });
   if ((await link.count()) === 0) await chooseAppWith(page, label);
+  // Chờ địa chỉ sang đúng mục vừa bấm: chọn app trên ô chuyển app mở trang đầu của app, trang đó có thể có cùng ô nhập
+  // (hai trang trợ lý đều có ô "Câu hỏi"), bài gõ vào trang cũ thì trang mới hiện ra với ô trống.
+  const href = await link.getAttribute("href");
   await link.click();
+  if (href) await expect(page).toHaveURL((url) => url.pathname === href);
 }
 
 async function chooseAppWith(page: Page, label: string) {
