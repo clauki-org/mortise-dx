@@ -42,13 +42,15 @@ Các lựa chọn để đưa màu và logo vào trang:
   giữ nguyên. compose gắn thư mục chỉ đọc vào `/opt/keycloak/themes/mortise`.
 - `mortise.css` đổi nền ảnh tối thành nền trang của bản cài, tô nút chính, liên kết, viền thẻ bằng màu chính và vẽ
   logo phía trên tên org. Mọi giá trị đọc qua `var(--mortise-*, <mặc định>)`, mặc định là blue sắc 8 như giao diện.
-- `make seed` gọi `scripts/login-brand.py` sinh `brand.css` (lựa chọn 3, gitignore) chỉ khai biến: màu chính sắc 8,
+- `make seed` và `make up` (qua `scripts/compose.sh`, cho checkout mới hay bản khôi phục chưa seed) gọi
+  `scripts/login-brand.py` sinh `brand.css` (lựa chọn 3, gitignore) chỉ khai biến: màu chính sắc 8,
   di chuột sắc 9, nền trang (`gray`, `white`, hay sắc 0 với `tint`), logo nếu khai. Bảng màu có tên lấy sắc của
   Mantine 9.8.0; mười sắc tự khai lấy chỉ số 0, 8, 9. Chữ trắng trên sắc 8 hay 9 dưới 4,5:1 thì dùng màu mặc định và
   báo khi seed.
 - Realm: `loginTheme: mortise`, `internationalizationEnabled: true`, `supportedLocales: ["vi"]`, `defaultLocale: vi`,
-  trong tệp realm và trong seed (realm đã có thì `--import-realm` bỏ qua tệp). Chỉ một ngôn ngữ: Keycloak chọn ngôn
-  ngữ theo `Accept-Language` trước `defaultLocale`, nên có thêm `en` thì trình duyệt tiếng Anh nhận trang tiếng Anh.
+  trong tệp realm và trong seed (realm đã có thì `--import-realm` bỏ qua tệp). Chỉ một ngôn ngữ: bộ chọn ngôn ngữ
+  mặc định của Keycloak (`DefaultLocaleSelectorProvider`) xét cả `Accept-Language` của trình duyệt, nên có thêm `en`
+  thì trình duyệt tiếng Anh có thể nhận trang tiếng Anh; smoke gửi `Accept-Language` tiếng Anh để kiểm điều này.
 - `darkMode=false`: màu thương hiệu chỉ được đo trên nền sáng.
 
 Tương phản đo ngày 2026-11-29 bằng công thức độ chói tương đối của WCAG 2 (hàm `luminance` của
@@ -60,9 +62,13 @@ phép đạt từ 5,02:1 (blue) trở lên ở sắc 8.
 ## Hệ quả
 
 - Hai bản cài cho hai trang đăng nhập khác tên, logo, màu từ cùng mã nguồn; đổi `branding.json` thì chạy lại
-  `make seed`. Keycloak `start-dev` tắt bộ đệm theme nên không phải khởi động lại.
-- Trước lần seed đầu, `brand.css` chưa có (404) và trang dùng màu mặc định; smoke chạy sau seed nên kiểm tài nguyên
-  của trang vẫn đòi 200.
+  `make seed`. Hồ sơ `dev` của Keycloak (`start-dev`) tắt bộ đệm theme (`application.properties` trong jar
+  `keycloak-quarkus-server`: `cache-themes=false`, `cache-templates=false`, `static-max-age=-1`) nên không phải khởi
+  động lại. Khi chuyển sang `start` thì bộ đệm bật: đổi `brand.css` cần khởi động lại Keycloak, và trình duyệt có thể
+  giữ tệp cũ theo thời hạn của Keycloak.
+- `brand.css` là tài nguyên bắt buộc của trang đăng nhập (smoke đòi mọi CSS của trang trả 200), nên phải sinh trước
+  khi smoke chạy; `make up` và `make seed` đều sinh. Bản cài chỉ dựng lại container mà không seed thì realm cũ không
+  có theme, bài smoke mới báo lỗi; máy chủ demo chạy `make seed` sau mỗi lần dựng (`deploy/pull-deploy.sh`).
 - Bảng sắc độ của Mantine chép trong `login-brand.py`; nâng Mantine mà đổi bảng màu thì phải chép lại.
 - Không còn chọn được tiếng Anh trên trang đăng nhập.
 - `make smoke` kiểm trang đăng nhập khi trình duyệt xin tiếng Anh vẫn có `lang="vi"`, nhãn "Mật khẩu", và `brand.css`

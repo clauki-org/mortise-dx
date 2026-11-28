@@ -111,13 +111,13 @@ kc update realms/mortise -s "displayName=$org_name" \
 echo "keycloak: trang đăng nhập mang tên $org_name"
 
 # Theme đăng nhập tiếng Việt mang màu và logo của bản cài (ADR 0076). Realm đã có thì --import-realm bỏ qua tệp realm,
-# nên seed đặt lại các trường này cho bản cài dựng trước theme. Chỉ một ngôn ngữ: có thêm "en" thì trình duyệt gửi
-# Accept-Language tiếng Anh nhận trang tiếng Anh, vì Keycloak chỉ dùng defaultLocale khi không khớp ngôn ngữ nào.
+# nên seed đặt lại các trường này cho bản cài dựng trước theme. Chỉ một ngôn ngữ: Keycloak xét cả Accept-Language
+# của trình duyệt, nên có thêm "en" thì trình duyệt tiếng Anh có thể nhận trang tiếng Anh.
 kc update realms/mortise -s loginTheme=mortise -s internationalizationEnabled=true \
   -s 'supportedLocales=["vi"]' -s defaultLocale=vi >/dev/null
 # brand.css nằm trong checkout, thư mục theme gắn vào Keycloak chỉ đọc; mỗi bản cài là một checkout nên mỗi bản có
 # tệp riêng (ADR 0058).
-uv run --quiet --no-project python scripts/login-brand.py "$brand_file" \
+python3 scripts/login-brand.py "$brand_file" \
   core/keycloak/themes/mortise/login/resources/css/brand.css
 echo "keycloak: trang đăng nhập dùng theme mortise, tiếng Việt, màu của $brand_file"
 

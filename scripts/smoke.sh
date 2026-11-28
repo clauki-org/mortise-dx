@@ -113,7 +113,7 @@ login_label=$(grep -o 'Mật khẩu' <<<"$login_page" | head -1 || true)
 login_primary=$([[ -z "$brand_css" ]] || curl -s "$base$brand_css" | primary)
 check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hiệu bản cài" \
   "$login_lang $login_label $login_primary" \
-  "vi Mật khẩu $(uv run --quiet --no-project python scripts/login-brand.py \
+  "vi Mật khẩu $(python3 scripts/login-brand.py \
     "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" /dev/stdout | primary)"
 
 error=$(curl -s "$base/auth/realms/mortise/protocol/openid-connect/token" -d grant_type=password \

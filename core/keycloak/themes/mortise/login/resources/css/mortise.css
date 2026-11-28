@@ -34,8 +34,12 @@
 
 /* Tên org (displayNameHtml của realm, do seed đặt) và logo phía trên. Logo là ảnh nền của một khối rỗng nên trình
  * đọc màn hình chỉ đọc tên; không có logo thì khối cao 0. */
+/* styles.css của keycloak.v2 tô chữ này màu sáng có !important cho nền ảnh tối, viết hoa và giãn chữ; không đè cả ba
+ * thì tên org thành chữ trắng trên nền sáng, và chữ hoa có dấu tiếng Việt khó đọc. */
 #kc-header-wrapper {
-  color: #212529;
+  color: #212529 !important;
+  text-transform: none;
+  letter-spacing: normal;
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.3;
