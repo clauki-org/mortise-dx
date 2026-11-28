@@ -109,16 +109,14 @@ describe("nhóm trên menu", () => {
     ]);
   });
 
-  it("bản cài tắt nhóm mẫu (MORTISE_SAMPLE_MENU=hidden) thì không có nhóm Mẫu thử, mục vẫn mở được theo địa chỉ", () => {
+  it("bản cài tắt nhóm mẫu (MORTISE_SAMPLE_MENU=hidden) thì không có nhóm Mẫu thử, mục vẫn tìm được theo địa chỉ", () => {
     const items = [
       entry("a1", null, { app: "alpha", app_name: "Gói Một" }),
       entry("s1", null, { app: SAMPLE_OWNER, app_name: "Mẫu thử", on_menu: false }),
       entry("s2", null, { app: SAMPLE_OWNER, app_name: "Mẫu thử", on_menu: false }),
     ];
-    expect(summary(menuGroups(first, items))).toEqual([
-      ["Chung", false, []],
-      ["Gói Một", false, ["a1"]],
-    ]);
+    // Nhóm không có mục nào lên menu thì không có, nên ô chuyển app (appNav.ts) cũng không có app Mẫu thử.
+    expect(summary(packageGroups(items))).toEqual([["Gói Một", false, ["a1"]]]);
     expect(findItem(items, SAMPLE_OWNER, "s1")?.label).toBe("s1");
   });
 

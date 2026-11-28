@@ -41,7 +41,7 @@ giữ Tab theo đúng thứ tự trên màn hình. Chọn danh sách trong thanh
   (`actions`) khai nút tạo mới `{ form, label }`; nút là liên kết tới biểu mẫu `form` của chính gói và chỉ hiện khi
   người xem thấy mục đó. `make check-fast` (scripts/check-create-actions.py) kiểm `form` là một mục `component: form`
   trong menu của cùng gói.
-- Ba gói trên nhánh chính đưa biểu mẫu tạo mới ra khỏi menu và đặt nút trên danh sách hay trang theo dõi liên quan.
+- Các gói trên nhánh chính đưa biểu mẫu tạo mới ra khỏi menu và đặt nút trên danh sách hay trang theo dõi liên quan.
 
 ## Hệ quả
 
