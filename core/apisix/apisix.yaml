@@ -132,6 +132,27 @@ routes:
         key: http_authorization
         rejected_code: 429
 
+  # GraphQL subscription qua websocket (ADR 0073): chuông thông báo của giao diện nhận dòng mới mà không tải lại trang.
+  # Trình duyệt không gửi được header Authorization khi mở websocket, nên route này không qua bearer-token; token đi
+  # trong tin connection_init và Hasura tự kiểm JWT như mọi yêu cầu (HASURA_GRAPHQL_JWT_SECRET), không có vai trò cho
+  # người chưa đăng nhập, nên kết nối không token bị Hasura đóng trước khi nhận được dữ liệu. Chỉ khớp yêu cầu nâng cấp
+  # websocket (vars) và đứng trước route graphql (priority); GET, POST thường vẫn qua route graphql, vẫn 401 khi thiếu
+  # token. Giới hạn theo địa chỉ vì chưa có token để đếm: mỗi lần mở trang chỉ một kết nối.
+  - id: graphql-ws
+    uri: /v1/graphql
+    methods: ["GET"]
+    priority: 10
+    vars: [["http_upgrade", "~*", "^websocket$"]]
+    enable_websocket: true
+    upstream_id: hasura
+    plugins:
+      limit-count:
+        count: 120
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+
   # API quy trình của lõi (workflow-api trước Flowable). Flowable không có route công khai.
   - id: workflow
     uri: /v1/workflow/*

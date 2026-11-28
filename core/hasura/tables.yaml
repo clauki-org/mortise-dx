@@ -38,3 +38,30 @@
         columns: [role, above]
         filter: { tenant: { parent_id: { _eq: X-Hasura-Tenant-Id } } }
         check: { tenant: { parent_id: { _eq: X-Hasura-Tenant-Id } } }
+
+# Thông báo trong ứng dụng (ADR 0073). Mỗi người chỉ đọc dòng gửi cho chính mình (sub trong token) trong tenant của
+# mình; người cùng tenant, cùng vai trò hay tenant khác không đọc được. Chỉ sửa được read_at, và trigger của bảng chỉ
+# cho đặt một lần bằng giờ của máy chủ. Thêm và xóa dòng không mở qua GraphQL: chỉ workflow-api ghi, nên người dùng
+# không tự tạo được thông báo giả cho người khác. Đếm (aggregate) cho số chưa đọc trên chuông.
+- table: { schema: core, name: notifications }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, kind, process, case_id, task_id, title, created_at, read_at]
+        filter:
+          _and:
+            - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+            - { recipient: { _eq: X-Hasura-User-Id } }
+        allow_aggregations: true
+  update_permissions:
+    - role: user
+      permission:
+        columns: [read_at]
+        filter:
+          _and:
+            - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+            - { recipient: { _eq: X-Hasura-User-Id } }
+        check:
+          _and:
+            - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+            - { recipient: { _eq: X-Hasura-User-Id } }

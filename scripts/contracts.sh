@@ -1260,7 +1260,8 @@ check_openapi() {
 }
 
 check_openapi core/workflow-api FLOWABLE_URL=http://unused FLOWABLE_USER=unused FLOWABLE_PASSWORD=unused \
-  WORKFLOW_DB_HOST=unused WORKFLOW_DB_NAME=unused WORKFLOW_DB_USER=unused WORKFLOW_DB_PASSWORD=unused
+  WORKFLOW_DB_HOST=unused WORKFLOW_DB_NAME=unused WORKFLOW_DB_USER=unused WORKFLOW_DB_PASSWORD=unused \
+  KEYCLOAK_ADMIN_URL=http://unused
 check_openapi core/files-api FILES_DB_HOST=unused FILES_DB_NAME=unused FILES_DB_USER=unused FILES_DB_PASSWORD=unused \
   S3_URL=http://unused S3_ACCESS_KEY=unused S3_SECRET_KEY=unused FILES_BUCKET=unused FILES_MAX_BYTES=1 \
   CLAMD_HOST=unused CLAMD_PORT=1 FILES_SCAN_TIMEOUT=1
