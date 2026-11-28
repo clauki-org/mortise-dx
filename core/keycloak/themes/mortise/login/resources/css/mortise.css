@@ -138,6 +138,11 @@
   outline-offset: 2px;
 }
 
+/* Vòng của ô nhập vẽ trên khung ô (ở trên); vòng riêng của thẻ input nằm lọt trong khung thành hai vòng chồng nhau. */
+.pf-v5-c-form-control > input:focus-visible {
+  outline: none;
+}
+
 /* Lỗi: sai mật khẩu hiện thành chữ dưới ô tên (#input-error-*), lỗi khác (mã OTP, tài khoản bị khóa) thành thông báo
  * pf-v5-c-alert. Cả hai thành khối đỏ nhạt có viền như bản phác; chữ #8d1d1d trên #fff5f5 đạt 8,4:1. */
 .pf-v5-c-form-control.pf-m-error {
