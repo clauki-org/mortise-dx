@@ -23,7 +23,7 @@ xa-a:
     - table: receipts
       key: [code]
       rows:
-        - { code: PN-A-001, received_on: "2026-11-02", partner: Nhà cung cấp văn phòng phẩm Mẫu }
+        - { code: PN-A-001, received_on: "2026-11-02", partner: Nhà cung cấp văn phòng phẩm Lam Hà Kiều }
     - table: receipt_lines
       key: [receipt_code, store_code, item_code]
       rows:

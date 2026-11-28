@@ -25,7 +25,7 @@ dmt:
     - table: receipts
       key: [code]
       rows:
-        - { code: PN-DMT-001, received_on: "2026-11-03", partner: Nhà cung cấp thiết bị Mẫu }
+        - { code: PN-DMT-001, received_on: "2026-11-03", partner: Nhà cung cấp thiết bị Bạch Vân Thượng }
     - table: receipt_lines
       key: [receipt_code, store_code, item_code]
       rows:

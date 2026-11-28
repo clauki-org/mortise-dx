@@ -52,9 +52,9 @@ panels:
         column: id
         label: Điểm lắp đặt
         choices:
-          - { value: "urn:ngsi-ld:Device:meter-d01", label: Nhà xưởng Mẫu số 1 }
-          - { value: "urn:ngsi-ld:Device:meter-d02", label: Trường học Mẫu }
-          - { value: "urn:ngsi-ld:Device:meter-d03", label: Hộ gia đình Mẫu }
+          - { value: "urn:ngsi-ld:Device:meter-d01", label: Nhà xưởng Đông Lam Khê số 1 }
+          - { value: "urn:ngsi-ld:Device:meter-d02", label: Trường học Tây Lam Hạ }
+          - { value: "urn:ngsi-ld:Device:meter-d03", label: Hộ gia đình Gò Lam Vĩ }
       y: [{ column: value, label: Công suất (kW), color: yellow }]
       details: [{ column: observedAt, label: Lúc đo }]
   - id: by-kind
