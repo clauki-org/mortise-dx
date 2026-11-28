@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ SAI, phải bị contracts/catalog.schema.json từ chối: điều kiện có tên (ADR 0072) không có where. Nếu lọt, con
+# số của bảng điều hành mở cả danh sách dưới nhãn của một điều kiện, người xem tưởng mọi dòng đều thiếu dữ liệu.
+
+title: Danh mục
+source: app_example_items
+fields:
+  - { name: name, label: Tên }
+list:
+  columns: [name]
+presets:
+  retired: { label: Đối tượng ngừng dùng }

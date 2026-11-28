@@ -3,14 +3,14 @@
 #
 # Bản mô tả thành phần danh mục theo contracts/component.schema.json; `make check-fast` kiểm tệp này.
 # Mã của thành phần ở platform/web/src/ (Catalog.tsx, CatalogRecord.tsx, CatalogTable.tsx, CatalogRows.tsx,
-# CatalogActions.tsx, catalog.ts, catalogQuery.ts; phần tài liệu ở CatalogDocuments.tsx; nút sửa và thêm dòng con ở
-# CatalogForm.tsx; Kanban, Lịch ở CatalogKanban.tsx, CatalogCalendar.tsx, catalogViews.ts; nút nạp từ tệp ở
-# CatalogImport.tsx, CatalogImportPreview.tsx, catalogImport.ts, catalogImportFile.ts, catalogImportTemplate.ts; khối
-# trong chi tiết ở RecordBlocks.tsx; trường tùy chỉnh ở customFields.ts, useCustomFields.ts, CustomFieldsDialog.tsx,
+# CatalogActions.tsx, catalog.ts, catalogQuery.ts; điều kiện có tên ở CatalogPreset.tsx, catalogPresets.ts; phần
+# tài liệu ở CatalogDocuments.tsx; nút sửa và thêm dòng con ở CatalogForm.tsx; Kanban, Lịch ở CatalogKanban.tsx,
+# CatalogCalendar.tsx, catalogViews.ts; nút nạp từ tệp ở CatalogImport.tsx, CatalogImportPreview.tsx,
+# catalogImport.ts, catalogImportFile.ts, catalogImportTemplate.ts; khối trong chi tiết ở RecordBlocks.tsx; trường tùy chỉnh ở customFields.ts, useCustomFields.ts, CustomFieldsDialog.tsx,
 # customFieldsAdmin.ts). Mỗi dòng dưới đây đã được chạy thử trên giao diện, trừ nút sửa và thêm dòng con (ADR 0054,
 # mục Chưa kiểm), Kanban, Lịch (ADR 0066, mục Chưa kiểm), nút nạp từ tệp (ADR 0064, mục Chưa kiểm), khối trong chi
-# tiết (ADR 0068, chưa chạy trên trình duyệt) và trường tùy chỉnh (chưa chạy e2e); đổi hành vi của thành phần thì sửa
-# tệp này trong cùng pull request.
+# tiết (ADR 0068, chưa chạy trên trình duyệt), điều kiện có tên (ADR 0072, e2e chưa chạy) và trường tùy chỉnh
+# (chưa chạy e2e); đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
 
 component: catalog
 summary: Danh sách và màn hình chi tiết của một loại đối tượng cùng các đối tượng con của nó, đọc qua GraphQL theo cấu hình của gói.
@@ -90,6 +90,11 @@ capabilities:
   - description của tệp hiện thành đoạn hướng dẫn dưới tiêu đề màn hình danh sách.
   - Nơi gọi đưa cấu hình, địa chỉ gốc, gói và mục; ngoài menu của gói (để tìm mục của detail.blocks), thành phần không
     cần bảng hay cấu hình nào khác của hệ thống.
+  - Điều kiện có tên (presets, ADR 0072) mở bằng ?preset=<tên> trên danh sách ngoài cùng, thường từ con số của bảng
+    điều hành. where của điều kiện cộng với tìm, lọc bằng _and trong biến gửi đi, cả khi xuất; danh sách hiện nhãn
+    "Đang xem" kèm nhãn của điều kiện và nút bỏ điều kiện. Mọi lần đọc gửi vai trò của điều kiện (bỏ trống là user); token không có
+    vai trò đó thì danh sách không đọc và báo. Vai trò khác user thì chỉ dạng bảng, dòng không dẫn tới chi tiết, nhãn
+    ghi lý do. Tên lạ trên đường dẫn không áp gì.
 limits:
   - Không xóa dòng. Chỉ sửa dòng đang xem và thêm dòng con của dòng đang xem; danh sách ngoài cùng không có nút thêm
     dòng. Việc ghi khác là khởi tạo quy trình bằng nút gói khai và đính kèm tệp ở phần tài liệu.

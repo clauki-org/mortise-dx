@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ SAI, phải bị contracts/dashboard.schema.json từ chối: thẻ của nguồn workflow trỏ về bản ghi nguồn (ADR 0072).
+# Số hồ sơ do workflow-api đếm không phải dòng của bảng nào, nên không có danh sách nào khớp đúng số đó.
+
+title: Tổng quan
+panels:
+  - id: cases
+    title: Hồ sơ
+    description: Số hồ sơ của đơn vị.
+    workflow: { process: approval, counts: mine }
+    cards:
+      - { column: open, label: Đang chờ, description: Việc đang chờ., source: { item: items, preset: retired } }
