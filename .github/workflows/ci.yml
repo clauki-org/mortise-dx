@@ -185,6 +185,34 @@ jobs:
         if: always()
         run: make reset
 
+  # Mẫu cài trên máy trắng (ADR 0058, ADR 0075): `make install` dựng cả org từ preset.yaml, gồm cấu hình giao diện
+  # áp qua trigger của CSDL; xuất lại cấu hình của tenant gốc phải ra đúng tệp đã commit, nên một lần chạy kiểm cả
+  # đường áp, đường xuất và việc xuất cho cùng văn bản. Tách khỏi e2e: job đó đã gần trần thời gian, và install ghi
+  # lại .env và thương hiệu của bản cài.
+  preset-install:
+    name: Install a preset on a clean machine
+    needs: changes
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the solar company preset
+        run: make install PRESET=dien-mat-troi
+      - name: Smoke test through the gateway
+        run: make smoke
+      - name: Export the org configuration, it matches the committed preset
+        run: |
+          make preset-export TENANT=dmt OUT=presets/dien-mat-troi
+          git diff --exit-code presets/
+      - name: Service logs
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: Remove containers and data
+        if: always()
+        run: make reset
+
   # Diễn tập khôi phục (docs/restore-drill.md): sao lưu trong lúc tải tệp lên, xóa sạch cả image và bộ đệm build, khôi
   # phục mà không dựng lõi trước, smoke; thời gian từng giai đoạn ghi vào tóm tắt của lần chạy. Bản sao lưu chứa .env
   # nên không bao giờ được tải lên làm artifact.

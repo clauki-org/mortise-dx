@@ -11,7 +11,7 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install \
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export \
   obs-up obs-down obs-check tenant-login
 
 help: ## Liệt kê các lệnh
@@ -39,6 +39,13 @@ logs: ## Theo dõi log
 
 install: ## Dựng bản cài theo mẫu presets/<mẫu>: env, up, seed, cài gói, dữ liệu demo, thương hiệu: make install PRESET=<mẫu> [CONFIRM=yes]
 	@CONFIRM="$(CONFIRM)" scripts/install.sh "$(PRESET)"
+
+# Ghi vào preset.yaml của thư mục OUT phần chỉnh cấu hình, định nghĩa trường tùy chỉnh và gói bật tắt của một tenant
+# gốc trên bản cài đang chạy (ADR 0075); giữ nguyên các khóa khác của tệp.
+preset-export: ## Xuất cấu hình giao diện của một org đang chạy vào mẫu cài: make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>
+	@test -n "$(TENANT)" && test -n "$(OUT)" || { echo "Cách dùng: make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>" >&2; exit 2; }
+	@MORTISE_BRANDING_DIR="$$(sed -n 's/^MORTISE_BRANDING_DIR=//p' .env 2>/dev/null | tail -1)" \
+	  uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset-config.py export "$(TENANT)" "$(OUT)"
 
 seed: env ## Nạp tài khoản demo, metadata Hasura và quy trình mẫu
 	@scripts/seed.sh

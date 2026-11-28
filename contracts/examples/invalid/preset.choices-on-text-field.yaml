@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Chỉ trường kiểu choice mới có lựa chọn, như CHECK custom_fields_choices.
+name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]
+custom_fields:
+  vi-du:
+    - { app: supplies-commune, source: app_supplies_commune_items, code: grade, label: Hạng, kind: text, choices: [A] }

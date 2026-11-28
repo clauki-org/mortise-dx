@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Loại phần chỉnh ngoài danh sách đóng của platform.config_overrides.
+name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]
+overrides:
+  vi-du:
+    - { app: supplies-commune, item: stores, kind: color, value: red }

@@ -3,7 +3,8 @@
 #
 # Đọc mẫu cài presets/<mẫu>/preset.yaml (contracts/preset.schema.json, ADR 0058) cho các lệnh shell, để
 # chỉ một chỗ hiểu định dạng tệp. Schema do scripts/contracts.sh kiểm; ở đây kiểm phần schema không tự kiểm
-# được: tên trùng thư mục, gói và tệp được trỏ tới có thật, dữ liệu demo chỉ cho gói có trong danh sách cài.
+# được: tên trùng thư mục, gói và tệp được trỏ tới có thật, dữ liệu demo chỉ cho gói có trong danh sách cài,
+# tham chiếu của cấu hình giao diện (scripts/preset_config.py, ADR 0075).
 #   check <mẫu>...   báo lỗi tham chiếu; make check-fast gọi cho mọi mẫu, scripts/install.sh trước khi cài
 #   tenants <mẫu>    mỗi dòng: mã tenant, tab, tên; scripts/seed.sh tạo trong core.tenants
 #   accounts <mẫu>   mỗi dòng: tài khoản, tenant, vai trò (`-` là không có), `-`; như danh sách users của
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 import yaml
+from preset_config import problems as config_problems
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -69,7 +71,7 @@ def problems(name: str, preset: dict) -> list[str]:
             found.append(f"tệp dữ liệu demo {step['data']} không có trong {folder.relative_to(ROOT)}")
     usernames = [a["username"] for t in preset.get("tenants", []) for a in t["accounts"]]
     found += [f"tài khoản {u} khai hai lần" for u in sorted({u for u in usernames if usernames.count(u) > 1})]
-    return found
+    return found + config_problems(preset)
 
 
 def main() -> int:

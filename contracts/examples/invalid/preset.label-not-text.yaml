@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Nhãn phải là chữ: true là giá trị của hidden, không phải nhãn.
+name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]
+overrides:
+  vi-du:
+    - { app: supplies-commune, item: stores, kind: label, value: true }
