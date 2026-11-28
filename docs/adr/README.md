@@ -91,6 +91,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0070](0070-in-page-edit-mode.md) | Chế độ Chỉnh sửa trên trang: bản nháp trên trình duyệt, ghi từng thay đổi | Chấp nhận |
 | [0072](0072-drill-down-and-data-quality.md) | Con số trỏ về bản ghi nguồn và quy ước chỉ số chất lượng dữ liệu | Chấp nhận |
 | [0073](0073-in-app-notifications.md) | Thông báo trong ứng dụng: workflow-api quét Flowable, một dòng cho mỗi người nhận, nhận qua subscription | Đề xuất |
+| [0076](0076-branded-vietnamese-login-page.md) | Trang đăng nhập tiếng Việt mang thương hiệu của bản cài: theme Keycloak chỉ CSS, màu sinh khi seed | Đề xuất |
 
 ## Quyết định còn mở
 

@@ -70,6 +70,14 @@ env_value() {
   printf '%s' "${value:-$2}"
 }
 
+# brand.css của theme đăng nhập (ADR 0076) là tệp sinh ra, không nằm trong git; trang đăng nhập liên kết tới nó, thiếu
+# thì smoke báo tài nguyên trang đăng nhập hỏng. Sinh ở đây cho checkout mới hay bản khôi phục chưa chạy `make seed`;
+# seed sinh lại khi thương hiệu đổi.
+ensure_login_brand() {
+  python3 scripts/login-brand.py "$(env_value MORTISE_BRANDING_DIR ./platform/web/brand)/branding.json" \
+    core/keycloak/themes/mortise/login/resources/css/brand.css
+}
+
 # URL công khai trên máy cục bộ phải mang đúng cổng APISIX mở ra máy chủ: lệch nhau thì Keycloak cấp token và chuyển
 # hướng tới một cổng không ai nghe, lỗi chỉ hiện ra lúc đăng nhập (ADR 0058). URL của máy chủ thật thường đứng sau
 # reverse proxy với cổng khác, nên không kiểm.
@@ -93,6 +101,7 @@ main() {
       check_tracing
       ensure_basemap_dir
       check_public_port
+      ensure_login_brand
       if no_build; then
         local services
         mapfile -t services < <(built_services)

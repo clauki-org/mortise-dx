@@ -81,7 +81,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
     ([ADR 0042](adr/0042-passkey-login.md)).
 - **Cấu hình:** `core/keycloak/realm-mortise.json`, được nạp khi Keycloak khởi động lần đầu. Tài khoản demo, khóa OTP
   của người duyệt demo (`DEMO_OTP_SECRET`) và client `mortise-test` do `scripts/seed.sh` tạo, không nằm trong tệp
-  realm. `make otp` in mã OTP hiện tại của người duyệt demo.
+  realm. `make otp` in mã OTP hiện tại của người duyệt demo. Theme đăng nhập ở `core/keycloak/themes/mortise/`;
+  `make seed` sinh `brand.css` của nó từ thương hiệu của bản cài ([ADR 0076](adr/0076-branded-vietnamese-login-page.md)).
 - **Xem:** `http://127.0.0.1:8081/auth/admin`, tài khoản `admin`, mật khẩu `KEYCLOAK_ADMIN_PASSWORD`. Đường dẫn này
   bị chặn khi đi qua cổng. Keycloak đang chạy chế độ `start-dev`, chỉ dành cho phát triển.
 

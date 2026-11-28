@@ -1,6 +1,10 @@
 {
   "realm": "mortise",
   "displayName": "Mortise DX",
+  "loginTheme": "mortise",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["vi"],
+  "defaultLocale": "vi",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,

@@ -82,6 +82,9 @@ services:
       MORTISE_PUBLIC_URL: ${MORTISE_PUBLIC_URL:-http://localhost:9080}
     volumes:
       - ./core/keycloak/realm-mortise.json:/opt/keycloak/data/import/realm-mortise.json:ro
+      # Theme đăng nhập (ADR 0076). start-dev tắt bộ đệm theme, nên brand.css do `make seed` ghi lại có hiệu lực ở
+      # lần tải trang sau, không cần khởi động lại Keycloak.
+      - ./core/keycloak/themes/mortise:/opt/keycloak/themes/mortise:ro
     ports:
       - "127.0.0.1:${KEYCLOAK_ADMIN_PORT:-8081}:8080"
     depends_on:
