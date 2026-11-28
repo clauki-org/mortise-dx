@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Mẫu" cho gói giao việc, theo contracts/seed.schema.json: tên việc và hạn
+# đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (scripts/app-seed.py); chạy lại
+# không tạo bản trùng. Mọi việc đều chưa ai nhận: người nhận do token của người chuyển thẻ đặt, bộ nạp không đặt thay
+# được. Việc có hạn trong quá khứ hiện ở thẻ "Quá hạn" ngay sau khi nạp.
+
+xa-a:
+  account: admin.a
+  tables:
+    - table: tasks
+      key: [title]
+      rows:
+        - { title: Kiểm kê tài sản quý IV, priority: high, due_on: "2026-12-15",
+            description: Đối chiếu sổ tài sản với thực tế tại các phòng làm việc. }
+        - { title: Tổng hợp báo cáo tháng 11, priority: normal, due_on: "2026-11-25",
+            related_label: Báo cáo định kỳ tháng 11 }
+        - { title: Cập nhật danh bạ điện thoại nội bộ, priority: low, due_on: "2026-11-20" }
+        - { title: Chuẩn bị phòng họp giao ban tuần, priority: normal, due_on: "2026-12-05" }
+xa-b:
+  account: admin.b
+  tables:
+    - table: tasks
+      key: [title]
+      rows:
+        - { title: Rà soát hồ sơ lưu trữ năm 2025, priority: normal, due_on: "2026-12-20" }
+        - { title: Gửi kế hoạch công tác tháng 12, priority: high, due_on: "2026-11-26" }

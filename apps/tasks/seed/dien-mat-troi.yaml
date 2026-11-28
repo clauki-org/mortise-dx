@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Mẫu" (doanh nghiệp hư cấu) cho gói giao việc, theo
+# contracts/seed.schema.json: việc nội bộ đặt ra để minh họa. Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài
+# `dien-mat-troi` tạo; tệp này không mang tên demo.yaml nên không nằm trong `make seed-demo` của bản cài chính quyền.
+# Mọi việc chưa ai nhận, như seed/demo.yaml. Chạy lại không tạo bản trùng.
+
+dmt:
+  account: admin.dmt
+  tables:
+    - table: tasks
+      key: [title]
+      rows:
+        - { title: Lập kế hoạch bảo dưỡng định kỳ quý I, priority: high, due_on: "2026-12-18" }
+        - { title: Cập nhật bảng giá lắp đặt, priority: normal, due_on: "2026-11-24",
+            related_label: Bảng giá năm 2027 }
+        - { title: Đặt lịch đào tạo an toàn trên mái, priority: normal, due_on: "2026-12-08" }

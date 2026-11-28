@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo gói theo contracts/app.schema.json; `make check-fast` kiểm. Gói chỉ gồm tệp khai báo (ADR 0022):
+# scripts/app.sh đọc tệp này để chạy migration, áp quyền Hasura và nạp menu. Dữ liệu demo ở seed/.
+#
+# Gói giao việc dùng chung, không gắn ngành: lãnh đạo đưa việc lên bảng, cán bộ tự nhận bằng cách chuyển thẻ, báo
+# xong, lãnh đạo xác nhận. Đây là việc giao ngoài quy trình, khác bảng việc của các bước BPMN trong khung giao diện;
+# nhãn menu cũng khác để hai mục không trùng tên.
+
+id: tasks
+name: Giao việc
+version: 0.1.0
+description: >-
+  Bảng Kanban và lịch theo hạn cho việc giao trong đơn vị: lãnh đạo thêm việc, cán bộ chuyển thẻ để nhận việc, chỉ
+  lãnh đạo xác nhận xong; số việc quá hạn trên bảng điều hành bấm được để mở đúng các việc đó.
+database:
+  schema: app_tasks
+  migrations: schema/migrations
+hasura: hasura
+menu:
+  - id: board
+    label: Giao việc
+    component: catalog
+    config: catalog/tasks.yaml
+    icon: list
+  - id: task
+    label: Thêm việc
+    component: form
+    config: forms/task.yaml
+    icon: form
+    roles: [manager]
+  - id: mine
+    label: Việc tôi đã nhận
+    component: catalog
+    config: catalog/my-tasks.yaml
+    icon: list
+  - id: dashboard
+    label: Bảng điều hành giao việc
+    component: dashboard
+    config: dashboards/overview.yaml
+    icon: chart
