@@ -100,7 +100,7 @@ echo "keycloak: mortise-web đăng nhập được từ ${web_urls[*]}"
 # Tên org trên trang đăng nhập của Keycloak lấy từ thương hiệu của bản cài (MORTISE_BRANDING_DIR, ADR 0043), để hai
 # bản cài cạnh nhau không cùng hiện "Mortise DX". Đặt ở seed vì tệp realm chỉ nạp ở lần khởi động đầu và mỗi bản cài
 # có Keycloak riêng. displayNameHtml ghi chữ đã thoát HTML: Keycloak ưu tiên trường này, và để nguyên giá trị cũ thì
-# tên cũ vẫn hiện. Logo không đưa vào đây: bộ lọc HTML của Keycloak có giữ thẻ ảnh hay không chưa kiểm.
+# tên cũ vẫn hiện. Logo không đưa vào đây mà do theme đăng nhập vẽ (bên dưới).
 brand_file="${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json"
 if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$brand_file"); then
   echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
@@ -109,6 +109,17 @@ fi
 kc update realms/mortise -s "displayName=$org_name" \
   -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null
 echo "keycloak: trang đăng nhập mang tên $org_name"
+
+# Theme đăng nhập tiếng Việt mang màu và logo của bản cài (ADR 0076). Realm đã có thì --import-realm bỏ qua tệp realm,
+# nên seed đặt lại các trường này cho bản cài dựng trước theme. Chỉ một ngôn ngữ: có thêm "en" thì trình duyệt gửi
+# Accept-Language tiếng Anh nhận trang tiếng Anh, vì Keycloak chỉ dùng defaultLocale khi không khớp ngôn ngữ nào.
+kc update realms/mortise -s loginTheme=mortise -s internationalizationEnabled=true \
+  -s 'supportedLocales=["vi"]' -s defaultLocale=vi >/dev/null
+# brand.css nằm trong checkout, thư mục theme gắn vào Keycloak chỉ đọc; mỗi bản cài là một checkout nên mỗi bản có
+# tệp riêng (ADR 0058).
+uv run --quiet --no-project python scripts/login-brand.py "$brand_file" \
+  core/keycloak/themes/mortise/login/resources/css/brand.css
+echo "keycloak: trang đăng nhập dùng theme mortise, tiếng Việt, màu của $brand_file"
 
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
 # trò này để tenant tự sửa dữ liệu cấu hình của mình, ví dụ phân công cán bộ. admin.tinh sửa bảng phân cấp thẩm quyền

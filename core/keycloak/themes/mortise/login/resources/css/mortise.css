@@ -1,0 +1,60 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Trang đăng nhập mang thương hiệu của bản cài (ADR 0076). Màu và logo đọc từ biến --mortise-* do brand.css khai;
+ * brand.css sinh từ branding.json khi `make seed`. Mỗi var() có giá trị dự phòng là màu mặc định của Mortise DX
+ * (blue sắc 8, như theme.ts của giao diện): brand.css thiếu hay chưa sinh thì trang vẫn đạt AA. Không khai mặc định
+ * trên :root ở đây, vì :root của tệp này sẽ đè giá trị trùng độ ưu tiên nếu thứ tự tệp đổi.
+ */
+
+/* Nền ảnh tối của Keycloak thay bằng nền trang của bản cài; chữ trên nền đó là chữ tối, nên tên org ở đầu trang
+ * dùng màu chữ của giao diện (gray.9 trên nền gray.0, trắng hay sắc 0 đều trên 14:1). */
+.login-pf body {
+  background: var(--mortise-page-background, #f8f9fa);
+  color: #212529;
+}
+
+/* Thanh màu trên thẻ đăng nhập và màu chính của PatternFly (viền ô đang chọn, liên kết, nút chính). */
+:root {
+  --keycloak-card-top-color: var(--mortise-primary, #1971c2);
+  --pf-v5-global--primary-color--100: var(--mortise-primary, #1971c2);
+  --pf-v5-global--primary-color--200: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-global--link--Color: var(--mortise-primary, #1971c2);
+  --pf-v5-global--link--Color--hover: var(--mortise-primary-hover, #1864ab);
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--mortise-primary, #1971c2);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--Color: #fff;
+}
+
+/* Tên org (displayNameHtml của realm, do seed đặt) và logo phía trên. Logo là ảnh nền của một khối rỗng nên trình
+ * đọc màn hình chỉ đọc tên; không có logo thì khối cao 0. */
+#kc-header-wrapper {
+  color: #212529;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  display: block;
+  height: var(--mortise-logo-size, 0);
+  margin: 0 auto var(--mortise-logo-gap, 0);
+  background: var(--mortise-logo, none) center / contain no-repeat;
+}
+
+/* Màn hình hẹp: PatternFly chỉ dựng lưới hai cột từ 1200px, dưới đó thẻ chiếm cả bề ngang; chừa lề cho tên dài. */
+@media (max-width: 575px) {
+  #kc-header-wrapper {
+    font-size: 1.25rem;
+    padding-inline: 1rem;
+  }
+}
