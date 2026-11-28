@@ -17,6 +17,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của
   từng người tới khi họ xác nhận, mỗi người một lần, CSDL từ chối lần hai; Lịch theo ngày diễn ra, bảng điều hành đếm
   lượt xác nhận.
+- Ô chuyển app ở đầu thanh bên; thanh bên chỉ hiện menu của app đang mở, chia nhóm theo loại (Danh mục, Theo dõi,
+  Bảng điều hành, ...). Biểu mẫu tạo mới của ba gói rời menu, thành nút trên danh sách hay trang theo dõi liên quan
+  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).
