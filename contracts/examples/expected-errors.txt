@@ -138,6 +138,8 @@ branding.nine-shades.json	$.color	['#fff8f0', '#ffecd6', '#ffd6ad', '#ffbd80', '
 branding.radius-not-allowed.json	$.radius	5 is not one of [6, 4, 8]
 branding.shade-not-hex.json	$.secondary_color[9]	'orange' does not match '^#[0-9a-fA-F]{6}$'
 branding.unknown-font.json	$.font	'Comic Sans MS' is not one of ['be-vietnam-pro', 'system']
+branding.welcome-contact-without-value.json	$.welcome.contacts[0]	'value' is a required property
+branding.welcome-link-not-https.json	$.welcome.links[0].url	'javascript:alert(1)' does not match '^https://[^\\\\s]+$'
 catalog.add-form-unknown-field-type.yaml	$.detail.children[0].add.form.fields[0].type	'no-such-type' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'choice']
 catalog.edit-missing-label.yaml	$.detail.edit	'label' is a required property
 catalog.unknown-variant.yaml	$.variant	'timeline' is not one of ['table', 'cards', 'kanban', 'calendar']
@@ -150,3 +152,4 @@ catalog.calendar-unknown-key.yaml	$.calendar	Additional properties are not allow
 catalog.import-missing-max-rows.yaml	$.detail.children[0].import	'max_rows' is a required property
 catalog.import-too-many-rows.yaml	$.detail.children[0].import.max_rows	1001 is greater than the maximum of 1000
 catalog.preset-without-where.yaml	$.presets.retired	'where' is a required property
+welcome-apps.tenant-id.json	$.apps[0]	Additional properties are not allowed ('tenant_id' was unexpected)

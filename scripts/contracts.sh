@@ -261,6 +261,7 @@ done
 # của màu trong BRAND_COLORS, một màu thêm vào schema mà quên ở đó sẽ qua mà chưa ai đo.
 "${checker[@]}" --schemafile contracts/branding.schema.json contracts/examples/branding.example.json \
   platform/web/brand/branding.json presets/*/*/branding.json
+"${checker[@]}" --schemafile contracts/welcome-apps.schema.json contracts/examples/welcome-apps.example.json
 # Mỗi danh sách giá trị của biến giao diện (ADR 0063) cũng phải trùng: themeTokens.test.tsx đo mọi tổ hợp của danh
 # sách trong branding.ts, giá trị chỉ có ở schema thì chưa ai đo.
 # $defs là tên khóa của JSON Schema, không phải biến shell.
@@ -416,17 +417,18 @@ reject contracts/seed.schema.json contracts/examples/invalid/seed.*.yaml
 reject contracts/component.schema.json contracts/examples/invalid/component.*.yaml
 reject contracts/device-message.schema.json contracts/examples/invalid/device-message.*.json
 reject contracts/branding.schema.json contracts/examples/invalid/branding.*.json
+reject contracts/welcome-apps.schema.json contracts/examples/invalid/welcome-apps.*.json
 # Các mẫu tên ở trên quyết định tệp nào được kiểm. Tệp đặt sai tên sẽ nằm trong invalid/
 # mà chưa từng bị kiểm, nên phải báo lỗi thay vì bỏ qua.
 for file in contracts/examples/invalid/*; do
   case "${file##*/}" in
     token-claims.*.json | service-token-claims.*.json | device-message.*.json | app.*.yaml | workflow.*.yaml | catalog.*.yaml | \
-    documents.*.yaml | component.*.yaml | branding.*.json | \
+    documents.*.yaml | component.*.yaml | branding.*.json | welcome-apps.*.json | \
     threshold-rule.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
     cases.*.yaml | dashboard.*.yaml | page.*.yaml) ;;
     *)
       echo "$file không được kiểm: tên phải theo mẫu" \
-        "<token-claims|service-token-claims|device-message|branding>.<lỗi>.json hoặc" \
+        "<token-claims|service-token-claims|device-message|branding|welcome-apps>.<lỗi>.json hoặc" \
         "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|authority|assistant|knowledge|seed>.<lỗi>.yaml." >&2
       exit 1
       ;;

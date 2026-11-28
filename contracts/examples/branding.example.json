@@ -2,5 +2,14 @@
   "name": "Cổng số Tỉnh Thanh Lam",
   "short_name": "Tỉnh Thanh Lam",
   "logo": "/brand/logo.svg",
-  "color": "indigo"
+  "color": "indigo",
+  "welcome": {
+    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Mẫu (hư cấu).",
+    "contacts": [
+      { "label": "Điện thoại", "value": "0000 000 000 (số hư cấu)" },
+      { "label": "Thư điện tử", "value": "lienhe@tinh-mau.example.invalid" }
+    ],
+    "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 17:00"],
+    "links": [{ "label": "Trang thông tin", "url": "https://tinh-mau.example.invalid/" }]
+  }
 }

@@ -1,0 +1,8 @@
+{
+  "name": "Cổng số Tỉnh Mẫu",
+  "short_name": "Tỉnh Mẫu",
+  "color": "blue",
+  "welcome": {
+    "links": [{ "label": "Trang thông tin", "url": "javascript:alert(1)" }]
+  }
+}
