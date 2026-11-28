@@ -53,7 +53,8 @@ def main() -> int:
     directory = os.path.dirname(args.app)
     try:
         app = read_yaml(args.app)
-        # Chỉ mục menu, không gồm khối: khối không có địa chỉ để mở như một trang biểu mẫu đứng riêng.
+        # Chỉ mục menu, không gồm khối: khối là phần đặt trong trang (ADR 0061), không phải trang đứng riêng
+        # mà nút dẫn người dùng tới.
         menu = {entry["id"]: entry["component"] for entry in app.get("menu", [])}
         base = args.configs or directory
         paths = {entry["id"]: os.path.join(base, entry["config"]) for entry in entries(app)}

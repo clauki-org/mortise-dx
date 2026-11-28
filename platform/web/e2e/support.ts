@@ -202,8 +202,10 @@ async function chooseAppWith(page: Page, label: string) {
     const app = appList(page).getByRole("link").nth(index);
     const href = (await app.getAttribute("href")) ?? "";
     await app.click();
-    // Thanh bên đổi theo đường dẫn trong cùng lần vẽ, nên khi địa chỉ đã đổi thì mục của app đã có trên thanh bên.
-    await expect.poll(() => new URL(page.url()).pathname).toBe(href);
+    // Chờ chính thanh bên đổi sang mục của app vừa chọn, không chờ thanh địa chỉ: địa chỉ có thể đổi trước khi thanh
+    // bên vẽ lại, đếm lúc đó là đếm mục của app cũ.
+    const prefix = `/apps/${href.split("/")[2] ?? ""}/`;
+    await expect(sidebar(page).locator(`a[href^="${prefix}"]`).first()).toBeAttached();
     if ((await link.count()) > 0) return;
   }
   throw new Error(`Không app nào trên ô chuyển app có mục menu "${label}"`);
