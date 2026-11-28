@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Danh mục thư mục → tài liệu → các bản tệp, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `folders` và `make check-fast` kiểm. Nút thêm tài liệu và nút tải bản tệp gửi vai trò user, nên dùng được ở thư mục
+# mở và thư mục riêng của người đang xem; ở thư mục dùng chung Hasura từ chối, lãnh đạo nộp ở mục "Sổ tài liệu"
+# (catalog/register.yaml). Thư mục riêng của người khác không có trong danh sách: Hasura lọc trước khi trả.
+
+title: Ổ đĩa đơn vị
+description: Thư mục dùng chung do lãnh đạo nộp, thư mục mở cho mọi người, và thư mục riêng chỉ người tạo thấy.
+source: app_drive_folders
+key: code
+fields:
+  - { name: name, label: Tên thư mục }
+  - { name: code, label: Mã }
+  - name: kind
+    label: Loại
+    choices:
+      - { value: shared, label: "Dùng chung, lãnh đạo nộp", tone: info }
+      - { value: open, label: "Mở, mọi người nộp", tone: ok }
+      - { value: private, label: Của tôi, tone: neutral }
+  - { name: created_by_name, label: Người tạo }
+  - { name: created_at, label: Ngày tạo, type: datetime }
+list:
+  columns: [name, code, kind, created_by_name]
+  search: [name, code]
+  filters: [kind]
+detail:
+  title: name
+  children:
+    - id: documents
+      label: Tài liệu
+      via: folder_code
+      source: app_drive_documents
+      fields:
+        - { name: title, label: Tên tài liệu }
+        - { name: doc_no, label: Số văn bản }
+        - name: status
+          label: Trạng thái
+          choices:
+            - { value: draft, label: Bản nháp, tone: neutral }
+            - { value: effective, label: Đang hiệu lực, tone: ok }
+            - { value: superseded, label: Đã thay thế, tone: warn }
+        - { name: issued_on, label: Ngày ban hành, type: date }
+        - { name: created_by_name, label: Người nộp }
+        - { name: created_at, label: Ngày nộp, type: datetime }
+      list:
+        columns: [title, doc_no, status, issued_on, created_by_name]
+        search: [title, doc_no]
+        filters: [status]
+        sort: { field: created_at, direction: desc }
+      # Người thường không đặt trạng thái: tài liệu nộp ở đây là bản nháp, lãnh đạo ban hành ở "Sổ tài liệu".
+      add:
+        label: Thêm tài liệu
+        parent: name
+        form:
+          title: Thêm tài liệu vào thư mục
+          fields: &document_input
+            - { name: title, label: Tên tài liệu, type: string, required: true, max_length: 300 }
+            - { name: doc_no, label: Số văn bản, type: string, max_length: 100 }
+            - { name: issued_on, label: Ngày ban hành, type: date }
+          submit: { label: Thêm, insert: app_drive_documents }
+          done: { message: Đã thêm tài liệu; mở tài liệu ở bảng bên dưới để tải tệp lên. }
+      detail:
+        title: title
+        edit:
+          label: Sửa
+          form:
+            title: Sửa tài liệu
+            fields: *document_input
+            submit: { label: Lưu, update: app_drive_documents, version: updated_at }
+            done: { message: Đã lưu tài liệu. }
+        documents:
+          title: Các bản của tài liệu
+          source: app_drive_document_files
+          via: document_id
+          file: file_id
+          fields:
+            - { name: note, label: Ghi chú }
+            - { name: created_by_name, label: Người tải lên }
+            - { name: created_at, label: Ngày tải lên, type: datetime }
+          sort: { field: created_at, direction: desc }
+          upload:
+            label: Tải lên bản mới
+            note: note

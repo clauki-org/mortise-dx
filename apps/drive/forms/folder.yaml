@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu tạo thư mục dùng chung hay thư mục mở theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `folder` (chỉ tenant_admin) và `make check-fast` kiểm. Loại thư mục không đổi được sau khi tạo (hasura/tables.yaml).
+
+title: Tạo thư mục dùng chung
+description: Thư mục dùng chung chỉ lãnh đạo, quản trị nộp tài liệu; thư mục mở thì mọi người trong đơn vị nộp được.
+role: tenant_admin
+fields:
+  - { name: code, label: Mã thư mục, type: string, required: true, max_length: 50 }
+  - { name: name, label: Tên thư mục, type: string, required: true, max_length: 200 }
+  - name: kind
+    label: Loại
+    type: choice
+    required: true
+    help: Không đổi được sau khi tạo.
+    choices:
+      - { value: shared, label: "Dùng chung, lãnh đạo nộp" }
+      - { value: open, label: "Mở, mọi người nộp" }
+submit:
+  label: Tạo
+  insert: app_drive_folders
+done:
+  message: Đã tạo thư mục.
+  menu: folders

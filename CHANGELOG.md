@@ -23,6 +23,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   bằng `mortise:notify` trong BPMN. Bản cài có `.env` cũ chạy `make env` rồi `make seed` ([ADR 0073](docs/adr/0073-in-app-notifications.md)).
 - Gói `tasks` ("Giao việc") cho mọi org: lãnh đạo thêm việc, cán bộ chuyển thẻ trên Kanban là nhận việc, chỉ lãnh
   đạo đặt "Xong"; lịch theo hạn, mục "Việc tôi đã nhận", thẻ "Quá hạn" trên bảng điều hành mở đúng các việc đó.
+- **Gói ổ đĩa đơn vị (`drive`):** thư mục dùng chung (lãnh đạo nộp), mở và riêng (chỉ người tạo thấy); mỗi tài liệu
+  giữ mọi bản tệp đã tải lên, tệp nhiễm mã độc bị từ chối, mỗi số văn bản chỉ một bản đang hiệu lực; ai cùng đơn vị
+  biết mã tệp vẫn tải được tệp ([apps/drive/README.md](apps/drive/README.md)).
 
 ## [1.0.0] - 2026-11-28
 

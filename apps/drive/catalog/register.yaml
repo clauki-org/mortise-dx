@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sổ tài liệu cho lãnh đạo, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu `register` (chỉ
+# vai trò manager) và `make check-fast` kiểm. Cùng bảng tài liệu với catalog/folders.yaml, nhưng nút sửa và nút tải
+# bản tệp gửi vai trò manager: lãnh đạo ban hành, chuyển "đã thay thế" và tải bản mới ở mọi thư mục mình thấy, kể cả
+# thư mục dùng chung. Danh sách vẫn đọc bằng vai trò user (ADR 0023), cùng luật thấy với mọi vai trò, nên không có
+# tài liệu nào trong thư mục riêng của người khác.
+
+title: Sổ tài liệu
+description: Mọi tài liệu của đơn vị mà người xem thấy; mỗi số văn bản chỉ một bản đang hiệu lực.
+source: app_drive_documents
+fields:
+  - { name: title, label: Tên tài liệu }
+  - { name: doc_no, label: Số văn bản }
+  - name: status
+    label: Trạng thái
+    choices:
+      - { value: draft, label: Bản nháp, tone: neutral }
+      - { value: effective, label: Đang hiệu lực, tone: ok }
+      - { value: superseded, label: Đã thay thế, tone: warn }
+  - { name: folder_code, label: Mã thư mục }
+  - { name: folder.name, label: Thư mục }
+  - { name: issued_on, label: Ngày ban hành, type: date }
+  - { name: created_by_name, label: Người nộp }
+  - { name: created_at, label: Ngày nộp, type: datetime }
+list:
+  columns: [title, doc_no, status, folder_code, issued_on]
+  search: [title, doc_no]
+  filters: [status]
+  sort: { field: created_at, direction: desc }
+detail:
+  title: title
+  edit:
+    label: Sửa, đổi trạng thái
+    form:
+      title: Sửa tài liệu
+      role: manager
+      fields:
+        - { name: title, label: Tên tài liệu, type: string, required: true, max_length: 300 }
+        - name: doc_no
+          label: Số văn bản
+          type: string
+          max_length: 100
+          help: >-
+            Văn bản đang hiệu lực phải có số; mỗi số chỉ một bản đang hiệu lực, chuyển bản cũ sang "Đã thay thế"
+            trước.
+        - name: status
+          label: Trạng thái
+          type: choice
+          required: true
+          choices:
+            - { value: draft, label: Bản nháp }
+            - { value: effective, label: Đang hiệu lực }
+            - { value: superseded, label: Đã thay thế }
+        - { name: issued_on, label: Ngày ban hành, type: date }
+      submit: { label: Lưu, update: app_drive_documents, version: updated_at }
+      done: { message: Đã lưu tài liệu. }
+  documents:
+    title: Các bản của tài liệu
+    source: app_drive_document_files
+    via: document_id
+    file: file_id
+    fields:
+      - { name: note, label: Ghi chú }
+      - { name: created_by_name, label: Người tải lên }
+      - { name: created_at, label: Ngày tải lên, type: datetime }
+    sort: { field: created_at, direction: desc }
+    upload:
+      label: Tải lên bản mới
+      role: manager
+      note: note
