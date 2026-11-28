@@ -1,0 +1,146 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bảng của gói mà Hasura đăng ký và quyền trên chúng; cùng định dạng và cùng cách kiểm như core/hasura/tables.yaml.
+# make app-install áp khi cài gói, bỏ đăng ký khi gỡ. Mọi quyền lọc theo tenant trong token, và mọi vai trò cùng
+# một luật thấy: thư mục riêng (private) chỉ người tạo thấy, kể cả lãnh đạo và quản trị. Tài liệu và các bản tệp lọc
+# qua quan hệ tới thư mục; thiếu bước này, đọc thẳng GraphQL theo mã tài liệu hay mã thư mục sẽ lộ thư mục riêng.
+#   user          tạo thư mục riêng của mình; nộp tài liệu, tải bản tệp vào thư mục mở hay thư mục riêng của mình;
+#                 sửa tài liệu mình nộp; không đặt được trạng thái (tài liệu của user luôn là bản nháp)
+#   manager       nộp, sửa, đổi trạng thái tài liệu và tải bản tệp ở mọi thư mục mình thấy
+#   tenant_admin  như manager, thêm tạo thư mục dùng chung, mở; xóa thư mục trống và tài liệu còn là bản nháp
+# Bản tệp (document_files) không ai sửa hay xóa được: bản mới là một dòng thêm, bản cũ vẫn còn.
+#
+# Giới hạn phải nói trước (ADR 0041): quyền ở đây chặn việc thấy dòng nối, không chặn tải tệp. files-api trả nội dung
+# tệp cho mọi người cùng tenant biết mã tệp, nên ai đã có mã tệp của một tài liệu trong thư mục riêng vẫn tải được.
+
+- table: { schema: app_drive, name: folders }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &folder_columns [id, tenant_id, code, name, kind, created_by, created_by_name, created_at]
+        filter: &folder_visible
+          _and:
+            - &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+            - &not_others_private { _or: [{ kind: { _neq: private } }, { created_by: { _eq: X-Hasura-User-Id } }] }
+    - role: manager
+      permission: { columns: *folder_columns, filter: *folder_visible }
+    - role: tenant_admin
+      permission: { columns: *folder_columns, filter: *folder_visible }
+  # Người thường chỉ tạo được thư mục riêng: kind do quyền đặt, không nằm trong cột ghi được. Không ai đổi được kind
+  # về sau (không có quyền sửa): đổi thư mục riêng thành mở sẽ lộ mọi tài liệu trong đó.
+  insert_permissions:
+    - role: user
+      permission:
+        columns: [code, name]
+        check: *tenant
+        set:
+          tenant_id: X-Hasura-Tenant-Id
+          kind: private
+          created_by: X-Hasura-User-Id
+          created_by_name: X-Hasura-User-Name
+    - role: tenant_admin
+      permission:
+        columns: [code, name, kind]
+        check: *tenant
+        set: &stamp { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id, created_by_name: X-Hasura-User-Name }
+  # Thư mục còn tài liệu không xóa được: khóa ngoại RESTRICT của documents.
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *folder_visible }
+
+- table: { schema: app_drive, name: documents }
+  object_relationships:
+    - name: folder
+      using:
+        manual_configuration:
+          remote_table: { schema: app_drive, name: folders }
+          column_mapping: { tenant_id: tenant_id, folder_code: code }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &document_columns [id, tenant_id, folder_code, title, doc_no, status, issued_on, created_by,
+                                    created_by_name, created_at, updated_at]
+        filter: &document_visible { _and: [*tenant, { folder: *not_others_private }] }
+    - role: manager
+      permission: { columns: *document_columns, filter: *document_visible }
+    - role: tenant_admin
+      permission: { columns: *document_columns, filter: *document_visible }
+  # Thư mục người thường nộp được: thư mục mở, hay thư mục riêng do chính mình tạo. Thư mục dùng chung (shared) chỉ
+  # lãnh đạo, quản trị nộp. status không nằm trong cột của user: chỉ mục "một bản hiệu lực mỗi số" xét cả thư mục
+  # riêng, nên người thường đặt được hiệu lực thì chặn được số văn bản của lãnh đạo.
+  insert_permissions:
+    - role: user
+      permission:
+        columns: [folder_code, title, doc_no, issued_on]
+        check: &user_writable
+          _and:
+            - *tenant
+            - folder:
+                _or:
+                  - { kind: { _eq: open } }
+                  - { _and: [{ kind: { _eq: private } }, { created_by: { _eq: X-Hasura-User-Id } }] }
+        set: *stamp
+    - role: manager
+      permission:
+        columns: &document_input [folder_code, title, doc_no, status, issued_on]
+        check: *document_visible
+        set: *stamp
+    - role: tenant_admin
+      permission: { columns: *document_input, check: *document_visible, set: *stamp }
+  # Thư mục của tài liệu không đổi được: chuyển tài liệu sang thư mục khác là cách đi vòng luật nộp của thư mục.
+  update_permissions:
+    - role: user
+      permission:
+        columns: &document_edit [title, doc_no, issued_on]
+        filter: &own_writable { _and: [*user_writable, { created_by: { _eq: X-Hasura-User-Id } }] }
+        check: *own_writable
+    - role: manager
+      permission:
+        columns: &document_status_edit [title, doc_no, status, issued_on]
+        filter: *document_visible
+        check: *document_visible
+    - role: tenant_admin
+      permission: { columns: *document_status_edit, filter: *document_visible, check: *document_visible }
+  # Chỉ bản nháp xóa được, để dọn tài liệu nộp nhầm; xóa kéo theo các bản tệp (CASCADE), nhật ký giữ dòng đã xóa.
+  # Tài liệu đang hiệu lực hay đã thay thế không xóa được, nhưng lãnh đạo đổi được trạng thái về nháp, nên với lãnh
+  # đạo và quản trị đây là quy ước có nhật ký, không phải khóa tuyệt đối.
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: { _and: [*document_visible, { status: { _eq: draft } }] } }
+
+- table: { schema: app_drive, name: document_files }
+  object_relationships:
+    - name: document
+      using:
+        manual_configuration:
+          remote_table: { schema: app_drive, name: documents }
+          column_mapping: { tenant_id: tenant_id, document_id: id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &file_columns [id, tenant_id, document_id, file_id, note, created_by, created_by_name, created_at]
+        filter: &file_visible { _and: [*tenant, { document: { folder: *not_others_private } }] }
+    - role: manager
+      permission: { columns: *file_columns, filter: *file_visible }
+    - role: tenant_admin
+      permission: { columns: *file_columns, filter: *file_visible }
+  # Tải bản tệp theo đúng luật nộp tài liệu của thư mục: người thường tải được vào tài liệu ở thư mục mở hay thư mục
+  # riêng của mình, không tải được vào tài liệu của thư mục dùng chung.
+  insert_permissions:
+    - role: user
+      permission:
+        columns: &file_input [document_id, file_id, note]
+        check:
+          _and:
+            - *tenant
+            - document:
+                folder:
+                  _or:
+                    - { kind: { _eq: open } }
+                    - { _and: [{ kind: { _eq: private } }, { created_by: { _eq: X-Hasura-User-Id } }] }
+        set: *stamp
+    - role: manager
+      permission: { columns: *file_input, check: *file_visible, set: *stamp }
+    - role: tenant_admin
+      permission: { columns: *file_input, check: *file_visible, set: *stamp }
