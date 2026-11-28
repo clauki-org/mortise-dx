@@ -10,8 +10,8 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Demo cần hai org chạy cạnh nhau trên một máy: chính quyền "Tỉnh Mẫu" và "Công ty Điện mặt trời Mẫu" (cả hai hư cấu),
-mỗi org một bản cài riêng: CSDL, Keycloak, cổng riêng, khác thương hiệu, khác bộ gói, cùng mã nguồn.
+Demo cần hai org chạy cạnh nhau trên một máy: chính quyền "Tỉnh Thanh Lam" và "Công ty Điện mặt trời Lam Nguyên" (cả hai
+hư cấu), mỗi org một bản cài riêng: CSDL, Keycloak, cổng riêng, khác thương hiệu, khác bộ gói, cùng mã nguồn.
 
 Trước quyết định này, `compose.yaml` viết cứng tên dự án `mortise` và cổng 9080 của APISIX trên máy chủ; Alloy lọc log
 theo nhãn dự án `mortise`. Các cổng quản trị khác đã đọc từ `.env`. Hai checkout cùng tên dự án là một bản cài: lệnh
@@ -50,20 +50,21 @@ gói, nạp dữ liệu demo; mọi bước chạy lại được. Lệnh dừng
 có `CONFIRM=yes`.
 
 **Tài khoản của mẫu cộng thêm vào tài khoản của lõi.** `make seed` luôn tạo tài khoản và tenant demo của lõi ("Tỉnh
-Mẫu"), vì `make smoke` và smoke của gói đăng nhập bằng chúng; tenant và tài khoản của mẫu (`MORTISE_PRESET`) được tạo
-thêm, trước khi deploy quy trình mẫu và cài gói, vì cả hai chỉ nạp cho tenant đã có.
+Thanh Lam"), vì `make smoke` và smoke của gói đăng nhập bằng chúng; tenant và tài khoản của mẫu (`MORTISE_PRESET`) được
+tạo thêm, trước khi deploy quy trình mẫu và cài gói, vì cả hai chỉ nạp cho tenant đã có.
 
 Hai mẫu đầu: `chinh-quyen` (gói cơ sở vật chất xã và kho vật tư, dữ liệu demo của hai gói, thương hiệu "Cổng số Tỉnh
-Mẫu") và `dien-mat-troi` bản tối thiểu (tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`; gói kho vật tư với dữ
-liệu kho của công ty; thương hiệu "Công ty Điện mặt trời Mẫu"). Gói kho dùng chung và gói vận hành hiện trường sẽ được
-thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
+Thanh Lam") và `dien-mat-troi` bản tối thiểu (tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`; gói kho vật tư
+với dữ liệu kho của công ty; thương hiệu "Công ty Điện mặt trời Lam Nguyên"). Gói kho dùng chung và gói vận hành hiện
+trường sẽ được thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
 
 ## Hệ quả
 
 - Mỗi bản cài chạy đủ bộ dịch vụ của lõi với CSDL và volume riêng. RAM đo ngày 2026-11-27 bằng `docker stats
-  --no-stream`, hai bản chạy cùng lúc, không bật profile `ai` hay `observability`: 2,5 GiB cho bản Tỉnh Mẫu (hai gói), 3,8 GiB cho bản công ty (một gói, vừa khởi động).
-- Bản cài thứ hai cũng có tài khoản và tenant demo của "Tỉnh Mẫu". Tách tài khoản kiểm thử của lõi khỏi tài khoản demo
-  để bản cài của công ty chỉ có tenant của mình là việc sau.
+  --no-stream`, hai bản chạy cùng lúc, không bật profile `ai` hay `observability`: 2,5 GiB cho bản Tỉnh Thanh Lam
+  (hai gói), 3,8 GiB cho bản công ty (một gói, vừa khởi động).
+- Bản cài thứ hai cũng có tài khoản và tenant demo của "Tỉnh Thanh Lam". Tách tài khoản kiểm thử của lõi khỏi tài khoản
+  demo để bản cài của công ty chỉ có tenant của mình là việc sau.
 - Hai checkout dùng chung tên image tự dựng (`mortise.invalid/<dịch vụ>:dev`), và `up` không dựng lại image đã có. Hai
   checkout ở hai commit khác nhau thì đặt `MORTISE_VERSION` khác nhau trong `.env` để mỗi bản cài dựng image của mình.
 - `make seed` ghi đè danh sách địa chỉ đăng nhập của client giao diện: địa chỉ thêm tay trên trang quản trị Keycloak

@@ -93,7 +93,8 @@ check "manager.a không tạo được kho (chỉ đọc)" \
   "$(errors "$(gql "$manager_a" "$insert_store" "{\"code\":\"$code-m\"}" manager)")" true
 check "user.a không tự nhận vai trò tenant_admin khi token không có" \
   "$(errors "$(gql "$user_a" "$insert_store" "{\"code\":\"$code-r\"}" "$admin")")" true
-# Mã kho của xã B khác mã của xã A, để thử đặt vật tư của xã A vào một mã kho chỉ có ở xã B.
+# Mã kho của xã Thanh Tây khác mã của xã Thanh Đông, để thử đặt vật tư của xã Thanh Đông vào một mã kho chỉ có ở xã
+# Thanh Tây.
 gql "$admin_b" "$insert_store" "{\"code\":\"$code-b\"}" "$admin" >/dev/null
 
 stores='query($code: String!) { app_supplies_commune_stores(where: {code: {_like: $code}}, order_by: {code: asc}) {
@@ -101,8 +102,8 @@ stores='query($code: String!) { app_supplies_commune_stores(where: {code: {_like
 codes() {
   gql "$1" "$stores" "{\"code\":\"$code%\"}" "${2:-user}" | jq -c '[.data.app_supplies_commune_stores[].code]'
 }
-check "user.a đọc được kho của xã mình, không thấy kho của xã B" "$(codes "$user_a")" "[\"$code\"]"
-check "user.b không thấy kho của xã A" "$(codes "$user_b")" "[\"$code-b\"]"
+check "user.a đọc được kho của xã mình, không thấy kho của xã Thanh Tây" "$(codes "$user_a")" "[\"$code\"]"
+check "user.b không thấy kho của xã Thanh Đông" "$(codes "$user_b")" "[\"$code-b\"]"
 check "manager.a đọc được kho của xã mình" "$(codes "$manager_a" manager)" "[\"$code\"]"
 
 insert_item='mutation($store: String!, $code: String!, $quantity: numeric!) {
@@ -114,7 +115,7 @@ item() { # TOKEN KHO MÃ SỐ_LƯỢNG
 out=$(item "$admin_a" "$code" "$code" 5)
 check "admin.a thêm mặt hàng vào kho của xã mình" "$(errors "$out")" false
 item_a=$(jq -r '.data.insert_app_supplies_commune_items_one.id' <<<"$out")
-check "Khóa ngoại ghép: admin.a không đặt được mặt hàng vào kho chỉ có ở xã B" \
+check "Khóa ngoại ghép: admin.a không đặt được mặt hàng vào kho chỉ có ở xã Thanh Tây" \
   "$(errors "$(item "$admin_a" "$code-b" "$code" 1)")" true
 check "Tồn đầu âm bị từ chối" "$(errors "$(item "$admin_a" "$code" "$code-neg" -1)")" true
 update_item='mutation($code: String!) { update_app_supplies_commune_items(where: {code: {_eq: $code}},
@@ -151,9 +152,9 @@ check "Xuất đúng số tồn (2) thì qua" "$(errors "$(line "$admin_a" issue
 check "CSDL từ chối bỏ dòng nhập khi tồn sẽ âm" "$(errors "$(gql "$admin_a" 'mutation($code: String!) {
   delete_app_supplies_commune_receipt_lines(where: {receipt_code: {_eq: $code}}) { affected_rows } }' \
   "{\"code\":\"$code\"}" "$admin")")" true
-check "Tồn sau các lần ghi là 0; user.b không thấy tồn của xã A" \
+check "Tồn sau các lần ghi là 0; user.b không thấy tồn của xã Thanh Đông" \
   "$(on_hand "$user_a") $(on_hand "$user_b")" "[0] []"
-check "Khóa ngoại ghép: admin.b không ghi được dòng vào phiếu của xã A" \
+check "Khóa ngoại ghép: admin.b không ghi được dòng vào phiếu của xã Thanh Đông" \
   "$(errors "$(line "$admin_b" issue "$code" 1)")" true
 audit=$(docker compose exec -T postgres psql -qXAt --username hasura --dbname mortise -v code="$code" <<'SQL'
 SELECT tenant_id || ' ' || op FROM core.audit_log
@@ -162,22 +163,22 @@ SQL
 )
 check "Nhật ký ghi dòng phiếu xuất" "$audit" "xa-a INSERT"
 
-# Quản trị xã B nhắm đúng id kho, vật tư của xã A: bộ lọc tenant của quyền sửa, xóa phải làm mutation không chạm dòng
-# nào. Giá trị ghi khác giá trị đang có, để lần đọc lại phát hiện được nếu lọt.
+# Quản trị xã Thanh Tây nhắm đúng id kho, vật tư của xã Thanh Đông: bộ lọc tenant của quyền sửa, xóa phải làm mutation
+# không chạm dòng nào. Giá trị ghi khác giá trị đang có, để lần đọc lại phát hiện được nếu lọt.
 cross() { # TÊN_MUTATION MUTATION ID: in affected_rows khi admin.b chạy
   gql "$admin_b" "$2" "{\"id\":\"$3\"}" "$admin" | jq ".data.$1.affected_rows"
 }
-check "admin.b không sửa được kho của xã A" "$(cross update_app_supplies_commune_stores 'mutation($id: uuid!) {
+check "admin.b không sửa được kho của xã Thanh Đông" "$(cross update_app_supplies_commune_stores 'mutation($id: uuid!) {
   update_app_supplies_commune_stores(where: {id: {_eq: $id}}, _set: {name: "bị sửa"}) { affected_rows } }' \
   "$store_a")" 0
-check "admin.b không sửa được vật tư của xã A" "$(cross update_app_supplies_commune_items 'mutation($id: uuid!) {
+check "admin.b không sửa được vật tư của xã Thanh Đông" "$(cross update_app_supplies_commune_items 'mutation($id: uuid!) {
   update_app_supplies_commune_items(where: {id: {_eq: $id}}, _set: {name: "bị sửa", quantity: 99}) {
     affected_rows } }' "$item_a")" 0
-check "admin.b không xóa được vật tư của xã A" "$(cross delete_app_supplies_commune_items 'mutation($id: uuid!) {
+check "admin.b không xóa được vật tư của xã Thanh Đông" "$(cross delete_app_supplies_commune_items 'mutation($id: uuid!) {
   delete_app_supplies_commune_items(where: {id: {_eq: $id}}) { affected_rows } }' "$item_a")" 0
-check "admin.b không xóa được kho của xã A" "$(cross delete_app_supplies_commune_stores 'mutation($id: uuid!) {
+check "admin.b không xóa được kho của xã Thanh Đông" "$(cross delete_app_supplies_commune_stores 'mutation($id: uuid!) {
   delete_app_supplies_commune_stores(where: {id: {_eq: $id}}) { affected_rows } }' "$store_a")" 0
-check "Kho và vật tư của xã A giữ nguyên sau các lần admin.b thử ghi" "$(gql "$admin_a" 'query($s: uuid!, $i: uuid!) {
+check "Kho và vật tư của xã Thanh Đông giữ nguyên sau các lần admin.b thử ghi" "$(gql "$admin_a" 'query($s: uuid!, $i: uuid!) {
   app_supplies_commune_stores_by_pk(id: $s) { name } app_supplies_commune_items_by_pk(id: $i) { name quantity } }' \
   "{\"s\":\"$store_a\",\"i\":\"$item_a\"}" "$admin" | jq -c '.data |
     [.app_supplies_commune_stores_by_pk.name, .app_supplies_commune_items_by_pk.name,
@@ -199,7 +200,7 @@ check "Menu của gói: user.a thấy ba danh mục, bốn biểu mẫu, trang �
 check "Menu của gói: user.b chỉ thấy mục của xã mình" \
   "$(gql "$user_b" "$menu" | jq -c '[.data.platform_menu_items[].tenant_id] | unique')" '["xa-b"]'
 
-# Đề nghị cấp vật tư: user.a lập, chỉ người duyệt của xã A thấy, duyệt xong thì kết thúc ở nhánh đã duyệt.
+# Đề nghị cấp vật tư: user.a lập, chỉ người duyệt của xã Thanh Đông thấy, duyệt xong thì kết thúc ở nhánh đã duyệt.
 title="Đề nghị kiểm thử $code"
 request() { # TOKEN: lập đề nghị, in mã quy trình
   api "$1" POST "/processes/$process/instances" "{\"variables\": {\"title\": \"$title\", \"storeCode\": \"$code\",
@@ -217,8 +218,8 @@ check "user.a không lập được đề nghị đặt sẵn quyết định c�
 instance=$(request "$user_a")
 task=$(task_of "$manager_a" "$instance")
 check "Đề nghị của user.a tới bảng việc của manager.a" "$([[ -n "$task" ]] && echo yes)" yes
-check "manager.b (xã B) không thấy đề nghị của xã A" "$(task_of "$manager_b" "$instance")" ""
-# Trang "Đề nghị đã lập" (ADR 0032): user.a thấy đề nghị đang chờ bước duyệt; user.b (xã B) nhận 404.
+check "manager.b (xã Thanh Tây) không thấy đề nghị của xã Thanh Đông" "$(task_of "$manager_b" "$instance")" ""
+# Trang "Đề nghị đã lập" (ADR 0032): user.a thấy đề nghị đang chờ bước duyệt; user.b (xã Thanh Tây) nhận 404.
 case_of() { # TOKEN: mã HTTP rồi bước đang chờ, kết quả và tên biến của đề nghị, như người lập thấy
   api "$1" GET "/cases/$instance" | jq -rRs 'split("\n") | .[-1] + " " + ((.[0] | fromjson?) // {} |
     [(.current // [] | map(.step) | join(",")), .outcomeName, (.variables // {} | keys | join(","))] | join(" "))'
@@ -257,8 +258,8 @@ gql "$admin_a" 'mutation($code: String!) {
 gql "$admin_b" "$delete_store" "{\"code\":\"$code-b\"}" "$admin" >/dev/null
 check "Dọn dữ liệu kiểm thử" "$(codes "$admin_a" "$admin") $(codes "$admin_b" "$admin")" "[] []"
 
-# Dữ liệu demo (seed/demo.yaml): xã A hai kho, bốn mặt hàng, tồn giấy A4 ở KHO-A1 là 40 + 20 - 15; xã B một kho, hai
-# mặt hàng; user đọc được các bảng và view tồn kho.
+# Dữ liệu demo (seed/demo.yaml): xã Thanh Đông hai kho, bốn mặt hàng, tồn giấy A4 ở KHO-A1 là 40 + 20 - 15; xã Thanh Tây
+# một kho, hai mặt hàng; user đọc được các bảng và view tồn kho.
 # Chưa nạp thì bỏ qua, để smoke vẫn chạy được trên bản cài không có dữ liệu demo.
 demo='{ app_supplies_commune_stores(where: {code: {_like: "KHO-%"}}) { code }
   app_supplies_commune_items(where: {store_code: {_like: "KHO-%"}}) { code }
@@ -269,8 +270,8 @@ counts() {
       (.app_supplies_commune_stock | map("/" + (.on_hand | tonumber + 0 | tostring)) | join(""))'
 }
 if [[ "$(counts "$user_a")" != "0/0" ]]; then
-  check "Dữ liệu demo xã A: 2 kho, 4 mặt hàng, tồn giấy A4 ở KHO-A1 là 45" "$(counts "$user_a")" "2/4/45"
-  check "Dữ liệu demo xã B: 1 kho, 2 mặt hàng" "$(counts "$user_b")" "1/2"
+  check "Dữ liệu demo xã Thanh Đông: 2 kho, 4 mặt hàng, tồn giấy A4 ở KHO-A1 là 45" "$(counts "$user_a")" "2/4/45"
+  check "Dữ liệu demo xã Thanh Tây: 1 kho, 2 mặt hàng" "$(counts "$user_b")" "1/2"
 else
   echo "SKIP  Dữ liệu demo chưa nạp (make seed-demo)"
 fi

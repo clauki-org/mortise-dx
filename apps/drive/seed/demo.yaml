@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của ổ đĩa hai xã thuộc "Tỉnh Mẫu", theo contracts/seed.schema.json: tên thư mục, tài liệu, số
-# văn bản đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (scripts/app-seed.py);
-# chạy lại không tạo bản trùng. Chỉ có thư mục dùng chung và thư mục mở: thư mục riêng của quản trị thì người khác
-# không thấy, không minh họa được gì. Không có tệp: bộ nạp chỉ gọi GraphQL, không gọi files-api, nên tài liệu demo
-# chưa có bản tệp nào; tải lên trên giao diện. Bản cũ của quy chế đã chuyển "đã thay thế" trước khi bản mới hiệu lực.
+# Dữ liệu demo HƯ CẤU của ổ đĩa hai xã thuộc "Tỉnh Thanh Lam", theo contracts/seed.schema.json: tên thư mục, tài liệu,
+# số văn bản đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã
+# (scripts/app-seed.py); chạy lại không tạo bản trùng. Chỉ có thư mục dùng chung và thư mục mở: thư mục riêng của quản
+# trị thì người khác không thấy, không minh họa được gì. Không có tệp: bộ nạp chỉ gọi GraphQL, không gọi files-api, nên
+# tài liệu demo chưa có bản tệp nào; tải lên trên giao diện. Bản cũ của quy chế đã chuyển "đã thay thế" trước khi bản
+# mới hiệu lực.
 
 xa-a:
   account: admin.a

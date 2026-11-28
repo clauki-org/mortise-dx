@@ -19,7 +19,7 @@ hasura/tables.yaml   bảng, view đăng ký và quyền theo tenant
 catalog/             Bảng tin (bảng, thẻ, Lịch theo ngày diễn ra); Tin cần đọc (nút xác nhận đã đọc)
 forms/post.yaml      biểu mẫu đăng tin
 dashboards/          số tin, số tin phải đọc, lượt xác nhận, lượt xác nhận theo tin
-seed/demo.yaml       dữ liệu demo hư cấu của xã A, xã B
+seed/demo.yaml       dữ liệu demo hư cấu của xã Thanh Đông, xã Thanh Tây
 tests/smoke.sh       kiểm qua cổng; bộ cài gói không đọc tests/
 ```
 
@@ -54,6 +54,6 @@ báo khi có tin mới. Dữ liệu demo chỉ có tin, không có lượt xác 
 
 ```bash
 make app-install APP=bulletin                          # migrate, áp quyền, nạp menu
-make app-smoke APP=bulletin                            # kiểm qua cổng, bằng tài khoản xã A và xã B
+make app-smoke APP=bulletin                            # kiểm qua cổng, bằng tài khoản xã Thanh Đông và xã Thanh Tây
 make app-uninstall APP=bulletin CONFIRM=yes            # XÓA dữ liệu của gói ở mọi tenant
 ```

@@ -18,7 +18,7 @@ schema/migrations/   migration dbmate; bảng theo dõi public.drive_schema_migr
 hasura/tables.yaml   bảng đăng ký và quyền theo tenant, theo loại thư mục
 catalog/             "Ổ đĩa đơn vị" (thư mục → tài liệu → các bản tệp), "Sổ tài liệu" của lãnh đạo
 forms/               tạo thư mục của tôi, tạo thư mục dùng chung, nộp tài liệu (lãnh đạo)
-seed/                dữ liệu demo hư cấu: demo.yaml (xã A, xã B), dien-mat-troi.yaml (tenant dmt)
+seed/                dữ liệu demo hư cấu: demo.yaml (xã Thanh Đông, xã Thanh Tây), dien-mat-troi.yaml (tenant dmt)
 tests/               smoke.sh, files.sh: kiểm qua cổng; bộ cài gói không đọc tests/
 ```
 
@@ -66,7 +66,7 @@ Không làm: cây thư mục nhiều cấp, đổi tên, xem trước, liên k�
 
 ```bash
 make app-install APP=drive                     # migrate, áp quyền, nạp menu
-make seed-demo                                 # seed/demo.yaml: thư mục, tài liệu của xã A, xã B
+make seed-demo                                 # seed/demo.yaml: thư mục, tài liệu của xã Thanh Đông, xã Thanh Tây
 make app-smoke APP=drive                       # kiểm qua cổng
 make app-uninstall APP=drive CONFIRM=yes       # XÓA dữ liệu của gói ở mọi tenant
 ```

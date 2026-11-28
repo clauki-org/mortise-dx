@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Nạp phòng của một tòa từ tệp Excel (import của đối tượng con, ADR 0064), qua gói cơ sở vật chất xã. Cán bộ phụ
-// trách xã A mở tòa thử, tải tệp mẫu (đúng tiêu đề cột), chọn tệp có dòng thiếu diện tích và hai dòng trùng mã: xem
-// trước chỉ đúng dòng, cột và không cho nạp. Tệp đã sửa nhưng trong lúc xem trước có người thêm một phòng trùng mã qua
-// API: lệnh nạp bị từ chối và không phòng nào vào. Chọn lại tệp thì xem trước báo mã đã có; bỏ dòng đó thì nạp được cả
-// lần, mọi phòng thuộc đúng tòa. Cùng lúc kiểm hộp thoại không có lỗi axe chặn và không vi phạm CSP (thư
+// trách xã Thanh Đông mở tòa thử, tải tệp mẫu (đúng tiêu đề cột), chọn tệp có dòng thiếu diện tích và hai dòng trùng
+// mã: xem trước chỉ đúng dòng, cột và không cho nạp. Tệp đã sửa nhưng trong lúc xem trước có người thêm một phòng trùng
+// mã qua API: lệnh nạp bị từ chối và không phòng nào vào. Chọn lại tệp thì xem trước báo mã đã có; bỏ dòng đó thì nạp
+// được cả lần, mọi phòng thuộc đúng tòa. Cùng lúc kiểm hộp thoại không có lỗi axe chặn và không vi phạm CSP (thư
 // viện đọc Excel chạy trong trang). Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn
 // cơ sở thử.
 
@@ -53,7 +53,7 @@ async function openBuilding(page: Page, code: string, name: string) {
   await expect(page.getByRole("heading", { level: 1, name: "Nhà làm việc thử" })).toBeVisible();
 }
 
-test("cán bộ xã A nạp phòng từ tệp Excel: xem trước báo lỗi theo dòng, nạp cả tệp hoặc không dòng nào", async ({
+test("cán bộ xã Thanh Đông nạp phòng từ tệp Excel: xem trước báo lỗi theo dòng, nạp cả tệp hoặc không dòng nào", async ({
   page,
   request,
 }) => {

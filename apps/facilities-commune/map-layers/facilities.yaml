@@ -7,13 +7,13 @@
 
 title: Bản đồ trụ sở
 note: Ranh giới, tên xã và vị trí trụ sở là hư cấu, chỉ để minh họa.
-# Ranh giới ba xã của "Tỉnh Mẫu" tự vẽ trên vùng nền ghim trong platform/web/basemap.pins, không theo ranh giới hành
-# chính nào có thật (ADR 0020). Mỗi đỉnh là [kinh độ, vĩ độ]; tọa độ trụ sở trong seed/demo.yaml nằm trong đúng xã.
+# Ranh giới ba xã của "Tỉnh Thanh Lam" tự vẽ trên vùng nền ghim trong platform/web/basemap.pins, không theo ranh giới
+# hành chính nào có thật (ADR 0020). Mỗi đỉnh là [kinh độ, vĩ độ]; tọa độ trụ sở trong seed/demo.yaml nằm trong đúng xã.
 areas:
   label: Ranh giới xã (hư cấu)
   color: indigo
   items:
-    - name: Xã A
+    - name: Xã Thanh Đông
       outline:
         - [106.375, 20.468]
         - [106.388, 20.470]
@@ -25,7 +25,7 @@ areas:
         - [106.386, 20.411]
         - [106.376, 20.414]
         - [106.378, 20.440]
-    - name: Xã B
+    - name: Xã Thanh Tây
       outline:
         - [106.401, 20.470]
         - [106.415, 20.471]
@@ -39,7 +39,7 @@ areas:
         - [106.399, 20.421]
         - [106.403, 20.437]
         - [106.398, 20.452]
-    - name: Xã C
+    - name: Xã Thanh Nam
       outline:
         - [106.427, 20.470]
         - [106.442, 20.469]

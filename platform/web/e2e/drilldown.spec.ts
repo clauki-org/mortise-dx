@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Số trỏ về bản ghi nguồn trên trình duyệt (ADR 0072): quản trị xã A thêm một cơ sở thiếu mọi thứ; lãnh đạo xã A (thấy
-// mọi cơ sở của xã) bấm số "Chưa có người duyệt" của khối phân công và số "Chưa có tọa độ" của khối chất lượng dữ liệu,
-// danh sách mở ra có đúng bằng ấy dòng, gồm cơ sở vừa thêm, có nhãn của điều kiện; lãnh đạo xã B bấm cùng số thì
-// thấy số và danh sách của xã B, không có cơ sở của xã A; cán bộ xã A mở thẳng đường dẫn của điều kiện thì được báo
-// không mở được thay vì thấy danh sách thiếu dòng. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự
-// tạo và tự xóa cơ sở thử.
+// Số trỏ về bản ghi nguồn trên trình duyệt (ADR 0072): quản trị xã Thanh Đông thêm một cơ sở thiếu mọi thứ; lãnh đạo xã
+// Thanh Đông (thấy mọi cơ sở của xã) bấm số "Chưa có người duyệt" của khối phân công và số "Chưa có tọa độ" của khối
+// chất lượng dữ liệu, danh sách mở ra có đúng bằng ấy dòng, gồm cơ sở vừa thêm, có nhãn của điều kiện; lãnh đạo xã
+// Thanh Tây bấm cùng số thì thấy số và danh sách của xã Thanh Tây, không có cơ sở của xã Thanh Đông; cán bộ xã Thanh
+// Đông mở thẳng đường dẫn của điều kiện thì được báo không mở được thay vì thấy danh sách thiếu dòng. Cần gói đã cài
+// (`make app-install APP=facilities-commune`); bài tự tạo và tự xóa cơ sở thử.
 
 import { type APIRequestContext, type Browser, expect, type Page, type TestInfo, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, uniqueTitle } from "./support.ts";
@@ -70,7 +70,7 @@ async function drill(page: Page, card: (typeof CARDS)[number], value: number) {
   return rows;
 }
 
-test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; xã B chỉ thấy cơ sở của xã B", async ({
+test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; xã Thanh Tây chỉ thấy cơ sở của xã Thanh Tây", async ({
   browser,
   request,
 }, testInfo) => {
@@ -93,7 +93,7 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
     pages.push(head.context);
     for (const card of CARDS) {
       const value = await numberOf(request, "manager.a", card.view, card.column);
-      expect(value, `${card.column} của xã A tính cả cơ sở vừa thêm`).toBeGreaterThan(0);
+      expect(value, `${card.column} của xã Thanh Đông tính cả cơ sở vừa thêm`).toBeGreaterThan(0);
       const rows = await drill(head.page, card, value);
       await expect(rows.filter({ hasText: code })).toHaveCount(1);
       // Danh sách đọc mọi cơ sở của xã bằng vai trò manager, nên không dẫn tới chi tiết đọc bằng vai trò user.

@@ -53,7 +53,7 @@ Cách cho tỉnh thấy vị trí đã xét:
   Sửa ngày 2026-11-27 (#226), khi bản đồ có nền OpenStreetMap thật ([ADR 0056](0056-self-hosted-osm-basemap.md)):
   - Nền là một vùng nông thôn đồng bằng có thật, khung `106.37,20.405,106.46,20.475` ghim trong
     `platform/web/basemap.pins`; lý do chọn vùng ở ADR 0056. Bản đồ của bản demo không có chữ địa danh nào.
-  - Ranh giới và tên ba xã của "Tỉnh Mẫu" là đa giác tự vẽ trong cấu hình bản đồ của gói
+  - Ranh giới và tên ba xã của "Tỉnh Thanh Lam" là đa giác tự vẽ trong cấu hình bản đồ của gói
     (`map-layers/facilities.yaml`, mục `areas` của `contracts/map.schema.json`), không theo ranh giới hành chính nào có
     thật; kiểu vẽ của nền bỏ ranh giới hành chính thật để hai bộ ranh giới không chồng nhau.
   - Mỗi cơ sở trong `seed/demo.yaml` nằm trong ranh giới của xã mình, cách cạnh ranh giới ít nhất 300 m, và theo dữ

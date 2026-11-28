@@ -126,7 +126,7 @@ jobs:
       # Các gói Tầng 3 cài vào, kiểm, gỡ ra; lõi và gói còn lại phải vẫn qua smoke sau khi gỡ (ADR 0005). Thời hạn
       # công khai ngắn để smoke của gói xã chờ được hết hạn (ADR 0019). seed-demo nạp mọi gói có dữ liệu demo nên
       # chạy sau khi các gói đã cài; gói kho và gói vận hành hiện trường chỉ gồm tệp khai báo (ADR 0022). Bản cài CI
-      # không có tenant dmt, nên smoke của gói hiện trường chạy trên xã A.
+      # không có tenant dmt, nên smoke của gói hiện trường chạy trên xã Thanh Đông.
       - name: Install the packages and test them
         run: |
           make app-install APP=facilities-commune SETTINGS=publication_period=PT20S

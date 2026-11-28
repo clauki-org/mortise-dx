@@ -51,5 +51,5 @@ Ba câu hỏi:
 - Phiếu và hồ sơ sửa chữa là hai thứ: người điều phối tự lập phiếu sửa chữa từ hồ sơ nếu cần. Luật không biết ngày
   đêm, ban đêm công suất thật về 0; bản cài có thiết bị thật phải đổi luật.
 - Thiết bị mất kết nối không mở hồ sơ nào cho tới khi có cơ chế xét "không có số đo".
-- Smoke và e2e của gói chạy trên tenant `dmt` khi bản cài có, không thì trên xã A, nên CI của bản cài chính quyền vẫn
-  kiểm được gói.
+- Smoke và e2e của gói chạy trên tenant `dmt` khi bản cài có, không thì trên xã Thanh Đông, nên CI của bản cài chính
+  quyền vẫn kiểm được gói.

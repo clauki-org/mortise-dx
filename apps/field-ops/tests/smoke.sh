@@ -9,10 +9,10 @@
 # tenant.
 #
 # Tenant: chạy bằng tài khoản `admin.dmt`, `user.dmt`, `manager.dmt` của mẫu cài `dien-mat-troi` (#244) khi bản cài có
-# chúng; bản cài chính quyền không có tenant `dmt`, khi đó chạy bằng tài khoản của xã A (`xa-a`), vì bộ cài nạp gói cho
-# mọi tenant. Tenant đối chứng luôn là xã B, có trên cả hai bản cài. Có dữ liệu demo của `dmt` thì kiểm số dòng.
-# Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần lõi đang
-# chạy và đã `make seed`.
+# chúng; bản cài chính quyền không có tenant `dmt`, khi đó chạy bằng tài khoản của xã Thanh Đông (`xa-a`), vì bộ cài nạp
+# gói cho mọi tenant. Tenant đối chứng luôn là xã Thanh Tây, có trên cả hai bản cài. Có dữ liệu demo của `dmt` thì kiểm
+# số dòng. Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần
+# lõi đang chạy và đã `make seed`.
 #
 # SC2016: biến GraphQL ($code) phải nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -79,7 +79,7 @@ check "Quản trị tạo điểm lắp đặt có tọa độ" "$(gql "$admin_t
   jq -r '.data.insert_app_field_ops_sites_one.status')" operating
 check "Điểm chỉ có vĩ độ, thiếu kinh độ bị từ chối" "$(errors "$(gql "$admin_t" "$site" \
   "{\"code\":\"$code-half\",\"customer\":\"$code\",\"lat\":20.44,\"lon\":null}" "$admin")")" true
-check "Khóa ngoại ghép: xã B không tạo được điểm trỏ vào khách hàng của tenant khác" \
+check "Khóa ngoại ghép: xã Thanh Tây không tạo được điểm trỏ vào khách hàng của tenant khác" \
   "$(errors "$(gql "$admin_b" "$site" \
   "{\"code\":\"$code-b\",\"customer\":\"$code\",\"lat\":null,\"lon\":null}" "$admin")")" true
 sensor="smoke-$RANDOM"
@@ -104,7 +104,7 @@ check "Nhân viên lập phiếu sửa chữa, trạng thái mặc định Mới
 after=$(gql "$user_t" "$summary" | jq -c '.data.app_field_ops_work_order_summary[0] | [.open_count, .overdue_count]')
 check "Bảng điều hành: còn phải làm và quá hạn cùng tăng một" \
   "$(jq -cn --argjson a "$before" --argjson b "$after" '[$b[0] - $a[0], $b[1] - $a[1]]')" "[1,1]"
-check "Xã B không thấy phiếu của tenant khác" "$(gql "$user_b" 'query($id: uuid!) {
+check "Xã Thanh Tây không thấy phiếu của tenant khác" "$(gql "$user_b" 'query($id: uuid!) {
   app_field_ops_work_orders_by_pk(id: $id) { id } }' "{\"id\":\"$order_id\"}" | pick app_field_ops_work_orders_by_pk)" null
 update='mutation($id: uuid!, $v: timestamptz!) { update_app_field_ops_work_orders(where: {id: {_eq: $id},
   updated_at: {_eq: $v}}, _set: {status: "in_progress"}) { affected_rows returning { updated_at } } }'
@@ -117,7 +117,7 @@ check "Nhân viên không chuyển được phiếu sang điểm khác" "$(error
   update_app_field_ops_work_orders(where: {id: {_eq: $id}}, _set: {site_code: "khac"}) { affected_rows } }' \
   "{\"id\":\"$order_id\"}")")" true
 
-# Ảnh đính kèm phiếu (ADR 0041): tệp qua /v1/files, dòng nối do nhân viên gắn; xã B không thấy dòng nối.
+# Ảnh đính kèm phiếu (ADR 0041): tệp qua /v1/files, dòng nối do nhân viên gắn; xã Thanh Tây không thấy dòng nối.
 image=$(printf 'anh-hien-truong-%s' "$code")
 body=$(printf '%s' "$image" | curl -fsS -X POST -H "Authorization: Bearer $user_t" -H 'Content-Type: image/png' \
   --data-binary @- "$base/v1/files?name=anh-hien-truong.png")
@@ -128,7 +128,7 @@ check "Nhân viên gắn ảnh vào phiếu" \
   "$(gql "$user_t" "$link" "{\"w\":\"$order_id\",\"f\":\"$file_id\"}" | pick insert_app_field_ops_work_order_documents_one.tenant_id)" \
   "$tenant"
 docs='query($w: uuid!) { app_field_ops_work_order_documents(where: {work_order_id: {_eq: $w}}) { file_id } }'
-check "Người điều phối thấy ảnh; xã B không thấy" "$(gql "$manager_t" "$docs" "{\"w\":\"$order_id\"}" |
+check "Người điều phối thấy ảnh; xã Thanh Tây không thấy" "$(gql "$manager_t" "$docs" "{\"w\":\"$order_id\"}" |
   jq -c '[.data.app_field_ops_work_order_documents[].file_id]') $(gql "$user_b" "$docs" "{\"w\":\"$order_id\"}" |
   jq -c '[.data.app_field_ops_work_order_documents[].file_id]')" "[\"$file_id\"] []"
 
@@ -144,7 +144,7 @@ complete() { api "$1" POST "/tasks/$2/complete" "{\"variables\": $3}" | tail -1;
 instance=$(request "$user_t")
 task=$(task_of "$manager_t" "$instance")
 check "Đề nghị nghiệm thu tới bảng việc của người điều phối" "$([[ -n "$task" ]] && echo yes)" yes
-check "Người điều phối xã B không thấy đề nghị" "$(task_of "$manager_b" "$instance")" ""
+check "Người điều phối xã Thanh Tây không thấy đề nghị" "$(task_of "$manager_b" "$instance")" ""
 check "Nhân viên không tự xác nhận được" "$(complete "$user_t" "$task" '{"accepted": true, "comment": "x"}')" 403
 check "Người điều phối xác nhận nghiệm thu" \
   "$(complete "$manager_t" "$task" '{"accepted": true, "comment": "Đạt"}')" 204
@@ -184,7 +184,7 @@ for _ in $(seq 1 22); do
 done
 check "Sản lượng thấp 10 phút: người điều phối có việc sửa chữa" "$([[ -n "$opened" ]] && echo yes)" yes
 check "Chỉ một việc sửa chữa dù sản lượng vẫn thấp" "$(repairs "$manager_t" | grep -c . || true)" 1
-check "Người điều phối xã B không thấy việc sửa chữa" "$(repairs "$manager_b" | grep -c . || true)" 0
+check "Người điều phối xã Thanh Tây không thấy việc sửa chữa" "$(repairs "$manager_b" | grep -c . || true)" 0
 check "Bảng điều hành: công suất của thiết bị đọc được qua context-api" \
   "$(curl -fsS -H "Authorization: Bearer $user_t" "$base/v1/context/entities?type=Device&attrs=power&limit=51" |
     jq -r --arg d "urn:ngsi-ld:Device:$sensor" '.[] | select(.id == $d) | .power.value')" 0.2

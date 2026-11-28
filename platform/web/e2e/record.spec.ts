@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Lập hồ sơ từ một dòng danh mục trên trình duyệt (ADR 0026). Cán bộ xã A mở cơ sở được phân công, bấm "Lập hồ sơ
-// rà soát", xem phần vượt của xã rồi bấm đúp nút gửi; bài gửi lại yêu cầu đó với cùng Idempotency-Key. Người duyệt
-// xã A thấy đúng một hồ sơ cho cơ sở đó trên bảng việc; người duyệt xã B không thấy. Nút và biến khai trong cấu hình
-// của gói. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu. Nhánh của hồ
-// sơ (báo cáo hay công khai) tùy phần vượt của xã A lúc chạy, nên bài không khẳng định bước nào.
+// Lập hồ sơ từ một dòng danh mục trên trình duyệt (ADR 0026). Cán bộ xã Thanh Đông mở cơ sở được phân công, bấm "Lập hồ
+// sơ rà soát", xem phần vượt của xã rồi bấm đúp nút gửi; bài gửi lại yêu cầu đó với cùng Idempotency-Key. Người duyệt
+// xã Thanh Đông thấy đúng một hồ sơ cho cơ sở đó trên bảng việc; người duyệt xã Thanh Tây không thấy. Nút và biến khai
+// trong cấu hình của gói. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu.
+// Nhánh của hồ sơ (báo cáo hay công khai) tùy phần vượt của xã Thanh Đông lúc chạy, nên bài không khẳng định bước nào.
 
 import { type APIRequestContext, expect, type Request, test } from "@playwright/test";
 import { complete, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
@@ -25,7 +25,7 @@ async function reviewsOf(request: APIRequestContext, username: string, facilityI
   return tasks.filter((task) => task.process === "facilities-review" && task.variables.facilityId === facilityId);
 }
 
-test("cán bộ xã A lập hồ sơ rà soát từ cơ sở; người duyệt xã A thấy đúng một hồ sơ, xã B không thấy", async ({
+test("cán bộ xã Thanh Đông lập hồ sơ rà soát từ cơ sở; người duyệt xã Thanh Đông thấy đúng một hồ sơ, xã Thanh Tây không thấy", async ({
   browser,
   page,
   request,
@@ -50,7 +50,7 @@ test("cán bộ xã A lập hồ sơ rà soát từ cơ sở; người duyệt x
       { f: facilityId, u: await subOf(request, "user.a") },
       ADMIN,
     );
-    // Số mà hồ sơ phải mang: phần vượt của cả xã A như cán bộ đọc được.
+    // Số mà hồ sơ phải mang: phần vượt của cả xã Thanh Đông như cán bộ đọc được.
     const summary = await graphql<{ rows: { excess_m2: number }[] }>(
       request,
       "user.a",
@@ -109,8 +109,8 @@ test("cán bộ xã A lập hồ sơ rà soát từ cơ sở; người duyệt x
     expect(reviews[0]?.variables).toMatchObject({ title: name, facilityId, excessM2: excess });
     expect(await reviewsOf(request, "manager.b", facilityId)).toEqual([]);
 
-    // Người duyệt xã A thấy hồ sơ trên trang chủ theo tên cơ sở và mở được nó. Phiên trình duyệt riêng: phiên đăng
-    // nhập của cán bộ vẫn còn trong trang cũ.
+    // Người duyệt xã Thanh Đông thấy hồ sơ trên trang chủ theo tên cơ sở và mở được nó. Phiên trình duyệt riêng: phiên
+    // đăng nhập của cán bộ vẫn còn trong trang cũ.
     const { baseURL, locale } = test.info().project.use;
     const reviewer = await (await browser.newContext({ baseURL, locale })).newPage();
     await reviewer.goto("/");

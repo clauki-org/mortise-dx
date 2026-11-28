@@ -40,6 +40,18 @@ phút](docs/demo.md).
 Bản cài chính quyền có hai tenant gốc: `tinh-mau` (tỉnh và ba xã) và `tinh-khac`. `tinh-khac` chỉ là tenant thử chính
 sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp cho nó.
 
+Mã tenant là định danh cố định (tenant trong CSDL, trong token, tên group của Keycloak); tên hiển thị chỉ là nhãn,
+org đổi được mà không phải chuyển dữ liệu. Tên của các tenant demo, đều hư cấu:
+
+| Mã tenant | Tên hiển thị |
+|---|---|
+| `tinh-mau` | Tỉnh Thanh Lam |
+| `xa-a` | Xã Thanh Đông |
+| `xa-b` | Xã Thanh Tây |
+| `xa-c` | Xã Thanh Nam |
+| `tinh-khac` | Tỉnh Bạch Vân |
+| `dmt` | Công ty Điện mặt trời Lam Nguyên |
+
 ## Đề yêu cầu và bằng chứng
 
 Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). [H], [P], [D], [I] là bốn không gian
@@ -95,7 +107,7 @@ riêng ClamAV dùng khoảng 1 GB. Phát triển giao diện cần thêm Node.js
 
 ```bash
 make up      # tạo .env với bí mật ngẫu nhiên, dựng lõi, chờ sẵn sàng
-make seed    # tài khoản demo cho 3 xã của "Tỉnh Mẫu" (hư cấu) và quyền dữ liệu
+make seed    # tài khoản demo cho 3 xã của "Tỉnh Thanh Lam" (hư cấu) và quyền dữ liệu
 make smoke   # kiểm tra đầu-cuối qua cổng
 make e2e     # kịch bản demo trên trình duyệt (cần Node và hai gói: make app-install APP=facilities-commune, APP=supplies-commune)
 ```
@@ -135,13 +147,13 @@ Bản phát hành là một tag `vX.Y.Z`; máy chủ demo chạy image CI đã d
 bản, quay về và khôi phục ở [deploy/README.md](deploy/README.md).
 
 Tài khoản demo: `user.a`, `manager.a`, `admin.a` (tenant `xa-a`), tương tự `.b` cho `xa-b` và `.c` cho `xa-c`, ba xã
-của "Tỉnh Mẫu", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của ba xã), `admin.tinh` (quản trị
-tỉnh, sửa bảng phân cấp thẩm quyền của các xã) và `manager.tinh` (người duyệt của tỉnh, làm các bước thuộc thẩm
-quyền của tỉnh trong hồ sơ của xã); tenant `tinh-khac` ("Tỉnh Khác", không có xã) có `manager.k` và `user.k`; mật
+của "Tỉnh Thanh Lam", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của ba xã), `admin.tinh` (quản
+trị tỉnh, sửa bảng phân cấp thẩm quyền của các xã) và `manager.tinh` (người duyệt của tỉnh, làm các bước thuộc thẩm
+quyền của tỉnh trong hồ sơ của xã); tenant `tinh-khac` ("Tỉnh Bạch Vân", không có xã) có `manager.k` và `user.k`; mật
 khẩu là `DEMO_USER_PASSWORD` trong `.env`. `admin.*` có vai trò `tenant_admin` (quản trị xã); `admin2.a` cũng là
-quản trị xã A nhưng có thêm `otp_required`, nhận được bước mà workflow-api gán cho `tenant_admin` theo bảng phân cấp.
-Người duyệt (`manager.*`), `admin2.a` và mọi tài khoản của `tinh-khac` (tenant có chính sách bắt buộc OTP, nên cả
-`user.k`) nhập thêm mã OTP: `make otp` in mã hiện tại và khóa để nhập vào ứng dụng OTP trên điện thoại
+quản trị xã Thanh Đông nhưng có thêm `otp_required`, nhận được bước mà workflow-api gán cho `tenant_admin` theo bảng
+phân cấp. Người duyệt (`manager.*`), `admin2.a` và mọi tài khoản của `tinh-khac` (tenant có chính sách bắt buộc OTP, nên
+cả `user.k`) nhập thêm mã OTP: `make otp` in mã hiện tại và khóa để nhập vào ứng dụng OTP trên điện thoại
 ([ADR 0011](docs/adr/0011-approver-mfa.md), [ADR 0040](docs/adr/0040-tenant-login-policy.md)). Thiết bị demo nằm
 trong `devices/simulator/devices.yaml`, mật khẩu MQTT `DEMO_DEVICE_PASSWORD`; `make simulate` gửi số đo giả cho chúng.
 Thiết bị khác cấp tài khoản bằng `make device-add TENANT=<tenant> DEVICE=<thiết bị>`. Mọi lệnh khác: `make help`.
@@ -167,11 +179,11 @@ profile này cần chưa được đo. Truy vết phân tán mặc định tắt
 
 `make install PRESET=<mẫu>` dựng một org bằng một lệnh: tạo `.env`, dựng lõi, seed, cài các gói, nạp dữ liệu demo và
 đặt thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)). Có
-hai mẫu: `chinh-quyen` (Tỉnh Mẫu, gói `facilities-commune` và `supplies-commune`) và `dien-mat-troi` ("Công ty Điện mặt
-trời Mẫu", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và `field-ops`, dữ
-liệu demo do hai gói mang theo; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người duyệt). Tài khoản
-demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`; hai mẫu được
-kiểm tay.
+hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune` và `supplies-commune`) và `dien-mat-troi` ("Công ty
+Điện mặt trời Lam Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và
+`field-ops`, dữ liệu demo do hai gói mang theo; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người
+duyệt). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`;
+hai mẫu được kiểm tay.
 
 Hai bản cài chạy cạnh nhau từ hai checkout, mỗi checkout một `.env` với tên dự án, cổng và tên máy riêng. Tên
 `*.localhost` trỏ về máy mình, và hai tên máy khác nhau giữ cookie đăng nhập của hai bản tách nhau:
@@ -195,8 +207,8 @@ Biến đặt trước `make env` chỉ có tác dụng khi `.env` chưa có; sa
 cổng trong `MORTISE_PUBLIC_URL`. `make install` dừng khi dự án compose cùng tên đang chạy từ thư mục khác. Hai checkout
 ở hai commit khác nhau thì đặt `MORTISE_VERSION` khác nhau (ví dụ `dev-dmt`) để mỗi bản dựng image riêng. RAM đo ngày
 2026-11-27 bằng tổng cột bộ nhớ của `docker stats --no-stream` theo từng dự án, hai bản chạy cùng lúc, không bật
-profile `ai` hay `observability`: bản `mortise` (Tỉnh Mẫu, hai gói) 2,5 GiB, bản `dmt` (một gói, vừa khởi động) 3,8
-GiB; bản vừa dựng chưa ổn định bộ đệm nên số của nó còn đổi.
+profile `ai` hay `observability`: bản `mortise` (Tỉnh Thanh Lam, hai gói) 2,5 GiB, bản `dmt` (một gói, vừa khởi động)
+3,8 GiB; bản vừa dựng chưa ổn định bộ đệm nên số của nó còn đổi.
 
 ## Kiến trúc
 

@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Khối trong chi tiết một dòng (ADR 0068) trên trình duyệt: cán bộ xã A bấm tên trụ sở trên bản đồ thì mở chi tiết cơ
-// sở (liên kết chung tới chi tiết dòng); chi tiết có khối "Vị trí cơ sở" chỉ có cơ sở đang xem, gửi điều kiện id của
-// cơ sở trong truy vấn, và khối hồ sơ rà soát chỉ có hồ sơ của cơ sở đó, lọc ở workflow-api bằng biến facilityId. Cần
-// gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không cần `make seed-demo`.
+// Khối trong chi tiết một dòng (ADR 0068) trên trình duyệt: cán bộ xã Thanh Đông bấm tên trụ sở trên bản đồ thì mở chi
+// tiết cơ sở (liên kết chung tới chi tiết dòng); chi tiết có khối "Vị trí cơ sở" chỉ có cơ sở đang xem, gửi điều kiện
+// id của cơ sở trong truy vấn, và khối hồ sơ rà soát chỉ có hồ sơ của cơ sở đó, lọc ở workflow-api bằng biến
+// facilityId. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không cần
+// `make seed-demo`.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { dropInstance, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
@@ -12,7 +13,7 @@ import { dropInstance, graphql, openMenuItem, signIn, subOf, token, uniqueTitle 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
 
-/** Quản trị xã A tạo một cơ sở đang dùng có tọa độ trong xã A và phân công user.a phụ trách; trả id. */
+/** Quản trị xã Thanh Đông tạo một cơ sở đang dùng có tọa độ trong xã Thanh Đông và phân công user.a phụ trách; trả id. */
 async function facility(request: APIRequestContext, code: string, name: string, longitude: number) {
   const created = await graphql<{ row: { id: string } }>(
     request,

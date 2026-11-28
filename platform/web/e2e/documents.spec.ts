@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Giấy tờ đính kèm trên màn hình chi tiết của danh mục (detail.documents, ADR 0041), qua gói cơ sở vật chất xã. Cán bộ
-// phụ trách xã A đính kèm biên bản đo diện tích vào một trụ sở rồi tải về đúng nội dung; tệp thử EICAR bị từ chối
-// bằng lời báo tiếng Việt và không thêm dòng nối nào. Người duyệt xã A được phân công làm approver mở cơ sở và tải
-// được biên bản; cán bộ xã B không thấy dòng nối và nhận 404 với mã tệp. Không trang nào vi phạm CSP. Cần gói đã cài
-// (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử, tệp vẫn còn ở core.files.
+// phụ trách xã Thanh Đông đính kèm biên bản đo diện tích vào một trụ sở rồi tải về đúng nội dung; tệp thử EICAR bị từ
+// chối bằng lời báo tiếng Việt và không thêm dòng nối nào. Người duyệt xã Thanh Đông được phân công làm approver mở cơ
+// sở và tải được biên bản; cán bộ xã Thanh Tây không thấy dòng nối và nhận 404 với mã tệp. Không trang nào vi phạm CSP.
+// Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử, tệp vẫn còn ở core.files.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
@@ -55,13 +55,13 @@ async function linkedFiles(request: APIRequestContext, username: string, facilit
   return data.rows.map((row) => row.file_id);
 }
 
-test("cán bộ xã A đính kèm biên bản, người duyệt xã A tải về, xã B không thấy, EICAR bị từ chối", async ({
+test("cán bộ xã Thanh Đông đính kèm biên bản, người duyệt xã Thanh Đông tải về, xã Thanh Tây không thấy, EICAR bị từ chối", async ({
   browser,
   page,
   request,
 }) => {
   const code = uniqueTitle("e2e-gt").replaceAll(" ", "-");
-  const name = `Trụ sở UBND xã A ${code}`;
+  const name = `Trụ sở UBND xã Thanh Đông ${code}`;
   const content = `%PDF-1.4\n% Bien ban do dien tich ${code}\n%%EOF\n`;
   let facilityId: string | undefined;
   try {
@@ -123,10 +123,12 @@ test("cán bộ xã A đính kèm biên bản, người duyệt xã A tải về
     expect(reviewerCsp, "vi phạm CSP ở trang của người duyệt").toEqual([]);
     await reviewer.context().close();
 
-    expect(await linkedFiles(request, "user.b", facilityId), "xã B không thấy dòng nối").toEqual([]);
+    expect(await linkedFiles(request, "user.b", facilityId), "xã Thanh Tây không thấy dòng nối").toEqual([]);
     const headers = { Authorization: `Bearer ${await token(request, "user.b")}` };
-    expect((await request.get(`/v1/files/${fileId}`, { headers })).status(), "xã B: thông tin tệp").toBe(404);
-    expect((await request.get(`/v1/files/${fileId}/content`, { headers })).status(), "xã B: nội dung tệp").toBe(404);
+    expect((await request.get(`/v1/files/${fileId}`, { headers })).status(), "xã Thanh Tây: thông tin tệp").toBe(404);
+    expect((await request.get(`/v1/files/${fileId}/content`, { headers })).status(), "xã Thanh Tây: nội dung tệp").toBe(
+      404,
+    );
   } finally {
     // Xóa cơ sở thử kéo theo phân công và dòng nối (ON DELETE CASCADE); tệp ở core.files không có lệnh xóa.
     if (facilityId) {

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của kho hai xã thuộc "Tỉnh Mẫu", theo contracts/seed.schema.json: tên kho, mặt hàng, phiếu
+# Dữ liệu demo HƯ CẤU của kho hai xã thuộc "Tỉnh Thanh Lam", theo contracts/seed.schema.json: tên kho, mặt hàng, phiếu
 # và số lượng đặt ra để minh họa. Bảng cha đứng trước bảng con; số xuất không vượt tồn, nếu không CSDL từ chối nạp. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã
 # (scripts/app-seed.py); chạy lại không tạo bản trùng.
 
@@ -44,7 +44,7 @@ xa-b:
     - table: stores
       key: [code]
       rows:
-        - { code: KHO-B1, name: Kho chung, location: Trụ sở UBND xã B }
+        - { code: KHO-B1, name: Kho chung, location: Trụ sở UBND xã Thanh Tây }
     - table: items
       key: [store_code, code]
       rows:

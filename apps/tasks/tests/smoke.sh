@@ -6,12 +6,12 @@
 # thêm việc, cán bộ chuyển thẻ thì thành người nhận (tên lấy từ token), người khác sửa việc đã có người nhận thì khớp
 # 0 dòng, cán bộ đặt "Xong" bị Hasura từ chối, CSDL từ chối "Đang làm" không người nhận, chỉ lãnh đạo đặt "Xong", số
 # của bảng điều hành bằng số dòng khớp điều kiện cùng tên của danh mục (ADR 0072), "Việc tôi đã nhận" chỉ có việc của
-# người xem, menu theo tenant. "Người khác" cùng xã là admin.a đọc, ghi bằng vai trò user: xã A không có tài khoản
-# user thứ hai, và admin.a không phải nhập OTP.
+# người xem, menu theo tenant. "Người khác" cùng xã là admin.a đọc, ghi bằng vai trò user: xã Thanh Đông không có tài
+# khoản user thứ hai, và admin.a không phải nhập OTP.
 #
-# Chạy bằng tài khoản xã A, đối chứng bằng xã B; hai xã có trên mọi bản cài vì `make seed` của lõi tạo chúng. Tệp
-# này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần lõi đang
-# chạy và đã `make seed`.
+# Chạy bằng tài khoản xã Thanh Đông, đối chứng bằng xã Thanh Tây; hai xã có trên mọi bản cài vì `make seed` của lõi tạo
+# chúng. Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần lõi
+# đang chạy và đã `make seed`.
 #
 # SC2016: biến GraphQL ($id) phải nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -71,9 +71,9 @@ check "Lãnh đạo thêm việc: tenant, trạng thái mặc định, người 
   "xa-a todo $(sub_of "$manager_t")"
 check "Cán bộ không thêm được việc" \
   "$(errors "$(gql "$user_t" "$add" "{\"t\":\"$prefix cán bộ\",\"due\":null}")")" true
-check "Xã B không thấy việc của xã A" \
+check "Xã Thanh Tây không thấy việc của xã Thanh Đông" \
   "$(gql "$user_b" "$row" "{\"id\":\"$task\"}" | pick app_tasks_tasks_by_pk)" null
-check "Xã B chuyển thẻ của xã A: 0 dòng" \
+check "Xã Thanh Tây chuyển thẻ của xã Thanh Đông: 0 dòng" \
   "$(gql "$user_b" "$set_status" "{\"id\":\"$task\",\"s\":\"doing\"}" | pick update_app_tasks_tasks.affected_rows)" 0
 
 # Chuyển thẻ là nhận việc: Hasura đặt người nhận và tên từ token (set của quyền update).
@@ -129,7 +129,7 @@ while IFS= read -r pair; do
     "$(jq -c '{w: .where}' <<<"$pair")" | jq '.data.app_tasks_tasks | length')
   check "Thẻ $column bằng số dòng của điều kiện cùng tên" "$(jq -r ".$column" <<<"$summary")" "$rows"
 done <<<"$pairs"
-check "Việc quá hạn có trong view overdue_tasks, xã B không thấy" \
+check "Việc quá hạn có trong view overdue_tasks, xã Thanh Tây không thấy" \
   "$(gql "$user_t" 'query($id: uuid!) { app_tasks_overdue_tasks(where: {id: {_eq: $id}}) { id } }' \
     "{\"id\":\"$second\"}" | jq -c '.data.app_tasks_overdue_tasks | length') $(gql "$user_b" \
     'query($id: uuid!) { app_tasks_overdue_tasks(where: {id: {_eq: $id}}) { id } }' "{\"id\":\"$second\"}" |

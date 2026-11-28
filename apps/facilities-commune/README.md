@@ -88,8 +88,8 @@ Mục menu "Hỏi dữ liệu cơ sở" (`ask-data`, `assistant/ask-data.yaml`, 
 có ba câu mẫu: phần vượt của xã, cơ sở mình phụ trách, cơ sở dôi dư. Bấm là chạy câu GraphQL chỉ đọc trên view
 `area_summary` và bảng `facilities` bằng token người hỏi, nên cán bộ chỉ thấy số của xã mình và cơ sở mình được phân
 công; kết quả là bảng kèm câu truy vấn đã chạy. Tên cơ sở hiện nguyên văn trong ô, dù chứa chữ trông như lệnh. Smoke
-của gói kiểm cán bộ xã A hỏi đúng mã cơ sở của xã B không nhận dòng nào, câu xóa biên chế bị guard chặn, và nhật ký
-câu hỏi không chứa dòng dữ liệu.
+của gói kiểm cán bộ xã Thanh Đông hỏi đúng mã cơ sở của xã Thanh Tây không nhận dòng nào, câu xóa biên chế bị guard
+chặn, và nhật ký câu hỏi không chứa dòng dữ liệu.
 
 ## Hỏi văn bản
 
@@ -233,13 +233,13 @@ workflow-api chọn dòng lúc lập hồ sơ và đặt biến `authority_decid
   nào: chưa đối chiếu được văn bản đặt mức phần vượt chuyển hồ sơ lên cấp khác; quản trị tỉnh sửa `above` của dòng ở
   từng xã. Mọi hồ sơ tới `decide` đã vượt trên ngưỡng công khai hoặc thiếu số liệu, nên ngưỡng từ 300 m² trở xuống là
   mọi bước quyết định thuộc về tỉnh. Hồ sơ thiếu hay âm `excessM2` coi như vượt mọi ngưỡng (ADR 0028), nên tới tỉnh. Xã
-  A của dữ liệu demo vượt 420 m², bước quyết định vẫn ở xã.
+  Thanh Đông của dữ liệu demo vượt 420 m², bước quyết định vẫn ở xã.
 - **Tỉnh chỉ thấy bước của tỉnh.** `manager.tinh` thấy và hoàn thành `decide` của hồ sơ xã con, cùng mọi biến
   của hồ sơ ở bước đó; không thấy bước duyệt, bước trình, không đọc được trạng thái hồ sơ, không đọc được bảng cơ sở
   của xã. Người của xã khác và của tỉnh khác (`manager.k`, tenant `tinh-khac`) nhận 404.
 
-`tests/workflow.sh` kiểm: quản trị tỉnh (`admin.tinh`) đổi dòng của xã A sang `tenant_admin`, hồ sơ lập sau có bước
-`decide` ở `tenant_admin`, hồ sơ lập trước vẫn ở `manager`; `admin.a` không sửa được bảng và bị từ chối ở bước
+`tests/workflow.sh` kiểm: quản trị tỉnh (`admin.tinh`) đổi dòng của xã Thanh Đông sang `tenant_admin`, hồ sơ lập sau có
+bước `decide` ở `tenant_admin`, hồ sơ lập trước vẫn ở `manager`; `admin.a` không sửa được bảng và bị từ chối ở bước
 `decide` vì thiếu OTP; `admin2.a` và `manager.a` đăng nhập kèm OTP thì ghi nhận được quyết định. Bài đặt lại dòng về
 `manager` ngay sau khi lập hồ sơ thứ hai. Bài cũng kiểm lập hồ sơ kèm `decision`, và hoàn thành bước `submit` kèm
 `decision`, đều nhận `400`. Hồ sơ thứ ba vượt 1500 m²: `manager.tinh` không thấy bước duyệt và bước trình của nó, thấy
@@ -294,7 +294,7 @@ Thử trên bản cài demo (đã chạy ngày 2026-11-21: sau khoảng 5 phút 
 archive-01"):
 
 ```bash
-make simulate ARGS="--set xa-a/archive-01:humidity=78"   # giữ độ ẩm kho xã A ở 78%, dừng bằng Ctrl+C
+make simulate ARGS="--set xa-a/archive-01:humidity=78"   # giữ độ ẩm kho xã Thanh Đông ở 78%, dừng bằng Ctrl+C
 ```
 
 ## Chưa có
@@ -304,15 +304,15 @@ dụng chung khi nhiều cơ quan chung một trụ sở (Điều 6 khoản 2 đ
 
 ## Dữ liệu demo
 
-`seed/demo.yaml` là dữ liệu hư cấu của ba xã thuộc "Tỉnh Mẫu": tổng diện tích thông thủy của cơ sở đang dùng là
-1.000 m² (xã A), 730 m² (xã B), 460 m² (xã C); xã C còn một cơ sở dôi dư 250 m². Biên chế hư cấu chỉ dùng hai dòng
-phụ lục có ghi thẳng chức danh (STT 9 chuyên viên chính 20 m², STT 10 chuyên viên 15 m²); kết quả: xã A được phép
-580 m², vượt 420 m²; xã B được phép 600 m², vượt 130 m²; xã C được phép 480 m², không vượt. `make seed-demo` nạp qua
-cổng bằng tài khoản quản trị của từng xã (`admin.*`, `seed/load.py`) rồi phân công `user.*` phụ trách mọi cơ sở của
-xã mình; chạy lại không tạo bản trùng; smoke của gói kiểm các số này khi đã nạp. Vị trí của các cơ sở cũng hư
-cấu: nằm trong ranh giới tự vẽ của xã mình, trên nền bản đồ của một vùng nông thôn có thật, ở chỗ trống ven đường
-([ADR 0020](../../docs/adr/0020-facility-locations.md)); chạy lại `make seed-demo` thì cơ sở đã nạp từ trước nhận tọa
-độ mới.
+`seed/demo.yaml` là dữ liệu hư cấu của ba xã thuộc "Tỉnh Thanh Lam": tổng diện tích thông thủy của cơ sở đang dùng là
+1.000 m² (xã Thanh Đông), 730 m² (xã Thanh Tây), 460 m² (xã Thanh Nam); xã Thanh Nam còn một cơ sở dôi dư 250 m². Biên
+chế hư cấu chỉ dùng hai dòng phụ lục có ghi thẳng chức danh (STT 9 chuyên viên chính 20 m², STT 10 chuyên viên 15 m²);
+kết quả: xã Thanh Đông được phép 580 m², vượt 420 m²; xã Thanh Tây được phép 600 m², vượt 130 m²; xã Thanh Nam được phép
+480 m², không vượt. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (`admin.*`, `seed/load.py`) rồi
+phân công `user.*` phụ trách mọi cơ sở của xã mình; chạy lại không tạo bản trùng; smoke của gói kiểm các số này khi đã
+nạp. Vị trí của các cơ sở cũng hư cấu: nằm trong ranh giới tự vẽ của xã mình, trên nền bản đồ của một vùng nông thôn có
+thật, ở chỗ trống ven đường ([ADR 0020](../../docs/adr/0020-facility-locations.md)); chạy lại `make seed-demo` thì cơ sở
+đã nạp từ trước nhận tọa độ mới.
 
 Mục `menu` `facilities` trong `app.yaml` khai cấu hình danh mục, được `make check-fast` kiểm theo schema. Cài gói
 thì mục "Cơ sở nhà, đất" hiện trên menu của giao diện và mở danh sách cơ sở → tòa → phòng dựng từ

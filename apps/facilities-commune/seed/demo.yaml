@@ -1,15 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của ba xã thuộc "Tỉnh Mẫu" (#58): tên, địa chỉ, diện tích đều đặt ra để minh họa, không lấy
+# Dữ liệu demo HƯ CẤU của ba xã thuộc "Tỉnh Thanh Lam" (#58): tên, địa chỉ, diện tích đều đặt ra để minh họa, không lấy
 # từ cơ quan nào. `make seed-demo` nạp tệp này qua cổng bằng tài khoản quản trị của từng xã (`admin`, vai trò
 # tenant_admin), rồi phân công: mỗi tài khoản trong `custodians` phụ trách cơ sở đó, mỗi tài khoản trong `approvers`
 # là người duyệt của cơ sở, thấy cơ sở và giấy tờ đính kèm trên danh mục (ADR 0015, ADR 0041) (load.py).
-# Tổng diện tích thông thủy của cơ sở đang dùng: xã A 1.000 m², xã B 730 m², xã C 460 m²; xã C còn một cơ sở dôi dư
-# 250 m². Biên chế hư cấu, chỉ dùng hai dòng của phụ lục NĐ 369/2026/NĐ-CP có ghi thẳng chức danh (STT 9: chuyên
-# viên chính, 20 m²; STT 10: chuyên viên, 15 m²), để không phải xếp chức danh lãnh đạo xã vào bậc nào. Kết quả
-# (view area_summary): xã A được phép 580 m² (290 làm việc + 290 sử dụng chung), vượt 420 m²; xã B được phép 600 m²,
-# vượt 130 m²; xã C được phép 480 m², không vượt, cơ sở dôi dư 250 m² tính riêng.
+# Tổng diện tích thông thủy của cơ sở đang dùng: xã Thanh Đông 1.000 m², xã Thanh Tây 730 m², xã Thanh Nam 460 m²; xã
+# Thanh Nam còn một cơ sở dôi dư 250 m². Biên chế hư cấu, chỉ dùng hai dòng của phụ lục NĐ 369/2026/NĐ-CP có ghi thẳng
+# chức danh (STT 9: chuyên viên chính, 20 m²; STT 10: chuyên viên, 15 m²), để không phải xếp chức danh lãnh đạo xã vào
+# bậc nào. Kết quả (view area_summary): xã Thanh Đông được phép 580 m² (290 làm việc + 290 sử dụng chung), vượt 420 m²;
+# xã Thanh Tây được phép 600 m², vượt 130 m²; xã Thanh Nam được phép 480 m², không vượt, cơ sở dôi dư 250 m² tính riêng.
 # Vị trí (WGS 84) cũng hư cấu: mỗi cơ sở nằm trong ranh giới tự vẽ của xã mình (map-layers/facilities.yaml), trên nền
 # bản đồ của một vùng nông thôn có thật, ven một đường liên thôn giữa đồng, xa ngõ xóm, ở chỗ mà dữ liệu OpenStreetMap
 # không có nhà, điểm quan tâm hay khu đất nào trong vòng 500 m (cách chọn ở ADR 0020). load.py cập nhật tọa độ cho cơ sở đã nạp từ trước khi gói có cột này.
@@ -21,12 +21,13 @@ xa-a:
     - { position: Chuyên viên, norm_row: 10, headcount: 14 }
   facilities:
     - code: TS-A1
-      name: Trụ sở UBND xã A
-      address: Thôn 1, xã A, Tỉnh Mẫu
+      name: Trụ sở UBND xã Thanh Đông
+      address: Thôn 1, xã Thanh Đông, Tỉnh Thanh Lam
       status: in_use
       location: { latitude: 20.444500, longitude: 106.395000 }
       custodians: [user.a]
-      # Người duyệt xã A mở được trụ sở và giấy tờ của nó: danh mục đọc bằng vai trò user, chỉ thấy cơ sở có phân công.
+      # Người duyệt xã Thanh Đông mở được trụ sở và giấy tờ của nó: danh mục đọc bằng vai trò user, chỉ thấy cơ sở có
+      # phân công.
       approvers: [manager.a]
       buildings:
         - code: NLV
@@ -48,7 +49,7 @@ xa-a:
             - { code: H01, name: Hội trường nhỏ, floor: 1, area_type: shared, clear_area_m2: 40 }
     - code: TS-A2
       name: Trụ sở xã cũ (tiếp nhận khi sắp xếp)
-      address: Thôn 5, xã A, Tỉnh Mẫu
+      address: Thôn 5, xã Thanh Đông, Tỉnh Thanh Lam
       status: in_use
       location: { latitude: 20.453000, longitude: 106.394000 }
       custodians: [user.a]
@@ -69,8 +70,8 @@ xa-b:
     - { position: Chuyên viên, norm_row: 10, headcount: 12 }
   facilities:
     - code: TS-B1
-      name: Trụ sở UBND xã B
-      address: Thôn 2, xã B, Tỉnh Mẫu
+      name: Trụ sở UBND xã Thanh Tây
+      address: Thôn 2, xã Thanh Tây, Tỉnh Thanh Lam
       status: in_use
       location: { latitude: 20.462000, longitude: 106.408000 }
       custodians: [user.b]
@@ -96,8 +97,8 @@ xa-c:
     - { position: Chuyên viên, norm_row: 10, headcount: 12 }
   facilities:
     - code: TS-C1
-      name: Trụ sở UBND xã C
-      address: Thôn 3, xã C, Tỉnh Mẫu
+      name: Trụ sở UBND xã Thanh Nam
+      address: Thôn 3, xã Thanh Nam, Tỉnh Thanh Lam
       status: in_use
       location: { latitude: 20.415000, longitude: 106.437500 }
       custodians: [user.c]
@@ -114,7 +115,7 @@ xa-c:
             - { code: P06, name: Phòng họp, floor: 1, area_type: shared, clear_area_m2: 100 }
     - code: TS-C2
       name: Trụ sở xã cũ (không còn sử dụng)
-      address: Thôn 7, xã C, Tỉnh Mẫu
+      address: Thôn 7, xã Thanh Nam, Tỉnh Thanh Lam
       status: surplus
       location: { latitude: 20.463000, longitude: 106.446500 }
       custodians: [user.c]

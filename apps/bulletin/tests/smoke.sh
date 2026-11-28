@@ -5,9 +5,9 @@
 # Kiểm tra gói bảng tin qua cổng APISIX sau khi `make app-install APP=bulletin`: tenant do token quyết định, user không
 # đăng được tin, CSDL từ chối xác nhận hai lần, xác nhận tin không phải đọc, xác nhận không đánh dấu và hết hạn trước
 # ngày diễn ra; không ai xác nhận hộ người khác; "Tin cần đọc" của mỗi người theo sub của token; số của bảng điều hành;
-# menu theo tenant. Chạy bằng tài khoản xã A, đối chứng bằng xã B; cả hai bản cài đều có hai xã này. Tệp này chỉ CI và
-# người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần lõi đang chạy và đã
-# `make seed`.
+# menu theo tenant. Chạy bằng tài khoản xã Thanh Đông, đối chứng bằng xã Thanh Tây; cả hai bản cài đều có hai xã này.
+# Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo. Cần lõi đang
+# chạy và đã `make seed`.
 #
 # SC2016: biến GraphQL ($id) phải nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -40,7 +40,7 @@ errors() { jq 'has("errors")' <<<"$1"; }
 pick() { jq -r ".data.$1"; }
 
 user_a=$(token user.a)
-# admin.a cũng có vai trò user (vai trò mặc định của realm): người thứ hai của xã A đọc "Tin cần đọc".
+# admin.a cũng có vai trò user (vai trò mặc định của realm): người thứ hai của xã Thanh Đông đọc "Tin cần đọc".
 admin_a=$(token admin.a)
 manager_a=$(otp_token manager.a)
 user_b=$(token user.b)
@@ -59,12 +59,12 @@ check "Cán bộ không đăng được tin" \
   "$(errors "$(gql "$user_a" "$post" "{\"title\":\"$tag cán bộ\",\"ack\":false}")")" true
 check "Hết hạn trước ngày diễn ra bị CSDL từ chối" "$(errors "$(gql "$manager_a" "$post" \
   "{\"title\":\"$tag hạn\",\"ack\":false,\"event\":\"2026-12-07\",\"expires\":\"2026-12-06\"}" manager)")" true
-check "Xã B không thấy tin của xã A" "$(gql "$user_b" 'query($id: uuid!) { app_bulletin_posts_by_pk(id: $id) { id } }' \
+check "Xã Thanh Tây không thấy tin của xã Thanh Đông" "$(gql "$user_b" 'query($id: uuid!) { app_bulletin_posts_by_pk(id: $id) { id } }' \
   "{\"id\":\"$must\"}" | pick app_bulletin_posts_by_pk)" null
 
 pending='query($id: uuid!) { app_bulletin_pending_posts(where: {id: {_eq: $id}}) { id } }'
 count_pending() { gql "$1" "$pending" "{\"id\":\"$must\"}" | jq '.data.app_bulletin_pending_posts | length'; }
-check "Tin phải đọc nằm trong Tin cần đọc của cán bộ xã A, không của xã B" \
+check "Tin phải đọc nằm trong Tin cần đọc của cán bộ xã Thanh Đông, không của xã Thanh Tây" \
   "$(count_pending "$user_a") $(count_pending "$user_b")" "1 0"
 summary='{ app_bulletin_bulletin_summary { ack_count } }'
 before=$(gql "$user_a" "$summary" | pick 'app_bulletin_bulletin_summary[0].ack_count')
@@ -84,7 +84,7 @@ check "Xác nhận không đánh dấu bị CSDL từ chối" \
   "$(errors "$(gql "$admin_a" "$ack" "{\"post\":\"$must\",\"ok\":false}")")" true
 check "Không xác nhận được tin không phải đọc" \
   "$(errors "$(gql "$admin_a" "$ack" "{\"post\":\"$plain\",\"ok\":true}")")" true
-check "Xã B không xác nhận được tin của xã A" \
+check "Xã Thanh Tây không xác nhận được tin của xã Thanh Đông" \
   "$(errors "$(gql "$user_b" "$ack" "{\"post\":\"$must\",\"ok\":true}")")" true
 check "Không xác nhận hộ: cột người xác nhận không ghi được" "$(errors "$(gql "$admin_a" 'mutation($post: uuid!) {
   insert_app_bulletin_acknowledgements_one(object: {post_id: $post, confirmed: true, user_id: "khac",

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Gói giao việc (apps/tasks) trên trình duyệt: cán bộ xã A mở "Giao việc" (Kanban theo trạng thái), bấm "Chuyển sang"
-// trên thẻ chưa ai nhận và chọn "Đang làm", thẻ sang cột mới và CSDL ghi cán bộ đó là người nhận (tên lấy từ token).
-// Người khác cùng xã gọi thẳng API để chuyển thẻ đó thì khớp 0 dòng; cán bộ xã B không thấy việc. Tên tệp khác
-// tasks.spec.ts, bài của bảng việc quy trình trong khung. Gói chưa cài (`make app-install APP=tasks`) thì bài bỏ qua.
-// Bài tự tạo việc bằng tài khoản quản trị (không phải nhập OTP) và tự dọn.
+// Gói giao việc (apps/tasks) trên trình duyệt: cán bộ xã Thanh Đông mở "Giao việc" (Kanban theo trạng thái), bấm
+// "Chuyển sang" trên thẻ chưa ai nhận và chọn "Đang làm", thẻ sang cột mới và CSDL ghi cán bộ đó là người nhận (tên lấy
+// từ token). Người khác cùng xã gọi thẳng API để chuyển thẻ đó thì khớp 0 dòng; cán bộ xã Thanh Tây không thấy việc.
+// Tên tệp khác tasks.spec.ts, bài của bảng việc quy trình trong khung. Gói chưa cài (`make app-install APP=tasks`) thì
+// bài bỏ qua. Bài tự tạo việc bằng tài khoản quản trị (không phải nhập OTP) và tự dọn.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
@@ -31,7 +31,7 @@ async function taskOf(request: APIRequestContext, username: string, id: string) 
   return data.rows[0];
 }
 
-test("cán bộ xã A nhận việc bằng nút chuyển thẻ; người khác không chuyển được, xã B không thấy", async ({
+test("cán bộ xã Thanh Đông nhận việc bằng nút chuyển thẻ; người khác không chuyển được, xã Thanh Tây không thấy", async ({
   page,
   request,
 }) => {

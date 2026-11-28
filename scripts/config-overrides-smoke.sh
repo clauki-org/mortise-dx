@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Quyền của lớp ghi đè cấu hình qua cổng (ADR 0060), gọi từ scripts/smoke.sh: quản trị tỉnh (tenant gốc) ghi và xóa
-# phần chỉnh, quản trị xã A (tenant con) thì không; cán bộ xã A đọc được phần chỉnh của tỉnh, tỉnh khác không đọc được;
-# đích không có trong cấu hình gốc bị CSDL từ chối. Dùng mục mẫu của lõi (core/ask-example, `make seed` nạp) với giá
-# trị hidden = false, nên phần chỉnh còn sót khi bài dừng giữa chừng cũng không đổi gì trên menu; vẫn xóa khi thoát.
+# phần chỉnh, quản trị xã Thanh Đông (tenant con) thì không; cán bộ xã Thanh Đông đọc được phần chỉnh của tỉnh, tỉnh
+# khác không đọc được; đích không có trong cấu hình gốc bị CSDL từ chối. Dùng mục mẫu của lõi
+# (core/ask-example, `make seed` nạp) với giá trị hidden = false, nên phần chỉnh còn sót khi bài dừng giữa chừng cũng không đổi gì trên menu; vẫn xóa khi thoát.
 #
 # SC2016: biến GraphQL ($v) nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -49,7 +49,7 @@ manager_k=$(token manager.k "$(uv run --quiet --no-project python scripts/otp.py
 put='mutation($v: jsonb!, $t: String!) { insert_platform_config_overrides_one(object: {app: "core",
   item: "ask-example", kind: "hidden", target: $t, value: $v},
   on_conflict: {constraint: config_overrides_pkey, update_columns: [value]}) { root_tenant_id } }'
-check "Quản trị xã A (tenant con) không ghi được phần chỉnh" \
+check "Quản trị xã Thanh Đông (tenant con) không ghi được phần chỉnh" \
   "$(gql "$admin_a" "$put" '{"v": false, "t": ""}' tenant_admin | jq 'has("errors")')" true
 check "Quản trị tỉnh ghi phần chỉnh, tenant gốc lấy từ token" \
   "$(gql "$admin_tinh" "$put" '{"v": false, "t": ""}' tenant_admin |
@@ -63,14 +63,14 @@ check "Đích không có trong cấu hình gốc bị CSDL từ chối" \
 
 seen='query { platform_config_overrides_by_tenant(where: {app: {_eq: "core"}, item: {_eq: "ask-example"},
   kind: {_eq: "hidden"}}) { tenant_id } }'
-check "Cán bộ xã A đọc được phần chỉnh của tỉnh" \
+check "Cán bộ xã Thanh Đông đọc được phần chỉnh của tỉnh" \
   "$(gql "$user_a" "$seen" | jq -c '[.data.platform_config_overrides_by_tenant[].tenant_id]')" '["xa-a"]'
-check "Tỉnh khác không đọc được phần chỉnh của Tỉnh Mẫu" \
+check "Tỉnh khác không đọc được phần chỉnh của Tỉnh Thanh Lam" \
   "$(gql "$manager_k" "$seen" | jq '.data.platform_config_overrides_by_tenant | length')" 0
 
 reset='mutation { delete_platform_config_overrides(where: {app: {_eq: "core"}, item: {_eq: "ask-example"},
   kind: {_eq: "hidden"}}) { affected_rows } }'
-check "Quản trị xã A không xóa được phần chỉnh của tỉnh" \
+check "Quản trị xã Thanh Đông không xóa được phần chỉnh của tỉnh" \
   "$(gql "$admin_a" "$reset" '{}' tenant_admin | jq '.data.delete_platform_config_overrides.affected_rows')" 0
 check "Về mặc định: quản trị tỉnh xóa phần chỉnh của mục" \
   "$(gql "$admin_tinh" "$reset" '{}' tenant_admin | jq '.data.delete_platform_config_overrides.affected_rows')" 1

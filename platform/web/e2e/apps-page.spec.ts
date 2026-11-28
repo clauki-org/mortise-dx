@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Trang "Ứng dụng" trên trình duyệt (ADR 0065): quản trị tỉnh (tenant gốc) mở trang từ nhóm "Chung", tắt một gói thì
-// gói mất khỏi ô chuyển app và trang chủ của chính mình, cán bộ xã A (tenant con) không còn đọc được mục menu của gói
-// qua GraphQL; bật lại thì gói hiện như cũ. Quản trị xã A không thấy mục "Ứng dụng". Bài chọn gói từ API (gói đang bật
-// mà không gói đang bật nào cần, có mục quản trị tỉnh thấy), nên không biết tên gói nào; trạng thái được trả về như cũ
-// kể cả khi bài hỏng giữa chừng, vì mọi bài sau đọc menu của gói. Cần ít nhất một gói có mục menu đã cài.
+// gói mất khỏi ô chuyển app và trang chủ của chính mình, cán bộ xã Thanh Đông (tenant con) không còn đọc được mục menu
+// của gói qua GraphQL; bật lại thì gói hiện như cũ. Quản trị xã Thanh Đông không thấy mục "Ứng dụng". Bài chọn gói từ
+// API (gói đang bật mà không gói đang bật nào cần, có mục quản trị tỉnh thấy), nên không biết tên gói nào; trạng thái
+// được trả về như cũ kể cả khi bài hỏng giữa chừng, vì mọi bài sau đọc menu của gói. Cần ít nhất một gói có mục menu đã
+// cài.
 
 import { expect, test } from "@playwright/test";
 import { appList, appSwitcher, graphql, openMenuItem, sidebar, signIn } from "./support.ts";
@@ -51,7 +52,10 @@ test("quản trị org tắt một gói thì menu và trang chủ của gói m�
   request,
 }) => {
   const target = await pickPackage(request);
-  expect(await menuCount(request, target.app), "cán bộ xã A đọc được mục của gói trước khi tắt").toBeGreaterThan(0);
+  expect(
+    await menuCount(request, target.app),
+    "cán bộ xã Thanh Đông đọc được mục của gói trước khi tắt",
+  ).toBeGreaterThan(0);
   try {
     await page.goto("/");
     await signIn(page, ADMIN);

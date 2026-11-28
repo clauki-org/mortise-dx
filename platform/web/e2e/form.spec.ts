@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Thành phần biểu mẫu trên trình duyệt (ADR 0030), qua hai biểu mẫu của gói kho. Cán bộ xã A lập đề nghị cấp
-// vật tư: chọn kho thì danh sách vật tư đổi theo kho, bấm đúp nút gửi mà chỉ có một hồ sơ, người duyệt xã A thấy hồ sơ
-// kèm các giá trị đã điền, người duyệt xã B không thấy. Quản trị xã A thêm mặt hàng bằng biểu mẫu thêm dòng: yêu cầu
-// không mang tenant_id, dòng thuộc xã A, quản trị xã B không thấy. Mất phản hồi giữa chừng thì gửi lại nguyên dữ liệu
-// chỉ một hồ sơ, sửa rồi gửi là hồ sơ mới. Cần gói đã cài
+// Thành phần biểu mẫu trên trình duyệt (ADR 0030), qua hai biểu mẫu của gói kho. Cán bộ xã Thanh Đông lập đề nghị cấp
+// vật tư: chọn kho thì danh sách vật tư đổi theo kho, bấm đúp nút gửi mà chỉ có một hồ sơ, người duyệt xã Thanh Đông
+// thấy hồ sơ kèm các giá trị đã điền, người duyệt xã Thanh Tây không thấy. Quản trị xã Thanh Đông thêm mặt hàng bằng
+// biểu mẫu thêm dòng: yêu cầu không mang tenant_id, dòng thuộc xã Thanh Đông, quản trị xã Thanh Tây không thấy. Mất
+// phản hồi giữa chừng thì gửi lại nguyên dữ liệu chỉ một hồ sơ, sửa rồi gửi là hồ sơ mới. Cần gói đã cài
 // (`make app-install APP=supplies-commune`); bài tự tạo và tự dọn dữ liệu.
 
 import { type APIRequestContext, expect, type Page, type Request, test } from "@playwright/test";
@@ -70,7 +70,7 @@ function report(passed: boolean, problems: string[]) {
   else if (problems.length > 0) console.warn(`Dọn dữ liệu kiểm thử chưa xong:\n${problems.join("\n")}`);
 }
 
-test("cán bộ xã A lập đề nghị trên web; người duyệt xã A thấy đúng một hồ sơ kèm giá trị đã điền, xã B không thấy", async ({
+test("cán bộ xã Thanh Đông lập đề nghị trên web; người duyệt xã Thanh Đông thấy đúng một hồ sơ kèm giá trị đã điền, xã Thanh Tây không thấy", async ({
   browser,
   page,
   request,
@@ -138,8 +138,8 @@ test("cán bộ xã A lập đề nghị trên web; người duyệt xã A thấ
     expect(found[0]?.variables).not.toHaveProperty("approved");
     expect(await requestsOf(request, "manager.b", title)).toEqual([]);
 
-    // Người duyệt xã A mở hồ sơ trên trang chủ và thấy các giá trị người lập điền. Phiên trình duyệt riêng: phiên
-    // đăng nhập của cán bộ vẫn còn trong trang cũ.
+    // Người duyệt xã Thanh Đông mở hồ sơ trên trang chủ và thấy các giá trị người lập điền. Phiên trình duyệt riêng:
+    // phiên đăng nhập của cán bộ vẫn còn trong trang cũ.
     const { baseURL, locale } = test.info().project.use;
     const reviewer = await (await browser.newContext({ baseURL, locale })).newPage();
     await reviewer.goto("/");
@@ -251,7 +251,7 @@ test("mất phản hồi khi gửi đề nghị: gửi lại nguyên dữ liệu
   }
 });
 
-test("quản trị xã A thêm mặt hàng bằng biểu mẫu; dòng thuộc xã A dù yêu cầu không mang tenant_id, xã B không thấy", async ({
+test("quản trị xã Thanh Đông thêm mặt hàng bằng biểu mẫu; dòng thuộc xã Thanh Đông dù yêu cầu không mang tenant_id, xã Thanh Tây không thấy", async ({
   page,
   request,
 }) => {
@@ -296,7 +296,7 @@ test("quản trị xã A thêm mặt hàng bằng biểu mẫu; dòng thuộc x�
     const own = await graphql<{ rows: { tenant_id: string }[] }>(request, "admin.a", query, { c: `${code}-v` }, ADMIN);
     expect(own.rows).toEqual([{ tenant_id: "xa-a", store_code: code }]);
     const other = await graphql<{ rows: unknown[] }>(request, "admin.b", query, { c: `${code}-v` }, ADMIN);
-    expect(other.rows, "quản trị xã B không thấy vật tư của xã A").toEqual([]);
+    expect(other.rows, "quản trị xã Thanh Tây không thấy vật tư của xã Thanh Đông").toEqual([]);
     passed = true;
   } finally {
     report(passed, await removeStores(request, code));

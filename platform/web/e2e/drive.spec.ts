@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Gói ổ đĩa đơn vị trên trình duyệt: cán bộ xã A mở một thư mục mở từ menu "Ổ đĩa đơn vị", thêm tài liệu bằng nút
-// thêm dòng con, tải bản tệp lên ở màn hình chi tiết của tài liệu (detail.documents, ADR 0041) rồi tải về đúng nội
-// dung; người khác cùng xã (lãnh đạo) tải về được tệp đó; cán bộ xã B không thấy dòng nối và nhận 404 với mã tệp.
-// Gói chưa cài (`make app-install APP=drive`) thì bài bỏ qua. Bài tự tạo thư mục thử qua GraphQL bằng quản trị xã A
-// và tự dọn: tài liệu là bản nháp nên quản trị xóa được, kéo theo dòng nối; tệp vẫn còn ở core.files.
+// Gói ổ đĩa đơn vị trên trình duyệt: cán bộ xã Thanh Đông mở một thư mục mở từ menu "Ổ đĩa đơn vị", thêm tài liệu bằng
+// nút thêm dòng con, tải bản tệp lên ở màn hình chi tiết của tài liệu (detail.documents, ADR 0041) rồi tải về đúng nội
+// dung; người khác cùng xã (lãnh đạo) tải về được tệp đó; cán bộ xã Thanh Tây không thấy dòng nối và nhận 404 với mã
+// tệp. Gói chưa cài (`make app-install APP=drive`) thì bài bỏ qua. Bài tự tạo thư mục thử qua GraphQL bằng quản trị xã
+// Thanh Đông và tự dọn: tài liệu là bản nháp nên quản trị xóa được, kéo theo dòng nối; tệp vẫn còn ở core.files.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, token, uniqueTitle } from "./support.ts";
@@ -43,7 +43,10 @@ async function linkedFiles(request: APIRequestContext, username: string, documen
   return data.rows.map((row) => row.file_id);
 }
 
-test("cán bộ xã A thêm tài liệu, tải bản tệp lên; người cùng xã tải về, xã B nhận 404", async ({ page, request }) => {
+test("cán bộ xã Thanh Đông thêm tài liệu, tải bản tệp lên; người cùng xã tải về, xã Thanh Tây nhận 404", async ({
+  page,
+  request,
+}) => {
   test.skip(!(await installed(request)), "gói drive chưa cài trên bản cài này");
   const code = uniqueTitle("e2e-o-dia").replaceAll(" ", "-");
   const folderName = `Thư mục thử ${code}`;
@@ -105,13 +108,18 @@ test("cán bộ xã A thêm tài liệu, tải bản tệp lên; người cùng 
     expect(await linkedFiles(request, "manager.a", documentId)).toEqual([fileId]);
     const same = { Authorization: `Bearer ${await token(request, "manager.a")}` };
     const fetched = await request.get(`/v1/files/${fileId}/content`, { headers: same });
-    expect(fetched.status(), "lãnh đạo xã A tải tệp").toBe(200);
+    expect(fetched.status(), "lãnh đạo xã Thanh Đông tải tệp").toBe(200);
     expect(await fetched.text()).toBe(content);
 
-    expect(await linkedFiles(request, "user.b", documentId), "xã B không thấy dòng nối").toEqual([]);
+    expect(await linkedFiles(request, "user.b", documentId), "xã Thanh Tây không thấy dòng nối").toEqual([]);
     const other = { Authorization: `Bearer ${await token(request, "user.b")}` };
-    expect((await request.get(`/v1/files/${fileId}`, { headers: other })).status(), "xã B: thông tin tệp").toBe(404);
-    expect((await request.get(`/v1/files/${fileId}/content`, { headers: other })).status(), "xã B: nội dung").toBe(404);
+    expect((await request.get(`/v1/files/${fileId}`, { headers: other })).status(), "xã Thanh Tây: thông tin tệp").toBe(
+      404,
+    );
+    expect(
+      (await request.get(`/v1/files/${fileId}/content`, { headers: other })).status(),
+      "xã Thanh Tây: nội dung",
+    ).toBe(404);
   } finally {
     // Bản nháp xóa được bằng quản trị, kéo theo dòng nối (CASCADE); thư mục trống thì xóa được.
     await graphql(

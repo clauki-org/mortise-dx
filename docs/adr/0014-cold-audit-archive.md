@@ -67,8 +67,8 @@ rollback) nối đúng chuỗi; truy vấn gộp đếm 6 dòng ở kho lạnh c
 
 Đo ngày 2026-11-21 (#97) bằng `scripts/audit-measure.sh 2000` trên bản cài vừa `make reset`, `make seed`, cài gói
 facilities-commune và `make seed-demo`; PostgreSQL 17.11, một máy phát triển 16 nhân. Nhật ký sinh bằng thao tác thật:
-`user.a` sửa diện tích mọi phòng của xã A qua GraphQL ở cổng, 4.000 lần sửa (cộng rồi trừ 0,5 m²) trong 41 giây.
-Truy vấn phân tích là số thay đổi theo bảng và ngày; thời gian do chính PostgreSQL (`EXPLAIN ANALYZE`, trung vị 5
+`user.a` sửa diện tích mọi phòng của xã Thanh Đông qua GraphQL ở cổng, 4.000 lần sửa (cộng rồi trừ 0,5 m²) trong 41
+giây. Truy vấn phân tích là số thay đổi theo bảng và ngày; thời gian do chính PostgreSQL (`EXPLAIN ANALYZE`, trung vị 5
 lần) và DuckDB (`EXPLAIN ANALYZE` trên `audit_all`, trung vị 3 lần, không tính thời gian khởi động container) đo.
 
 | | Số dòng trong CSDL | `core.audit_log` (gồm chỉ mục) | Truy vấn phân tích |

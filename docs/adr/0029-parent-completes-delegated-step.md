@@ -77,7 +77,7 @@ Chọn cách cuối.
   chạy lại `make app-install`.
 - **Đổi `parent_id` làm mồ côi bước đã gán cho tenant cha.** Nhóm ghi lúc lập hồ sơ mang tên cha cũ: cha cũ mất quyền
   ngay, cha mới không nhận được. Hồ sơ đó cần người vận hành xử lý ở Flowable. `make smoke` kiểm điều này bằng cách đổi
-  tạm cha của xã A.
+  tạm cha của xã Thanh Đông.
 - **OTP chỉ nhập một lần mỗi phiên** ([ADR 0011](0011-approver-mfa.md)): token ghi `otp` suốt phiên, nên workflow-api
   không đòi mã mới cho từng quyết định. Điều này giờ áp cho cả quyết định thay tenant con. Đây là giới hạn đã biết;
   đòi xác thực lại cho từng quyết định là việc sau.

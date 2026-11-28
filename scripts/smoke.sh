@@ -209,10 +209,10 @@ read_log() {
   curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H "X-Hasura-Role: $2" \
     -H 'Content-Type: application/json' -d "$log_query"
 }
-check "Nhật ký câu hỏi: quản trị xã A thấy câu vừa hỏi" \
+check "Nhật ký câu hỏi: quản trị xã Thanh Đông thấy câu vừa hỏi" \
   "$(read_log "$(token admin.a)" tenant_admin | jq -c '.data.platform_assistant_questions')" \
   '[{"tenant_id":"xa-a","outcome":"refused"}]'
-check "Nhật ký câu hỏi: quản trị xã B không thấy câu của xã A" \
+check "Nhật ký câu hỏi: quản trị xã Thanh Tây không thấy câu của xã Thanh Đông" \
   "$(read_log "$(token admin.b)" tenant_admin | jq -c '[.data.platform_assistant_questions[].tenant_id] | unique - ["xa-b"]')" '[]'
 check "Nhật ký câu hỏi: cán bộ (vai trò user) không đọc được nhật ký" \
   "$(read_log "$user_a_token" user | jq -r '.errors[0].extensions.code // "không lỗi"')" validation-failed
@@ -547,7 +547,7 @@ mark_read() { # TOKEN MÃ: số dòng được đánh dấu đã đọc (0 nếu
 IFS=$'\t' read -r _ body < <(api POST "$user_a" /processes/core-approval/instances \
   '{"variables":{"title":"Kiểm thử thông báo"}}')
 instance=$(jq -r .id <<<"$body")
-check "Người duyệt xã A nhận thông báo việc mới" "$(until_notice "$manager_a" "$instance" task)" 1
+check "Người duyệt xã Thanh Đông nhận thông báo việc mới" "$(until_notice "$manager_a" "$instance" task)" 1
 task=$(task_of "$manager_a")
 notice=$(notices "$manager_a" "$instance" | jq -c '.[] | select(.kind == "task")')
 check "Thông báo trỏ đúng việc, câu mặc định theo tên bước" \
@@ -555,9 +555,9 @@ check "Thông báo trỏ đúng việc, câu mặc định theo tên bước" \
 notice_id=$(jq -r .id <<<"$notice")
 check "Người lập không nhận thông báo cho bước đầu do mình vừa gửi" "$(notices "$user_a" "$instance")" "[]"
 check "Người khác cùng xã không đọc được thông báo của người duyệt" "$(notices "$admin_a_early" "$instance")" "[]"
-check "Người duyệt xã B không đọc được thông báo của xã A" "$(notices "$manager_b" "$instance")" "[]"
+check "Người duyệt xã Thanh Tây không đọc được thông báo của xã Thanh Đông" "$(notices "$manager_b" "$instance")" "[]"
 check "Người khác cùng xã không đánh dấu được thông báo của người duyệt" "$(mark_read "$user_a" "$notice_id")" 0
-check "Tenant khác không đánh dấu được thông báo của xã A" "$(mark_read "$manager_b" "$notice_id")" 0
+check "Tenant khác không đánh dấu được thông báo của xã Thanh Đông" "$(mark_read "$manager_b" "$notice_id")" 0
 check "Người nhận đánh dấu được đã đọc" "$(mark_read "$manager_a" "$notice_id")" 1
 check "Thời điểm đọc là giờ máy chủ, không phải giá trị trình duyệt gửi" \
   "$(notices "$manager_a" "$instance" | jq -r '.[0].read_at | startswith("2000")')" false
@@ -791,9 +791,9 @@ check "Tệp tải lên sau khi quét có trạng thái clean" \
 
 
 # Bảng phân cấp thẩm quyền (ADR 0028): quy trình mẫu core-authority lấy vai trò của bước `decide` từ
-# core.step_authorities lúc khởi tạo. Quản trị của tỉnh (tenant cha) đổi dòng của xã A qua GraphQL; hồ sơ lập sau đi
-# theo dòng mới, hồ sơ đã lập giữ người nhận cũ. Dòng của quy trình mẫu được đặt lại lúc đầu và lúc cuối, để lần chạy
-# dừng giữa chừng không làm lệch lần sau.
+# core.step_authorities lúc khởi tạo. Quản trị của tỉnh (tenant cha) đổi dòng của xã Thanh Đông qua GraphQL; hồ sơ lập
+# sau đi theo dòng mới, hồ sơ đã lập giữ người nhận cũ. Dòng của quy trình mẫu được đặt lại lúc đầu và lúc cuối, để lần
+# chạy dừng giữa chừng không làm lệch lần sau.
 load_authorities() {
   uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py authorities \
     --owner core contracts/examples/authority.example.yaml >/dev/null
@@ -821,12 +821,12 @@ reset_authorities
 admin_a=$(token admin.a)
 admin_tinh=$(token admin.tinh)
 before_case=$(case_id "$user_a" 10)
-check "Bảng phân cấp: hồ sơ đầu tới manager của xã A" \
+check "Bảng phân cấp: hồ sơ đầu tới manager của xã Thanh Đông" \
   "$(seen_by "$manager_a" "$before_case") $(seen_by "$admin_a" "$before_case")" "thấy không"
-check "Bảng phân cấp: quản trị xã A không sửa được bảng của chính xã mình" "$(set_root_role "$admin_a" xa-a tenant_admin)" 0
+check "Bảng phân cấp: quản trị xã Thanh Đông không sửa được bảng của chính xã mình" "$(set_root_role "$admin_a" xa-a tenant_admin)" 0
 check "Bảng phân cấp: tenant không có cha (tỉnh) không tự sửa được bảng của mình" \
   "$(set_root_role "$admin_tinh" tinh-mau tenant_admin)" 0
-check "Bảng phân cấp: quản trị tỉnh đổi dòng của xã A sang tenant_admin" "$(set_root_role "$admin_tinh" xa-a tenant_admin)" 1
+check "Bảng phân cấp: quản trị tỉnh đổi dòng của xã Thanh Đông sang tenant_admin" "$(set_root_role "$admin_tinh" xa-a tenant_admin)" 1
 # Cài lại gói (ở đây: nạp lại dòng mẫu của lõi) chỉ thêm dòng chưa có, không ghi đè dòng tỉnh đã sửa.
 load_authorities
 check "Bảng phân cấp: nạp lại dòng mặc định giữ dòng tỉnh đã sửa" "$(sql -c "SELECT role FROM core.step_authorities
@@ -862,15 +862,15 @@ for pair in "$before_case dòng gốc" "$large_case dòng ngưỡng"; do
   check "Bảng phân cấp: manager.a có OTP hoàn thành được hồ sơ theo $row" "$status" 204
 done
 # Bước của tenant cha (ADR 0029): hồ sơ vượt dòng `parent` của quy trình mẫu (trên 100000) có nhóm ứng viên
-# tinh-mau/manager. manager.tinh thấy và hoàn thành bước đó; người của chính xã A, xã cùng tỉnh và tỉnh khác không
-# thấy và nhận 404; hồ sơ của xã A vẫn 404 với tỉnh. Đổi tạm cha của xã A sang tinh-khac: nhóm của task vẫn mang tên
-# tinh-mau, nên manager.tinh mất task chỉ vì workflow-api đọc tenant cha lúc này; đặt lại ngay, cả khi bài dừng giữa
-# chừng (trap).
+# tinh-mau/manager. manager.tinh thấy và hoàn thành bước đó; người của chính xã Thanh Đông, xã cùng tỉnh và tỉnh khác
+# không thấy và nhận 404; hồ sơ của xã Thanh Đông vẫn 404 với tỉnh. Đổi tạm cha của xã Thanh Đông sang tinh-khac: nhóm
+# của task vẫn mang tên tinh-mau, nên manager.tinh mất task chỉ vì workflow-api đọc tenant cha lúc này; đặt lại ngay, cả
+# khi bài dừng giữa chừng (trap).
 manager_tinh=$(token manager.tinh "$(otp manager.tinh)")
 manager_k=$(token manager.k "$(otp manager.k)")
 parent_case=$(case_id "$user_a" 200000)
 parent_task=$(task_in "$manager_tinh" "$parent_case")
-check "Bước của tenant cha: manager.tinh thấy bước của xã A, task ghi tenant xa-a" \
+check "Bước của tenant cha: manager.tinh thấy bước của xã Thanh Đông, task ghi tenant xa-a" \
   "$(api GET "$manager_tinh" /tasks | cut -f2 | jq -r --arg t "$parent_task" '.[] | select(.id == $t) | .tenant')" xa-a
 seen=""
 for viewer in "$manager_a" "$manager_b" "$manager_k" "$(token leader.tinh)"; do seen+="$(seen_by "$viewer" "$parent_case") "; done
@@ -882,20 +882,20 @@ for pair in "manager.b $manager_b" "manager.k $manager_k"; do
   check "Bước của tenant cha: $name hoàn thành bằng mã task nhận 404" "$status" 404
 done
 IFS=$'\t' read -r status _ < <(api GET "$manager_tinh" "/instances/$parent_case")
-check "Bước của tenant cha: tỉnh không đọc được trạng thái hồ sơ của xã A" "$status" 404
+check "Bước của tenant cha: tỉnh không đọc được trạng thái hồ sơ của xã Thanh Đông" "$status" 404
 restore_parent() { sql -c "UPDATE core.tenants SET parent_id = 'tinh-mau' WHERE id = 'xa-a'" >/dev/null; }
 trap 'rm -f "$claims_file"; restore_parent' EXIT
 sql -c "UPDATE core.tenants SET parent_id = 'tinh-khac' WHERE id = 'xa-a'" >/dev/null
 IFS=$'\t' read -r status _ < <(api POST "$manager_tinh" "/tasks/$parent_task/complete" '{}')
-check "Bước của tenant cha: xã A đổi sang tỉnh khác thì manager.tinh không thấy bước đó nữa, hoàn thành nhận 404" \
+check "Bước của tenant cha: xã Thanh Đông đổi sang tỉnh khác thì manager.tinh không thấy bước đó nữa, hoàn thành nhận 404" \
   "$(seen_by "$manager_tinh" "$parent_case") $status" "không 404"
 check "Bước của tenant cha: cha mới (manager.k) cũng không thấy, vì nhóm của task mang tên cha lúc lập hồ sơ" \
   "$(seen_by "$manager_k" "$parent_case")" không
 restore_parent
 trap 'rm -f "$claims_file"' EXIT
 IFS=$'\t' read -r status _ < <(api POST "$manager_tinh" "/tasks/$parent_task/complete" '{}')
-check "Bước của tenant cha: manager.tinh (có OTP) hoàn thành bước của xã A" "$status" 204
-check "Bước của tenant cha: hồ sơ của xã A kết thúc" \
+check "Bước của tenant cha: manager.tinh (có OTP) hoàn thành bước của xã Thanh Đông" "$status" 204
+check "Bước của tenant cha: hồ sơ của xã Thanh Đông kết thúc" \
   "$(api GET "$user_a" "/instances/$parent_case" | cut -f2 | jq -r .ended)" true
 
 # Theo dõi hồ sơ của người lập (ADR 0032): user.a thấy hồ sơ mình lập, bước đang chờ và các bước đã qua, không thấy
@@ -998,9 +998,9 @@ set_note "Ghi chú gốc"
 trap 'rm -f "$claims_file"' EXIT
 check "Đặt lại ghi chú: make seal-verify không báo hồ sơ đó nữa" "$(seal_reports)" 0
 
-# Số hồ sơ của một quy trình (ADR 0035): manager.a (vai trò của bước duyệt) thấy số của xã A; lập hồ sơ thì số còn mở
-# tăng một, duyệt xong thì trở lại và số đã kết thúc tăng một; manager.b thấy số của xã B, không đổi theo xã A. user.a
-# không làm bước nào của core-approval nên nhận đúng câu 404 của quy trình không có.
+# Số hồ sơ của một quy trình (ADR 0035): manager.a (vai trò của bước duyệt) thấy số của xã Thanh Đông; lập hồ sơ thì số
+# còn mở tăng một, duyệt xong thì trở lại và số đã kết thúc tăng một; manager.b thấy số của xã Thanh Tây, không đổi theo
+# xã Thanh Đông. user.a không làm bước nào của core-approval nên nhận đúng câu 404 của quy trình không có.
 counts() { api GET "$1" /processes/core-approval/counts | cut -f2 | jq -c '[.open, .finished]'; }
 counts_before=$(counts "$manager_a")
 counts_b=$(counts "$manager_b")
@@ -1015,7 +1015,7 @@ check "Số hồ sơ: theo bước chỉ có bước review, đủ trường, kh
 api POST "$manager_a" "/tasks/$(task_in "$manager_a" "$counted")/complete" '{"variables":{"approved":false}}' >/dev/null
 check "Số hồ sơ: duyệt xong thì số còn mở trở lại, số đã kết thúc tăng một" "$(counts "$manager_a")" \
   "$(jq -c '[.[0], .[1] + 1]' <<<"$counts_before")"
-check "Số hồ sơ: manager.b thấy số của xã B, không đổi theo hồ sơ của xã A" "$(counts "$manager_b")" "$counts_b"
+check "Số hồ sơ: manager.b thấy số của xã Thanh Tây, không đổi theo hồ sơ của xã Thanh Đông" "$(counts "$manager_b")" "$counts_b"
 check "Số hồ sơ: user.a không có vai trò của bước nào nhận 404 như quy trình không có" \
   "$(api GET "$user_a" /processes/core-approval/counts)" "$(api GET "$manager_a" /processes/khong-co/counts |
     sed "s/khong-co/core-approval/")"

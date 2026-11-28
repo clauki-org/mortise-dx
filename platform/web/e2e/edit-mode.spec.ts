@@ -3,10 +3,11 @@
 //
 // Chế độ Chỉnh sửa trên trang (ADR 0070), qua gói cơ sở vật chất xã. Quản trị tỉnh (tenant gốc của org) bật "Chỉnh
 // sửa" trên trang "Tổng quan", đổi khối danh mục cơ sở sang Kanban, rồi trên danh mục cơ sở đổi nhãn cột "Địa chỉ",
-// lưu; cán bộ xã A (tenant con) thấy cả hai. "Về mặc định" trên danh mục cơ sở xóa phần chỉnh, cán bộ xã A thấy lại
-// nhãn của gói. Cán bộ xã A không có nút "Chỉnh sửa". Axe đo trang khi bảng chỉnh đang mở. Phần chỉnh của hai mục được
-// xóa qua API kể cả khi bài hỏng giữa chừng, vì các bài khác đọc nhãn cột của danh mục này. Cần gói đã cài
-// và dữ liệu demo (`make app-install APP=facilities-commune`, `make seed-demo`): cán bộ xã A phụ trách cơ sở có sẵn.
+// lưu; cán bộ xã Thanh Đông (tenant con) thấy cả hai. "Về mặc định" trên danh mục cơ sở xóa phần chỉnh, cán bộ xã Thanh
+// Đông thấy lại nhãn của gói. Cán bộ xã Thanh Đông không có nút "Chỉnh sửa". Axe đo trang khi bảng chỉnh đang mở. Phần
+// chỉnh của hai mục được xóa qua API kể cả khi bài hỏng giữa chừng, vì các bài khác đọc nhãn cột của danh mục này. Cần
+// gói đã cài và dữ liệu demo (`make app-install APP=facilities-commune`, `make seed-demo`): cán bộ xã Thanh Đông phụ
+// trách cơ sở có sẵn.
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";

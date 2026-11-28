@@ -63,9 +63,9 @@ xóa, và `core.files` không đăng ký trong Hasura. Gói chỉ gồm tệp kh
   như vậy; lời báo nói rõ tệp chưa được gắn.
 - Ở gói minh họa, lãnh đạo xã (vai trò `manager`) chỉ thấy cơ sở trên danh mục khi được phân công: danh mục đọc bằng
   vai trò `user`, quyền của vai trò này đi qua bảng phân công. Kịch bản người duyệt mở giấy tờ cần phân công
-  `approver`: dữ liệu demo phân công `manager.a` làm người duyệt của trụ sở UBND xã A (`approvers` trong
-  `seed/demo.yaml`; bộ nạp xin mã OTP cho tài khoản phải nhập OTP), nên số cơ sở chưa có người duyệt của xã A giảm
-  một.
+  `approver`: dữ liệu demo phân công `manager.a` làm người duyệt của trụ sở UBND xã Thanh Đông (`approvers` trong
+  `seed/demo.yaml`; bộ nạp xin mã OTP cho tài khoản phải nhập OTP), nên số cơ sở chưa có người duyệt của xã Thanh Đông
+  giảm một.
 - Mỗi tệp tốn một lần gọi `/v1/files/{id}` khi mở bản ghi, trong giới hạn tần suất của cổng cho route tệp.
 - Kiểm tự động: `make web-check` (cấu hình, câu truy vấn, lời báo), `make check-fast` (schema, ví dụ sai, luật theo
   gói), smoke của gói (`apps/facilities-commune/tests/documents.sh`) và `make e2e` (`e2e/documents.spec.ts`).

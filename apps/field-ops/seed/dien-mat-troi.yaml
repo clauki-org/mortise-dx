@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Mẫu" (doanh nghiệp hư cấu) cho gói vận hành hiện trường, theo
+# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Lam Nguyên" (doanh nghiệp hư cấu) cho gói vận hành hiện trường, theo
 # contracts/seed.schema.json: tên khách hàng, địa chỉ, vị trí, công suất và phiếu đặt ra để minh họa. Vị trí nằm trong
 # vùng nền bản đồ ghim (platform/web/basemap.pins) nhưng không được chọn theo công trình có thật nào. Tenant `dmt` và
 # tài khoản `admin.dmt` do mẫu cài `dien-mat-troi` tạo (#244); tệp này không mang tên demo.yaml nên không nằm trong

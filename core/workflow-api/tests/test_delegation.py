@@ -72,11 +72,11 @@ def test_groups_are_built_from_the_caller_tenant_and_roles():
 @pytest.mark.parametrize(
     ("caller", "task"),
     [
-        # Xã cùng tỉnh: nhóm của task là nhóm của tỉnh, không phải của xã B.
+        # Xã cùng tỉnh: nhóm của task là nhóm của tỉnh, không phải của xã Thanh Tây.
         (MANAGER_B, decide_task()),
         # Tỉnh khác: cùng vai trò manager nhưng nhóm mang tên tỉnh khác.
         (MANAGER_K, decide_task()),
-        # Chính xã A: task được gán cho tỉnh thì người trong xã cũng không làm được.
+        # Chính xã Thanh Đông: task được gán cho tỉnh thì người trong xã cũng không làm được.
         (MANAGER_A, decide_task()),
     ],
 )

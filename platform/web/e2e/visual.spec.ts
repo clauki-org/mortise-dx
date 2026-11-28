@@ -6,8 +6,9 @@
 // gắn vào kết quả của Playwright (thư mục test-results), không commit làm ảnh mẫu. Lỗi trợ năng mức critical, serious
 // theo WCAG 2.1 A, AA làm bài hỏng (#194); báo cáo vẫn ghi mọi lỗi, kể cả mức nhẹ hơn và quy tắc ngoài WCAG, để đọc.
 // Chạy ở cỡ laptop 1440×900 (dự án chromium) và cỡ điện thoại (dự án mobile, Pixel 7). Bài cuối đếm
-// số lần bấm để cán bộ xã A lập một hồ sơ rà soát từ cơ sở, đi từ lối tắt trên trang chủ như người dùng, rồi số lần
-// bấm để người duyệt xã A mở hồ sơ đó từ trang chủ và trả lại kèm ý kiến (#203, ADR 0051); bài tự tạo và tự dọn dữ liệu.
+// số lần bấm để cán bộ xã Thanh Đông lập một hồ sơ rà soát từ cơ sở, đi từ lối tắt trên trang chủ như người dùng, rồi
+// số lần bấm để người duyệt xã Thanh Đông mở hồ sơ đó từ trang chủ và trả lại kèm ý kiến (#203, ADR 0051); bài tự tạo
+// và tự dọn dữ liệu.
 
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
@@ -91,7 +92,7 @@ async function facilityId(request: APIRequestContext, code: string): Promise<str
   return id;
 }
 
-// Các trang cán bộ xã A (user.a) mở trong kịch bản demo; đường dẫn là /apps/<gói>/<mục menu> (menu.ts).
+// Các trang cán bộ xã Thanh Đông (user.a) mở trong kịch bản demo; đường dẫn là /apps/<gói>/<mục menu> (menu.ts).
 const PAGES: { name: string; path: (request: APIRequestContext) => Promise<string> | string }[] = [
   { name: "home", path: () => "/" },
   // Trang gồm khối (ADR 0061): bảng điều hành gọn, bản đồ, danh mục dạng thẻ trên một trang, ở cả hai cỡ màn hình.
@@ -114,7 +115,7 @@ const PAGES: { name: string; path: (request: APIRequestContext) => Promise<strin
 ];
 
 for (const { name, path } of PAGES) {
-  test(`chụp trang ${name} của cán bộ xã A`, async ({ page, request }, testInfo) => {
+  test(`chụp trang ${name} của cán bộ xã Thanh Đông`, async ({ page, request }, testInfo) => {
     // Mở thẳng đường dẫn rồi đăng nhập: đăng nhập xong quay lại đúng trang đó.
     await page.goto(await path(request));
     await signIn(page, "user.a");
@@ -124,7 +125,7 @@ for (const { name, path } of PAGES) {
 }
 
 // Một bài cho người duyệt: mỗi lần đăng nhập tốn một mã OTP.
-test("chụp trang Việc của tôi của người duyệt xã A", async ({ page }, testInfo) => {
+test("chụp trang Việc của tôi của người duyệt xã Thanh Đông", async ({ page }, testInfo) => {
   await page.goto("/tasks");
   await signIn(page, "manager.a");
   await settle(page);
@@ -142,7 +143,7 @@ async function reviewsOf(request: APIRequestContext, id: string): Promise<Task[]
   return tasks.filter((task) => task.process === "facilities-review" && task.variables.facilityId === id);
 }
 
-test("đếm số lần bấm để cán bộ xã A lập và người duyệt xử lý một hồ sơ rà soát", async ({
+test("đếm số lần bấm để cán bộ xã Thanh Đông lập và người duyệt xử lý một hồ sơ rà soát", async ({
   browser,
   page,
   request,
@@ -195,7 +196,7 @@ test("đếm số lần bấm để cán bộ xã A lập và người duyệt x
     await expect(page.getByText("Đã gửi: Lập hồ sơ rà soát")).toBeVisible();
 
     await attachJson(testInfo, `${sizeOf(testInfo)}-click-count.json`, {
-      scenario: "cán bộ xã A lập một hồ sơ rà soát từ cơ sở",
+      scenario: "cán bộ xã Thanh Đông lập một hồ sơ rà soát từ cơ sở",
       clicks: steps.length,
       steps,
       // Không gõ phím nào; hai lần bấm của trang đăng nhập Keycloak không tính vào clicks.
@@ -229,7 +230,7 @@ test("đếm số lần bấm để cán bộ xã A lập và người duyệt x
       await expect(reviewer.getByText("Đã gửi")).toBeVisible();
 
       await attachJson(testInfo, `${sizeOf(testInfo)}-review-click-count.json`, {
-        scenario: "người duyệt xã A mở hồ sơ rà soát từ trang chủ và trả lại kèm ý kiến",
+        scenario: "người duyệt xã Thanh Đông mở hồ sơ rà soát từ trang chủ và trả lại kèm ý kiến",
         clicks: reviewSteps.length,
         steps: reviewSteps,
         // Gõ một ô Ý kiến; đăng nhập gồm mật khẩu và mã OTP, không tính vào clicks.
