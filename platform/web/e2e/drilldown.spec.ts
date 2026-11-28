@@ -45,11 +45,13 @@ async function numberOf(request: APIRequestContext, username: string, view: stri
   return Number(data.rows[0]?.[column]);
 }
 
-async function open(browser: Browser, testInfo: TestInfo, username: string) {
+// Mở đường dẫn trước rồi mới đăng nhập: phiên đăng nhập chỉ nằm trong trang, tải lại trang sau khi đăng nhập là về
+// màn hình đăng nhập.
+async function open(browser: Browser, testInfo: TestInfo, username: string, path = "/") {
   const { baseURL, locale } = testInfo.project.use;
   const context = await browser.newContext({ baseURL, locale });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto(path);
   await signIn(page, username);
   return { context, page };
 }
@@ -107,9 +109,8 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
       await expect(rows.filter({ hasText: code })).toHaveCount(0);
     }
 
-    const clerk = await open(browser, testInfo, "user.a");
+    const clerk = await open(browser, testInfo, "user.a", `${LIST}?preset=without-approver`);
     pages.push(clerk.context);
-    await clerk.page.goto(`${LIST}?preset=without-approver`);
     await expect(clerk.page.getByText('Không mở được danh sách "Cơ sở chưa có người duyệt"')).toBeVisible();
     await expect(clerk.page.getByRole("table")).toHaveCount(0);
   } finally {
