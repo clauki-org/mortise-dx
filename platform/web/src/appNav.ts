@@ -59,6 +59,15 @@ export function kindGroups(items: MenuItem[], app: string): MenuGroup[] {
 }
 
 /**
+ * Vị trí (trong thứ tự chung của gói) của các mục cùng nhóm loại với mục ở `index`. Chế độ Chỉnh sửa đưa mục lên,
+ * xuống tới mục cùng nhóm kề bên: đổi chỗ với mục khác loại thì thanh bên không thấy đổi, vì hai mục ở hai nhóm.
+ */
+export function kindPositions(components: string[], index: number): number[] {
+  const kind = kindOf(components[index] ?? "");
+  return components.flatMap((component, at) => (kindOf(component) === kind ? [at] : []));
+}
+
+/**
  * App trên ô chuyển app: gói có ít nhất một mục lên menu, theo thứ tự của menu (nhóm mẫu của lõi đứng cuối). Mô tả
  * đọc riêng (`descriptions`); thiếu thì chỉ có tên. Mở app là mở mục đầu tiên theo thứ tự trên thanh bên.
  */

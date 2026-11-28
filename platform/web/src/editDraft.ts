@@ -84,12 +84,15 @@ export function saveOrder(draft: Change[]): Change[] {
     .map((entry) => entry.change);
 }
 
-/** Thay đổi đưa phần tử thứ `index` lên (-1) hay xuống (1): ghi số thứ tự cho mọi phần tử, như ordered() đòi hỏi. */
+/**
+ * Thay đổi đưa phần tử thứ `index` lên (step âm) hay xuống (step dương) `step` vị trí: ghi số thứ tự cho mọi phần tử,
+ * như ordered() đòi hỏi.
+ */
 export function moveChanges(
   place: Place,
   targets: { target: string; label: string }[],
   index: number,
-  step: -1 | 1,
+  step: number,
 ): Change[] {
   const to = index + step;
   if (index < 0 || to < 0 || to >= targets.length) return [];
@@ -115,7 +118,7 @@ export function menuMoveChanges(
   app: string,
   siblings: { target: string; label: string }[],
   index: number,
-  step: -1 | 1,
+  step: number,
 ): Change[] {
   return moveChanges({ app, item: "" }, siblings, index, step).flatMap((change) =>
     change.type === "set" ? [{ ...change, item: change.target, target: ITEM_TARGET }] : [],

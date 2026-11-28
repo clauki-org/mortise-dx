@@ -5,7 +5,7 @@
 // đường dẫn hay app mở gần nhất, nhóm theo loại thành phần giữ thứ tự sau phần chỉnh, và nút tạo mới theo vai trò.
 
 import { describe, expect, it } from "vitest";
-import { appEntries, appFromPath, createLinks, kindGroups, shownApp, sidebarGroups } from "./appNav";
+import { appEntries, appFromPath, createLinks, kindGroups, kindPositions, shownApp, sidebarGroups } from "./appNav";
 import { type MenuGroup, type MenuItem, SAMPLE_OWNER } from "./menu";
 
 const entry = (app: string, item: string, component: string, more: Partial<MenuItem> = {}): MenuItem => ({
@@ -113,5 +113,16 @@ describe("nút tạo mới", () => {
     ];
     expect(createLinks(items, "kho", actions)).toEqual([{ to: "/apps/kho/receipt", label: "Lập phiếu nhập" }]);
     expect(createLinks(items, "kho", undefined)).toEqual([]);
+  });
+});
+
+describe("đưa mục lên, xuống ở chế độ Chỉnh sửa", () => {
+  it("chỉ tới mục cùng nhóm loại, nhảy qua mục khác loại", () => {
+    const components = ["catalog", "form", "cases", "catalog", "rules", "tasks"];
+    expect(kindPositions(components, 0)).toEqual([0, 3]);
+    expect(kindPositions(components, 3)).toEqual([0, 3]);
+    expect(kindPositions(components, 2)).toEqual([2]);
+    // Loại không có nhóm riêng cùng vào nhóm "Khác".
+    expect(kindPositions(components, 4)).toEqual([4, 5]);
   });
 });
