@@ -31,7 +31,8 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
   và nginx không trả 404 trên checkout chưa seed. Thư mục nằm trong checkout, không trong `MORTISE_BRANDING_DIR`: thư
   mục thương hiệu là tệp trong git của mẫu cài, và `platform/web/brand/` được chép vào image.
 - "Ứng dụng đang dùng" là gói đã cài và còn bật ở ít nhất một org (tenant gốc). Một bản cài có thể có nhiều org
-  (mẫu `chinh-quyen` có `tinh-mau` và `tinh-khac`) và mẫu cài không khai org chính, nên không chọn theo một org. Gói
+  (`make seed` tạo `tinh-mau` và `tinh-khac` ở mọi bản cài, mẫu `dien-mat-troi` thêm `dmt`) và mẫu cài không khai
+  org chính, nên không chọn theo một org. Gói
   mọi org đã tắt thì không còn ai dùng nên không hiện. Bản cài chưa có org nào thì hiện mọi gói đã cài.
 - `branding.json` có mục tùy chọn `welcome`: `intro`, `contacts` (nhãn, giá trị), `hours`, `links` (nhãn, URL chỉ
   `https://`). Mục sai thì giao diện bỏ cả tệp như trường sai khác. Liên hệ hiện thành chữ, không thành liên kết
@@ -47,7 +48,11 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
   và `/v1/graphql` không token vẫn 401.
 - Danh sách có thể cũ: quản trị org bật, tắt gói trên trang "Ứng dụng" thì tệp không sinh lại cho tới lần `make seed`,
   `make app-install` hay `make app-uninstall` sau. Sinh lại ngay khi bật, tắt cần một dịch vụ ghi tệp theo sự kiện của
-  CSDL; chưa làm.
+  CSDL; chưa làm. Sau `make restore` danh sách rỗng tới lần `make seed` đầu.
+- Tenant demo của lõi là org ở mọi bản cài, nên gói chỉ bị org của mẫu cài tắt (ví dụ `dmt` tắt một gói) vẫn hiện
+  trên trang chào; gói chỉ biến mất khi mọi org, kể cả org demo, đã tắt. Chọn theo org của mẫu cài cần mẫu cài khai
+  org chính; chưa làm.
 - Tên và mô tả của gói thành thông tin công khai của bản cài: gói không nên ghi trong `description` điều org không
   muốn khách đọc.
-- Đổi nội dung `nginx.conf` và thêm thư mục gắn vào web: bản cài đang chạy phải dựng lại container web.
+- `nginx.conf` nằm trong image web, và thư mục mới gắn vào container: bản cài đang chạy phải dựng lại image và
+  container web (`make up`), rồi `make seed` để có danh sách.

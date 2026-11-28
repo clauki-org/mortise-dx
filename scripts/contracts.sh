@@ -5,7 +5,8 @@
 # Hợp đồng API trong contracts/: kiểm schema và ví dụ, và giữ OpenAPI của các dịch vụ tự viết
 # (workflow-api, files-api, context-api, assistant) khớp với mã. `check` (gọi từ make check-fast) báo lỗi khi lệch; `write` (make contracts)
 # xuất lại OpenAPI sau khi đổi route hay model; `token <tệp>` (gọi từ make smoke) kiểm claim
-# của một token thật; `config <thành phần> <tệp>` (gọi từ scripts/app-deploy.py) kiểm tệp cấu hình của một thành
+# của một token thật; `public <branding | welcome-apps> <tệp>` (cũng từ make smoke) kiểm tệp công khai của trang chào;
+# `config <thành phần> <tệp>` (gọi từ scripts/app-deploy.py) kiểm tệp cấu hình của một thành
 # phần theo contracts/<thành phần>.schema.json; `assistant-data <gói | core> <tệp>` (cũng từ app-deploy.py) kiểm mục
 # `data` của cấu hình trợ lý với quyền Hasura của chủ sở hữu và chạy câu mẫu qua guard; `package <gói>` chạy mọi bước
 # kiểm của một gói, `check` gọi cho từng gói và scripts/app.sh gọi trước khi cài. Các lệnh đó gọi qua đây để
@@ -172,6 +173,15 @@ case "$mode" in
     fi
     # Không dùng -q: lỗi schema là thứ người gọi cần đọc.
     exec "${checker[@]}" "$(base_uri "contracts/$2.schema.json")" --schemafile "contracts/$2.schema.json" "$3"
+    ;;
+  public)
+    # Tệp công khai của trang chào mà make smoke tải về qua cổng (ADR 0077): kiểm ở đây để phiên bản công cụ chỉ ghim
+    # ở tệp này.
+    if [[ ! "${2:-}" =~ ^(branding|welcome-apps)$ || ! -f "${3:-}" ]]; then
+      echo "Cách dùng: $0 public <branding | welcome-apps> <tệp>." >&2
+      exit 2
+    fi
+    exec "${checker[@]}" -q --schemafile "contracts/$2.schema.json" "$3"
     ;;
   preset)
     # Mẫu cài và thư mục thương hiệu của nó (scripts/install.sh gọi trước khi cài, ADR 0058).

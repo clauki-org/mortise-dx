@@ -119,19 +119,19 @@ check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hi�
 # Trang chào cho khách (ADR 0077): thương hiệu và danh sách ứng dụng là tệp tĩnh đọc được không cần token, đúng hợp
 # đồng của chúng. Hai schema không cho trường lạ, nên tệp mang mã tenant hay dữ liệu của gói thì bị từ chối; /v1 vẫn
 # đòi token (bài đầu tệp). Không đòi danh sách khác rỗng: smoke của lõi chạy được khi chưa cài gói nào.
-public_check() { # ĐƯỜNG SCHEMA
+public_check() { # ĐƯỜNG HỢP_ĐỒNG
   local file result
   file=$(mktemp)
   result=$(curl -s -o "$file" -w '%{http_code} %{content_type}' "$base$1")
   if [[ "$result" == "200 application/json"* ]] &&
-    uvx --from check-jsonschema==0.29.4 check-jsonschema --schemafile "$2" "$file" >/dev/null; then
+    scripts/contracts.sh public "$2" "$file" >/dev/null; then
     result=ok
   fi
   rm -f "$file"
-  check "Trang chào: $1 đọc được không token, đúng $2" "$result" ok
+  check "Trang chào: $1 đọc được không token, đúng contracts/$2.schema.json" "$result" ok
 }
-public_check /branding.json contracts/branding.schema.json
-public_check /welcome/apps.json contracts/welcome-apps.schema.json
+public_check /branding.json branding
+public_check /welcome/apps.json welcome-apps
 check "Trang chào: API dữ liệu vẫn đòi token" \
   "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/graphql" -H 'Content-Type: application/json' \
     -d '{"query":"{ platform_apps { name } }"}')" 401
