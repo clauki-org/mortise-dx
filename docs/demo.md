@@ -67,7 +67,7 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 2. Gói Kho dùng ở cả hai: ở A và D mở "Kho", mở một kho để thấy tồn kho do CSDL tính. Cùng gói, dữ liệu riêng của từng
    org.
 3. Cửa sổ D (`admin.dmt`): nhóm "Chung", "Ứng dụng". Gạt tắt "Vận hành hiện trường": nhóm của gói biến mất khỏi menu
-   và trang chủ. Gạt bật lại: hiện như cũ, dữ liệu không mất (`apps-page.spec.ts`).
+   và trang chủ. Gạt bật lại: hiện như cũ, dữ liệu không mất (`apps-page.spec.ts` kiểm cùng hành vi với một gói bất kỳ trên bản cài chính quyền).
 4. Cửa sổ C (`admin.tinh`): mở "Tổng quan", bấm "Chỉnh sửa". Ở "Kiểu của khối "Cơ sở nhà, đất"" chọn "Kanban", bấm
    "Lưu".
 5. Vẫn ở C: mở "Cơ sở nhà, đất", bấm "Chỉnh sửa", đổi "Nhãn của cột "Địa chỉ"" thành "Địa chỉ trụ sở", nhấn Enter,

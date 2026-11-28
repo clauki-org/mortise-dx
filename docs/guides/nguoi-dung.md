@@ -14,7 +14,7 @@ org có menu khác nhau; ví dụ dưới đây dùng bản cài demo chính quy
 2. Trang đăng nhập hỏi tên đăng nhập và mật khẩu.
 3. Người duyệt (vai trò `manager`) và mọi người ở đơn vị bắt buộc OTP được hỏi thêm mã OTP từ ứng dụng OTP trên
    điện thoại. Ở bản cài demo, `make otp` trên máy chủ in mã hiện tại.
-4. Đơn vị cho phép Passkey thì thanh trên có nút "Thêm Passkey"; lần sau chọn Passkey trên trang đăng nhập thay mật
+4. Đơn vị cho phép Passkey thì thanh trên có nút "Thêm Passkey" (màn hình hẹp: cuối thanh menu); lần sau chọn Passkey trên trang đăng nhập thay mật
    khẩu. Ai phải nhập OTP vẫn nhập OTP sau Passkey.
 
 Thanh trên luôn ghi đơn vị và tên người đăng nhập, có chuông thông báo và nút "Đăng xuất". Trên điện thoại, bấm nút

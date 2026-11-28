@@ -42,6 +42,9 @@ sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp ch
 
 ## Đề yêu cầu và bằng chứng
 
+Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). [H], [P], [D], [I] là bốn không gian
+năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ liệu số, Trí tuệ số.
+
 "Đã chạy" là có kiểm tra tự động chạy trong CI trên mỗi commit vào `main`, trừ khi ghi khác. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
 `platform/web/e2e/`.
 
@@ -65,6 +68,9 @@ sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp ch
 | Tầng 3 cắm vào, rút ra | Đã chạy | CI: cài ba gói, gỡ lần lượt, `make smoke` sau mỗi lần gỡ |
 
 ## Chỉnh ở đâu
+
+Ba cột là ba danh sách độc lập, đọc theo cột: mỗi cột kể những gì chỉnh được ở chỗ đó, không phải ba cách làm cùng một
+việc.
 
 | Chỉnh trên giao diện (quản trị org) | Sửa tệp khai báo của gói | Lệnh trên máy chủ (người vận hành) |
 |---|---|---|
