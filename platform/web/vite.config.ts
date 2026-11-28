@@ -37,7 +37,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/v1": gateway },
+    // ws: chuông thông báo nhận dòng mới qua GraphQL subscription trên websocket (ADR 0073).
+    proxy: { "/v1": { target: gateway, ws: true } },
   },
   // Kiểm thử đơn vị (Vitest) chỉ lấy tệp trong src/; e2e/ là của Playwright và cần một bản cài đang chạy. rjsf được
   // biến đổi như mã của giao diện để bí danh @rjsf/validator-ajv8 ở trên cũng áp khi kiểm thử dựng biểu mẫu; để Node

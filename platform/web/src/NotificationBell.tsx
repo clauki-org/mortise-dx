@@ -1,0 +1,150 @@
+// SPDX-FileCopyrightText: 2026 Mortise DX contributors
+// SPDX-License-Identifier: Apache-2.0
+//
+// Chuông thông báo trên thanh trên (Shell.tsx, ADR 0073): số chưa đọc, danh sách dòng gần nhất, bấm một dòng thì mở
+// việc hay hồ sơ và đánh dấu đã đọc. Dữ liệu tới qua subscription (notifications.ts), nên số đổi ngay khi workflow-api
+// ghi dòng mới mà không tải lại trang. NoticeList chỉ vẽ, để kiểm thử dựng ra HTML không cần websocket.
+
+import { ActionIcon, Button, Group, Indicator, Popover, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core";
+import { IconBell } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router";
+import { useMutation } from "urql";
+import { formatDateTime } from "./format";
+import type { MenuItem } from "./menu";
+import {
+  badgeText,
+  bellLabel,
+  feedUrl,
+  LIST_SUBSCRIPTION,
+  MARK_ALL_READ,
+  MARK_READ,
+  type Notice,
+  noticeLink,
+  openFeed,
+  UNREAD_SUBSCRIPTION,
+} from "./notifications";
+import { useSession } from "./session";
+
+type Live = { notices: Notice[]; unread: number; connected: boolean };
+
+function useNotices(): Live {
+  const { getToken } = useSession();
+  // Hàm lấy token đổi mỗi lần làm mới token; đọc qua ref để không đóng rồi mở lại websocket mỗi lần như vậy. Kết nối
+  // dùng token lúc mở; Hasura đóng kết nối khi token đó hết hạn, và lần nối lại lấy token mới.
+  const token = useRef(getToken);
+  token.current = getToken;
+  const [live, setLive] = useState<Live>({ notices: [], unread: 0, connected: false });
+  useEffect(() => {
+    const feed = openFeed(
+      feedUrl(window.location),
+      () => token.current(),
+      { list: LIST_SUBSCRIPTION, unread: UNREAD_SUBSCRIPTION },
+      {
+        onData: (id, data) =>
+          setLive((current) => {
+            const body = data as {
+              core_notifications?: Notice[];
+              core_notifications_aggregate?: { aggregate: { count: number } };
+            };
+            if (id === "list") return { ...current, notices: body.core_notifications ?? [] };
+            return { ...current, unread: body.core_notifications_aggregate?.aggregate.count ?? 0 };
+          }),
+        onStatus: (connected) => setLive((current) => ({ ...current, connected })),
+      },
+    );
+    return () => feed.close();
+  }, []);
+  return live;
+}
+
+export function NoticeList({
+  notices,
+  items,
+  connected,
+  onOpen,
+}: {
+  notices: Notice[];
+  items: MenuItem[];
+  connected: boolean;
+  onOpen: (notice: Notice, link: string | null) => void;
+}) {
+  if (notices.length === 0) {
+    return (
+      <Text size="sm" c="dimmed" p="sm">
+        {connected ? "Chưa có thông báo nào." : "Đang kết nối để nhận thông báo..."}
+      </Text>
+    );
+  }
+  return (
+    <Stack gap={0} component="ul" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {notices.map((notice) => (
+        <li key={notice.id}>
+          <UnstyledButton
+            w="100%"
+            p="sm"
+            onClick={() => onOpen(notice, noticeLink(notice, items))}
+            data-unread={notice.read_at === null || undefined}
+            style={{ borderBottom: "1px solid var(--mantine-color-gray-2)" }}
+          >
+            <Text size="sm" fw={notice.read_at === null ? 700 : 400}>
+              {notice.title}
+            </Text>
+            <Text size="xs" c="dimmed">
+              {notice.read_at === null ? "Chưa đọc · " : ""}
+              {formatDateTime(notice.created_at)}
+            </Text>
+          </UnstyledButton>
+        </li>
+      ))}
+    </Stack>
+  );
+}
+
+export function NotificationBell({ items }: { items: MenuItem[] }) {
+  const { notices, unread, connected } = useNotices();
+  const [opened, setOpened] = useState(false);
+  const navigate = useNavigate();
+  const [, markRead] = useMutation(MARK_READ);
+  const [, markAllRead] = useMutation(MARK_ALL_READ);
+  const open = (notice: Notice, link: string | null) => {
+    if (notice.read_at === null) void markRead({ id: notice.id, at: new Date().toISOString() });
+    setOpened(false);
+    if (link) navigate(link);
+  };
+  return (
+    <Popover opened={opened} onChange={setOpened} position="bottom-end" width={340} shadow="md" withinPortal>
+      <Popover.Target>
+        <Indicator label={badgeText(unread)} size={18} disabled={unread === 0} color="red" offset={4}>
+          <ActionIcon
+            variant="subtle"
+            size="lg"
+            aria-label={bellLabel(unread)}
+            aria-expanded={opened}
+            onClick={() => setOpened((current) => !current)}
+          >
+            <IconBell size={20} aria-hidden />
+          </ActionIcon>
+        </Indicator>
+      </Popover.Target>
+      <Popover.Dropdown p={0} aria-label="Danh sách thông báo">
+        <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}>
+          <Text fw={700} size="sm">
+            Thông báo
+          </Text>
+          <Button
+            variant="subtle"
+            size="compact-xs"
+            disabled={unread === 0}
+            onClick={() => void markAllRead({ at: new Date().toISOString() })}
+          >
+            Đánh dấu đã đọc hết
+          </Button>
+        </Group>
+        <ScrollArea.Autosize mah={420}>
+          <NoticeList notices={notices} items={items} connected={connected} onOpen={open} />
+        </ScrollArea.Autosize>
+      </Popover.Dropdown>
+    </Popover>
+  );
+}

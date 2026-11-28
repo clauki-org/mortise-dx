@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, đơn vị và người dùng, thêm Passkey khi đơn vị cho phép,
-// đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
+// Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, chuông thông báo, đơn vị và người dùng, thêm Passkey khi
+// đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
 // bề rộng. Dưới cỡ `sm` thanh bên thu vào nút mở menu; hai nút tài khoản chuyển xuống cuối thanh bên.
 
 import { AppShell, Burger, Button, Container, Group, ScrollArea, Stack, Text, useMatches } from "@mantine/core";
@@ -13,6 +13,7 @@ import { userManager } from "./auth";
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
 import { type MenuGroup, type MenuLink, menuGroups } from "./menu";
+import { NotificationBell } from "./NotificationBell";
 import { usePackageMenu } from "./PackagePage";
 import { addPasskey, canAddPasskey } from "./passkey";
 import { useSession } from "./session";
@@ -88,6 +89,8 @@ export function Shell() {
           </Group>
           {/* Đơn vị và người dùng hiện ở mọi bề rộng: cùng máy có thể đăng nhập nhiều đơn vị, nhìn nhầm là ghi nhầm. */}
           <Group wrap="nowrap" gap="xs" miw={0}>
+            {/* Chuông ở mọi bề rộng: việc mới phải thấy được cả trên điện thoại (ADR 0073). */}
+            <NotificationBell items={packages.items} />
             <TenantInfo username={user.profile.preferred_username} />
             <Group visibleFrom="sm" wrap="nowrap" gap={4}>
               <AccountActions returnTo={`${pathname}${search}`} />
