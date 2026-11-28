@@ -71,6 +71,7 @@ test("cán bộ xã A thêm tài liệu, tải bản tệp lên; người cùng 
     const dialog = page.getByRole("dialog", { name: "Thêm tài liệu vào thư mục" });
     await dialog.getByRole("textbox", { name: "Tên tài liệu" }).fill(title);
     await dialog.getByRole("button", { name: "Thêm", exact: true }).click();
+    await expect(page.getByText("Đã thêm tài liệu; mở tài liệu ở bảng bên dưới để tải tệp lên.")).toBeVisible();
     await page.getByRole("link", { name: title }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Các bản của tài liệu" })).toBeVisible();

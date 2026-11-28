@@ -32,7 +32,7 @@ detail:
       label: Tài liệu
       via: folder_code
       source: app_drive_documents
-      fields: &document_fields
+      fields:
         - { name: title, label: Tên tài liệu }
         - { name: doc_no, label: Số văn bản }
         - name: status
