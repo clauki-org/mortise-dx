@@ -5,5 +5,17 @@
   "color": ["#fff3e3", "#ffe8cf", "#ffd6ad", "#ffbd80", "#ffa154", "#f78731", "#e8701c", "#cc5a0e", "#ad4708", "#8f3906"],
   "secondary_color": "indigo",
   "radius": 4,
-  "background": "tint"
+  "background": "tint",
+  "welcome": {
+    "intro": "Hệ thống vận hành của Công ty Điện mặt trời Mẫu (công ty hư cấu): lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",
+    "contacts": [
+      { "label": "Tổng đài", "value": "0000 000 002 (số hư cấu)" },
+      { "label": "Thư điện tử", "value": "hotro@dien-mat-troi.example.invalid" }
+    ],
+    "hours": ["Tổng đài: 7:00 đến 21:00 mọi ngày", "Văn phòng: Thứ Hai đến Thứ Bảy, 8:00 đến 17:00"],
+    "links": [
+      { "label": "Trang của công ty", "url": "https://dien-mat-troi.example.invalid/" },
+      { "label": "Hướng dẫn bảo trì tại nhà", "url": "https://dien-mat-troi.example.invalid/huong-dan" }
+    ]
+  }
 }

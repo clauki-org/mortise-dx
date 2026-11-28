@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Thương hiệu theo bản cài (ADR 0043, bộ biến giao diện của ADR 0063): tên, tên ngắn, logo và các biến giao diện
-// (màu chính, màu phụ, bo góc, phông, nền trang) đọc từ /branding.json trước lần vẽ đầu.
+// (màu chính, màu phụ, bo góc, phông, nền trang) và nội dung trang chào (welcome.ts, ADR 0077) đọc từ /branding.json
+// trước lần vẽ đầu.
 // Hình dạng tệp là contracts/branding.schema.json; bản mặc định là brand/branding.json, vừa nằm trong image vừa là
 // giá trị dự phòng khi tệp của bản cài thiếu hay sai.
 
 import { createContext, useContext } from "react";
 import shipped from "../brand/branding.json";
 import { contrastProblems } from "./themeContrast";
+import { parseWelcome, type Welcome } from "./welcome";
 
 // Bảng màu Mantine được chọn làm màu chính: chữ trắng trên nền màu và chữ màu trên nền trắng hay nền nhạt đều đạt
 // WCAG AA ở sắc độ theme.ts dùng (theme.test.tsx kiểm). Phải giữ đúng thứ tự và nội dung như enum `color` của
@@ -39,7 +41,7 @@ export type ThemeTokens = {
   background: (typeof BRAND_BACKGROUNDS)[number];
 };
 
-export type Branding = { name: string; shortName: string; logo?: string; theme: ThemeTokens };
+export type Branding = { name: string; shortName: string; logo?: string; theme: ThemeTokens; welcome?: Welcome };
 
 // Cùng luật với schema: logo phải là tệp trong /brand/ của chính origin. CSP chỉ cho ảnh cùng origin, và /brand/ là
 // thư mục duy nhất người vận hành gắn vào được mà không dựng lại image.
@@ -82,22 +84,27 @@ function parseTokens(fields: Record<string, unknown>): ThemeTokens | null {
 // chỉ đo được ở đây, và bỏ qua thì cả giao diện của bản cài dưới AA.
 export function parseBranding(value: unknown): Branding | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { name, short_name, logo, color, secondary_color, radius, font, background, ...rest } = value as Record<
-    string,
-    unknown
-  >;
+  const { name, short_name, logo, color, secondary_color, radius, font, background, welcome, ...rest } =
+    value as Record<string, unknown>;
   const fullName = text(name, 80);
   const shortName = text(short_name, 24);
   if (!fullName || !shortName || Object.keys(rest).length > 0) return null;
   if (logo !== undefined && !(typeof logo === "string" && LOGO.test(logo))) return null;
   const theme = parseTokens({ color, secondary_color, radius, font, background });
-  if (!theme) return null;
+  const welcomeContent = parseWelcome(welcome);
+  if (!theme || welcomeContent === null) return null;
   const problems = contrastProblems(theme);
   if (problems.length > 0) {
     console.warn(`/branding.json có màu dưới mức tương phản AA: ${problems.join("; ")}.`);
     return null;
   }
-  return { name: fullName, shortName, theme, ...(logo === undefined ? {} : { logo }) };
+  return {
+    name: fullName,
+    shortName,
+    theme,
+    ...(logo === undefined ? {} : { logo }),
+    ...(welcomeContent === undefined ? {} : { welcome: welcomeContent }),
+  };
 }
 
 const parsedDefault = parseBranding(shipped);

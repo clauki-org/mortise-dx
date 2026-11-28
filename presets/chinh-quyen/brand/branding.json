@@ -2,5 +2,15 @@
   "name": "Cổng số Tỉnh Thanh Lam",
   "short_name": "Tỉnh Thanh Lam",
   "logo": "/brand/logo.svg",
-  "color": "blue"
+  "color": "blue",
+  "welcome": {
+    "intro": "Nơi cán bộ các xã của Tỉnh Mẫu (đơn vị hư cấu) quản lý cơ sở vật chất, kho vật tư và xử lý hồ sơ theo quy trình. Người dân và đơn vị khác xem thông tin liên hệ bên dưới.",
+    "contacts": [
+      { "label": "Địa chỉ", "value": "Số 1 đường Mẫu, Tỉnh Mẫu (địa chỉ hư cấu)" },
+      { "label": "Điện thoại", "value": "0000 000 001 (số hư cấu)" },
+      { "label": "Thư điện tử", "value": "vanphong@tinh-mau.example.invalid" }
+    ],
+    "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 11:30, 13:30 đến 17:00", "Thứ Bảy, Chủ nhật và ngày lễ: nghỉ"],
+    "links": [{ "label": "Cổng thông tin Tỉnh Mẫu", "url": "https://tinh-mau.example.invalid/" }]
+  }
 }
