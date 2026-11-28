@@ -42,7 +42,9 @@ detail:
           label: Số văn bản
           type: string
           max_length: 100
-          help: Văn bản đang hiệu lực phải có số; mỗi số chỉ một bản đang hiệu lực, chuyển bản cũ sang "Đã thay thế" trước.
+          help: >-
+            Văn bản đang hiệu lực phải có số; mỗi số chỉ một bản đang hiệu lực, chuyển bản cũ sang "Đã thay thế"
+            trước.
         - name: status
           label: Trạng thái
           type: choice
