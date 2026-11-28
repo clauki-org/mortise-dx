@@ -54,7 +54,7 @@ deploy/               triển khai lên máy chủ demo: script kéo tag phát h
 scripts/              lệnh hỗ trợ, gọi từ Makefile
 docs/                 adr/ quyết định kiến trúc, status.md trạng thái từng năng lực, demo.md kịch bản demo, api.md
                       API của lõi, tools.md công cụ sử dụng, restore-drill.md diễn tập khôi phục, assistant-eval.md
-                      đo trợ lý hỏi văn bản
+                      đo trợ lý hỏi văn bản, packages.md một gói gồm những gì
   guides/             hướng dẫn cho quản trị org và người dùng
 ```
 
