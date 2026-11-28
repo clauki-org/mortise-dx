@@ -2,34 +2,63 @@
  * SPDX-FileCopyrightText: 2026 Mortise DX contributors
  * SPDX-License-Identifier: Apache-2.0
  *
- * Trang đăng nhập mang thương hiệu của bản cài (ADR 0076). Màu và logo đọc từ biến --mortise-* do brand.css khai;
- * brand.css sinh từ branding.json khi `make seed`. Mỗi var() có giá trị dự phòng là màu mặc định của Mortise DX
- * (blue sắc 8, như theme.ts của giao diện): brand.css thiếu hay chưa sinh thì trang vẫn đạt AA. Không khai mặc định
- * trên :root ở đây, vì :root của tệp này sẽ đè giá trị trùng độ ưu tiên nếu thứ tự tệp đổi.
+ * Trang đăng nhập mang thương hiệu của bản cài (ADR 0076), cùng kiểu "cổng thông tin" với trang chào (ADR 0077):
+ * nền sắc 0 của màu chính có lưới chấm nhạt, logo và tên org phía trên một thẻ trắng viền mảnh. Màu, bo góc và logo
+ * đọc từ biến --mortise-* do brand.css khai; brand.css sinh từ branding.json khi `make seed`. Mỗi var() có giá trị dự
+ * phòng là mặc định của Mortise DX (blue, bo góc 6, như theme.ts của giao diện): brand.css thiếu hay chưa sinh thì
+ * trang vẫn đạt AA. Không khai mặc định trên :root ở đây, vì :root của tệp này sẽ đè giá trị trùng độ ưu tiên nếu thứ
+ * tự tệp đổi. Chỉ CSS: mẫu trang và id (#username, #password, #otp, #kc-login, #try-another-way) của Keycloak giữ nguyên.
  */
 
-/* Nền ảnh tối của Keycloak thay bằng nền trang của bản cài; chữ trên nền đó là chữ tối, nên tên org ở đầu trang
- * dùng màu chữ của giao diện (gray.9 trên nền gray.0, trắng hay sắc 0 đều trên 14:1). */
+/* Nền ảnh tối của Keycloak thay bằng nền sắc 0 của màu chính, như đầu trang chào. Lưới chấm 14% chỉ là trang trí;
+ * chữ trên nền là tên org gray.9 (trên 13:1 với sắc 0 của mọi bảng màu được nhận), mọi chữ khác nằm trong thẻ trắng. */
 .login-pf body {
-  background: var(--mortise-page-background, #f8f9fa);
+  background-color: var(--mortise-tint, #e7f5ff);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--mortise-primary, #1971c2) 14%, transparent) 1.4px,
+    transparent 1.5px
+  );
+  /* styles.css của keycloak.v2 đặt ảnh nền no-repeat, giữa trang, phủ kín; không đặt lại thì chỉ còn một chấm. */
+  background-size: 22px 22px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-attachment: scroll;
   color: #212529;
 }
 
-/* Thanh màu trên thẻ đăng nhập và màu chính của PatternFly (viền ô đang chọn, liên kết, nút chính). */
+/* Màu chính của PatternFly (viền ô đang chọn, liên kết, nút chính). Thanh màu trên thẻ bỏ đi: thẻ của kiểu này chỉ có
+ * viền mảnh, màu thương hiệu nằm ở logo và nút. */
 :root {
-  --keycloak-card-top-color: var(--mortise-primary, #1971c2);
+  --keycloak-card-top-color: transparent;
   --pf-v5-global--primary-color--100: var(--mortise-primary, #1971c2);
   --pf-v5-global--primary-color--200: var(--mortise-primary-hover, #1864ab);
   --pf-v5-global--link--Color: var(--mortise-primary, #1971c2);
   --pf-v5-global--link--Color--hover: var(--mortise-primary-hover, #1864ab);
 }
 
-.pf-v5-c-button.pf-m-primary {
-  --pf-v5-c-button--m-primary--BackgroundColor: var(--mortise-primary, #1971c2);
-  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--mortise-primary-hover, #1864ab);
-  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--mortise-primary-hover, #1864ab);
-  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--mortise-primary-hover, #1864ab);
-  --pf-v5-c-button--m-primary--Color: #fff;
+/* Một cột hẹp như bản phác: thẻ 28rem thay vì 34rem của keycloak.v2. */
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 28rem);
+  padding-block: 3.5rem;
+}
+
+.pf-v5-c-login__main {
+  background: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: var(--mortise-radius-card, 12px);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, 0.06),
+    0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.pf-v5-c-login__main-header {
+  border-top: 0;
+  padding-top: 2rem;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 /* Tên org (displayNameHtml của realm, do seed đặt) và logo phía trên. Logo là ảnh nền của một khối rỗng nên trình
@@ -40,8 +69,8 @@
   color: #212529 !important;
   text-transform: none;
   letter-spacing: normal;
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: 1.375rem;
+  font-weight: 700;
   line-height: 1.3;
   text-align: center;
   overflow-wrap: anywhere;
@@ -55,10 +84,98 @@
   background: var(--mortise-logo, none) center / contain no-repeat;
 }
 
-/* Màn hình hẹp: PatternFly chỉ dựng lưới hai cột từ 1200px, dưới đó thẻ chiếm cả bề ngang; chừa lề cho tên dài. */
+/* Nút theo bo góc của bản cài. */
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--mortise-radius, 6px);
+}
+
+/* Ô nhập: PatternFly vẽ viền ba cạnh bằng ::before (xám nhạt, dưới 3:1) và cạnh dưới bằng ::after (đổi màu khi có
+ * tiêu điểm hay lỗi). Viền ::before thành gray.6 đủ bốn cạnh (3,3:1 trên trắng, đạt 3:1 của WCAG 1.4.11); ::after
+ * giữ nguyên để trạng thái của PatternFly vẫn hiện. Bo góc đặt thẳng vì PatternFly 5 không có biến cho ô nhập. */
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--before--BorderTopColor: #868e96;
+  --pf-v5-c-form-control--before--BorderRightColor: #868e96;
+  --pf-v5-c-form-control--before--BorderLeftColor: #868e96;
+  --pf-v5-c-form-control--before--BorderBottomColor: #868e96;
+  --pf-v5-c-form-control--before--BorderBottomWidth: 1px;
+  border-radius: var(--mortise-radius, 6px);
+}
+
+.pf-v5-c-form-control::before,
+.pf-v5-c-form-control::after {
+  border-radius: inherit;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--mortise-primary, #1971c2);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--mortise-primary-hover, #1864ab);
+  --pf-v5-c-button--m-primary--Color: #fff;
+  font-weight: 600;
+  min-height: 2.75rem;
+}
+
+/* "Thử cách khác" là nút phụ như nút light của giao diện: nền sắc 0, chữ sắc 9 đậm thêm của màu phụ (trên 8:1). */
+#try-another-way,
+.pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--mortise-secondary-background, #e7f5ff);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--mortise-secondary-background, #e7f5ff);
+  --pf-v5-c-button--m-secondary--Color: var(--mortise-secondary-text, #114678);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--mortise-secondary-text, #114678);
+  --pf-v5-c-button--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--mortise-secondary-text, #114678);
+  font-weight: 600;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+}
+
+/* Vòng tiêu điểm rõ trên mọi nút, liên kết và ô: viền 2px màu chính cách 2px, thấy được trên nền trắng và sắc 0. */
+.pf-v5-c-button:focus-visible,
+.pf-v5-c-login a:focus-visible,
+.pf-v5-c-form-control:has(input:focus-visible) {
+  outline: 2px solid var(--mortise-primary, #1971c2);
+  outline-offset: 2px;
+}
+
+/* Lỗi: sai mật khẩu hiện thành chữ dưới ô tên (#input-error-*), lỗi khác (mã OTP, tài khoản bị khóa) thành thông báo
+ * pf-v5-c-alert. Cả hai thành khối đỏ nhạt có viền như bản phác; chữ #8d1d1d trên #fff5f5 đạt 8,4:1. */
+.pf-v5-c-form-control.pf-m-error {
+  --pf-v5-c-form-control--before--BorderTopColor: #e03131;
+  --pf-v5-c-form-control--before--BorderRightColor: #e03131;
+  --pf-v5-c-form-control--before--BorderLeftColor: #e03131;
+  --pf-v5-c-form-control--before--BorderBottomColor: #e03131;
+}
+
+.pf-v5-c-helper-text__item.pf-m-error,
+.pf-v5-c-login .pf-v5-c-alert.pf-m-danger {
+  margin-top: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  background: #fff5f5;
+  border: 1px solid #e03131;
+  border-radius: var(--mortise-radius, 6px);
+  color: #8d1d1d;
+  font-weight: 600;
+}
+
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text,
+.pf-v5-c-login .pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__title {
+  color: #8d1d1d;
+}
+
+/* Màn hình hẹp: PatternFly chỉ dựng lưới hai cột từ 1200px, dưới đó thẻ chiếm cả bề ngang; chừa lề 16px cho thẻ
+ * và tên dài, như trang chào ở 360px. */
 @media (max-width: 575px) {
+  .pf-v5-c-login__container {
+    padding: 2rem 1rem;
+  }
+
   #kc-header-wrapper {
     font-size: 1.25rem;
-    padding-inline: 1rem;
+  }
+
+  .pf-v5-c-login__main-header,
+  .pf-v5-c-login__main-body {
+    padding-inline: 1.25rem;
   }
 }

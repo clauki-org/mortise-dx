@@ -5,7 +5,8 @@
 # của bản cài (contracts/branding.schema.json). CSS không đọc được JSON, nên `make seed` gọi tệp này:
 #   login-brand.py <branding.json> <brand.css>
 # Tệp ra chỉ khai biến --mortise-*; mortise.css dùng chúng và có màu mặc định khi thiếu. Sắc độ chọn như
-# giao diện (platform/web/src/theme.ts): nền nút sắc 8, di chuột sắc 9, nền "tint" sắc 0.
+# giao diện (platform/web/src/theme.ts): nền nút sắc 8, di chuột sắc 9, nền "tint" sắc 0, nút phụ (light) nền
+# sắc 0 chữ sắc 9 đậm thêm 30% của màu phụ (không khai thì màu chính), bo góc theo `radius`.
 
 import json
 import re
@@ -29,6 +30,9 @@ SHADE = re.compile(r"^#[0-9a-fA-F]{6}$")
 # biệt, nên chèn thẳng vào url("...") của CSS được.
 LOGO = re.compile(r"^/brand/[A-Za-z0-9][A-Za-z0-9._-]*\.(svg|png|webp)$")
 LOGO_LINES = ("  --mortise-logo-size: 4rem;", "  --mortise-logo-gap: 0.75rem;")
+RADII = (4, 6, 8)
+# Như darken(sắc 9, 0.3) của Mantine trong theme.ts (LIGHT_TEXT_DARKEN): nhân mỗi kênh với 0,7.
+LIGHT_TEXT_KEEP = 0.7
 HEADER = "/* Sinh bởi scripts/login-brand.py khi make seed; sửa branding.json rồi chạy lại make seed. */\n"
 
 
@@ -54,6 +58,24 @@ def palette(color: object) -> tuple[str, str, str] | None:
     return None
 
 
+def contrast(first: str, second: str) -> float:
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def darken(hex_color: str) -> str:
+    return "#" + "".join(f"{round(int(hex_color[i : i + 2], 16) * LIGHT_TEXT_KEEP):02x}" for i in (1, 3, 5))
+
+
+def secondary_lines(branding: dict, primary: tuple[str, str, str], warnings: list[str]) -> list[str]:
+    """Nút "Thử cách khác" là nút phụ: chữ sắc 9 đậm thêm trên nền sắc 0, như nút light của giao diện."""
+    shades = palette(branding["secondary_color"]) if "secondary_color" in branding else primary
+    if shades is None or contrast(darken(shades[2]), shades[0]) < 4.5:
+        warnings.append("màu phụ sai hay dưới AA; nút phụ trên trang đăng nhập dùng màu chính")
+        shades = primary
+    return [f"  --mortise-secondary-background: {shades[0]};", f"  --mortise-secondary-text: {darken(shades[2])};"]
+
+
 def css_for(branding: dict) -> tuple[str, list[str]]:
     """Trả nội dung brand.css và các cảnh báo; giá trị sai thì dùng mặc định thay vì dừng seed."""
     warnings = []
@@ -70,7 +92,14 @@ def css_for(branding: dict) -> tuple[str, list[str]]:
         f"  --mortise-primary: {primary};",
         f"  --mortise-primary-hover: {hover};",
         f"  --mortise-page-background: {background};",
+        f"  --mortise-tint: {tint};",
+        *secondary_lines(branding, shades, warnings),
     ]
+    radius = branding.get("radius", 6)
+    if radius in RADII:
+        lines += [f"  --mortise-radius: {radius}px;", f"  --mortise-radius-card: {radius * 2}px;"]
+    else:
+        warnings.append(f"bo góc {radius!r} không có trong {RADII}; trang đăng nhập dùng bo góc mặc định")
     logo = branding.get("logo")
     if isinstance(logo, str) and LOGO.match(logo):
         lines += [f'  --mortise-logo: url("{logo}");', *LOGO_LINES]
