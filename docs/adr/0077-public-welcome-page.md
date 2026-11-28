@@ -1,0 +1,53 @@
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# 0077. Trang chào công khai dựng từ thương hiệu của bản cài, danh sách ứng dụng là tệp tĩnh
+
+- Trạng thái: Đề xuất
+- Ngày: 2026-11-29
+
+## Bối cảnh
+
+Khách mở địa chỉ của một bản cài khi chưa đăng nhập chỉ thấy tên org, một câu và nút "Đăng nhập". Mỗi org cần một
+trang chào riêng (giới thiệu, ứng dụng đang dùng, liên hệ, giờ làm việc) mà vẫn cùng một mã nguồn; nội dung phải đến
+từ cấu hình của bản cài như tên, logo, màu (ADR 0043, ADR 0063).
+
+Khách không có token. Mọi API dưới `/v1` đòi token tại cổng (ADR 0006, `make smoke` kiểm), và trạng thái bật, tắt
+gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các lựa chọn để trang có danh sách ứng dụng:
+
+1. Vai trò ẩn danh của Hasura đọc `platform.apps`. Phải mở một route `/v1` không token và thêm quyền không lọc theo
+   tenant, trái với luật quyền của `make check-fast`; một lỗi khai báo quyền sau này là lộ dữ liệu cho bất kỳ ai.
+2. Ghi danh sách vào `branding.json`. Người vận hành phải sửa tay mỗi lần cài, gỡ gói, và hai nơi lệch nhau.
+3. Sinh một tệp tĩnh từ CSDL khi seed, cài và gỡ gói, nginx phục vụ như `/branding.json`.
+
+## Quyết định
+
+- Chọn cách 3. `scripts/welcome-apps.sh` ghi `platform/web/welcome/apps.json` (`contracts/welcome-apps.schema.json`),
+  compose gắn thư mục vào web, nginx phục vụ ở `/welcome/apps.json`. Tệp chỉ có `name` và `description` của
+  `app.yaml`; schema không cho trường khác, nên không có mã tenant hay dữ liệu của gói. `make seed`, `make
+  app-install`, `make app-uninstall` sinh lại; `make up` chỉ tạo tệp rỗng khi chưa có, để thư mục không thuộc root
+  và nginx không trả 404 trên checkout chưa seed. Thư mục nằm trong checkout, không trong `MORTISE_BRANDING_DIR`: thư
+  mục thương hiệu là tệp trong git của mẫu cài, và `platform/web/brand/` được chép vào image.
+- "Ứng dụng đang dùng" là gói đã cài và còn bật ở ít nhất một org (tenant gốc). Một bản cài có thể có nhiều org
+  (mẫu `chinh-quyen` có `tinh-mau` và `tinh-khac`) và mẫu cài không khai org chính, nên không chọn theo một org. Gói
+  mọi org đã tắt thì không còn ai dùng nên không hiện. Bản cài chưa có org nào thì hiện mọi gói đã cài.
+- `branding.json` có mục tùy chọn `welcome`: `intro`, `contacts` (nhãn, giá trị), `hours`, `links` (nhãn, URL chỉ
+  `https://`). Mục sai thì giao diện bỏ cả tệp như trường sai khác. Liên hệ hiện thành chữ, không thành liên kết
+  `tel:` hay `mailto:`. Không có mục `welcome` thì trang vẫn đủ đầu trang, câu mời đăng nhập và chân trang.
+- Trang chào (`platform/web/src/Welcome.tsx`) thay màn chờ đăng nhập. Chữ chỉ đặt trên nền trang và thẻ trắng, hai
+  nền mà `themeContrast.ts` đo với mọi thương hiệu được nhận (ADR 0063). Trang có đúng một nút "Đăng nhập" ở đầu
+  trang: bài e2e tìm nút theo vai trò và tên, Playwright so tên theo chuỗi con nên nút thứ hai cùng chữ làm hỏng các
+  bài đăng nhập.
+
+## Hệ quả
+
+- Không thêm route hay quyền nào dưới `/v1`; `make smoke` kiểm hai tệp công khai đọc được không token, đúng schema,
+  và `/v1/graphql` không token vẫn 401.
+- Danh sách có thể cũ: quản trị org bật, tắt gói trên trang "Ứng dụng" thì tệp không sinh lại cho tới lần `make seed`,
+  `make app-install` hay `make app-uninstall` sau. Sinh lại ngay khi bật, tắt cần một dịch vụ ghi tệp theo sự kiện của
+  CSDL; chưa làm.
+- Tên và mô tả của gói thành thông tin công khai của bản cài: gói không nên ghi trong `description` điều org không
+  muốn khách đọc.
+- Đổi nội dung `nginx.conf` và thêm thư mục gắn vào web: bản cài đang chạy phải dựng lại container web.

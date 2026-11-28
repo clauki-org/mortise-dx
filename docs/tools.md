@@ -390,6 +390,9 @@ mở cổng, và chỉ ở `127.0.0.1`.
     điều hành, nền trang xám, trắng hay sắc nhạt của màu chính. Tệp có cặp màu dưới AA bị bỏ, dùng thương hiệu mặc
     định và ghi cảnh báo trên console; `make web-check` đo mọi tổ hợp trong danh sách
     ([ADR 0043](adr/0043-design-tokens-and-install-branding.md), [ADR 0063](adr/0063-install-theme-tokens.md)).
+  - Khách chưa đăng nhập thấy trang chào: mục `welcome` của `/branding.json` và `/welcome/apps.json` do
+    `scripts/welcome-apps.sh` sinh khi seed, cài, gỡ gói; cả hai là tệp tĩnh, không gọi `/v1`
+    ([ADR 0077](adr/0077-public-welcome-page.md)).
   - Bản đồ vẽ bằng MapLibre GL JS 6.18.0; mã của nó chỉ tải khi mở trang bản đồ, worker chạy từ tệp cùng origin nên
     CSP không mở `blob:`. Nền là tệp PMTiles cắt từ OpenStreetMap lúc cài (`make basemap`), nginx phục vụ ở
     `/basemap/` cùng origin, đọc bằng thư viện `pmtiles` 4.5.0 (BSD-3-Clause) qua yêu cầu Range; kiểu vẽ lấy từ
