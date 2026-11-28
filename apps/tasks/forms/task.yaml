@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu thêm việc theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `task` và `make check-fast`
+# kiểm. Gửi bằng vai trò manager: chỉ lãnh đạo thêm được việc (hasura/tables.yaml). Trạng thái "Cần làm" do CSDL đặt;
+# người giao và tên lấy từ token. Không có ô người nhận: cán bộ tự nhận bằng cách chuyển thẻ trên bảng.
+
+title: Thêm việc
+description: Việc mới hiện ở cột "Cần làm" của mục Giao việc; cán bộ chuyển thẻ sang "Đang làm" là nhận việc.
+role: manager
+fields:
+  - { name: title, label: Việc cần làm, type: string, required: true, max_length: 200 }
+  - name: priority
+    label: Ưu tiên
+    type: choice
+    required: true
+    choices:
+      - { value: high, label: Cao }
+      - { value: normal, label: Bình thường }
+      - { value: low, label: Thấp }
+  - { name: due_on, label: Hạn, type: date }
+  - { name: description, label: Mô tả, type: string, multiline: true, max_length: 4000 }
+  - { name: related_label, label: Liên quan tới, type: string, max_length: 200, help: "Số hồ sơ, mã phiếu hay tên văn bản liên quan." }
+submit:
+  label: Thêm việc
+  insert: app_tasks_tasks
+done:
+  message: Đã thêm việc.
+  menu: board

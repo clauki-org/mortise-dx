@@ -87,6 +87,12 @@ test("mỗi mục menu của gói đã cài hiện trên menu và mở được 
       if (entry.component !== "catalog") return;
       const config = entry.config as CatalogConfig;
       await expect(page.getByRole("heading", { level: 1, name: config.title })).toBeVisible();
+      // Danh mục khai kiểu mặc định khác bảng (Kanban, Lịch; ADR 0066) mở ra không có bảng: chuyển sang bảng bằng công
+      // tắc để kiểm cột như mọi danh mục khác. Không tải lại trang, vì phiên đăng nhập chỉ nằm trong trang.
+      const variant = (config as { variant?: string }).variant;
+      if (variant !== undefined && variant !== "table") {
+        await page.getByRole("radiogroup", { name: "Kiểu hiển thị" }).getByText("Bảng", { exact: true }).click();
+      }
       // Bảng đã tải (có dòng) hoặc báo chưa có dòng nào; cả hai đều là đã đọc được dữ liệu qua quyền của người dùng.
       const table = page.getByRole("table");
       await expect(table.or(page.getByText("Chưa có dòng nào."))).toBeVisible();

@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình danh mục "Việc tôi đã nhận", theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `mine`. Nguồn là view my_tasks: quyền đọc của view lọc theo sub trong token (hasura/tables.yaml), nên mỗi người chỉ
+# thấy việc mình đã nhận bằng cách chuyển thẻ ở mục "Giao việc". View chỉ đọc; đổi trạng thái làm trên bảng Kanban.
+# Nhãn khác "Việc của tôi" của bảng việc quy trình trong khung, để hai mục không trùng tên.
+
+title: Việc tôi đã nhận
+source: app_tasks_my_tasks
+fields:
+  - { name: title, label: Việc cần làm }
+  - name: status
+    label: Trạng thái
+    choices:
+      - { value: todo, label: Cần làm, tone: neutral }
+      - { value: doing, label: Đang làm, tone: info }
+      - { value: review, label: Chờ xác nhận, tone: warn }
+      - { value: done, label: Xong, tone: ok }
+      - { value: cancelled, label: Đã hủy, tone: neutral }
+  - name: priority
+    label: Ưu tiên
+    choices:
+      - { value: high, label: Cao, tone: bad }
+      - { value: normal, label: Bình thường, tone: neutral }
+      - { value: low, label: Thấp, tone: neutral }
+  - { name: due_on, label: Hạn, type: date }
+  - { name: related_label, label: Liên quan tới }
+list:
+  columns: [title, status, priority, due_on]
+  search: [title, related_label]
+  filters: [status, priority]
+  sort: { field: due_on, direction: asc }
+calendar:
+  field: due_on
+  title: title
+detail:
+  title: title

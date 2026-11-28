@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình bảng điều hành của gói, theo contracts/dashboard.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `dashboard` và `make check-fast` kiểm (scripts/check-dashboard-config.py, scripts/check-drilldown.py). Số là cột của
+# view task_summary do migration của gói tính (ADR 0033). Bấm số "Chưa ai nhận", "Chờ xác nhận", "Quá hạn" thì mở mục
+# Giao việc với điều kiện cùng tên ở catalog/tasks.yaml (ADR 0072), đọc bằng vai trò user như khối, nên số dòng bằng
+# con số.
+
+title: Bảng điều hành giao việc
+description: >-
+  Việc của cả đơn vị theo trạng thái, và bao nhiêu việc đã quá hạn. Bấm một con số để mở đúng các việc tạo nên số
+  đó; mở "Xem cách tính" để biết số được tính thế nào.
+panels:
+  - id: tasks
+    title: Việc của đơn vị
+    description: Việc chưa ai nhận, đang làm, chờ lãnh đạo xác nhận, đã quá hạn và đã xong.
+    method: >-
+      View task_summary, mỗi tenant một dòng. Chưa ai nhận là việc status todo chưa có assignee_id. Quá hạn là việc
+      status todo, doing hay review có due_on trước ngày hôm nay theo giờ của CSDL (view overdue_tasks); việc không
+      có hạn không bao giờ quá hạn.
+    size: full
+    primary: true
+    graphql: { field: app_tasks_task_summary }
+    cards:
+      - column: unassigned_count
+        label: Chưa ai nhận
+        format: integer
+        description: Việc còn ở "Cần làm" mà chưa cán bộ nào nhận.
+        tone: { warn_when: { gt: 0, label: Có việc chờ người nhận } }
+        source: { item: board, preset: unassigned }
+      - { column: doing_count, label: Đang làm, format: integer, description: Việc đã có người nhận và đang làm. }
+      - column: review_count
+        label: Chờ xác nhận
+        format: integer
+        description: Việc người nhận báo đã làm xong, chờ lãnh đạo đặt "Xong".
+        tone: { warn_when: { gt: 0, label: Cần xác nhận } }
+        source: { item: board, preset: waiting-review }
+      - column: overdue_count
+        label: Quá hạn
+        format: integer
+        description: Việc chưa xong, chưa hủy mà hạn đã qua.
+        tone: { bad_when: { gt: 0, label: Có việc quá hạn } }
+        source: { item: board, preset: overdue }
+      - { column: done_count, label: Đã xong, format: integer, description: Việc lãnh đạo đã xác nhận xong. }
+    link:
+      menu: board
+      label: Mở bảng giao việc

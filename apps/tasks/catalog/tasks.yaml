@@ -1,0 +1,96 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình thành phần danh mục cho bảng việc của gói, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở
+# mục menu `board` và `make check-fast` kiểm. Mặc định là Kanban theo trạng thái (ADR 0066): cán bộ chuyển thẻ bằng
+# kéo thả hay nút "Chuyển sang" với vai trò user, và quyền update của vai trò đó ở hasura/tables.yaml đặt người nhận là
+# người chuyển, nên chuyển thẻ chưa ai nhận là nhận việc. Thẻ người khác đã nhận vẫn có nút (nút hiện theo vai trò),
+# lệnh chuyển khớp 0 dòng và được báo. "Xong" và "Hủy" khóa trên Kanban: chỉ lãnh đạo đặt, bằng nút "Sửa" trong chi
+# tiết (role manager). Dòng chữ của cột khóa nói giá trị "do quy trình đặt", lệch nghĩa ở gói này; chữ đó là của Tầng 2.
+
+title: Giao việc
+source: app_tasks_tasks
+fields:
+  - { name: title, label: Việc cần làm }
+  - name: status
+    label: Trạng thái
+    choices:
+      - { value: todo, label: Cần làm, tone: neutral }
+      - { value: doing, label: Đang làm, tone: info }
+      - { value: review, label: Chờ xác nhận, tone: warn }
+      - { value: done, label: Xong, tone: ok }
+      - { value: cancelled, label: Đã hủy, tone: neutral }
+  - name: priority
+    label: Ưu tiên
+    choices:
+      - { value: high, label: Cao, tone: bad }
+      - { value: normal, label: Bình thường, tone: neutral }
+      - { value: low, label: Thấp, tone: neutral }
+  - { name: due_on, label: Hạn, type: date }
+  - { name: assignee_name, label: Người nhận }
+  - { name: description, label: Mô tả }
+  - { name: related_label, label: Liên quan tới }
+  - { name: created_by_name, label: Người giao }
+  - { name: created_at, label: Ngày giao, type: datetime }
+  - { name: overdue.days_overdue, label: Số ngày quá hạn, type: number }
+list:
+  columns: [title, priority, due_on, assignee_name]
+  search: [title, description, related_label, assignee_name]
+  filters: [status, priority]
+  sort: { field: due_on, direction: asc }
+variant: kanban
+kanban:
+  field: status
+  move: { role: user, version: updated_at }
+  locked: [done, cancelled]
+calendar:
+  field: due_on
+  title: title
+# Điều kiện có tên (ADR 0072): thẻ số của dashboards/overview.yaml mở danh sách với ?preset=<tên>. Mỗi where viết lại
+# đúng điều kiện mà view task_summary đếm (schema/migrations/); tests/smoke.sh so số của view với số dòng khớp where.
+# Đọc bằng vai trò user như khối của bảng điều hành: quyền đọc của user ở bảng việc và view quá hạn chỉ lọc theo tenant.
+presets:
+  unassigned:
+    label: Việc chưa ai nhận
+    where: { status: { _eq: todo }, assignee_id: { _is_null: true } }
+  waiting-review:
+    label: Việc chờ xác nhận
+    where: { status: { _eq: review } }
+  overdue:
+    label: Việc quá hạn
+    where: { overdue: { id: { _is_null: false } } }
+detail:
+  title: title
+  edit:
+    label: Sửa
+    form:
+      title: Sửa việc
+      description: >-
+        Lãnh đạo xác nhận việc đã xong bằng cách đặt trạng thái "Xong". Việc chưa ai nhận chỉ để ở "Cần làm" hay "Đã
+        hủy"; người nhận là cán bộ chuyển thẻ trên bảng.
+      role: manager
+      fields:
+        - { name: title, label: Việc cần làm, type: string, required: true, max_length: 200 }
+        - name: status
+          label: Trạng thái
+          type: choice
+          required: true
+          choices:
+            - { value: todo, label: Cần làm }
+            - { value: doing, label: Đang làm }
+            - { value: review, label: Chờ xác nhận }
+            - { value: done, label: Xong }
+            - { value: cancelled, label: Đã hủy }
+        - name: priority
+          label: Ưu tiên
+          type: choice
+          required: true
+          choices:
+            - { value: high, label: Cao }
+            - { value: normal, label: Bình thường }
+            - { value: low, label: Thấp }
+        - { name: due_on, label: Hạn, type: date }
+        - { name: description, label: Mô tả, type: string, multiline: true, max_length: 4000 }
+        - { name: related_label, label: Liên quan tới, type: string, max_length: 200 }
+      submit: { label: Lưu, update: app_tasks_tasks, version: updated_at }
+      done: { message: Đã lưu việc. }
