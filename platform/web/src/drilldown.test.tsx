@@ -5,7 +5,8 @@
 // gì; điều kiện cộng vào tìm, lọc và vào lần xuất; thẻ số có source thành liên kết tới danh sách với điều kiện đó, chữ
 // của thẻ không đổi, không có liên kết khi mục danh mục không trên menu hay khi khối nằm trong chi tiết một dòng; danh
 // sách mở bằng điều kiện hiện nhãn, gửi đúng vai trò của điều kiện, không dẫn tới chi tiết khi vai trò khác vai trò
-// mặc định, và không đọc khi token thiếu vai trò. Dựng ra HTML bằng react-dom/server với client urql giả.
+// mặc định, và không đọc khi token thiếu vai trò; phần chỉnh của org giữ nguyên source và presets. Dựng ra HTML
+// bằng react-dom/server với client urql giả.
 
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -20,6 +21,7 @@ import type { CatalogConfig } from "./catalog";
 import { describeConditions, exportVariables } from "./catalogExport";
 import { activePreset, presetPath, presetProblems } from "./catalogPresets";
 import { emptyState, listVariables, readState, writeState } from "./catalogQuery";
+import { mergeConfig } from "./configOverrides";
 import { DashboardPanel } from "./DashboardPanel";
 import type { DashboardConfig } from "./dashboardConfig";
 import type { MenuItem } from "./menu";
@@ -167,6 +169,19 @@ describe("điều kiện có tên trên đường dẫn", () => {
     expect(exportVariables(catalog, state, 10, where).where).toEqual(listVariables(catalog, state, where).where);
     expect(describeConditions(catalog, state, "Đối tượng ngừng dùng")).toMatch(/^Điều kiện: Đối tượng ngừng dùng; /);
     expect(presetPath("/apps/example/items", "a b")).toBe("/apps/example/items?preset=a%20b");
+  });
+});
+
+describe("phần chỉnh của org (ADR 0060)", () => {
+  it("đổi nhãn, ẩn trường hay khối không làm mất source của thẻ và presets của danh mục", () => {
+    const board = mergeConfig("dashboard", dashboard, [{ kind: "label", target: "t.n", value: "Đã đổi" }]);
+    const card = (board.config as DashboardConfig).panels[0]?.cards?.[0];
+    expect(card).toMatchObject({ label: "Đã đổi", source: { item: "items", preset: "retired" } });
+    const list = mergeConfig("catalog", catalog, [
+      { kind: "label", target: "code", value: "Mã mới" },
+      { kind: "hidden", target: "status", value: true },
+    ]);
+    expect((list.config as CatalogConfig).presets).toEqual(catalog.presets);
   });
 });
 

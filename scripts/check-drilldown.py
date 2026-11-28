@@ -95,10 +95,38 @@ def preset_problems(catalog: dict, tables: dict) -> list[str]:
     if presets and source not in tables:
         return [f"source '{source}' không phải bảng trong quyền Hasura của gói"]
     errors = []
+    # Danh sách đọc khóa và các cột của list.columns bằng vai trò của điều kiện, không phải bằng user.
+    shown = [catalog.get("key", "id"), *(catalog.get("list") or {}).get("columns", [])]
     for name, preset in presets.items():
         role = preset.get("role", "user")
-        errors += where_problems(preset.get("where"), source, role, tables, f"presets.{name}.where")
+        problems = where_problems(preset.get("where"), source, role, tables, f"presets.{name}.where")
+        allowed = permission(tables[source], "select_permissions", role) or {}
+        columns = allowed.get("columns", [])
+        if not problems and columns != "*":
+            problems += [
+                f"presets.{name}: vai trò '{role}' không đọc được cột '{column}' mà danh sách hiện"
+                for column in shown
+                if column not in columns
+            ]
+        errors += problems
     return errors
+
+
+def where_tables(where: object, source: str, tables: dict) -> list[str]:
+    """Bảng mà where đi qua, kể cả bảng đích của quan hệ: quyền ở đó cũng quyết định dòng nào khớp."""
+    if not isinstance(where, dict):
+        return [source]
+    found = [source]
+    for key, value in where.items():
+        if key in ("_and", "_or") and isinstance(value, list):
+            found += [table for item in value for table in where_tables(item, source, tables)]
+        elif key == "_not":
+            found += where_tables(value, source, tables)
+        elif not key.startswith("_") and source in tables:
+            target = relationship_target(tables[source], key)
+            if target:
+                found += where_tables(value, target, tables)
+    return list(dict.fromkeys(found))
 
 
 def card_problems(dashboard: dict, items: dict, configs: dict, tables: dict) -> list[str]:
@@ -130,7 +158,10 @@ def source_problems(panel: dict, link: dict, items: dict, configs: dict, tables:
             f"vai trò của preset '{role}' khác vai trò của khối '{own}'; người thấy số phải mở được danh sách"
         ]
     errors = []
-    for table in (panel["graphql"]["field"], catalog.get("source")):
+    # Bảng đích của quan hệ trong where cũng phải thấy mọi dòng: với quyền chỉ đọc dòng của chính mình,
+    # "không có dòng phân công nào" thành "mình không được phân công".
+    reached = where_tables(preset.get("where"), catalog.get("source"), tables)
+    for table in dict.fromkeys([panel["graphql"]["field"], *reached]):
         allowed = permission(tables[table], "select_permissions", role) if table in tables else None
         if allowed is None or not tenant_only(allowed.get("filter")):
             errors.append(

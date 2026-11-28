@@ -645,15 +645,19 @@ drill_tables='- table: { schema: app_example, name: items }
       permission: { columns: [id, code, name, status, quantity], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
     - role: clerk
       permission: { columns: [id, status], filter: { _and: [{ tenant_id: { _eq: X-Hasura-Tenant-Id } }, { owner: { _eq: X-Hasura-User-Id } }] } }
+    - role: manager
+      permission: { columns: [id, name, status], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
 - table: { schema: app_example, name: secrets }
   select_permissions:
     - role: manager
-      permission: { columns: [item_id], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+      permission: { columns: [item_id], filter: { _and: [{ tenant_id: { _eq: X-Hasura-Tenant-Id } }, { owner: { _eq: X-Hasura-User-Id } }] } }
 - table: { schema: app_example, name: totals }
   select_permissions:
     - role: user
       permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
     - role: clerk
+      permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+    - role: manager
       permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }'
 drill_check() { # MỤC_ĐỌC_TỪ_STDIN (bỏ trống: chỉ các tệp mẫu)
   local overrides=(--config items=contracts/examples/catalog.example.yaml
@@ -672,16 +676,22 @@ drill_rejects() { # MỤC, LỖI_MONG_ĐỢI; cấu hình ở stdin
     exit 1
   fi
 }
-drill_catalog() { # ĐIỀU_KIỆN (một dòng YAML của một preset)
+drill_catalog() { # ĐIỀU_KIỆN (một dòng YAML của một preset) [TÊN]
   printf 'title: Danh mục\nsource: app_example_items\nfields: [{ name: name, label: Tên }]\n'
-  printf 'list: { columns: [name] }\npresets:\n  retired: %s\n' "$1"
+  printf 'list: { columns: [name] }\npresets:\n'
+  # Có TÊN thì điều kiện đứng dưới tên đó, cạnh điều kiện retired đúng luật mà thẻ của bảng điều hành mẫu trỏ tới.
+  if [[ -n "${2:-}" ]]; then
+    printf '  retired: { label: Ngừng dùng, where: { status: { _eq: retired } } }\n  %s: %s\n' "$2" "$1"
+  else
+    printf '  retired: %s\n' "$1"
+  fi
 }
 drill_rejects items "presets.retired.where.owner: 'owner' không phải cột đọc được hay quan hệ của 'app_example_items' \
 với vai trò 'user'" < <(drill_catalog '{ label: Của tôi, where: { owner: { _eq: x } } }')
 drill_rejects items "presets.retired.where._or[0].status: cột cần phép so trong _eq, _gt, _gte, _in, _is_null, _lt, \
 _lte, _neq, _nin, _regex" < <(drill_catalog '{ label: Lạ, where: { _or: [{ status: { _like: x } }] } }')
-drill_rejects items "presets.retired.where.secret: vai trò 'user' không đọc được 'app_example_secrets'" \
-  < <(drill_catalog '{ label: Kín, where: { secret: { item_id: { _is_null: false } } } }')
+drill_rejects items "presets.kin.where.secret: vai trò 'user' không đọc được 'app_example_secrets'" \
+  < <(drill_catalog '{ label: Kín, where: { secret: { item_id: { _is_null: false } } } }' kin)
 drill_card() { # THẺ (một dòng YAML), VAI_TRÒ_CỦA_KHỐI
   printf 'title: Tổng quan\npanels:\n  - id: t\n    title: Tổng\n    description: Số của đơn vị.\n'
   printf '    role: %s\n    graphql: { field: app_example_totals }\n    cards: [%s]\n' "$2" "$1"
@@ -693,19 +703,29 @@ drill_rejects reports "khối 't': thẻ 'n': source: preset 'gone' không có t
 drill_rejects reports "khối 't': thẻ 'n': source: vai trò của preset 'user' khác vai trò của khối 'clerk'; người thấy \
 số phải mở được danh sách" \
   < <(drill_card '{ column: n, label: Số, description: Đếm., source: { item: items, preset: retired } }' clerk)
-# Danh mục mà vai trò của điều kiện chỉ thấy dòng của chính mình: số của cả đơn vị sẽ lệch với danh sách.
-result=$(drill_catalog '{ label: Ngừng dùng, role: clerk, where: { status: { _eq: retired } } }' |
-  "${yaml[@]}" scripts/check-drilldown.py --app contracts/examples/app.example.yaml \
+drill_pair_rejects() { # ĐIỀU_KIỆN, VAI_TRÒ_CỦA_KHỐI, LỖI_MONG_ĐỢI: danh mục và bảng điều hành cùng đọc từ chuỗi
+  local result
+  result=$(drill_catalog "$1" | "${yaml[@]}" scripts/check-drilldown.py --app contracts/examples/app.example.yaml \
     --hasura <(printf '%s\n' "$drill_tables") --config items=/dev/stdin --config reports=<(drill_card \
-    '{ column: n, label: Số, description: Đếm., source: { item: items, preset: retired } }' clerk) 2>&1) &&
-  result="không bị từ chối"
-want="khối 't': thẻ 'n': source: vai trò 'clerk' không thấy mọi dòng của đơn vị ở 'app_example_items'; số và danh sách \
+    '{ column: n, label: Số, description: Đếm., source: { item: items, preset: retired } }' "$2") 2>&1) &&
+    result="không bị từ chối"
+  if [[ "$result" != *": $3"* ]]; then
+    echo "check-drilldown.py phải báo đúng lỗi: $3" >&2
+    echo "Đang nhận: $result" >&2
+    exit 1
+  fi
+}
+# Vai trò của điều kiện chỉ thấy dòng của chính mình, ở bảng của danh mục hay ở bảng đích của một quan hệ trong where:
+# số của cả đơn vị sẽ lệch với danh sách. Vai trò đó cũng phải đọc được cột mà danh sách hiện.
+drill_pair_rejects '{ label: Ngừng dùng, role: clerk, where: { status: { _eq: retired } } }' clerk \
+  "presets.retired: vai trò 'clerk' không đọc được cột 'name' mà danh sách hiện"
+drill_pair_rejects '{ label: Ngừng dùng, role: clerk, where: { status: { _eq: retired } } }' clerk \
+  "khối 't': thẻ 'n': source: vai trò 'clerk' không thấy mọi dòng của đơn vị ở 'app_example_items'; số và danh sách \
 sẽ lệch nhau"
-if [[ "$result" != *": $want" ]]; then
-  echo "check-drilldown.py phải từ chối thẻ trỏ tới danh sách mà vai trò chỉ thấy một phần. Đang nhận: $result" >&2
-  exit 1
-fi
-echo "ok -- 7 điều kiện có tên và thẻ trỏ về bản ghi nguồn sai bị check-drilldown.py từ chối đúng luật"
+drill_pair_rejects '{ label: Kín, role: manager, where: { _not: { secret: {} } } }' manager \
+  "khối 't': thẻ 'n': source: vai trò 'manager' không thấy mọi dòng của đơn vị ở 'app_example_secrets'; số và danh \
+sách sẽ lệch nhau"
+echo "ok -- 9 điều kiện có tên và thẻ trỏ về bản ghi nguồn sai bị check-drilldown.py từ chối đúng luật"
 # Biểu mẫu khai trong danh mục (ADR 0054): danh mục mẫu của hợp đồng phải qua với bảng quyền mẫu dưới đây; mỗi danh mục
 # sai đọc từ stdin phạm đúng một luật của quyền update hay của cột nối về cha, lỗi đúng từng ký tự.
 catalog_form_tables='- table: { schema: app_example, name: items }

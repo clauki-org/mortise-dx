@@ -59,8 +59,9 @@ sách thì không.
 **Kiểm trước khi chạy.** `scripts/check-drilldown.py`, gọi từ `scripts/contracts.sh package` nên chạy cả ở
 `make check-fast`, bộ cài gói và `make overrides-check`, từ chối: cột không nằm trong quyền đọc của vai trò của điều
 kiện, quan hệ không khai trong quyền Hasura của gói hay bảng đích không đọc được bằng vai trò đó, phép so ngoài danh
-sách trên; thẻ trỏ tới mục không phải danh mục, tới điều kiện không có, điều kiện có vai trò khác vai trò của khối,
-hay vai trò đó có quyền lọc hẹp hơn tenant ở view của khối hoặc ở bảng của danh mục.
+sách trên, khóa hay cột của list.columns mà vai trò đó không đọc được; thẻ trỏ tới mục không phải danh mục, tới điều
+kiện không có, điều kiện có vai trò khác vai trò của khối, hay vai trò đó có quyền lọc hẹp hơn tenant ở view của
+khối, ở bảng của danh mục hoặc ở bảng đích của một quan hệ mà where đi qua.
 
 **Quy ước chỉ số chất lượng dữ liệu.** Gói khai mỗi chỉ số là một cột của một view, một dòng cho mọi tenant (như
 `facility_coverage`), quyền đọc chỉ lọc theo tenant, cho vai trò thấy mọi dòng của đơn vị. Mỗi cột có một điều kiện có
