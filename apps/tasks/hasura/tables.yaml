@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bảng của gói mà Hasura đăng ký và quyền trên chúng; cùng định dạng và cùng cách kiểm như core/hasura/tables.yaml.
+# make app-install áp khi cài gói, bỏ đăng ký khi gỡ. Mọi quyền lọc theo tenant trong token:
+#   user          đọc mọi việc của đơn vị; chỉ đổi trạng thái của việc chưa ai nhận hay việc mình đã nhận, và mỗi
+#                 lần đổi thì Hasura đặt người nhận là chính mình (kéo thẻ là nhận việc)
+#   manager       thêm việc, sửa mọi cột trừ người nhận, là vai trò duy nhất đặt được "Xong"
+#   tenant_admin  đọc, thêm (bộ nạp dữ liệu demo dùng vai trò này) và xóa việc
+# Người thêm, người nhận và tên của họ do token đặt (set), không ai gõ: gói không có danh bạ tài khoản nên không "giao
+# cho" người khác được. updated_at do CSDL đặt (platform.row_version_attach), không nằm trong cột ghi được của ai.
+
+- table: { schema: app_tasks, name: tasks }
+  # Quan hệ tới view việc quá hạn, để điều kiện có tên "Việc quá hạn" của danh mục (ADR 0072) đi qua view: bool_exp
+  # không so được với ngày hôm nay, view thì có.
+  object_relationships:
+    - name: overdue
+      using:
+        manual_configuration:
+          remote_table: { schema: app_tasks, name: overdue_tasks }
+          column_mapping: { tenant_id: tenant_id, id: id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &task_columns [id, tenant_id, title, description, priority, due_on, status, created_by,
+                                created_by_name, assignee_id, assignee_name, related_label, created_at, updated_at]
+        filter: &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+    - role: manager
+      permission: { columns: *task_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *task_columns, filter: *tenant }
+  insert_permissions:
+    - role: manager
+      permission:
+        columns: &task_input [title, description, priority, due_on, related_label]
+        check: *tenant
+        set: &creator_from_token
+          tenant_id: X-Hasura-Tenant-Id
+          created_by: X-Hasura-User-Id
+          created_by_name: X-Hasura-User-Name
+    - role: tenant_admin
+      permission: { columns: *task_input, check: *tenant, set: *creator_from_token }
+  update_permissions:
+    # filter chọn dòng được sửa: của đơn vị, chưa đóng, và chưa ai nhận hay do chính mình nhận; việc người khác đã
+    # nhận thì lệnh sửa khớp 0 dòng. set đặt người nhận ở mọi lệnh sửa của vai trò này. check xét dòng sau khi sửa:
+    # người làm chỉ đưa việc về "Cần làm", "Đang làm", "Chờ xác nhận"; đặt "Xong" hay "Hủy" bị Hasura từ chối.
+    - role: user
+      permission:
+        columns: [status]
+        filter:
+          _and:
+            - *tenant
+            - status: { _in: [todo, doing, review] }
+            - _or:
+                - assignee_id: { _is_null: true }
+                - assignee_id: { _eq: X-Hasura-User-Id }
+        check:
+          _and:
+            - *tenant
+            - status: { _in: [todo, doing, review] }
+        set:
+          assignee_id: X-Hasura-User-Id
+          assignee_name: X-Hasura-User-Name
+    # Lãnh đạo không đổi người nhận: đưa việc chưa ai nhận sang "Đang làm" thì CSDL từ chối (tasks_assignee_when_started).
+    - role: manager
+      permission:
+        columns: [title, description, priority, due_on, status, related_label]
+        filter: *tenant
+        check: *tenant
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+# Việc quá hạn (view, chỉ đọc): đích của quan hệ overdue. Quyền chỉ lọc theo tenant, để danh sách mở từ thẻ "Quá hạn"
+# có đúng bằng ấy dòng (scripts/check-drilldown.py kiểm).
+- table: { schema: app_tasks, name: overdue_tasks }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &overdue_columns [id, tenant_id, title, status, due_on, assignee_name, days_overdue]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *overdue_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *overdue_columns, filter: *tenant }
+
+# Số việc cho bảng điều hành (view, chỉ đọc).
+- table: { schema: app_tasks, name: task_summary }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &summary_columns [tenant_id, unassigned_count, doing_count, review_count, overdue_count, done_count]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *summary_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *summary_columns, filter: *tenant }
+
+# Việc người xem đã nhận (view, chỉ đọc): lọc theo sub trong token, nên mỗi người chỉ thấy việc của mình.
+- table: { schema: app_tasks, name: my_tasks }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [id, tenant_id, title, priority, due_on, status, assignee_id, related_label, updated_at]
+        filter:
+          _and:
+            - *tenant
+            - assignee_id: { _eq: X-Hasura-User-Id }
