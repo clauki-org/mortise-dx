@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu đăng tin theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `post` và `make check-fast`
+# kiểm. Gửi bằng vai trò manager; người đăng và tên do quyền thêm dòng của Hasura lấy từ token. Cùng trường với biểu mẫu
+# "Sửa tin" của catalog/posts.yaml.
+
+title: Đăng tin
+description: >-
+  Thông báo, lịch công tác hay mục sổ tay của đơn vị. Đánh dấu phải đọc thì tin vào danh sách Tin cần đọc của mọi người
+  cho tới khi họ xác nhận.
+role: manager
+fields:
+  - { name: title, label: Tiêu đề, type: string, required: true, max_length: 200 }
+  - name: category
+    label: Loại tin
+    type: choice
+    required: true
+    choices:
+      - { value: announcement, label: Thông báo }
+      - { value: schedule, label: Lịch công tác }
+      - { value: handbook, label: Sổ tay }
+  - { name: body, label: Nội dung, type: string, required: true, multiline: true, max_length: 10000 }
+  - { name: event_on, label: Ngày diễn ra, type: date, help: Tin có ngày diễn ra hiện trên kiểu Lịch của Bảng tin. }
+  - { name: must_ack, label: Mỗi người phải xác nhận đã đọc, type: boolean }
+  - { name: expires_on, label: Hết hạn, type: date, help: Không trước ngày diễn ra. }
+submit:
+  label: Đăng tin
+  insert: app_bulletin_posts
+done:
+  message: Đã đăng tin.
+  menu: posts

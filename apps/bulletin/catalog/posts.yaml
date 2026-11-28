@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình thành phần danh mục cho mọi tin của đơn vị, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở
+# mục menu `posts` và `make check-fast` kiểm. Xem dạng bảng, thẻ, hay Lịch theo ngày diễn ra (ADR 0066). Bảng con "Đã
+# xác nhận" ở đây chỉ để đọc; người xem xác nhận ở mục "Tin cần đọc" (catalog/pending.yaml), vì nút thêm dòng con hiện
+# cho mọi tin, kể cả tin không phải đọc mà CSDL sẽ từ chối.
+
+title: Bảng tin
+description: >-
+  Thông báo, lịch công tác và sổ tay của đơn vị. Chọn kiểu Lịch để xem tin theo ngày diễn ra. Tin phải đọc mà bạn chưa
+  xác nhận nằm ở mục Tin cần đọc.
+source: app_bulletin_posts
+variant: table
+fields:
+  - { name: title, label: Tiêu đề }
+  - name: category
+    label: Loại tin
+    choices:
+      - { value: announcement, label: Thông báo, tone: info }
+      - { value: schedule, label: Lịch công tác, tone: neutral }
+      - { value: handbook, label: Sổ tay, tone: neutral }
+  - { name: event_on, label: Ngày diễn ra, type: date }
+  - name: must_ack
+    label: Phải đọc
+    choices:
+      - { value: "true", label: Phải đọc, tone: warn }
+      - { value: "false", label: Không bắt buộc, tone: neutral }
+  - { name: expires_on, label: Hết hạn, type: date }
+  - { name: author_name, label: Người đăng }
+  - { name: created_at, label: Ngày đăng, type: datetime }
+  - { name: body, label: Nội dung }
+list:
+  columns: [title, category, event_on, must_ack, author_name, created_at]
+  search: [title, body, author_name]
+  filters: [category, must_ack]
+  sort: { field: created_at, direction: desc }
+calendar: { field: event_on, title: title }
+# Số "Tin phải đọc" của bảng điều hành (dashboards/overview.yaml): cùng cách đếm với view bulletin_summary.
+presets:
+  must-ack:
+    label: Tin phải đọc, kể cả tin đã hết hạn
+    where: { must_ack: { _eq: true } }
+detail:
+  title: title
+  text: { field: body, title: Nội dung, download: tin }
+  edit:
+    label: Sửa tin
+    form:
+      title: Sửa tin
+      role: manager
+      fields: &post_fields
+        - { name: title, label: Tiêu đề, type: string, required: true, max_length: 200 }
+        - name: category
+          label: Loại tin
+          type: choice
+          required: true
+          choices:
+            - { value: announcement, label: Thông báo }
+            - { value: schedule, label: Lịch công tác }
+            - { value: handbook, label: Sổ tay }
+        - { name: body, label: Nội dung, type: string, required: true, multiline: true, max_length: 10000 }
+        - { name: event_on, label: Ngày diễn ra, type: date, help: Tin có ngày diễn ra hiện trên kiểu Lịch. }
+        - name: must_ack
+          label: Mỗi người phải xác nhận đã đọc
+          type: boolean
+          help: Tin đã có người xác nhận thì không bỏ được dấu này.
+        - { name: expires_on, label: Hết hạn, type: date, help: Không trước ngày diễn ra. }
+      submit: { label: Lưu, update: app_bulletin_posts, version: updated_at }
+      done: { message: Đã lưu tin. }
+  children:
+    - id: acknowledgements
+      label: Đã xác nhận
+      via: post_id
+      source: app_bulletin_acknowledgements
+      fields:
+        - { name: user_name, label: Người xác nhận }
+        - { name: created_at, label: Lúc xác nhận, type: datetime }
+      list:
+        columns: [user_name, created_at]
+        search: [user_name]
+        sort: { field: created_at, direction: asc }
