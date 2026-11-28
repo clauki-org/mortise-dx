@@ -100,6 +100,22 @@ else
 fi
 check "Đăng nhập PKCE qua cổng đi trọn và gọi được API" "$tenants" '["xa-a"]'
 
+# Trang đăng nhập (ADR 0076): tiếng Việt kể cả khi trình duyệt xin tiếng Anh, dùng theme mortise, và brand.css mà
+# trang tải mang đúng màu chính sinh từ thương hiệu của bản cài.
+login_page=$(curl -s -H 'Accept-Language: en-US,en;q=0.9' "$base/auth/realms/mortise/protocol/openid-connect/auth\
+?client_id=mortise-web&response_type=code&scope=openid&redirect_uri=$base/callback\
+&code_challenge=$(printf 'a%.0s' {1..43})&code_challenge_method=S256")
+brand_css=$(grep -oE '/auth/resources/[^"]+/login/mortise/css/brand\.css' <<<"$login_page" | head -1 || true)
+primary() { grep -o -- '--mortise-primary: #[0-9a-f]*' || true; }
+login_lang=$(grep -o '<html[^>]* lang="[a-zA-Z-]*"' <<<"$login_page" | sed 's/.*lang="//; s/"$//' || true)
+# Nhãn ô mật khẩu của bản dịch vi có sẵn trong Keycloak; trang tiếng Anh ghi "Password".
+login_label=$(grep -o 'Mật khẩu' <<<"$login_page" | head -1 || true)
+login_primary=$([[ -z "$brand_css" ]] || curl -s "$base$brand_css" | primary)
+check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hiệu bản cài" \
+  "$login_lang $login_label $login_primary" \
+  "vi Mật khẩu $(uv run --quiet --no-project python scripts/login-brand.py \
+    "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" /dev/stdout | primary)"
+
 error=$(curl -s "$base/auth/realms/mortise/protocol/openid-connect/token" -d grant_type=password \
   -d client_id=mortise-web -d username=user.a -d "password=$DEMO_USER_PASSWORD" | jq -r .error)
 check "Client giao diện không nhận mật khẩu trực tiếp" "$error" unauthorized_client
