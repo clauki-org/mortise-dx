@@ -409,6 +409,15 @@ for path in /v1/workflow/tasks /v1/graphql; do
   check "Lỗi 401 của $path là JSON theo hợp đồng" "$status $(error_shape "$body")" "401 ErrorBody"
 done
 
+# Websocket cho GraphQL subscription (ADR 0073): cổng nâng cấp kết nối cho Hasura mà không đòi header token (trình
+# duyệt không gửi được), Hasura đòi token trong connection_init. GET thường vẫn bị chặn tại cổng như POST.
+check "GET /v1/graphql không token, không websocket, bị chặn tại cổng" \
+  "$(curl -s -o /dev/null -w '%{http_code}' "$base/v1/graphql")" 401
+ws_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$base/v1/graphql" -H 'Connection: Upgrade' \
+  -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" \
+  -H 'Sec-WebSocket-Protocol: graphql-transport-ws' || true)
+check "Cổng nâng cấp websocket tới Hasura cho subscription" "$ws_status" 101
+
 IFS=$'\t' read -r status body < <(api POST "$user_a" /processes/core-approval/instances \
   '{"variables":{"title":"Kiểm thử đầu-cuối"}}')
 check "user.a khởi tạo quy trình duyệt" "$status" 201
@@ -484,6 +493,70 @@ IFS=$'\t' read -r status _ < <(api POST "$manager_a" "/tasks/$(task_of "$manager
 check "Người xác nhận hoàn thành bước của mình" "$status" 204
 IFS=$'\t' read -r _ body < <(api GET "$user_a" "/instances/$instance")
 check "Quy trình hai bước kết thúc" "$(jq -r .outcome <<<"$body")" "done"
+
+# Thông báo trong ứng dụng (ADR 0073): workflow-api ghi một dòng cho mỗi người nhận, Hasura chỉ cho người nhận đọc và
+# đánh dấu đã đọc. Lần quét chạy ngay sau khi lập hồ sơ hay hoàn thành bước, nên chờ tối đa 30 giây là đủ.
+admin_a_early=$(token admin.a)
+notices() { # TOKEN HỒ_SƠ: dòng thông báo của hồ sơ mà người giữ token đọc được
+  curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+    -d "$(jq -nc --arg c "$2" '{query: "query ($c: String!) { core_notifications(where: {case_id: {_eq: $c}}) { id kind title task_id read_at } }", variables: {c: $c}}')" |
+    jq -c '.data.core_notifications // .errors'
+}
+until_notice() { # TOKEN HỒ_SƠ LOẠI: số dòng loại đó, chờ tới khi có hay hết 30 giây
+  local found=0
+  for _ in $(seq 30); do
+    found=$(notices "$1" "$2" | jq --arg k "$3" '[.[] | select(.kind == $k)] | length')
+    [[ "$found" != 0 ]] && break
+    sleep 1
+  done
+  echo "$found"
+}
+mark_read() { # TOKEN MÃ: số dòng được đánh dấu đã đọc (0 nếu không phải của người giữ token)
+  curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+    -d "$(jq -nc --arg id "$2" '{query: "mutation ($id: uuid!) { update_core_notifications(where: {id: {_eq: $id}}, _set: {read_at: \"2000-01-01T00:00:00Z\"}) { affected_rows } }", variables: {id: $id}}')" |
+    jq -r '.data.update_core_notifications.affected_rows // .errors[0].message'
+}
+
+IFS=$'\t' read -r _ body < <(api POST "$user_a" /processes/core-approval/instances \
+  '{"variables":{"title":"Kiểm thử thông báo"}}')
+instance=$(jq -r .id <<<"$body")
+check "Người duyệt xã A nhận thông báo việc mới" "$(until_notice "$manager_a" "$instance" task)" 1
+task=$(task_of "$manager_a")
+notice=$(notices "$manager_a" "$instance" | jq -c '.[] | select(.kind == "task")')
+check "Thông báo trỏ đúng việc, câu mặc định theo tên bước" \
+  "$(jq -r '"\(.task_id == $t) \(.title)"' --arg t "$task" <<<"$notice")" "true Việc mới: Duyệt yêu cầu"
+notice_id=$(jq -r .id <<<"$notice")
+check "Người lập không nhận thông báo cho bước đầu do mình vừa gửi" "$(notices "$user_a" "$instance")" "[]"
+check "Người khác cùng xã không đọc được thông báo của người duyệt" "$(notices "$admin_a_early" "$instance")" "[]"
+check "Người duyệt xã B không đọc được thông báo của xã A" "$(notices "$manager_b" "$instance")" "[]"
+check "Người khác cùng xã không đánh dấu được thông báo của người duyệt" "$(mark_read "$user_a" "$notice_id")" 0
+check "Tenant khác không đánh dấu được thông báo của xã A" "$(mark_read "$manager_b" "$notice_id")" 0
+check "Người nhận đánh dấu được đã đọc" "$(mark_read "$manager_a" "$notice_id")" 1
+check "Thời điểm đọc là giờ máy chủ, không phải giá trị trình duyệt gửi" \
+  "$(notices "$manager_a" "$instance" | jq -r '.[0].read_at | startswith("2000")')" false
+
+api POST "$manager_a" "/tasks/$task/complete" \
+  '{"variables":{"approved":true,"comment":"Ý kiến kín của người duyệt"}}' >/dev/null
+check "Người lập nhận thông báo hồ sơ kết thúc" "$(until_notice "$user_a" "$instance" ended)" 1
+ended=$(notices "$user_a" "$instance")
+check "Thông báo kết thúc chỉ có kết quả, không có ý kiến hay người duyệt" \
+  "$(jq -r '[.[0].title, (tostring | test("Ý kiến|manager"))] | join(" ")' <<<"$ended")" \
+  "Hồ sơ của bạn đã kết thúc: Đã duyệt false"
+# Đã qua ít nhất hai lần quét (sau khi lập và sau khi duyệt): quét lại không thêm dòng trùng.
+check "Người duyệt nhận đúng một thông báo cho việc đó" \
+  "$(notices "$manager_a" "$instance" | jq '[.[] | select(.kind == "task")] | length')" 1
+
+# Hồ sơ sang bước sau: người lập nhận tên bước mới, không biết ai đã làm bước trước. core-handoff: bước chuẩn bị của
+# vai trò user (người lập tự làm), rồi bước xác nhận của manager.
+IFS=$'\t' read -r _ body < <(api POST "$user_a" /processes/core-handoff/instances \
+  '{"variables":{"title":"Kiểm thử thông báo đổi bước"}}')
+instance=$(jq -r .id <<<"$body")
+api POST "$user_a" "/tasks/$(task_of "$user_a")/complete" '{"variables":{"note":"Đã chuẩn bị"}}' >/dev/null
+check "Người lập nhận thông báo hồ sơ sang bước mới" "$(until_notice "$user_a" "$instance" step)" 1
+check "Thông báo đổi bước chỉ có tên bước" \
+  "$(notices "$user_a" "$instance" | jq -r '.[] | select(.kind == "step") | .title')" \
+  "Hồ sơ của bạn đã sang bước: Xác nhận"
+drop_instance "$instance"
 
 # Bấm gửi hai lần gần như cùng lúc với cùng Idempotency-Key: chỉ một quy trình được tạo.
 idempotency_key=$(openssl rand -hex 16)

@@ -15,6 +15,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).
+- **Thông báo trong ứng dụng:** chuông trên thanh trên báo việc mới cho người giữ vai trò của bước, việc sắp quá hạn,
+  hồ sơ của người lập sang bước mới hay kết thúc, không phải tải lại trang; bấm mở đúng việc hay hồ sơ. Gói khai câu
+  bằng `mortise:notify` trong BPMN. Bản cài có `.env` cũ chạy `make env` rồi `make seed` ([ADR 0073](docs/adr/0073-in-app-notifications.md)).
 
 ## [1.0.0] - 2026-11-28
 

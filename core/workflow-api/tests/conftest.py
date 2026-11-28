@@ -6,7 +6,7 @@
 
 import os
 
-for name in ("KEYCLOAK_JWKS_URL", "KEYCLOAK_ISSUER", "FLOWABLE_URL"):
+for name in ("KEYCLOAK_JWKS_URL", "KEYCLOAK_ISSUER", "FLOWABLE_URL", "KEYCLOAK_ADMIN_URL"):
     os.environ.setdefault(name, "http://unused.invalid")
 for name in (
     "FLOWABLE_USER",
@@ -17,3 +17,5 @@ for name in (
     "WORKFLOW_DB_PASSWORD",
 ):
     os.environ.setdefault(name, "unused")
+# Không chạy lần quét thông báo nền (ADR 0073) khi TestClient bật lifespan: nó sẽ gọi Flowable giả liên tục.
+os.environ.setdefault("NOTIFY_INTERVAL_SECONDS", "0")

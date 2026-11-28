@@ -13,6 +13,7 @@ trị lập phiếu xuất sau khi giao (ADR 0062).
 -->
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:mortise="https://mortise-dx/bpmn"
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              targetNamespace="https://mortise-dx/apps/supplies-commune">
   <process id="supply-request" name="Đề nghị cấp vật tư" isExecutable="true">
@@ -20,7 +21,8 @@ trị lập phiếu xuất sau khi giao (ADR 0062).
     <sequenceFlow id="toApprove" sourceRef="requested" targetRef="approve"/>
 
     <userTask id="approve" name="Duyệt đề nghị cấp vật tư" flowable:candidateGroups="manager"
-              flowable:category="four-eyes" flowable:dueDate="P3D">
+              flowable:category="four-eyes" flowable:dueDate="P3D"
+              mortise:notify="Đề nghị cấp vật tư chờ duyệt">
       <extensionElements>
         <flowable:formProperty id="comment"/>
         <flowable:formProperty id="approved"/>
@@ -36,7 +38,8 @@ trị lập phiếu xuất sau khi giao (ADR 0062).
     </sequenceFlow>
     <sequenceFlow id="toRejected" sourceRef="decision" targetRef="rejected"/>
 
-    <endEvent id="approved" name="Đã duyệt"/>
-    <endEvent id="rejected" name="Từ chối"/>
+    <!-- Câu thông báo cho người lập khi hồ sơ kết thúc ở đây (ADR 0073); không kèm ý kiến của người duyệt. -->
+    <endEvent id="approved" name="Đã duyệt" mortise:notify="Đề nghị của bạn đã được duyệt"/>
+    <endEvent id="rejected" name="Từ chối" mortise:notify="Đề nghị của bạn không được duyệt"/>
   </process>
 </definitions>

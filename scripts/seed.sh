@@ -54,6 +54,31 @@ fi
 kc remove-roles -r mortise --uusername service-account-mortise-iot-bridge --rolename default-roles-mortise
 echo "keycloak: tài khoản dịch vụ mortise-iot-bridge"
 
+# Tài khoản dịch vụ của workflow-api cho thông báo trong ứng dụng (ADR 0073): đọc ai trong group của tenant giữ vai trò
+# của bước. Chỉ quyền đọc người dùng và group của realm-management, không quyền sửa; workflow-api không giữ mật khẩu
+# quản trị Keycloak. Cập nhật chứ không tạo lại, như mortise-iot-bridge. .env cũ chưa có WORKFLOW_CLIENT_SECRET thì bỏ
+# qua và báo: workflow-api vẫn chạy, chỉ không báo theo vai trò.
+if [[ -n "${WORKFLOW_CLIENT_SECRET:-}" ]]; then
+  workflow_spec=$(jq -n --arg secret "$WORKFLOW_CLIENT_SECRET" '{
+      clientId: "mortise-workflow-api", name: "Mortise DX workflow-api (dịch vụ, chỉ đọc người dùng)", enabled: true,
+      publicClient: false, secret: $secret, serviceAccountsEnabled: true, standardFlowEnabled: false,
+      implicitFlowEnabled: false, directAccessGrantsEnabled: false, redirectUris: [], webOrigins: []
+    }')
+  workflow_client=$(kc get clients -r mortise -q clientId=mortise-workflow-api --fields id --format csv --noquotes)
+  if [[ -z "$workflow_client" ]]; then
+    kc create clients -r mortise -f - <<<"$workflow_spec" >/dev/null
+  else
+    kc update "clients/$workflow_client" -r mortise -f - <<<"$workflow_spec" >/dev/null
+  fi
+  kc add-roles -r mortise --uusername service-account-mortise-workflow-api --cclientid realm-management \
+    --rolename view-users --rolename query-groups >/dev/null
+  # Như iot-bridge: token của tài khoản này không được Hasura hay dịch vụ khác coi là một người dùng.
+  kc remove-roles -r mortise --uusername service-account-mortise-workflow-api --rolename default-roles-mortise
+  echo "keycloak: tài khoản dịch vụ mortise-workflow-api (chỉ đọc người dùng)"
+else
+  echo "keycloak: .env chưa có WORKFLOW_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để bật thông báo theo vai trò" >&2
+fi
+
 # Địa chỉ đăng nhập của client giao diện theo URL công khai hiện tại: tệp realm chỉ được nạp khi Keycloak khởi động lần
 # đầu, nên bản cài đổi MORTISE_PUBLIC_URL sau đó (ví dụ sang tinh.localhost khi chạy hai bản cài, ADR 0058) mà không
 # đặt lại ở đây thì Keycloak từ chối redirect URI mới. Danh sách ghi đè chứ không cộng dồn, để URL cũ không còn đăng

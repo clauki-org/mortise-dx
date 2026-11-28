@@ -3,10 +3,11 @@
 #
 # Đọc bảng phân cấp thẩm quyền (core.step_authorities) và quan hệ cha–con (core.tenants) bằng vai trò CSDL
 # workflow_api, chỉ có quyền SELECT trên hai bảng đó (ADR 0028); thêm dòng niêm phong (core.case_seals) và hạn
-# của bước chờ (core.case_deadlines), hai bảng chỉ thêm (ADR 0053). Kết nối mở theo từng lần dùng và chỉ khi
-# cần: lúc khởi tạo quy trình có bước đọc bảng, khi xem số hồ sơ của quy trình đó (ADR 0035), khi người gọi có
-# bước của tenant khác giao cho tenant mình (ADR 0029), và với quy trình khai niêm phong hay có bước chờ. Nhờ
-# vậy quy trình khác vẫn chạy khi CSDL lỗi, và việc nhập module (make contracts, pytest) không cần CSDL.
+# của bước chờ (core.case_deadlines), hai bảng chỉ thêm (ADR 0053); thêm thông báo (core.notifications, ADR
+# 0073). Kết nối mở theo từng lần dùng và chỉ khi cần: lúc khởi tạo quy trình có bước đọc bảng, khi xem số hồ
+# sơ của quy trình đó (ADR 0035), khi người gọi có bước của tenant khác giao cho tenant mình (ADR 0029), với
+# quy trình khai niêm phong hay có bước chờ, và trong lần quét thông báo chạy nền (sweep.py). Nhờ vậy quy
+# trình khác vẫn chạy khi CSDL lỗi, và việc nhập module (make contracts, pytest) không cần CSDL.
 
 import logging
 from collections.abc import Callable
@@ -111,6 +112,18 @@ def insert_seal(case: str, tenant: str, process: str, version: int, digest: str,
 def insert_deadlines(rows: list[dict[str, str]]) -> None:
     """Thêm hạn của bước chờ (case, tenant, process, activity, due); dòng đã có thì bỏ qua."""
     _write([(INSERT_DEADLINE, row) for row in rows], None, "hạn của bước chờ")
+
+
+INSERT_NOTIFICATION = """
+INSERT INTO core.notifications (tenant_id, recipient, kind, process, case_id, task_id, title, event_key)
+VALUES (:tenant, :recipient, :kind, :process, :case, :task, :title, :key)
+ON CONFLICT (event_key) DO NOTHING
+"""
+
+
+def insert_notifications(rows: list[dict[str, str | None]]) -> None:
+    """Thêm thông báo (ADR 0073); dòng có event_key đã ghi thì bỏ qua, nên quét lại không gửi trùng."""
+    _write([(INSERT_NOTIFICATION, row) for row in rows], None, "thông báo")
 
 
 @_tracer.start_as_current_span(

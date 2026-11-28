@@ -15,6 +15,7 @@ from .config import settings
 from .decisions import decision_variables
 from .fields import step_fields
 from .names import node_names
+from .notice import texts_of
 from .policy import IDEMPOTENCY_VARIABLE, Denied
 from .seal import seal_of
 
@@ -201,6 +202,8 @@ class Definition:
     groups: frozenset[str] = frozenset()
     # Quy trình khai mortise:seal="true": niêm phong hồ sơ khi kết thúc (ADR 0053).
     seal: bool = False
+    # Câu thông báo gói khai trong BPMN, theo id nút (ADR 0073); thiếu thì notify.py dùng câu mặc định.
+    texts: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
 
     @property
     def waits(self) -> frozenset[str]:
@@ -252,6 +255,7 @@ def _load(definition_id: str, key: str) -> Definition:
                 node_names(response.content, key),
                 static_groups(response.content, key),
                 seal_of(response.content, key),
+                texts_of(response.content, key),
             )
         except ValueError as error:
             reason = f"Không đọc được BPMN của quy trình '{key}' ({error}); deploy lại quy trình."

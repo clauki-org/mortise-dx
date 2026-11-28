@@ -5,13 +5,15 @@
 # kỹ thuật, nên mọi kiểm tra tenant, vai trò và quy tắc bốn mắt nằm ở lớp này.
 
 import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Body, Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
-from . import db, delegation, flowable, sealing
+from . import db, delegation, flowable, sealing, sweep
 from .auth import caller_from_token
 from .authority import group, pick
 from .case_routes import router as case_router
@@ -34,9 +36,24 @@ from .policy import (
 )
 from .schemas import InstanceStatus, ProcessStarted, Task, VariablesBody, error_responses
 
+
+# Lần quét thông báo chạy nền (ADR 0073) bật cùng máy chủ, không lúc import: `make contracts` nhập ứng dụng mà
+# không có Flowable hay CSDL.
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    sweep.start()
+    yield
+    sweep.stop()
+
+
 # openapi_url=None: không phục vụ tài liệu qua cổng; hợp đồng nằm trong contracts/.
 app = FastAPI(
-    title="Mortise DX workflow API", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None
+    title="Mortise DX workflow API",
+    version="0.1.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+    lifespan=lifespan,
 )
 
 CallerDep = Annotated[Caller, Depends(caller_from_token)]
@@ -118,6 +135,7 @@ def start_process(
         started = flowable.start(key, caller.tenant, variables)["id"]
         if definition.tracked:
             sealing.after_step(started, definition, caller.sub)
+        sweep.wake()
         return {"id": started, "process": key}
     check_idempotency_key(idempotency_key)
     with _start_locks[hash((caller.tenant, key, caller.sub, idempotency_key)) % len(_start_locks)]:
@@ -132,6 +150,8 @@ def start_process(
             # Quy trình có thể vào ngay một bước chờ hẹn giờ sau sự kiện bắt đầu.
             if definition.tracked:
                 sealing.after_step(found["id"], definition, caller.sub)
+            # Việc của bước đầu hiện trên chuông người làm ngay, không chờ hết chu kỳ quét (ADR 0073).
+            sweep.wake()
     return {"id": found["id"], "process": key}
 
 
@@ -175,6 +195,9 @@ def complete_task(task_id: str, caller: CallerDep, body: VariablesIn = None) -> 
     # Bước vừa xong có thể đưa hồ sơ vào bước chờ hẹn giờ hay tới kết thúc (ADR 0053).
     if definition.tracked:
         sealing.after_step(raw["processInstanceId"], definition, caller.sub)
+    # Mọi quy trình, không chỉ quy trình có niêm phong hay bước chờ: bước sau và kết quả được báo ngay
+    # (ADR 0073).
+    sweep.wake()
     return Response(status_code=204)
 
 
