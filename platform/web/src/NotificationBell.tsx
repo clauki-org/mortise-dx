@@ -26,7 +26,8 @@ import {
 } from "./notifications";
 import { useSession } from "./session";
 
-type Live = { notices: Notice[]; unread: number; connected: boolean };
+// loaded: đã nhận số chưa đọc lần đầu; trước đó chuông báo đang tải (aria-busy) thay vì báo không có gì.
+type Live = { notices: Notice[]; unread: number; connected: boolean; loaded: boolean };
 
 function useNotices(): Live {
   const { getToken } = useSession();
@@ -34,7 +35,7 @@ function useNotices(): Live {
   // dùng token lúc mở; Hasura đóng kết nối khi token đó hết hạn, và lần nối lại lấy token mới.
   const token = useRef(getToken);
   token.current = getToken;
-  const [live, setLive] = useState<Live>({ notices: [], unread: 0, connected: false });
+  const [live, setLive] = useState<Live>({ notices: [], unread: 0, connected: false, loaded: false });
   useEffect(() => {
     const feed = openFeed(
       feedUrl(window.location),
@@ -48,7 +49,7 @@ function useNotices(): Live {
               core_notifications_aggregate?: { aggregate: { count: number } };
             };
             if (id === "list") return { ...current, notices: body.core_notifications ?? [] };
-            return { ...current, unread: body.core_notifications_aggregate?.aggregate.count ?? 0 };
+            return { ...current, loaded: true, unread: body.core_notifications_aggregate?.aggregate.count ?? 0 };
           }),
         onStatus: (connected) => setLive((current) => ({ ...current, connected })),
       },
@@ -77,7 +78,7 @@ export function NoticeList({
     );
   }
   return (
-    <Stack gap={0} component="ul" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+    <Stack gap={0} component="ul" aria-label="Danh sách thông báo" style={{ listStyle: "none", margin: 0, padding: 0 }}>
       {notices.map((notice) => (
         <li key={notice.id}>
           <UnstyledButton
@@ -102,7 +103,7 @@ export function NoticeList({
 }
 
 export function NotificationBell({ items }: { items: MenuItem[] }) {
-  const { notices, unread, connected } = useNotices();
+  const { notices, unread, connected, loaded } = useNotices();
   const [opened, setOpened] = useState(false);
   const navigate = useNavigate();
   const [, markRead] = useMutation(MARK_READ);
@@ -121,13 +122,14 @@ export function NotificationBell({ items }: { items: MenuItem[] }) {
             size="lg"
             aria-label={bellLabel(unread)}
             aria-expanded={opened}
+            aria-busy={!loaded}
             onClick={() => setOpened((current) => !current)}
           >
             <IconBell size={20} aria-hidden />
           </ActionIcon>
         </Indicator>
       </Popover.Target>
-      <Popover.Dropdown p={0} aria-label="Danh sách thông báo">
+      <Popover.Dropdown p={0}>
         <Group justify="space-between" p="sm" style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}>
           <Text fw={700} size="sm">
             Thông báo

@@ -90,6 +90,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0069](0069-public-notices-and-receive-requests.md) | Tin công khai, đăng ký nhận và danh sách xếp theo thứ tự ưu tiên trong quy trình rà soát | Chấp nhận |
 | [0070](0070-in-page-edit-mode.md) | Chế độ Chỉnh sửa trên trang: bản nháp trên trình duyệt, ghi từng thay đổi | Chấp nhận |
 | [0072](0072-drill-down-and-data-quality.md) | Con số trỏ về bản ghi nguồn và quy ước chỉ số chất lượng dữ liệu | Chấp nhận |
+| [0073](0073-in-app-notifications.md) | Thông báo trong ứng dụng: workflow-api quét Flowable, một dòng cho mỗi người nhận, nhận qua subscription | Đề xuất |
 
 ## Quyết định còn mở
 

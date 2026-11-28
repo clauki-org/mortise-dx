@@ -53,6 +53,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
 - **Niêm phong hồ sơ:** quy trình khai `mortise:seal="true"` thì workflow-api ghi băm của hồ sơ đã kết thúc vào
   `core.case_seals`, gắn nhật ký này; `make seal-verify` dựng lại từ lịch sử Flowable và so
   ([ADR 0053](adr/0053-case-seals-and-timer-deadlines.md)).
+- **Thông báo trong ứng dụng:** `core.notifications` gắn nhật ký này; người nhận đánh dấu đã đọc thì có một dòng
+  nhật ký ([ADR 0073](adr/0073-in-app-notifications.md)).
 
 ### Keycloak: định danh và đăng nhập một lần
 
