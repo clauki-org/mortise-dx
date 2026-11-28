@@ -5,8 +5,16 @@
 // lệ, kiểu mặc định, cấu hình của khối sau khi áp kiểu, kiểm cấu hình trang. Phần vẽ ở Page.tsx và Block.tsx. Không
 // có React và không có chữ của một lĩnh vực nào ở đây.
 
+import type { CreateAction } from "./appNav";
+
 export type PageBlock = { item: string; variant?: string };
-export type PageConfig = { title: string; description?: string; blocks: PageBlock[] };
+export type PageConfig = {
+  title: string;
+  description?: string;
+  blocks: PageBlock[];
+  /** Nút tạo mới dưới đầu trang, mỗi nút mở một biểu mẫu của gói (ADR 0078) */
+  actions?: CreateAction[];
+};
 
 // Cùng danh sách với `variant` trong contracts/<thành phần>.schema.json, kiểu đầu là mặc định; page.test.ts so hai bên
 // để không lệch. Thành phần không có ở đây chưa có kiểu nào.

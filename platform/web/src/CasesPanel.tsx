@@ -11,6 +11,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { recordVariable, useBlock } from "./blockContext";
 import { CaseScreen } from "./CaseScreen";
+import { CreateActions } from "./CreateActions";
 import {
   type CaseState,
   type CasesConfig,
@@ -36,14 +37,18 @@ const STATES: { value: CaseState; label: string }[] = [
   { value: "all", label: "Tất cả" },
 ];
 
-function CaseList({ config, basePath }: { config: CasesConfig; basePath: string }) {
+type Props = { config: CasesConfig; basePath: string; app: string };
+
+function CaseList({ config, basePath, app }: Props) {
   const { getToken } = useSession();
   const { steps } = useSteps();
   const [state, setState] = useState<CaseState>("open");
   const [page, setPage] = useState(1);
   // Trong chi tiết một dòng, chỉ hồ sơ có biến gói gắn bằng khóa của dòng đang xem (ADR 0068); workflow-api lọc, nên
   // tổng số và phân trang vẫn đúng.
-  const variable = recordVariable(useBlock(), config.processes);
+  const block = useBlock();
+  const inBlock = block !== null;
+  const variable = recordVariable(block, config.processes);
   const cases = useQuery({
     queryKey: ["cases", config.processes, state, page, variable?.name, variable?.value],
     queryFn: () => fetchCases(getToken(), config.processes, state, page, variable),
@@ -56,15 +61,19 @@ function CaseList({ config, basePath }: { config: CasesConfig; basePath: string 
         title={config.title}
         description={config.description}
         action={
-          <SegmentedControl
-            data={STATES}
-            value={state}
-            onChange={(value) => {
-              setState(value as CaseState);
-              setPage(1);
-            }}
-            aria-label="Lọc hồ sơ theo trạng thái"
-          />
+          <Group gap="xs">
+            {/* Trong một khối (trang, chi tiết dòng) không có nút tạo mới: nút thuộc trang theo dõi đứng riêng. */}
+            {!inBlock && <CreateActions app={app} actions={config.actions} />}
+            <SegmentedControl
+              data={STATES}
+              value={state}
+              onChange={(value) => {
+                setState(value as CaseState);
+                setPage(1);
+              }}
+              aria-label="Lọc hồ sơ theo trạng thái"
+            />
+          </Group>
         }
       />
       {cases.isPending && <Loading what="hồ sơ" />}
@@ -130,7 +139,7 @@ function CaseList({ config, basePath }: { config: CasesConfig; basePath: string 
   );
 }
 
-export function Cases({ config, basePath }: { config: CasesConfig; basePath: string }) {
+export function Cases({ config, basePath, app }: Props) {
   const { pathname } = useLocation();
   const block = useBlock();
   const problems = casesProblems(config);
@@ -147,7 +156,7 @@ export function Cases({ config, basePath }: { config: CasesConfig; basePath: str
   if (segments.length === 1) {
     return <CaseScreen key={segments[0]} id={segments[0] ?? ""} basePath={basePath} title={config.title} />;
   }
-  if (segments.length === 0) return <CaseList config={config} basePath={basePath} />;
+  if (segments.length === 0) return <CaseList config={config} basePath={basePath} app={app} />;
   return (
     <Stack>
       <PageHeader title={config.title} description={config.description} />

@@ -7,11 +7,18 @@
 // ở CasesPanel.tsx và CaseScreen.tsx. Không có React ở đây để kiểm thử được bằng hàm thuần.
 
 import { callApi } from "./api";
+import type { CreateAction } from "./appNav";
 import { itemPath, type MenuItem } from "./menu";
 import { variableText } from "./steps";
 import type { StepConfig } from "./workflow";
 
-export type CasesConfig = { title: string; description?: string; processes: string[] };
+export type CasesConfig = {
+  title: string;
+  description?: string;
+  processes: string[];
+  /** Nút tạo mới trên đầu trang theo dõi, mỗi nút mở một biểu mẫu của gói (ADR 0078) */
+  actions?: CreateAction[];
+};
 
 export type CurrentStep = { step: string; name: string; due: string | null };
 
