@@ -73,7 +73,10 @@ def secondary_lines(branding: dict, primary: tuple[str, str, str], warnings: lis
     if shades is None or contrast(darken(shades[2]), shades[0]) < 4.5:
         warnings.append("màu phụ sai hay dưới AA; nút phụ trên trang đăng nhập dùng màu chính")
         shades = primary
-    return [f"  --mortise-secondary-background: {shades[0]};", f"  --mortise-secondary-text: {darken(shades[2])};"]
+    return [
+        f"  --mortise-secondary-background: {shades[0]};",
+        f"  --mortise-secondary-text: {darken(shades[2])};",
+    ]
 
 
 def css_for(branding: dict) -> tuple[str, list[str]]:
