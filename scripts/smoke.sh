@@ -438,7 +438,9 @@ done
 # duyệt không gửi được), Hasura đòi token trong connection_init. GET thường vẫn bị chặn tại cổng như POST.
 check "GET /v1/graphql không token, không websocket, bị chặn tại cổng" \
   "$(curl -s -o /dev/null -w '%{http_code}' "$base/v1/graphql")" 401
-ws_status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$base/v1/graphql" -H 'Connection: Upgrade' \
+# --http1.1: sau một proxy HTTPS, curl tự chọn HTTP/2, mà HTTP/2 không có kiểu nâng cấp này nên cổng trả 401; trình
+# duyệt mở websocket bằng HTTP/1.1.
+ws_status=$(curl --http1.1 -s -o /dev/null -w '%{http_code}' --max-time 3 "$base/v1/graphql" -H 'Connection: Upgrade' \
   -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" \
   -H 'Sec-WebSocket-Protocol: graphql-transport-ws' || true)
 check "Cổng nâng cấp websocket tới Hasura cho subscription" "$ws_status" 101

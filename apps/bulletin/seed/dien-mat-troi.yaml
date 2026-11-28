@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Mẫu" (doanh nghiệp hư cấu) cho bảng tin nội bộ, theo
+# contracts/seed.schema.json: tin đặt ra để minh họa. Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài `dien-mat-troi`
+# tạo; tệp này không mang tên demo.yaml nên không nằm trong `make seed-demo` của bản cài chính quyền. Không nạp lượt
+# xác nhận, như seed/demo.yaml. Chạy lại không tạo bản trùng (khóa là tiêu đề).
+
+dmt:
+  account: admin.dmt
+  tables:
+    - table: posts
+      key: [title]
+      rows:
+        - title: Quy định an toàn khi làm việc trên mái
+          category: handbook
+          must_ack: true
+          body: |-
+            Quy định mẫu cho nhân viên lắp đặt, áp dụng cho mọi công trình.
+            1. Đeo dây an toàn và mũ trước khi lên mái.
+            2. Không làm việc trên mái khi trời mưa hay gió lớn.
+            3. Mỗi người đọc và xác nhận quy định này trên Bảng tin.
+        - title: Họp triển khai công trình tuần mới
+          category: schedule
+          event_on: "2026-12-07"
+          expires_on: "2026-12-07"
+          body: Họp đầu tuần lúc 8 giờ tại văn phòng công ty để phân công đội lắp đặt.
+        - title: Lịch nghỉ cuối năm
+          category: announcement
+          event_on: "2026-12-31"
+          must_ack: true
+          body: Công ty nghỉ từ ngày 31/12; đội trực sự cố theo lịch dán ở văn phòng.

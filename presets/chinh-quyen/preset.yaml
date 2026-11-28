@@ -11,6 +11,12 @@ branding: brand
 packages:
   - facilities-commune
   - supplies-commune
+  - tasks
+  - bulletin
+  - drive
 demo:
   - package: facilities-commune
   - package: supplies-commune
+  - package: tasks
+  - package: bulletin
+  - package: drive
