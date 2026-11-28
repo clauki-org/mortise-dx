@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo gói theo contracts/app.schema.json; `make check-fast` kiểm. Gói chỉ gồm tệp khai báo (ADR 0022):
+# scripts/app.sh đọc tệp này để chạy migration, áp quyền Hasura và nạp menu. Dữ liệu demo ở seed/demo.yaml.
+#
+# Bảng tin nội bộ dùng chung cho mọi org: đơn vị đăng thông báo, lịch công tác, sổ tay; tin phải đọc thì mỗi người xác
+# nhận đúng một lần bằng danh tính trong token. Gói không đọc bảng của gói khác, gỡ ra thì lõi và các gói khác vẫn chạy.
+
+id: bulletin
+name: Bảng tin nội bộ
+version: 0.1.0
+description: >-
+  Thông báo, lịch công tác và sổ tay của đơn vị; tin phải đọc thì mỗi người xác nhận đã đọc một lần, và ai cũng có danh
+  sách tin mình chưa xác nhận.
+database:
+  schema: app_bulletin
+  migrations: schema/migrations
+hasura: hasura
+menu:
+  - id: pending
+    label: Tin cần đọc
+    component: catalog
+    config: catalog/pending.yaml
+    icon: inbox
+  - id: posts
+    label: Bảng tin
+    component: catalog
+    config: catalog/posts.yaml
+    icon: list
+  # Biểu mẫu gửi bằng vai trò manager (forms/post.yaml); tenant_admin có quyền Hasura để nạp dữ liệu demo nhưng không
+  # thấy mục này, vì biểu mẫu chỉ gửi được một vai trò.
+  - id: post
+    label: Đăng tin
+    component: form
+    config: forms/post.yaml
+    icon: form
+    roles: [manager]
+  - id: dashboard
+    label: Bảng điều hành bảng tin
+    component: dashboard
+    config: dashboards/overview.yaml
+    icon: chart

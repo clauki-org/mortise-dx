@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Added
 
+- **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của
+  từng người tới khi họ xác nhận, mỗi người một lần, CSDL từ chối lần hai; Lịch theo ngày diễn ra, bảng điều hành đếm
+  lượt xác nhận.
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).

@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình thành phần danh mục "Tin cần đọc", theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `pending`. Danh sách đọc view pending_posts: tin phải đọc còn hiệu lực mà người xem chưa xác nhận; quyền đọc của
+# Hasura lọc theo sub của token (hasura/tables.yaml), nên mỗi người thấy danh sách của riêng mình. Nút "Xác nhận đã
+# đọc" thêm một dòng vào bảng acknowledgements; người xác nhận và tên lấy từ token, xác nhận lần hai bị CSDL từ chối.
+
+title: Tin cần đọc
+description: >-
+  Tin phải đọc mà bạn chưa xác nhận. Mở tin, đọc nội dung rồi bấm Xác nhận đã đọc; tin rời danh sách này của bạn.
+source: app_bulletin_pending_posts
+fields:
+  - { name: title, label: Tiêu đề }
+  - name: category
+    label: Loại tin
+    choices:
+      - { value: announcement, label: Thông báo, tone: info }
+      - { value: schedule, label: Lịch công tác, tone: neutral }
+      - { value: handbook, label: Sổ tay, tone: neutral }
+  - { name: event_on, label: Ngày diễn ra, type: date }
+  - { name: expires_on, label: Hết hạn, type: date }
+  - { name: author_name, label: Người đăng }
+  - { name: created_at, label: Ngày đăng, type: datetime }
+  - { name: body, label: Nội dung }
+list:
+  columns: [title, category, event_on, expires_on, author_name]
+  search: [title, body]
+  filters: [category]
+  sort: { field: created_at, direction: desc }
+detail:
+  title: title
+  text: { field: body, title: Nội dung, download: tin }
+  children:
+    - id: acknowledgements
+      label: Đã xác nhận
+      via: post_id
+      source: app_bulletin_acknowledgements
+      fields:
+        - { name: user_name, label: Người xác nhận }
+        - { name: created_at, label: Lúc xác nhận, type: datetime }
+      list:
+        columns: [user_name, created_at]
+        search: [user_name]
+        sort: { field: created_at, direction: asc }
+      add:
+        label: Xác nhận đã đọc
+        form:
+          title: Xác nhận đã đọc
+          fields:
+            - { name: confirmed, label: Tôi đã đọc và nắm nội dung tin này, type: boolean, required: true }
+          submit: { label: Xác nhận, insert: app_bulletin_acknowledgements }
+          done: { message: Đã ghi xác nhận của bạn. }

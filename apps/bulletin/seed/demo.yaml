@@ -1,0 +1,46 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của bảng tin nội bộ cho hai đơn vị, theo contracts/seed.schema.json: tiêu đề, nội dung và ngày
+# đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị (scripts/app-seed.py), nên
+# người đăng là tài khoản đó; chạy lại không tạo bản trùng (khóa là tiêu đề). Không nạp lượt xác nhận: lượt xác nhận
+# mang sub của người xác nhận, mà bộ nạp chỉ có token của tài khoản quản trị.
+
+xa-a:
+  account: admin.a
+  tables:
+    - table: posts
+      key: [title]
+      rows:
+        - title: Quy chế làm việc năm 2027
+          category: handbook
+          must_ack: true
+          body: |-
+            Quy chế làm việc mẫu của đơn vị, áp dụng từ ngày 01/01/2027.
+            1. Giờ làm việc theo lịch chung của đơn vị.
+            2. Văn bản đến được chuyển trong ngày làm việc.
+            3. Mỗi người đọc và xác nhận quy chế này trên Bảng tin.
+        - title: Họp giao ban thứ Hai
+          category: schedule
+          event_on: "2026-12-07"
+          expires_on: "2026-12-07"
+          body: Họp giao ban đầu tuần lúc 7 giờ 30 tại phòng họp chung. Các bộ phận chuẩn bị báo cáo ngắn.
+        - title: Lịch trực cuối năm
+          category: announcement
+          event_on: "2026-12-31"
+          must_ack: true
+          body: Lịch trực ngày 31/12 đã dán ở bảng tin giấy. Người có tên trong lịch xác nhận đã đọc.
+xa-b:
+  account: admin.b
+  tables:
+    - table: posts
+      key: [title]
+      rows:
+        - title: Hướng dẫn dùng phòng họp chung
+          category: handbook
+          body: Đăng ký phòng họp trước một ngày; trả phòng sạch sẽ và tắt thiết bị sau khi họp.
+        - title: Tập huấn an toàn thông tin
+          category: schedule
+          event_on: "2026-12-10"
+          must_ack: true
+          body: Buổi tập huấn an toàn thông tin bắt buộc cho mọi người, lúc 14 giờ tại hội trường.

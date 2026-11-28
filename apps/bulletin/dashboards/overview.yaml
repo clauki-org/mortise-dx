@@ -1,0 +1,49 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Cấu hình thành phần bảng điều hành của gói bảng tin, theo contracts/dashboard.schema.json; app.yaml trỏ tới tệp này
+# ở mục menu `dashboard` và `make check-fast` kiểm. Số là cột của view do migration của gói tính (ADR 0033); số "Tin
+# phải đọc" mở danh mục Bảng tin với điều kiện must-ack cùng cách đếm (ADR 0072). Chỉ có số người đã xác nhận: gói
+# không có danh bạ người dùng nên không biết ai chưa đọc.
+
+title: Bảng điều hành bảng tin
+description: >-
+  Số tin của đơn vị và số lượt xác nhận đã đọc. Mở "Xem cách tính" dưới mỗi khối để biết số được tính thế nào.
+panels:
+  - id: summary
+    title: Tin và lượt xác nhận
+    description: Tin đã đăng của cả đơn vị, bao nhiêu tin phải đọc và tổng số lượt xác nhận đã đọc.
+    method: >-
+      View bulletin_summary, mỗi tenant một dòng. Tin phải đọc là tin có must_ack, kể cả tin đã hết hạn; lượt xác nhận
+      là số dòng của bảng acknowledgements, mỗi người một tin tối đa một dòng.
+    size: half
+    primary: true
+    graphql: { field: app_bulletin_bulletin_summary }
+    cards:
+      - { column: post_count, label: Tin đã đăng, format: integer, description: Mọi tin của đơn vị. }
+      - column: must_ack_count
+        label: Tin phải đọc
+        format: integer
+        description: Tin cần từng người xác nhận đã đọc.
+        source: { item: posts, preset: must-ack }
+      - column: ack_count
+        label: Lượt xác nhận
+        format: integer
+        description: Tổng số lần một người xác nhận đã đọc một tin.
+    link:
+      menu: posts
+      label: Xem bảng tin
+  - id: by-post
+    title: Lượt xác nhận theo tin
+    description: Số người đã xác nhận đọc từng tin phải đọc, tin mới đăng đứng trước.
+    method: >-
+      View post_ack_counts, mỗi tin phải đọc một dòng; số là số dòng xác nhận của tin đó. Tối đa 20 tin mới nhất.
+    size: half
+    graphql:
+      field: app_bulletin_post_ack_counts
+      order_by: [{ column: created_at, direction: desc }]
+      limit: 20
+    chart:
+      type: bar
+      x: { column: title, label: Tin }
+      y: [{ column: ack_count, label: Đã xác nhận, color: blue }]
