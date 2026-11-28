@@ -3,8 +3,9 @@
 //
 // Nút "Xuất" trên màn hình danh sách của thành phần danh mục (ADR 0052): chọn CSV, Excel hay PDF. Đọc qua client
 // GraphQL của trang, tức bằng token của người đang đăng nhập: tệp chỉ chứa dòng Hasura cho người đó đọc, như trên màn
-// hình. Dựng tệp và tải về ngay trong trình duyệt, không qua dịch vụ nào khác. Bảng xuất ở catalogExport.ts; Excel
-// và PDF ở catalogExportOffice.ts.
+// hình; điều kiện có tên đang áp (ADR 0072) đọc bằng đúng vai trò và điều kiện của danh sách. Dựng tệp và tải về
+// ngay trong trình duyệt, không qua dịch vụ nào khác. Bảng xuất ở catalogExport.ts; Excel và PDF ở
+// catalogExportOffice.ts.
 
 import { Alert, Button, Menu } from "@mantine/core";
 import { useState } from "react";
@@ -21,6 +22,7 @@ import {
   TooManyRows,
 } from "./catalogExport";
 import { pdfBlob, xlsxBlob } from "./catalogExportOffice";
+import type { Drill } from "./catalogPresets";
 import { type ListState, rowsQuery } from "./catalogQuery";
 import { withCustomColumn } from "./customFields";
 import { useSession } from "./session";
@@ -38,7 +40,9 @@ const FORMATS: Format[] = [
   { label: "PDF", extension: "pdf", write: pdfBlob },
 ];
 
-export function CatalogExport({ config, state }: { config: CatalogConfig; state: ListState }) {
+type Props = { config: CatalogConfig; state: ListState; drill?: Drill };
+
+export function CatalogExport({ config, state, drill }: Props) {
   const client = useClient();
   const { user } = useSession();
   const custom = useCustomFields(config.source);
@@ -53,7 +57,10 @@ export function CatalogExport({ config, state }: { config: CatalogConfig; state:
       const rows = await readAll(async (limit) => {
         // network-only: tệp phải là dữ liệu lúc bấm, không phải bản đã lưu khi xem các trang trước.
         const result = await client
-          .query<{ rows: Row[] }>(query, exportVariables(config, state, limit), { requestPolicy: "network-only" })
+          .query<{ rows: Row[] }>(query, exportVariables(config, state, limit, drill?.where), {
+            requestPolicy: "network-only",
+            ...(drill ? { role: drill.role } : {}),
+          })
           .toPromise();
         if (result.error || !result.data) throw new Error(result.error?.message ?? "Không đọc được dữ liệu");
         return result.data.rows;
@@ -68,7 +75,7 @@ export function CatalogExport({ config, state }: { config: CatalogConfig; state:
           user: user.profile.preferred_username ?? user.profile.sub,
           exportedAt,
           timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          conditions: describeConditions(config, state),
+          conditions: describeConditions(config, state, drill?.label),
         },
         rows,
         custom.fields,

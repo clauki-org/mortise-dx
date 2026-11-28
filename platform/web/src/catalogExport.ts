@@ -28,9 +28,12 @@ export async function readAll(fetch: (limit: number) => Promise<Row[]>): Promise
   return rows;
 }
 
-/** Biến của lần đọc: cùng điều kiện và thứ tự với bảng đang xem, từ dòng đầu, tối đa `limit` dòng. */
-export function exportVariables(config: CatalogNode, state: ListState, limit: number) {
-  return { ...listVariables(config, state), offset: 0, limit };
+/**
+ * Biến của lần đọc: cùng điều kiện và thứ tự với bảng đang xem, từ dòng đầu, tối đa `limit` dòng. `fixed` là điều
+ * kiện có tên đang áp (ADR 0072): bỏ nó thì tệp có mọi dòng trong khi đầu tệp ghi điều kiện.
+ */
+export function exportVariables(config: CatalogNode, state: ListState, limit: number, fixed?: Record<string, unknown>) {
+  return { ...listVariables(config, state, fixed), offset: 0, limit };
 }
 
 // Ô bắt đầu bằng các ký tự này được Excel và LibreOffice hiểu là công thức (CSV injection): tên cơ sở do người dùng
@@ -65,8 +68,8 @@ export function cellOf(field: Field, value: unknown): Cell {
  * Điều kiện đang áp, viết thành chữ cho phần đầu tệp: người nhận biết tệp là một phần hay toàn bộ danh sách. Chỉ ghi
  * điều kiện mà listVariables thật sự áp: tham số lọc lạ trên đường dẫn không lọc gì thì không được ghi như đã lọc.
  */
-export function describeConditions(config: CatalogNode, state: ListState): string {
-  const parts: string[] = [];
+export function describeConditions(config: CatalogNode, state: ListState, preset?: string): string {
+  const parts: string[] = preset ? [`Điều kiện: ${preset}`] : [];
   if (state.search.trim() !== "" && (config.list.search?.length ?? 0) > 0) parts.push(`Tìm "${state.search.trim()}"`);
   for (const name of config.list.filters ?? []) {
     const field = fieldOf(config, name);

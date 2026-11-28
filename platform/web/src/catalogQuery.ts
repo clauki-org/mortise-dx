@@ -15,7 +15,7 @@ export type View = (typeof VIEWS)[number];
 /**
  * Trạng thái của một danh sách: người dùng đang tìm gì, lọc gì, xếp theo gì, ở trang nào (trang đầu là 0), và đang
  * xem kiểu nào (bảng, thẻ, ADR 0050; Kanban, Lịch, ADR 0066); không có view là kiểu mặc định của danh mục (`variant`,
- * ADR 0061).
+ * ADR 0061). `preset` là tên điều kiện có tên của danh mục (ADR 0072); điều kiện của nó do nơi gọi đưa vào `fixed`.
  */
 export type ListState = {
   search: string;
@@ -23,6 +23,7 @@ export type ListState = {
   sort?: Sort;
   page: number;
   view?: View;
+  preset?: string;
 };
 
 type Where = Record<string, unknown>;
@@ -134,6 +135,7 @@ export function readState(params: URLSearchParams): ListState {
     sort: sort ? { field: sort.replace(/^-/, ""), direction: sort.startsWith("-") ? "desc" : "asc" } : undefined,
     page: Number.isInteger(page) && page > 1 ? page - 1 : 0,
     view: VIEWS.find((view): view is View => view === params.get("view")),
+    preset: params.get("preset") || undefined,
   };
 }
 
@@ -148,5 +150,6 @@ export function writeState(state: ListState): URLSearchParams {
   // Kiểu mặc định không ghi (CatalogTable bỏ view khi người xem chọn lại kiểu đó): đường dẫn của danh sách mới mở vẫn
   // không có chuỗi truy vấn.
   if (state.view) params.set("view", state.view);
+  if (state.preset) params.set("preset", state.preset);
   return params;
 }

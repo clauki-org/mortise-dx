@@ -63,7 +63,9 @@ function Disclosure({ label, children }: { label: string; children: ReactNode })
 // Chữ của thẻ là nhãn, rồi số liền đơn vị trong một phần tử: tìm "1.234 m²" trên trang thì khớp đúng một số. Thẻ có
 // mức độ thì viền và số mang màu của nghĩa (tones.ts, chữ màu đó đạt AA trên nền trắng theo theme.test.tsx) và luôn có
 // chữ của mức đó, nên màu không là tín hiệu duy nhất.
-function CardBox({ card, row, large }: { card: Card; row: Row; large: boolean }) {
+// Thẻ có bản ghi nguồn (ADR 0072) thì con số là liên kết tới danh sách các dòng tạo nên nó; chữ của thẻ không đổi, tên
+// liên kết nói rõ bấm vào được gì.
+function CardBox({ card, row, large, to }: { card: Card; row: Row; large: boolean; to?: string }) {
   const text = numberText(row[card.column], card.format);
   const level = cardLevel(card, row[card.column]);
   const color = level && `var(--mantine-color-${TONE_COLOR[level.tone]}-light-color)`;
@@ -79,8 +81,24 @@ function CardBox({ card, row, large }: { card: Card; row: Row; large: boolean })
       <Stack gap={4} align="flex-start">
         <Text size="sm">{card.label}</Text>
         <Text fz={large ? "h1" : "xl"} fw={800} lh={1.2} c={color}>
-          {text}
-          {card.unit && text !== NO_DATA ? ` ${card.unit}` : ""}
+          {to && text !== NO_DATA ? (
+            <Anchor
+              component={Link}
+              to={to}
+              inherit
+              c="inherit"
+              underline="always"
+              aria-label={`${card.label}: ${text}${card.unit ? ` ${card.unit}` : ""}, xem danh sách`}
+            >
+              {text}
+              {card.unit ? ` ${card.unit}` : ""}
+            </Anchor>
+          ) : (
+            <>
+              {text}
+              {card.unit && text !== NO_DATA ? ` ${card.unit}` : ""}
+            </>
+          )}
         </Text>
         {level && <StatusBadge tone={level.tone}>{level.label}</StatusBadge>}
       </Stack>
@@ -100,6 +118,7 @@ export function CardsView({
   large = false,
   columns = Math.min(cards.length, 4),
   gauge,
+  cardLink,
 }: {
   cards: Card[];
   rows: Row[];
@@ -107,6 +126,8 @@ export function CardsView({
   large?: boolean;
   columns?: number;
   gauge?: Gauge;
+  /** Địa chỉ danh sách bản ghi nguồn của một thẻ (card.source, ADR 0072); undefined thì số chỉ là chữ */
+  cardLink?: (card: Card) => string | undefined;
 }) {
   const [row] = rows;
   if (!row) return <Text>{empty}.</Text>;
@@ -121,7 +142,7 @@ export function CardsView({
   const grid = (
     <SimpleGrid cols={{ base: 1, xs: Math.min(columns, 2), lg: columns }} style={{ flex: "1 1 16rem", minWidth: 0 }}>
       {cards.map((card) => (
-        <CardBox key={card.column + card.label} card={card} row={row} large={large} />
+        <CardBox key={card.column + card.label} card={card} row={row} large={large} to={cardLink?.(card)} />
       ))}
     </SimpleGrid>
   );

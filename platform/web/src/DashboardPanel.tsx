@@ -12,10 +12,12 @@ import { type ReactNode, useMemo } from "react";
 import { Link } from "react-router";
 import { type CombinedError, useQuery } from "urql";
 import { recordWhere, useBlock } from "./blockContext";
+import { presetPath } from "./catalogPresets";
 import { RestBody } from "./DashboardRest";
 import { CardsView, ChartView, MethodDetails } from "./DashboardView";
 import { panelSpans } from "./dashboardBento";
 import {
+  type Card,
   type DashboardConfig,
   dashboardProblems,
   type GraphqlSource,
@@ -54,10 +56,24 @@ function PanelError({ panel, error }: { panel: Panel; error: CombinedError }) {
 
 type BodyProps = { panel: GraphqlPanel; app: string; link: ReactNode; columns: number };
 
+/**
+ * Địa chỉ danh sách bản ghi nguồn của thẻ (ADR 0072). Không có khi mục danh mục không nằm trên menu của người xem (mục
+ * của vai trò khác), hay khi khối đã lọc theo dòng đang xem: số khi đó chỉ đếm dòng thuộc dòng đó, danh sách thì không.
+ */
+function useCardLink(app: string, filtered: boolean) {
+  const { items } = usePackageMenu();
+  return (card: Card) => {
+    const source = card.source;
+    const target = source && !filtered ? findItem(items, app, source.item) : undefined;
+    return source && target ? presetPath(itemPath(target), source.preset) : undefined;
+  };
+}
+
 function GraphqlBody({ panel, app, link, columns }: BodyProps) {
   // Khối trong chi tiết một dòng chỉ đếm dòng thuộc dòng đó khi gói gắn bảng của khối (ADR 0068); so theo chuỗi để
   // điều kiện tạo mới mỗi lần vẽ không làm truy vấn bị coi là mới.
   const fixed = JSON.stringify(recordWhere(useBlock(), panel.graphql.field) ?? null);
+  const cardLink = useCardLink(app, fixed !== "null");
   const request = useMemo(() => panelQuery(panel, JSON.parse(fixed) ?? undefined), [panel, fixed]);
   const record = panel.chart?.record;
   const rowLink = record
@@ -81,7 +97,14 @@ function GraphqlBody({ panel, app, link, columns }: BodyProps) {
       {error && <PanelError panel={panel} error={error} />}
       {fetching && !data && <Loader size="sm" aria-label={`Đang tải ${panel.title}`} />}
       {data && panel.cards && (
-        <CardsView cards={panel.cards} rows={shown} large={panel.primary} columns={columns} gauge={panel.gauge} />
+        <CardsView
+          cards={panel.cards}
+          rows={shown}
+          large={panel.primary}
+          columns={columns}
+          gauge={panel.gauge}
+          cardLink={cardLink}
+        />
       )}
       {data && panel.chart && <ChartView chart={panel.chart} rows={shown} title={panel.title} rowLink={rowLink} />}
       {panel.chart && rows.length > limitOf(panel) && (

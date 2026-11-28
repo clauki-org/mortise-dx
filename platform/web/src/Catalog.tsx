@@ -11,12 +11,16 @@ import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { recordWhere, useBlock } from "./blockContext";
 import { CatalogExport } from "./CatalogExport";
+import { CatalogPreset } from "./CatalogPreset";
 import { CatalogRecord } from "./CatalogRecord";
 import { CatalogTable } from "./CatalogTable";
 import { type CatalogConfig, configProblems, problemText, resolvePath } from "./catalog";
-import { emptyState, readState, writeState } from "./catalogQuery";
+import { activePreset, DEFAULT_ROLE, presetProblems } from "./catalogPresets";
+import { emptyState, type ListState, readState, writeState } from "./catalogQuery";
 import { viewOf, viewProblems, viewsOf } from "./catalogViews";
+import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
+import { useSession } from "./session";
 
 /** Kiểu của danh sách ngoài cùng: kiểu vẽ được và kiểu mặc định; Kanban, Lịch thiếu mục cấu hình thì về bảng. */
 const listViews = (config: CatalogConfig) => {
@@ -62,11 +66,55 @@ function BlockList({ config, basePath }: Pick<Props, "config" | "basePath">) {
   );
 }
 
+/**
+ * Danh sách ngoài cùng, trạng thái trên thanh địa chỉ. Có điều kiện có tên (?preset=, ADR 0072) thì điều kiện của nó
+ * thành điều kiện cố định và vai trò của nó đi kèm mọi lần đọc, kể cả khi xuất. Vai trò khác vai trò mặc định thì chỉ
+ * dạng bảng, không dẫn tới chi tiết: Kanban, Lịch và màn hình chi tiết đọc bằng vai trò mặc định, sẽ thấy ít dòng hơn.
+ */
+function RootList({ config, basePath }: Pick<Props, "config" | "basePath">) {
+  const [params, setParams] = useSearchParams();
+  const { getToken } = useSession();
+  const state = readState(params);
+  const drill = activePreset(config, state);
+  const allowed = !drill || rolesOf(getToken()).includes(drill.role);
+  const special = drill !== undefined && drill.role !== DEFAULT_ROLE;
+  const change = (next: ListState) => setParams(writeState(next));
+  return (
+    <Stack>
+      {/* Nút xuất chỉ ở danh sách ngoài cùng; bảng đối tượng con trong màn hình chi tiết không xuất (ADR 0052). */}
+      <PageHeader
+        title={config.title}
+        description={config.description}
+        action={allowed && <CatalogExport config={config} state={state} drill={drill} />}
+      />
+      {drill && (
+        <CatalogPreset
+          drill={drill}
+          allowed={allowed}
+          unlinked={special}
+          onClear={() => change({ ...state, preset: undefined, page: 0 })}
+        />
+      )}
+      {allowed && (
+        <CatalogTable
+          config={config}
+          label={config.title}
+          path={basePath}
+          state={state}
+          onChange={change}
+          {...(special ? {} : listViews(config))}
+          fixed={drill?.where}
+          drill={drill && { role: drill.role, linked: !special }}
+        />
+      )}
+    </Stack>
+  );
+}
+
 export function Catalog({ config, basePath, app, item }: Props) {
   const { pathname } = useLocation();
-  const [params, setParams] = useSearchParams();
   const block = useBlock();
-  const problems = [...configProblems(config), ...viewProblems(config)];
+  const problems = [...configProblems(config), ...viewProblems(config), ...presetProblems(config)];
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình danh mục sai">
@@ -78,27 +126,7 @@ export function Catalog({ config, basePath, app, item }: Props) {
   // Đọc địa chỉ thô của trình duyệt thay vì tham số của router: router đổi %2F thành / trước khi trả tham số, nên
   // một khóa chứa dấu / sẽ bị hiểu thành hai đoạn đường dẫn.
   const segments = pathname.slice(basePath.length).split("/").filter(Boolean).map(decodeURIComponent);
-  if (segments.length === 0) {
-    const state = readState(params);
-    return (
-      <Stack>
-        {/* Nút xuất chỉ ở danh sách ngoài cùng; bảng đối tượng con trong màn hình chi tiết không xuất (ADR 0052). */}
-        <PageHeader
-          title={config.title}
-          description={config.description}
-          action={<CatalogExport config={config} state={state} />}
-        />
-        <CatalogTable
-          config={config}
-          label={config.title}
-          path={basePath}
-          state={state}
-          onChange={(next) => setParams(writeState(next))}
-          {...listViews(config)}
-        />
-      </Stack>
-    );
-  }
+  if (segments.length === 0) return <RootList config={config} basePath={basePath} />;
   const steps = resolvePath(config, segments);
   if (!steps) {
     return (
