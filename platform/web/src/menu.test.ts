@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Kiểm thử menu của gói (menu.ts, menuIcons.tsx): đọc vai trò từ access token, lọc mục theo vai trò, địa chỉ của
-// mục, gom mục thành nhóm theo gói và thứ tự nhóm, ý nghĩa biểu tượng khớp hợp đồng và có hình.
+// mục, gom mục thành nhóm theo gói, ý nghĩa biểu tượng khớp hợp đồng và có hình.
 
 import { describe, expect, it } from "vitest";
 import appSchema from "../../../contracts/app.schema.json?raw";
@@ -14,8 +14,8 @@ import {
   MENU_ICONS,
   type MenuGroup,
   type MenuItem,
-  menuGroups,
   menuIcon,
+  packageGroups,
   recordPath,
   rolesOf,
   rowPath,
@@ -92,22 +92,20 @@ describe("địa chỉ của mục", () => {
 });
 
 describe("nhóm trên menu", () => {
-  const first: MenuGroup = { id: "", label: "Chung", links: [], collapsible: false };
   const summary = (groups: MenuGroup[]) =>
     groups.map((group) => [group.label, group.collapsible, group.links.map((link) => link.label)]);
 
-  it("gom theo gói dưới tên gói, nhóm dùng chung đứng đầu, nhóm mẫu của lõi đứng cuối và thu gọn", () => {
+  it("gom theo gói dưới tên gói, theo thứ tự câu truy vấn; nhóm mẫu của lõi đánh dấu là nhóm phụ", () => {
     const items = [
       entry("a1", null, { app: "alpha", app_name: "Gói Một" }),
       entry("a2", null, { app: "alpha", app_name: "Gói Một" }),
       entry("s1", null, { app: SAMPLE_OWNER, app_name: "Mẫu thử" }),
       entry("z1", null, { app: "zeta", app_name: "Gói Hai" }),
     ];
-    expect(summary(menuGroups(first, items))).toEqual([
-      ["Chung", false, []],
+    expect(summary(packageGroups(items))).toEqual([
       ["Gói Một", false, ["a1", "a2"]],
-      ["Gói Hai", false, ["z1"]],
       ["Mẫu thử", true, ["s1"]],
+      ["Gói Hai", false, ["z1"]],
     ]);
   });
 
@@ -126,12 +124,12 @@ describe("nhóm trên menu", () => {
 
   it("giữ thứ tự mục như câu truy vấn trả về", () => {
     const items = [entry("c", null), entry("a", null), entry("b", null)];
-    expect(menuGroups(first, items)[1]?.links.map((link) => link.label)).toEqual(["c", "a", "b"]);
+    expect(packageGroups(items)[0]?.links.map((link) => link.label)).toEqual(["c", "a", "b"]);
   });
 
   it("dòng chưa có tên gói (nạp trước khi bảng có cột) dùng mã gói làm tên nhóm", () => {
-    expect(menuGroups(first, [entry("x", null, { app_name: null })])[1]?.label).toBe("example-app");
-    expect(menuGroups(first, [entry("x", null, { app_name: "  " })])[1]?.label).toBe("example-app");
+    expect(packageGroups([entry("x", null, { app_name: null })])[0]?.label).toBe("example-app");
+    expect(packageGroups([entry("x", null, { app_name: "  " })])[0]?.label).toBe("example-app");
   });
 
   it("trang chủ có ô cho nhóm của gói theo thứ tự của menu, không có ô cho nhóm mẫu của lõi", () => {
@@ -148,17 +146,13 @@ describe("nhóm trên menu", () => {
 
   it("khối chỉ đặt trên trang (on_menu false) không lên thanh bên hay trang chủ nhưng vẫn tìm được theo địa chỉ", () => {
     const items = [entry("page", null), entry("block", null, { on_menu: false })];
-    expect(summary(menuGroups(first, items)).slice(1)).toEqual([["Gói ví dụ", false, ["page"]]]);
+    expect(summary(packageGroups(items))).toEqual([["Gói ví dụ", false, ["page"]]]);
     expect(summary(homeGroups(items))).toEqual([["Gói ví dụ", false, ["page"]]]);
     expect(findItem(items, "example-app", "block")?.item).toBe("block");
   });
 
-  it("không có mục của gói thì chỉ còn nhóm dùng chung", () => {
-    expect(menuGroups(first, [])).toEqual([first]);
-  });
-
   it("liên kết mang địa chỉ và biểu tượng của mục; ý nghĩa lạ thì không có biểu tượng", () => {
-    const [, group] = menuGroups(first, [entry("r", null, { icon: "map" }), entry("q", null, { icon: "nope" })]);
+    const [group] = packageGroups([entry("r", null, { icon: "map" }), entry("q", null, { icon: "nope" })]);
     expect(group?.links).toEqual([
       { to: "/apps/example-app/r", label: "r", icon: "map" },
       { to: "/apps/example-app/q", label: "q", icon: null },

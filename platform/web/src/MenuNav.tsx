@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần menu của thanh bên: mỗi nhóm (menuGroups trong menu.ts) có tên nhóm rồi các liên kết kèm biểu tượng. Nhóm phụ
+// Phần menu của thanh bên: mỗi nhóm (sidebarGroups trong appNav.ts) có tên nhóm rồi các liên kết kèm biểu tượng. Nhóm phụ
 // (mục mẫu của lõi) thu gọn sau một nút mở; nhóm đang chứa trang hiện tại thì mở sẵn. Không có chữ của lĩnh vực nào:
 // tên nhóm và nhãn đến từ dữ liệu.
 

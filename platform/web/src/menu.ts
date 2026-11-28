@@ -96,8 +96,8 @@ export const SAMPLE_OWNER = "core";
 
 /**
  * Gom mục theo gói, giữ thứ tự gói và thứ tự mục như câu truy vấn trả về. Tên nhóm là tên gói; dòng chưa có tên (nạp
- * trước ADR 0044) dùng mã gói. Thanh bên (menuGroups) và trang chủ (Home.tsx) cùng đọc từ đây nên ô của trang chủ
- * luôn khớp nhóm trên menu.
+ * trước ADR 0044) dùng mã gói. Ô chuyển app (appNav.ts) và trang chủ (Home.tsx) cùng đọc từ đây nên ô của trang
+ * chủ luôn khớp app trên ô chuyển app.
  */
 export function packageGroups(items: MenuItem[]): MenuGroup[] {
   const groups = new Map<string, MenuGroup>();
@@ -117,9 +117,3 @@ export function packageGroups(items: MenuItem[]): MenuGroup[] {
 
 /** Nhóm có ô trên trang chủ: nhóm mẫu của lõi chỉ để thử, thanh bên đã thu gọn nó, nên trang chủ không dẫn tới. */
 export const homeGroups = (items: MenuItem[]) => packageGroups(items).filter((group) => !group.collapsible);
-
-/** Nhóm của thanh bên: `first` (màn hình dùng chung) đứng đầu, rồi nhóm của các gói, nhóm mẫu của lõi đứng cuối. */
-export function menuGroups(first: MenuGroup, items: MenuItem[]): MenuGroup[] {
-  const all = packageGroups(items);
-  return [first, ...all.filter((group) => !group.collapsible), ...all.filter((group) => group.collapsible)];
-}
