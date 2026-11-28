@@ -37,8 +37,8 @@ overrides:
   dmt:
     - app: supplies-commune
       item: stores
-      kind: label
-      value: Kho vật tư
+      kind: hidden
+      value: false
 custom_fields:
   dmt:
     - app: supplies-commune

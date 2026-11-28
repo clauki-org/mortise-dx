@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 import yaml
-from preset_config import ROOT, dependency_order, dump, problems, sections, splice, steps
+from preset_config import ROOT, SECTIONS, dependency_order, dump, problems, sections, splice, steps
 
 INSERT = {
     "custom_fields": """
@@ -179,8 +179,19 @@ def export(tenant: str, out: Path, rows: dict | None) -> int:
         if skipped:
             print(f"Bỏ {section} của gói không có trong packages: {', '.join(skipped)}", file=sys.stderr)
         rows[section] = [r for r in rows[section] if r["app"] in known]
+    skipped = sorted(a for a in rows["apps"] if a not in known)
+    if skipped:
+        print(f"Bỏ apps của gói không có trong packages: {', '.join(skipped)}", file=sys.stderr)
     rows["apps"] = {a: v for a, v in rows["apps"].items() if a in known}
-    target.write_text(splice(text, sections(rows, tenant, current)), encoding="utf-8")
+    written = splice(text, sections(rows, tenant, current))
+    # Khóa ngoài ba khóa phải còn nguyên: khối viết tay lạ (ngoặc đóng ở cột 0) mà splice() cắt nhầm thì
+    # dừng, không ghi đè tệp.
+    others = {k: v for k, v in current.items() if k not in SECTIONS}
+    if {k: v for k, v in (yaml.safe_load(written) or {}).items() if k not in SECTIONS} != others:
+        raise SystemExit(
+            f"{target}: ghi lại ba khóa làm đổi khóa khác của tệp; sửa định dạng tệp rồi chạy lại."
+        )
+    target.write_text(written, encoding="utf-8")
     print(f"Đã ghi cấu hình giao diện của tenant {tenant} vào {target}")
     return 0
 
@@ -189,9 +200,14 @@ def rows_of(path: Path, tenant: str) -> dict:
     preset = load_preset(path)
     return {
         "overrides": [{"target": "", **r} for r in preset.get("overrides", {}).get(tenant, [])],
-        "custom_fields": [
-            {"choices": None, "required": False, **r} for r in preset.get("custom_fields", {}).get(tenant, [])
-        ],
+        # Câu xuất xếp theo bảng trước, rồi lúc tạo (thứ tự khai trong tệp, vì bộ cài tạo theo thứ tự đó).
+        "custom_fields": sorted(
+            (
+                {"choices": None, "required": False, **r}
+                for r in preset.get("custom_fields", {}).get(tenant, [])
+            ),
+            key=lambda r: r["source"],
+        ),
         "apps": preset.get("apps", {}).get(tenant, {}),
         "installed": preset.get("packages", []),
         "tenant": {"name": tenant, "parent": None},
