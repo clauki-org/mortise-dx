@@ -8,7 +8,9 @@
 // bật. Cần `make seed`.
 
 import { expect, test } from "@playwright/test";
-import { openMenuItem, signIn } from "./support.ts";
+import { openMenuItem, sampleMenuHidden, signIn } from "./support.ts";
+
+test.skip(sampleMenuHidden(), "Bản cài tắt nhóm Mẫu thử của lõi (MORTISE_SAMPLE_MENU=hidden)");
 
 test("câu mẫu chạy ngay, hiện bảng văn bản mẫu và câu truy vấn đã chạy", async ({ page }) => {
   await page.goto("/");

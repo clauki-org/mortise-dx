@@ -218,7 +218,8 @@ e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đ
 	cd platform/web && DEMO_USER_PASSWORD="$$(sed -n 's/^DEMO_USER_PASSWORD=//p' ../../.env)" \
 	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' ../../.env)" \
 	  FLOWABLE_ADMIN_PASSWORD="$$(sed -n 's/^FLOWABLE_ADMIN_PASSWORD=//p' ../../.env)" \
-	  FLOWABLE_PORT="$$(sed -n 's/^FLOWABLE_PORT=//p' ../../.env)" npx playwright test
+	  FLOWABLE_PORT="$$(sed -n 's/^FLOWABLE_PORT=//p' ../../.env)" \
+	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" npx playwright test
 
 web-check: ## Giao diện: cài theo package-lock, Biome, kiểm thử đơn vị, kiểu TypeScript, build, giấy phép phụ thuộc (cần Node)
 	cd platform/web && npm ci --no-audit --no-fund

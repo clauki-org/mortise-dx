@@ -74,13 +74,16 @@ check_project
 
 plan=$("${py[@]}" scripts/preset.py plan "$preset")
 branding=$(sed -n 's/^branding //p' <<<"$plan")
+sample_menu=$(sed -n 's/^sample_menu //p' <<<"$plan")
 mapfile -t packages < <(sed -n 's/^package //p' <<<"$plan")
 mapfile -t demos < <(sed -n 's/^demo //p' <<<"$plan")
 
 # Thương hiệu là thư mục compose gắn vào container web lúc dựng, nên phải ghi trước `up`.
 set_env MORTISE_PRESET "$preset"
 set_env MORTISE_BRANDING_DIR "$branding"
-echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding"
+# Ghi cả khi hiện (shown): cài lại bằng mẫu khác trên cùng .env thì giá trị hidden của mẫu trước không còn sót.
+set_env MORTISE_SAMPLE_MENU "$sample_menu"
+echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding, MORTISE_SAMPLE_MENU=$sample_menu"
 load_env
 
 scripts/compose.sh up -d --wait

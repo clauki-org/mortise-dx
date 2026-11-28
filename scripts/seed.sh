@@ -97,6 +97,19 @@ kc get "clients/$web_client" -r mortise | jq '$ARGS.positional as $u |
   --args "${web_urls[@]}" | kc update "clients/$web_client" -r mortise -f - >/dev/null
 echo "keycloak: mortise-web đăng nhập được từ ${web_urls[*]}"
 
+# Tên org trên trang đăng nhập của Keycloak lấy từ thương hiệu của bản cài (MORTISE_BRANDING_DIR, ADR 0043), để hai
+# bản cài cạnh nhau không cùng hiện "Mortise DX". Đặt ở seed vì tệp realm chỉ nạp ở lần khởi động đầu và mỗi bản cài
+# có Keycloak riêng. displayNameHtml ghi chữ đã thoát HTML: Keycloak ưu tiên trường này, và để nguyên giá trị cũ thì
+# tên cũ vẫn hiện. Logo không đưa vào đây: bộ lọc HTML của Keycloak có giữ thẻ ảnh hay không chưa kiểm.
+brand_file="${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json"
+if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$brand_file"); then
+  echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
+  exit 1
+fi
+kc update realms/mortise -s "displayName=$org_name" \
+  -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null
+echo "keycloak: trang đăng nhập mang tên $org_name"
+
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
 # trò này để tenant tự sửa dữ liệu cấu hình của mình, ví dụ phân công cán bộ. admin.tinh sửa bảng phân cấp thẩm quyền
 # của các xã con (ADR 0028), manager.tinh hoàn thành bước thuộc thẩm quyền của tỉnh trong hồ sơ của xã con (ADR 0029);
@@ -249,8 +262,19 @@ uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py ru
 uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py knowledge \
   --owner core contracts/examples/knowledge.example.yaml contracts/examples/knowledge-amendment.example.yaml
 # Mục menu mẫu của lõi (hỏi văn bản, hỏi dữ liệu) trên các văn bản đó, để thử trợ lý trên giao diện khi chưa gói
-# nào khai văn bản; nạp cùng một lần vì bộ nạp xóa mục không có trong danh sách.
-uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py menu --owner core scripts/core-menu.yaml
+# nào khai văn bản; nạp cùng một lần vì bộ nạp xóa mục không có trong danh sách. Bản cài tắt nhóm này
+# (MORTISE_SAMPLE_MENU=hidden, `sample_menu: false` của mẫu cài) vẫn nạp mục nhưng không đưa lên menu: xóa hẳn thì
+# `make smoke` và lớp ghi đè cấu hình mất mục mà chúng kiểm.
+case "${MORTISE_SAMPLE_MENU:-shown}" in
+  shown) sample_menu=() ;;
+  hidden) sample_menu=(--off-menu) ;;
+  *)
+    echo "MORTISE_SAMPLE_MENU trong .env phải là shown hay hidden, đang là '$MORTISE_SAMPLE_MENU'" >&2
+    exit 1
+    ;;
+esac
+uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py menu --owner core \
+  "${sample_menu[@]}" scripts/core-menu.yaml
 echo "flowable: quy trình đã sẵn sàng"
 
 # Tài khoản MQTT của các thiết bị demo (ADR 0012), cùng mật khẩu DEMO_DEVICE_PASSWORD để bộ giả lập đăng nhập

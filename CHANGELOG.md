@@ -28,6 +28,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   biết mã tệp vẫn tải được tệp ([apps/drive/README.md](apps/drive/README.md)).
 - README viết lại cho người đọc lần đầu: tóm tắt một phút, thuật ngữ, bảng đề yêu cầu và bằng chứng, bảng chỉnh ở
   đâu; bảng trạng thái chuyển sang `docs/status.md`; thêm hướng dẫn quản trị org, người dùng và kịch bản demo 15 phút.
+- **Thương hiệu theo bản cài:** hai mẫu cài có logo riêng trên thanh trên và biểu tượng tab; trang đăng nhập mang
+  tên org; mẫu `dien-mat-troi` ẩn nhóm "Mẫu thử" của lõi (`sample_menu: false`) ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)).
 
 ## [1.0.0] - 2026-11-28
 

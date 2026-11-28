@@ -120,6 +120,18 @@ export async function loadBranding(fetcher: typeof fetch = fetch): Promise<Brand
   }
 }
 
+// Favicon là chính logo của bản cài, để hai bản cài mở cạnh nhau phân biệt được trên thanh tab. Không có trường riêng
+// trong branding.json: thêm trường là đổi hợp đồng, và logo vẽ để đọc được ở 32px đã đủ làm biểu tượng tab. Bản cài
+// không khai logo thì không gắn gì, trình duyệt giữ biểu tượng mặc định.
+export function applyFavicon(doc: Pick<Document, "head" | "createElement">, logo: string | undefined): void {
+  if (!logo) return;
+  const link = doc.createElement("link");
+  link.rel = "icon";
+  link.href = logo;
+  if (logo.endsWith(".svg")) link.type = "image/svg+xml";
+  doc.head.appendChild(link);
+}
+
 // Giá trị mặc định của context là thương hiệu mặc định, để thành phần vẽ trong kiểm thử không cần bọc provider.
 export const BrandingContext = createContext<Branding>(DEFAULT_BRANDING);
 

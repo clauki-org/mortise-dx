@@ -18,7 +18,7 @@ import { MantineProvider } from "@mantine/core";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { BrandingContext, loadBranding } from "./branding";
+import { applyFavicon, BrandingContext, loadBranding } from "./branding";
 import { createAppTheme, cssVariablesResolver } from "./theme";
 
 const root = document.getElementById("root");
@@ -29,6 +29,7 @@ if (!root) {
 // loadBranding không bao giờ ném lỗi: tệp thiếu, hỏng hay chậm thì dùng thương hiệu mặc định.
 const branding = await loadBranding();
 document.title = branding.name;
+applyFavicon(document, branding.logo);
 
 createRoot(root).render(
   <StrictMode>

@@ -10,6 +10,8 @@
 name: dien-mat-troi
 title: Công ty Điện mặt trời Mẫu (hư cấu)
 branding: brand
+# Nhóm "Mẫu thử" của lõi (hỏi văn bản, hỏi dữ liệu trên văn bản mẫu của Tỉnh Mẫu) lạc chỗ trên menu của công ty.
+sample_menu: false
 tenants:
   - id: dmt
     name: Công ty Điện mặt trời Mẫu

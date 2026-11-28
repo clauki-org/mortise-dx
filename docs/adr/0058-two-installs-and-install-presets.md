@@ -70,3 +70,16 @@ thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
   mất ở lần seed sau.
 - Script trên máy chủ gọi cổng qua `*.localhost` cần hệ điều hành phân giải tên đó về máy mình (curl tự làm; Python
   dựa vào bộ phân giải của hệ thống).
+
+## Bổ sung 2026-11-29: logo, trang đăng nhập và nhóm mẫu theo bản cài
+
+- Mỗi mẫu có `brand/logo.svg` (hình hình học vẽ riêng cho org hư cấu, đọc được ở 32px) khai ở `logo` của
+  `branding.json`. Giao diện vẽ logo cạnh tên trên thanh trên và dùng nó làm biểu tượng tab, không thêm trường mới.
+  `make check-fast` báo lỗi khi logo khai trong `branding.json` của mẫu không có tệp.
+- `make seed` chép `name` của thư mục thương hiệu (`MORTISE_BRANDING_DIR`) vào `displayName` và `displayNameHtml`
+  của realm, nên trang đăng nhập của Keycloak mang tên org; mỗi bản cài có Keycloak riêng nên không cần theme đăng
+  nhập riêng. Logo trên trang đăng nhập chưa làm: bộ lọc HTML của Keycloak có giữ thẻ ảnh hay không chưa kiểm.
+- `sample_menu: false` trong `preset.yaml` (mẫu `dien-mat-troi` dùng) làm bộ cài ghi `MORTISE_SAMPLE_MENU=hidden`
+  vào `.env`; `make seed` khi đó nạp mục của nhóm "Mẫu thử" với `on_menu = false`. Mục vẫn còn và mở được theo địa
+  chỉ, nên các bài của `make smoke` dùng mục mẫu vẫn chạy; smoke thêm hai bài kiểm tên realm và `on_menu` của mục
+  mẫu theo biến này. Hai bài e2e mở mục từ menu tự bỏ qua. Không ghi là hiện, như trước.

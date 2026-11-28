@@ -15,7 +15,8 @@
 #   authorities --owner core <tệp> ... chỉ nạp bảng phân cấp; make seed gọi cho quy trình mẫu core-authority
 #   knowledge --owner core <tệp> ...   chỉ nạp văn bản; make seed gọi cho văn bản mẫu
 #   menu --owner core <tệp menu>       chỉ nạp mọi mục menu liệt kê trong tệp (dạng mục `menu` của app.yaml),
-#                                      kiểm như mục menu của gói; make seed gọi với scripts/core-menu.yaml
+#        [--off-menu]                  kiểm như mục menu của gói; make seed gọi với scripts/core-menu.yaml;
+#                                      --off-menu nạp mục mà không đưa lên thanh bên, trang chủ
 # Chạy lại không tạo bản trùng: tên deployment mang băm của tệp, nên tệp không đổi thì không deploy lại.
 # BPMN của gói có thể chứa {{tên}}: được thay bằng giá trị trong `settings` của app.yaml, ghi đè lúc cài
 # bằng biến môi trường APP_SETTINGS (make app-install SETTINGS=tên=giá trị), trước khi băm và deploy
@@ -203,7 +204,7 @@ COMMIT;
 """
 
 
-def load_menu(directory: str, app: dict) -> None:
+def load_menu(directory: str, app: dict, shown: bool = True) -> None:
     items = [
         {
             "item": entry["id"],
@@ -214,7 +215,9 @@ def load_menu(directory: str, app: dict) -> None:
             "roles": entry.get("roles") or None,
             "icon": entry.get("icon"),
             # Khối (mục `blocks`, ADR 0061) nằm cùng bảng để trang tìm được nó, nhưng không lên thanh bên.
-            "on_menu": position < len(app.get("menu", [])),
+            # shown=False: bản cài tắt nhóm mẫu của lõi; mục vẫn có để smoke và trợ lý tìm được theo
+            # (app, item).
+            "on_menu": shown and position < len(app.get("menu", [])),
         }
         for position, entry in enumerate(entries(app))
     ]
@@ -456,6 +459,7 @@ def main() -> int:
     menu = commands.add_parser("menu")
     menu.add_argument("--owner", required=True)
     menu.add_argument("file")
+    menu.add_argument("--off-menu", action="store_true")
     args = parser.parse_args()
 
     every = tenants()
@@ -485,7 +489,7 @@ def main() -> int:
             raise SystemExit(f"{args.file}: cần `name`, là tên nhóm của các mục này trên menu.")
         for entry in entries:
             check_menu_entry(args.owner, entry)
-        load_menu(".", {"id": args.owner, "name": declared["name"], "menu": entries})
+        load_menu(".", {"id": args.owner, "name": declared["name"], "menu": entries}, shown=not args.off_menu)
         return 0
     app, bpmn, steps = package(args.directory)
     if args.command == "install":

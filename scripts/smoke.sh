@@ -347,6 +347,15 @@ check "Token khớp contracts/token-claims.schema.json" "$status" ok
 kc() { docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" </dev/null; }
 kc config credentials --server http://localhost:8080/auth --realm master \
   --user admin --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1
+# Thương hiệu theo bản cài (ADR 0058, bổ sung 2026-11-29): trang đăng nhập mang tên org của thư mục thương hiệu, và
+# nhóm mẫu của lõi lên menu hay không theo MORTISE_SAMPLE_MENU; mục mẫu luôn còn để các bài dưới dùng.
+check "Trang đăng nhập mang tên org của thương hiệu bản cài" \
+  "$(kc get realms/mortise --fields displayName | jq -r .displayName)" \
+  "$(jq -r .name "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json")"
+check "Mục mẫu của lõi còn đủ, lên menu theo MORTISE_SAMPLE_MENU" \
+  "$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -c "SELECT count(*) || ' ' ||
+    coalesce(bool_and(on_menu)::text, '-') FROM platform.menu_items WHERE app = 'core' AND tenant_id = 'xa-a'")" \
+  "2 $([[ "${MORTISE_SAMPLE_MENU:-shown}" == hidden ]] && echo false || echo true)"
 forms=$(kc get "authentication/flows/browser-mfa%20forms/executions" -r mortise)
 check "Luồng trình duyệt: mật khẩu hay Passkey, rồi chặn Passkey chưa cho phép, rồi OTP theo otp_required" \
   "$(jq -c '[.[] | select(.requirement != "DISABLED") | [.level, (.providerId // .displayName), .requirement]]' \
