@@ -9,7 +9,10 @@
 export type WelcomeContact = { label: string; value: string };
 export type WelcomeLink = { label: string; url: string };
 export type Welcome = { intro?: string; contacts: WelcomeContact[]; hours: string[]; links: WelcomeLink[] };
-export type PublicApp = { name: string; description?: string };
+// Cùng danh mục với `icon` trong contracts/app.schema.json và welcome-apps.schema.json; welcome.test kiểm không lệch.
+export const APP_ICONS = ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"] as const;
+export type AppIcon = (typeof APP_ICONS)[number];
+export type PublicApp = { name: string; description?: string; icon?: AppIcon };
 
 // Cùng luật với schema: chỉ https, để trang công khai không có liên kết javascript: hay http:.
 const HTTPS = /^https:\/\/\S+$/;
@@ -61,7 +64,7 @@ export function parseWelcome(value: unknown): Welcome | null | undefined {
 }
 
 // Phần tử sai thì bỏ riêng phần tử đó: danh sách do máy sinh từ app.yaml, một gói thiếu mô tả không nên làm mất cả
-// danh sách trên trang chào.
+// danh sách trên trang chào. Biểu tượng lạ (giao diện cũ hơn danh mục) chỉ mất biểu tượng, thẻ dùng hình chung.
 export function parsePublicApps(value: unknown): PublicApp[] {
   if (!isRecord(value) || !Array.isArray(value.apps)) return [];
   return value.apps.flatMap((entry: unknown) => {
@@ -69,7 +72,8 @@ export function parsePublicApps(value: unknown): PublicApp[] {
     const name = text(entry.name, 200);
     if (!name) return [];
     const description = text(entry.description, 1000);
-    return [description ? { name, description } : { name }];
+    const icon = APP_ICONS.find((known) => known === entry.icon);
+    return [{ name, ...(description ? { description } : {}), ...(icon ? { icon } : {}) }];
   });
 }
 

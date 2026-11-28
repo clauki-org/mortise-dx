@@ -7,7 +7,7 @@
 # token. Khách không có token nên không đọc được Hasura; tệp tĩnh giữ mọi API dưới /v1 đòi token như cũ.
 #   welcome-apps.sh          đọc gói từ CSDL đang chạy rồi ghi tệp; gọi từ make seed, app-install, app-uninstall
 #   welcome-apps.sh ensure   chỉ tạo tệp rỗng khi chưa có; gọi từ make up, trước khi compose gắn thư mục
-# Chỉ tên và mô tả lấy từ app.yaml của gói, không có tenant, không có dữ liệu của gói.
+# Chỉ tên, mô tả và ý nghĩa biểu tượng lấy từ app.yaml của gói, không có tenant, không có dữ liệu của gói.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,7 +25,7 @@ fi
 # chọn bật, tắt khác nhau (platform.app_states); gói mọi org đã tắt thì không còn ai dùng, nên không quảng cáo nó.
 # Chưa có org nào thì mọi gói đã cài đều hiện.
 sql="SELECT json_build_object('apps', coalesce(json_agg(json_strip_nulls(
-    json_build_object('name', a.name, 'description', a.description)) ORDER BY a.name), '[]'))
+    json_build_object('name', a.name, 'description', a.description, 'icon', a.icon)) ORDER BY a.name), '[]'))
   FROM platform.apps a
   WHERE NOT EXISTS (SELECT FROM core.tenants WHERE parent_id IS NULL)
      OR EXISTS (SELECT FROM core.tenants t WHERE t.parent_id IS NULL AND platform.app_enabled(t.id, a.app))"

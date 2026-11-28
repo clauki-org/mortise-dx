@@ -10,9 +10,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json?raw";
 import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json?raw";
+import appSchema from "../../../contracts/app.schema.json";
+import welcomeAppsSchema from "../../../contracts/welcome-apps.schema.json";
 import { type Branding, BrandingContext, DEFAULT_BRANDING, parseBranding } from "./branding";
 import { Welcome } from "./Welcome";
-import { loadPublicApps, type PublicApp, parsePublicApps } from "./welcome";
+import { APP_ICONS, loadPublicApps, type PublicApp, parsePublicApps } from "./welcome";
 
 const apps: PublicApp[] = [
   { name: "Kho", description: "Kho, mặt hàng, phiếu nhập, phiếu xuất." },
@@ -88,6 +90,18 @@ describe("danh sách ứng dụng công khai", () => {
       parsePublicApps({ apps: [{ name: "Kho", description: "Mô tả" }, { name: "" }, "x", { name: "Giao việc" }] }),
     ).toEqual([{ name: "Kho", description: "Mô tả" }, { name: "Giao việc" }]);
     expect(parsePublicApps(["Kho"])).toEqual([]);
+  });
+
+  it("giữ biểu tượng trong danh mục, bỏ riêng biểu tượng lạ", () => {
+    expect(parsePublicApps({ apps: [{ name: "Kho", icon: "box" }, { name: "Việc", icon: "IconRocket" }] })).toEqual([
+      { name: "Kho", icon: "box" },
+      { name: "Việc" },
+    ]);
+  });
+
+  it("danh mục biểu tượng trùng hai hợp đồng", () => {
+    expect(appSchema.properties.icon.enum).toEqual([...APP_ICONS]);
+    expect(welcomeAppsSchema.properties.apps.items.properties.icon.enum).toEqual([...APP_ICONS]);
   });
 
   it("thiếu tệp, trả index.html hay lỗi mạng thì rỗng", async () => {

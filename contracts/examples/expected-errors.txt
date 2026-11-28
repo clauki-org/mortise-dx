@@ -153,3 +153,4 @@ catalog.import-missing-max-rows.yaml	$.detail.children[0].import	'max_rows' is a
 catalog.import-too-many-rows.yaml	$.detail.children[0].import.max_rows	1001 is greater than the maximum of 1000
 catalog.preset-without-where.yaml	$.presets.retired	'where' is a required property
 welcome-apps.tenant-id.json	$.apps[0]	Additional properties are not allowed ('tenant_id' was unexpected)
+welcome-apps.unknown-icon.json	$.apps[0].icon	'IconRocket' is not one of ['building', 'box', 'checklist', 'news', 'folder', 'tool', 'document', 'chart']

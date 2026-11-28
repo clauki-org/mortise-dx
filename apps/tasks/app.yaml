@@ -10,6 +10,7 @@
 
 id: tasks
 name: Giao việc
+icon: checklist
 version: 0.1.0
 description: >-
   Bảng Kanban và lịch theo hạn cho việc giao trong đơn vị: lãnh đạo thêm việc, cán bộ chuyển thẻ để nhận việc, chỉ

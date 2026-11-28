@@ -230,12 +230,12 @@ def load_menu(directory: str, app: dict, shown: bool = True) -> None:
 # Chỉ sửa dòng đã có, không xóa rồi ghi lại: platform.app_states trỏ về đây với ON DELETE CASCADE,
 # xóa thì cài lại gói làm mất lựa chọn tắt của mọi org.
 APP_SQL = """
-INSERT INTO platform.apps (app, name, description, requires)
+INSERT INTO platform.apps (app, name, description, requires, icon)
 VALUES (:'app', :'app_name', nullif(:'description', ''),
-        coalesce(string_to_array(nullif(:'requires', ''), ','), '{}'))
+        coalesce(string_to_array(nullif(:'requires', ''), ','), '{}'), nullif(:'icon', ''))
 ON CONFLICT (app) DO UPDATE
     SET name = EXCLUDED.name, description = EXCLUDED.description, requires = EXCLUDED.requires,
-    updated_at = now();
+    icon = EXCLUDED.icon, updated_at = now();
 """
 
 
@@ -258,7 +258,14 @@ def load_app(app: dict) -> None:
     requires = app.get("requires") or []
     # Dấu phẩy không có trong mã gói (schema: chữ thường, số, gạch ngang), nên ghép bằng dấu phẩy không nhầm.
     description = app.get("description") or ""
-    psql(APP_SQL, app=app["id"], app_name=app["name"], description=description, requires=",".join(requires))
+    psql(
+        APP_SQL,
+        app=app["id"],
+        app_name=app["name"],
+        description=description,
+        requires=",".join(requires),
+        icon=app.get("icon") or "",
+    )
     needs = f", cần {', '.join(requires)}" if requires else ""
     print(f"postgres: gói {app['id']} vào platform.apps{needs}")
 

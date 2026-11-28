@@ -11,6 +11,7 @@
 
 id: drive
 name: Ổ đĩa đơn vị
+icon: folder
 version: 0.1.0
 description: >-
   Thư mục tài liệu của đơn vị: dùng chung (lãnh đạo nộp), mở (mọi người nộp) và riêng (chỉ người tạo thấy); mỗi tài

@@ -6,6 +6,7 @@
 
 id: facilities-commune
 name: Cơ sở vật chất xã
+icon: building
 version: 0.1.0
 description: Cơ sở nhà, đất của xã (cơ sở, tòa, phòng) với diện tích thông thủy và loại diện tích để tính tiêu chuẩn, định mức.
 database:

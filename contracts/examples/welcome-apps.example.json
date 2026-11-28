@@ -1,6 +1,6 @@
 {
   "apps": [
-    { "name": "Cơ sở vật chất xã", "description": "Cơ sở nhà, đất của xã (cơ sở, tòa, phòng)." },
+    { "name": "Cơ sở vật chất xã", "description": "Cơ sở nhà, đất của xã (cơ sở, tòa, phòng).", "icon": "building" },
     { "name": "Kho" }
   ]
 }
