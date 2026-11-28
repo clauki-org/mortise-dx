@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của ổ đĩa "Công ty Điện mặt trời Mẫu" (doanh nghiệp hư cấu), theo contracts/seed.schema.json.
+# Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài `dien-mat-troi` tạo; tệp này không nằm trong `make seed-demo`, mẫu
+# cài trỏ tới nó và nạp bằng scripts/app-seed.py. Không có tệp, cùng lý do như seed/demo.yaml.
+
+dmt:
+  account: admin.dmt
+  tables:
+    - table: folders
+      key: [code]
+      rows:
+        - { code: QUY-TRINH, name: Quy trình an toàn, kind: shared }
+        - { code: TAI-LIEU-KT, name: Tài liệu kỹ thuật, kind: open }
+    - table: documents
+      key: [folder_code, title]
+      rows:
+        - { folder_code: QUY-TRINH, title: Quy trình làm việc trên mái, doc_no: QT-01, status: effective,
+            issued_on: "2026-03-02" }
+        - { folder_code: TAI-LIEU-KT, title: Hướng dẫn đấu nối bộ biến tần, status: draft }

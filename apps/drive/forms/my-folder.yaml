@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu tạo thư mục riêng theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `my-folder` và
+# `make check-fast` kiểm. Không có ô loại thư mục: quyền thêm dòng của vai trò user đặt kind là private
+# (hasura/tables.yaml), nên thư mục tạo ở đây chỉ người tạo thấy.
+
+title: Tạo thư mục của tôi
+description: Thư mục riêng chỉ mình thấy và nộp tài liệu; người khác trong đơn vị, kể cả lãnh đạo, không thấy.
+fields:
+  - name: code
+    label: Mã thư mục
+    type: string
+    required: true
+    max_length: 50
+    help: Mã duy nhất trong đơn vị, ví dụ tên đăng nhập của mình kèm một chữ.
+  - { name: name, label: Tên thư mục, type: string, required: true, max_length: 200 }
+submit:
+  label: Tạo
+  insert: app_drive_folders
+done:
+  message: Đã tạo thư mục riêng.
+  menu: folders

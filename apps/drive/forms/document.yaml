@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu nộp tài liệu của lãnh đạo theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `document`
+# (chỉ manager) và `make check-fast` kiểm. Gửi vai trò manager nên nộp được vào cả thư mục dùng chung, nơi nút thêm
+# tài liệu của danh mục (vai trò user) bị từ chối. Tệp tải lên sau, ở màn hình chi tiết trong "Sổ tài liệu".
+
+title: Nộp tài liệu vào thư mục
+description: Nộp xong, mở tài liệu ở Sổ tài liệu để tải tệp lên.
+role: manager
+fields:
+  - name: folder_code
+    label: Thư mục
+    type: choice
+    required: true
+    source: { table: app_drive_folders, value: code, label: name }
+  - { name: title, label: Tên tài liệu, type: string, required: true, max_length: 300 }
+  - { name: doc_no, label: Số văn bản, type: string, max_length: 100 }
+  - name: status
+    label: Trạng thái
+    type: choice
+    required: true
+    help: Văn bản đang hiệu lực phải có số; mỗi số chỉ một bản đang hiệu lực.
+    choices:
+      - { value: draft, label: Bản nháp }
+      - { value: effective, label: Đang hiệu lực }
+      - { value: superseded, label: Đã thay thế }
+  - { name: issued_on, label: Ngày ban hành, type: date }
+submit:
+  label: Nộp
+  insert: app_drive_documents
+done:
+  message: Đã nộp tài liệu.
+  menu: register

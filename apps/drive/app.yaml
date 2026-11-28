@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo gói theo contracts/app.schema.json; `make check-fast` kiểm. Gói chỉ gồm tệp khai báo (ADR 0022):
+# scripts/app.sh đọc tệp này để chạy migration, áp quyền Hasura và nạp menu; dữ liệu demo ở seed/demo.yaml.
+#
+# Gói ngang, không gắn ngành: thư mục tài liệu của đơn vị, tệp qua quét mã độc của files-api, bản mới nối sau bản cũ.
+# Mỗi nút của danh mục và biểu mẫu chỉ gửi một vai trò Hasura, nên có hai lối: "Ổ đĩa đơn vị" cho mọi người (vai trò
+# user: thư mục mở, thư mục riêng của mình) và "Sổ tài liệu" cho lãnh đạo (vai trò manager: mọi thư mục, đổi trạng
+# thái), cùng đọc các bảng với một luật thấy.
+
+id: drive
+name: Ổ đĩa đơn vị
+version: 0.1.0
+description: >-
+  Thư mục tài liệu của đơn vị: dùng chung (lãnh đạo nộp), mở (mọi người nộp) và riêng (chỉ người tạo thấy); mỗi tài
+  liệu giữ mọi bản tệp đã tải lên, mỗi số văn bản chỉ một bản đang hiệu lực.
+database:
+  schema: app_drive
+  migrations: schema/migrations
+hasura: hasura
+menu:
+  - id: folders
+    label: Ổ đĩa đơn vị
+    component: catalog
+    config: catalog/folders.yaml
+    icon: folder
+  - id: my-folder
+    label: Tạo thư mục của tôi
+    component: form
+    config: forms/my-folder.yaml
+    icon: form
+  - id: register
+    label: Sổ tài liệu
+    component: catalog
+    config: catalog/register.yaml
+    icon: list
+    roles: [manager]
+  - id: document
+    label: Nộp tài liệu vào thư mục
+    component: form
+    config: forms/document.yaml
+    icon: form
+    roles: [manager]
+  - id: folder
+    label: Tạo thư mục dùng chung
+    component: form
+    config: forms/folder.yaml
+    icon: form
+    roles: [tenant_admin]
