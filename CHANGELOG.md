@@ -26,6 +26,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - **Gói ổ đĩa đơn vị (`drive`):** thư mục dùng chung (lãnh đạo nộp), mở và riêng (chỉ người tạo thấy); mỗi tài liệu
   giữ mọi bản tệp đã tải lên, tệp nhiễm mã độc bị từ chối, mỗi số văn bản chỉ một bản đang hiệu lực; ai cùng đơn vị
   biết mã tệp vẫn tải được tệp ([apps/drive/README.md](apps/drive/README.md)).
+- README viết lại cho người đọc lần đầu: tóm tắt một phút, thuật ngữ, bảng đề yêu cầu và bằng chứng, bảng chỉnh ở
+  đâu; bảng trạng thái chuyển sang `docs/status.md`; thêm hướng dẫn quản trị org, người dùng và kịch bản demo 15 phút.
 
 ## [1.0.0] - 2026-11-28
 

@@ -5,75 +5,87 @@ SPDX-License-Identifier: Apache-2.0
 
 # Mortise DX
 
-Nền tảng chuyển đổi số nguồn mở theo kiến trúc DX-OS Open-Core: một lõi chạy ngầm, không giao diện, cung cấp định
-danh, cổng API, dữ liệu và quy trình dùng chung; phía trên là các thành phần cấu hình được, để mỗi tổ chức tự lắp
-thành hệ thống của mình mà không phải viết lại phần nền.
+Nền tảng chuyển đổi số nguồn mở theo kiến trúc DX-OS Open-Core. Bản phát hành mới nhất:
+[`v1.0.0`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.0.0). Trạng thái chi tiết từng năng lực, kèm lệnh
+kiểm chứng: [docs/status.md](docs/status.md).
 
-> **Trạng thái:** đang phát triển. Mục [Trạng thái](#trạng-thái) chỉ ghi những gì
-> đã chạy thật và đã có kiểm tra tự động.
+## Trong một phút
 
-## Giới thiệu
+Mortise DX tách hệ thống của một tổ chức thành ba tầng. **Tầng 1** là lõi chạy ngầm, không có giao diện: đăng nhập
+một lần, một cổng API duy nhất, dữ liệu có cấu trúc và tệp, quy trình BPMN, dữ liệu thiết bị. **Tầng 2** là các thành
+phần dùng chung có giao diện (danh mục, biểu mẫu, bảng việc, theo dõi hồ sơ, bảng điều hành, bản đồ, trợ lý), không
+chứa từ ngữ của ngành nào. **Tầng 3** là gói nghiệp vụ: phần lớn là tệp khai báo nói thành phần nào hiện bảng nào, quy
+trình nào, ai được làm gì; cài vào hay gỡ ra mà lõi vẫn chạy.
 
-Tổ chức chuyển đổi số hay rơi vào một trong hai cực: mua nhiều phần mềm rời rạc nên dữ liệu bị chia cắt, hoặc mua
-một hệ thống nguyên khối và phụ thuộc một nhà cung cấp. Mortise DX tách ba tầng:
+Mỗi tổ chức lắp hệ thống của mình từ cùng một mã nguồn. Thương hiệu là dữ liệu (`branding.json` của bản cài). Trang là
+các khối ghép từ thành phần. Gói bật, tắt được cho cả org trên trang "Ứng dụng". Quản trị org đổi nhãn, kiểu trình
+bày, khối và thêm trường tùy chỉnh trong chế độ "Chỉnh sửa", không cần dựng lại. Hai mẫu cài minh họa điều đó trên
+cùng một mã nguồn: một chính quyền tỉnh hư cấu với các xã (gói cơ sở vật chất xã và gói Kho), và một công ty điện mặt
+trời hư cấu (gói Kho và gói vận hành hiện trường). Dữ liệu và mã nguồn nằm trên máy chủ của tổ chức.
 
-1. **Lõi (Tầng 1):** dịch vụ dùng chung cho mọi ứng dụng, chỉ có API.
-2. **Thành phần dùng chung (Tầng 2):** danh mục, biểu mẫu, bảng việc, theo dõi hồ sơ, lưu trữ tài liệu, bản đồ, báo
-   cáo, trợ lý AI; cấu hình bằng khai báo, không chứa nghiệp vụ của ngành nào.
-3. **Gói nghiệp vụ (Tầng 3):** cấu hình và phần mở rộng cho một lĩnh vực; cài vào hoặc gỡ ra mà lõi vẫn chạy.
+Hướng dẫn: [quản trị org](docs/guides/quan-tri-org.md), [người dùng](docs/guides/nguoi-dung.md), [kịch bản demo 15
+phút](docs/demo.md).
 
-Mã nguồn mở và dữ liệu nằm trên máy chủ của tổ chức. Một bản cài phục vụ nhiều đơn vị (tenant) với dữ liệu tách
-biệt.
+## Thuật ngữ
 
-## Trạng thái
+| Từ | Nghĩa |
+|---|---|
+| Bản cài, org | Một tổ chức chạy bản cài riêng của mình (một máy chủ, một `.env`). Trong mã, lựa chọn của org (gói bật hay tắt, phần chỉnh, trường tùy chỉnh) gắn với tenant gốc, tức tenant không có cha; quản trị org là `tenant_admin` của tenant gốc |
+| Đơn vị, tenant | Một đơn vị trong org, dữ liệu tách biệt với đơn vị khác: mỗi xã, tỉnh, công ty là một tenant. Tenant cha đọc được số tổng hợp của tenant con khi có vai trò `rollup_reader` |
+| Gói | Ứng dụng nghiệp vụ Tầng 3 ở `apps/<gói>/`; trên giao diện là trang "Ứng dụng" và một nhóm trên menu |
+| Thành phần | Khả năng dùng chung Tầng 2 (danh mục, biểu mẫu, bảng điều hành, bản đồ, theo dõi hồ sơ, trợ lý), cấu hình theo schema ở `contracts/` |
+| Khối, trang | Khối là một thành phần đặt trên một trang; trang (thành phần `page`) xếp nhiều khối, mỗi khối một kiểu trình bày |
+| Công thức cài (preset) | Tệp `presets/<mẫu>/preset.yaml`: gói, thương hiệu, tenant và dữ liệu demo của một org; `make install PRESET=<mẫu>` dựng theo tệp đó |
 
-| Năng lực | Trạng thái | Kiểm chứng |
+Bản cài chính quyền có hai tenant gốc: `tinh-mau` (tỉnh và ba xã) và `tinh-khac`. `tinh-khac` chỉ là tenant thử chính
+sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp cho nó.
+
+## Đề yêu cầu và bằng chứng
+
+Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). [H], [P], [D], [I] là bốn không gian
+năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ liệu số, Trí tuệ số.
+
+"Đã chạy" là có kiểm tra tự động chạy trong CI trên mỗi commit vào `main`, trừ khi ghi khác. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
+`platform/web/e2e/`.
+
+| Yêu cầu | Trạng thái | Bằng chứng |
 |---|---|---|
-| Giấy phép từng tệp, kiểm tra shell và YAML | Đã chạy | `make check-fast`, CI |
-| Kiểm phụ thuộc: image, thư viện, mô hình ghim đúng phiên bản; giấy phép thư viện Python và image theo danh sách cho phép và bảng [Thành phần đang chạy](#thành-phần-đang-chạy); báo bản mới, không tự nâng cấp ([ADR 0039](docs/adr/0039-dependency-check-script.md)) | Đã chạy ở máy; báo cáo hằng tuần vào issue theo dõi đã cấu hình, chưa chạy | `make check-fast` (ghim, giấy phép), `make deps-check` (thêm bản mới) |
-| Định danh / SSO (Keycloak, OIDC) | Đã chạy | `make smoke` |
-| Cổng API duy nhất (APISIX), chặn yêu cầu không token hoặc token giả | Đã chạy | `make smoke` |
-| Console quản trị không lộ qua cổng | Đã chạy | `make smoke` |
-| API dữ liệu tự sinh (Hasura CE), cách ly dữ liệu theo tenant | Đã chạy | `make smoke` |
-| Workflow BPMN (Flowable sau lớp workflow-api): cách ly tenant, phân quyền theo vai trò, quy tắc bốn mắt | Đã chạy | `make smoke`, `make test` |
-| Bảng phân cấp thẩm quyền theo tenant: vai trò của một bước chọn lúc lập hồ sơ theo ngưỡng của hồ sơ; quản trị tenant cha sửa bảng của tenant con, hồ sơ lập sau đi theo bảng mới; bước đọc bảng cần OTP với mọi vai trò ([ADR 0028](docs/adr/0028-step-authority-table.md)) | Đã chạy | `make smoke` (quy trình mẫu `core-authority`), `make test`, `make check-fast` |
-| Tệp qua cổng (`/v1/files`, SeaweedFS): tải lên, tải xuống theo tenant, giới hạn cỡ, quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR), `make test` |
-| Đăng nhập hai bước (OTP) cho người có quyền duyệt; workflow-api từ chối duyệt khi token không có bước OTP | Đã chạy | `make smoke`, `make test`, `make e2e` |
-| Dữ liệu thiết bị: nhận số đo qua MQTT trong mạng riêng (mỗi thiết bị một tài khoản, chỉ gửi vào chủ đề của mình), giữ theo NGSI-LD (Scorpio), đọc trạng thái và lịch sử số đo qua `/v1/context` chỉ thấy thiết bị của đơn vị mình; bộ giả lập thiết bị (`make simulate`); số đo vượt ngưỡng liên tục đủ lâu thì tự mở hồ sơ trên bảng việc của đúng đơn vị theo luật khai báo (`contracts/threshold-rule.schema.json`), không mở trùng khi hồ sơ cũ còn mở | Đã chạy | `make smoke` (gồm bộ giả lập, luật mẫu), `make test` |
-| Chính sách đăng nhập theo tenant: người vận hành bắt mọi tài khoản của một tenant nhập OTP (`make tenant-login`), tenant khác không đổi ([ADR 0040](docs/adr/0040-tenant-login-policy.md)) | Đã chạy | `make smoke` (tenant `tinh-khac`: thiếu mã bị từ chối, đổi về mặc định thì chỉ cần mật khẩu; xã A vẫn chỉ cần mật khẩu) |
-| Đăng nhập bằng Passkey theo tenant (`make tenant-login POLICY=passkey`); người có `otp_required` vẫn nhập OTP sau Passkey ([ADR 0042](docs/adr/0042-passkey-login.md)) | Đã chạy | `make e2e` (bộ xác thực ảo: `user.c` thêm Passkey trên web rồi đăng nhập bằng nó, amr `hwk`; `manager.c` bị hỏi thêm OTP, amr `hwk`, `otp`; tenant chưa bật thì bị từ chối), `make smoke` (cấu hình realm) |
-| Phân quyền chi tiết theo vai trò và đơn vị | Kế hoạch | |
-| Nhật ký thay đổi: ai sửa gì, lúc nào, trước và sau; chuỗi băm phát hiện sửa lén, đối chiếu băm trong bản sao lưu | Đã chạy | `make smoke`, `make audit-verify` |
-| Kho lạnh cho nhật ký: xuất dòng cũ sang Parquet trên SeaweedFS có kiểm băm từng dòng rồi xóa khỏi CSDL trong cùng giao dịch, chuỗi băm nối qua phần đã xóa, truy vấn gộp bằng DuckDB; chạy theo lịch là kế hoạch | Đã chạy | `make smoke`, `make archive`, `make cold-verify`, `make cold-query` |
-| Chỉ số trỏ về bản ghi nguồn, chỉ số chất lượng dữ liệu: bấm con số của bảng điều hành thì mở danh mục với đúng các dòng tạo nên nó, bằng cùng vai trò với khối; gói khai chỉ số chất lượng là cột của view kèm điều kiện cùng nghĩa ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)) | Đã chạy | `make check-fast` (điều kiện, thẻ sai hay vai trò chỉ thấy một phần dòng bị từ chối), `make web-check`; smoke gói (`tests/data-quality.sh`: mỗi số bằng số dòng khớp điều kiện ở xã A và xã B, cơ sở của xã A không lộ sang xã B); `make e2e` (`drilldown.spec.ts`: lãnh đạo xã A, xã B bấm số, danh sách có đúng bằng ấy dòng; cán bộ mở thẳng đường dẫn thì được báo) |
-| Sao lưu và khôi phục toàn bộ lõi; diễn tập khôi phục trên máy trắng có đo thời gian từng giai đoạn ([docs/restore-drill.md](docs/restore-drill.md)) | Đã chạy | CI: `make restore-drill` (sao lưu trong lúc tải tệp lên → xóa cả volume, image, bộ đệm build → khôi phục không dựng lõi trước → `make smoke`) |
-| Tự phục hồi: tiến trình chính của một dịch vụ thoát thì Docker dựng lại container (`restart: unless-stopped`); container còn chạy mà unhealthy, hay bị dừng bằng tay, thì không | Đã chạy | CI: `make heal-check SERVICE=workflow-api` (RestartCount tăng đúng 1, khỏe lại, `make smoke`) |
-| Phát hành theo tag: CI kiểm, dựng image lên GitHub Container Registry, kéo lại không đăng nhập để smoke, tạo GitHub Release từ mục CHANGELOG kèm gói mã nguồn tar.gz và `SHA256SUMS` ([ADR 0036](docs/adr/0036-pull-based-gitops-with-compose.md)) | Đã chạy: [`v0.1.0`](https://github.com/clauki-org/mortise-dx/releases/tag/v0.1.0) | `.github/workflows/release.yml` trên tag `v0.1.0`: CI, e2e, diễn tập khôi phục, kéo image về máy trắng không đăng nhập, `make smoke`, `make heal-check` |
-| Máy chủ demo tự kéo tag phát hành mới về (systemd timer), dựng, smoke, lỗi thì quay về tag trước; CSDL không tự khôi phục ([deploy/README.md](deploy/README.md)) | Chưa cài trên máy chủ | `deploy/pull-deploy.sh` đã thử trên bản sao với tag giả: bản tốt, bản smoke lỗi, bản chưa có image |
-| Giám sát cho người vận hành (profile `observability`, [ADR 0037](docs/adr/0037-observability-profile.md)): Grafana chỉ ở 127.0.0.1, đòi đăng nhập, có dashboard số yêu cầu, lỗi 5xx, độ trễ p95 theo route của cổng, sức khỏe từng dịch vụ, đăng nhập lỗi và log của mọi dịch vụ (Prometheus, Loki, Alloy) | Đã chạy | CI: `make obs-up`, `make obs-check` (mọi đích của Prometheus lấy được, mọi dịch vụ trả lời blackbox, có số liệu cổng và log trong Loki, cổng 9080 không trả số liệu) |
-| Truy vết phân tán, mặc định tắt (`MORTISE_TRACING=on` trong `.env`, [ADR 0038](docs/adr/0038-distributed-tracing.md)): một yêu cầu qua cổng tới dịch vụ tự viết rồi Flowable, Scorpio, CSDL hiện đủ các chặng trong Grafana (OpenTelemetry, Jaeger trong profile `observability`); chuỗi truy vấn, user-agent, địa chỉ người gọi bị bỏ trước khi lưu, header không được ghi; log của cổng mang mã vết | Đã chạy | CI: `make obs-check` khi bật truy vết (vết của `GET /v1/workflow/tasks` có cổng → workflow-api → Flowable, không chứa token, chuỗi truy vấn, tên người dùng; log của cổng trong Loki mang mã vết), `make smoke` khi bật |
-| Khung giao diện Tầng 2: đăng nhập Authorization Code + PKCE, gọi API bằng token, header bảo mật | Đã chạy | `make smoke` (cổng, CSP, luồng PKCE), `make web-check`, `make e2e` |
-| Bảng việc: danh sách việc đang chờ người đăng nhập theo hạn; màn hình xử lý với biểu mẫu và nút theo khai báo của bước | Đã chạy | `make e2e` (trình duyệt: duyệt, bốn mắt, cách ly đơn vị), `make web-check` |
-| Thông báo trong ứng dụng: chuông trên thanh trên báo việc mới cho người giữ vai trò của bước (kể cả bước phân cấp cho tenant cha), việc sắp quá hạn, hồ sơ của người lập sang bước mới hay kết thúc (chỉ tên bước và kết quả); nhận qua GraphQL subscription, không tải lại trang; câu khai bằng `mortise:notify` trong BPMN; email, đẩy lên điện thoại là kế hoạch ([ADR 0073](docs/adr/0073-in-app-notifications.md)) | Đã viết, chờ chạy trên lõi | `make test`, `make web-check`; `make smoke` (người duyệt nhận đúng một dòng, người khác cùng xã và xã B không đọc, không đánh dấu được; người lập nhận đổi bước, kết thúc không kèm ý kiến hay người duyệt; cổng nâng cấp websocket), `make e2e` (`notifications.spec.ts`: chuông lên số không tải lại trang, bấm mở đúng việc, số giảm) |
-| Menu dựng từ các gói đã cài; mục của gói mở thành phần danh mục (danh sách, tìm, lọc, chi tiết cha–con) theo cấu hình của gói, không có mã giao diện riêng của gói | Đã chạy | `make e2e` (trình duyệt: cán bộ xã A mở danh mục cơ sở từ menu, không thấy cơ sở của xã B; mọi mục menu của các gói đã cài mở được trang theo cấu hình), `make web-check` |
-| Xuất danh sách của danh mục ra CSV, Excel (.xlsx) và PDF: mọi dòng khớp tìm, lọc đang xem, bằng quyền của người xuất, đầu tệp ghi nguồn, đơn vị, thời điểm, người xuất; CSV chặn công thức trong ô, Excel ghi ô chữ là chữ; mở tệp bằng Excel, LibreOffice chưa kiểm | Đã chạy | `make e2e` (trình duyệt: tệp CSV và Excel tải về khớp màn hình và giá trị API trả cho người xuất, không có dòng ngoài quyền; tệp PDF tải về được), `make web-check` |
-| Trợ lý hỏi dữ liệu: câu mẫu của gói chạy câu GraphQL chỉ đọc qua guard (một thao tác query, chỉ bảng, cột gói khai, có limit, không introspection), bằng token người hỏi qua Hasura; kết quả là bảng kèm câu truy vấn đã chạy, mỗi câu có dòng nhật ký không kèm dòng dữ liệu; câu hỏi gõ tự do (mô hình viết câu) là kế hoạch | Đã chạy | `make test` (bảng ca của guard), `make check-fast` (câu mẫu qua guard), `make smoke`, `make e2e`, smoke gói xã (cách ly xã, lời chèn lệnh trong tên cơ sở) |
-| Thành phần bản đồ: lớp điểm theo cấu hình của gói trên nền trơn (không tải tile), tô màu theo giá trị, chú giải và danh sách điểm; lớp khai vai trò chỉ truy vấn khi token có vai trò đó | Đã chạy | `make web-check` |
-| Thành phần biểu mẫu nhập liệu: trường và danh sách chọn theo cấu hình của gói, khởi tạo quy trình (Idempotency-Key) hoặc thêm một dòng vào bảng của gói bằng token người dùng; `make check-fast` kiểm biểu mẫu với quy trình, khai báo bước và quyền Hasura của gói | Đã chạy | `make check-fast` (biểu mẫu sai bị từ chối), `make web-check`; `make e2e` (trình duyệt: cán bộ xã A lập đề nghị cấp vật tư, bấm đúp chỉ một hồ sơ, người duyệt xã A thấy kèm giá trị đã điền, xã B không thấy; quản trị xã A thêm vật tư, dòng thuộc xã A, xã B không thấy) |
-| Theo dõi hồ sơ cho người lập: danh sách hồ sơ mình đã lập, bước đang chờ cùng vai trò hay đơn vị xử lý, các bước đã qua (kể cả bước chờ hẹn giờ) và kết quả; chỉ người lập thấy, không thấy ý kiến, quyết định hay danh tính người xử lý ([ADR 0032](docs/adr/0032-case-tracking-for-initiators.md)) | Đã chạy | `make smoke` (người cùng xã, xã khác, tỉnh nhận 404), `make test`, `make web-check`, smoke hai gói; `make e2e` (trình duyệt: cán bộ xã A lập đề nghị, theo dõi tới khi được duyệt, không thấy ý kiến; quản trị cùng xã và xã B không mở được) |
-| Thành phần bảng điều hành: thẻ số và biểu đồ cột ngang theo cấu hình của gói, số đọc qua GraphQL là cột do gói tính sẵn (không tính trên trình duyệt), khối chính nổi bật, cách tính và câu truy vấn đã gửi trong mục thu gọn, biểu đồ ghi số trên thanh, luôn kèm bảng số liệu (thu gọn); khối khai vai trò chỉ truy vấn khi token có vai trò đó; `make check-fast` kiểm bảng, cột với quyền Hasura của gói ([ADR 0033](docs/adr/0033-dashboard-component.md), [ADR 0045](docs/adr/0045-readable-dashboard.md)) | Đã chạy | `make check-fast` (cấu hình sai bị từ chối), `make web-check` |
-| Số hồ sơ và số đo thiết bị trên bảng điều hành: workflow-api đếm hồ sơ của một quy trình trong tenant (còn mở, đã kết thúc, bước quá hạn, theo bước), chỉ người có vai trò của một bước xem được, không trả biến hay tên người; khối việc đang chờ người xem; khối số đo mới nhất của thiết bị qua context-api ([ADR 0035](docs/adr/0035-case-counts-and-device-readings-on-dashboards.md)) | Đã chạy | `make test`, `make smoke` (số đổi khi lập và duyệt hồ sơ, tenant khác không đổi, vai trò ngoài quy trình nhận 404), `make check-fast`, `make web-check` |
-| Gói minh họa `apps/facilities-commune`: bảng cơ sở, tòa, phòng cách ly theo tenant, cán bộ chỉ thấy và sửa cơ sở được phân công (xã tự sửa phân công), có nhật ký; cài vào, gỡ ra bằng `make app-install`, `make app-uninstall`, kèm menu của gói; quy trình, khai báo bước và luật ngưỡng của gói nạp cùng lúc bằng bộ nạp chung với `make seed` | Đã chạy | CI: cài gói → smoke gói (gồm menu theo tenant) → `make seed`, `make smoke` khi gói đang cài → gỡ gói → `make smoke` |
-| Gói minh họa: dữ liệu demo ba xã của "Tỉnh Mẫu" (hư cấu), nạp qua cổng bằng `make seed-demo` | Đã chạy | CI: `make seed-demo`, smoke gói kiểm tổng diện tích từng xã |
-| Gói minh họa: diện tích được phép và phần vượt tiêu chuẩn, định mức của từng xã theo NĐ 155/2025 sửa bởi NĐ 369/2026, mức m² có trích dẫn | Đã chạy | CI: smoke gói kiểm kết quả ba xã |
-| Gói minh họa: tỉnh xem tổng hợp diện tích của các xã (tenant cha, vai trò `rollup_reader`), và mã, tên, tọa độ trụ sở đang dùng của từng xã kèm phần vượt; không đọc được bảng cơ sở, tòa, phòng của xã | Đã chạy | CI: smoke gói kiểm tỉnh thấy đúng ba xã, số khớp số của xã, thấy trụ sở đang dùng có tọa độ, không đọc được bảng cơ sở, phòng |
-| Gói minh họa: độ ẩm kho lưu trữ vượt ngưỡng (ngưỡng minh họa) liên tục 5 phút thì người duyệt của xã có việc "Kiểm tra kho lưu trữ" | Đã chạy | CI: smoke gói gửi số đo qua MQTT, kiểm việc mở đúng xã, không mở trùng |
-| Gói minh họa: quy trình rà soát hồ sơ: cán bộ lập hồ sơ từ màn hình chi tiết của cơ sở trên web, bốn mắt, phần vượt trên ngưỡng thì công khai có hẹn giờ rồi trình người có thẩm quyền, bước quyết định tới vai trò theo bảng phân cấp của xã; ngưỡng và thời hạn là settings của gói | Đã chạy | CI: smoke gói chạy quy trình qua API (thời hạn công khai 20 giây; tỉnh đổi bảng phân cấp thì hồ sơ lập sau tới vai trò mới); `make e2e` (trình duyệt: lập hồ sơ từ cơ sở, hồ sơ hiện trên bảng việc người duyệt cùng xã, không hiện ở xã khác) |
-| Giấy tờ đính kèm trên màn hình chi tiết của danh mục (`detail.documents`): danh sách tệp theo quyền Hasura của bảng nối của gói, tải xuống, đính kèm qua `/v1/files`, tệp bị quét mã độc từ chối thì báo tiếng Việt và không gắn; `make check-fast` kiểm bảng, cột với quyền của gói ([ADR 0041](docs/adr/0041-documents-on-catalog-records.md)) | Đã chạy | `make check-fast` (cấu hình sai bị từ chối), `make web-check`; smoke gói (`tests/documents.sh`); `make e2e` (`documents.spec.ts`: cán bộ xã A đính kèm biên bản, người duyệt xã A tải về, xã B nhận 404, EICAR bị từ chối) |
-| Gói minh họa: bản đồ trụ sở tô theo phần vượt của xã; tỉnh thấy trụ sở đang dùng của các xã con | Đã chạy | `make e2e` (trình duyệt: cán bộ xã A thấy trụ sở mình phụ trách, không thấy xã B; `leader.tinh` thấy trụ sở của hai xã) |
-| Gói minh họa: bảng điều hành của xã (diện tích được phép, đang dùng, phần vượt, dôi dư; số cơ sở theo trạng thái; diện tích theo loại; biên chế; lãnh đạo thấy cơ sở chưa được phân công, số hồ sơ rà soát theo bước và số hồ sơ kiểm tra kho do luật ngưỡng mở; việc đang chờ người xem; độ ẩm thiết bị); tỉnh thấy số của từng xã con | Đã chạy | Smoke gói kiểm số của các view với dữ liệu demo và số hồ sơ rà soát (tăng khi lập, xã B không đổi, vai trò trong bảng phân cấp xem được); `make e2e` (trình duyệt: số của cán bộ xã A bằng số Hasura trả cho chính tài khoản đó, xã B không thấy số của xã A, `leader.tinh` thấy dòng của xã A bằng đúng số đó, lãnh đạo xã A thấy khối phân công, số hồ sơ rà soát và việc đang chờ mình bằng số API trả, cán bộ không thấy khối số hồ sơ) |
-| Gói minh họa: tỉnh duyệt bước được phân cấp: hồ sơ rà soát vượt ngưỡng minh họa của dòng `scope: parent` có bước quyết định ở người duyệt của tỉnh; tỉnh chỉ thấy bước đó, không thấy bước khác hay trạng thái hồ sơ; xã khác, tỉnh khác nhận 404 ([ADR 0029](docs/adr/0029-parent-completes-delegated-step.md)) | Đã chạy | CI: smoke gói (thời hạn công khai 20 giây: `manager.tinh` ghi nhận quyết định của hồ sơ xã A); `make smoke` (quy trình mẫu `core-authority`, gồm đổi tạm tenant cha của xã A); `make test` |
-| Gói thứ hai `apps/supplies-commune` (kho vật tư xã) chỉ gồm tệp khai báo, không có mã chạy: kho và vật tư cách ly theo tenant, cán bộ và lãnh đạo xã chỉ đọc, quản trị xã ghi, có nhật ký; danh mục kho → vật tư trên menu; đề nghị cấp vật tư lập trên web tới người duyệt của xã, bốn mắt; quản trị xã thêm vật tư bằng biểu mẫu; dữ liệu demo nạp bằng bộ nạp chung; gỡ ra thì lõi và gói xã vẫn chạy | Đã chạy | `make check-fast` (gói không có tệp mã); CI: cài cùng gói xã → `make seed-demo` → smoke hai gói → `make e2e` → gỡ gói kho → `make smoke`, smoke gói xã |
+| Lõi Tầng 1 chạy ngầm, không giao diện nghiệp vụ; console quản trị không lộ qua cổng | Đã chạy | `make smoke` |
+| Định danh, đăng nhập một lần (Keycloak, OIDC), OTP cho người duyệt, Passkey theo tenant | Đã chạy | `make smoke`, `make e2e` (`passkey.spec.ts`) |
+| Cổng API duy nhất (APISIX): không token hay token giả bị chặn, giới hạn tần suất | Đã chạy | `make smoke` |
+| Dữ liệu có cấu trúc: PostgreSQL, API GraphQL tự sinh (Hasura CE), quyền theo dòng lọc theo tenant | Đã chạy | `make smoke`, `make check-fast` (mọi quyền lọc theo tenant) |
+| Dữ liệu phi cấu trúc: tệp qua `/v1/files` (SeaweedFS), quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR bị từ chối), `make e2e` (`documents.spec.ts`) |
+| Động cơ quy trình: BPMN (Flowable sau workflow-api), cách ly tenant, vai trò, bốn mắt, bảng phân cấp thẩm quyền | Đã chạy | `make smoke`, `make test`, `make e2e` (`tasks.spec.ts`) |
+| Ít nhất một ứng dụng có giao diện ở Tầng 2 | Đã chạy | `make e2e`, `make web-check` |
+| [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo (bản chưa phát hành), giao diện dùng được trên điện thoại (web, chưa cài như ứng dụng). Chưa có: cổng giao tiếp, ổ đĩa, kho tri thức có trang đọc | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại) |
+| [P] Quy trình số: lập hồ sơ từ một dòng danh mục, bốn mắt, bảng phân cấp, tin công khai và đăng ký nhận, theo dõi hồ sơ, niêm phong bằng băm; chỉnh trang và trường tùy chỉnh trên giao diện. Chưa có: thanh toán, hóa đơn, nhân sự, trình thiết kế biểu mẫu và BPMN trực quan (biểu mẫu, BPMN vẫn là tệp) | Một phần | `make e2e` (`record.spec.ts`, `notices.spec.ts`, `cases.spec.ts`, `edit-mode.spec.ts`), `make smoke` (`core-sealed`) |
+| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn (bản chưa phát hành). Chưa có: kho dữ liệu tổng hợp (lakehouse), màn hình đọc dữ liệu lạnh | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`) |
+| [I] Trí tuệ số: trợ lý hỏi văn bản trả lời bằng câu trích nguyên văn đã kiểm, từ chối khi không đủ căn cứ; trợ lý hỏi dữ liệu chạy câu GraphQL chỉ đọc qua guard bằng quyền người hỏi; có lượt đo. Chưa có: tìm theo nghĩa (véc-tơ), OCR, màn hình giám sát trợ lý | Một phần | `make e2e` (`assistant.spec.ts`, `assistant-data.spec.ts`), `make test`; lượt đo ngày 2026-11-28: [docs/assistant-eval.md](docs/assistant-eval.md) |
+| Nguyên lý tách dữ liệu theo vòng đời: nhật ký thay đổi cũ xuất sang Parquet (kho lạnh), truy vấn gộp bằng DuckDB. Chạy tay, chưa theo lịch; dữ liệu nghiệp vụ và số đo chưa chuyển kho lạnh | Một phần | `make smoke`, `make archive`, `make cold-verify`, `make cold-query` |
+| Nguyên lý hội tụ IT/OT: số đo qua MQTT → NGSI-LD → luật ngưỡng của gói mở hồ sơ BPMN cho đúng đơn vị; cả hai gói ngành dùng (độ ẩm kho lưu trữ, sản lượng thấp). Chạy với thiết bị giả lập | Đã chạy | `make smoke` (bộ giả lập, luật mẫu), smoke gói `facilities-commune` và `field-ops` |
+| Nguyên lý quản trị dữ liệu: số trên bảng điều hành kèm cách tính và câu truy vấn, bấm số mở dòng nguồn, chỉ số chất lượng dữ liệu của gói, tệp xuất ghi nguồn, nhật ký có chuỗi băm. Chưa có: phả hệ tự động giữa các bảng | Một phần | `make e2e` (`drilldown.spec.ts`, `catalog.spec.ts`), smoke gói (`tests/data-quality.sh`), `make audit-verify` |
+| Nguyên lý zero-trust gắn GitOps: mọi yêu cầu qua cổng kiểm token, quét mã độc tại cửa ngõ, tự dựng lại dịch vụ khi tiến trình thoát, diễn tập khôi phục trên máy trắng, phát hành theo tag. Máy chủ tự kéo tag mới đã viết, chưa cài trên máy chủ | Một phần | `make smoke`, CI: `make heal-check`, `make restore-drill`; `.github/workflows/release.yml` |
+| Tầng 3 cắm vào, rút ra | Đã chạy | CI: cài ba gói, gỡ lần lượt, `make smoke` sau mỗi lần gỡ |
+
+## Chỉnh ở đâu
+
+Ba cột là ba danh sách độc lập, đọc theo cột: mỗi cột kể những gì chỉnh được ở chỗ đó, không phải ba cách làm cùng một
+việc.
+
+| Chỉnh trên giao diện (quản trị org) | Sửa tệp khai báo của gói | Lệnh trên máy chủ (người vận hành) |
+|---|---|---|
+| Bật, tắt gói cho cả org (trang "Ứng dụng") | `app.yaml`: menu, trang, khối, vai trò thấy từng mục | Cài, gỡ gói: `make app-install APP=<gói>`, `make app-uninstall` |
+| Nhãn, ẩn hiện, thứ tự của mục menu, cột, trường, khối (chế độ "Chỉnh sửa") | Cấu hình thành phần: danh mục, biểu mẫu, bảng điều hành, bản đồ, trang, trợ lý | Dựng một org theo mẫu: `make install PRESET=<mẫu>` |
+| Kiểu trình bày của mục và khối (Bảng, Thẻ, Kanban, Lịch, Gọn, Đầy đủ…) trong các kiểu gói đã khai | BPMN và khai báo bước (biểu mẫu, nút của từng bước) | Thương hiệu: `branding.json` trong thư mục `MORTISE_BRANDING_DIR`, không cần dựng lại image |
+| Thêm, gỡ khối mà gói đã khai; ngưỡng của thẻ số | Luật ngưỡng thiết bị, bảng phân cấp thẩm quyền mặc định, settings | Chính sách đăng nhập của tenant: `make tenant-login` |
+| Trường tùy chỉnh (chữ, số, ngày, lựa chọn) trên bảng gói đã mở cho trường tùy chỉnh | Quyền dữ liệu Hasura (lọc theo tenant) | Tài khoản thiết bị: `make device-add` |
+| "Về mặc định" xóa phần đã chỉnh | **Migration SQL**: bảng, view tính số, ràng buộc | Tài khoản người dùng và vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ |
+
+Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile: `supplies-commune`, `field-ops`) không có mã chạy,
+nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu
+demo bằng Python nên không nằm trong danh sách đó. Bảng phân cấp thẩm quyền của từng xã sửa được qua API GraphQL bởi
+quản trị tenant cha; chưa có màn hình. Cách làm từng việc trên giao diện:
+[docs/guides/quan-tri-org.md](docs/guides/quan-tri-org.md).
 
 ## Chạy từ mã nguồn
 
@@ -134,6 +146,10 @@ Người duyệt (`manager.*`), `admin2.a` và mọi tài khoản của `tinh-kh
 trong `devices/simulator/devices.yaml`, mật khẩu MQTT `DEMO_DEVICE_PASSWORD`; `make simulate` gửi số đo giả cho chúng.
 Thiết bị khác cấp tài khoản bằng `make device-add TENANT=<tenant> DEVICE=<thiết bị>`. Mọi lệnh khác: `make help`.
 
+Quản trị org của bản cài chính quyền là `admin.tinh` (tenant gốc `tinh-mau`): chỉ tài khoản này thấy trang "Ứng dụng"
+và nút "Chỉnh sửa". `admin.a`, `admin.b`, `admin.c` quản trị một xã, không phải org. Tỉnh không đọc bảng cơ sở của
+xã, nên danh mục cơ sở của `admin.tinh` trống; phần chỉnh của tỉnh xem bằng tài khoản xã, ví dụ `user.a`.
+
 Mô hình ngôn ngữ của trợ lý hỏi văn bản chạy tại chỗ bằng Ollama, tách khỏi lõi trong profile `ai`: `make ai-up` chạy
 Ollama, tải mô hình đã ghim (lần đầu cần mạng) và dừng nếu trọng số khác digest đã ghim
 ([ADR 0021](docs/adr/0021-document-assistant.md)). Trợ lý chạy cùng lõi; chưa bật profile thì câu hỏi cần mô hình
@@ -153,7 +169,9 @@ profile này cần chưa được đo. Truy vết phân tán mặc định tắt
 đặt thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)). Có
 hai mẫu: `chinh-quyen` (Tỉnh Mẫu, gói `facilities-commune` và `supplies-commune`) và `dien-mat-troi` ("Công ty Điện mặt
 trời Mẫu", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và `field-ops`, dữ
-liệu demo do hai gói mang theo). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng.
+liệu demo do hai gói mang theo; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người duyệt). Tài khoản
+demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`; hai mẫu được
+kiểm tay.
 
 Hai bản cài chạy cạnh nhau từ hai checkout, mỗi checkout một `.env` với tên dự án, cổng và tên máy riêng. Tên
 `*.localhost` trỏ về máy mình, và hai tên máy khác nhau giữ cookie đăng nhập của hai bản tách nhau:
@@ -272,15 +290,18 @@ platform/             Tầng 2
   web/                khung giao diện (React, Vite), phục vụ bằng nginx sau cổng
   services/assistant/ trợ lý: hỏi văn bản (tìm đoạn theo quyền người hỏi, sinh tại chỗ hay qua API, kiểm câu trích)
                       và hỏi dữ liệu (câu GraphQL chỉ đọc qua guard) (Python)
-  schema/migrations/  migration lược đồ `platform` (dbmate): khai báo bước của quy trình, menu của gói
+  schema/migrations/  migration lược đồ `platform` (dbmate): khai báo bước, menu của gói, phần chỉnh, trường tùy chỉnh
 apps/facilities-commune/  Tầng 3: gói cơ sở vật chất xã (app.yaml, migration, quyền Hasura, smoke của gói)
-apps/supplies-commune/    Tầng 3: gói kho vật tư xã, chỉ gồm tệp khai báo (ADR 0022)
+apps/supplies-commune/    Tầng 3: gói Kho dùng chung, chỉ gồm tệp khai báo (ADR 0022, ADR 0062)
+apps/field-ops/           Tầng 3: gói vận hành hiện trường, chỉ gồm tệp khai báo (ADR 0067)
 presets/<mẫu>/        mẫu cài: gói, thương hiệu, tenant và dữ liệu demo của một org (ADR 0058)
 devices/simulator/    bộ giả lập và danh sách thiết bị demo (Python)
 deploy/               máy chủ demo: script kéo tag phát hành mới, unit systemd, hướng dẫn
 scripts/              tạo .env, seed, smoke, tạo migration, cài và gỡ gói, sao lưu, khôi phục, diễn tập khôi phục,
                       kiểm tự phục hồi, ghi chú phát hành, hook pre-push
-docs/                 quyết định kiến trúc (adr/), API của lõi (api.md), công cụ (tools.md), diễn tập khôi phục
+docs/                 quyết định kiến trúc (adr/), trạng thái (status.md), kịch bản demo (demo.md), API của lõi
+                      (api.md), công cụ (tools.md), diễn tập khôi phục, đo trợ lý
+  guides/             hướng dẫn cho quản trị org và người dùng
 .github/              CI, phát hành theo tag, kiểm phụ thuộc hằng tuần, mẫu issue và pull request
 ```
 
