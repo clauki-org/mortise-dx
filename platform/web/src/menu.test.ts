@@ -111,6 +111,19 @@ describe("nhóm trên menu", () => {
     ]);
   });
 
+  it("bản cài tắt nhóm mẫu (MORTISE_SAMPLE_MENU=hidden) thì không có nhóm Mẫu thử, mục vẫn mở được theo địa chỉ", () => {
+    const items = [
+      entry("a1", null, { app: "alpha", app_name: "Gói Một" }),
+      entry("s1", null, { app: SAMPLE_OWNER, app_name: "Mẫu thử", on_menu: false }),
+      entry("s2", null, { app: SAMPLE_OWNER, app_name: "Mẫu thử", on_menu: false }),
+    ];
+    expect(summary(menuGroups(first, items))).toEqual([
+      ["Chung", false, []],
+      ["Gói Một", false, ["a1"]],
+    ]);
+    expect(findItem(items, SAMPLE_OWNER, "s1")?.label).toBe("s1");
+  });
+
   it("giữ thứ tự mục như câu truy vấn trả về", () => {
     const items = [entry("c", null), entry("a", null), entry("b", null)];
     expect(menuGroups(first, items)[1]?.links.map((link) => link.label)).toEqual(["c", "a", "b"]);

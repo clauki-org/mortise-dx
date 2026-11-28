@@ -15,3 +15,10 @@ path = ["**/uv.lock"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Logo của mẫu cài: SVG nạp qua <img> và làm favicon, giữ tệp gọn chỉ gồm hình; vẽ riêng cho các org hư cấu.
+[[annotations]]
+path = ["presets/*/brand/*.svg"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mortise DX contributors"
+SPDX-License-Identifier = "Apache-2.0"

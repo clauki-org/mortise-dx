@@ -164,6 +164,12 @@ export async function outcome(request: APIRequestContext, username: string, inst
 export const uniqueTitle = (label: string) => `${label} ${Date.now().toString(36)}`;
 
 /**
+ * Bản cài tắt nhóm "Mẫu thử" của lõi (MORTISE_SAMPLE_MENU=hidden, `sample_menu: false` của mẫu cài): mục mẫu không có
+ * trên menu nên bài mở chúng từ menu bỏ qua thay vì chờ hết giờ. Mặc định (biến trống hay shown) nhóm vẫn hiện.
+ */
+export const sampleMenuHidden = () => process.env.MORTISE_SAMPLE_MENU === "hidden";
+
+/**
  * Mở một mục menu theo đúng nhãn, như người dùng: trên màn hình hẹp thì mở nút menu trước, mục nằm trong nhóm đang
  * thu gọn (ADR 0044) thì mở nhóm đó. Chờ menu của gói tải xong bằng cách chờ liên kết có trong trang, kể cả khi ẩn.
  */

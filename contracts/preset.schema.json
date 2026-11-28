@@ -20,6 +20,10 @@
       "description": "Thư mục thương hiệu (branding.json theo contracts/branding.schema.json và logo); bộ cài ghi vào MORTISE_BRANDING_DIR",
       "$ref": "#/$defs/path"
     },
+    "sample_menu": {
+      "description": "Nhóm \"Mẫu thử\" của lõi (scripts/core-menu.yaml) có lên thanh bên không; bỏ trống là có. false: bộ cài ghi MORTISE_SAMPLE_MENU=hidden vào .env, `make seed` nạp các mục đó ngoài menu (vẫn mở được theo địa chỉ, smoke vẫn dùng được)",
+      "type": "boolean"
+    },
     "tenants": {
       "description": "Tenant gốc (không có cha) và tài khoản demo của org, tạo ở `make seed` trước khi cài gói, để gói deploy quy trình và menu cho cả tenant này",
       "type": "array",

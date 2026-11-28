@@ -6,7 +6,9 @@
 // chưa bật Ollama (CI không có mô hình). Cần `make seed` (văn bản và mục menu mẫu của lõi).
 
 import { expect, test } from "@playwright/test";
-import { openMenuItem, signIn } from "./support.ts";
+import { openMenuItem, sampleMenuHidden, signIn } from "./support.ts";
+
+test.skip(sampleMenuHidden(), "Bản cài tắt nhóm Mẫu thử của lõi (MORTISE_SAMPLE_MENU=hidden)");
 
 test("câu hỏi ngoài văn bản bị từ chối kèm lý do, không có câu trích nào", async ({ page }) => {
   await page.goto("/");

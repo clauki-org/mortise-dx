@@ -5,7 +5,7 @@
 // /branding.json đều rơi về thương hiệu mặc định thay vì chặn lần vẽ đầu.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_BRANDING, loadBranding, parseBranding } from "./branding";
+import { applyFavicon, DEFAULT_BRANDING, loadBranding, parseBranding } from "./branding";
 
 const valid = { name: "Cổng số Tỉnh Mẫu", short_name: "Tỉnh Mẫu", logo: "/brand/logo.svg", color: "indigo" };
 
@@ -75,5 +75,35 @@ describe("loadBranding", () => {
   ])("rơi về mặc định khi %s", async (_, fetcher) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await loadBranding(fetcher as typeof fetch)).toEqual(DEFAULT_BRANDING);
+  });
+});
+
+describe("applyFavicon", () => {
+  // Môi trường kiểm thử không có DOM; chỉ cần head và createElement, đúng phần hàm dùng.
+  const fakeDocument = () => {
+    const added: Record<string, string>[] = [];
+    const doc = {
+      head: { appendChild: (node: Record<string, string>) => added.push(node) },
+      createElement: () => ({}),
+    } as unknown as Pick<Document, "head" | "createElement">;
+    return { doc, added };
+  };
+
+  it("gắn logo SVG của bản cài làm biểu tượng tab", () => {
+    const { doc, added } = fakeDocument();
+    applyFavicon(doc, "/brand/logo.svg");
+    expect(added).toEqual([{ rel: "icon", href: "/brand/logo.svg", type: "image/svg+xml" }]);
+  });
+
+  it("ảnh PNG không ghi loại SVG", () => {
+    const { doc, added } = fakeDocument();
+    applyFavicon(doc, "/brand/logo.png");
+    expect(added).toEqual([{ rel: "icon", href: "/brand/logo.png" }]);
+  });
+
+  it("không có logo thì không gắn gì", () => {
+    const { doc, added } = fakeDocument();
+    applyFavicon(doc, undefined);
+    expect(added).toEqual([]);
   });
 });

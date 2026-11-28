@@ -8,8 +8,10 @@
 #   tenants <mẫu>    mỗi dòng: mã tenant, tab, tên; scripts/seed.sh tạo trong core.tenants
 #   accounts <mẫu>   mỗi dòng: tài khoản, tenant, vai trò (`-` là không có), `-`; như danh sách users của
 #                    seed.sh
-#   plan <mẫu>       các dòng `branding <thư mục>`, `package <gói>`, `demo <gói> [<tệp>]` cho install.sh
+#   plan <mẫu>       các dòng `branding <thư mục>`, `sample_menu shown|hidden`, `package <gói>`,
+#                    `demo <gói> [<tệp>]` cho install.sh
 
+import json
 import sys
 from pathlib import Path
 
@@ -32,13 +34,27 @@ def data_dir(base: Path, step: dict) -> Path:
     return ROOT / "apps" / step["package"] if step.get("from") == "package" else base
 
 
+def brand_problems(folder: Path, label: str) -> list[str]:
+    """Thư mục thương hiệu có branding.json, và logo nó khai có thật: schema chỉ kiểm dạng /brand/<tệp>,
+    thiếu tệp thì thanh trên hiện ảnh vỡ và tab không có biểu tượng."""
+    try:
+        branding = json.loads((folder / "branding.json").read_text(encoding="utf-8"))
+    except OSError:
+        return [f"thư mục thương hiệu {label} không có branding.json"]
+    except ValueError as error:
+        return [f"{label}/branding.json không phải JSON: {error}"]
+    logo = branding.get("logo") if isinstance(branding, dict) else None
+    if isinstance(logo, str) and not (folder / logo.removeprefix("/brand/")).is_file():
+        return [f"logo {logo} của {label}/branding.json không có trong thư mục thương hiệu"]
+    return []
+
+
 def problems(name: str, preset: dict) -> list[str]:
     base = ROOT / "presets" / name
     found = []
     if preset.get("name") != name:
         found.append(f"name '{preset.get('name')}' phải trùng tên thư mục '{name}'")
-    if not (base / preset["branding"] / "branding.json").is_file():
-        found.append(f"thư mục thương hiệu {preset['branding']} không có branding.json")
+    found += brand_problems(base / preset["branding"], preset["branding"])
     packages = preset["packages"]
     found += [
         f"gói {p} không có apps/{p}/app.yaml"
@@ -75,6 +91,7 @@ def main() -> int:
                 print(account["username"], tenant["id"], account.get("role", "-"), "-")
     else:
         print("branding", f"./presets/{names[0]}/{preset['branding']}")
+        print("sample_menu", "shown" if preset.get("sample_menu", True) else "hidden")
         for package in preset["packages"]:
             print("package", package)
         for step in preset.get("demo", []):
