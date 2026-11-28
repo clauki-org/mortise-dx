@@ -42,7 +42,7 @@ sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp ch
 
 ## Đề yêu cầu và bằng chứng
 
-"Đã chạy" là có kiểm tra tự động chạy trong CI trên mỗi commit vào `main`, trừ khi ghi khác. Tên bài `*.spec.ts` ở
+"Đã chạy" là có kiểm tra tự động chạy trong CI trên mỗi commit vào `main`, trừ khi ghi khác. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
 `platform/web/e2e/`.
 
 | Yêu cầu | Trạng thái | Bằng chứng |
@@ -54,9 +54,9 @@ sách bắt buộc OTP; lựa chọn của quản trị `tinh-mau` không áp ch
 | Dữ liệu phi cấu trúc: tệp qua `/v1/files` (SeaweedFS), quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR bị từ chối), `make e2e` (`documents.spec.ts`) |
 | Động cơ quy trình: BPMN (Flowable sau workflow-api), cách ly tenant, vai trò, bốn mắt, bảng phân cấp thẩm quyền | Đã chạy | `make smoke`, `make test`, `make e2e` (`tasks.spec.ts`) |
 | Ít nhất một ứng dụng có giao diện ở Tầng 2 | Đã chạy | `make e2e`, `make web-check` |
-| [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo, giao diện dùng được trên điện thoại (web, chưa cài như ứng dụng). Chưa có: cổng giao tiếp, ổ đĩa, kho tri thức có trang đọc | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại) |
+| [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo (bản chưa phát hành), giao diện dùng được trên điện thoại (web, chưa cài như ứng dụng). Chưa có: cổng giao tiếp, ổ đĩa, kho tri thức có trang đọc | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại) |
 | [P] Quy trình số: lập hồ sơ từ một dòng danh mục, bốn mắt, bảng phân cấp, tin công khai và đăng ký nhận, theo dõi hồ sơ, niêm phong bằng băm; chỉnh trang và trường tùy chỉnh trên giao diện. Chưa có: thanh toán, hóa đơn, nhân sự, trình thiết kế biểu mẫu và BPMN trực quan (biểu mẫu, BPMN vẫn là tệp) | Một phần | `make e2e` (`record.spec.ts`, `notices.spec.ts`, `cases.spec.ts`, `edit-mode.spec.ts`), `make smoke` (`core-sealed`) |
-| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn. Chưa có: kho dữ liệu tổng hợp (lakehouse), màn hình đọc dữ liệu lạnh | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`) |
+| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn (bản chưa phát hành). Chưa có: kho dữ liệu tổng hợp (lakehouse), màn hình đọc dữ liệu lạnh | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`) |
 | [I] Trí tuệ số: trợ lý hỏi văn bản trả lời bằng câu trích nguyên văn đã kiểm, từ chối khi không đủ căn cứ; trợ lý hỏi dữ liệu chạy câu GraphQL chỉ đọc qua guard bằng quyền người hỏi; có lượt đo. Chưa có: tìm theo nghĩa (véc-tơ), OCR, màn hình giám sát trợ lý | Một phần | `make e2e` (`assistant.spec.ts`, `assistant-data.spec.ts`), `make test`; lượt đo ngày 2026-11-28: [docs/assistant-eval.md](docs/assistant-eval.md) |
 | Nguyên lý tách dữ liệu theo vòng đời: nhật ký thay đổi cũ xuất sang Parquet (kho lạnh), truy vấn gộp bằng DuckDB. Chạy tay, chưa theo lịch; dữ liệu nghiệp vụ và số đo chưa chuyển kho lạnh | Một phần | `make smoke`, `make archive`, `make cold-verify`, `make cold-query` |
 | Nguyên lý hội tụ IT/OT: số đo qua MQTT → NGSI-LD → luật ngưỡng của gói mở hồ sơ BPMN cho đúng đơn vị; cả hai gói ngành dùng (độ ẩm kho lưu trữ, sản lượng thấp). Chạy với thiết bị giả lập | Đã chạy | `make smoke` (bộ giả lập, luật mẫu), smoke gói `facilities-commune` và `field-ops` |

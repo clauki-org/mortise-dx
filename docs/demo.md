@@ -43,12 +43,12 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 1. Cửa sổ A (`user.a`): "Trang chủ" có ô của gói "Cơ sở vật chất xã" và "Kho". Mở "Bảng điều hành": diện tích được
    phép, đang dùng, phần vượt của xã A. Bấm "Xem cách tính" dưới một số để thấy cách tính và câu truy vấn
    (`dashboard.spec.ts`).
-2. Mở "Cơ sở nhà, đất", bấm "Trụ sở UBND xã A". Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí. Bấm "Lập hồ sơ
-   rà soát": hộp thoại ghi phần vượt của xã; gửi (`record.spec.ts`).
+2. Mở "Cơ sở nhà, đất", bấm mã `TS-A1` (Trụ sở UBND xã A). Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí. Bấm
+   "Lập hồ sơ rà soát": hộp thoại ghi tên cơ sở và phần vượt của xã; bấm "Gửi" (`record.spec.ts`).
 3. Cửa sổ B (`manager.a`): chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông, bấm dòng mới: màn hình
    xử lý mở đúng hồ sơ (`notifications.spec.ts`). Nhập "Ý kiến", bấm "Duyệt". Người duyệt thấy mọi cơ sở của xã: trên
-   "Bảng điều hành", khối "Dữ liệu cơ sở còn thiếu", bấm số "Chưa có tọa độ" để mở danh mục với đúng các cơ sở tạo nên
-   số đó (`drilldown.spec.ts`).
+   "Bảng điều hành", bấm một số trong khối "Phân công cơ sở" hay "Dữ liệu cơ sở còn thiếu" để mở danh mục với đúng các
+   cơ sở tạo nên số đó; chọn số khác 0, vì số 0 mở danh sách rỗng (`drilldown.spec.ts`).
 4. Nói về bốn mắt: người lập không tự duyệt được hồ sơ của mình; người duyệt phải đăng nhập có OTP
    (`tasks.spec.ts`).
 5. Cửa sổ A: mở "Hồ sơ rà soát đã lập", mở hồ sơ vừa lập: bước đã qua, bước đang chờ; không có ý kiến hay tên người
@@ -74,14 +74,12 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
    bấm "Lưu". Danh mục của tỉnh trống vì tỉnh không đọc bảng của xã; kết quả xem ở cửa sổ A.
 6. Cửa sổ A: tải lại trang. "Tổng quan" hiện khối cơ sở dạng Kanban; "Cơ sở nhà, đất" có cột "Địa chỉ trụ sở"
    (`edit-mode.spec.ts`).
-7. Cửa sổ C: trong bảng "Chỉnh sửa trang" của "Cơ sở nhà, đất", nhóm "Trường tùy chỉnh": "Mã" `hang_tam_pin`,
-   "Nhãn" "Hãng tấm pin", "Kiểu" "Lựa chọn", "Các lựa chọn" hai dòng "Hãng A", "Hãng B"; bấm "Thêm trường".
-8. Cửa sổ A: tải lại "Cơ sở nhà, đất": có cột "Hãng tấm pin". Mở "Trụ sở UBND xã A", bấm "Sửa", chọn "Hãng A", lưu
+7. Cửa sổ C: trong bảng "Chỉnh sửa trang" của "Cơ sở nhà, đất", nhóm "Trường tùy chỉnh": "Mã" `cap_cong_trinh`,
+   "Nhãn" "Cấp công trình", "Kiểu" "Lựa chọn", "Các lựa chọn" hai dòng "Cấp III", "Cấp IV"; bấm "Thêm trường".
+8. Cửa sổ A: tải lại "Cơ sở nhà, đất": có cột "Cấp công trình". Mở `TS-A1`, bấm "Sửa", chọn "Cấp III", bấm "Lưu"
    (`custom-fields.spec.ts`).
 9. Nói giới hạn trước khi bị hỏi: khối xếp một cột; bản nháp chỉnh sửa không xem trước; thêm bảng mới vẫn cần
    migration SQL trong gói (README, bảng "Chỉnh ở đâu").
-10. Cửa sổ C: "Về mặc định" ở cả "Tổng quan" và "Cơ sở nhà, đất", bấm "Lưu"; xóa trường "Hãng tấm pin" bằng nút
-    "Xóa" để bản cài sạch cho lần sau.
 
 - Nếu hỏng: bản cài thứ hai không lên thì làm bước 3 bằng `admin.tinh` ở cửa sổ C (tắt, bật "Kho") và nói về bản cài
   thứ hai bằng `presets/dien-mat-troi/preset.yaml`. "Lưu" báo bị từ chối thì đọc lý do trong danh sách thay đổi, bấm
@@ -90,7 +88,8 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 ## 11–13 phút: quyền và trợ lý
 
 1. Cửa sổ A: thanh trên ghi đơn vị và người đăng nhập. Danh mục cơ sở chỉ có cơ sở được phân công cho `user.a`; xã B không thấy
-   gì của xã A (`catalog.spec.ts`). Mở "Kho": không có nút "Lập phiếu nhập" vì mục đó chỉ dành cho quản trị đơn vị.
+   gì của xã A (`catalog.spec.ts`). Nhóm "Kho" trên menu của `user.a` không có mục "Lập phiếu nhập", "Lập phiếu xuất": gói chỉ cho
+   quản trị đơn vị thấy các mục đó.
 2. Cửa sổ A: mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu m²?". Kết quả là bảng, "Xem câu truy vấn"
    hiện đúng câu đã chạy bằng quyền của `user.a`. Không cần mô hình.
 3. Cửa sổ A: mở "Hỏi văn bản", hỏi lần lượt, chỉ các câu đã trả lời đúng và nhanh trong
@@ -115,8 +114,15 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
    của Keycloak, Hasura chỉ mở ở `127.0.0.1`.
 2. Nói về bằng chứng vận hành chạy trong CI: `make restore-drill` (xóa sạch rồi khôi phục trên máy trắng, kết quả đo ở
    [restore-drill.md](restore-drill.md)), `make heal-check`, phát hành theo tag `v1.0.0` kèm tar.gz và `SHA256SUMS`.
-3. Định hướng, theo các dòng "Một phần" và "Kế hoạch" trong [status.md](status.md) và bảng "Đề yêu cầu và bằng chứng":
+3. Định hướng, lấy từ các ý "Chưa có" của bảng "Đề yêu cầu và bằng chứng" và các dòng "Một phần" trong
+   [status.md](status.md):
    kho lạnh chạy theo lịch, màn hình giám sát trợ lý, lịch sử bản ghi trên giao diện, thông báo qua email, cài máy chủ
    tự kéo bản mới, trang đăng nhập theo thương hiệu.
 
 - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
+
+## Sau buổi demo
+
+Cửa sổ C (`admin.tinh`): ở "Tổng quan" và "Cơ sở nhà, đất", bấm "Chỉnh sửa", "Về mặc định", "Lưu"; ở nhóm "Trường
+tùy chỉnh" của "Cơ sở nhà, đất", bấm "Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Cửa sổ D: kiểm mọi gói
+trên "Ứng dụng" đang bật.

@@ -41,7 +41,7 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
 - Gõ vào ô "Tìm" rồi bấm "Tìm"; lọc theo các ô lọc của danh mục.
 - Đổi kiểu xem bằng "Bảng", "Thẻ", và "Kanban", "Lịch" khi gói khai. Ở Kanban, chuyển thẻ bằng kéo thả hay nút
   "Chuyển sang"; hai người chuyển cùng lúc thì người sau được báo.
-- Bấm mã hay tên một dòng để mở chi tiết: các ô của dòng, bảng con (ví dụ tòa nhà, phòng), giấy tờ đính kèm và các
+- Bấm chữ ở cột đầu của một dòng (thường là mã) để mở chi tiết: các ô của dòng, bảng con (ví dụ tòa nhà, phòng), giấy tờ đính kèm và các
   khối của dòng đó.
 - Trên chi tiết có các nút do gói khai, ví dụ "Sửa", "Thêm tòa", "Đính kèm tệp", "Lập hồ sơ rà soát". Bảng con có
   nút "Nạp từ tệp" cho người được thêm dòng: tải tệp mẫu, chọn tệp Excel hay CSV, xem trước lỗi theo dòng, rồi nạp cả
