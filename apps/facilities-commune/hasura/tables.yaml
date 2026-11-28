@@ -24,6 +24,13 @@
         manual_configuration:
           remote_table: { schema: app_facilities_commune, name: facility_assignments }
           column_mapping: { tenant_id: tenant_id, id: facility_id }
+    # Chỉ để lọc: điều kiện "cơ sở chưa có tòa nhà" của danh mục (presets, ADR 0072) cần hỏi cơ sở có tòa nào không.
+    # Dòng tòa vẫn đi qua quyền của bảng buildings, nên quan hệ không mở thêm dòng nào cho vai trò nào.
+    - name: buildings
+      using:
+        manual_configuration:
+          remote_table: { schema: app_facilities_commune, name: buildings }
+          column_mapping: { tenant_id: tenant_id, id: facility_id }
   # Phần vượt tính cho cả xã (view area_summary), không cho từng cơ sở. Quan hệ này cho mỗi cơ sở đọc được số của xã
   # mình (ví dụ để tô màu trên bản đồ) mà vẫn đi qua quyền của view, không chép quyền sang một view riêng.
   object_relationships:
@@ -299,6 +306,17 @@
         filter: *tenant
     - role: tenant_admin
       permission: { columns: *coverage_columns, filter: *tenant }
+
+# Chỉ số chất lượng dữ liệu (ADR 0072): đếm cơ sở thiếu địa chỉ, tọa độ, tòa nhà của cả xã. Con số mở ra danh sách các
+# cơ sở đó bằng vai trò manager, nên chỉ lãnh đạo và quản trị xã đọc, như facility_coverage.
+- table: { schema: app_facilities_commune, name: data_quality }
+  select_permissions:
+    - role: manager
+      permission:
+        columns: &quality_columns [tenant_id, facility_count, missing_address, missing_location, without_buildings]
+        filter: *tenant
+    - role: tenant_admin
+      permission: { columns: *quality_columns, filter: *tenant }
 
 # Tổng hợp cho tenant cha (ADR 0016): chỉ vai trò rollup_reader đọc, chỉ dòng của tenant con có cha là tenant trong
 # token. Ngoài view này, vai trò này chỉ đọc facility_rollup ở cuối tệp; không có quyền ở bảng gốc nào của gói.

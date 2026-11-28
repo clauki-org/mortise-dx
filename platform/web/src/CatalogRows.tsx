@@ -43,6 +43,11 @@ type RowsProps = {
   path: string;
   /** Trường tùy chỉnh của bảng (ADR 0059), hiện sau các cột của gói; giá trị đọc từ cột `custom` của dòng */
   custom?: CustomField[];
+  /**
+   * Cột đầu dẫn tới chi tiết; false khi danh sách đọc bằng vai trò khác vai trò mà chi tiết đọc (điều kiện có tên,
+   * ADR 0072): liên kết lúc đó mở ra "không tìm thấy" với dòng người xem không được giao.
+   */
+  linked?: boolean;
 };
 
 // Khóa React của cột tùy chỉnh: mã có thể trùng tên một cột của gói (ví dụ "name").
@@ -54,13 +59,31 @@ export function linkText(config: CatalogNode, field: Field, row: Row): { key: st
   return { key, text: display(field, row[field.name]) || key };
 }
 
+/** Chữ của cột đầu: liên kết tới chi tiết, hay chữ đậm cùng cỡ khi danh sách không dẫn tới chi tiết. */
+function FirstText({ to, text, linked, size }: { to: string; text: string; linked: boolean; size?: string }) {
+  const weight = size ? 800 : 600;
+  if (!linked) {
+    return (
+      <Text span fw={weight} fz={size}>
+        {text}
+      </Text>
+    );
+  }
+  return (
+    <Anchor component={Link} to={to} fw={weight} fz={size}>
+      {text}
+    </Anchor>
+  );
+}
+
 type TableProps = RowsProps & {
   label: string;
   sort: Required<Sort>;
   onSort: (field: Field) => void;
 };
 
-export function RowsTable({ config, columns, rows, path, label, sort, onSort, custom = [] }: TableProps) {
+export function RowsTable(props: TableProps) {
+  const { config, columns, rows, path, label, sort, onSort, custom = [], linked = true } = props;
   return (
     <TableScroll label={label} minWidth={480}>
       <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
@@ -104,9 +127,7 @@ export function RowsTable({ config, columns, rows, path, label, sort, onSort, cu
                   ta={first.type === "number" ? "right" : undefined}
                   style={keepTogether(text) ? { whiteSpace: "nowrap" } : undefined}
                 >
-                  <Anchor component={Link} to={rowPath(path, key)} fw={600}>
-                    {text}
-                  </Anchor>
+                  <FirstText to={rowPath(path, key)} text={text} linked={linked} />
                 </Table.Td>
                 {rest.map((field) => {
                   const shown = display(field, row[field.name]);
@@ -139,7 +160,7 @@ export function RowsTable({ config, columns, rows, path, label, sort, onSort, cu
  * các cột sau là cặp nhãn, giá trị. Thẻ là mục của một danh sách để trình đọc màn hình báo số thẻ; không có nút riêng
  * để mở, vì liên kết đã mở được và thêm nút là thêm một điểm dừng Tab cho mỗi dòng.
  */
-export function RowsCards({ config, columns, rows, path, custom = [] }: RowsProps) {
+export function RowsCards({ config, columns, rows, path, custom = [], linked = true }: RowsProps) {
   const [first, ...rest] = columns;
   if (!first) return null;
   return (
@@ -148,9 +169,7 @@ export function RowsCards({ config, columns, rows, path, custom = [] }: RowsProp
         const { key, text } = linkText(config, first, row);
         return (
           <Paper component="li" key={key} withBorder radius="md" p="md">
-            <Anchor component={Link} to={rowPath(path, key)} fw={800} fz="lg">
-              {text}
-            </Anchor>
+            <FirstText to={rowPath(path, key)} text={text} linked={linked} size="lg" />
             <Box component="dl" m={0} mt="sm">
               {rest.map((field) => (
                 <Box key={field.name} mt="xs">

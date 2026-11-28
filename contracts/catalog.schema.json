@@ -20,7 +20,8 @@
     "list": { "$ref": "#/$defs/list" },
     "detail": { "$ref": "#/$defs/detail" },
     "kanban": { "$ref": "#/$defs/kanban" },
-    "calendar": { "$ref": "#/$defs/calendar" }
+    "calendar": { "$ref": "#/$defs/calendar" },
+    "presets": { "$ref": "#/$defs/presets" }
   },
   "allOf": [
     {
@@ -35,6 +36,30 @@
     }
   ],
   "$defs": {
+    "presets": {
+      "description": "Điều kiện có tên của danh sách ngoài cùng (ADR 0072): mở bằng ?preset=<tên> trên đường dẫn, thường từ một con số của bảng điều hành (card.source), để thấy đúng các dòng tạo nên số đó. Điều kiện cộng thêm vào tìm, lọc bằng _and và hiện thành một nhãn bỏ được phía trên danh sách. Danh mục đặt trong khối của trang hay bảng đối tượng con không dùng điều kiện này.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "$ref": "#/$defs/preset" }
+    },
+    "preset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "where"],
+      "properties": {
+        "label": { "description": "Điều kiện bằng lời của người xem, hiện trên nhãn phía trên danh sách", "$ref": "#/$defs/text" },
+        "role": {
+          "description": "Vai trò Hasura đọc danh sách khi điều kiện đang áp, bỏ trống là user. Số trên bảng điều hành tính cho cả đơn vị thì role phải là vai trò thấy mọi dòng của đơn vị, cùng vai trò với khối có thẻ trỏ tới điều kiện; `make check-fast` kiểm. Token không có vai trò này thì danh sách không đọc và báo; vai trò khác user thì dòng không dẫn tới chi tiết, vì chi tiết đọc bằng vai trò thường.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "where": {
+          "description": "Điều kiện bool_exp của Hasura trên bảng của danh mục, gửi qua biến của truy vấn: cột hay quan hệ của bảng, _and, _or, _not, và phép so _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _regex. Phải mô tả đúng cách view của gói đếm con số; `make check-fast` kiểm cột và quan hệ nằm trong quyền đọc của role.",
+          "type": "object",
+          "minProperties": 1
+        }
+      }
+    },
     "kanban": {
       "description": "Kiểu Kanban của danh sách ngoài cùng (ADR 0066): mỗi lựa chọn của trường field là một cột, theo thứ tự khai trong choices; dòng có giá trị trống hay ngoài choices vào cột cuối \"Chưa xếp cột\", cột này chỉ hiện khi có dòng. Tìm, lọc, thứ tự áp cho mọi cột; mỗi cột hiện tối đa list.page_size thẻ.",
       "type": "object",

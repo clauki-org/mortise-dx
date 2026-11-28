@@ -7,6 +7,7 @@
 // kiểm thử được bằng hàm thuần.
 
 import type { Attach } from "./blockContext";
+import type { Preset } from "./catalogPresets";
 import type { CalendarConfig, KanbanConfig } from "./catalogViews";
 import { type DocumentsConfig, documentsProblems } from "./documents";
 import { formatDate, formatDateTime, formatNumber } from "./format";
@@ -77,13 +78,17 @@ export type Action = { id: string; label: string; process: string; variables: Re
 /** Loại đối tượng con: khai như cha, thêm tên ngắn dùng trong đường dẫn và cột chứa khóa của cha. */
 export type Child = CatalogNode & { id: string; label: string; via: string; add?: Add; import?: Import };
 
-/** Cấu hình gói đưa cho thành phần: loại đối tượng ngoài cùng, kèm tiêu đề, kiểu và mục của Kanban, Lịch (ADR 0066). */
+/**
+ * Cấu hình gói đưa cho thành phần: loại đối tượng ngoài cùng, kèm tiêu đề, kiểu và mục của Kanban, Lịch (ADR 0066), và
+ * điều kiện có tên mà con số của bảng điều hành mở (ADR 0072).
+ */
 export type CatalogConfig = CatalogNode & {
   title: string;
   description?: string;
   variant?: string;
   kanban?: KanbanConfig;
   calendar?: CalendarConfig;
+  presets?: Record<string, Preset>;
 };
 
 export type Sort = { field: string; direction?: "asc" | "desc" };

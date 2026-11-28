@@ -46,6 +46,11 @@
           "description": "Vòng đo đọc cột của đúng một dòng như thẻ số, nên cần nguồn graphql và thẻ số; cần chỗ nên không ở khối một phần tư hàng",
           "if": { "required": ["gauge"] },
           "then": { "required": ["graphql", "cards"], "properties": { "size": { "enum": ["half", "full"] } } }
+        },
+        {
+          "description": "Thẻ trỏ về bản ghi nguồn (card.source) chỉ có ở nguồn graphql: số của workflow, context không phải dòng của bảng nào",
+          "if": { "not": { "required": ["graphql"] } },
+          "then": { "properties": { "cards": { "items": { "not": { "required": ["source"] } } } } }
         }
       ],
       "properties": {
@@ -181,7 +186,14 @@
           "description": "Cách tính của số này; hiện trong mục \"Xem cách tính\" của khối, không hiện trên thẻ",
           "$ref": "#/$defs/text"
         },
-        "tone": { "$ref": "#/$defs/tone" }
+        "tone": { "$ref": "#/$defs/tone" },
+        "source": {
+          "description": "Bản ghi tạo nên số (ADR 0072): con số thành liên kết tới danh sách của mục danh mục item, với điều kiện preset của danh mục đó (presets). Chỉ với nguồn graphql; liên kết không hiện khi người xem không có mục đó trên menu, hay khi bảng điều hành nằm trong chi tiết một dòng. make check-fast kiểm item, preset, vai trò của preset bằng vai trò của khối, và vai trò đó thấy mọi dòng của đơn vị ở cả view lẫn bảng của danh mục.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["item", "preset"],
+          "properties": { "item": { "$ref": "#/$defs/slug" }, "preset": { "$ref": "#/$defs/slug" } }
+        }
       }
     },
     "tone": {

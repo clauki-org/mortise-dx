@@ -93,6 +93,7 @@ dashboard.tone-two-comparisons.yaml	$.panels[0].cards[0].tone.warn_when	{'gt': 1
 dashboard.gauge-without-cards.yaml	$.panels[0]	'cards' is a required property
 dashboard.chart-max-zero.yaml	$.panels[0].chart.max	0 is less than or equal to the minimum of 0
 dashboard.primary-chart.yaml	$.panels[0]	'cards' is a required property
+dashboard.source-on-workflow.yaml	$.panels[0].cards[0]	{'column': 'open', 'label': 'Đang chờ', 'description': 'Việc đang chờ.', 'source': {'item': 'items', 'preset': 'retired'}} should not be valid under {'required': ['source']}
 form.authority-prefix.yaml	$.fields[0].name	'authority_level' should not be valid under {'anyOf': [{'enum': ['initiator', 'initiatorName', 'tenant', 'idempotencyKey']}, {'pattern': '^authority_'}]}
 form.blank-help.yaml	$.fields[0].help	'   ' does not match '\\\\S'
 form.choices-on-string.yaml	$.fields[0]	False schema does not allow [{'value': 'a', 'label': 'A'}]
@@ -148,3 +149,4 @@ catalog.kanban-without-config.yaml	$	'kanban' is a required property
 catalog.calendar-unknown-key.yaml	$.calendar	Additional properties are not allowed ('end' was unexpected)
 catalog.import-missing-max-rows.yaml	$.detail.children[0].import	'max_rows' is a required property
 catalog.import-too-many-rows.yaml	$.detail.children[0].import.max_rows	1001 is greater than the maximum of 1000
+catalog.preset-without-where.yaml	$.presets.retired	'where' is a required property

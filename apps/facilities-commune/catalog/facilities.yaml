@@ -45,6 +45,32 @@ kanban:
 calendar:
   field: created_at
   title: name
+# Điều kiện có tên (ADR 0072): con số "chưa có người phụ trách", "chưa có tọa độ"... trên bảng điều hành mở danh sách
+# với ?preset=<tên>, chỉ các cơ sở tạo nên số đó. Mỗi where là bản bool_exp của đúng điều kiện mà view đếm
+# (facility_coverage, data_quality trong schema/migrations/); tests/data-quality.sh so số của view với số dòng khớp
+# where. Đọc bằng vai trò manager: vai trò user chỉ thấy cơ sở và dòng phân công của chính mình, nên "không có người
+# phụ trách" sẽ thành "mình không phụ trách", và danh sách lệch với số của cả xã.
+presets:
+  without-custodian:
+    label: Cơ sở chưa có người phụ trách
+    role: manager
+    where: { _not: { assignments: { duty: { _eq: custodian } } } }
+  without-approver:
+    label: Cơ sở chưa có người duyệt
+    role: manager
+    where: { _not: { assignments: { duty: { _eq: approver } } } }
+  missing-address:
+    label: Cơ sở chưa có địa chỉ
+    role: manager
+    where: { _or: [{ address: { _is_null: true } }, { address: { _regex: "^[[:space:]]*$" } }] }
+  missing-location:
+    label: Cơ sở chưa có tọa độ
+    role: manager
+    where: { latitude: { _is_null: true } }
+  without-buildings:
+    label: Cơ sở chưa có tòa nhà nào
+    role: manager
+    where: { _not: { buildings: {} } }
 detail:
   title: name
   # Khối trong chi tiết cơ sở (ADR 0068): bản đồ chỉ có cơ sở này (cột id của bảng cơ sở), và hồ sơ rà soát mà người

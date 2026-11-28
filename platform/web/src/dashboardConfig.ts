@@ -20,6 +20,8 @@ export type Card = {
   format?: "number" | "integer";
   description: string;
   tone?: { warn_when?: Level; bad_when?: Level };
+  /** Bản ghi tạo nên số (ADR 0072): danh sách của mục danh mục `item` với điều kiện có tên `preset` */
+  source?: { item: string; preset: string };
 };
 
 /** Vòng đo của khối thẻ số: ba cột của cùng dòng; percent do gói tính sẵn (ADR 0049). */
@@ -186,6 +188,10 @@ export function dashboardProblems(config: DashboardConfig): string[] {
     }
     const series = (panel.chart?.y ?? []).map((item) => item.column);
     if (new Set(series).size !== series.length) problems.push(`${panel.title}: một cột khai hai lần trong chart.y`);
+    // Số của workflow, context không phải dòng của bảng nào, nên không có danh sách nào khớp đúng số đó.
+    if (!panel.graphql && (panel.cards ?? []).some((card) => card.source)) {
+      problems.push(`${panel.title}: thẻ trỏ về bản ghi nguồn chỉ dùng với nguồn graphql`);
+    }
     if (panel.primary && (index > 0 || !panel.cards || panel.size === "quarter")) {
       problems.push(`${panel.title}: khối chính phải là khối đầu tiên, là thẻ số và rộng ít nhất nửa hàng`);
     }

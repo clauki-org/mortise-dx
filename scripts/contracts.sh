@@ -119,6 +119,9 @@ for item in app.get("menu", []) + app.get("blocks", []):
   # Khối trong chi tiết dòng của danh mục và liên kết tới chi tiết dòng trỏ tới mục, nguồn và cột đọc được của chính
   # gói (ADR 0068); một lần cho cả gói vì khối của danh mục là mục bản đồ, bảng điều hành, theo dõi hồ sơ.
   "${yaml[@]}" scripts/check-record-blocks.py --app "${app}app.yaml" --configs "$configs"
+  # Con số trỏ về bản ghi nguồn (ADR 0072): điều kiện có tên của danh mục nằm trong quyền đọc của vai trò của nó, thẻ
+  # trỏ tới điều kiện có thật và vai trò thấy mọi dòng của đơn vị; một lần cho cả gói vì thẻ và danh mục là hai mục.
+  "${yaml[@]}" scripts/check-drilldown.py --app "${app}app.yaml" --configs "$configs"
   # Luật ngưỡng (mục `rules`), văn bản cho trợ lý (mục `knowledge`) và bảng phân cấp (mục `authorities`) cũng nằm ở
   # đường dẫn do app.yaml khai.
   for entry in rules:threshold-rule knowledge:knowledge authorities:authority; do
@@ -630,6 +633,99 @@ list: { columns: [name] }\ndetail:\n  blocks: [{ item: reviews, attach: { source
 cases_rejects initiator "là biến do lõi đặt"
 cases_rejects decision "là trường của bước trong 'facilities-review'"
 echo "ok -- 11 khối trong chi tiết dòng và liên kết sai bị check-record-blocks.py từ chối đúng luật"
+# Luật của scripts/check-drilldown.py (ADR 0072): danh mục mẫu với điều kiện có tên và bảng điều hành mẫu có thẻ trỏ
+# về bản ghi nguồn phải qua với bảng quyền mẫu dưới đây; mỗi cấu hình sai đọc từ stdin thay cho tệp của một mục, phạm
+# đúng một luật và lỗi đúng từng ký tự.
+drill_tables='- table: { schema: app_example, name: items }
+  object_relationships:
+    - name: secret
+      using: { manual_configuration: { remote_table: { schema: app_example, name: secrets }, column_mapping: { id: item_id } } }
+  select_permissions:
+    - role: user
+      permission: { columns: [id, code, name, status, quantity], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+    - role: clerk
+      permission: { columns: [id, status], filter: { _and: [{ tenant_id: { _eq: X-Hasura-Tenant-Id } }, { owner: { _eq: X-Hasura-User-Id } }] } }
+    - role: manager
+      permission: { columns: [id, name, status], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+- table: { schema: app_example, name: secrets }
+  select_permissions:
+    - role: manager
+      permission: { columns: [item_id], filter: { _and: [{ tenant_id: { _eq: X-Hasura-Tenant-Id } }, { owner: { _eq: X-Hasura-User-Id } }] } }
+- table: { schema: app_example, name: totals }
+  select_permissions:
+    - role: user
+      permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+    - role: clerk
+      permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+    - role: manager
+      permission: { columns: "*", filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }'
+drill_check() { # MỤC_ĐỌC_TỪ_STDIN (bỏ trống: chỉ các tệp mẫu)
+  local overrides=(--config items=contracts/examples/catalog.example.yaml
+    --config reports=contracts/examples/dashboard.example.yaml)
+  [[ -n "${1:-}" ]] && overrides+=(--config "$1=/dev/stdin")
+  "${yaml[@]}" scripts/check-drilldown.py --app contracts/examples/app.example.yaml \
+    --hasura <(printf '%s\n' "$drill_tables") "${overrides[@]}" 2>&1
+}
+drill_check
+drill_rejects() { # MỤC, LỖI_MONG_ĐỢI; cấu hình ở stdin
+  local result
+  result=$(drill_check "$1") && result="không bị từ chối"
+  if [[ "$result" != "/dev/stdin: $2" ]]; then
+    echo "check-drilldown.py phải báo đúng lỗi: $2" >&2
+    echo "Đang nhận: $result" >&2
+    exit 1
+  fi
+}
+drill_catalog() { # ĐIỀU_KIỆN (một dòng YAML của một preset) [TÊN]
+  printf 'title: Danh mục\nsource: app_example_items\nfields: [{ name: name, label: Tên }]\n'
+  printf 'list: { columns: [name] }\npresets:\n'
+  # Có TÊN thì điều kiện đứng dưới tên đó, cạnh điều kiện retired đúng luật mà thẻ của bảng điều hành mẫu trỏ tới.
+  if [[ -n "${2:-}" ]]; then
+    printf '  retired: { label: Ngừng dùng, where: { status: { _eq: retired } } }\n  %s: %s\n' "$2" "$1"
+  else
+    printf '  retired: %s\n' "$1"
+  fi
+}
+drill_rejects items "presets.retired.where.owner: 'owner' không phải cột đọc được hay quan hệ của 'app_example_items' \
+với vai trò 'user'" < <(drill_catalog '{ label: Của tôi, where: { owner: { _eq: x } } }')
+drill_rejects items "presets.retired.where._or[0].status: cột cần phép so trong _eq, _gt, _gte, _in, _is_null, _lt, \
+_lte, _neq, _nin, _regex" < <(drill_catalog '{ label: Lạ, where: { _or: [{ status: { _like: x } }] } }')
+drill_rejects items "presets.kin.where.secret: vai trò 'user' không đọc được 'app_example_secrets'" \
+  < <(drill_catalog '{ label: Kín, where: { secret: { item_id: { _is_null: false } } } }' kin)
+drill_card() { # THẺ (một dòng YAML), VAI_TRÒ_CỦA_KHỐI
+  printf 'title: Tổng quan\npanels:\n  - id: t\n    title: Tổng\n    description: Số của đơn vị.\n'
+  printf '    role: %s\n    graphql: { field: app_example_totals }\n    cards: [%s]\n' "$2" "$1"
+}
+drill_rejects reports "khối 't': thẻ 'n': source: item 'reports' không phải mục danh mục của gói" \
+  < <(drill_card '{ column: n, label: Số, description: Đếm., source: { item: reports, preset: retired } }' user)
+drill_rejects reports "khối 't': thẻ 'n': source: preset 'gone' không có trong presets của 'items'" \
+  < <(drill_card '{ column: n, label: Số, description: Đếm., source: { item: items, preset: gone } }' user)
+drill_rejects reports "khối 't': thẻ 'n': source: vai trò của preset 'user' khác vai trò của khối 'clerk'; người thấy \
+số phải mở được danh sách" \
+  < <(drill_card '{ column: n, label: Số, description: Đếm., source: { item: items, preset: retired } }' clerk)
+drill_pair_rejects() { # ĐIỀU_KIỆN, VAI_TRÒ_CỦA_KHỐI, LỖI_MONG_ĐỢI: danh mục và bảng điều hành cùng đọc từ chuỗi
+  local result
+  result=$(drill_catalog "$1" | "${yaml[@]}" scripts/check-drilldown.py --app contracts/examples/app.example.yaml \
+    --hasura <(printf '%s\n' "$drill_tables") --config items=/dev/stdin --config reports=<(drill_card \
+    '{ column: n, label: Số, description: Đếm., source: { item: items, preset: retired } }' "$2") 2>&1) &&
+    result="không bị từ chối"
+  if [[ "$result" != *": $3"* ]]; then
+    echo "check-drilldown.py phải báo đúng lỗi: $3" >&2
+    echo "Đang nhận: $result" >&2
+    exit 1
+  fi
+}
+# Vai trò của điều kiện chỉ thấy dòng của chính mình, ở bảng của danh mục hay ở bảng đích của một quan hệ trong where:
+# số của cả đơn vị sẽ lệch với danh sách. Vai trò đó cũng phải đọc được cột mà danh sách hiện.
+drill_pair_rejects '{ label: Ngừng dùng, role: clerk, where: { status: { _eq: retired } } }' clerk \
+  "presets.retired: vai trò 'clerk' không đọc được cột 'name' mà danh sách hiện"
+drill_pair_rejects '{ label: Ngừng dùng, role: clerk, where: { status: { _eq: retired } } }' clerk \
+  "khối 't': thẻ 'n': source: vai trò 'clerk' không thấy mọi dòng của đơn vị ở 'app_example_items'; số và danh sách \
+sẽ lệch nhau"
+drill_pair_rejects '{ label: Kín, role: manager, where: { _not: { secret: {} } } }' manager \
+  "khối 't': thẻ 'n': source: vai trò 'manager' không thấy mọi dòng của đơn vị ở 'app_example_secrets'; số và danh \
+sách sẽ lệch nhau"
+echo "ok -- 9 điều kiện có tên và thẻ trỏ về bản ghi nguồn sai bị check-drilldown.py từ chối đúng luật"
 # Biểu mẫu khai trong danh mục (ADR 0054): danh mục mẫu của hợp đồng phải qua với bảng quyền mẫu dưới đây; mỗi danh mục
 # sai đọc từ stdin phạm đúng một luật của quyền update hay của cột nối về cha, lỗi đúng từng ký tự.
 catalog_form_tables='- table: { schema: app_example, name: items }
@@ -876,7 +972,7 @@ echo "ok -- cấu hình theo dõi hồ sơ trỏ tới quy trình ngoài gói b�
 dashboard_tables='- table: { schema: app_example, name: totals }
   select_permissions:
     - role: user
-      permission: { columns: [tenant_id, item_count, score, target, score_percent], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
+      permission: { columns: [tenant_id, item_count, score, target, score_percent, retired_count], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
 - table: { schema: app_example, name: rollup }
   select_permissions:
     - role: rollup_reader

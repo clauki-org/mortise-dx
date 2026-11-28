@@ -105,9 +105,12 @@ panels:
         tone: { bad_when: { gt: 0, label: Có việc quá hạn } }
   - id: coverage
     title: Phân công cơ sở
-    description: Cơ sở nào chưa có người phụ trách hay người duyệt. Chỉ lãnh đạo và quản trị xã thấy khối này.
+    description: >-
+      Cơ sở nào chưa có người phụ trách hay người duyệt; bấm vào số để xem đúng các cơ sở đó. Chỉ lãnh đạo và quản
+      trị xã thấy khối này.
     method: >-
-      View facility_coverage: đếm cơ sở của xã, cả đang dùng và dôi dư, theo bảng phân công.
+      View facility_coverage: đếm cơ sở của xã, cả đang dùng và dôi dư, theo bảng phân công. Danh sách mở từ số dùng
+      điều kiện có tên của danh mục cơ sở, đọc bằng vai trò manager.
     size: half
     role: manager
     graphql: { field: app_facilities_commune_facility_coverage }
@@ -118,11 +121,45 @@ panels:
         format: integer
         description: Cơ sở không có dòng phân công nào với nhiệm vụ phụ trách (custodian).
         tone: { warn_when: { gt: 0, label: Cần phân công } }
+        source: { item: facilities, preset: without-custodian }
       - column: without_approver
         label: Chưa có người duyệt
         format: integer
         description: Cơ sở không có dòng phân công nào với nhiệm vụ duyệt (approver).
         tone: { warn_when: { gt: 0, label: Cần phân công } }
+        source: { item: facilities, preset: without-approver }
+  # Chỉ số chất lượng dữ liệu (ADR 0072): mỗi số là cột của view data_quality, bấm vào số thì mở danh mục cơ sở với
+  # điều kiện cùng tên ở catalog/facilities.yaml, đọc bằng vai trò manager như khối, nên số dòng bằng con số.
+  - id: quality
+    title: Dữ liệu cơ sở còn thiếu
+    description: >-
+      Cơ sở còn thiếu địa chỉ, tọa độ hay tòa nhà. Bấm vào một số để xem đúng các cơ sở đó. Chỉ lãnh đạo và quản trị
+      xã thấy khối này.
+    method: >-
+      View data_quality, mỗi xã một dòng, đếm mọi cơ sở của xã. Danh sách mở từ mỗi số dùng điều kiện có tên của danh
+      mục cơ sở (presets), viết lại đúng điều kiện mà view đếm, đọc bằng vai trò manager.
+    size: half
+    role: manager
+    graphql: { field: app_facilities_commune_data_quality }
+    cards:
+      - column: missing_address
+        label: Chưa có địa chỉ
+        format: integer
+        description: Cơ sở có địa chỉ trống hay chỉ có khoảng trắng.
+        tone: { warn_when: { gt: 0, label: Cần bổ sung } }
+        source: { item: facilities, preset: missing-address }
+      - column: missing_location
+        label: Chưa có tọa độ
+        format: integer
+        description: Cơ sở chưa có vĩ độ, kinh độ, nên không hiện trên bản đồ trụ sở.
+        tone: { warn_when: { gt: 0, label: Cần bổ sung } }
+        source: { item: facilities, preset: missing-location }
+      - column: without_buildings
+        label: Chưa có tòa nhà
+        format: integer
+        description: Cơ sở chưa có tòa nhà nào, nên không có phòng và không góp diện tích vào số đang dùng.
+        tone: { warn_when: { gt: 0, label: Cần bổ sung } }
+        source: { item: facilities, preset: without-buildings }
   # Hồ sơ rà soát của cả xã: workflow-api chỉ trả số cho người có vai trò của một bước (manager ở BPMN), người khác nhận
   # 404, nên khối khai role manager để cán bộ không thấy khối báo lỗi.
   - id: reviews

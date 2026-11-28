@@ -8,7 +8,7 @@
 // khác bảng.
 
 import { Button, Group, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
-import type { FormEvent } from "react";
+import { type FormEvent, useMemo } from "react";
 import { useQuery } from "urql";
 import { CatalogCalendar } from "./CatalogCalendar";
 import { CatalogKanban } from "./CatalogKanban";
@@ -39,10 +39,15 @@ type Props = {
   defaultView?: View;
   kanban?: KanbanConfig;
   calendar?: CalendarConfig;
+  /**
+   * Danh sách mở bằng điều kiện có tên (ADR 0072): vai trò gửi kèm truy vấn, và dòng có dẫn tới chi tiết hay không.
+   * Nơi gọi đưa điều kiện của nó vào `fixed`; bỏ trống là danh sách thường.
+   */
+  drill?: { role: string; linked: boolean };
 };
 
 export function CatalogTable(props: Props) {
-  const { config, label, path, state, onChange, fixed, views = [], defaultView, kanban, calendar } = props;
+  const { config, label, path, state, onChange, fixed, views = [], defaultView, kanban, calendar, drill } = props;
   const columns = config.list.columns.map((name) => fieldOf(config, name)).filter((field) => field !== undefined);
   const size = pageSize(config);
   const sort = sortOf(config, state);
@@ -50,9 +55,12 @@ export function CatalogTable(props: Props) {
   const own = view === "kanban" || view === "calendar";
   // Trường tùy chỉnh (ADR 0059) chỉ ở bảng và thẻ; Kanban, Lịch đọc theo câu riêng, không có chúng.
   const custom = useCustomFields(config.source);
+  const role = drill?.role;
+  const context = useMemo(() => (role ? { role } : undefined), [role]);
   const [{ data, fetching, error }, reload] = useQuery<{ rows: Row[] }>({
     query: rowsQuery(config, withCustomColumn(config.list.columns, custom.fields)),
     variables: listVariables(config, state, fixed),
+    context,
     // Hiện ngay kết quả đã tải rồi đọc lại từ máy chủ: quay về danh sách sau khi dữ liệu đổi không thấy bản cũ mãi.
     requestPolicy: "cache-and-network",
     // Kanban và lịch đọc theo câu riêng của chúng; đọc thêm trang danh sách là một yêu cầu thừa.
@@ -156,7 +164,14 @@ export function CatalogTable(props: Props) {
       {!own &&
         !(error && !data) &&
         (cards && rows.length > 0 ? (
-          <RowsCards config={config} columns={columns} rows={rows} path={path} custom={custom.fields} />
+          <RowsCards
+            config={config}
+            columns={columns}
+            rows={rows}
+            path={path}
+            custom={custom.fields}
+            linked={drill?.linked}
+          />
         ) : (
           <Paper withBorder radius="md">
             {!data && (fetching || !custom.settled) ? (
@@ -171,6 +186,9 @@ export function CatalogTable(props: Props) {
                     </Button>
                   }
                 />
+              ) : drill ? (
+                // Nhãn của điều kiện ở trên danh sách có nút bỏ điều kiện; danh sách rỗng ở đây là con số bằng 0.
+                <Empty title="Không có dòng nào khớp điều kiện này." />
               ) : (
                 <Empty title="Chưa có dòng nào." hint={`${label} chưa có dữ liệu mà tài khoản này được xem.`} />
               )
@@ -184,6 +202,7 @@ export function CatalogTable(props: Props) {
                 sort={sort}
                 onSort={toggleSort}
                 custom={custom.fields}
+                linked={drill?.linked}
               />
             )}
           </Paper>

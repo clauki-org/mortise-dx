@@ -44,6 +44,12 @@ list:
     field: code
     direction: asc
   page_size: 20
+# Điều kiện có tên (ADR 0072): con số "Ngừng dùng" của bảng điều hành mẫu (card.source) mở danh sách với ?preset=retired,
+# chỉ các dòng mà view của bảng điều hành đếm.
+presets:
+  retired:
+    label: Đối tượng ngừng dùng
+    where: { status: { _eq: retired } }
 # Kiểu Kanban và Lịch (ADR 0066), chọn bằng variant hay nút "Kiểu hiển thị". Mỗi lựa chọn của status là một cột; move
 # cho chuyển thẻ, ghi status kèm điều kiện updated_at như biểu mẫu sửa. Giá trị chỉ quy trình được đặt thì khai locked.
 kanban:
