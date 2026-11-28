@@ -3,4 +3,5 @@
 
 node_modules
 dist
+welcome
 .env.*.local

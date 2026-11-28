@@ -86,10 +86,12 @@ case "$action" in
     dbmate up --strict
     if ((${#declarations[@]})); then metadata apply; fi
     deploy install
+    scripts/welcome-apps.sh
     echo "Gói $app đã cài (lược đồ $schema). Kiểm: make app-smoke APP=$app"
     ;;
   uninstall)
     deploy remove
+    scripts/welcome-apps.sh
     if ((${#declarations[@]})); then metadata untrack; fi
     # dbmate rollback lùi một migration mỗi lần (ADR 0005), nên lặp tới khi gói không còn gì.
     while [[ "$(applied)" != "0" ]]; do dbmate rollback; done

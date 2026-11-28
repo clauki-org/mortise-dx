@@ -316,3 +316,7 @@ for entry in yaml.safe_load(open(sys.argv[1], encoding="utf-8")):
     fi
   done
 done
+
+# Danh sách ứng dụng công khai của trang chào (ADR 0077) sinh lại sau khi có tenant: gói còn bật hay không xét theo
+# từng tenant gốc. Bật, tắt gói trên trang "Ứng dụng" không chạy bước này; make seed sinh lại.
+scripts/welcome-apps.sh
