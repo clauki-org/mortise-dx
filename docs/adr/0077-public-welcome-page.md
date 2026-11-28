@@ -25,22 +25,31 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
 ## Quyết định
 
 - Chọn cách 3. `scripts/welcome-apps.sh` ghi `platform/web/welcome/apps.json` (`contracts/welcome-apps.schema.json`),
-  compose gắn thư mục vào web, nginx phục vụ ở `/welcome/apps.json`. Tệp chỉ có `name` và `description` của
+  compose gắn thư mục vào web, nginx phục vụ ở `/welcome/apps.json`. Tệp chỉ có `name`, `description` và `icon` của
   `app.yaml`; schema không cho trường khác, nên không có mã tenant hay dữ liệu của gói. `make seed`, `make
   app-install`, `make app-uninstall` sinh lại; `make up` chỉ tạo tệp rỗng khi chưa có, để thư mục không thuộc root
   và nginx không trả 404 trên checkout chưa seed. Thư mục nằm trong checkout, không trong `MORTISE_BRANDING_DIR`: thư
   mục thương hiệu là tệp trong git của mẫu cài, và `platform/web/brand/` được chép vào image.
-- "Ứng dụng đang dùng" là gói đã cài và còn bật ở ít nhất một org (tenant gốc). Một bản cài có thể có nhiều org
+- "Ứng dụng đang mở" là gói đã cài và còn bật ở ít nhất một org (tenant gốc). Một bản cài có thể có nhiều org
   (`make seed` tạo `tinh-mau` và `tinh-khac` ở mọi bản cài, mẫu `dien-mat-troi` thêm `dmt`) và mẫu cài không khai
   org chính, nên không chọn theo một org. Gói
   mọi org đã tắt thì không còn ai dùng nên không hiện. Bản cài chưa có org nào thì hiện mọi gói đã cài.
 - `branding.json` có mục tùy chọn `welcome`: `intro`, `contacts` (nhãn, giá trị), `hours`, `links` (nhãn, URL chỉ
   `https://`). Mục sai thì giao diện bỏ cả tệp như trường sai khác. Liên hệ hiện thành chữ, không thành liên kết
   `tel:` hay `mailto:`. Không có mục `welcome` thì trang vẫn đủ đầu trang, câu mời đăng nhập và chân trang.
-- Trang chào (`platform/web/src/Welcome.tsx`) thay màn chờ đăng nhập. Chữ chỉ đặt trên nền trang và thẻ trắng, hai
-  nền mà `themeContrast.ts` đo với mọi thương hiệu được nhận (ADR 0063). Trang có đúng một nút "Đăng nhập" ở đầu
-  trang: bài e2e tìm nút theo vai trò và tên, Playwright so tên theo chuỗi con nên nút thứ hai cùng chữ làm hỏng các
-  bài đăng nhập.
+- Trang chào (`platform/web/src/Welcome.tsx`) thay màn chờ đăng nhập, theo kiểu "cổng thông tin": đầu trang trắng
+  có logo, tên và một nút "Đăng nhập"; phần chào có tiêu đề cấp 1 duy nhất, lối tới ứng dụng và liên hệ, hình trang trí
+  SVG theo màu chính; dải ghi số ứng dụng đếm từ tệp công khai cùng hai tính chất của nền tảng (một tài khoản cho mọi
+  ứng dụng, dữ liệu trên máy chủ của đơn vị), không có số chưa đo; thẻ ứng dụng; khối liên hệ một thẻ ba cột. Trang có
+  đúng một nút "Đăng nhập": bài e2e tìm nút theo vai trò và tên, Playwright so tên theo chuỗi con nên nút thứ hai cùng
+  chữ làm hỏng các bài đăng nhập; lối tới ứng dụng là liên kết.
+- Chữ đặt trên nền trang, thẻ trắng, hay nền sắc 0 của màu chính ở phần chào. `themeContrast.ts` đo liên kết và chữ
+  phụ trên cả ba nền với mọi thương hiệu được nhận (ADR 0063), nên bộ màu dưới AA trên sắc 0 bị bỏ như cặp sai khác.
+- Gói khai `icon` tùy chọn trong `app.yaml`, một ý nghĩa trong danh mục đóng (tòa nhà, kho hàng, danh sách việc, bảng
+  tin, thư mục, dụng cụ, giấy tờ, biểu đồ), riêng với danh mục icon của menu (ADR 0044). Bộ cài ghi vào cột
+  `platform.apps.icon`, `welcome-apps.sh` đưa vào tệp công khai, giao diện đổi thành hình Tabler nhập tĩnh như
+  `menuIcons.tsx`. Tệp công khai không mang được tên hình tùy ý; giá trị lạ chỉ làm thẻ dùng hình chung. Chân trang không
+  ghi "dữ liệu hư cấu": điều đó thuộc nội dung của mẫu cài (giới thiệu trong `branding.json`), không phải của nền tảng.
 
 ## Hệ quả
 
@@ -55,4 +64,5 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
 - Tên và mô tả của gói thành thông tin công khai của bản cài: gói không nên ghi trong `description` điều org không
   muốn khách đọc.
 - `nginx.conf` nằm trong image web, và thư mục mới gắn vào container: bản cài đang chạy phải dựng lại image và
-  container web (`docker compose build web`, rồi `make up`), rồi `make seed` để có danh sách.
+  container web (`docker compose build web`, rồi `make up`, cũng áp migration thêm cột `icon`), cài lại các gói
+  (`make app-install APP=<gói>`) để ghi `icon`, rồi `make seed` để có danh sách.

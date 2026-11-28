@@ -20,9 +20,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Ô chuyển app ở đầu thanh bên; thanh bên chỉ hiện menu của app đang mở, chia nhóm theo loại (Danh mục, Theo dõi,
   Bảng điều hành, ...). Biểu mẫu tạo mới của các gói rời menu, thành nút trên danh sách hay trang theo dõi liên quan
   ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
-- **Trang chào cho khách:** chưa đăng nhập thì thấy logo, tên, giới thiệu, ứng dụng đang dùng, liên hệ và giờ làm việc
-  của org (mục `welcome` của `branding.json`, danh sách ứng dụng sinh khi seed, cài, gỡ gói); `/v1` vẫn đòi token
-  ([ADR 0077](docs/adr/0077-public-welcome-page.md)).
+- **Trang chào cho khách:** chưa đăng nhập thì thấy logo, tên, giới thiệu, ứng dụng đang mở (có biểu tượng từ `icon`
+  của `app.yaml`), liên hệ và giờ làm việc của org; trang đăng nhập cùng kiểu. `/v1` vẫn đòi token
+  ([ADR 0077](docs/adr/0077-public-welcome-page.md), [ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).

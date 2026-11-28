@@ -75,3 +75,15 @@ phép đạt từ 5,02:1 (blue) trở lên ở sắc 8.
   mà trang tải có đúng màu chính sinh từ thương hiệu; e2e `login-page.spec.ts` kiểm tên org từ `/branding.json`,
   tiếng Việt và không tràn ngang ở 360px. Chưa chạy trên lõi lúc viết: chờ `make seed`, `make smoke`, `make e2e` ở
   hai bản cài, và xem bằng mắt logo cùng màu trên cả hai.
+
+## Bổ sung: kiểu "cổng thông tin" (2026-11-29)
+
+Trang đăng nhập theo cùng kiểu với trang chào của ADR 0077, vẫn chỉ bằng CSS: nền sắc 0 của màu chính có lưới chấm
+nhạt (trang trí, không mang chữ), logo và tên org phía trên thẻ trắng viền mảnh bo góc theo `radius`, ô nhập viền gray.6
+đủ bốn cạnh (3,32:1 trên trắng), nút "Thử cách khác" kiểu nút light, lỗi thành khối đỏ nhạt (`#8d1d1d` trên `#fff5f5`,
+8,44:1). `login-brand.py` sinh thêm `--mortise-tint`, `--mortise-radius`, `--mortise-radius-card`,
+`--mortise-secondary-background` (sắc 0 của màu phụ, không khai thì màu chính) và `--mortise-secondary-text` (sắc 9 nhân
+0,7 như `darken` của theme.ts); chữ nút phụ dưới 4,5:1 thì dùng màu chính và báo khi seed. Đo ngày 2026-11-29 bằng
+`contrast` của `login-brand.py`: chữ nút phụ trên nền nút 8,71:1 (blue) tới 11,66:1 (dark) với sáu bảng màu có tên,
+indigo của `dien-mat-troi` 9,36:1; tên org `#212529` trên sắc 0 của blue 13,89:1. Trang không có dòng phụ đề dưới tên
+org: CSS chỉ chèn được chữ cố định hay chữ sinh vào brand.css, mà tên org đã là tên đầy đủ của bản cài.
