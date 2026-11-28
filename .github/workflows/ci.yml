@@ -96,9 +96,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
-    # Ba lượt trên main ngày 2026-11-23 mất 17–18 phút (thời gian job trên GitHub Actions); bước giám sát tải thêm 6
-    # image và chờ số liệu.
-    timeout-minutes: 30
+    # Lượt trên main ngày 2026-11-28 (ba gói, 63 bài trình duyệt) bị cắt ở phút 30 khi e2e đã qua 62 bài và còn bước
+    # gỡ ba gói; trước đó, ngày 2026-11-23, job mất 17–18 phút. Bước giám sát tải thêm 6 image và chờ số liệu.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       # smoke kiểm token thật theo contracts/ bằng check-jsonschema qua uvx.
