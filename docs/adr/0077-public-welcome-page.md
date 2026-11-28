@@ -55,4 +55,4 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
 - Tên và mô tả của gói thành thông tin công khai của bản cài: gói không nên ghi trong `description` điều org không
   muốn khách đọc.
 - `nginx.conf` nằm trong image web, và thư mục mới gắn vào container: bản cài đang chạy phải dựng lại image và
-  container web (`make up`), rồi `make seed` để có danh sách.
+  container web (`docker compose build web`, rồi `make up`), rồi `make seed` để có danh sách.
