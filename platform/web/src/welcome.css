@@ -1,0 +1,155 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Kiểu của trang chào cho khách (Welcome.tsx, ADR 0077) mà prop của Mantine không đặt được: hoa văn của đầu trang,
+ * lưới thẻ ứng dụng có hàng cuối căn giữa, đường chia cột của khối liên hệ. Màu chỉ đọc biến của theme (màu chính,
+ * nền trang, viền), nên mỗi bản cài mang màu của mình mà không có mã màu nào ở đây.
+ */
+
+.welcome-section {
+  padding-block: 4rem;
+}
+
+/* Nền đầu trang là sắc 0 của màu chính: cặp chữ trên nền này có trong themeContrast.ts. overflow: hidden giữ hình
+ * trang trí không làm trang tràn ngang ở 360px. */
+.welcome-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--mantine-primary-color-0);
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+/* Lưới chấm rất nhạt, chỉ đậm dần về phía phải, nơi không có chữ: chữ bên trái nằm trên nền gần như sắc 0 thuần. */
+.welcome-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--mantine-primary-color-filled) 14%, transparent) 1.2px,
+    transparent 1.3px
+  );
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to right, transparent 35%, #000 85%);
+  pointer-events: none;
+}
+
+.welcome-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  padding-block: 4.5rem;
+}
+
+.welcome-intro {
+  max-width: 68ch;
+}
+
+.welcome-eyebrow {
+  color: var(--mantine-color-anchor);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-sm);
+  letter-spacing: 0.02em;
+}
+
+/* Thẻ ứng dụng: ba cột, hàng cuối căn giữa để năm thẻ không để lại một ô trống lệch. */
+.welcome-apps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-apps > li {
+  flex: 0 1 calc((100% - 2rem) / 3);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.25rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* Thẻ không có hành động nên không nhận tiêu điểm; di chuột chỉ để thấy thẻ nào đang đọc. */
+.welcome-apps > li:hover {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.welcome-app-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.welcome-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-facts > li {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Khối liên hệ: một thẻ, ba cột cao bằng nhau, chia bằng đường mảnh thay vì ba thẻ lệch chiều cao. */
+.welcome-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.welcome-info > * {
+  padding: 1.5rem;
+}
+
+.welcome-info > * + * {
+  border-left: 1px solid var(--mantine-color-gray-3);
+}
+
+@media (max-width: 62em) {
+  .welcome-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-apps > li {
+    flex-basis: calc((100% - 1rem) / 2);
+  }
+}
+
+@media (max-width: 48em) {
+  .welcome-section {
+    padding-block: 2.5rem;
+  }
+
+  .welcome-hero-grid {
+    padding-block: 2.5rem;
+  }
+
+  .welcome-apps > li {
+    flex-basis: 100%;
+  }
+
+  .welcome-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-info > * + * {
+    border-left: 0;
+    border-top: 1px solid var(--mantine-color-gray-3);
+  }
+}

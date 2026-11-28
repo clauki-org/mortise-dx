@@ -88,6 +88,9 @@ export function contrastPairs(tokens: ThemeTokens): ContrastPair[] {
     ["chữ phụ trên nền trang", v("--mantine-color-dimmed"), page],
     ["chữ gợi ý trong ô nhập trên nền trắng", v("--mantine-color-placeholder"), WHITE],
     ["chữ gợi ý trong ô nhập trên nền trang", v("--mantine-color-placeholder"), page],
+    // Đầu trang chào cho khách (WelcomeHero.tsx, ADR 0077) tô nền sắc 0 của màu chính với mọi kiểu nền trang.
+    ["liên kết trên nền đầu trang chào", v("--mantine-color-anchor"), v("--mantine-primary-color-0")],
+    ["chữ phụ trên nền đầu trang chào", v("--mantine-color-dimmed"), v("--mantine-primary-color-0")],
   ];
   // Màu phụ mang mục menu đang chọn và nút phụ (theme.ts). Không khai thì mục menu đọc biến của màu chính.
   const secondary = tokens.secondaryColor;

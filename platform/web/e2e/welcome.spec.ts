@@ -20,7 +20,7 @@ test("khách thấy tên org và ứng dụng của bản cài, rồi đăng nh�
   await expect(page).toHaveTitle(branding.name);
   // make e2e cài hai gói (Makefile), nên danh sách phải có ứng dụng.
   expect(listed.apps.length, "danh sách ứng dụng công khai có gói đã cài").toBeGreaterThan(0);
-  const cards = page.getByRole("region", { name: "Ứng dụng đang dùng" });
+  const cards = page.getByRole("region", { name: "Ứng dụng đang mở" });
   for (const app of listed.apps) await expect(cards.getByText(app.name, { exact: true })).toBeVisible();
 
   const overflow = await page.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth");

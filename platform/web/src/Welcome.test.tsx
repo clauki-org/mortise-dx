@@ -8,16 +8,16 @@
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json?raw";
-import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json?raw";
 import appSchema from "../../../contracts/app.schema.json";
 import welcomeAppsSchema from "../../../contracts/welcome-apps.schema.json";
+import chinhQuyen from "../../../presets/chinh-quyen/brand/branding.json?raw";
+import dienMatTroi from "../../../presets/dien-mat-troi/brand/branding.json?raw";
 import { type Branding, BrandingContext, DEFAULT_BRANDING, parseBranding } from "./branding";
 import { Welcome } from "./Welcome";
 import { APP_ICONS, loadPublicApps, type PublicApp, parsePublicApps } from "./welcome";
 
 const apps: PublicApp[] = [
-  { name: "Kho", description: "Kho, mặt hàng, phiếu nhập, phiếu xuất." },
+  { name: "Kho", description: "Kho, mặt hàng, phiếu nhập, phiếu xuất.", icon: "box" },
   { name: "Gói không mô tả" },
 ];
 
@@ -39,7 +39,13 @@ describe("Welcome", () => {
     const html = render(branding);
     expect(html).toContain("Cổng số Tỉnh Mẫu");
     expect(html).toContain(branding.welcome?.intro);
-    expect(html).toContain("Ứng dụng đang dùng");
+    expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
+    expect(html).toContain("Chào mừng đến với Tỉnh Mẫu");
+    expect(html).toContain("Ứng dụng đang mở");
+    expect(html).toContain("tabler-icon-package");
+    expect(html).toContain("tabler-icon-apps");
+    expect(html).toContain('href="#ung-dung"');
+    expect(html).toContain('href="#lien-he"');
     expect(html).toContain("Kho, mặt hàng, phiếu nhập, phiếu xuất.");
     expect(html).toContain("Gói không mô tả");
     expect(html).toContain("vanphong@tinh-mau.example.invalid");
@@ -59,7 +65,8 @@ describe("Welcome", () => {
     expect(html).toContain("<header");
     expect(html).toContain("<footer");
     expect(html).toContain("tài khoản do đơn vị cấp");
-    expect(html).not.toContain("Ứng dụng đang dùng");
+    expect(html).not.toContain("Ứng dụng đang mở");
+    expect(html).not.toContain('href="#');
     expect(html).not.toContain("Liên hệ");
     expect(html).not.toContain("Giờ làm việc");
   });
@@ -93,10 +100,14 @@ describe("danh sách ứng dụng công khai", () => {
   });
 
   it("giữ biểu tượng trong danh mục, bỏ riêng biểu tượng lạ", () => {
-    expect(parsePublicApps({ apps: [{ name: "Kho", icon: "box" }, { name: "Việc", icon: "IconRocket" }] })).toEqual([
-      { name: "Kho", icon: "box" },
-      { name: "Việc" },
-    ]);
+    expect(
+      parsePublicApps({
+        apps: [
+          { name: "Kho", icon: "box" },
+          { name: "Việc", icon: "IconRocket" },
+        ],
+      }),
+    ).toEqual([{ name: "Kho", icon: "box" }, { name: "Việc" }]);
   });
 
   it("danh mục biểu tượng trùng hai hợp đồng", () => {
