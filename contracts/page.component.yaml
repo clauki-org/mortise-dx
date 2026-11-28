@@ -13,6 +13,7 @@ capabilities:
   - Tiêu đề (h1 duy nhất của trang) và đoạn giới thiệu tùy chọn; tiêu đề của thành phần trong mỗi khối thành h2.
   - Khối trỏ tới một mục trong menu hay trong blocks của app.yaml; khối khai ở blocks không lên thanh bên hay trang chủ nhưng mở được theo địa chỉ riêng.
   - Kiểu của khối (variant) đè kiểu trong cấu hình của mục; danh mục có table, cards; bảng điều hành có full, compact; bản đồ có map, list. Giá trị giao diện không biết về kiểu mặc định.
+  - Nút tạo mới dưới đầu trang (actions, ADR 0078), mỗi nút là liên kết tới một biểu mẫu của chính gói, chỉ hiện khi người xem thấy mục biểu mẫu đó.
   - Mỗi khối có ranh giới lỗi riêng; khối hỏng lúc vẽ chỉ hiện lời báo chung trong khối đó, khối khác vẫn chạy.
   - Khối của mục dành cho vai trò khác không hiện; không còn khối nào thì trang báo rỗng.
   - Danh mục trong khối chỉ có danh sách, giữ tìm, lọc, trang trong bộ nhớ; bấm một dòng mở chi tiết dưới địa chỉ của mục. Theo dõi hồ sơ trong khối cũng chỉ có danh sách.

@@ -122,6 +122,9 @@ for item in app.get("menu", []) + app.get("blocks", []):
   # Con số trỏ về bản ghi nguồn (ADR 0072): điều kiện có tên của danh mục nằm trong quyền đọc của vai trò của nó, thẻ
   # trỏ tới điều kiện có thật và vai trò thấy mọi dòng của đơn vị; một lần cho cả gói vì thẻ và danh mục là hai mục.
   "${yaml[@]}" scripts/check-drilldown.py --app "${app}app.yaml" --configs "$configs"
+  # Nút tạo mới của danh sách, trang, theo dõi hồ sơ trỏ tới biểu mẫu có thật trong menu của chính gói (ADR 0078);
+  # một lần cho cả gói vì nút và biểu mẫu là hai mục.
+  "${yaml[@]}" scripts/check-create-actions.py --app "${app}app.yaml" --configs "$configs"
   # Luật ngưỡng (mục `rules`), văn bản cho trợ lý (mục `knowledge`) và bảng phân cấp (mục `authorities`) cũng nằm ở
   # đường dẫn do app.yaml khai.
   for entry in rules:threshold-rule knowledge:knowledge authorities:authority; do
@@ -726,6 +729,30 @@ drill_pair_rejects '{ label: Kín, role: manager, where: { _not: { secret: {} } 
   "khối 't': thẻ 'n': source: vai trò 'manager' không thấy mọi dòng của đơn vị ở 'app_example_secrets'; số và danh \
 sách sẽ lệch nhau"
 echo "ok -- 9 điều kiện có tên và thẻ trỏ về bản ghi nguồn sai bị check-drilldown.py từ chối đúng luật"
+# Luật của scripts/check-create-actions.py (ADR 0078): mỗi cấu hình sai đọc từ stdin thay cho tệp của một mục của gói
+# kho, phạm đúng một luật, lỗi đúng từng ký tự.
+action_rejects() { # MỤC, LỖI_MONG_ĐỢI; cấu hình ở stdin
+  local result
+  result=$("${yaml[@]}" scripts/check-create-actions.py --app apps/supplies-commune/app.yaml \
+    --config "$1=/dev/stdin" 2>&1) && result="không bị từ chối"
+  if [[ "$result" != "/dev/stdin: $2" ]]; then
+    echo "check-create-actions.py phải báo đúng lỗi: $2" >&2
+    echo "Đang nhận: $result" >&2
+    exit 1
+  fi
+}
+action_rejects stores "nút 1: không có mục 'nope' trong menu của gói" <<'YAML'
+title: Kho
+source: app_supplies_commune_stores
+fields: [{ name: name, label: Tên }]
+list: { columns: [name], actions: [{ form: nope, label: Thêm }] }
+YAML
+action_rejects my-requests "nút 1: mục 'receipts' là catalog, không phải biểu mẫu" <<'YAML'
+title: Đề nghị
+processes: [supply-request]
+actions: [{ form: receipts, label: Lập }]
+YAML
+echo "ok -- 2 nút tạo mới sai bị check-create-actions.py từ chối đúng luật"
 # Biểu mẫu khai trong danh mục (ADR 0054): danh mục mẫu của hợp đồng phải qua với bảng quyền mẫu dưới đây; mỗi danh mục
 # sai đọc từ stdin phạm đúng một luật của quyền update hay của cột nối về cha, lỗi đúng từng ký tự.
 catalog_form_tables='- table: { schema: app_example, name: items }

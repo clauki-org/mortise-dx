@@ -105,14 +105,24 @@
             "description": "Vai trò thấy mục này",
             "type": "array",
             "items": { "type": "string" }
+          },
+          "on_menu": {
+            "description": "false: mục không lên thanh bên, trang chủ hay ô chuyển app nhưng vẫn mở được theo địa chỉ /apps/<gói>/<mục>; dùng cho biểu mẫu tạo mới mở bằng nút `actions` trên trang danh sách, trang hay trang theo dõi của gói (ADR 0078). Bỏ trống là true.",
+            "type": "boolean"
           }
         }
       }
     },
     "blocks": {
-      "description": "Khối chỉ đặt trên trang (thành phần page) của chính gói, không hiện trên menu (ADR 0061). Khối có dạng như một mục menu và qua cùng bước kiểm; bộ cài ghi nó thành một dòng platform.menu_items với on_menu = false. id không trùng id nào trong menu; không có icon vì khối không đứng trên thanh bên.",
+      "description": "Khối chỉ đặt trên trang (thành phần page) của chính gói, không hiện trên menu (ADR 0061). Khối có dạng như một mục menu và qua cùng bước kiểm; bộ cài ghi nó thành một dòng platform.menu_items với on_menu = false. id không trùng id nào trong menu; không có icon hay on_menu vì khối không bao giờ đứng trên thanh bên.",
       "type": "array",
-      "items": { "allOf": [{ "$ref": "#/properties/menu/items" }, { "not": { "required": ["icon"] } }] }
+      "items": {
+        "allOf": [
+          { "$ref": "#/properties/menu/items" },
+          { "not": { "required": ["icon"] } },
+          { "not": { "required": ["on_menu"] } }
+        ]
+      }
     }
   },
   "$defs": {
