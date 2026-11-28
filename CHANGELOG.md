@@ -12,6 +12,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Added
 
+- Hai mẫu cài `chinh-quyen` và `dien-mat-troi` cài thêm ba gói văn phòng Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị kèm
+  dữ liệu demo của mỗi org; CI cài, kiểm rồi gỡ ba gói ([ADR 0074](docs/adr/0074-general-office-packages.md)).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của
   từng người tới khi họ xác nhận, mỗi người một lần, CSDL từ chối lần hai; Lịch theo ngày diễn ra, bảng điều hành đếm
   lượt xác nhận.

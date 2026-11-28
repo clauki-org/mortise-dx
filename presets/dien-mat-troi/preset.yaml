@@ -22,6 +22,12 @@ tenants:
 packages:
   - supplies-commune
   - field-ops
+  - tasks
+  - bulletin
+  - drive
 demo:
   - { package: supplies-commune, from: package, data: seed/dien-mat-troi.yaml }
   - { package: field-ops, from: package, data: seed/dien-mat-troi.yaml }
+  - { package: tasks, from: package, data: seed/dien-mat-troi.yaml }
+  - { package: bulletin, from: package, data: seed/dien-mat-troi.yaml }
+  - { package: drive, from: package, data: seed/dien-mat-troi.yaml }

@@ -97,8 +97,9 @@ jobs:
     if: needs.changes.outputs.core == 'true'
     runs-on: ubuntu-latest
     # Lượt trên main ngày 2026-11-28 (ba gói, 63 bài trình duyệt) bị cắt ở phút 30 khi e2e đã qua 62 bài và còn bước
-    # gỡ ba gói; trước đó, ngày 2026-11-23, job mất 17–18 phút. Bước giám sát tải thêm 6 image và chờ số liệu.
-    timeout-minutes: 45
+    # gỡ ba gói; trước đó, ngày 2026-11-23, job mất 17–18 phút. Bước giám sát tải thêm 6 image và chờ số liệu. Từ
+    # 2026-11-29 job cài thêm ba gói văn phòng (cài, smoke, gỡ), nên nâng trần lên 60 phút.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       # smoke kiểm token thật theo contracts/ bằng check-jsonschema qua uvx.
@@ -131,9 +132,13 @@ jobs:
           make app-install APP=facilities-commune SETTINGS=publication_period=PT20S
           make app-install APP=supplies-commune
           make app-install APP=field-ops
+          make app-install APP=tasks
+          make app-install APP=bulletin
+          make app-install APP=drive
           make seed-demo
           make app-smoke APP=facilities-commune && make app-smoke APP=supplies-commune
           make app-smoke APP=field-ops
+          make app-smoke APP=tasks && make app-smoke APP=bulletin && make app-smoke APP=drive
       # Gói đang cài: seed áp lại quyền của gói, smoke của lõi kiểm cả quyền của gói không lệch khai báo.
       - name: Seed and smoke the core with the packages installed
         run: make seed && make smoke
@@ -162,6 +167,11 @@ jobs:
           retention-days: 7
       # Gỡ sau e2e: bài trên trình duyệt (platform/web/e2e/) cần gói đang cài. Gỡ gói hiện trường rồi gói kho: lõi và
       # gói xã phải còn qua smoke. Sau đó gỡ gói xã, lõi vẫn qua.
+      # Ba gói văn phòng (ADR 0074) không phụ thuộc nhau hay gói khác: gỡ cả ba rồi kiểm một lần.
+      - name: Uninstall the office packages, the core and the other packages still pass
+        run: |
+          make app-uninstall APP=drive CONFIRM=yes && make app-uninstall APP=bulletin CONFIRM=yes
+          make app-uninstall APP=tasks CONFIRM=yes && make smoke && make app-smoke APP=field-ops
       - name: Uninstall the field operations package, the core still passes
         run: make app-uninstall APP=field-ops CONFIRM=yes && make smoke
       - name: Uninstall the supplies package, the core and the commune package still pass
