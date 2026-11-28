@@ -43,7 +43,9 @@ test("cán bộ xã A theo dõi đề nghị vừa lập tới khi được duy�
     );
     await page.goto("/");
     await signIn(page, "user.a");
-    await openMenuItem(page, "Lập đề nghị cấp vật tư");
+    // Biểu mẫu lập đề nghị không còn trên menu (ADR 0078): mở bằng nút trên trang theo dõi đề nghị.
+    await openMenuItem(page, "Đề nghị đã lập");
+    await page.getByRole("link", { name: "Lập đề nghị", exact: true }).click();
     await page.getByRole("combobox", { name: "Kho" }).click();
     await page.getByRole("option", { name: code }).click();
     await page.getByRole("combobox", { name: "Mặt hàng" }).click();

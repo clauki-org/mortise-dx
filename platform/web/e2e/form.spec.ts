@@ -87,7 +87,9 @@ test("cán bộ xã A lập đề nghị trên web; người duyệt xã A thấ
 
     await page.goto("/");
     await signIn(page, "user.a");
-    await openMenuItem(page, "Lập đề nghị cấp vật tư");
+    // Biểu mẫu lập đề nghị không còn trên menu (ADR 0078): mở bằng nút trên trang theo dõi đề nghị.
+    await openMenuItem(page, "Đề nghị đã lập");
+    await page.getByRole("link", { name: "Lập đề nghị", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Lập đề nghị cấp vật tư" })).toBeVisible();
 
     const store = page.getByRole("combobox", { name: "Kho" });
@@ -204,7 +206,9 @@ test("mất phản hồi khi gửi đề nghị: gửi lại nguyên dữ liệu
 
     await page.goto("/");
     await signIn(page, "user.a");
-    await openMenuItem(page, "Lập đề nghị cấp vật tư");
+    // Biểu mẫu lập đề nghị không còn trên menu (ADR 0078): mở bằng nút trên trang theo dõi đề nghị.
+    await openMenuItem(page, "Đề nghị đã lập");
+    await page.getByRole("link", { name: "Lập đề nghị", exact: true }).click();
     const send = page.getByRole("button", { name: "Gửi" });
 
     await fillRequest(page, storeName, itemName, titles.same);
@@ -258,7 +262,9 @@ test("quản trị xã A thêm mặt hàng bằng biểu mẫu; dòng thuộc x�
     await addStore(request, code, storeName);
     await page.goto("/");
     await signIn(page, "admin.a");
-    await openMenuItem(page, "Thêm mặt hàng");
+    // Biểu mẫu thêm mặt hàng mở bằng nút trên danh sách kho (ADR 0078).
+    await openMenuItem(page, "Kho");
+    await page.getByRole("link", { name: "Thêm mặt hàng", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Thêm mặt hàng vào kho" })).toBeVisible();
 
     await page.getByRole("combobox", { name: "Kho" }).click();

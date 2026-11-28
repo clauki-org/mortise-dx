@@ -8,6 +8,8 @@
 // đọc mục và cấu hình từ platform_menu_items nên không biết gói nào hay từ ngữ của lĩnh vực nào: gói mới cài vào được
 // kiểm mà không phải sửa bài. Bài không kiểm một gói cụ thể có mục menu; việc đó thuộc smoke của từng gói. Cần ít nhất
 // một gói có mục menu đã cài (`make app-install`). Trang gồm khối (ADR 0061) được kiểm tiêu đề và không có khối hỏng.
+// Thanh bên chỉ có menu của app đang mở (ADR 0078), nên mục của app khác mở qua ô chuyển app (openMenuItem). Biểu mẫu
+// đã ra khỏi menu (on_menu false) mở bằng nút tạo mới mà danh sách, trang hay trang theo dõi của gói khai.
 
 import { expect, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn } from "./support.ts";
@@ -16,9 +18,10 @@ type Field = { name: string; label: string };
 type CatalogConfig = {
   title: string;
   fields: Field[];
-  list: { columns: string[] };
+  list: { columns: string[]; actions?: CreateAction[] };
   detail?: { children?: { label: string }[]; text?: { field: string; title: string } };
 };
+type CreateAction = { form: string; label: string };
 type MenuItem = {
   app: string;
   item: string;
@@ -37,15 +40,20 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 // Vai trò realm của tài khoản cán bộ demo; mục chỉ dành cho vai trò khác thì giao diện không hiện, bài bỏ qua.
 const ROLE = "user";
 
+/** Nút tạo mới mà cấu hình của một mục khai (contracts/catalog, page, cases.schema.json). */
+const actionsOf = (entry: MenuItem): CreateAction[] => {
+  const config = entry.config as { list?: { actions?: CreateAction[] }; actions?: CreateAction[] };
+  return (entry.component === "catalog" ? config.list?.actions : config.actions) ?? [];
+};
+
 const MENU_QUERY =
   "{ platform_menu_items(order_by: [{ app: asc }, { position: asc }]) { app item label component config roles on_menu } }";
 
 test("mỗi mục menu của gói đã cài hiện trên menu và mở được trang theo cấu hình của gói", async ({ page, request }) => {
   const data = await graphql<{ platform_menu_items: MenuItem[] }>(request, USER, MENU_QUERY);
-  // Khối chỉ đặt trên trang (on_menu false, ADR 0061) không có trên menu; trang chứa nó kiểm khối đó.
-  const items = data.platform_menu_items.filter(
-    (entry) => entry.on_menu && (!entry.roles?.length || entry.roles.includes(ROLE)),
-  );
+  const seen = data.platform_menu_items.filter((entry) => !entry.roles?.length || entry.roles.includes(ROLE));
+  // Khối chỉ đặt trên trang và biểu mẫu đã thành nút (on_menu false) không có trên menu; bài sau kiểm biểu mẫu.
+  const items = seen.filter((entry) => entry.on_menu);
   expect(items.length, "cần ít nhất một gói có mục menu đã cài (make app-install APP=<gói>)").toBeGreaterThan(0);
 
   await page.goto("/");
@@ -57,6 +65,15 @@ test("mỗi mục menu của gói đã cài hiện trên menu và mở được 
       await expect(page).toHaveURL(new RegExp(`/apps/${entry.app}/${entry.item}(\\?.*)?$`));
       // Mọi mục phải mở được thành phần của nó, không rơi vào thông báo giao diện chưa có thành phần.
       await expect(page.getByText("Chưa mở được mục này")).toHaveCount(0);
+      // Nút tạo mới trỏ đúng biểu mẫu khi cán bộ thấy biểu mẫu đó; biểu mẫu của vai trò khác thì không có nút.
+      for (const action of actionsOf(entry)) {
+        const button = page.getByRole("link", { name: action.label, exact: true });
+        if (seen.some((form) => form.app === entry.app && form.item === action.form)) {
+          await expect(button).toHaveAttribute("href", `/apps/${entry.app}/${action.form}`);
+        } else {
+          await expect(button).toHaveCount(0);
+        }
+      }
       // Biểu mẫu: tiêu đề theo cấu hình, ô nhập hoặc lời báo vai trò, không báo cấu hình sai.
       if (entry.component === "form") {
         await expect(
@@ -131,6 +148,38 @@ test("mỗi mục menu của gói đã cài hiện trên menu và mở được 
       await expect(page.getByLabel("Đang tải")).toHaveCount(0);
       await expect(page.getByText("Không tải được dữ liệu")).toHaveCount(0);
       await expect(page.getByText("Không tìm thấy dòng này")).toHaveCount(0);
+    });
+  }
+});
+
+test("mỗi biểu mẫu ngoài menu mở được bằng nút tạo mới của gói, hay theo địa chỉ khi gói không khai nút", async ({
+  page,
+  request,
+}) => {
+  const data = await graphql<{ platform_menu_items: MenuItem[] }>(request, USER, MENU_QUERY);
+  const seen = data.platform_menu_items.filter((entry) => !entry.roles?.length || entry.roles.includes(ROLE));
+  const forms = seen.filter((entry) => !entry.on_menu && entry.component === "form");
+  test.skip(forms.length === 0, "không gói nào đã cài có biểu mẫu ngoài menu mà cán bộ thấy");
+
+  await page.goto("/");
+  await signIn(page, USER);
+  for (const form of forms) {
+    await test.step(`${form.app} / ${form.item}`, async () => {
+      const host = seen
+        .filter((entry) => entry.app === form.app && entry.on_menu)
+        .flatMap((entry) => actionsOf(entry).map((action) => ({ entry, action })))
+        .find(({ action }) => action.form === form.item);
+      if (host) {
+        await openMenuItem(page, host.entry.label);
+        await page.getByRole("link", { name: host.action.label, exact: true }).click();
+      } else {
+        await page.goto(`/apps/${form.app}/${form.item}`);
+      }
+      await expect(page).toHaveURL(new RegExp(`/apps/${form.app}/${form.item}$`));
+      await expect(
+        page.getByRole("heading", { level: 1, name: (form.config as { title: string }).title }),
+      ).toBeVisible();
+      await expect(page.getByText("Cấu hình biểu mẫu sai")).toHaveCount(0);
     });
   }
 });

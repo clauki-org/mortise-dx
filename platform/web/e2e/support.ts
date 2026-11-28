@@ -163,6 +163,12 @@ export async function outcome(request: APIRequestContext, username: string, inst
 /** Tên hồ sơ không trùng giữa các lần chạy, để bài kiểm tìm đúng dòng của mình trên bảng việc. */
 export const uniqueTitle = (label: string) => `${label} ${Date.now().toString(36)}`;
 
+/** Thanh bên và nút của ô chuyển app (AppSwitcher.tsx, ADR 0078). */
+export const sidebar = (page: Page) => page.getByRole("navigation", { name: "Menu chính" });
+export const appSwitcher = (page: Page) => sidebar(page).getByRole("button", { name: /^Chọn ứng dụng/ });
+/** Danh sách app của ô chuyển app; chỉ có trong trang khi ô đang mở. */
+export const appList = (page: Page) => sidebar(page).getByRole("list", { name: "Ứng dụng đang bật" });
+
 /**
  * Bản cài tắt nhóm "Mẫu thử" của lõi (MORTISE_SAMPLE_MENU=hidden, `sample_menu: false` của mẫu cài): mục mẫu không có
  * trên menu nên bài mở chúng từ menu bỏ qua thay vì chờ hết giờ. Mặc định (biến trống hay shown) nhóm vẫn hiện.
@@ -170,22 +176,35 @@ export const uniqueTitle = (label: string) => `${label} ${Date.now().toString(36
 export const sampleMenuHidden = () => process.env.MORTISE_SAMPLE_MENU === "hidden";
 
 /**
- * Mở một mục menu theo đúng nhãn, như người dùng: trên màn hình hẹp thì mở nút menu trước, mục nằm trong nhóm đang
- * thu gọn (ADR 0044) thì mở nhóm đó. Chờ menu của gói tải xong bằng cách chờ liên kết có trong trang, kể cả khi ẩn.
+ * Mở một mục menu theo đúng nhãn, như người dùng: trên màn hình hẹp thì mở nút menu trước; mục không có trên thanh bên
+ * của app đang hiện thì chọn lần lượt từng app ở ô chuyển app cho tới khi thấy mục. Chờ thanh bên hết aria-busy (menu
+ * của gói đã tải) rồi mới kết luận mục không có, để không chọn app khác khi menu còn đang tải.
  */
 export async function openMenuItem(page: Page, label: string) {
-  const nav = page.getByRole("navigation", { name: "Menu chính" });
+  const nav = sidebar(page);
   const burger = page.getByRole("button", { name: "Mở menu" });
   // Ngay sau khi đăng nhập, khung trang có thể chưa vẽ: hỏi nút mở menu lúc đó thì ở cỡ điện thoại bỏ lỡ bước mở menu
   // và chờ mãi một liên kết đang ẩn. Chờ tiêu đề trang trước để khung đã có.
   await page.getByRole("heading", { level: 1 }).first().waitFor();
   if (await burger.isVisible()) await burger.click();
-  // Tạo từ page chứ không từ nav: locator trong `has` được tìm bên trong từng nhóm, nên không được bắt đầu bằng nav.
-  const anyLink = page.getByRole("link", { name: label, exact: true, includeHidden: true });
-  await nav.getByRole("link", { name: label, exact: true, includeHidden: true }).waitFor({ state: "attached" });
+  await expect(nav).toHaveAttribute("aria-busy", "false");
   const link = nav.getByRole("link", { name: label, exact: true });
-  if (!(await link.isVisible())) {
-    await nav.getByRole("group").filter({ has: anyLink }).getByRole("button", { expanded: false }).click();
-  }
+  if ((await link.count()) === 0) await chooseAppWith(page, label);
   await link.click();
+}
+
+async function chooseAppWith(page: Page, label: string) {
+  const link = sidebar(page).getByRole("link", { name: label, exact: true });
+  await appSwitcher(page).click();
+  const count = await appList(page).getByRole("link").count();
+  for (let index = 0; index < count; index++) {
+    if (index > 0) await appSwitcher(page).click();
+    const app = appList(page).getByRole("link").nth(index);
+    const href = (await app.getAttribute("href")) ?? "";
+    await app.click();
+    // Thanh bên đổi theo đường dẫn trong cùng lần vẽ, nên khi địa chỉ đã đổi thì mục của app đã có trên thanh bên.
+    await expect.poll(() => new URL(page.url()).pathname).toBe(href);
+    if ((await link.count()) > 0) return;
+  }
+  throw new Error(`Không app nào trên ô chuyển app có mục menu "${label}"`);
 }

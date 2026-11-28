@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Đi hết kịch bản demo chỉ bằng bàn phím (#194): cán bộ xã A mở mục menu của danh mục cơ sở, mở một cơ sở, mở hộp
-// "Lập hồ sơ rà soát", đóng bằng Escape, mở lại rồi gửi. Sau khi đăng nhập bài không bấm chuột và không gọi focus():
-// mỗi điều khiển phải tới được bằng Tab trong một số bước có hạn (không tới được là bài hỏng), và lúc đứng trên nó phải
-// thấy viền tiêu điểm. Chạy ở cỡ laptop (dự án chromium). Bài tự tạo một cơ sở riêng phân công cho user.a như bài đếm
-// số lần bấm (visual.spec.ts), không lập hồ sơ trên trụ sở demo: bước dọn tìm hồ sơ theo cơ sở, trên trụ sở dùng
-// chung sẽ trả lại cả hồ sơ của bài khác. Bài thứ hai kiểm menu gập trên màn hình hẹp.
+// Đi hết kịch bản demo chỉ bằng bàn phím (#194): cán bộ xã A chọn app ở ô chuyển app, mở mục menu của danh mục cơ sở,
+// mở một cơ sở, mở hộp "Lập hồ sơ rà soát", đóng bằng Escape, mở lại rồi gửi. Sau khi đăng nhập bài không bấm chuột
+// và không gọi focus(): mỗi điều khiển phải tới được bằng Tab trong một số bước có hạn (không tới được là bài hỏng),
+// và lúc đứng trên nó phải thấy viền tiêu điểm. Chạy ở cỡ laptop (dự án chromium). Bài tự tạo một cơ sở riêng phân
+// công cho user.a như bài đếm số lần bấm (visual.spec.ts), không lập hồ sơ trên trụ sở demo: bước dọn tìm hồ sơ theo
+// cơ sở, trên trụ sở dùng chung sẽ trả lại cả hồ sơ của bài khác. Bài thứ hai kiểm menu gập trên màn hình hẹp.
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { complete, graphql, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { appList, appSwitcher, complete, graphql, sidebar, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const PREFIX = "app_facilities_commune";
 // Đủ để đi qua thanh trên, cả menu và các ô lọc của danh mục; quá số này thì coi như không tới được.
@@ -79,16 +79,22 @@ test("cán bộ xã A lập hồ sơ rà soát từ cơ sở chỉ bằng bàn p
     await signIn(page, "user.a");
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
 
-    // Mục menu nằm trong nhóm của gói; nhóm đang thu gọn thì mở bằng Enter trên nút của nhóm (MenuNav.tsx).
-    const nav = page.getByRole("navigation", { name: "Menu chính" });
+    // Thanh bên chỉ có menu của app đang hiện (ADR 0078); từ trang chủ chưa có app nào thì chọn app bằng ô chuyển app:
+    // Enter mở danh sách, Tab tới app, Enter mở app và trả tiêu điểm về nút của ô.
+    const nav = sidebar(page);
     const menuLink = nav.getByRole("link", { name: "Cơ sở nhà, đất", exact: true });
-    // Tạo từ page chứ không từ nav, như openMenuItem (support.ts): locator trong `has` tìm bên trong từng nhóm.
-    const anyLink = page.getByRole("link", { name: "Cơ sở nhà, đất", exact: true, includeHidden: true });
-    await nav.locator(anyLink).waitFor({ state: "attached" });
-    if (!(await menuLink.isVisible())) {
-      const toggle = nav.getByRole("group").filter({ has: anyLink }).getByRole("button", { expanded: false });
-      await tabTo(page, toggle, "nút mở nhóm menu");
+    await expect(nav).toHaveAttribute("aria-busy", "false");
+    if ((await menuLink.count()) === 0) {
+      const switcher = appSwitcher(page);
+      await tabTo(page, switcher, "ô chuyển app");
       await page.keyboard.press("Enter");
+      await expect(switcher).toHaveAttribute("aria-expanded", "true");
+      const app = appList(page).getByRole("link", { name: /^Cơ sở vật chất xã/ });
+      await tabTo(page, app, "app Cơ sở vật chất xã trong ô chuyển app");
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/apps\/facilities-commune\//);
+      await expect(switcher).toBeFocused();
+      await expect(switcher).toHaveAttribute("aria-expanded", "false");
     }
     await tabTo(page, menuLink, "mục menu Cơ sở nhà, đất");
     await page.keyboard.press("Enter");
@@ -157,6 +163,9 @@ test("trên màn hình hẹp, menu đang gập không nhận Tab; mở bằng n�
   const burger = page.getByRole("button", { name: "Mở menu" });
   await tabTo(page, burger, "nút mở menu", "Shift+Tab");
   await page.keyboard.press("Enter");
-  const nav = page.getByRole("navigation", { name: "Menu chính" });
+  const nav = sidebar(page);
+  // Ô chuyển app đứng đầu menu gập, rồi tới mục dùng chung và mục của app đang mở (ADR 0078).
+  await tabTo(page, appSwitcher(page), "ô chuyển app");
   await tabTo(page, nav.getByRole("link", { name: "Việc của tôi", exact: true }), "mục menu Việc của tôi");
+  await tabTo(page, nav.getByRole("link", { name: "Cơ sở nhà, đất", exact: true }), "mục menu Cơ sở nhà, đất");
 });
