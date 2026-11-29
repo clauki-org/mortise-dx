@@ -284,6 +284,7 @@ trong repo: [ADR 0003](docs/adr/0003-three-tier-layout.md) và [AGENTS.md](AGENT
 | Phông chữ của giao diện, đóng gói cùng tệp tĩnh ([ADR 0048](docs/adr/0048-bento-tokens-status-tones-font.md)) và chép vào theme đăng nhập Keycloak ([ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)) | Be Vietnam Pro (`@fontsource/be-vietnam-pro`) | 5.3.0 | OFL-1.1 |
 | Ghi tệp Excel khi xuất danh sách ([ADR 0052](docs/adr/0052-catalog-export.md)) và tệp mẫu khi nạp từ tệp ([ADR 0064](docs/adr/0064-import-child-rows-from-file.md)) | write-excel-file | 4.1.1 | MIT |
 | Đọc tệp Excel khi nạp dòng con từ tệp ([ADR 0064](docs/adr/0064-import-child-rows-from-file.md)) | read-excel-file | 9.3.14 | MIT (fflate, saxen, unzipper-esm, worker-f: MIT; graceful-fs: BlueOak-1.0.0, chỉ ở bản Node) |
+| Đọc, ghi tệp YAML khi xuất, nhập cấu hình giao diện của org ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)) | yaml | 2.8.1 | ISC |
 | Dựng tệp PDF khi xuất danh sách, kèm font Roboto ([ADR 0052](docs/adr/0052-catalog-export.md)) | pdfmake | 0.3.14 | MIT (font Roboto: Apache-2.0; sax: BlueOak-1.0.0) |
 
 Từng thành phần và công cụ phát triển làm gì, cấu hình ở đâu, xem thế nào: [docs/tools.md](docs/tools.md).
