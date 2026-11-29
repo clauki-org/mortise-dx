@@ -215,3 +215,14 @@
   update_permissions:
     - role: tenant_admin
       permission: { columns: [enabled], filter: *app_state_admin, check: *app_state_admin }
+
+# Nguồn dữ liệu của con số (ADR 0081): tên, loại, cột của bảng và view trong lược đồ của gói đang bật ở tenant của
+# người xem, và các quan hệ mỗi view đọc trực tiếp; không có dòng dữ liệu. View đã bỏ gói tắt và gói chưa cài, nên quyền
+# chỉ còn lọc theo tenant. Mọi người đăng nhập đọc được, kể cả tên view mà vai trò của họ không đọc dữ liệu: đó là cấu
+# trúc của gói, cùng nội dung với migration công khai của gói.
+- table: { schema: platform, name: relation_lineage }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [tenant_id, app, source, schema_name, relation_name, kind, columns, reads]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }

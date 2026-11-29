@@ -820,6 +820,12 @@ check "Bật, tắt gói: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca ki�
 [[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
 scripts/app-states-smoke.sh || fail=1
 
+# Nguồn dữ liệu của con số (ADR 0081): chỉ quan hệ của gói đã cài, đang bật, theo đúng catalog; tệp chạy trong giao
+# dịch rồi ROLLBACK. Quyền qua cổng kiểm trong smoke của gói facilities-commune (tests/lineage.sh).
+result=$(sql -f - <platform/schema/tests/lineage.sql 2>&1 >/dev/null) && status=qua || status=lỗi
+check "Nguồn dữ liệu: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
+[[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
+
 # Quét mã độc (clamav): tệp thử EICAR bị từ chối và không để lại gì trong CSDL hay kho tệp. Chuỗi EICAR ghép
 # từ hai nửa lúc chạy để chính tệp này không bị phần mềm diệt virus trên máy người phát triển nhận là nhiễm.
 stored() {
