@@ -37,6 +37,11 @@ class Settings:
     keycloak_url: str
     keycloak_client: str
     keycloak_secret: str
+    # Đổi chính sách đăng nhập của đơn vị (ADR 0079): client Keycloak riêng có quyền gán vai trò cho group,
+    # tách khỏi client chỉ đọc ở trên để lần quét thông báo không cầm quyền ghi. Để trống secret thì trang
+    # "Đăng nhập" báo chưa cấu hình thay vì đoán.
+    login_client: str
+    login_secret: str
     # Giây giữa hai lần quét việc mới, hồ sơ kết thúc và việc sắp quá hạn; 0 là tắt hẳn thông báo.
     notify_interval: float
     # Việc còn hạn ít hơn chừng này giây thì báo sắp quá hạn.
@@ -71,6 +76,8 @@ settings = Settings(
     keycloak_url=_required("KEYCLOAK_ADMIN_URL"),
     keycloak_client=os.environ.get("WORKFLOW_CLIENT_ID", "mortise-workflow-api"),
     keycloak_secret=os.environ.get("WORKFLOW_CLIENT_SECRET", ""),
+    login_client=os.environ.get("LOGIN_POLICY_CLIENT_ID", "mortise-login-policy"),
+    login_secret=os.environ.get("LOGIN_POLICY_CLIENT_SECRET", ""),
     notify_interval=_seconds("NOTIFY_INTERVAL_SECONDS", "10"),
     notify_due_within=_seconds("NOTIFY_DUE_WITHIN_SECONDS", "86400"),
     notify_lookback=_seconds("NOTIFY_LOOKBACK_SECONDS", "3600"),
