@@ -58,6 +58,27 @@
                   superseded_by_passage]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
+# Kết quả của hàm tìm theo nghĩa (ADR 0080). Bảng không bao giờ có dòng; nó chỉ là kiểu trả về của hàm, nên quyền ở đây
+# là lớp lọc tenant thứ hai trên kết quả, sau lớp lọc trong chính câu tìm. Nội dung đoạn đọc qua quan hệ `passage`,
+# tức qua quyền của knowledge_passages ở trên.
+- table: { schema: platform, name: knowledge_passage_matches }
+  object_relationships:
+    - name: passage
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: knowledge_passages }
+          column_mapping: { tenant_id: tenant_id, app: app, document_id: document_id, passage_id: passage_id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [tenant_id, app, document_id, passage_id, similarity]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+
+# Hàm tìm theo nghĩa: Hasura điền `hasura_session` từ token, nên hàm lọc theo tenant của người hỏi trước khi lấy k
+# đoạn gần nhất. Hasura cho vai trò gọi hàm khi vai trò đó đọc được bảng kết quả (suy quyền hàm, mặc định của Hasura).
+- function: { schema: platform, name: search_passages }
+  configuration: { session_argument: hasura_session }
+
 # Nhật ký câu hỏi của trợ lý (ADR 0021, câu hỏi dữ liệu ADR 0027): chỉ quản trị của tenant đọc, chỉ dòng của tenant
 # mình; không ai ghi qua GraphQL, dịch vụ trợ lý ghi bằng vai trò CSDL riêng.
 - table: { schema: platform, name: assistant_questions }

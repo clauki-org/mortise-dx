@@ -13,6 +13,8 @@
 # scripts/app.sh gọi với tệp của gói: apply khi cài, untrack (bỏ đăng ký kèm quan hệ và quyền) khi gỡ. Tệp của
 # gói chỉ được khai bảng trong lược đồ của gói (database.schema trong app.yaml).
 # Trước đây seed chỉ tạo quyền, nên quyền đã có mà sai thì giữ nguyên và không ai biết.
+# Hàm (mục `function`, ADR 0080) cũng được quản lý: apply đăng ký và sửa cấu hình, check báo lệch, lint đòi
+# hàm nhận phiên của token (session_argument) để tự lọc tenant. Chỉ tệp của lõi và Tầng 2 được khai hàm.
 
 import glob
 import json
@@ -35,6 +37,7 @@ TENANT = "X-Hasura-Tenant-Id"
 RELATIONSHIPS = {"object_relationships": "object", "array_relationships": "array"}
 MANAGED = {"table"} | {f"{kind}_permissions" for kind in KINDS} | RELATIONSHIPS.keys()
 UNMANAGED = ("computed_fields",)
+FUNCTION_KEYS = {"function", "configuration"}
 
 
 def package_schema(path: str) -> str | None:
@@ -54,6 +57,8 @@ def load(files: list[str]) -> dict[tuple[str, str], dict]:
         schema = package_schema(path)
         with open(path, encoding="utf-8") as file:
             for entry in yaml.safe_load(file) or []:
+                if "function" in entry:
+                    continue
                 extra = entry.keys() - MANAGED
                 if extra:
                     raise SystemExit(
@@ -68,6 +73,30 @@ def load(files: list[str]) -> dict[tuple[str, str], dict]:
                     raise SystemExit(f"{path}: bảng {key[0]}.{key[1]} đã khai ở tệp khác")
                 tables[key] = entry
     return tables
+
+
+def load_functions(files: list[str]) -> dict[tuple[str, str], dict]:
+    """Hàm khai trong tệp, theo (lược đồ, tên). Tệp của gói không được khai hàm."""
+    functions: dict[tuple[str, str], dict] = {}
+    for path in files:
+        with open(path, encoding="utf-8") as file:
+            for entry in yaml.safe_load(file) or []:
+                if "function" not in entry:
+                    continue
+                if package_schema(path) is not None:
+                    raise SystemExit(
+                        f"{path}: gói chưa được khai hàm; chỉ core/hasura và platform/schema/hasura"
+                    )
+                extra = entry.keys() - FUNCTION_KEYS
+                if extra:
+                    raise SystemExit(
+                        f"{path}: hàm chỉ nhận function và configuration, có thêm {sorted(extra)}"
+                    )
+                key = (entry["function"]["schema"], entry["function"]["name"])
+                if key in functions:
+                    raise SystemExit(f"{path}: hàm {key[0]}.{key[1]} đã khai ở tệp khác")
+                functions[key] = entry
+    return functions
 
 
 def call(body: dict) -> dict:
@@ -92,14 +121,51 @@ def call(body: dict) -> dict:
         raise SystemExit(f"Không gọi được Hasura tại {url} ({error.reason}); kiểm tra `make ps`.") from error
 
 
-def running() -> dict[tuple[str, str], dict]:
+def default_source() -> dict:
     sources = [s for s in call({"type": "export_metadata", "args": {}})["sources"] if s["name"] == "default"]
     if not sources:
         raise SystemExit(
             "Hasura chưa có nguồn dữ liệu 'default'; kiểm tra HASURA_GRAPHQL_DATABASE_URL trong compose.yaml."
         )
-    source = sources[0]
+    return sources[0]
+
+
+def running(source: dict) -> dict[tuple[str, str], dict]:
     return {(t["table"]["schema"], t["table"]["name"]): t for t in source.get("tables", [])}
+
+
+def running_functions(source: dict) -> dict[tuple[str, str], dict]:
+    return {(f["function"]["schema"], f["function"]["name"]): f for f in source.get("functions", [])}
+
+
+def function_configuration(entry: dict | None) -> dict:
+    # Hasura xuất kèm khóa rỗng (custom_root_fields: {}) mà tệp không khai; bỏ đi để không báo lệch giả.
+    found = without_nulls((entry or {}).get("configuration") or {})
+    return {key: value for key, value in found.items() if value not in ({}, [])}
+
+
+def function_plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]:
+    """Lệnh đăng ký hàm và mô tả chỗ lệch. Cấu hình khác thì bỏ đăng ký rồi đăng ký lại: Hasura không sửa
+    cấu hình tại chỗ. Hàm đăng ký mà không khai chỉ được báo, như bảng."""
+    actions, drift = [], []
+    for key, entry in declared.items():
+        function = {"schema": key[0], "name": key[1]}
+        want = function_configuration(entry)
+        have = function_configuration(current.get(key))
+        if key in current and want == have:
+            continue
+        drift.append(
+            f"{key[0]}.{key[1]}: hàm {'khác cấu hình khai báo' if key in current else 'chưa đăng ký'}"
+        )
+        if key in current:
+            actions.append(
+                {"type": "pg_untrack_function", "args": {"source": "default", "function": function}}
+            )
+        args = {"source": "default", "function": function, "configuration": want}
+        actions.append({"type": "pg_track_function", "args": args})
+    for key in sorted(current.keys() - declared.keys()):
+        drift.append(f"{key[0]}.{key[1]}: Hasura đăng ký hàm này nhưng không có trong khai báo")
+    return actions, drift
 
 
 def permissions(entry: dict | None, kind: str) -> dict[str, dict]:
@@ -224,6 +290,16 @@ def scoped(rule: object) -> bool:
 RULES = {"select": ("filter",), "insert": ("check",), "update": ("filter", "check"), "delete": ("filter",)}
 
 
+def lint_functions(functions: dict) -> list[str]:
+    # Không nhận phiên thì hàm không biết tenant của người hỏi: nó chỉ lọc được sau khi đã chọn dòng,
+    # qua quyền của bảng kết quả, và LIMIT trong hàm có thể toàn là dòng của tenant khác.
+    return [
+        f"{schema}.{name}: hàm phải khai configuration.session_argument để lọc theo tenant trong token"
+        for (schema, name), entry in functions.items()
+        if not (entry.get("configuration") or {}).get("session_argument")
+    ]
+
+
 def lint(declared: dict) -> list[str]:
     problems = []
     for (schema, name), entry in declared.items():
@@ -275,20 +351,28 @@ def main() -> int:
         return 2
     mode, files = sys.argv[1], sys.argv[2:]
     if mode == "lint":
-        declared = load(files or declaration_files(DECLARATIONS + PACKAGE_DECLARATIONS))
-        problems = lint(declared)
+        paths = files or declaration_files(DECLARATIONS + PACKAGE_DECLARATIONS)
+        declared = load(paths)
+        problems = lint(declared) + lint_functions(load_functions(paths))
         print(
             "\n".join(problems) or f"ok -- {len(declared)} bảng, mọi quyền lọc theo tenant", file=sys.stderr
         )
         return 1 if problems else 0
-    current = running()
+    source = default_source()
+    current = running(source)
     if mode == "untrack":
         if not files:
             print("untrack cần tệp khai báo của gói, để không bỏ đăng ký bảng của lõi.", file=sys.stderr)
             return 2
         return untrack(load(files), current)
-    declared = load(files or declaration_files(DECLARATIONS) + installed_packages(current))
+    paths = files or declaration_files(DECLARATIONS) + installed_packages(current)
+    declared = load(paths)
     actions, drift = plan(declared, current)
+    # Hàm đăng ký sau bảng: Hasura chỉ nhận hàm khi bảng kết quả đã đăng ký. Gọi với tệp của gói thì không xét
+    # hàm, để cài một gói không báo lệch hàm của lõi.
+    if not files:
+        function_actions, function_drift = function_plan(load_functions(paths), running_functions(source))
+        actions, drift = actions + function_actions, drift + function_drift
     if mode == "check":
         print("\n".join(drift), file=sys.stderr)
         return 1 if drift else 0
