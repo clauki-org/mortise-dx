@@ -130,6 +130,10 @@ class Settings:
     hybrid_min_score: float
     # Số ứng viên hàm tìm trả về (k).
     vector_candidates: int
+    # Thời gian chờ tính véc-tơ câu hỏi, giây: ngắn, vì cộng với thời gian sinh vẫn phải dưới thời gian chờ
+    # của cổng; quá giờ thì tìm theo từ khóa. Đoạn văn bản (embed_cli.py) chờ theo
+    # ASSISTANT_TIMEOUT_SECONDS.
+    embed_query_timeout: float
     # Thư mục contracts/ gắn chỉ đọc (compose.yaml): bản mô tả, ví dụ và schema để soạn và kiểm bản nháp.
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
@@ -169,6 +173,7 @@ settings = Settings(
     hybrid_weight=_optional_number("ASSISTANT_HYBRID_WEIGHT", 0.5),
     hybrid_min_score=_optional_number("ASSISTANT_HYBRID_MIN_SCORE", 0.5),
     vector_candidates=int(_optional_number("ASSISTANT_VECTOR_CANDIDATES", 20)),
+    embed_query_timeout=_optional_number("ASSISTANT_EMBED_TIMEOUT_SECONDS", 10),
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
 )

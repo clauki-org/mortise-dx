@@ -53,7 +53,8 @@ class OllamaEmbedder:
         # truncate: đoạn dài hơn cửa sổ của mô hình bị cắt thay vì làm hỏng cả lô.
         body = {"model": self.info.model, "input": texts, "truncate": True}
         try:
-            response = self._client.post("/api/embed", json=body, timeout=settings.timeout_seconds)
+            timeout = settings.embed_query_timeout if kind == "query" else settings.timeout_seconds
+            response = self._client.post("/api/embed", json=body, timeout=timeout)
             payload = response.json()
         except (httpx.HTTPError, ValueError) as error:
             raise EmbeddingUnavailable(f"không gọi được Ollama ({error}); bật bằng make ai-up") from error

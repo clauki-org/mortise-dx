@@ -110,3 +110,20 @@ def test_cli_rejects_bad_input(monkeypatch):
     monkeypatch.setattr("sys.stdin", io.StringIO("không phải JSON"))
     assert embed_cli.main(["passages"]) == 2
     assert embed_cli.main(["other"]) == 2
+
+
+def test_question_waits_only_the_short_embedding_timeout():
+    seen: list[httpx.Request] = []
+    ollama(200, {"embeddings": [[0.1]]}, seen).embed(["câu hỏi"], "query")
+    ollama(200, {"embeddings": [[0.1]]}, seen).embed(["đoạn"], "passage")
+    assert seen[0].extensions["timeout"]["read"] == settings.embed_query_timeout
+    assert seen[1].extensions["timeout"]["read"] == settings.timeout_seconds
+
+
+def test_slow_model_is_unavailable():
+    def slow(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out")
+
+    client = httpx.Client(base_url="http://ollama.invalid", transport=httpx.MockTransport(slow))
+    with pytest.raises(EmbeddingUnavailable):
+        OllamaEmbedder(INFO, client).embed(["a"], "query")
