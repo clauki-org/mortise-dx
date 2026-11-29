@@ -765,6 +765,28 @@ processes: [supply-request]
 actions: [{ form: receipts, label: Lập }]
 YAML
 echo "ok -- 2 nút tạo mới sai bị check-create-actions.py từ chối đúng luật"
+# brand.css của trang đăng nhập (scripts/login-brand.py, ADR 0076): khẩu hiệu là chữ của bản cài viết thành chuỗi CSS,
+# nên \, ", xuống dòng, <, >, & phải thành mã hex, kẻo một khẩu hiệu đóng chuỗi sớm và chèn được khai báo CSS khác.
+# Hình minh họa lạ thì không ghi biến hình (mortise.css dùng geometric), không khai màu phụ thì không ghi màu nhấn.
+# Danh sách hình của tệp phải trùng enum của schema, kẻo hình mới của schema không bao giờ tới trang đăng nhập.
+login_brand=$(printf '%s' '{"name": "x", "short_name": "x", "color": "blue",
+  "welcome": {"tagline": "Nhà \"A\" \\ <b>&\nc", "illustration": "quoc-huy"}}' |
+  python3 scripts/login-brand.py /dev/stdin /dev/stdout 2>&1)
+want_tagline='  --mortise-tagline: "Nhà \22 A\22  \5c  \3c b\3e \26 \a c";'
+if ! grep -qxF -- "$want_tagline" <<<"$login_brand" || grep -q -- '--mortise-illustration\|--mortise-accent' \
+  <<<"$login_brand" || ! grep -qF "hình minh họa 'quoc-huy'" <<<"$login_brand"; then
+  echo "login-brand.py phải thoát khẩu hiệu thành: $want_tagline, bỏ hình lạ và màu nhấn khi không có màu phụ." >&2
+  echo "Đang nhận: $login_brand" >&2
+  exit 1
+fi
+schema_illustrations=$(jq -c '."$defs".welcome.properties.illustration.enum' contracts/branding.schema.json)
+script_illustrations=$(sed -n 's/^ILLUSTRATIONS = (\(.*\))$/[\1]/p' scripts/login-brand.py | jq -c .)
+if [[ "$schema_illustrations" != "$script_illustrations" ]]; then
+  echo "ILLUSTRATIONS của scripts/login-brand.py (${script_illustrations:-không đọc được}) khác enum" \
+    "welcome.illustration của contracts/branding.schema.json ($schema_illustrations)." >&2
+  exit 1
+fi
+echo "ok -- login-brand.py thoát khẩu hiệu thành chuỗi CSS an toàn, danh sách hình trùng schema"
 # Biểu mẫu khai trong danh mục (ADR 0054): danh mục mẫu của hợp đồng phải qua với bảng quyền mẫu dưới đây; mỗi danh mục
 # sai đọc từ stdin phạm đúng một luật của quyền update hay của cột nối về cha, lỗi đúng từng ký tự.
 catalog_form_tables='- table: { schema: app_example, name: items }
