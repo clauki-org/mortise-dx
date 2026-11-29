@@ -45,6 +45,7 @@ plugins:
   - fault-injection
   - limit-count
   - response-rewrite
+  - proxy-rewrite
   - prometheus
 
 # Plugin prometheus (bật cho mọi route ở global_rules trong apisix.yaml) xuất số liệu ở một cổng riêng 9091, không qua
