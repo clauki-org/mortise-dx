@@ -40,9 +40,10 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 
 ## 2–6 phút: luồng của xã
 
-1. Cửa sổ A (`user.a`): "Trang chủ" có ô của gói "Cơ sở vật chất xã" và "Kho". Mở "Bảng điều hành": diện tích được
-   phép, đang dùng, phần vượt của xã Thanh Đông. Bấm "Xem cách tính" dưới một số để thấy cách tính và câu truy vấn
-   (`dashboard.spec.ts`).
+1. Cửa sổ A (`user.a`): "Trang chủ" có một ô cho mỗi gói: "Cơ sở vật chất xã", "Kho" và ba gói văn phòng. Ở ô "Chọn
+   ứng dụng" đầu menu bên, chọn "Cơ sở vật chất xã": menu chỉ còn mục của gói này, chia nhóm theo loại trang. Mở "Bảng
+   điều hành": diện tích được phép, đang dùng, phần vượt của xã Thanh Đông. Bấm "Xem cách tính" dưới một số để thấy
+   cách tính và câu truy vấn (`dashboard.spec.ts`).
 2. Mở "Cơ sở nhà, đất", bấm mã `TS-A1` (Trụ sở UBND xã Thanh Đông). Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí.
    Bấm "Lập hồ sơ rà soát": hộp thoại ghi tên cơ sở và phần vượt của xã; bấm "Gửi" (`record.spec.ts`).
 3. Cửa sổ B (`manager.a`): chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông, bấm dòng mới: màn hình
@@ -53,8 +54,9 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
    (`tasks.spec.ts`).
 5. Cửa sổ A: mở "Hồ sơ rà soát đã lập", mở hồ sơ vừa lập: bước đã qua, bước đang chờ; không có ý kiến hay tên người
    duyệt (`cases.spec.ts`).
-6. Đăng xuất cửa sổ B, đăng nhập `leader.tinh` (tỉnh): "Bảng điều hành" và "Bản đồ trụ sở" hiện số và trụ sở của các
-   xã con, không đọc được bảng cơ sở của xã (`dashboard.spec.ts`, `map.spec.ts`).
+6. Đăng xuất cửa sổ B, đăng nhập `leader.tinh` (tỉnh), chọn "Cơ sở vật chất xã" ở ô "Chọn ứng dụng": "Bảng điều hành"
+   và "Bản đồ trụ sở" hiện số và trụ sở của các xã con, không đọc được bảng cơ sở của xã (`dashboard.spec.ts`,
+   `map.spec.ts`).
 
 - Nếu hỏng: chuông không lên số thì mở "Việc của tôi" ở cửa sổ B; hồ sơ vẫn ở đó. Đăng nhập OTP bị từ chối thì chờ
   sang khung 30 giây mới rồi chạy lại `make otp`.
@@ -62,18 +64,19 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 ## 6–11 phút: cùng mã nguồn, org khác
 
 1. Đặt cửa sổ A và D cạnh nhau. Hai bản cài chạy cùng một mã nguồn, khác `preset.yaml`: tên, màu, bo góc ở thanh trên
-   khác nhau (`branding.json` của hai mẫu); menu của A có "Cơ sở vật chất xã" và "Kho", menu của D có "Kho" và "Vận
-   hành hiện trường".
-2. Gói Kho dùng ở cả hai: ở A và D mở "Kho", mở một kho để thấy tồn kho do CSDL tính. Cùng gói, dữ liệu riêng của từng
-   org.
-3. Cửa sổ D (`admin.dmt`): nhóm "Chung", "Ứng dụng". Gạt tắt "Vận hành hiện trường": nhóm của gói biến mất khỏi menu
-   và trang chủ. Gạt bật lại: hiện như cũ, dữ liệu không mất (`apps-page.spec.ts` kiểm cùng hành vi với một gói bất kỳ trên bản cài chính quyền).
-4. Cửa sổ C (`admin.tinh`): mở "Tổng quan", bấm "Chỉnh sửa". Ở "Kiểu của khối "Cơ sở nhà, đất"" chọn "Kanban", bấm
-   "Lưu".
+   khác nhau (`branding.json` của hai mẫu). Mở ô "Chọn ứng dụng" ở cả hai: A có "Cơ sở vật chất xã" và "Kho", D có
+   "Kho" và "Vận hành hiện trường"; cả hai có ba gói văn phòng "Giao việc", "Bảng tin nội bộ", "Ổ đĩa đơn vị".
+2. Gói Kho dùng ở cả hai: ở A và D chọn ứng dụng "Kho" (trang đầu là danh mục "Kho"), mở một kho để thấy tồn kho do
+   CSDL tính. Cùng gói, dữ liệu riêng của từng org.
+3. Cửa sổ D (`admin.dmt`): nhóm "Chung", "Ứng dụng". Gạt tắt "Vận hành hiện trường": gói biến mất khỏi ô "Chọn ứng
+   dụng" và trang chủ. Gạt bật lại: hiện như cũ, dữ liệu không mất (`apps-page.spec.ts` kiểm cùng hành vi với một gói
+   bất kỳ trên bản cài chính quyền).
+4. Cửa sổ C (`admin.tinh`): chọn ứng dụng "Cơ sở vật chất xã", mở "Tổng quan", bấm "Chỉnh sửa". Ở "Kiểu của khối "Cơ
+   sở nhà, đất"" chọn "Kanban", bấm "Lưu".
 5. Vẫn ở C: mở "Cơ sở nhà, đất", bấm "Chỉnh sửa", đổi "Nhãn của cột "Địa chỉ"" thành "Địa chỉ trụ sở", nhấn Enter,
    bấm "Lưu". Danh mục của tỉnh trống vì tỉnh không đọc bảng của xã; kết quả xem ở cửa sổ A.
-6. Cửa sổ A: tải lại trang. "Tổng quan" hiện khối cơ sở dạng Kanban; "Cơ sở nhà, đất" có cột "Địa chỉ trụ sở"
-   (`edit-mode.spec.ts`).
+6. Cửa sổ A: chọn lại ứng dụng "Cơ sở vật chất xã", tải lại trang. "Tổng quan" hiện khối cơ sở dạng Kanban; "Cơ sở
+   nhà, đất" có cột "Địa chỉ trụ sở" (`edit-mode.spec.ts`).
 7. Cửa sổ C: trong bảng "Chỉnh sửa trang" của "Cơ sở nhà, đất", nhóm "Trường tùy chỉnh": "Mã" `cap_cong_trinh`,
    "Nhãn" "Cấp công trình", "Kiểu" "Lựa chọn", "Các lựa chọn" hai dòng "Cấp III", "Cấp IV"; bấm "Thêm trường".
 8. Cửa sổ A: tải lại "Cơ sở nhà, đất": có cột "Cấp công trình". Mở `TS-A1`, bấm "Sửa", chọn "Cấp III", bấm "Lưu"
@@ -88,10 +91,10 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 ## 11–13 phút: quyền và trợ lý
 
 1. Cửa sổ A: thanh trên ghi đơn vị và người đăng nhập. Danh mục cơ sở chỉ có cơ sở được phân công cho `user.a`; xã Thanh
-   Tây không thấy gì của xã Thanh Đông (`catalog.spec.ts`). Nhóm "Kho" trên menu của `user.a` không có mục "Lập phiếu
-   nhập", "Lập phiếu xuất": gói chỉ cho quản trị đơn vị thấy các mục đó.
-2. Cửa sổ A: mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu m²?". Kết quả là bảng, "Xem câu truy vấn"
-   hiện đúng câu đã chạy bằng quyền của `user.a`. Không cần mô hình.
+   Tây không thấy gì của xã Thanh Đông (`catalog.spec.ts`). Ở ứng dụng "Kho", danh mục "Phiếu nhập", "Phiếu xuất" của
+   `user.a` không có nút "Lập phiếu nhập", "Lập phiếu xuất": gói chỉ cho quản trị đơn vị dùng các biểu mẫu đó.
+2. Cửa sổ A: chọn lại ứng dụng "Cơ sở vật chất xã", mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu m²?".
+   Kết quả là bảng, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Không cần mô hình.
 3. Cửa sổ A: mở "Hỏi văn bản", hỏi lần lượt, chỉ các câu đã trả lời đúng và nhanh trong
    [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md):
    - "Phòng làm việc quy định tại Nghị định là phòng theo thiết kế hay theo cơ cấu tổ chức?" (`office-room`).
@@ -117,7 +120,7 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 3. Định hướng, lấy từ các ý "Chưa có" của bảng "Đề yêu cầu và bằng chứng" và các dòng "Một phần" trong
    [status.md](status.md):
    kho lạnh chạy theo lịch, màn hình giám sát trợ lý, lịch sử bản ghi trên giao diện, thông báo qua email, cài máy chủ
-   tự kéo bản mới, trang đăng nhập theo thương hiệu.
+   tự kéo bản mới.
 
 - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
 

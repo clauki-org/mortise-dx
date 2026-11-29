@@ -32,7 +32,7 @@ phút](docs/demo.md).
 |---|---|
 | Bản cài, org | Một tổ chức chạy bản cài riêng của mình (một máy chủ, một `.env`). Trong mã, lựa chọn của org (gói bật hay tắt, phần chỉnh, trường tùy chỉnh) gắn với tenant gốc, tức tenant không có cha; quản trị org là `tenant_admin` của tenant gốc |
 | Đơn vị, tenant | Một đơn vị trong org, dữ liệu tách biệt với đơn vị khác: mỗi xã, tỉnh, công ty là một tenant. Tenant cha đọc được số tổng hợp của tenant con khi có vai trò `rollup_reader` |
-| Gói | Ứng dụng nghiệp vụ Tầng 3 ở `apps/<gói>/`; trên giao diện là trang "Ứng dụng" và một nhóm trên menu |
+| Gói | Ứng dụng nghiệp vụ Tầng 3 ở `apps/<gói>/`; trên giao diện là một ứng dụng trên ô "Chọn ứng dụng" của menu và một thẻ trên trang "Ứng dụng" |
 | Thành phần | Khả năng dùng chung Tầng 2 (danh mục, biểu mẫu, bảng điều hành, bản đồ, theo dõi hồ sơ, trợ lý), cấu hình theo schema ở `contracts/` |
 | Khối, trang | Khối là một thành phần đặt trên một trang; trang (thành phần `page`) xếp nhiều khối, mỗi khối một kiểu trình bày |
 | Công thức cài (preset) | Tệp `presets/<mẫu>/preset.yaml`: gói, thương hiệu, tenant và dữ liệu demo của một org; `make install PRESET=<mẫu>` dựng theo tệp đó |

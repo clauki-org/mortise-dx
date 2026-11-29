@@ -18,8 +18,8 @@ người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 1. Trên menu bên, nhóm "Chung", bấm "Ứng dụng".
 2. Mỗi gói đã cài là một thẻ: tên, mô tả, dòng "Cần: …" (gói phải bật trước) hay "Không cần gói nào khác", nhãn
    "Đang bật" hay "Đã tắt".
-3. Gạt công tắc của thẻ. Tắt thì nhóm menu, ô trên trang chủ và các khối của gói biến mất ở mọi đơn vị; dữ liệu của
-   gói giữ nguyên. Gạt lại thì hiện như cũ, kể cả phần đã chỉnh.
+3. Gạt công tắc của thẻ. Tắt thì gói biến mất khỏi ô "Chọn ứng dụng", cùng ô trên trang chủ và các khối của gói, ở
+   mọi đơn vị; dữ liệu của gói giữ nguyên. Gạt lại thì hiện như cũ, kể cả phần đã chỉnh.
 4. Công tắc bị khóa khi gói đang được một gói đang bật khác cần, hay gói cần một gói đang tắt; lý do ghi ngay dưới
    thẻ ("Chưa tắt được: …", "Chưa bật được: …"). CSDL từ chối thì thẻ hiện "Không đổi được trạng thái" kèm lý do.
 
@@ -30,10 +30,13 @@ Kiểm chứng: `make e2e` (`platform/web/e2e/apps-page.spec.ts`).
 
 ## Chỉnh một trang
 
-1. Mở trang cần chỉnh từ menu, ví dụ "Tổng quan" hay "Cơ sở nhà, đất" của gói cơ sở vật chất xã.
+1. Chọn ứng dụng ở ô "Chọn ứng dụng" rồi mở trang cần chỉnh trên menu, ví dụ "Tổng quan" hay "Cơ sở nhà, đất" của
+   ứng dụng "Cơ sở vật chất xã". Biểu mẫu tạo mới không có trên menu: mở bằng nút trên
+   danh sách liên quan.
 2. Bấm "Chỉnh sửa" ở góc phải phía trên trang. Bảng "Chỉnh sửa trang" mở ra, gồm các nhóm theo thành phần của trang:
    - **Mục trên menu:** ô "Tên trên menu", ô "Ẩn khỏi menu và trang chủ", nút lên, xuống, và "Kiểu hiển thị mặc định"
-     khi gói khai nhiều kiểu cho mục này.
+     khi gói khai nhiều kiểu cho mục này. Nút lên, xuống đổi chỗ với mục cùng nhóm loại trên menu (ví dụ hai danh
+     mục). Ẩn một biểu mẫu tạo mới thì nút mở nó trên danh sách cũng ẩn.
    - **Khối trên trang** (trang gồm khối): mỗi khối có "Kiểu của khối …", nút lên, xuống, "Ẩn khối …", "Gỡ khối …";
      cuối nhóm là "Khối thêm vào trang" để chọn một mục khác của cùng gói rồi bấm "Thêm khối". Trang luôn giữ ít
      nhất một khối đang hiện.
