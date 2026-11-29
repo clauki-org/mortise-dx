@@ -386,6 +386,39 @@
         "title": "DraftChoice",
         "type": "object"
       },
+      "DraftConcern": {
+        "properties": {
+          "explanation": {
+            "description": "Câu mô hình viết về chỗ chưa rõ và cách nó đã hiểu; chưa kiểm",
+            "title": "Explanation",
+            "type": "string"
+          },
+          "kind": {
+            "description": "unclear: một đoạn của nhu cầu hiểu được theo nhiều cách; contradictory: hai đoạn trái nhau",
+            "enum": [
+              "unclear",
+              "contradictory"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quotes": {
+            "description": "Đoạn của nhu cầu làm bằng chứng, dịch vụ đã kiểm có trong nhu cầu; nhận xét không đủ đoạn (một với unclear, hai với contradictory) bị bỏ",
+            "items": {
+              "type": "string"
+            },
+            "title": "Quotes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "quotes",
+          "explanation"
+        ],
+        "title": "DraftConcern",
+        "type": "object"
+      },
       "DraftFile": {
         "properties": {
           "component": {
@@ -401,7 +434,7 @@
             "title": "Component"
           },
           "content": {
-            "description": "Nội dung YAML do mô hình viết, đúng chữ, không sửa",
+            "description": "Nội dung YAML do mô hình viết, đúng chữ; riêng app.yaml của bản nháp partial là bản dịch vụ viết lại sau khi bỏ các mục đã tách ra",
             "title": "Content",
             "type": "string"
           },
@@ -453,6 +486,58 @@
           "need"
         ],
         "title": "DraftRequest",
+        "type": "object"
+      },
+      "DraftSetAside": {
+        "properties": {
+          "component": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Thành phần mục đó khai trong app.yaml của mô hình",
+            "title": "Component"
+          },
+          "files": {
+            "description": "Tệp cấu hình của mục, đúng chữ mô hình viết, để sửa tay",
+            "items": {
+              "$ref": "#/components/schemas/DraftFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "id của mục đã tách ra; null với tệp không thuộc mục nào",
+            "title": "Item"
+          },
+          "reasons": {
+            "description": "Vì sao mục bị tách ra, câu do dịch vụ viết từ lỗi khi kiểm",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item",
+          "component",
+          "files",
+          "reasons"
+        ],
+        "title": "DraftSetAside",
         "type": "object"
       },
       "ErrorBody": {
@@ -545,8 +630,16 @@
             "title": "Choices",
             "type": "array"
           },
+          "concerns": {
+            "description": "Chỗ mô hình thấy nhu cầu chưa rõ hay mâu thuẫn, chỉ khi có đoạn chép đúng từ nhu cầu",
+            "items": {
+              "$ref": "#/components/schemas/DraftConcern"
+            },
+            "title": "Concerns",
+            "type": "array"
+          },
           "files": {
-            "description": "Các tệp của bản nháp; rỗng khi refused",
+            "description": "Các tệp của bản nháp; với partial chỉ gồm phần qua bước kiểm; rỗng khi refused",
             "items": {
               "$ref": "#/components/schemas/DraftFile"
             },
@@ -565,9 +658,10 @@
             "description": "Mô hình đã soạn bản nháp"
           },
           "outcome": {
-            "description": "drafted: mọi tệp qua bước kiểm; invalid: còn lỗi, xem `problems` và `reason`; refused: mô hình nói không soạn được bằng các thành phần hiện có",
+            "description": "drafted: mọi tệp qua bước kiểm; partial: các mục còn lỗi sau lượt sửa đã được tách ra (`set_aside`), phần còn lại trong `files` qua bước kiểm; invalid: lỗi ở phần chung của app.yaml nên không tách được, xem `problems`; refused: mô hình nói không soạn được",
             "enum": [
               "drafted",
+              "partial",
               "invalid",
               "refused"
             ],
@@ -575,7 +669,7 @@
             "type": "string"
           },
           "problems": {
-            "description": "Lỗi còn lại khi kiểm; rỗng khi drafted",
+            "description": "Lỗi khi kiểm: với invalid là mọi lỗi, với partial là lỗi của phần đã tách ra; rỗng khi drafted",
             "items": {
               "$ref": "#/components/schemas/DraftProblem"
             },
@@ -591,8 +685,16 @@
                 "type": "null"
               }
             ],
-            "description": "Lý do khi invalid hay refused, hiển thị được; null khi drafted",
+            "description": "Câu tiếng Việt do dịch vụ viết cho người gửi khi partial, invalid hay refused: phần nào chưa dùng được và vì sao; lỗi của bước kiểm luôn ghi là lỗi của bản nháp. null khi drafted",
             "title": "Reason"
+          },
+          "set_aside": {
+            "description": "Mục và tệp đã tách ra kèm lý do: khi partial, và khi invalid vì mọi mục đều lỗi",
+            "items": {
+              "$ref": "#/components/schemas/DraftSetAside"
+            },
+            "title": "Set Aside",
+            "type": "array"
           },
           "to_write": {
             "description": "Tệp app.yaml khai (quy trình, luật, văn bản, bảng thẩm quyền) mà bản nháp không có; viết trước khi cài. Không làm bản nháp thành invalid",
@@ -608,6 +710,8 @@
           "reason",
           "files",
           "problems",
+          "set_aside",
+          "concerns",
           "to_write",
           "choices",
           "model",

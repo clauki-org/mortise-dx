@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import draft_contracts, draft_prompt, drafts, journal
+from app import draft_contracts, draft_prompt, draft_report, drafts, journal
 from app import model as model_module
 from app.auth import caller_from_token
 from app.config import settings
@@ -54,12 +54,19 @@ def reply(map_content: str = MAP, choices: list | None = None) -> dict:
             {"path": "map-layers/where.yaml", "content": map_content},
         ],
         "choices": choices if choices is not None else [{"item": "where", "arguments": [ARGUMENT]}],
+        "concerns": [],
         "reason": "một bản đồ",
     }
 
 
 BROKEN = reply(MAP + "no_such_key: 1\n")
-DECLINED = {"answerable": False, "files": [], "choices": [], "reason": "lý do mô hình tự viết"}
+DECLINED = {
+    "answerable": False,
+    "files": [],
+    "choices": [],
+    "concerns": [],
+    "reason": "lý do mô hình tự viết",
+}
 
 
 class FakeModel:
@@ -212,16 +219,19 @@ def test_files_the_app_declares_but_the_draft_lacks_are_listed_without_failing_i
     assert [p["path"] for p in result["to_write"]] == ["bpmn/approval.bpmn20.xml"]
 
 
-def test_draft_still_invalid_after_repair_comes_back_with_its_problems(use, rows):
+def test_draft_whose_only_item_is_still_wrong_after_repair_has_nothing_usable(use, rows):
     use(BROKEN, BROKEN)
     result = post()
     assert (result["status"], result["outcome"], result["reason"], result["attempts"]) == (
         200,
         "invalid",
-        drafts.STILL_INVALID,
+        draft_report.none_usable(1, draft_report.AFTER_REPAIR),
         2,
     )
     assert [p["path"] for p in result["problems"]] == ["map-layers/where.yaml"]
+    assert [(a["item"], [f["path"] for f in a["files"]]) for a in result["set_aside"]] == [
+        ("where", ["map-layers/where.yaml"])
+    ]
     assert [(r["outcome"], r["attempts"]) for r in rows] == [("invalid", 2)]
 
 
@@ -236,7 +246,7 @@ def test_model_that_declines_is_refused_with_the_service_reason(use):
     result = post()
     assert (result["outcome"], result["reason"], result["files"], result["choices"]) == (
         "refused",
-        drafts.MODEL_DECLINED,
+        draft_report.refused([]),
         [],
         [],
     )
@@ -264,7 +274,11 @@ def test_bad_input_is_a_400_before_the_model(use, rows, body, fragment):
 def test_timeout_in_the_repair_returns_the_first_draft(use):
     use(BROKEN, Denied(504, TOO_SLOW))
     result = post()
-    assert (result["outcome"], result["reason"], result["attempts"]) == ("invalid", drafts.NO_TIME, 1)
+    assert (result["outcome"], result["reason"], result["attempts"]) == (
+        "invalid",
+        draft_report.none_usable(1, draft_report.NO_TIME),
+        1,
+    )
 
 
 def test_no_time_left_skips_the_repair(use, monkeypatch):
@@ -272,7 +286,10 @@ def test_no_time_left_skips_the_repair(use, monkeypatch):
     ticks = iter([0.0, 10.0])
     monkeypatch.setattr(drafts, "clock", lambda: next(ticks))
     result = post()
-    assert (result["outcome"], result["reason"]) == ("invalid", drafts.NO_TIME)
+    assert (result["outcome"], result["reason"]) == (
+        "invalid",
+        draft_report.none_usable(1, draft_report.NO_TIME),
+    )
     assert len(fake.calls) == 1
 
 
@@ -315,7 +332,7 @@ def test_failed_repair_returns_the_first_draft_with_the_cause(use, rows, answer,
     use(BROKEN, answer)
     result = post()
     assert (result["status"], result["outcome"], result["attempts"]) == (200, "invalid", 1)
-    assert result["reason"] == drafts.REPAIR_FAILED.format(cause=cause.rstrip("."))
+    assert result["reason"] == draft_report.none_usable(1, draft_report.repair_failed(cause))
     assert [p["path"] for p in result["problems"]] == ["map-layers/where.yaml"]
     assert [(r["outcome"], r["attempts"]) for r in rows] == [("invalid", 1)]
 
@@ -349,3 +366,75 @@ def test_unreadable_contracts_are_a_503(use, monkeypatch):
     result = post()
     assert (result["status"], result["error"]) == (503, draft_contracts.UNREADABLE)
     assert fake.calls == []
+
+
+TWO_ITEMS = APP + "  - id: other\n    label: Khác\n    component: map\n    config: map-layers/other.yaml\n"
+
+
+def two_items(other: str) -> dict:
+    files = [{"path": "app.yaml", "content": TWO_ITEMS}, reply()["files"][1]]
+    return {**reply(), "files": files + [{"path": "map-layers/other.yaml", "content": other}]}
+
+
+def test_item_still_wrong_after_repair_is_set_aside_and_the_rest_is_returned(use, rows):
+    use(two_items("title: 1\n"), two_items("title: 1\n"))
+    result = post()
+    assert (result["outcome"], result["attempts"]) == ("partial", 2)
+    assert result["reason"] == draft_report.partial(2, 1, 0, draft_report.AFTER_REPAIR)
+    assert draft_report.NOT_THE_NEED in result["reason"]
+    assert [f["path"] for f in result["files"]] == ["app.yaml", "map-layers/where.yaml"]
+    assert [(a["item"], a["component"]) for a in result["set_aside"]] == [("other", "map")]
+    assert [c["item"] for c in result["choices"]] == ["where"]
+    assert [(r["outcome"], r["attempts"]) for r in rows] == [("partial", 2)]
+
+
+def concern(kind: str, *quotes: str) -> dict:
+    return {"kind": kind, "quotes": list(quotes), "explanation": "Mô hình hiểu theo một cách."}
+
+
+def test_blame_on_a_clear_need_without_a_quote_from_it_is_dropped(use):
+    # Nhu cầu rõ, bản nháp sai: mô hình đổ cho nhu cầu bằng đoạn không có trong nhu cầu thì lời trả không nhắc
+    # tới nhu cầu, và vẫn nói lỗi nằm ở bản nháp.
+    blame = {
+        **BROKEN,
+        "concerns": [concern("unclear", "nhu cầu không nói rõ màu"), concern("contradictory", "x")],
+    }
+    use(blame, blame)
+    result = post()
+    assert result["concerns"] == []
+    assert draft_report.NOT_THE_NEED in result["reason"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "kept"),
+    [
+        (concern("unclear", "tô màu theo trạng thái"), 1),
+        (concern("contradictory", "bản đồ các điểm", "tô màu theo trạng thái"), 1),
+        (concern("contradictory", "bản đồ các điểm", "không có trong nhu cầu"), 0),
+        (concern("contradictory", "bản đồ các điểm", "Bản đồ các điểm."), 0),
+    ],
+    ids=["unclear-one-quote", "contradictory-two-quotes", "contradictory-one-real", "same-quote-twice"],
+)
+def test_concerns_need_enough_quotes_found_in_the_need(use, raw, kept):
+    use({**reply(), "concerns": [raw]})
+    result = post()
+    assert (result["outcome"], result["reason"]) == ("drafted", None)
+    assert len(result["concerns"]) == kept
+
+
+def test_refusal_names_the_need_only_with_quotes_from_it(use):
+    use({**DECLINED, "concerns": [concern("unclear", "tô màu theo trạng thái")]})
+    result = post()
+    assert result["outcome"] == "refused"
+    assert [c["quotes"] for c in result["concerns"]] == [["tô màu theo trạng thái"]]
+    assert result["reason"] != draft_report.refused([])
+
+
+def test_concern_of_the_first_turn_is_kept_when_the_repair_drops_it(use):
+    found = concern("unclear", "tô màu theo trạng thái")
+    use({**BROKEN, "concerns": [found]}, {**reply(), "concerns": [found, found]})
+    result = post()
+    assert result["outcome"] == "drafted"
+    assert [c["quotes"] for c in result["concerns"]] == [["tô màu theo trạng thái"]]
+    use({**BROKEN, "concerns": [found]}, reply())
+    assert [c["kind"] for c in post()["concerns"]] == ["unclear"]

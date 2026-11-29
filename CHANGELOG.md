@@ -35,8 +35,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang đăng nhập bằng tiếng Việt, mang logo, màu và tên org của bản cài thay cho giao diện tiếng Anh của Keycloak;
   bản cài đã có chạy lại `make seed` ([ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
 - Trợ lý soạn bản nháp cấu hình gói cho quản trị đơn vị (`POST /v1/assistant/package-drafts`): gõ nhu cầu, nhận
-  `app.yaml` và cấu hình thành phần đã kiểm theo luật của bộ kiểm gói, kèm lập luận nối đoạn nhu cầu với công dụng
-  trong `contracts/` và danh sách tệp còn phải viết; mỗi lần soạn có một dòng nhật ký; không tự cài (ADR 0071).
+  `app.yaml` và cấu hình component đã kiểm theo luật của bộ kiểm gói, kèm lập luận và tệp còn phải viết; còn lỗi sau
+  lượt sửa thì nhận phần qua bước kiểm, mục lỗi tách riêng kèm lý do; có nhật ký; không tự cài (ADR 0071).
 
 ## [1.0.0] - 2026-11-28
 

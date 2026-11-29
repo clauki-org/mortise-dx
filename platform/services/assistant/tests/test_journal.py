@@ -12,6 +12,7 @@ import pytest
 from pg8000.exceptions import DatabaseError, InterfaceError
 
 from app import journal
+from app.draft_schemas import DraftFile, DraftProblem, PackageDraft
 from app.errors import Denied
 from app.schemas import (
     Answer,
@@ -21,10 +22,7 @@ from app.schemas import (
     DataQuery,
     DataQuestion,
     DataTable,
-    DraftFile,
-    DraftProblem,
     ModelInfo,
-    PackageDraft,
     Question,
 )
 from tests.passages import AMENDMENT, USER_A
@@ -273,6 +271,8 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
         problems=[DraftProblem(path="app.yaml", message="lỗi")],
         to_write=[],
         choices=[],
+        set_aside=[],
+        concerns=[],
         model=ModelInfo(name="m", provider="ollama", location="local", host=None),
         attempts=2,
     )

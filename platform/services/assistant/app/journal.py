@@ -16,9 +16,10 @@ from opentelemetry import trace
 from pg8000.exceptions import DatabaseError, InterfaceError
 
 from .config import settings
+from .draft_schemas import PackageDraft
 from .errors import Denied
 from .retrieval import Caller
-from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, PackageDraft, Question
+from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, Question
 
 log = logging.getLogger("assistant.journal")
 # pg8000.native không có instrumentation của OpenTelemetry: span tự viết quanh lần ghi nhật ký (ADR 0038),

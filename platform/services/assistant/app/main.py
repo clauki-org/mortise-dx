@@ -20,21 +20,13 @@ from starlette.exceptions import HTTPException
 from . import data_question, data_run, drafts, journal
 from .auth import caller_from_token
 from .config import settings
+from .draft_schemas import DraftRequest, PackageDraft
 from .errors import Denied
 from .model import Model
 from .pipeline import ask
 from .providers import configured
 from .retrieval import Caller
-from .schemas import (
-    Answer,
-    DataAnswer,
-    DataQuery,
-    DataQuestion,
-    DraftRequest,
-    ErrorBody,
-    PackageDraft,
-    Question,
-)
+from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, ErrorBody, Question
 
 # Chỉ logger của dịch vụ ở mức cấu hình; gốc để WARNING, vì httpx ghi mỗi yêu cầu ở mức INFO. Không cấu hình
 # gì thì Python chỉ in WARNING trở lên và dòng INFO của mỗi lời gọi mô hình không tới log của container.

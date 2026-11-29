@@ -3,22 +3,22 @@
 #
 # Bản nháp cấu hình gói (ADR 0071): quản trị đơn vị gõ nhu cầu; mô hình soạn app.yaml và cấu hình của từng mục
 # menu, khối từ tài liệu nền tảng, bản mô tả và ví dụ trong contracts/ (draft_prompt.py); bản nháp được kiểm
-# theo luật của bộ kiểm gói (draft_check.py); có lỗi thì mô hình được sửa một lần theo đúng lỗi đó. Dịch vụ
-# chỉ trả bản nháp, không ghi vào apps/: cấu hình hệ thống do quản trị viên tự xem rồi tự cài (`make
-# app-install`). main.py ghi nhật ký mỗi lần soạn (journal.py). Hai lời gọi mô hình chung một hạn
-# (ASSISTANT_TIMEOUT_SECONDS) và giữ lượt sinh dùng chung với các đường khác của trợ lý.
+# theo luật của bộ kiểm gói (draft_check.py); có lỗi thì mô hình được sửa một lần theo đúng lỗi đó; còn lỗi
+# thì phần lỗi được tách ra, phần qua bước kiểm vẫn trả về (draft_trim.py), kèm câu giải thích do dịch vụ viết
+# (draft_report.py). Dịch vụ chỉ trả bản nháp, không ghi vào apps/: cấu hình hệ thống do quản trị viên tự xem
+# rồi tự cài (`make app-install`). main.py ghi nhật ký mỗi lần soạn (journal.py). Hai lời gọi mô hình chung
+# một hạn (ASSISTANT_TIMEOUT_SECONDS) và giữ lượt sinh dùng chung với các đường khác của trợ lý.
 
 import logging
 import time
-import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from . import draft_check, draft_contracts, draft_prompt
+from . import draft_check, draft_contracts, draft_prompt, draft_report, draft_trim
 from .config import settings
+from .draft_schemas import DraftFile, DraftProblem, DraftRequest, DraftSetAside, PackageDraft
 from .errors import Denied
 from .model import TRUNCATED, Model, one_turn
 from .retrieval import Caller
-from .schemas import DraftArgument, DraftChoice, DraftFile, DraftProblem, DraftRequest, PackageDraft
 
 log = logging.getLogger("assistant.draft")
 
@@ -27,24 +27,12 @@ NOT_ADMIN = (
     "Chỉ quản trị đơn vị (vai trò tenant_admin) được soạn bản nháp cấu hình gói: cấu hình hệ thống cần quản "
     "trị viên chấp nhận."
 )
-# Lý do trả cho người gọi là chữ của dịch vụ, không phải `reason` của mô hình: chữ mô hình sinh không qua bước
-# kiểm nào nên không hiện cho ai.
-MODEL_DECLINED = (
-    "Mô hình không soạn được bản nháp cho nhu cầu này bằng các thành phần hiện có; mô tả cụ thể hơn các màn "
-    "hình cần có."
-)
-STILL_INVALID = "Bản nháp còn lỗi sau một lượt sửa; xem `problems` và sửa tay trước khi đặt vào apps/."
-NO_TIME = "Bản nháp có lỗi và không còn thời gian để mô hình sửa; xem `problems` và sửa tay."
-REPAIR_FAILED = "Bản nháp có lỗi và lượt sửa của mô hình hỏng ({cause}); xem `problems` và sửa tay."
 # Bản nháp có trần token sinh riêng: lời báo chung của model.py chỉ tới ASSISTANT_NUM_PREDICT, sửa số đó không
 # giúp gì.
 DRAFT_TRUNCATED = (
     "Mô hình dừng giữa chừng vì hết số token được sinh cho bản nháp; người vận hành tăng "
     "ASSISTANT_DRAFT_NUM_PREDICT (và ASSISTANT_DRAFT_NUM_CTX với Ollama) trong compose.yaml rồi chạy make up."
 )
-# Lập luận đọc được trong một lần xem; mô hình trả nhiều hơn thì giữ các lập luận đầu.
-MAX_ARGUMENTS = 3
-
 # Đồng hồ đặt tên riêng để kiểm thử hạn chung mà không phải chờ thật.
 clock = time.monotonic
 
@@ -95,7 +83,7 @@ def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progre
         return _answer(first, contracts, model, need, 1)
     remaining = deadline - clock()
     if remaining <= 0:
-        return _answer(first, contracts, model, need, 1, NO_TIME)
+        return _answer(first, contracts, model, need, 1, draft_report.NO_TIME)
     problems = [f"{p.path}: {p.message}" for p in first.checked.problems]
     try:
         content = _chat(model, draft_prompt.repair(messages, content, problems), remaining)
@@ -105,10 +93,14 @@ def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progre
         # token, trả sai dạng, API lỗi) thì người gọi nhận bản nháp đó kèm lỗi và nguyên nhân, thay vì một lỗi
         # không có gì để sửa tay. Lượt sửa có prompt dài hơn lượt đầu nên dễ bị cắt hơn.
         log.warning("Lượt sửa bản nháp cấu hình gói hỏng: %s %s", error.status, error.reason)
-        reason = NO_TIME if error.status == 504 else REPAIR_FAILED.format(cause=error.reason.rstrip("."))
-        return _answer(first, contracts, model, need, 1, reason)
+        why = draft_report.NO_TIME if error.status == 504 else draft_report.repair_failed(error.reason)
+        return _answer(first, contracts, model, need, 1, why)
     # Lượt sửa nói không soạn được thì trả bản nháp lượt đầu: dù còn lỗi, nó vẫn có ích hơn lời từ chối.
-    return _answer(first if second.declined else second, contracts, model, need, 2, STILL_INVALID)
+    # Nhận xét về nhu cầu lấy từ cả hai lượt: lượt sửa chỉ được nhắc lỗi của bước kiểm, hay bỏ mất nhận xét
+    # đúng của lượt đầu.
+    raised = first.reply["concerns"] + second.reply["concerns"]
+    chosen = first if second.declined else second
+    return _answer(chosen, contracts, model, need, 2, draft_report.AFTER_REPAIR, raised)
 
 
 def _chat(model: Model, messages: list[dict], timeout: float) -> str | None:
@@ -142,66 +134,60 @@ def _answer(
     model: Model,
     need: str,
     attempts: int,
-    invalid_reason: str = "",
+    why: str = "",
+    raised: list[dict] | None = None,
 ) -> PackageDraft:
+    """Bản nháp trả cho người gọi; `why` nói vì sao lượt cuối còn lỗi mà không sửa tiếp, `raised` là nhận xét
+    về nhu cầu của mọi lượt (mặc định: của chính lượt đó)."""
+    concerns = draft_report.concerns(turn.reply["concerns"] if raised is None else raised, need)
+    answer = {"model": model.info, "attempts": attempts, "concerns": concerns}
     if turn.declined:
-        return PackageDraft(
-            outcome="refused",
-            reason=MODEL_DECLINED,
-            files=[],
-            problems=[],
-            to_write=[],
-            choices=[],
-            model=model.info,
-            attempts=attempts,
-        )
-    checked = turn.checked
+        empty = {"files": [], "problems": [], "to_write": [], "choices": [], "set_aside": []}
+        return PackageDraft(outcome="refused", reason=draft_report.refused(concerns), **empty, **answer)
+    result = _outcome(turn, contracts, why)
+    checked = result.checked
     return PackageDraft(
-        outcome="invalid" if checked.problems else "drafted",
-        reason=invalid_reason if checked.problems else None,
+        outcome=result.outcome,
+        reason=result.reason,
         files=[
-            DraftFile(path=f["path"], component=checked.components.get(f["path"]), content=f["content"])
-            for f in turn.reply["files"]
+            DraftFile(path=path, component=checked.components.get(path), content=text)
+            for path, text in result.files
         ],
-        problems=[DraftProblem(path=p.path, message=p.message) for p in checked.problems],
+        problems=[DraftProblem(path=p.path, message=p.message) for p in result.problems],
         to_write=[DraftProblem(path=p.path, message=p.message) for p in checked.to_write],
-        choices=_choices(turn.reply["choices"], checked.items, contracts, need),
-        model=model.info,
-        attempts=attempts,
+        choices=draft_report.choices(turn.reply["choices"], checked.items, contracts, need),
+        set_aside=result.set_aside,
+        **answer,
     )
 
 
-def _choices(
-    chosen: list[dict], items: dict[str, str], contracts: draft_contracts.Contracts, need: str
-) -> list[DraftChoice]:
-    """Lập luận chọn thành phần của từng mục: đoạn nhu cầu phải có trong nhu cầu, công dụng là câu chép từ bản
-    mô tả theo mã mô hình chỉ ra; lập luận trượt một trong hai thì bị bỏ, vì phần đó là chữ mô hình bịa."""
-    said = _comparable(need)
-    by_item: dict[str, DraftChoice] = {}
-    for choice in chosen:
-        item = choice["item"]
-        component = items.get(item)
-        if component is None or item in by_item:
-            continue
-        arguments = _arguments(choice["arguments"], contracts.components[component].lines, said)
-        by_item[item] = DraftChoice(item=item, component=component, arguments=arguments)
-    return list(by_item.values())
+@dataclass(frozen=True)
+class _Outcome:
+    outcome: str
+    reason: str | None
+    files: list[tuple[str, str]]
+    checked: draft_check.Checked
+    problems: list[draft_check.Problem]
+    set_aside: list[DraftSetAside] = field(default_factory=list)
 
 
-def _arguments(arguments: list[dict], lines: dict[str, str], said: str) -> list[DraftArgument]:
-    kept: list[DraftArgument] = []
-    for argument in arguments:
-        if len(kept) == MAX_ARGUMENTS:
-            break
-        quote, code = argument["need"].strip(), argument["code"].strip().strip("[]")
-        heard = _comparable(quote)
-        if code in lines and heard and heard in said:
-            kept.append(DraftArgument(need=quote, capability=lines[code], why=argument["why"].strip()))
-    return kept
+def _outcome(turn: _Turn, contracts: draft_contracts.Contracts, why: str) -> _Outcome:
+    files = [(f["path"], f["content"]) for f in turn.reply["files"]]
+    checked = turn.checked
+    if not checked.problems:
+        return _Outcome("drafted", None, files, checked, [])
+    trimmed = draft_trim.trim(files, checked, contracts)
+    if trimmed is None:
+        return _Outcome("invalid", draft_report.invalid(why), files, checked, checked.problems)
+    set_aside = [_set_aside(part) for part in trimmed.set_aside]
+    if trimmed.nothing_left:
+        reason = draft_report.none_usable(trimmed.total, why)
+        return _Outcome("invalid", reason, files, checked, checked.problems, set_aside)
+    items = sum(1 for part in trimmed.set_aside if part.item is not None)
+    reason = draft_report.partial(trimmed.total, items, len(trimmed.set_aside) - items, why)
+    return _Outcome("partial", reason, trimmed.files, trimmed.checked, trimmed.problems, set_aside)
 
 
-def _comparable(text: str) -> str:
-    # Mô hình hiếm khi chép đúng từng byte: dạng Unicode khác (dấu tổ hợp hay dựng sẵn), hoa thường, khoảng
-    # trắng, ngoặc kép và dấu câu ở hai đầu. So sau khi bỏ những khác biệt đó, không bỏ chữ nào ở giữa.
-    folded = " ".join(unicodedata.normalize("NFC", text).casefold().split())
-    return folded.strip(" \"'“”‘’.,;:!?")
+def _set_aside(part: draft_trim.SetAside) -> DraftSetAside:
+    files = [DraftFile(path=path, component=part.component, content=text) for path, text in part.files]
+    return DraftSetAside(item=part.item, component=part.component, files=files, reasons=part.reasons)

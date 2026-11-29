@@ -159,8 +159,11 @@ với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi đ�
 và tệp cấu hình của từng mục menu, khối từ [docs/packages.md](packages.md), bản mô tả và ví dụ trong `contracts/`;
 dịch vụ kiểm theo những luật của bộ kiểm gói (`scripts/contracts.sh package`) áp được cho một gói chỉ gồm các tệp đó,
 có lỗi thì mô hình sửa một lần trong cùng hạn `ASSISTANT_TIMEOUT_SECONDS`. Phản hồi có `outcome` (`drafted`: mọi tệp
-qua bước kiểm; `invalid`: còn lỗi, xem `problems` và `reason`; `refused`: mô hình nói không soạn được), `files`
-(đường dẫn trong gói, thành phần, nội dung YAML), `problems`, `to_write` (tệp `app.yaml` khai như BPMN mà bản nháp
+qua bước kiểm; `partial`: các mục còn lỗi sau lượt sửa đã được tách ra, phần còn lại qua bước kiểm; `invalid`: không
+còn phần nào dùng được; `refused`: mô hình nói không soạn được), `reason` (câu tiếng Việt do dịch vụ viết: phần nào
+chưa dùng được và vì sao), `files` (đường dẫn trong gói, thành phần, nội dung YAML; với `partial` chỉ gồm phần dùng
+được), `problems`, `set_aside` (mục, tệp và lý do của phần đã tách ra), `concerns` (chỗ mô hình thấy nhu cầu chưa rõ
+hay mâu thuẫn, chỉ khi có đoạn chép đúng từ nhu cầu), `to_write` (tệp `app.yaml` khai như BPMN mà bản nháp
 không có, viết trước khi cài), `choices` (mỗi mục một danh sách lập luận: `need` là đoạn của nhu cầu, đã kiểm có trong
 nhu cầu; `capability` là câu chép từ `contracts/<thành phần>.component.yaml`; `why` là câu mô hình viết, không qua
 bước kiểm nào), `model`, `attempts`. Bản nháp không có migration, quyền Hasura, BPMN hay văn bản nên chưa cài được

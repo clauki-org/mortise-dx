@@ -24,6 +24,8 @@ from .draft_contracts import Contracts
 APP_FILE = "app.yaml"
 # Mục của app.yaml chứa danh sách tệp mà bản nháp không viết (scripts/check-app-manifest.py kiểm có thật).
 FILE_LISTS = ("workflows", "rules", "knowledge", "authorities")
+# Đầu lời báo id trùng; draft_trim.py đọc các id sau nó để tách đúng các mục đó.
+REPEATED_IDS = "id trong menu và blocks bị trùng: "
 
 
 @dataclass(frozen=True)
@@ -114,8 +116,7 @@ def _unique_ids(entries: draft_cross.Entries, result: Checked) -> None:
     counts = Counter(item["id"] for _, item in entries if isinstance(item.get("id"), str))
     repeated = sorted(id_ for id_, count in counts.items() if count > 1)
     if repeated:
-        listed = ", ".join(repeated)
-        result.problems.append(Problem(APP_FILE, f"id trong menu và blocks bị trùng: {listed}."))
+        result.problems.append(Problem(APP_FILE, f"{REPEATED_IDS}{', '.join(repeated)}."))
 
 
 def _check_item(

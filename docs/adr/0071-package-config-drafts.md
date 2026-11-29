@@ -28,9 +28,9 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 ## Quyết định
 
 - **Đường mới `POST /v1/assistant/package-drafts`**, nhận `need` (tối đa `ASSISTANT_MAX_QUESTION_CHARS` ký tự), trả
-  `outcome` (`drafted`, `invalid`, `refused`), các tệp (đường dẫn, thành phần, nội dung YAML đúng chữ mô hình viết),
-  lỗi còn lại, tệp còn phải viết và lập luận chọn thành phần. Dịch vụ không ghi vào `apps/`: quản trị viên tự xem, tự
-  đặt vào `apps/<gói>/`, tự `make app-install`.
+  `outcome` (`drafted`, `partial`, `invalid`, `refused`), các tệp (đường dẫn, thành phần, nội dung YAML đúng chữ mô
+  hình viết), lỗi còn lại, phần đã tách ra, tệp còn phải viết, lập luận chọn thành phần và nhận xét về nhu cầu. Dịch
+  vụ không ghi vào `apps/`: quản trị viên tự xem, tự đặt vào `apps/<gói>/`, tự `make app-install`.
 - **Chỉ quản trị đơn vị** (vai trò `tenant_admin` trong token) gọi được; người khác nhận 403 trước khi mô hình chạy.
   Sửa cấu hình hệ thống là việc cần quản trị viên chấp nhận, và mỗi lần gọi tốn lượt của mô hình.
 - **Nguồn tri thức là tài liệu nền tảng và `contracts/` của bản đang chạy**, gắn chỉ đọc vào container
@@ -70,10 +70,30 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
   khỏi app.yaml, và biểu mẫu khởi tạo quy trình mất chỗ dựa.
 - **Sửa tối đa một lần, một hạn chung** (`ASSISTANT_TIMEOUT_SECONDS`), như ADR 0034: lượt sửa nhận lại bản nháp và
   đúng các lỗi khi kiểm. Vẫn lỗi, hết giờ trong lượt sửa, lượt sửa hỏng (bị cắt vì hết token, trả sai dạng, API lỗi)
-  hay lượt sửa nói không soạn được thì trả bản nháp còn lỗi (`invalid`, mã 200), lý do ghi nguyên nhân; lượt sửa có
-  prompt dài hơn lượt đầu nên dễ bị cắt hơn, và trả lỗi thì quản trị mất cả bản nháp để sửa tay. Trần token sinh riêng
-  `ASSISTANT_DRAFT_NUM_PREDICT` (4.000); hết trần thì lời báo chỉ đúng biến này. Với Ollama, `ASSISTANT_DRAFT_NUM_CTX`
-  đặt cửa sổ ngữ cảnh đủ cho prompt của lượt sửa cộng trần token sinh, để prompt không bị cắt lặng lẽ.
+  hay lượt sửa nói không soạn được thì dùng bản nháp của lượt cuối (mã 200); lượt sửa có prompt dài hơn lượt đầu nên
+  dễ bị cắt hơn, và trả lỗi thì quản trị mất cả bản nháp. Trần token sinh riêng `ASSISTANT_DRAFT_NUM_PREDICT` (4.000);
+  hết trần thì lời báo chỉ đúng biến này. Với Ollama, `ASSISTANT_DRAFT_NUM_CTX` đặt cửa sổ ngữ cảnh đủ cho prompt của
+  lượt sửa cộng trần token sinh, để prompt không bị cắt lặng lẽ.
+- **Còn lỗi sau lượt sửa thì giữ phần dùng được** (`partial`): dịch vụ bỏ khỏi `app.yaml` các mục menu hay khối có lỗi
+  và tệp không thuộc mục nào, rồi kiểm lại bằng chính bước kiểm của bản nháp, lặp tới khi phần còn lại hết lỗi, vì bỏ
+  một mục có thể làm mục khác trỏ tới nó sai (khối trên trang, khối trong chi tiết dòng, `record`, thẻ số). `files`
+  chỉ gồm phần đó, nên đặt vào `apps/` là qua bước kiểm như bản `drafted`; `app.yaml` là bản dịch vụ viết lại, không
+  còn đúng chữ mô hình viết. Phần bị tách vào `set_aside`: mục, tệp đúng chữ mô hình viết để sửa tay, và lý do do dịch
+  vụ viết từ lỗi (lỗi schema đếm theo tệp, lỗi giữa các mục giữ nguyên câu). Mọi mục đều lỗi thì `invalid` kèm
+  `set_aside`; lỗi ở phần chung của `app.yaml` (tên gói, lược đồ, menu) không thuộc mục nào nên không tách được, cũng
+  `invalid`. Chỉ đánh dấu mục lỗi mà giữ nguyên `app.yaml` thì quản trị đơn vị phải tự sửa YAML trước khi cài, và dễ
+  sót mục trỏ tới mục lỗi.
+- **Lời trả do dịch vụ viết, và dịch vụ quyết ai sai.** `reason` là câu tiếng Việt nói phần nào chưa dùng được, vì sao
+  lượt cuối còn lỗi (sau lượt sửa, hết giờ, lượt sửa hỏng) và luôn ghi lỗi nằm ở bản nháp: mọi luật của bước kiểm nói
+  về chữ mô hình viết (YAML, tệp, mục trỏ tới nhau), nhu cầu không gây ra được. Mô hình chỉ được nói nhu cầu có vấn đề
+  qua `concerns`: `unclear` cần một đoạn, `contradictory` cần hai đoạn khác nhau, chép đúng từ nhu cầu và được kiểm
+  như `need` của lập luận; nhận xét không đủ đoạn bị bỏ, `explanation` của mô hình ghi rõ là chưa kiểm. Prompt dặn nêu
+  `concerns` không thay cho việc soạn, và dịch vụ gộp nhận xét của cả hai lượt vì lượt sửa chỉ được nhắc lỗi của bước
+  kiểm. Mô hình từ chối mà không có nhận xét nào qua kiểm thì `reason` ghi đó là nhận định chưa kiểm của trợ lý (nhu
+  cầu không phải dựng màn hình, hay cần điều component không làm được), đúng cả khi nhu cầu ngoài phạm vi lẫn khi trợ
+  lý nhầm, thay cho câu bảo người dùng mô tả cụ thể hơn. Kết quả đo với nhu cầu rõ và nhu cầu mâu thuẫn:
+  [docs/assistant-eval/](../assistant-eval/2026-11-29-package-draft-concerns-gemini-3.5-flash-lite.md). Để mô hình tự
+  viết lời giải thích thì lời đó không kiểm được, và mô hình có thể đổ lỗi cho nhu cầu khi nhu cầu đúng.
 - **Lập luận chọn thành phần nối nhu cầu với công dụng.** Mỗi mục có một tới ba lập luận: `need` là đoạn mô hình chép
   từ nhu cầu, dịch vụ kiểm có trong nhu cầu (sau khi bỏ khác biệt về dạng Unicode, hoa thường, khoảng trắng, dấu câu ở
   hai đầu); `capability` là câu chép nguyên văn từ bản mô tả của thành phần mà `app.yaml` khai cho mục đó, theo mã mô

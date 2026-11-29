@@ -16,7 +16,7 @@ CREATE TABLE platform.assistant_package_drafts (
     asked_by      text NOT NULL,
     need          text NOT NULL,
     -- failed: không trả được bản nháp vì lỗi (mô hình chưa chạy, quá giờ...); lý do nằm ở reason.
-    outcome       text NOT NULL CHECK (outcome IN ('drafted', 'invalid', 'refused', 'failed')),
+    outcome       text NOT NULL CHECK (outcome IN ('drafted', 'partial', 'invalid', 'refused', 'failed')),
     reason        text,
     files         text[] NOT NULL DEFAULT '{}',
     problem_count integer NOT NULL DEFAULT 0 CHECK (problem_count >= 0),
