@@ -1,0 +1,572 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Kiểu của trang chào cho khách (Welcome.tsx, ADR 0077), kiểu trang bìa: bìa nền đậm (sắc 9 của màu chính) mang tiêu
+ * đề lớn, nút Đăng nhập và hình minh họa của bản cài; dưới bìa là ba điểm nổi bật, danh mục ứng dụng chỉ có hình và
+ * tên; chân trang đậm chứa liên hệ, giờ làm việc, liên kết. Phần tử là HTML thường với lớp w-*, wa-*, không phải
+ * thành phần Mantine, nên cỡ chữ và khoảng cách ở đây không bị prop của Mantine đè. Màu chỉ đọc biến của theme
+ * (--mantine-*), nên mỗi bản cài mang màu của mình; các cặp chữ trên nền đậm có trong themeContrast.ts. Hình minh
+ * họa nhúng dưới dạng data: (CSP của giao diện cho img-src data:), cùng bộ với theme đăng nhập (mortise.css).
+ */
+
+.welcome {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--mantine-font-family);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+.welcome *,
+.welcome *::before,
+.welcome *::after {
+  box-sizing: border-box;
+}
+
+:where(.welcome) :is(h1, h2, p, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+:where(.welcome) ul {
+  list-style: none;
+}
+
+.welcome main {
+  flex: 1;
+}
+
+.w-container {
+  width: 100%;
+  max-width: 73.25rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Tên và logo. Logo nằm trên một nền trắng bo góc: logo vuông phủ kín nền, logo trong suốt vẫn rõ trên nền đậm. */
+.w-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.w-logo {
+  flex: none;
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 22%;
+  background: var(--mantine-color-white);
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+
+.w-logo > svg,
+.w-logo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.welcome-a {
+  --wa-deep: var(--mantine-primary-color-9);
+  --wa-deeper: color-mix(in srgb, var(--mantine-primary-color-9) 72%, #000);
+  --wa-ink: color-mix(in srgb, var(--mantine-primary-color-9) 38%, #0b0d12);
+  --wa-soft: var(--mantine-primary-color-0);
+  /* Màu nhấn: sắc 4 của màu phụ, do Welcome.tsx đặt vào --welcome-accent; bản cài không khai màu phụ thì là sắc 0 của
+   * màu chính. Chỉ vẽ hình và vạch trang trí trên nền đậm, không bao giờ là màu chữ. */
+  --wa-accent: var(--welcome-accent, var(--mantine-primary-color-0));
+}
+
+/* ---------- Bìa ---------- */
+
+/* Bìa là khối đầu của <main>, liền dưới đầu trang cùng màu. Nền chuyển từ sắc 9 ở mép trên xuống sắc 9 pha đen: mọi
+ * điểm đều tối bằng hoặc hơn sắc 9, nên chữ trắng và chữ sắc 0 đạt ít nhất tỉ số đã đo trên sắc 9. background-color
+ * là điểm sáng nhất, cho phép đo tự động. */
+.wa-cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--mantine-color-white);
+  background-color: var(--wa-deep);
+  background-image: linear-gradient(to bottom, var(--wa-deep) 0%, var(--wa-deeper) 100%);
+}
+
+/* Hình minh họa: một trong bộ cố định, chọn bằng data-illustration (welcome.illustration của bản cài); không khai thì
+ * là hình hình học. Mỗi hình có hai lớp cùng khung: lớp nền chỉ dùng trắng và đen trong suốt (::after), lớp nhấn là
+ * một mặt nạ tô bằng màu nhấn (::before). */
+.wa-cover {
+  --wa-art: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22160%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.15%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22370%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22440%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.10%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22510%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22580%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22640%22%20r%3D%22650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.06%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22160%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.15%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22300%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22370%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22440%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.10%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22510%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22580%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22650%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.06%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+  --wa-art-accent: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Ccircle%20cx%3D%22750%22%20cy%3D%22640%22%20r%3D%22230%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22470%22%20cy%3D%22340%22%20r%3D%229%22%2F%3E%3C%2Fsvg%3E");
+  --wa-fade-x: linear-gradient(to right, transparent 0, #000 22%);
+  --wa-fade-y: linear-gradient(to bottom, transparent 0, #000 5rem);
+}
+
+.wa-cover[data-illustration="horizon"] {
+  --wa-art: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22s%22%3E%3Crect%20width%3D%22900%22%20height%3D%22440%22%2F%3E%3C%2FclipPath%3E%3CclipPath%20id%3D%22l%22%3E%3Crect%20y%3D%22440%22%20width%3D%22900%22%20height%3D%22200%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23s)%22%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22185%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.20%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22255%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.18%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22325%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22395%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.14%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22465%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.12%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22535%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.10%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22605%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.08%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22675%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.06%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3Crect%20y%3D%22440%22%20width%3D%22900%22%20height%3D%22200%22%20fill%3D%22%23000%22%20fill-opacity%3D%22.2%22%2F%3E%3Cg%20clip-path%3D%22url(%23l)%22%3E%3Cpath%20d%3D%22M600%20440L-600%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L-260%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L0%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L190%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L340%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L470%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L590%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L710%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L830%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L970%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L1130%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L1340%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L1600%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M600%20440L1940%20640%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.07%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20456H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.070%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20478H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.082%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20508H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.094%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20548H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.106%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20600H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.118%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20440H900%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.34%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E");
+  --wa-art-accent: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22s%22%3E%3Crect%20width%3D%22900%22%20height%3D%22440%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%22600%22%20cy%3D%22440%22%20r%3D%22118%22%20clip-path%3D%22url(%23s)%22%2F%3E%3Crect%20x%3D%22505%22%20y%3D%22454%22%20width%3D%22190%22%20height%3D%226%22%20rx%3D%223%22%20fill-opacity%3D%220.62%22%2F%3E%3Crect%20x%3D%22525%22%20y%3D%22472%22%20width%3D%22150%22%20height%3D%226%22%20rx%3D%223%22%20fill-opacity%3D%220.5%22%2F%3E%3Crect%20x%3D%22546%22%20y%3D%22492%22%20width%3D%22108%22%20height%3D%226%22%20rx%3D%223%22%20fill-opacity%3D%220.38%22%2F%3E%3Crect%20x%3D%22567%22%20y%3D%22514%22%20width%3D%2266%22%20height%3D%226%22%20rx%3D%223%22%20fill-opacity%3D%220.28%22%2F%3E%3Crect%20x%3D%22585%22%20y%3D%22538%22%20width%3D%2230%22%20height%3D%226%22%20rx%3D%223%22%20fill-opacity%3D%220.2%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.wa-cover[data-illustration="landscape"] {
+  --wa-art: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Cpath%20d%3D%22M0%20318C70%20300%20130%20246%20214%20262S340%20330%20424%20296S552%20196%20640%20226S792%20306%20900%20262V640H0Z%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.09%22%2F%3E%3Cpath%20d%3D%22M0%20392C96%20356%20188%20326%20290%20356S452%20420%20544%20378S700%20300%20782%20330S862%20372%20900%20350V640H0Z%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.12%22%2F%3E%3Cpath%20d%3D%22M0%20462C120%20424%20244%20436%20344%20462S524%20500%20624%20452S804%20408%20900%20436V640H0Z%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.15%22%2F%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514V640H0Z%22%20fill%3D%22%23000%22%20fill-opacity%3D%220.18%22%2F%3E%3Cpath%20d%3D%22M607%20384C590%20408%20650%20426%20631%20456C601%20498%20470%20524%20410%20640H570C584%20594%20712%20548%20700%20490C692%20450%20620%20424%20611%20384Z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.14%22%2F%3E%3C%2Fsvg%3E");
+  --wa-art-accent: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22900%22%20height%3D%22640%22%20viewBox%3D%220%200%20900%20640%22%3E%3Cdefs%3E%3CclipPath%20id%3D%22t%22%3E%3Cpath%20clip-rule%3D%22evenodd%22%20d%3D%22M0%200H900V640H0ZM607%20384C590%20408%20650%20426%20631%20456C601%20498%20470%20524%20410%20640H570C584%20594%20712%20548%20700%20490C692%20450%20620%20424%20611%20384Z%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23t)%22%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514%22%20transform%3D%22translate(0%200)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.95%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514%22%20transform%3D%22translate(0%2016)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.78%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514%22%20transform%3D%22translate(0%2034)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.61%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514%22%20transform%3D%22translate(0%2054)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.44%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20548C150%20500%20300%20512%20424%20544S652%20588%20900%20514%22%20transform%3D%22translate(0%2076)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.27%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20462C120%20424%20244%20436%20344%20462S524%20500%20624%20452S804%20408%20900%20436%22%20transform%3D%22translate(0%200)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.62%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20462C120%20424%20244%20436%20344%20462S524%20500%20624%20452S804%20408%20900%20436%22%20transform%3D%22translate(0%2014)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.44%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M0%20462C120%20424%20244%20436%20344%20462S524%20500%20624%20452S804%20408%20900%20436%22%20transform%3D%22translate(0%2030)%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.26%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+}
+
+/* Hình nằm bên phải cột chữ, mờ dần về mép trên và mép trái: cột chữ rộng tối đa 39rem tính từ mép khung, nên mép
+ * trái của hình (giữa trang + 5rem, hoặc 41.5rem khi khung co) luôn ở ngoài cột chữ. Chữ của bìa vì vậy chỉ đứng trên
+ * nền trơn. */
+.wa-cover::before,
+.wa-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 max(50% + 5rem, 41.5rem);
+  pointer-events: none;
+}
+
+.wa-cover::after {
+  z-index: -2;
+  background: var(--wa-art) 68% bottom / cover no-repeat;
+  mask-image: var(--wa-fade-x), var(--wa-fade-y);
+  mask-composite: intersect;
+}
+
+.wa-cover::before {
+  z-index: -1;
+  background: var(--wa-accent);
+  mask-image: var(--wa-art-accent), var(--wa-fade-x), var(--wa-fade-y);
+  mask-position:
+    68% bottom,
+    0 0,
+    0 0;
+  mask-size:
+    cover,
+    100% 100%,
+    100% 100%;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+
+/* Đầu trang trơn màu sắc 9, liền với mép trên của bìa. */
+.wa-top {
+  background: var(--wa-deep);
+  color: var(--mantine-color-white);
+}
+
+.wa-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 1.5rem;
+}
+
+.wa-top .w-brand {
+  font-size: 1.0625rem;
+}
+
+.wa-nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.wa-nav a {
+  color: var(--mantine-color-white);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  padding-block: 0.375rem;
+  border-bottom: 2px solid transparent;
+}
+
+.wa-nav a:hover {
+  border-bottom-color: var(--wa-accent);
+}
+
+.wa-hero {
+  padding-block: 5.5rem 7.5rem;
+}
+
+.wa-hero-text {
+  max-width: 39rem;
+}
+
+.wa-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  color: var(--wa-soft);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.wa-eyebrow::before {
+  content: "";
+  flex: none;
+  width: 2rem;
+  height: 2px;
+  background: var(--wa-accent);
+}
+
+.wa-hero h1 {
+  font-size: clamp(2.125rem, 1.2rem + 3.6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.wa-intro {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  color: var(--wa-soft);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.wa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: 2.5rem;
+}
+
+/* Nút duy nhất của trang mang chữ "Đăng nhập" (e2e tìm theo vai trò và tên này). */
+.wa-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem 0 1.75rem;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-white);
+  color: var(--wa-deep);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.18);
+}
+
+.wa-signin:hover {
+  background: var(--wa-soft);
+}
+
+/* Vòng tiêu điểm trắng: chữ của nút là sắc 9, vòng theo màu chữ sẽ chìm vào nền bìa. */
+.welcome-a .wa-signin:focus-visible {
+  outline-color: var(--mantine-color-white);
+}
+
+.wa-link {
+  color: var(--mantine-color-white);
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+.welcome-a :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- Ba điểm nổi bật ---------- */
+
+.wa-points {
+  padding-block: 4.5rem;
+  background: var(--mantine-color-white);
+}
+
+.wa-points ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 2.5rem 3.5rem;
+}
+
+.wa-points li {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--mantine-color-gray-3);
+  position: relative;
+}
+
+/* Vạch màu chính trên đường kẻ, cùng nhịp với vạch của dòng tên trên bìa. */
+.wa-points li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 3rem;
+  height: 3px;
+  background: var(--mantine-primary-color-filled);
+}
+
+.wa-num {
+  display: block;
+  margin-bottom: 0.875rem;
+  color: var(--mantine-color-anchor);
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+.wa-points h2 {
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.wa-points p {
+  margin-top: 0.5rem;
+  color: var(--mantine-color-dimmed);
+}
+
+/* ---------- Ứng dụng: danh mục chỉ có tên ---------- */
+
+.wa-apps {
+  padding-block: 4.5rem 5rem;
+  background: var(--mortise-page-background);
+  border-top: 1px solid var(--mantine-color-gray-3);
+}
+
+.wa-apps-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 2.5rem 4rem;
+  align-items: start;
+}
+
+.wa-apps h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.wa-apps h2 + p {
+  margin-top: 0.75rem;
+  max-width: 22rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.wa-apps ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 3rem;
+  border-top: 1px solid var(--mantine-color-gray-4);
+}
+
+.wa-apps li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.125rem;
+  border-bottom: 1px solid var(--mantine-color-gray-4);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.wa-apps li > svg {
+  flex: none;
+  color: var(--mantine-color-anchor);
+}
+
+/* ---------- Chân trang: liên hệ, giờ làm việc, liên kết ---------- */
+
+.wa-footer {
+  border-top: 3px solid var(--wa-accent);
+  padding-block: 4rem 1.75rem;
+  background: var(--wa-ink);
+  color: var(--mantine-color-white);
+  --wa-muted: color-mix(in srgb, #fff 72%, var(--wa-ink));
+}
+
+.wa-footer-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem 3rem;
+}
+
+.wa-footer-grid > * {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+
+.wa-footer-grid > .wa-footer-brand {
+  flex: 1.2 1 15rem;
+}
+
+.wa-footer-grid > .wa-footer-contacts {
+  flex: 1.5 1 17rem;
+}
+
+.wa-footer-brand .w-brand {
+  align-items: flex-start;
+  font-size: 1.125rem;
+  max-width: 17rem;
+}
+
+.wa-footer-brand .w-brand-name {
+  padding-top: 0.3rem;
+}
+
+.wa-footer h2 {
+  margin-bottom: 0.875rem;
+  color: var(--wa-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wa-footer dl,
+.wa-footer-grid ul {
+  display: grid;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.wa-footer dt {
+  color: var(--wa-muted);
+  font-size: 0.8125rem;
+}
+
+.wa-footer dd {
+  overflow-wrap: anywhere;
+}
+
+.wa-footer-link {
+  color: var(--mantine-color-white);
+  text-underline-offset: 0.2em;
+}
+
+/* Hai ghi chú cuối trang là hai phần tử cách nhau bằng khoảng trống, không nối bằng dấu chấm giữa. */
+.wa-footer-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+}
+
+.wa-footer-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  color: var(--wa-muted);
+  font-size: 0.8125rem;
+}
+
+/* ---------- Màn hình hẹp ---------- */
+
+@media (max-width: 62em) {
+  /* Hình thành một dải dưới chữ thay vì nằm cạnh chữ; khoảng đệm dưới của phần chào chừa chỗ cho dải. Dải cao theo bề
+   * ngang để mặt trời không bị cắt ở máy tính bảng. */
+  .wa-cover {
+    --wa-strip: clamp(12rem, 40vw, 24rem);
+    --wa-fade-x: linear-gradient(#000, #000);
+    --wa-fade-y: linear-gradient(to bottom, transparent 0, #000 14%);
+  }
+
+  .wa-hero {
+    padding-block: 4rem calc(var(--wa-strip) + 2rem);
+  }
+
+  .wa-cover::before,
+  .wa-cover::after {
+    inset: auto 0 0 0;
+    height: var(--wa-strip);
+  }
+
+  .wa-apps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48em) {
+  .w-container {
+    padding-inline: 1.25rem;
+  }
+
+  .wa-top-row {
+    padding-block: 1.125rem;
+  }
+
+  .wa-top .w-logo {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .wa-nav {
+    display: none;
+  }
+
+  .wa-hero {
+    padding-block: 2.25rem calc(var(--wa-strip) + 1.5rem);
+  }
+
+  .wa-eyebrow {
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .wa-intro {
+    margin-top: 1.125rem;
+    font-size: 1rem;
+  }
+
+  .wa-actions {
+    margin-top: 1.75rem;
+  }
+
+  .wa-signin {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .wa-points,
+  .wa-apps {
+    padding-block: 3rem;
+  }
+
+  .wa-points ul {
+    gap: 2rem;
+  }
+
+  .wa-apps h2 {
+    font-size: 1.625rem;
+  }
+
+  .wa-apps ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wa-apps li {
+    font-size: 1.0625rem;
+  }
+
+  .wa-footer {
+    padding-block: 3rem 1.5rem;
+  }
+
+  .wa-footer-grid {
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .wa-footer-grid > *,
+  .wa-footer-grid > .wa-footer-brand,
+  .wa-footer-grid > .wa-footer-contacts {
+    flex: none;
+  }
+
+  .wa-footer-base {
+    margin-top: 2.5rem;
+  }
+}

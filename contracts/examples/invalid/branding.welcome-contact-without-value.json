@@ -1,0 +1,8 @@
+{
+  "name": "Cổng số Tỉnh Thanh Lam",
+  "short_name": "Tỉnh Thanh Lam",
+  "color": "blue",
+  "welcome": {
+    "contacts": [{ "label": "Điện thoại" }]
+  }
+}

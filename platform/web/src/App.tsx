@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Điểm vào sau khi khởi động: chưa đăng nhập thì mời đăng nhập qua Keycloak; đã đăng nhập thì dựng các màn hình
-// theo đường dẫn (React Router) trong khung trang, với client GraphQL và bộ nhớ đệm REST dùng chung.
+// Điểm vào sau khi khởi động: chưa đăng nhập thì hiện trang chào của bản cài (Welcome.tsx), có nút đăng nhập qua
+// Keycloak; đã đăng nhập thì dựng các màn hình theo đường dẫn (React Router) trong khung trang, với client GraphQL và
+// bộ nhớ đệm REST dùng chung.
 
-import { Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Button, Center, Loader, Paper, Stack } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { User } from "oidc-client-ts";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -13,7 +14,6 @@ import { Provider } from "urql";
 import { AppsPage } from "./AppsPage";
 import { ApiError } from "./api";
 import { CALLBACK_PATH, userManager } from "./auth";
-import { Brand } from "./Brand";
 import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
@@ -24,6 +24,7 @@ import { type Session, SessionContext } from "./session";
 import { TaskList } from "./TaskList";
 import { TaskScreen } from "./TaskScreen";
 import { useAuth } from "./useAuth";
+import { WelcomePage } from "./Welcome";
 
 // Nhớ trang đang mở (ví dụ đường dẫn tới một việc được gửi qua tin nhắn) để đăng nhập xong quay lại đúng trang đó.
 // Đang ở /callback (đăng nhập vừa lỗi) thì không nhớ: quay lại đó sẽ xử lý lại mã đăng nhập đã dùng.
@@ -67,7 +68,7 @@ const createRouter = () =>
 const retry = (failures: number, error: Error) =>
   failures < 3 && (!(error instanceof ApiError) || error.status === 0 || error.status >= 500);
 
-// Khung chung cho các màn hình trước khi đăng nhập: một thẻ giữa nền trang của bản cài.
+// Khung của màn hình lỗi đăng nhập: một thẻ giữa nền trang của bản cài.
 function Gate({ children }: { children: ReactNode }) {
   return (
     <Center mih="100vh" bg="var(--mortise-page-background)" p="md">
@@ -97,21 +98,7 @@ export function App() {
         </Gate>
       );
     case "signed-out":
-      return (
-        <Gate>
-          <div>
-            <Title order={1} size="h2">
-              <Brand />
-            </Title>
-            <Text c="dimmed" size="sm">
-              Đăng nhập bằng tài khoản do đơn vị cấp để xem và xử lý việc.
-            </Text>
-          </div>
-          <Button size="md" onClick={signIn}>
-            Đăng nhập
-          </Button>
-        </Gate>
-      );
+      return <WelcomePage onSignIn={signIn} />;
     case "signed-in":
       return <SignedIn user={auth.user} />;
   }

@@ -78,6 +78,12 @@ ensure_login_brand() {
     core/keycloak/themes/mortise/login/resources/css/brand.css
 }
 
+# Thư mục danh sách ứng dụng của trang chào mà web gắn vào (ADR 0077): thiếu thì Docker tạo thuộc root và seed không
+# ghi được, thiếu tệp thì smoke báo lỗi trên checkout mới chưa seed.
+ensure_welcome_apps() {
+  scripts/welcome-apps.sh ensure
+}
+
 # URL công khai trên máy cục bộ phải mang đúng cổng APISIX mở ra máy chủ: lệch nhau thì Keycloak cấp token và chuyển
 # hướng tới một cổng không ai nghe, lỗi chỉ hiện ra lúc đăng nhập (ADR 0058). URL của máy chủ thật thường đứng sau
 # reverse proxy với cổng khác, nên không kiểm.
@@ -102,6 +108,7 @@ main() {
       ensure_basemap_dir
       check_public_port
       ensure_login_brand
+      ensure_welcome_apps
       if no_build; then
         local services
         mapfile -t services < <(built_services)

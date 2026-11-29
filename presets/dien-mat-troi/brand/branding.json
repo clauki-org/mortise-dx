@@ -2,8 +2,27 @@
   "name": "Công ty Điện mặt trời Lục Nguyên",
   "short_name": "Điện mặt trời Lục Nguyên",
   "logo": "/brand/logo.svg",
-  "color": ["#fff3e3", "#ffe8cf", "#ffd6ad", "#ffbd80", "#ffa154", "#f78731", "#e8701c", "#cc5a0e", "#ad4708", "#8f3906"],
-  "secondary_color": "indigo",
+  "color": ["#e9f9ef", "#d3f1de", "#a8e3bf", "#78d39c", "#4fc17d", "#2fa864", "#1f9152", "#157a43", "#0f6637", "#0a522b"],
+  "secondary_color": ["#fffbe0", "#fff4b8", "#ffe985", "#ffdc4d", "#ffcf1f", "#f2b900", "#cf9a00", "#a67800", "#7d5a00", "#5f4400"],
   "radius": 4,
-  "background": "tint"
+  "background": "tint",
+  "welcome": {
+    "tagline": "Vận hành điện mặt trời áp mái, từ lắp đặt đến bảo trì",
+    "intro": "Hệ thống vận hành của Công ty Điện mặt trời Lục Nguyên: lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",
+    "illustration": "horizon",
+    "highlights": [
+      { "title": "Lắp đặt và nghiệm thu", "text": "Phiếu công việc tại hiện trường, người điều phối xác nhận nghiệm thu." },
+      { "title": "Bảo trì theo sản lượng", "text": "Điểm có sản lượng thấp kéo dài thì người điều phối nhận việc sửa chữa." },
+      { "title": "Kho vật tư", "text": "Nhập, xuất, tồn kho; đề nghị cấp vật tư cần người duyệt." }
+    ],
+    "contacts": [
+      { "label": "Tổng đài", "value": "0000 000 002" },
+      { "label": "Thư điện tử", "value": "hotro@dien-mat-troi.example.invalid" }
+    ],
+    "hours": ["Tổng đài: 7:00 đến 21:00 mọi ngày", "Văn phòng: Thứ Hai đến Thứ Bảy, 8:00 đến 17:00"],
+    "links": [
+      { "label": "Trang của công ty", "url": "https://dien-mat-troi.example.invalid/" },
+      { "label": "Hướng dẫn bảo trì tại nhà", "url": "https://dien-mat-troi.example.invalid/huong-dan" }
+    ]
+  }
 }

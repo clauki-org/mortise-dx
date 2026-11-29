@@ -22,6 +22,10 @@
       "description": "Một hai câu nói gói làm gì; trang \"Ứng dụng\" của quản trị org và ô chuyển app hiện dưới tên gói (ADR 0065, ADR 0078)",
       "$ref": "#/$defs/text"
     },
+    "icon": {
+      "description": "Ý nghĩa của biểu tượng đứng trên thẻ của gói ở trang chào cho khách (ADR 0077): tòa nhà, kho hàng, danh sách việc, bảng tin, thư mục, dụng cụ, giấy tờ, biểu đồ. Khung giao diện chọn hình theo ý nghĩa này; bỏ trống thì thẻ dùng hình chung. Danh mục riêng với icon của mục menu.",
+      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+    },
     "requires": {
       "description": "Mã các gói mà gói này cần để chạy đúng. Bộ cài từ chối cài khi gói cần chưa cài và từ chối gỡ gói mà gói khác cần; quản trị org không tắt được gói mà gói đang bật khác cần, không bật được gói khi gói nó cần đang tắt (ADR 0065).",
       "type": "array",

@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mortise.invalid/contracts/branding.schema.json",
   "title": "Thương hiệu của bản cài",
-  "description": "Tệp /branding.json mà giao diện đọc trước lần vẽ đầu (ADR 0043, bộ biến giao diện của ADR 0063): tên, tên ngắn, logo, màu chính, màu phụ, bo góc, phông, nền trang của đơn vị cài đặt. Bản mặc định là platform/web/brand/branding.json; người vận hành ghi đè bằng thư mục MORTISE_BRANDING_DIR. Schema chỉ kiểm dạng; tương phản của sắc độ tự khai đo khi giao diện đọc tệp (platform/web/src/themeContrast.ts). Tệp sai hay dưới AA thì giao diện bỏ cả tệp và dùng bản mặc định. Trang đăng nhập của Keycloak không đọc tệp này: `make seed` chép `name` vào tên hiển thị của realm. Logo còn làm biểu tượng tab của giao diện.",
+  "description": "Tệp /branding.json mà giao diện đọc trước lần vẽ đầu (ADR 0043, bộ biến giao diện của ADR 0063): tên, tên ngắn, logo, màu chính, màu phụ, bo góc, phông, nền trang của đơn vị cài đặt. Bản mặc định là platform/web/brand/branding.json; người vận hành ghi đè bằng thư mục MORTISE_BRANDING_DIR. Schema chỉ kiểm dạng; tương phản của sắc độ tự khai đo khi giao diện đọc tệp (platform/web/src/themeContrast.ts). Tệp sai hay dưới AA thì giao diện bỏ cả tệp và dùng bản mặc định. Trang đăng nhập của Keycloak không đọc tệp này: `make seed` chép `name` vào tên hiển thị của realm. Logo còn làm biểu tượng tab của giao diện. Trường `welcome` là nội dung trang chào cho khách chưa đăng nhập (ADR 0077); không ghi thì trang chào chỉ có tên, logo và nút Đăng nhập.",
   "type": "object",
   "required": ["name", "short_name", "color"],
   "additionalProperties": false,
   "properties": {
     "name": {
-      "description": "Tên đầy đủ: tiêu đề màn hình chờ đăng nhập, thanh trên trên màn hình rộng, tiêu đề tab trình duyệt.",
+      "description": "Tên đầy đủ: đầu trang chào cho khách chưa đăng nhập, thanh trên trên màn hình rộng, tiêu đề tab trình duyệt.",
       "type": "string",
       "minLength": 1,
       "maxLength": 80,
@@ -45,6 +45,9 @@
     "background": {
       "description": "Nền trang: xám nhạt, trắng, hay sắc 0 của màu chính (tint). Thẻ, khung, hộp thoại luôn trắng. Không ghi là gray.",
       "enum": ["gray", "white", "tint"]
+    },
+    "welcome": {
+      "$ref": "#/$defs/welcome"
     }
   },
   "$defs": {
@@ -72,6 +75,127 @@
       },
       "else": {
         "$ref": "#/$defs/shades"
+      }
+    },
+    "welcome": {
+      "description": "Nội dung trang chào công khai (ADR 0077), mọi trường tùy chọn. Ai mở địa chỉ của bản cài cũng đọc được, nên chỉ ghi thông tin công khai của org; chữ hiện nguyên văn, không nhận HTML.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intro": {
+          "description": "Đoạn giới thiệu dưới tên org.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "pattern": "\\S"
+        },
+        "note": {
+          "description": "Một dòng ở chân trang của trang chào và cuối trang đăng nhập, đứng riêng cạnh \"Vận hành trên Mortise DX\". Không ghi thì không có dòng nào.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        },
+        "tagline": {
+          "description": "Khẩu hiệu một dòng: tiêu đề của trang chào và dòng dưới tên org ở trang đăng nhập. Không ghi thì trang chào ghi \"Chào mừng đến với\" và tên ngắn.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "highlights": {
+          "description": "Tối đa ba điểm nổi bật dưới phần chào. Không ghi thì trang hiện ba điểm cố định của nền tảng.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text"],
+            "properties": {
+              "title": {
+                "description": "Tên điểm.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "text": {
+                "description": "Một câu giải thích.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 140,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "illustration": {
+          "description": "Hình minh họa trên bìa trang chào và cột trái trang đăng nhập, chọn trong bộ đóng gói cùng giao diện và theme đăng nhập. Không ghi là geometric.",
+          "enum": ["geometric", "horizon", "landscape"]
+        },
+        "contacts": {
+          "description": "Dòng liên hệ, ví dụ địa chỉ, điện thoại, thư điện tử. Hiện thành chữ, không thành liên kết.",
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": {
+                "description": "Nhãn, ví dụ Điện thoại.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "value": {
+                "description": "Giá trị.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "hours": {
+          "description": "Giờ làm việc, mỗi phần tử một dòng.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "description": "Một dòng giờ làm việc.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "\\S"
+          }
+        },
+        "links": {
+          "description": "Liên kết ra trang khác của org, mở bằng https.",
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "url"],
+            "properties": {
+              "label": {
+                "description": "Chữ của liên kết.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60,
+                "pattern": "\\S"
+              },
+              "url": {
+                "description": "Chỉ https: liên kết javascript: hay http: trên trang công khai là đường tấn công hoặc lộ người dùng qua mạng không mã hóa.",
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^https://[^\\s]+$"
+              }
+            }
+          }
+        }
       }
     }
   }

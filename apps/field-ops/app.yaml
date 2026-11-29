@@ -10,6 +10,7 @@
 
 id: field-ops
 name: Vận hành hiện trường
+icon: tool
 version: 0.1.0
 description: >-
   Khách hàng, điểm lắp đặt, thiết bị và phiếu công việc tại hiện trường; nghiệm thu cần người điều phối xác nhận; sản

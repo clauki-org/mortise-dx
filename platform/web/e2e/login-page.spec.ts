@@ -8,7 +8,7 @@
 import { expect, test } from "@playwright/test";
 
 // Trình duyệt tiếng Anh ở bề ngang điện thoại nhỏ: realm chỉ có tiếng Việt nên Accept-Language không đổi trang, và
-// thẻ đăng nhập không được tràn ngang ở 360px.
+// trang đăng nhập không được tràn ngang ở 360px.
 test.use({ locale: "en-US", viewport: { width: 360, height: 740 } });
 
 test("trang đăng nhập tiếng Việt mang tên org của bản cài, không tràn ngang", async ({ page }) => {

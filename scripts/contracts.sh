@@ -5,7 +5,8 @@
 # Hợp đồng API trong contracts/: kiểm schema và ví dụ, và giữ OpenAPI của các dịch vụ tự viết
 # (workflow-api, files-api, context-api, assistant) khớp với mã. `check` (gọi từ make check-fast) báo lỗi khi lệch; `write` (make contracts)
 # xuất lại OpenAPI sau khi đổi route hay model; `token <tệp>` (gọi từ make smoke) kiểm claim
-# của một token thật; `config <thành phần> <tệp>` (gọi từ scripts/app-deploy.py) kiểm tệp cấu hình của một thành
+# của một token thật; `public <branding | welcome-apps> <tệp>` (cũng từ make smoke) kiểm tệp công khai của trang chào;
+# `config <thành phần> <tệp>` (gọi từ scripts/app-deploy.py) kiểm tệp cấu hình của một thành
 # phần theo contracts/<thành phần>.schema.json; `assistant-data <gói | core> <tệp>` (cũng từ app-deploy.py) kiểm mục
 # `data` của cấu hình trợ lý với quyền Hasura của chủ sở hữu và chạy câu mẫu qua guard; `package <gói>` chạy mọi bước
 # kiểm của một gói, `check` gọi cho từng gói và scripts/app.sh gọi trước khi cài. Các lệnh đó gọi qua đây để
@@ -173,6 +174,15 @@ case "$mode" in
     # Không dùng -q: lỗi schema là thứ người gọi cần đọc.
     exec "${checker[@]}" "$(base_uri "contracts/$2.schema.json")" --schemafile "contracts/$2.schema.json" "$3"
     ;;
+  public)
+    # Tệp công khai của trang chào mà make smoke tải về qua cổng (ADR 0077): kiểm ở đây để phiên bản công cụ chỉ ghim
+    # ở tệp này.
+    if [[ ! "${2:-}" =~ ^(branding|welcome-apps)$ || ! -f "${3:-}" ]]; then
+      echo "Cách dùng: $0 public <branding | welcome-apps> <tệp>." >&2
+      exit 2
+    fi
+    exec "${checker[@]}" -q --schemafile "contracts/$2.schema.json" "$3"
+    ;;
   preset)
     # Mẫu cài và thư mục thương hiệu của nó (scripts/install.sh gọi trước khi cài, ADR 0058).
     if [[ ! -f "${2:-}" ]]; then
@@ -261,6 +271,7 @@ done
 # của màu trong BRAND_COLORS, một màu thêm vào schema mà quên ở đó sẽ qua mà chưa ai đo.
 "${checker[@]}" --schemafile contracts/branding.schema.json contracts/examples/branding.example.json \
   platform/web/brand/branding.json presets/*/*/branding.json
+"${checker[@]}" --schemafile contracts/welcome-apps.schema.json contracts/examples/welcome-apps.example.json
 # Mỗi danh sách giá trị của biến giao diện (ADR 0063) cũng phải trùng: themeTokens.test.tsx đo mọi tổ hợp của danh
 # sách trong branding.ts, giá trị chỉ có ở schema thì chưa ai đo.
 # $defs là tên khóa của JSON Schema, không phải biến shell.
@@ -416,17 +427,18 @@ reject contracts/seed.schema.json contracts/examples/invalid/seed.*.yaml
 reject contracts/component.schema.json contracts/examples/invalid/component.*.yaml
 reject contracts/device-message.schema.json contracts/examples/invalid/device-message.*.json
 reject contracts/branding.schema.json contracts/examples/invalid/branding.*.json
+reject contracts/welcome-apps.schema.json contracts/examples/invalid/welcome-apps.*.json
 # Các mẫu tên ở trên quyết định tệp nào được kiểm. Tệp đặt sai tên sẽ nằm trong invalid/
 # mà chưa từng bị kiểm, nên phải báo lỗi thay vì bỏ qua.
 for file in contracts/examples/invalid/*; do
   case "${file##*/}" in
     token-claims.*.json | service-token-claims.*.json | device-message.*.json | app.*.yaml | workflow.*.yaml | catalog.*.yaml | \
-    documents.*.yaml | component.*.yaml | branding.*.json | \
+    documents.*.yaml | component.*.yaml | branding.*.json | welcome-apps.*.json | \
     threshold-rule.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
     cases.*.yaml | dashboard.*.yaml | page.*.yaml) ;;
     *)
       echo "$file không được kiểm: tên phải theo mẫu" \
-        "<token-claims|service-token-claims|device-message|branding>.<lỗi>.json hoặc" \
+        "<token-claims|service-token-claims|device-message|branding|welcome-apps>.<lỗi>.json hoặc" \
         "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|authority|assistant|knowledge|seed>.<lỗi>.yaml." >&2
       exit 1
       ;;
@@ -753,6 +765,28 @@ processes: [supply-request]
 actions: [{ form: receipts, label: Lập }]
 YAML
 echo "ok -- 2 nút tạo mới sai bị check-create-actions.py từ chối đúng luật"
+# brand.css của trang đăng nhập (scripts/login-brand.py, ADR 0076): khẩu hiệu là chữ của bản cài viết thành chuỗi CSS,
+# nên \, ", xuống dòng, <, >, & phải thành mã hex, kẻo một khẩu hiệu đóng chuỗi sớm và chèn được khai báo CSS khác.
+# Hình minh họa lạ thì không ghi biến hình (mortise.css dùng geometric), không khai màu phụ thì không ghi màu nhấn.
+# Danh sách hình của tệp phải trùng enum của schema, kẻo hình mới của schema không bao giờ tới trang đăng nhập.
+login_brand=$(printf '%s' '{"name": "x", "short_name": "x", "color": "blue",
+  "welcome": {"tagline": "Nhà \"A\" \\ <b>&\nc", "illustration": "quoc-huy"}}' |
+  python3 scripts/login-brand.py /dev/stdin /dev/stdout 2>&1)
+want_tagline='  --mortise-tagline: "Nhà \22 A\22  \5c  \3c b\3e \26 \a c";'
+if ! grep -qxF -- "$want_tagline" <<<"$login_brand" || grep -q -- '--mortise-illustration\|--mortise-accent' \
+  <<<"$login_brand" || ! grep -qF "hình minh họa 'quoc-huy'" <<<"$login_brand"; then
+  echo "login-brand.py phải thoát khẩu hiệu thành: $want_tagline, bỏ hình lạ và màu nhấn khi không có màu phụ." >&2
+  echo "Đang nhận: $login_brand" >&2
+  exit 1
+fi
+schema_illustrations=$(jq -c '."$defs".welcome.properties.illustration.enum' contracts/branding.schema.json)
+script_illustrations=$(sed -n 's/^ILLUSTRATIONS = (\(.*\))$/[\1]/p' scripts/login-brand.py | jq -c .)
+if [[ "$schema_illustrations" != "$script_illustrations" ]]; then
+  echo "ILLUSTRATIONS của scripts/login-brand.py (${script_illustrations:-không đọc được}) khác enum" \
+    "welcome.illustration của contracts/branding.schema.json ($schema_illustrations)." >&2
+  exit 1
+fi
+echo "ok -- login-brand.py thoát khẩu hiệu thành chuỗi CSS an toàn, danh sách hình trùng schema"
 # Biểu mẫu khai trong danh mục (ADR 0054): danh mục mẫu của hợp đồng phải qua với bảng quyền mẫu dưới đây; mỗi danh mục
 # sai đọc từ stdin phạm đúng một luật của quyền update hay của cột nối về cha, lỗi đúng từng ký tự.
 catalog_form_tables='- table: { schema: app_example, name: items }

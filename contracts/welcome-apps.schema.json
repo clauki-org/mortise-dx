@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mortise.invalid/contracts/welcome-apps.schema.json",
+  "title": "Ứng dụng công khai của trang chào",
+  "description": "Tệp /welcome/apps.json mà trang chào cho khách chưa đăng nhập đọc (ADR 0077). scripts/welcome-apps.sh sinh từ platform.apps khi make seed, app-install, app-uninstall: gói đã cài và còn bật ở ít nhất một org. Ai mở địa chỉ của bản cài cũng đọc được, nên chỉ có tên, mô tả và ý nghĩa biểu tượng trong app.yaml của gói; không có mã tenant hay dữ liệu của gói. Bật, tắt gói trên trang Ứng dụng không sinh lại tệp.",
+  "type": "object",
+  "required": ["apps"],
+  "additionalProperties": false,
+  "properties": {
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "description": "`name` trong app.yaml của gói.", "type": "string", "minLength": 1 },
+          "description": { "description": "`description` trong app.yaml; gói không khai thì không có.", "type": "string", "minLength": 1 },
+          "icon": {
+            "description": "`icon` trong app.yaml, cùng danh mục với contracts/app.schema.json; gói không khai thì không có.",
+            "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+          }
+        }
+      }
+    }
+  }
+}

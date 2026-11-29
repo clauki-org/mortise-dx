@@ -25,3 +25,16 @@ export function contrast(a: string, b: string): number {
   const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (light + 0.05) / (dark + 0.05);
 }
+
+// Như color-mix(in srgb, a weight%, b) của CSS: trộn từng kênh đã mã hóa gamma, làm tròn về #rrggbb. Dùng để đo nền
+// mà CSS pha màu (chân trang đậm của trang chào, welcome.css).
+export function mix(a: string, b: string, weight: number): string {
+  const first = channelsOf(a);
+  const second = channelsOf(b);
+  const hex = first.map((c, i) =>
+    Math.round(c * weight + (second[i] ?? 0) * (1 - weight))
+      .toString(16)
+      .padStart(2, "0"),
+  );
+  return `#${hex.join("")}`;
+}

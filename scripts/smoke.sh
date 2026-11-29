@@ -116,6 +116,26 @@ check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hi�
   "vi Mật khẩu $(python3 scripts/login-brand.py \
     "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" /dev/stdout | primary)"
 
+# Trang chào cho khách (ADR 0077): thương hiệu và danh sách ứng dụng là tệp tĩnh đọc được không cần token, đúng hợp
+# đồng của chúng. Hai schema không cho trường lạ, nên tệp mang mã tenant hay dữ liệu của gói thì bị từ chối; /v1 vẫn
+# đòi token (bài đầu tệp). Không đòi danh sách khác rỗng: smoke của lõi chạy được khi chưa cài gói nào.
+public_check() { # ĐƯỜNG HỢP_ĐỒNG
+  local file result
+  file=$(mktemp)
+  result=$(curl -s -o "$file" -w '%{http_code} %{content_type}' "$base$1")
+  if [[ "$result" == "200 application/json"* ]] &&
+    scripts/contracts.sh public "$2" "$file" >/dev/null; then
+    result=ok
+  fi
+  rm -f "$file"
+  check "Trang chào: $1 đọc được không token, đúng contracts/$2.schema.json" "$result" ok
+}
+public_check /branding.json branding
+public_check /welcome/apps.json welcome-apps
+check "Trang chào: API dữ liệu vẫn đòi token" \
+  "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/graphql" -H 'Content-Type: application/json' \
+    -d '{"query":"{ platform_apps { name } }"}')" 401
+
 error=$(curl -s "$base/auth/realms/mortise/protocol/openid-connect/token" -d grant_type=password \
   -d client_id=mortise-web -d username=user.a -d "password=$DEMO_USER_PASSWORD" | jq -r .error)
 check "Client giao diện không nhận mật khẩu trực tiếp" "$error" unauthorized_client

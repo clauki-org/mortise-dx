@@ -17,3 +17,5 @@ __pycache__/
 dist/
 # Sinh bởi `make seed` từ thương hiệu của bản cài (scripts/login-brand.py, ADR 0076).
 core/keycloak/themes/mortise/login/resources/css/brand.css
+# Sinh bởi `make seed`, `make app-install`, `make app-uninstall` từ gói đã cài (scripts/welcome-apps.sh, ADR 0077).
+platform/web/welcome/

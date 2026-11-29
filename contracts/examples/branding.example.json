@@ -2,5 +2,21 @@
   "name": "Cổng số Tỉnh Thanh Lam",
   "short_name": "Tỉnh Thanh Lam",
   "logo": "/brand/logo.svg",
-  "color": "indigo"
+  "color": "indigo",
+  "welcome": {
+    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Thanh Lam.",
+    "note": "Hỗ trợ kỹ thuật trong giờ hành chính",
+    "tagline": "Một cổng làm việc chung cho cán bộ các xã",
+    "illustration": "landscape",
+    "highlights": [
+      { "title": "Một tài khoản", "text": "Cán bộ đăng nhập một lần để dùng mọi ứng dụng của tỉnh." },
+      { "title": "Dữ liệu ở tại tỉnh", "text": "Hệ thống chạy trên máy chủ do tỉnh quản lý." }
+    ],
+    "contacts": [
+      { "label": "Điện thoại", "value": "0000 000 000" },
+      { "label": "Thư điện tử", "value": "lienhe@thanh-lam.example.invalid" }
+    ],
+    "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 17:00"],
+    "links": [{ "label": "Trang thông tin", "url": "https://thanh-lam.example.invalid/" }]
+  }
 }

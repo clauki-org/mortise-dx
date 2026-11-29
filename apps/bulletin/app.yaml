@@ -9,6 +9,7 @@
 
 id: bulletin
 name: Bảng tin nội bộ
+icon: news
 version: 0.1.0
 description: >-
   Thông báo, lịch công tác và sổ tay của đơn vị; tin phải đọc thì mỗi người xác nhận đã đọc một lần, và ai cũng có danh

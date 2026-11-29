@@ -329,6 +329,9 @@ services:
       # trơn. scripts/compose.sh tạo thư mục trước khi dựng: để Docker tự tạo thì thư mục thuộc root và make basemap
       # không ghi vào được.
       - ${MORTISE_BASEMAP_DIR:-${HOME}/.cache/mortise-dx/basemap}:/usr/share/nginx/html/basemap:ro
+      # Danh sách ứng dụng công khai của trang chào (ADR 0077), sinh khi seed, cài hay gỡ gói. scripts/compose.sh tạo
+      # thư mục và tệp rỗng trước khi dựng, như nền bản đồ.
+      - ./platform/web/welcome:/usr/share/nginx/html/welcome:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       interval: 5s

@@ -7,7 +7,7 @@
 
 import { DEFAULT_THEME, defaultCssVariablesResolver, type MantineTheme, mergeMantineTheme } from "@mantine/core";
 import type { ThemeTokens } from "./branding";
-import { contrast } from "./contrast";
+import { contrast, mix } from "./contrast";
 import { CUSTOM_SECONDARY, createAppTheme, cssVariablesResolver } from "./theme";
 import { TONE_COLOR, TONES } from "./tones";
 
@@ -74,6 +74,24 @@ function primaryPairs(theme: MantineTheme, at: (value: string) => string, page: 
   ];
 }
 
+// Trang chào cho khách (welcome.css, ADR 0077): bìa nền sắc 9 của màu chính (nền chuyển dần sang tối hơn, nên sắc 9
+// là điểm sáng nhất), nút trắng chữ sắc 9 trên bìa, chân trang nền sắc 9 pha 62% #0b0d12 với chữ phụ là trắng pha 72%.
+// Sắc độ tự khai chỉ đo được ở đây; màu nhấn không có cặp nào vì nó không bao giờ là màu chữ.
+const FOOTER_INK = "#0b0d12";
+function welcomePairs(v: (name: string) => string): Pair[] {
+  const deep = v("--mantine-primary-color-9");
+  const soft = v("--mantine-primary-color-0");
+  const footer = mix(deep, FOOTER_INK, 0.38);
+  return [
+    ["chữ trắng trên bìa trang chào", WHITE, deep],
+    ["chữ sắc 0 trên bìa trang chào", soft, deep],
+    ["chữ sắc 9 trên nút Đăng nhập trắng của bìa", deep, WHITE],
+    ["chữ sắc 9 trên nút Đăng nhập của bìa khi di chuột", deep, soft],
+    ["chữ trắng trên chân trang chào", WHITE, footer],
+    ["chữ phụ trên chân trang chào", mix(WHITE, footer, 0.72), footer],
+  ];
+}
+
 export function contrastPairs(tokens: ThemeTokens): ContrastPair[] {
   const { theme, variables } = lightTheme(tokens);
   const at = (value: string) => resolveValue(theme, variables, value);
@@ -88,6 +106,7 @@ export function contrastPairs(tokens: ThemeTokens): ContrastPair[] {
     ["chữ phụ trên nền trang", v("--mantine-color-dimmed"), page],
     ["chữ gợi ý trong ô nhập trên nền trắng", v("--mantine-color-placeholder"), WHITE],
     ["chữ gợi ý trong ô nhập trên nền trang", v("--mantine-color-placeholder"), page],
+    ...welcomePairs(v),
   ];
   // Màu phụ mang mục menu đang chọn và nút phụ (theme.ts). Không khai thì mục menu đọc biến của màu chính.
   const secondary = tokens.secondaryColor;
