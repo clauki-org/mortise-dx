@@ -180,7 +180,7 @@
             - { enabled: { _eq: true } }
     - role: tenant_admin
       permission:
-        columns: [tenant_id, root_tenant_id, app, name, description, requires, enabled]
+        columns: [tenant_id, root_tenant_id, app, name, description, requires, enabled, protected_data]
         filter:
           _and:
             - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
