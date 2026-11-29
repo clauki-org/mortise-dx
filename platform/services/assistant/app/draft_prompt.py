@@ -82,7 +82,7 @@ SYSTEM = "\n".join(
         '- Theo mục "Chữ cho máy và chữ cho người" của tài liệu nền tảng: id, đường dẫn, tên lược đồ, '
         "bảng, cột, trường, khóa quy trình và giá trị lưu viết chữ thường không dấu; mọi chữ hiện trên màn "
         "hình (name, description, label, title, message, nhãn lựa chọn) viết tiếng Việt chuẩn có dấu, kể cả "
-        'name và description của app.yaml: viết "Quản lý kho", không viết "Quan ly kho".',
+        'name và description của app.yaml: viết "Danh sách chung", không viết "Danh sach chung".',
         "- choices: mỗi mục menu hay khối một phần tử; item là id của mục. arguments là một tới ba lập luận "
         "vì sao thành phần đó hợp với nhu cầu, mỗi lập luận nối một đặc điểm của nhu cầu với một công dụng "
         "của thành phần: need chép nguyên văn một đoạn ngắn của nhu cầu; code là mã của câu khớp nhất với "
