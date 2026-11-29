@@ -103,7 +103,7 @@ duyệt khi hai gói đang cài, rồi gỡ gói này và chạy lại `make smo
 Thanh Tây một kho với hai mặt hàng và một phiếu xuất. Smoke của gói kiểm các số này khi đã nạp, kể cả tồn giấy A4 ở
 KHO-A1.
 
-`seed/dien-mat-troi.yaml` là dữ liệu hư cấu của "Công ty Điện mặt trời Lam Nguyên" (tenant `dmt`, tài khoản `admin.dmt`
+`seed/dien-mat-troi.yaml` là dữ liệu hư cấu của "Công ty Điện mặt trời Lục Nguyên" (tenant `dmt`, tài khoản `admin.dmt`
 do mẫu cài `dien-mat-troi` tạo): hai kho, tấm pin, bộ biến tần, cáp điện một chiều, một phiếu nhập và một phiếu xuất.
 Tệp không nằm trong `make seed-demo`. Nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai; cả hai đến từ mẫu cài
 hai bản cài (#244), chưa có trên nhánh này.

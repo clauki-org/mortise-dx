@@ -75,7 +75,7 @@ trước:
   `presets/*/brand/`) và đòi chúng qua được.
 - Danh sách giá trị của từng biến nằm ở schema và ở `branding.ts`; `make check-fast` báo lỗi khi hai nơi khác nhau.
 
-**Thương hiệu mẫu của doanh nghiệp**: `presets/dien-mat-troi/brand/branding.json` ("Công ty Điện mặt trời Lam Nguyên",
+**Thương hiệu mẫu của doanh nghiệp**: `presets/dien-mat-troi/brand/branding.json` ("Công ty Điện mặt trời Lục Nguyên",
 hư cấu): bảng cam tự khai, màu phụ `indigo`, bo 4px, nền `tint`. Thư mục này là giá trị của `MORTISE_BRANDING_DIR` cho
 bản cài đó.
 
