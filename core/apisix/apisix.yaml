@@ -91,7 +91,7 @@ routes:
   # đăng xuất, khóa công khai, thông tin người dùng, thu hồi token, các bước của form đăng nhập (gồm nhập OTP) và tài
   # nguyên tĩnh của trang đăng nhập. Không mở introspection (cần client có secret), đăng ký client động, device, CIBA,
   # PAR, iframe kiểm phiên, trang tài khoản và realm master. APISIX khớp đường dài nhất trước, nên các đường này
-  # thắng route chặn `/auth/*` bên dưới; không cần priority vì không có hai route trùng đường.
+  # thắng route chặn `/auth/*` bên dưới. Riêng biểu tượng tab của trang đăng nhập đi route login-favicon (priority).
   - id: keycloak-oidc
     uris:
       - /auth/realms/mortise/.well-known/openid-configuration
@@ -105,6 +105,20 @@ routes:
       - /auth/realms/mortise/login-actions/*
       - /auth/resources/*
     upstream_id: keycloak
+
+  # Biểu tượng tab của trang đăng nhập là logo của bản cài, như các trang của giao diện (src/branding.ts). Mẫu trang của
+  # Keycloak cố định đường img/favicon.ico trong theme; thay tệp trong theme thì phải là ICO thật, mà logo là SVG theo
+  # từng bản cài. Route này đứng trước route của Keycloak (priority) và trả logo qua nginx với đúng kiểu tệp; bản cài
+  # không có logo thì 404, trình duyệt giữ biểu tượng mặc định thay vì biểu tượng của Keycloak.
+  - id: login-favicon
+    uri: /auth/resources/*
+    priority: 10
+    vars: [["uri", "~~", "/login/mortise/img/favicon\\.ico$"]]
+    methods: ["GET", "HEAD"]
+    plugins:
+      proxy-rewrite:
+        uri: /brand/favicon
+    upstream_id: web
 
   # Mọi đường khác của Keycloak (console quản trị, realm master, trang tài khoản...) không lộ qua cổng (zero-trust).
   - id: keycloak-blocked
