@@ -88,3 +88,33 @@ chỉnh bắt buộc áp trước thì trigger từ chối dòng demo thiếu tr
 - CI có job riêng: cài `dien-mat-troi` trên máy trắng, `make smoke`, xuất lại cấu hình của `dmt` và `git diff` phải
   rỗng.
 - Muốn mẫu thay phần đã chỉnh trên một bản cài đang chạy thì phải xóa dòng đó (nút "Về mặc định") rồi cài lại.
+
+## Bổ sung: xuất, nhập trên trang "Ứng dụng" (2026-11-29)
+
+Quản trị org xuất, nhập ba khóa trên giao diện, không cần lệnh trên máy chủ. Trạng thái: đã viết, kiểm bằng
+`make web-check`; bài e2e `config-transfer.spec.ts` chưa chạy trên lõi.
+
+- **Xuất** đọc `platform_config_overrides`, `platform_custom_fields`, `platform_app_states` (bảng gốc, không phải
+  view: view gói coi gói không có dòng là đang bật) qua GraphQL bằng vai trò `tenant_admin`, rồi ghi ba khóa theo
+  đúng thứ tự, cột bỏ trống và dạng YAML 1.1 của `sections()` (`platform/web/src/configTransfer.ts`). Dòng của gói
+  không còn cài bị bỏ, như `make preset-export` bỏ dòng của gói không có trong `packages`. Khác một chỗ: chuỗi dài
+  không gập dòng, vì PyYAML gập ở chỗ khác thư viện `yaml` của giao diện; giá trị đọc ra như nhau. Luật YAML 1.1 của
+  thư viện được chỉnh theo PyYAML (`platform/web/src/yaml11.ts`): `y`, `n`, `1e3` là chữ, `yes`, `on` là true.
+  Org chưa chỉnh gì xuất ra `{}`; nhập lại tệp đó không có thay đổi.
+- **Kiểm tệp** viết tay trong `configTransferCheck.ts`, không nạp `contracts/preset.schema.json` lúc chạy: image của
+  giao diện dựng với ngữ cảnh `platform/web`, không có `contracts/`. Bài kiểm đơn vị chạy cả schema (bằng
+  `@cfworker/json-schema`) và bộ kiểm viết tay trên ví dụ của `contracts/` và các dòng biến thể, so kết luận từng dòng.
+  Thêm hai luật không trùng của `problems()`. Luật cần repo (mục có trong `app.yaml`, bảng đã bật trường tùy chỉnh) để
+  trigger của CSDL kiểm.
+- **Tenant của tệp:** phần của tenant đang đăng nhập nếu tệp có; không thì tệp phải chỉ có một tenant, và phần đó áp
+  cho org đang đăng nhập. Hasura đặt `root_tenant_id` từ token, nên tệp không ghi được vào org khác.
+- **Nhập** cùng nghĩa với `apply`: chỉ thêm dòng chưa có (`on_conflict` với `update_columns: []`, tức `ON CONFLICT DO
+  NOTHING`), dòng đã có giữ nguyên kể cả khi tệp ghi giá trị khác, không xóa dòng nào. Cùng thứ tự với `steps()`. Mục
+  của gói chưa cài ở bản cài đó bị bỏ qua và liệt kê, thay vì để trigger từ chối. Mỗi dòng một request: một request
+  cho cả tệp là một giao dịch, dòng bị từ chối làm dòng trước quay lui. Dòng đầu tiên bị từ chối thì dừng, báo vị trí,
+  số dòng, lời của CSDL và các dòng đã ghi.
+- **Quyền:** không thêm. `tenant_admin` đã có quyền `insert` trên ba bảng, và quyền `update` mà theo tài liệu của Hasura
+  vai trò cần có để dùng `on_conflict`; quyền đọc bảng gốc đủ cho xuất. Chưa thử trên lõi đang chạy: bài e2e kiểm.
+  Mọi quyền vẫn lọc theo tenant gốc trong token và đòi tenant không có cha.
+- **Hệ quả:** nhập không lấy lại được giá trị cũ của một mục đã chỉnh khác đi; phải "Về mặc định" mục đó trước. Trạng
+  thái gói đã có dòng cũng không đổi qua nhập. Nếu cần nhập ghi đè thì đó là quyết định mới, đổi cả `apply`.

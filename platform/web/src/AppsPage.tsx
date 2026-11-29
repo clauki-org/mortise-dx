@@ -4,7 +4,8 @@
 // Trang "Ứng dụng" của quản trị org (ADR 0065): mỗi gói đã cài một thẻ với tên, mô tả, gói cần và nút bật, tắt. Tắt
 // thì Hasura không trả mục menu của gói cho ai trong org nữa, nên menu, trang chủ và khối của gói mất mà dữ liệu vẫn
 // còn. Nút bị khóa kèm lý do khi gói đang bật khác cần gói này hay gói này cần gói đang tắt (apps.ts); CSDL từ chối
-// thì hiện lời từ chối của CSDL. Shell.tsx chỉ đặt trang này lên menu cho quản trị org (useOrgAdmin).
+// thì hiện lời từ chối của CSDL. Shell.tsx chỉ đặt trang này lên menu cho quản trị org (useOrgAdmin). Đầu trang có
+// hai nút xuất, nhập cấu hình giao diện của org (ConfigTransfer.tsx, ADR 0075).
 
 import { Alert, Group, Paper, Stack, Switch, Text, Title } from "@mantine/core";
 import { useId, useState } from "react";
@@ -22,6 +23,7 @@ import {
   TENANT_QUERY,
   type TenantData,
 } from "./apps";
+import { ConfigTransfer } from "./ConfigTransfer";
 import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
@@ -138,6 +140,9 @@ export function AppsPage() {
   const [, setState] = useMutation(SET_PACKAGE_STATE);
   const [busy, setBusy] = useState<string | null>(null);
   const [refusals, setRefusals] = useState(new Map<string, string>());
+  // Cùng truy vấn với useOrgAdmin nên đọc từ bộ đệm; tên tệp xuất và phần xem trước của tệp nhập cần mã tenant gốc.
+  const [{ data: tenants }] = useQuery<TenantData>({ query: TENANT_QUERY });
+  const root = orgAdmin ? tenants?.core_tenants[0]?.id : undefined;
 
   const change = async (app: string, enabled: boolean) => {
     setBusy(app);
@@ -156,6 +161,7 @@ export function AppsPage() {
     <PageHeader
       title="Ứng dụng"
       description="Bật, tắt từng gói cho cả org. Tắt gói thì menu, trang chủ và khối của gói ẩn đi ở mọi đơn vị; dữ liệu giữ nguyên, bật lại thì hiện như cũ."
+      action={root ? <ConfigTransfer tenant={root} /> : undefined}
     />
   );
   if (orgAdmin === undefined) return <Loading what="danh sách gói" />;

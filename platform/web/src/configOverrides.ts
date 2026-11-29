@@ -76,8 +76,11 @@ export function overrideTargets(component: string, config: unknown, kind: Overri
   return targets;
 }
 
-/** Giá trị đúng dạng của loại; CSDL đã kiểm khi ghi, kiểm lại vì dữ liệu đọc qua mạng. */
-function valueFits(kind: OverrideKind, value: unknown): boolean {
+/**
+ * Giá trị đúng dạng của loại; CSDL đã kiểm khi ghi, kiểm lại vì dữ liệu đọc qua mạng. Nhập cấu hình từ tệp
+ * (configTransferCheck.ts) dùng cùng hàm để báo dòng sai trước khi gửi.
+ */
+export function valueFits(kind: OverrideKind, value: unknown): boolean {
   if (kind === "label") return typeof value === "string" && value.trim() !== "" && value.length <= 200;
   if (kind === "hidden" || kind === "block") return typeof value === "boolean";
   if (kind === "order") return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 9999;
