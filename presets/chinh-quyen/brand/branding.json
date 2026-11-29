@@ -2,15 +2,25 @@
   "name": "Cổng số Tỉnh Thanh Lam",
   "short_name": "Tỉnh Thanh Lam",
   "logo": "/brand/logo.svg",
-  "color": "blue",
+  "color": ["#fff0f0", "#ffdfdf", "#ffc1c1", "#ff9a9b", "#f76f72", "#eb474d", "#dc2a33", "#cf1b26", "#bf101e", "#9c0a17"],
+  "secondary_color": ["#fff8e1", "#ffefc2", "#ffe08a", "#ffd24d", "#f5c021", "#e0a800", "#c28e00", "#9c7000", "#7a5600", "#5e4200"],
   "welcome": {
+    "tagline": "Một cổng làm việc chung cho cán bộ các xã",
     "intro": "Nơi cán bộ các xã của Tỉnh Thanh Lam quản lý cơ sở vật chất, kho vật tư và xử lý hồ sơ theo quy trình. Người dân và đơn vị khác xem thông tin liên hệ bên dưới.",
+    "illustration": "landscape",
+    "highlights": [
+      { "title": "Một tài khoản", "text": "Cán bộ đăng nhập một lần để dùng mọi ứng dụng của tỉnh." },
+      { "title": "Đúng quy trình", "text": "Đề nghị và hồ sơ đi qua từng bước duyệt, có ghi người xử lý." },
+      { "title": "Dữ liệu ở tại tỉnh", "text": "Hệ thống chạy trên máy chủ do tỉnh quản lý." }
+    ],
     "contacts": [
       { "label": "Địa chỉ", "value": "Số 1 đường Thanh Lam, Tỉnh Thanh Lam" },
       { "label": "Điện thoại", "value": "0000 000 001" },
       { "label": "Thư điện tử", "value": "vanphong@thanh-lam.example.invalid" }
     ],
     "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 11:30, 13:30 đến 17:00", "Thứ Bảy, Chủ nhật và ngày lễ: nghỉ"],
-    "links": [{ "label": "Cổng thông tin Tỉnh Thanh Lam", "url": "https://thanh-lam.example.invalid/" }]
+    "links": [
+      { "label": "Cổng thông tin Tỉnh Thanh Lam", "url": "https://thanh-lam.example.invalid/" }
+    ]
   }
 }
