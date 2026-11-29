@@ -6,7 +6,8 @@
 // màn hình, ghi số trên từng thanh kể cả số 0, có thang, và luôn kèm bảng số liệu có chú thích; mục "Xem cách tính"
 // ghi cách tính của khối và thẻ, nguyên văn câu truy vấn và biến, hay đường dẫn REST đã gửi; thẻ có mức độ mang màu
 // và chữ của mức; vòng đo có tên đọc được gồm phần trăm và hai số gốc; biểu đồ có trần; khối xếp đúng thứ tự khai
-// trên lưới bốn cột; khối việc đang chờ người xem nói rõ là của người xem; khối của vai trò khác không hiện. Dựng ra HTML bằng
+// trên lưới bốn cột; khối việc đang chờ người xem nói rõ là của người xem; khối của vai trò khác không hiện; khối
+// graphql có mục "Nguồn dữ liệu" đóng sẵn (ADR 0081). Dựng ra HTML bằng
 // react-dom/server, không cần trình duyệt hay máy chủ.
 
 import { MantineProvider } from "@mantine/core";
@@ -276,6 +277,19 @@ describe("DashboardPanel", () => {
     expect(out).toContain("Giá trị: id, value");
     expect(out).toContain("Của tôi");
     expect(out).not.toContain("rollup_reader");
+  });
+
+  it("khối graphql có mục Nguồn dữ liệu thu gọn cạnh Xem cách tính, chưa đọc gì khi chưa mở", () => {
+    const graphqlPanel: Panel = {
+      id: "g",
+      title: "Tổng",
+      description: "Số.",
+      graphql: { field: "app_example_totals" },
+      cards,
+    };
+    const out = html(<DashboardPanel config={{ ...config, panels: [graphqlPanel] }} app="example" />);
+    expect(out).toMatch(/Xem cách tính.*<summary[^>]*><span[^>]*>Nguồn dữ liệu<\/span>/s);
+    expect(out).not.toContain("Đang tải nguồn dữ liệu");
   });
 
   it("khối xếp đúng thứ tự khai; bề rộng tính trên khối người xem thấy, khối bị ẩn không để ô trống", () => {
