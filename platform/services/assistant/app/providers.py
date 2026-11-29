@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Chọn nhà cung cấp mô hình theo ASSISTANT_LLM_PROVIDER (bổ sung của ADR 0021): `ollama` (mặc định, tại chỗ, ở
-# model.py) hay `openai-compatible` (POST {ASSISTANT_LLM_BASE_URL}/chat/completions với `response_format` là
-# JSON Schema). Cả hai trả cùng chữ JSON cho pipeline.py và data_question.py, nên các bước kiểm, từ chối và
-# nhật ký không biết mô hình chạy ở đâu. Khai thiếu hay sai thì không đổi sang nhà cung cấp khác: mọi câu hỏi
-# cần mô hình nhận 503 chỉ biến cần sửa, để người vận hành không tưởng câu hỏi vẫn ở lại máy chủ khi đã chọn
-# API, hay ngược lại.
+# ollama_provider.py) hay `openai-compatible` (POST {ASSISTANT_LLM_BASE_URL}/chat/completions với
+# `response_format` là JSON Schema). Cả hai trả cùng chữ JSON cho pipeline.py và data_question.py, nên các
+# bước kiểm, từ chối và nhật ký không biết mô hình chạy ở đâu. Khai thiếu hay sai thì không đổi sang nhà cung
+# cấp khác: mọi câu hỏi cần mô hình nhận 503 chỉ biến cần sửa, để người vận hành không tưởng câu hỏi vẫn ở lại
+# máy chủ khi đã chọn API, hay ngược lại.
 
 import logging
 import time
@@ -20,11 +20,11 @@ from .model import (
     TOO_SLOW,
     TRUNCATED,
     Model,
-    Ollama,
     answer_messages,
     log_call,
     parse_reply,
 )
+from .ollama_provider import Ollama
 from .retrieval import Sentence
 from .schemas import ModelInfo
 
@@ -52,7 +52,15 @@ class OpenAICompatible:
         )
         return parse_reply(content, "API mô hình")
 
-    def chat(self, messages: list[dict], schema: dict, name: str, timeout: float) -> str | None:
+    def chat(
+        self,
+        messages: list[dict],
+        schema: dict,
+        name: str,
+        timeout: float,
+        max_tokens: int | None = None,
+        context_tokens: int | None = None,
+    ) -> str | None:
         """Nội dung mô hình sinh theo `schema` (tên `name` trong `response_format`), hay None khi không có."""
         body = {
             "model": self._model,
@@ -64,7 +72,7 @@ class OpenAICompatible:
             "temperature": 0,
             # `max_tokens` thay vì `max_completion_tokens`: tên cũ được nhiều máy chủ tương thích nhận
             # hơn. Máy chủ nào từ chối thì trả 400, log bên dưới ghi lý do của nó.
-            "max_tokens": settings.num_predict,
+            "max_tokens": max_tokens or settings.num_predict,
         }
         started = time.monotonic()
         response = self._post(body, timeout)
@@ -137,7 +145,15 @@ class Unconfigured:
     def generate(self, question: str, sentences: list[Sentence]) -> dict:
         raise Denied(503, self.problem)
 
-    def chat(self, messages: list[dict], schema: dict, name: str, timeout: float) -> str | None:
+    def chat(
+        self,
+        messages: list[dict],
+        schema: dict,
+        name: str,
+        timeout: float,
+        max_tokens: int | None = None,
+        context_tokens: int | None = None,
+    ) -> str | None:
         raise Denied(503, self.problem)
 
 

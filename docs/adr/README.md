@@ -89,6 +89,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0058](0058-two-installs-and-install-presets.md) | Hai bản cài trên một máy và mẫu cài | Chấp nhận |
 | [0069](0069-public-notices-and-receive-requests.md) | Tin công khai, đăng ký nhận và danh sách xếp theo thứ tự ưu tiên trong quy trình rà soát | Chấp nhận |
 | [0070](0070-in-page-edit-mode.md) | Chế độ Chỉnh sửa trên trang: bản nháp trên trình duyệt, ghi từng thay đổi | Chấp nhận |
+| [0071](0071-package-config-drafts.md) | Bản nháp cấu hình gói cho quản trị đơn vị: mô hình soạn app.yaml và cấu hình thành phần từ `docs/packages.md` và `contracts/`; dịch vụ kiểm theo luật của bộ kiểm gói, sửa tối đa một lần; lập luận nối đoạn nhu cầu đã kiểm với câu công dụng chép từ hợp đồng; nhật ký mỗi lần soạn; không tự cài; dùng mô hình qua API theo quyết định của người phụ trách vì mô hình tại chỗ quá chậm (đo) | Chấp nhận |
 | [0072](0072-drill-down-and-data-quality.md) | Con số trỏ về bản ghi nguồn và quy ước chỉ số chất lượng dữ liệu | Chấp nhận |
 | [0073](0073-in-app-notifications.md) | Thông báo trong ứng dụng: workflow-api quét Flowable, một dòng cho mỗi người nhận, nhận qua subscription | Đề xuất |
 | [0074](0074-general-office-packages.md) | Ba gói văn phòng dùng chung (Giao việc, Bảng tin, Ổ đĩa): luật nằm trong CSDL và quyền, không chỉ là thành phần | Chấp nhận |

@@ -4,7 +4,8 @@
 # Nhật ký câu hỏi (ADR 0021, bước 6): mỗi câu hỏi đã qua bước kiểm đầu vào một dòng trong
 # platform.assistant_questions, ghi bằng vai trò CSDL `assistant` chỉ được thêm dòng. Không ghi được thì
 # main.py không trả câu trả lời: câu hỏi nào cũng phải có dấu vết. Câu hỏi dữ liệu (ADR 0027, ADR 0034) ghi
-# câu truy vấn và số dòng, không ghi dòng kết quả; câu do mô hình viết ghi thêm mô hình và số lượt.
+# câu truy vấn và số dòng, không ghi dòng kết quả; câu do mô hình viết ghi thêm mô hình và số lượt. Bản nháp
+# cấu hình gói (ADR 0071) ghi qua draft_journal.py, bằng cùng hàm `write`.
 
 import json
 import logging
@@ -71,7 +72,7 @@ def record(
         "row_count": None,
         "attempts": None,
     }
-    _write(caller, params)
+    write(caller, params)
 
 
 def record_data(
@@ -102,7 +103,7 @@ def record_data(
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": None,
     }
-    _write(caller, params)
+    write(caller, params)
 
 
 def record_data_question(
@@ -144,7 +145,7 @@ def record_data_question(
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": attempts,
     }
-    _write(caller, params)
+    write(caller, params)
 
 
 @_tracer.start_as_current_span(
@@ -153,7 +154,8 @@ def record_data_question(
     attributes={"db.system.name": "postgresql", "db.operation.name": "INSERT"},
     record_exception=False,
 )
-def _write(caller: Caller, params: dict) -> None:
+def write(caller: Caller, params: dict, insert: str = INSERT) -> None:
+    """Thêm một dòng nhật ký bằng câu `insert`, ghi người làm cho nhật ký thay đổi; lỗi CSDL là 503."""
     try:
         connection = _connect()
     except (InterfaceError, DatabaseError) as error:
@@ -163,7 +165,7 @@ def _write(caller: Caller, params: dict) -> None:
         # Nhật ký thay đổi (core.audit_row) đọc người làm từ mortise.actor, chỉ sống trong giao dịch hiện tại.
         connection.run("BEGIN")
         connection.run("SELECT set_config('mortise.actor', :actor, true)", actor=caller.sub)
-        connection.run(INSERT, **params)
+        connection.run(insert, **params)
         connection.run("COMMIT")
     except (InterfaceError, DatabaseError) as error:
         log.error("CSDL từ chối ghi nhật ký câu hỏi: %s", error)

@@ -17,7 +17,8 @@ import pytest
 from app import providers
 from app.data_model import QUERY_SCHEMA
 from app.errors import Denied
-from app.model import ANSWER_SCHEMA, MALFORMED, TOO_SLOW, TRUNCATED, Ollama
+from app.model import ANSWER_SCHEMA, MALFORMED, TOO_SLOW, TRUNCATED
+from app.ollama_provider import Ollama
 from app.providers import OpenAICompatible, Unconfigured, configured
 from tests.test_model import SENTENCES
 

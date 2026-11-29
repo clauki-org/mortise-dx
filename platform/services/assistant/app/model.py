@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Gọi mô hình (ADR 0021, bước 4; ADR 0034): phần chung cho mọi nhà cung cấp (prompt hỏi văn bản, JSON Schema,
-# kiểm dạng câu trả lời, lượt sinh dùng chung, dòng log mỗi lời gọi) và lời gọi Ollama tại chỗ. Lời gọi qua
-# API tương thích OpenAI và việc chọn nhà cung cấp theo cấu hình ở providers.py. Mỗi nhà cung cấp có `chat`
-# (gửi các tin nhắn, nhận chữ JSON theo một schema) mà cả hỏi văn bản (`generate`, bọc mỏng quanh `chat`) và
-# hỏi dữ liệu (data_model.py) dùng. Prompt hỏi văn bản chung, không có từ nghiệp vụ: mọi điều về lĩnh vực nằm
-# trong các câu được đánh mã; mô hình chỉ chọn mã câu, câu trích do pipeline.py chép từ dữ liệu.
+# kiểm dạng câu trả lời, lượt sinh dùng chung, dòng log mỗi lời gọi). Lời gọi Ollama tại chỗ ở
+# ollama_provider.py; lời gọi qua API tương thích OpenAI và việc chọn nhà cung cấp theo cấu hình ở
+# providers.py. Mỗi nhà cung cấp có `chat` (gửi các tin nhắn, nhận chữ JSON theo một schema) mà cả hỏi văn bản
+# (`generate`, bọc mỏng quanh `chat`) và hỏi dữ liệu (data_model.py) dùng. Prompt hỏi văn bản chung, không có
+# từ nghiệp vụ: mọi điều về lĩnh vực nằm trong các câu được đánh mã; mô hình chỉ chọn mã câu, câu trích do
+# pipeline.py chép từ dữ liệu.
 
 import json
 import logging
@@ -16,9 +17,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Protocol
 
-import httpx
-
-from .config import settings
 from .errors import Denied
 from .retrieval import Sentence
 from .schemas import ModelInfo
@@ -67,7 +65,15 @@ class Model(Protocol):
 
     def generate(self, question: str, sentences: list[Sentence]) -> dict: ...
 
-    def chat(self, messages: list[dict], schema: dict, name: str, timeout: float) -> str | None: ...
+    def chat(
+        self,
+        messages: list[dict],
+        schema: dict,
+        name: str,
+        timeout: float,
+        max_tokens: int | None = None,
+        context_tokens: int | None = None,
+    ) -> str | None: ...
 
 
 def prompt(question: str, sentences: list[Sentence]) -> str:
@@ -102,69 +108,6 @@ def log_call(provider: str, tokens_in: object, tokens_out: object, stop: object,
         stop,
         time.monotonic() - started,
     )
-
-
-class Ollama:
-    def __init__(self, client: httpx.Client | None = None):
-        self._client = client or httpx.Client(base_url=settings.ollama_url)
-        self.info = ModelInfo(name=settings.model, provider="ollama", location="local", host=None)
-
-    def generate(self, question: str, sentences: list[Sentence]) -> dict:
-        content = self.chat(
-            answer_messages(question, sentences), ANSWER_SCHEMA, "answer", settings.timeout_seconds
-        )
-        return parse_reply(content, "Ollama")
-
-    def chat(self, messages: list[dict], schema: dict, name: str, timeout: float) -> str | None:
-        """Nội dung mô hình sinh theo `schema`, hay None khi phản hồi không có nội dung.
-
-        `name` chỉ có nghĩa với API tương thích OpenAI; Ollama nhận JSON Schema trần ở `format`."""
-        body = {
-            "model": settings.model,
-            "messages": messages,
-            "format": schema,
-            "stream": False,
-            # Không cho mô hình viết phần suy nghĩ trước câu trả lời: tốn thời gian sinh mà không được dùng.
-            "think": False,
-            "options": {"temperature": 0, "num_predict": settings.num_predict},
-        }
-        started = time.monotonic()
-        response = self._post(body, timeout)
-        try:
-            payload = response.json()
-        except ValueError:
-            payload = None
-        if not isinstance(payload, dict):
-            log.error("Ollama trả nội dung không phải JSON: %s", response.text[:2000])
-            return None
-        stop = payload.get("done_reason")
-        log_call("ollama", payload.get("prompt_eval_count"), payload.get("eval_count"), stop, started)
-        if stop == "length":
-            raise Denied(502, TRUNCATED)
-        message = payload.get("message")
-        content = message.get("content") if isinstance(message, dict) else None
-        return content if isinstance(content, str) else None
-
-    def _post(self, body: dict, timeout: float) -> httpx.Response:
-        try:
-            response = self._client.post("/api/chat", json=body, timeout=timeout)
-        # Profile `ai` tắt thì tên ollama không phân giải được hay không kết nối được: đó là "chưa bật", không
-        # phải "chậm", nên kiểm trước TimeoutException (ConnectTimeout là con của nó).
-        except (httpx.ConnectError, httpx.ConnectTimeout) as error:
-            log.warning("Không kết nối được Ollama: %s", error)
-            raise Denied(503, NOT_RUNNING) from error
-        except httpx.TimeoutException as error:
-            raise Denied(504, TOO_SLOW) from error
-        except httpx.HTTPError as error:
-            log.error("Không gọi được Ollama: %s", error)
-            raise Denied(503, NOT_RUNNING) from error
-        if response.status_code == 404:
-            # Ollama trả 404 khi mô hình chưa được tải.
-            raise Denied(503, NOT_RUNNING)
-        if not response.is_success:
-            log.error("Ollama trả %s: %s", response.status_code, response.text[:2000])
-            raise Denied(502, "Mô hình trả lỗi; báo người vận hành xem log của assistant.")
-        return response
 
 
 def parse_reply(content: str | None, source: str) -> dict:

@@ -17,8 +17,9 @@ from app import data_question, data_run
 from app import journal as journal_module
 from app import model as model_module
 from app.auth import caller_from_token
+from app.deps import model
 from app.errors import Denied
-from app.main import app, model
+from app.main import app
 from app.model import MALFORMED, NOT_RUNNING, TOO_SLOW
 from app.providers import Unconfigured
 from app.schemas import ModelInfo
