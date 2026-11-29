@@ -98,7 +98,9 @@ Quản trị org xuất, nhập ba khóa trên giao diện, không cần lệnh 
   view: view gói coi gói không có dòng là đang bật) qua GraphQL bằng vai trò `tenant_admin`, rồi ghi ba khóa theo
   đúng thứ tự, cột bỏ trống và dạng YAML 1.1 của `sections()` (`platform/web/src/configTransfer.ts`). Dòng của gói
   không còn cài bị bỏ, như `make preset-export` bỏ dòng của gói không có trong `packages`. Khác một chỗ: chuỗi dài
-  không gập dòng, vì PyYAML gập ở chỗ khác thư viện `yaml` của giao diện; giá trị đọc ra như nhau.
+  không gập dòng, vì PyYAML gập ở chỗ khác thư viện `yaml` của giao diện; giá trị đọc ra như nhau. Luật YAML 1.1 của
+  thư viện được chỉnh theo PyYAML (`platform/web/src/yaml11.ts`): `y`, `n`, `1e3` là chữ, `yes`, `on` là true.
+  Org chưa chỉnh gì xuất ra `{}`; nhập lại tệp đó không có thay đổi.
 - **Kiểm tệp** viết tay trong `configTransferCheck.ts`, không nạp `contracts/preset.schema.json` lúc chạy: image của
   giao diện dựng với ngữ cảnh `platform/web`, không có `contracts/`. Bài kiểm đơn vị chạy cả schema (bằng
   `@cfworker/json-schema`) và bộ kiểm viết tay trên ví dụ của `contracts/` và các dòng biến thể, so kết luận từng dòng.
@@ -111,8 +113,8 @@ Quản trị org xuất, nhập ba khóa trên giao diện, không cần lệnh 
   của gói chưa cài ở bản cài đó bị bỏ qua và liệt kê, thay vì để trigger từ chối. Mỗi dòng một request: một request
   cho cả tệp là một giao dịch, dòng bị từ chối làm dòng trước quay lui. Dòng đầu tiên bị từ chối thì dừng, báo vị trí,
   số dòng, lời của CSDL và các dòng đã ghi.
-- **Quyền:** không thêm. Quyền `insert` của `tenant_admin` trên ba bảng đã có; Hasura chỉ nhận `on_conflict` khi vai trò
-  có quyền `update` trên bảng, và cả ba bảng đã có. Quyền đọc bảng gốc đủ cho xuất. Mọi quyền vẫn lọc theo tenant gốc
-  trong token và đòi tenant không có cha.
+- **Quyền:** không thêm. `tenant_admin` đã có quyền `insert` trên ba bảng, và quyền `update` mà theo tài liệu của Hasura
+  vai trò cần có để dùng `on_conflict`; quyền đọc bảng gốc đủ cho xuất. Chưa thử trên lõi đang chạy: bài e2e kiểm.
+  Mọi quyền vẫn lọc theo tenant gốc trong token và đòi tenant không có cha.
 - **Hệ quả:** nhập không lấy lại được giá trị cũ của một mục đã chỉnh khác đi; phải "Về mặc định" mục đó trước. Trạng
   thái gói đã có dòng cũng không đổi qua nhập. Nếu cần nhập ghi đè thì đó là quyết định mới, đổi cả `apply`.
