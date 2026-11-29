@@ -194,6 +194,18 @@ curl -fsS -X POST http://localhost:9080/v1/graphql \
   -d '{"query":"{ platform_knowledge_passages(order_by: [{document_id: asc}, {position: asc}]) { document_id label text superseded_by_passage document { title } } }"}'
 ```
 
+Tìm theo nghĩa ([ADR 0080](adr/0080-semantic-retrieval-pgvector.md)): `platform_search_passages` trả tối đa `k` (trần
+100) đoạn của tenant trong token gần véc-tơ hỏi nhất, chưa bị thay, kèm `similarity` (1 trừ khoảng cách cosine).
+`query_vector` là véc-tơ dạng chữ của pgvector, tính bằng đúng mô hình `model` và digest `model_digest` đã tính đoạn
+(trợ lý dùng `bge-m3:567m` và digest ghim trong `core/ollama/models.txt`); tenant không phải tham số, Hasura lấy từ
+token. Nội dung đoạn đọc qua quan hệ `passage`.
+
+```bash
+curl -fsS -X POST http://localhost:9080/v1/graphql \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"query":"query($v: String!) { platform_search_passages(args: {query_vector: $v, model: \"bge-m3:567m\", model_digest: \"sha256:daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c\", app: \"core\", documents: [\"example-rules\"], k: 5}) { similarity passage { label text } } }","variables":{"v":"[0.01,0.02,...]"}}'
+```
+
 | Mã trả về | Khi nào |
 |---|---|
 | `200` | Truy vấn hợp lệ; lỗi nghiệp vụ nằm trong trường `errors` của GraphQL |

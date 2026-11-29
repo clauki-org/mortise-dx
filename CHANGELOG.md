@@ -18,6 +18,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Mục "Nguồn dữ liệu" cạnh "Xem cách tính" trên bảng điều hành và cuối mỗi danh mục: sơ đồ từ view tính số xuống tới
   bảng gốc, đọc từ catalog của PostgreSQL nên đổi theo migration, chỉ gồm gói đã cài và đang bật của org
   ([ADR 0081](docs/adr/0081-data-lineage-from-catalog.md)).
+
+- Trợ lý hỏi văn bản tìm được đoạn theo nghĩa cùng từ khóa, vẫn chỉ trong đoạn người hỏi được xem: véc-tơ bge-m3 lưu trong
+  pgvector, CSDL lọc tenant ngay trong câu tìm. Bật bằng `ASSISTANT_RETRIEVAL=hybrid`; mặc định vẫn là từ khóa tới khi
+  có lượt đo; `make assistant-embed` tính véc-tơ ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)).
 - Hai mẫu cài `chinh-quyen` và `dien-mat-troi` cài thêm ba gói văn phòng Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị kèm
   dữ liệu demo của mỗi org; CI cài, kiểm rồi gỡ ba gói ([ADR 0074](docs/adr/0074-general-office-packages.md)).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của

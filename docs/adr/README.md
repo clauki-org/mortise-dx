@@ -100,6 +100,8 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0079](0079-login-policy-page.md) | Quản trị org chọn cách đăng nhập của từng đơn vị trên giao diện: API trong workflow-api giữ khóa Keycloak, chỉ trong org, không hạ OTP người duyệt, chặn hay hỏi lại khi tự khóa mình, nhật ký, tư vấn theo luật | Đề xuất |
 | [0081](0081-data-lineage-from-catalog.md) | Nguồn dữ liệu của con số đọc từ catalog của PostgreSQL, giới hạn trong gói đã cài và đang bật của org | Đề xuất |
 
+| [0080](0080-semantic-retrieval-pgvector.md) | Tìm đoạn theo nghĩa bằng pgvector, lọc quyền ngay trong câu tìm | Đề xuất |
+
 ## Quyết định còn mở
 
 Hiện không có.

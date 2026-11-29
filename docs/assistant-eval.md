@@ -44,6 +44,40 @@ ghi chỗ khác. Lượt chọn một phần câu, hay có câu `error` (mục d
 số token sinh và thời gian chờ trong `compose.yaml`. Máy chạy lệnh được ghi chứ không phải máy chạy lõi: hai máy là
 một khi đo qua `http://localhost:9080`. Lõi dựng từ commit khác thì cấu hình đang chạy có thể khác cấu hình ghi.
 
+## So sánh cách tìm đoạn
+
+Tìm theo nghĩa ([ADR 0080](adr/0080-semantic-retrieval-pgvector.md)) có ba cách đo trên cùng bộ câu: từ khóa (mặc
+định), chỉ theo nghĩa (`ASSISTANT_RETRIEVAL=hybrid`, `ASSISTANT_HYBRID_WEIGHT=1`) và kết hợp (`hybrid`, trọng số 0,5).
+Chưa có lượt đo nào; chưa đo thì mặc định vẫn là từ khóa. Cần lõi đang chạy, đã `make seed` và đã cài gói như trên.
+
+```bash
+make ai-up                                  # tải qwen3.5:4b và bge-m3:567m, kiểm digest
+make assistant-embed                        # véc-tơ của mọi đoạn đã nạp; báo lỗi nếu chưa có mô hình
+
+# 1. Từ khóa
+sed -i '/^ASSISTANT_RETRIEVAL=/d; /^ASSISTANT_HYBRID_WEIGHT=/d' .env
+make up && make assistant-eval
+
+# 2. Chỉ theo nghĩa
+printf 'ASSISTANT_RETRIEVAL=hybrid\nASSISTANT_HYBRID_WEIGHT=1\n' >> .env
+make up && make assistant-eval
+
+# 3. Kết hợp
+sed -i 's/^ASSISTANT_HYBRID_WEIGHT=.*/ASSISTANT_HYBRID_WEIGHT=0.5/' .env
+make up && make assistant-eval
+
+# Về mặc định
+sed -i '/^ASSISTANT_RETRIEVAL=/d; /^ASSISTANT_HYBRID_WEIGHT=/d' .env && make up
+```
+
+`make up` dựng lại container assistant khi `.env` đổi. Ba lượt ghi ba tệp khác tên: `<ngày>-qwen3.5-4b`,
+`<ngày>-qwen3.5-4b-hybrid-w1`, `<ngày>-qwen3.5-4b-hybrid-w0.5`; tệp ghi kèm cách tìm, trọng số và ngưỡng đọc từ `.env`.
+Lượt theo nghĩa chỉ tính khi trợ lý thật sự tìm theo nghĩa: sau lượt 2 và 3, `docker compose logs assistant | grep
+"tìm theo từ khóa"` phải không có dòng nào; có dòng thì trợ lý đã quay về từ khóa (thiếu mô hình hay véc-tơ) và lượt
+đó là lượt từ khóa. Ngưỡng của điểm trộn là `ASSISTANT_HYBRID_MIN_SCORE` (mặc định 0,5, chưa đo), đổi trong `.env` như
+trên. Số cần xem cùng số trích đúng là số câu ngoài phạm vi bị từ chối đúng: độ tương đồng gần như luôn dương, nên
+ngưỡng thấp đưa câu ngoài văn bản tới mô hình. Chỉ đổi mặc định khi lượt kết hợp không kém lượt 2026-11-28 ở cả hai số.
+
 ## Cách chấm
 
 Mỗi câu nhận một trong các kết quả:
