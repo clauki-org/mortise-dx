@@ -132,6 +132,8 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 ([ADR 0065](0065-package-on-off.md)), vì nó không thuộc gói nào. Mục hiện cho mọi token có `tenant_admin`, kể cả
 quản trị đơn vị con, không chỉ quản trị org như trang "Ứng dụng": dịch vụ cho mọi `tenant_admin` soạn. Mở thẳng đường
 dẫn mà không có vai trò thì màn hình báo không có quyền; dịch vụ vẫn tự trả 403. Màn hình gửi một nhu cầu mỗi lần,
-không phải hội thoại nhiều lượt, và không cài hay xem trước bản nháp trong component: nó hiện kết luận của bước kiểm,
-lỗi, tệp còn phải viết, lập luận (câu giải thích của mô hình ghi là chưa kiểm) và nội dung từng tệp kèm nút tải về.
+không phải hội thoại nhiều lượt, và không cài hay xem trước bản nháp trong component: nó hiện kết luận của bước kiểm
+(qua, qua một phần, còn lỗi), lỗi, phần đã tách ra kèm lý do và tệp để sửa tay, tệp còn phải viết, nhận xét về chỗ nhu
+cầu chưa rõ hay mâu thuẫn kèm đoạn trích, lập luận (câu giải thích của mô hình ghi là chưa kiểm) và nội dung từng tệp
+kèm nút tải về.
 Tên tệp tải về giữ thư mục (`catalog__requests.yaml`) vì hai tệp cùng tên ở hai thư mục là chuyện thường.

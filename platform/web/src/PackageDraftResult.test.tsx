@@ -12,11 +12,20 @@ import { describe, expect, it } from "vitest";
 import openapiText from "../../../contracts/assistant.openapi.json?raw";
 import evalText from "../../../docs/assistant-eval/2026-11-28-package-draft-gemini-3.5-flash-lite.json?raw";
 import { PackageDraftResult } from "./PackageDraftResult";
-import { canDraft, downloadName, draftModelLine, type PackageDraft } from "./packageDraft";
+import {
+  canDraft,
+  type DraftConcern,
+  type DraftSetAside,
+  downloadName,
+  draftModelLine,
+  type PackageDraft,
+} from "./packageDraft";
 
-// Mỗi lượt trong tệp đo là phản hồi của API kèm `need`, nhu cầu đã gửi; bỏ trường đó để còn đúng phản hồi.
-const runs = (JSON.parse(evalText) as { runs: (PackageDraft & { need: string })[] }).runs.map(
-  ({ need: _need, ...response }) => response as PackageDraft,
+// Mỗi lượt trong tệp đo là phản hồi của API kèm `need`, nhu cầu đã gửi; bỏ trường đó để còn đúng phản hồi. Lượt đo
+// ghi trước khi dịch vụ có `set_aside` và `concerns`, nên hai trường đó mang giá trị rỗng như dịch vụ trả khi không có.
+type RecordedRun = Omit<PackageDraft, "set_aside" | "concerns"> & { need: string };
+const runs = (JSON.parse(evalText) as { runs: RecordedRun[] }).runs.map(
+  ({ need: _need, ...response }) => ({ set_aside: [], concerns: [], ...response }) as PackageDraft,
 );
 // Lượt đầu là bản nháp qua bước kiểm, lượt sau là lời từ chối (docs/assistant-eval/, cùng tên tệp .md).
 function run(index: number): PackageDraft {
@@ -26,6 +35,18 @@ function run(index: number): PackageDraft {
 }
 const DRAFTED = run(0);
 const REFUSED = run(1);
+
+const SET_ASIDE: DraftSetAside = {
+  item: "c2",
+  component: "catalog",
+  files: [{ path: "catalog/c2.yaml", component: "catalog", content: "title: Danh sách" }],
+  reasons: ["Mục c2: tệp catalog/c2.yaml thiếu trường columns."],
+};
+const CONCERN: DraftConcern = {
+  kind: "contradictory",
+  quotes: ["ai cũng sửa được", "chỉ quản trị viên sửa"],
+  explanation: "Hai đoạn nói khác nhau về người được sửa; bản nháp theo đoạn sau.",
+};
 
 function render(draft: PackageDraft): string {
   return renderToStaticMarkup(
@@ -76,6 +97,26 @@ describe("PackageDraftResult", () => {
     expect(html).toContain("&#x27;id&#x27; is a required property");
   });
 
+  it("bản nháp dùng được một phần hiện lý do, phần tách ra kèm lý do và tệp để sửa tay", () => {
+    const reason = "Trợ lý viết sai 1 trong 3 mục và chưa sửa được.";
+    const html = render({ ...DRAFTED, outcome: "partial", reason, set_aside: [SET_ASIDE] });
+    expect(html).toContain("Một phần bản nháp qua bước kiểm");
+    expect(html).toContain(reason);
+    expect(html).toContain("Phần đã tách ra vì còn lỗi");
+    expect(html).toContain(SET_ASIDE.reasons[0]);
+    expect(html).toContain('aria-label="Tải tệp catalog/c2.yaml"');
+  });
+
+  it("nhận xét về nhu cầu hiện các đoạn trích và ghi giải thích là chưa kiểm, cả khi từ chối", () => {
+    for (const draft of [DRAFTED, REFUSED]) {
+      const html = render({ ...draft, concerns: [CONCERN] });
+      expect(html).toContain("Chỗ nhu cầu chưa rõ hay mâu thuẫn");
+      expect(html).toContain("Mâu thuẫn");
+      for (const quote of CONCERN.quotes) expect(html).toContain(quote);
+      expect(html).toContain(CONCERN.explanation);
+    }
+  });
+
   it("lời từ chối không hiện tệp nào", () => {
     const html = render(REFUSED);
     expect(html).toContain("Trợ lý không soạn bản nháp cho nhu cầu này");
@@ -122,6 +163,10 @@ describe("packageDraft", () => {
       expect(keys("DraftChoice")).toEqual(Object.keys(choice).sort());
       for (const argument of choice.arguments) expect(keys("DraftArgument")).toEqual(Object.keys(argument).sort());
     }
-    expect(schemas.PackageDraft.properties.outcome.enum.sort()).toEqual(["drafted", "invalid", "refused"]);
+    expect(schemas.PackageDraft.properties.outcome.enum.sort()).toEqual(["drafted", "invalid", "partial", "refused"]);
+    // Lượt demo không có mục tách ra hay nhận xét: đối chiếu khóa của hai kiểu đó với mẫu dựng tay bên dưới.
+    expect(keys("DraftSetAside")).toEqual(Object.keys(SET_ASIDE).sort());
+    expect(keys("DraftConcern")).toEqual(Object.keys(CONCERN).sort());
+    expect(schemas.DraftConcern.properties.kind.enum.sort()).toEqual(["contradictory", "unclear"]);
   });
 });

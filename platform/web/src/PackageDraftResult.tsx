@@ -6,14 +6,13 @@
 // thích) hiện như chữ thường; câu giải thích ghi rõ là chưa kiểm, vì dịch vụ chỉ kiểm được đoạn nhu cầu và câu công
 // dụng. PackageDraftPage.tsx gọi; tách ra để PackageDraftResult.test.tsx dựng mà không cần trình duyệt.
 
-import { Alert, Badge, Blockquote, Button, Code, Group, List, Paper, Stack, Text, Title } from "@mantine/core";
-import { download } from "./CatalogExport";
+import { Alert, Blockquote, Code, List, Paper, Stack, Text, Title } from "@mantine/core";
+import { Concerns, FileCard, LabelledText, SetAside } from "./PackageDraftSections";
 import {
   type DraftArgument,
   type DraftChoice,
   type DraftFile,
   type DraftProblem,
-  downloadName,
   draftModelLine,
   type PackageDraft,
 } from "./packageDraft";
@@ -31,14 +30,17 @@ export function PackageDraftResult({ draft }: { draft: PackageDraft }) {
           {draft.reason}
         </Alert>
         {modelLine}
+        {draft.concerns.length > 0 && <Concerns concerns={draft.concerns} />}
       </Stack>
     );
   }
   return (
     <Stack gap="lg">
-      <Verdict draft={draft} />
+      <Verdict outcome={draft.outcome} reason={draft.reason} />
       {modelLine}
+      {draft.concerns.length > 0 && <Concerns concerns={draft.concerns} />}
       {draft.problems.length > 0 && <Problems title="Lỗi còn lại" problems={draft.problems} />}
+      {draft.set_aside.length > 0 && <SetAside parts={draft.set_aside} />}
       {draft.to_write.length > 0 && <Problems title="Tệp còn phải viết trước khi cài" problems={draft.to_write} />}
       {draft.choices.length > 0 && <Choices choices={draft.choices} />}
       <Files files={draft.files} />
@@ -52,17 +54,20 @@ const NEXT_STEPS =
   "Đặt các tệp vào apps/<gói>/, viết thêm migration, quyền Hasura và các tệp còn thiếu, rồi chạy make check-fast " +
   "và make app-install.";
 
-function Verdict({ draft }: { draft: PackageDraft }) {
-  const passed = draft.outcome === "drafted";
+const VERDICT = {
+  drafted: { color: "green", title: "Bản nháp qua bước kiểm theo hợp đồng" },
+  partial: { color: "yellow", title: "Một phần bản nháp qua bước kiểm" },
+  invalid: { color: "red", title: "Bản nháp còn lỗi" },
+} as const;
+
+function Verdict({ outcome, reason }: { outcome: keyof typeof VERDICT; reason: string | null }) {
+  const { color, title } = VERDICT[outcome];
   return (
-    <Alert
-      color={passed ? "green" : "red"}
-      title={passed ? "Bản nháp qua bước kiểm theo hợp đồng" : "Bản nháp còn lỗi"}
-    >
+    <Alert color={color} title={title}>
       <Text size="sm">
-        {passed
+        {outcome === "drafted"
           ? "Bước kiểm chỉ xét đúng hợp đồng, không xét bản nháp có đủ mọi việc của nhu cầu hay không."
-          : draft.reason}
+          : reason}
       </Text>
       <Text size="sm" mt="xs">
         {NEXT_STEPS}
@@ -127,18 +132,8 @@ function Argument({ argument }: { argument: DraftArgument }) {
       <Blockquote p="xs" cite="Đoạn trong nhu cầu">
         {argument.need}
       </Blockquote>
-      <Text size="sm">
-        <Text span fw={600}>
-          Công dụng (chép từ contracts/):{" "}
-        </Text>
-        {argument.capability}
-      </Text>
-      <Text size="sm">
-        <Text span fw={600}>
-          Giải thích của mô hình, chưa kiểm:{" "}
-        </Text>
-        {argument.why}
-      </Text>
+      <LabelledText label="Công dụng (chép từ contracts/):" text={argument.capability} />
+      <LabelledText label="Giải thích của mô hình, chưa kiểm:" text={argument.why} />
     </Stack>
   );
 }
@@ -153,25 +148,5 @@ function Files({ files }: { files: DraftFile[] }) {
         <FileCard key={file.path} file={file} />
       ))}
     </Stack>
-  );
-}
-
-function FileCard({ file }: { file: DraftFile }) {
-  const save = () => download(new Blob([file.content], { type: "application/yaml" }), downloadName(file.path));
-  return (
-    <Paper component="section" withBorder radius="md" p="md" aria-label={file.path}>
-      <Stack gap="xs">
-        <Group justify="space-between" wrap="nowrap" gap="sm">
-          <Group gap="xs" miw={0}>
-            <Code>{file.path}</Code>
-            {file.component && <Badge variant="light">{file.component}</Badge>}
-          </Group>
-          <Button variant="default" size="compact-sm" aria-label={`Tải tệp ${file.path}`} onClick={save}>
-            Tải tệp
-          </Button>
-        </Group>
-        <Code block>{file.content}</Code>
-      </Stack>
-    </Paper>
   );
 }

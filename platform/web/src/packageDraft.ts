@@ -13,12 +13,16 @@ export type DraftProblem = { path: string; message: string };
 export type DraftFile = { path: string; component: string | null; content: string };
 export type DraftArgument = { need: string; capability: string; why: string };
 export type DraftChoice = { item: string; component: string; arguments: DraftArgument[] };
+export type DraftSetAside = { item: string | null; component: string | null; files: DraftFile[]; reasons: string[] };
+export type DraftConcern = { kind: "unclear" | "contradictory"; quotes: string[]; explanation: string };
 
 export type PackageDraft = {
-  outcome: "drafted" | "invalid" | "refused";
+  outcome: "drafted" | "partial" | "invalid" | "refused";
   reason: string | null;
   files: DraftFile[];
   problems: DraftProblem[];
+  set_aside: DraftSetAside[];
+  concerns: DraftConcern[];
   to_write: DraftProblem[];
   choices: DraftChoice[];
   model: ModelInfo;

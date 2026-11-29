@@ -68,6 +68,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trợ lý soạn bản nháp cấu hình gói cho quản trị đơn vị (`POST /v1/assistant/package-drafts`): gõ nhu cầu, nhận
   `app.yaml` và cấu hình component đã kiểm theo luật của bộ kiểm gói, kèm lập luận và tệp còn phải viết; còn lỗi sau
   lượt sửa thì nhận phần qua bước kiểm, mục lỗi tách riêng kèm lý do; có nhật ký; không tự cài (ADR 0071).
+- Màn hình "Soạn cấu hình gói" cho quản trị đơn vị: gõ nhu cầu, xem bản nháp, lỗi, phần đã tách ra, chỗ nhu cầu chưa
+  rõ, lập luận chọn component và tải từng tệp về (ADR 0071).
 
 ### Changed
 
@@ -194,8 +196,6 @@ Nâng cấp từ 0.1.0: mục menu `component: documents` trong `app.yaml` khôn
   khi đụng CSDL nếu cấu hình sai; `make app-check APP=<gói>` chỉ kiểm.
 - Gói kho vật tư xã thành gói Kho dùng chung: phiếu nhập, phiếu xuất, tồn kho tính trong CSDL, CSDL chặn xuất quá tồn;
   có dữ liệu demo cho doanh nghiệp ([ADR 0062](docs/adr/0062-shared-warehouse-package.md)).
-- Màn hình "Soạn cấu hình gói" cho quản trị đơn vị: gõ nhu cầu, xem bản nháp, lỗi, lập luận chọn component và tải
-  từng tệp về (ADR 0071).
 
 ### Removed
 
