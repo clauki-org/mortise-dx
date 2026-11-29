@@ -117,12 +117,15 @@ check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hi�
     "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" /dev/stdout | primary)"
 
 # Biểu tượng tab của trang đăng nhập là logo của bản cài (route login-favicon), không phải biểu tượng của Keycloak.
-# Thư mục thương hiệu không có logo.svg thì 404 là đúng: trình duyệt dùng biểu tượng mặc định.
+# nginx thử logo.svg, logo.png, logo.webp theo thứ tự; không có tệp nào thì 404, trình duyệt dùng biểu tượng mặc định.
 favicon=$(grep -oE '/auth/resources/[^"]+/login/mortise/img/favicon\.ico' <<<"$login_page" | head -1 || true)
 brand_dir="${MORTISE_BRANDING_DIR:-./platform/web/brand}"
 check "Biểu tượng tab của trang đăng nhập là logo của bản cài" \
   "$([[ -z "$favicon" ]] || curl -s -o /dev/null -w '%{http_code} %{content_type}' "$base$favicon" | cut -d';' -f1)" \
-  "$(if [[ -f "$brand_dir/logo.svg" ]]; then echo "200 image/svg+xml"; else echo "404 text/html"; fi)"
+  "$(for ext in svg:image/svg+xml png:image/png webp:image/webp; do
+    [[ -f "$brand_dir/logo.${ext%%:*}" ]] && { echo "200 ${ext#*:}"; exit; }
+  done
+  echo "404 text/html")"
 
 # Trang chào cho khách (ADR 0077): thương hiệu và danh sách ứng dụng là tệp tĩnh đọc được không cần token, đúng hợp
 # đồng của chúng. Hai schema không cho trường lạ, nên tệp mang mã tenant hay dữ liệu của gói thì bị từ chối; /v1 vẫn
