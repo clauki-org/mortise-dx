@@ -31,3 +31,21 @@ demo:
   - { package: tasks, from: package, data: seed/dien-mat-troi.yaml }
   - { package: bulletin, from: package, data: seed/dien-mat-troi.yaml }
   - { package: drive, from: package, data: seed/dien-mat-troi.yaml }
+
+# Cấu hình giao diện của org; `make preset-export` ghi lại các khóa dưới đây (ADR 0075).
+overrides:
+  dmt:
+    - app: supplies-commune
+      item: stores
+      kind: hidden
+      value: false
+custom_fields:
+  dmt:
+    - app: supplies-commune
+      source: app_supplies_commune_items
+      code: supplier
+      label: Nhà cung cấp
+      kind: text
+apps:
+  dmt:
+    field-ops: true

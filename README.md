@@ -186,6 +186,13 @@ hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune` và `suppl
 duyệt). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`;
 hai mẫu được kiểm tay.
 
+Mẫu cài cũng mang cấu hình giao diện của org: phần chỉnh nhãn, cột, khối (`overrides`), định nghĩa trường tùy chỉnh
+(`custom_fields`) và gói bật tắt (`apps`), theo tenant gốc. `make install` áp chúng sau dữ liệu demo qua trigger kiểm
+của CSDL, dòng sai thì dừng và chỉ đúng dòng. `make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>` ghi lại phần
+quản trị org đã chỉnh trên bản cài đang chạy vào mẫu, giữ nguyên khóa khác của tệp. Không xuất dữ liệu, giá trị của
+trường tùy chỉnh hay tài khoản ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)). Trạng thái: đã viết, chờ
+chạy trên lõi; `make check-fast` đã kiểm schema, tham chiếu và dạng tệp xuất.
+
 Hai bản cài chạy cạnh nhau từ hai checkout, mỗi checkout một `.env` với tên dự án, cổng và tên máy riêng. Tên
 `*.localhost` trỏ về máy mình, và hai tên máy khác nhau giữ cookie đăng nhập của hai bản tách nhau:
 

@@ -299,6 +299,65 @@ if [[ -f "${presets[0]}" ]]; then
   preset_names=("${presets[@]#presets/}")
   "${yaml[@]}" scripts/preset.py check "${preset_names[@]%/preset.yaml}"
 fi
+# Cấu hình giao diện của org trong mẫu cài (ADR 0075). Ví dụ đúng của schema có mọi loại phần chỉnh; tham chiếu sai
+# (mục, bảng, gói không có) phải bị scripts/preset_config.py từ chối đúng từng ký tự như ví dụ sai của biểu mẫu.
+"${checker[@]}" --schemafile contracts/preset.schema.json contracts/examples/preset.example.yaml
+preset_rejects() { # LỖI_MONG_ĐỢI, preset.yaml ở stdin
+  local result
+  result=$("${yaml[@]}" scripts/preset-config.py check /dev/stdin 2>&1) && result="không bị từ chối"
+  if [[ "$result" != "/dev/stdin: $1" ]]; then
+    echo "preset-config.py check phải báo đúng lỗi: $1" >&2
+    echo "Đang nhận: $result" >&2
+    exit 1
+  fi
+}
+preset_head='name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]'
+preset_rejects "overrides.vi-du[0]: gói supplies-commune không có mục hay khối no-such" <<YAML
+$preset_head
+overrides: { vi-du: [{ app: supplies-commune, item: no-such, kind: label, value: Kho }] }
+YAML
+preset_rejects "overrides.vi-du[1]: trùng phần chỉnh supplies-commune/stores/label '' ở trên" <<YAML
+$preset_head
+overrides:
+  vi-du: [{ app: supplies-commune, item: stores, kind: label, value: A }, { app: supplies-commune, item: stores, kind: label, value: B }]
+YAML
+preset_rejects "custom_fields.vi-du[0]: gói supplies-commune không bật trường tùy chỉnh cho bảng \
+app_supplies_commune_stores" <<YAML
+$preset_head
+custom_fields:
+  vi-du: [{ app: supplies-commune, source: app_supplies_commune_stores, code: note, label: Ghi chú, kind: text }]
+YAML
+preset_rejects "apps.vi-du.field-ops: gói không nằm trong packages" <<YAML
+$preset_head
+apps: { vi-du: { field-ops: false } }
+YAML
+# Mẫu thật phải đúng dạng bộ xuất ghi ra (make preset-export): đọc lại thành dòng như CSDL trả sau khi áp, xuất vào
+# bản sao rồi so từng byte. Lệch là mẫu viết tay theo thứ tự khác, hay bộ xuất không còn ra cùng văn bản từ cùng
+# dòng, và lần xuất đầu tiên trên bản cài thật sẽ đổi tệp dù cấu hình không đổi.
+roundtrip=$(mktemp -d)
+for preset in "${presets[@]}"; do
+  [[ -f "$preset" ]] || continue
+  mapfile -t config_tenants < <("${yaml[@]}" -c '
+import sys, yaml
+preset = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+print("\n".join(sorted({t for s in ("overrides", "custom_fields", "apps") for t in preset.get(s, {})})))
+' "$preset")
+  for tenant in "${config_tenants[@]}"; do
+    [[ -n "$tenant" ]] || continue
+    cp "$preset" "$roundtrip/preset.yaml"
+    "${yaml[@]}" scripts/preset-config.py rows "$preset" "$tenant" >"$roundtrip/rows.json"
+    "${yaml[@]}" scripts/preset-config.py export "$tenant" "$roundtrip" --rows "$roundtrip/rows.json" >/dev/null
+    if ! diff -u "$preset" "$roundtrip/preset.yaml" >&2; then
+      echo "$preset: cấu hình của tenant $tenant khác văn bản make preset-export ghi ra (ở trên); ghi theo dạng đó." >&2
+      exit 1
+    fi
+  done
+done
+rm -rf "$roundtrip"
+echo "ok -- cấu hình giao diện trong mẫu cài: ví dụ sai bị từ chối, mẫu thật đúng dạng bộ xuất"
 "${steps[@]}" --bpmn core/workflow/fixtures/*.bpmn20.xml \
   --steps contracts/examples/workflow.example.yaml core/workflow/fixtures/*.yaml \
   --authorities contracts/examples/authority.example.yaml --rules contracts/examples/threshold-rule.example.yaml
@@ -428,6 +487,7 @@ reject contracts/component.schema.json contracts/examples/invalid/component.*.ya
 reject contracts/device-message.schema.json contracts/examples/invalid/device-message.*.json
 reject contracts/branding.schema.json contracts/examples/invalid/branding.*.json
 reject contracts/welcome-apps.schema.json contracts/examples/invalid/welcome-apps.*.json
+reject contracts/preset.schema.json contracts/examples/invalid/preset.*.yaml
 # Các mẫu tên ở trên quyết định tệp nào được kiểm. Tệp đặt sai tên sẽ nằm trong invalid/
 # mà chưa từng bị kiểm, nên phải báo lỗi thay vì bỏ qua.
 for file in contracts/examples/invalid/*; do
@@ -435,11 +495,11 @@ for file in contracts/examples/invalid/*; do
     token-claims.*.json | service-token-claims.*.json | device-message.*.json | app.*.yaml | workflow.*.yaml | catalog.*.yaml | \
     documents.*.yaml | component.*.yaml | branding.*.json | welcome-apps.*.json | \
     threshold-rule.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
-    cases.*.yaml | dashboard.*.yaml | page.*.yaml) ;;
+    cases.*.yaml | dashboard.*.yaml | page.*.yaml | preset.*.yaml) ;;
     *)
       echo "$file không được kiểm: tên phải theo mẫu" \
         "<token-claims|service-token-claims|device-message|branding|welcome-apps>.<lỗi>.json hoặc" \
-        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|authority|assistant|knowledge|seed>.<lỗi>.yaml." >&2
+        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|authority|assistant|knowledge|seed|preset>.<lỗi>.yaml." >&2
       exit 1
       ;;
   esac

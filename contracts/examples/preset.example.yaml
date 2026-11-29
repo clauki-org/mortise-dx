@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ của contracts/preset.schema.json với cả ba khóa cấu hình giao diện (ADR 0075): phần chỉnh mỗi loại, trường
+# tùy chỉnh có lựa chọn, gói tắt. make check-fast chỉ kiểm tệp này theo schema; tham chiếu tới gói, mục có thật được
+# kiểm trên mẫu cài thật trong presets/.
+name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]
+overrides:
+  vi-du:
+    - { app: supplies-commune, item: stores, kind: label, value: Kho vật tư }
+    - { app: supplies-commune, item: stores, kind: hidden, target: location, value: true }
+    - { app: supplies-commune, item: stores, kind: order, target: name, value: 0 }
+    - { app: supplies-commune, item: stores, kind: variant, value: cards }
+    - { app: supplies-commune, item: stores, kind: block, target: receipts, value: true }
+    - { app: supplies-commune, item: dashboard, kind: threshold, target: stock.low, value: { warn_when: { lt: 10 } } }
+custom_fields:
+  vi-du:
+    - { app: supplies-commune, source: app_supplies_commune_items, code: supplier, label: Nhà cung cấp, kind: text }
+    - app: supplies-commune
+      source: app_supplies_commune_items
+      code: grade
+      label: Phân loại
+      kind: choice
+      choices: [A, B, C]
+      required: true
+apps:
+  vi-du:
+    field-ops: false

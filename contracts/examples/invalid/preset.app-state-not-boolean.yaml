@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Trạng thái gói là true hay false, không phải chữ.
+name: vi-du
+title: Org ví dụ
+branding: brand
+packages: [supplies-commune]
+apps:
+  vi-du:
+    field-ops: off-now

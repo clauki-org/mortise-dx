@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mortise.invalid/contracts/preset.schema.json",
   "title": "Mẫu cài của một bản cài (presets/<mẫu>/preset.yaml)",
-  "description": "Khai báo một org dựng bằng `make install PRESET=<mẫu>` (ADR 0058): thương hiệu, tenant và tài khoản demo thêm vào tài khoản của lõi, gói cài, dữ liệu demo nạp. Tên dự án compose, cổng và URL công khai không nằm ở đây: chúng thuộc máy chạy bản cài, ghi trong .env. Đường dẫn trong tệp tính từ thư mục của mẫu.",
+  "description": "Khai báo một org dựng bằng `make install PRESET=<mẫu>` (ADR 0058): thương hiệu, tenant và tài khoản demo thêm vào tài khoản của lõi, gói cài, dữ liệu demo nạp, và cấu hình giao diện của org (phần chỉnh, trường tùy chỉnh, gói bật tắt) áp sau dữ liệu demo (ADR 0075). Tên dự án compose, cổng và URL công khai không nằm ở đây: chúng thuộc máy chạy bản cài, ghi trong .env. Đường dẫn trong tệp tính từ thư mục của mẫu.",
   "type": "object",
   "additionalProperties": false,
   "required": ["name", "title", "branding", "packages"],
@@ -40,6 +40,28 @@
       "description": "Dữ liệu demo nạp theo thứ tự khai, sau khi cài mọi gói",
       "type": "array",
       "items": { "$ref": "#/$defs/demo" }
+    },
+    "overrides": {
+      "description": "Phần chỉnh cấu hình của org (platform.config_overrides, ADR 0060), khóa là mã tenant gốc. Bộ cài ghi bằng SQL qua trigger kiểm của CSDL như khi quản trị org chỉnh trên giao diện; `make preset-export` ghi lại phần này từ bản cài đang chạy",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/override" } }
+    },
+    "custom_fields": {
+      "description": "Định nghĩa trường tùy chỉnh của org (platform.custom_fields, ADR 0059) theo thứ tự tạo, khóa là mã tenant gốc; giá trị của trường trong dòng dữ liệu không nằm ở đây",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/custom_field" } }
+    },
+    "apps": {
+      "description": "Gói bật (true) hay tắt (false) của org (platform.app_states, ADR 0065), khóa là mã tenant gốc rồi mã gói; gói không khai là đang bật",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/slug" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/slug" },
+        "additionalProperties": { "type": "boolean" }
+      }
     }
   },
   "$defs": {
@@ -71,6 +93,93 @@
           "enum": ["tenant_admin", "manager", "rollup_reader"]
         }
       }
+    },
+    "override": {
+      "description": "Một phần chỉnh. Dạng của value theo kind phải nói cùng điều với platform.config_override_value_problem (platform/schema/migrations/20261127233000_config_overrides.sql) để lỗi hiện ở make check-fast thay vì giữa lúc cài; đích có trong cấu hình gốc của mục hay không thì trigger của CSDL kiểm lúc cài",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app", "item", "kind", "value"],
+      "properties": {
+        "app": { "description": "Gói trong packages, hay core cho mục mẫu của lõi (scripts/core-menu.yaml)", "$ref": "#/$defs/slug" },
+        "item": { "description": "id của mục menu hay khối trong app.yaml của gói", "$ref": "#/$defs/slug" },
+        "kind": { "enum": ["label", "hidden", "order", "variant", "block", "threshold"] },
+        "target": {
+          "description": "Tên trường, cột hay khối trong cấu hình gốc; bỏ trống là chính mục menu",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "label" } } },
+          "then": { "properties": { "value": { "type": "string", "pattern": "\\S", "maxLength": 200 } } }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["hidden", "block"] } } },
+          "then": { "properties": { "value": { "type": "boolean" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "order" } } },
+          "then": { "properties": { "value": { "type": "integer", "minimum": 0, "maximum": 9999 } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "variant" } } },
+          "then": { "properties": { "value": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "threshold" } } },
+          "then": { "properties": { "value": { "$ref": "#/$defs/threshold" } } }
+        }
+      ]
+    },
+    "threshold": {
+      "description": "Ngưỡng mới của thẻ số: chỉ đổi con số của mức gói đã khai, mỗi mức đúng một phép so",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": { "warn_when": { "$ref": "#/$defs/comparison" }, "bad_when": { "$ref": "#/$defs/comparison" } }
+    },
+    "comparison": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "gt": { "type": "number" },
+        "gte": { "type": "number" },
+        "lt": { "type": "number" },
+        "lte": { "type": "number" }
+      }
+    },
+    "custom_field": {
+      "description": "Một định nghĩa trường tùy chỉnh; ràng buộc giống CHECK của platform.custom_fields (platform/schema/migrations/20261127150000_custom_fields.sql)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["app", "source", "code", "label", "kind"],
+      "properties": {
+        "app": { "description": "Gói trong packages", "$ref": "#/$defs/slug" },
+        "source": {
+          "description": "Tên GraphQL của bảng đã bật trường tùy chỉnh (<lược đồ>_<bảng>, do custom_fields_attach trong migration của gói)",
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$"
+        },
+        "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+        "label": { "type": "string", "pattern": "\\S", "maxLength": 200 },
+        "kind": { "enum": ["text", "number", "date", "choice"] },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "\\S", "maxLength": 200 }
+        },
+        "required": { "type": "boolean" }
+      },
+      "if": { "properties": { "kind": { "const": "choice" } } },
+      "then": { "required": ["choices"] },
+      "else": { "not": { "required": ["choices"] } }
     },
     "demo": {
       "type": "object",
