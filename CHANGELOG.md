@@ -30,6 +30,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Mẫu cài mang cấu hình giao diện của org: nhãn, cột, khối đã chỉnh, trường tùy chỉnh và gói bật tắt nằm trong
   `preset.yaml`, `make install` áp qua kiểm tra của CSDL; `make preset-export` ghi lại cấu hình từ bản cài đang chạy, để
   org khác cài cùng mẫu có cùng giao diện ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)).
+- Trang "Ứng dụng" có "Xuất cấu hình" (tải về ba khóa của `preset.yaml`) và "Nhập cấu hình": xem trước dòng sẽ ghi, dòng
+  đã có giữ nguyên, mục bỏ qua, dòng sai kèm số dòng; "Áp dụng" chỉ thêm dòng chưa có và dừng ở dòng đầu tiên CSDL từ
+  chối ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)).
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).

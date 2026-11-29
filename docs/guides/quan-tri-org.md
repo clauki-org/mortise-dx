@@ -110,6 +110,50 @@ Người vận hành vẫn đổi được bằng `make tenant-login`; lần đ�
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/login-policy.spec.ts`), `make smoke`.
 
+## Xuất, nhập cấu hình giao diện
+
+Phần đã chỉnh của org (nhãn, cột, khối, ngưỡng; định nghĩa trường tùy chỉnh; gói bật, tắt) nằm trong một tệp YAML,
+cùng dạng với ba khóa `overrides`, `custom_fields`, `apps` của mẫu cài
+([ADR 0075](../adr/0075-preset-carries-org-ui-config.md)). Tệp không mang dữ liệu, giá trị của trường tùy chỉnh hay tài
+khoản.
+
+**Xuất:** trên trang "Ứng dụng", bấm "Xuất cấu hình". Trình duyệt tải về `cau-hinh-<tenant gốc>.yaml`, ví dụ
+`cau-hinh-tinh-mau.yaml`. Phần chỉnh của gói không còn cài trên bản cài này không có trong tệp, và trang báo tên các gói
+đó. Tệp mở đầu bằng dòng chú thích mà `make preset-export` viết, nên dán nguyên tệp vào cuối một `preset.yaml` là thành
+phần cấu hình của mẫu cài.
+
+**Nhập:**
+
+1. Bấm "Nhập cấu hình", chọn tệp. Tệp xuất từ org khác (ví dụ khóa `dmt:` trong khi đang đăng nhập `tinh-mau`) vẫn
+   nhận: hộp xem trước ghi "Tệp của dmt" và mọi dòng áp cho org đang đăng nhập. Tệp có phần của nhiều org thì chỉ lấy
+   phần của org đang đăng nhập; không có phần đó thì phải giữ lại một org.
+2. Tệp có dòng sai (giá trị sai loại, khóa lạ, trùng phần chỉnh hay mã trường) thì hộp liệt kê từng dòng: số dòng, vị
+   trí như `overrides.dmt[2]`, lý do, nội dung. Không dòng nào được ghi cho tới khi sửa tệp và chọn lại.
+3. Tệp đúng thì hộp liệt kê:
+   - "Sẽ ghi": dòng chưa có trên bản cài này, theo thứ tự sẽ ghi;
+   - "Đã có, giữ nguyên giá trị đang dùng": dòng đã có mà tệp ghi giá trị khác, kèm giá trị đang dùng;
+   - "Bỏ qua vì gói chưa cài ở đây".
+   Không có dòng nào để ghi thì hộp báo "Không có thay đổi" và nút "Áp dụng" bị khóa.
+4. Bấm "Áp dụng". Mỗi dòng được ghi riêng, CSDL kiểm như khi chỉnh trên trang. CSDL từ chối một dòng thì việc ghi dừng
+   ở đó: hộp báo dòng đó, lời của CSDL và số dòng đã ghi trước nó; các dòng sau không được ghi. Dòng đã ghi giữ nguyên;
+   sửa dòng sai rồi nhập lại, dòng đã ghi khi đó nằm trong "Đã có".
+
+Nhập chỉ thêm, giống `make install` áp mẫu cài: không sửa dòng đã có, không xóa dòng có trên bản cài mà không có trong
+tệp. Muốn lấy lại giá trị trong tệp cho một mục đã chỉnh khác đi, bấm "Về mặc định" trên mục đó rồi nhập lại. Trạng
+thái gói đã bật hay tắt một lần trên bản cài cũng không đổi qua nhập; gạt công tắc trên thẻ của gói.
+
+Tệp dán vào `presets/<mẫu>/preset.yaml` của repo phải đúng từng byte dạng `make preset-export` ghi, `make check-fast`
+so. Nhãn dài hơn khoảng 100 ký tự thì bộ xuất của máy chủ xuống dòng, tệp của trang thì không; chuẩn hóa tệp mà không
+cần lõi chạy:
+
+```bash
+uv run --no-project --with pyyaml==6.0.3 python scripts/preset-config.py rows presets/<mẫu>/preset.yaml <tenant> > /tmp/rows.json
+uv run --no-project --with pyyaml==6.0.3 python scripts/preset-config.py export <tenant> presets/<mẫu> --rows /tmp/rows.json
+```
+
+Kiểm chứng: `make web-check` (`src/configTransfer.test.ts`, `src/configTransferCheck.test.ts`); bài trên trình duyệt
+`platform/web/e2e/config-transfer.spec.ts` đã viết, chưa chạy trên lõi.
+
 ## Việc chưa làm được trên giao diện
 
 - Đổi tên, logo, màu của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`.
