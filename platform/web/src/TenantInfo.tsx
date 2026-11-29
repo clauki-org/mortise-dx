@@ -5,7 +5,7 @@
 // token: Hasura chỉ trả đúng đơn vị trong token, nên tên hiện ra cũng cho biết đường đăng nhập và quyền dữ liệu theo
 // tenant đang đúng.
 
-import { Group, Loader, Text } from "@mantine/core";
+import { Divider, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "urql";
 
 const TENANTS = "query { core_tenants { id name } }";
@@ -38,9 +38,7 @@ export function TenantInfo({ username }: { username: string | undefined }) {
       <TenantName />
       {username && (
         <>
-          <Text size="sm" c="gray.7" aria-hidden="true">
-            ·
-          </Text>
+          <Divider orientation="vertical" color="gray.4" aria-hidden="true" />
           <Text size="sm" c="gray.7" truncate title={username} style={{ flexShrink: 0, maxWidth: "40vw" }}>
             {username}
           </Text>

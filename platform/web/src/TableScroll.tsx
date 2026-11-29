@@ -5,7 +5,7 @@
 // thanh cuộn nên cột bên phải trông như mất. Khung này là một vùng có nhãn, nhận được tiêu điểm bàn phím (WCAG:
 // vùng cuộn phải tới được bằng bàn phím), cuộn bằng phím mũi tên, và giữ mọi cột gói đã khai.
 
-import { Box, VisuallyHidden } from "@mantine/core";
+import { Box } from "@mantine/core";
 import type { ReactNode } from "react";
 
 type Props = { label: string; minWidth: number; children: ReactNode };
@@ -21,14 +21,11 @@ export function TableScroll({ label, minWidth, children }: Props) {
 /** Ô của giá trị ngắn không có khoảng trắng (mã, số hiệu) không xuống dòng giữa chừng như "TS-" / "A1". */
 export const keepTogether = (text: string) => text.length <= 16 && !/\s/.test(text);
 
-/** Giá trị trống hiện một gạch mờ, trình đọc màn hình đọc "Chưa có"; mọi bảng cùng một kiểu. */
+/** Giá trị trống hiện chữ "Chưa có" mờ, người nhìn và trình đọc màn hình cùng một câu; mọi bảng cùng một kiểu. */
 export function Blank() {
   return (
-    <>
-      <Box component="span" c="dimmed" aria-hidden="true">
-        —
-      </Box>
-      <VisuallyHidden>Chưa có</VisuallyHidden>
-    </>
+    <Box component="span" c="dimmed">
+      Chưa có
+    </Box>
   );
 }

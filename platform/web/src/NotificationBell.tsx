@@ -92,7 +92,7 @@ export function NoticeList({
               {notice.title}
             </Text>
             <Text size="xs" c="dimmed">
-              {notice.read_at === null ? "Chưa đọc · " : ""}
+              {notice.read_at === null ? "Chưa đọc, " : ""}
               {formatDateTime(notice.created_at)}
             </Text>
           </UnstyledButton>
