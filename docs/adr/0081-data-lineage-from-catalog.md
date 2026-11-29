@@ -34,7 +34,7 @@ Các lựa chọn đã xét:
 
 ## Quyết định
 
-**Nguồn.** Migration `20261204090000_relation_lineage.sql` của Tầng 2 tạo view `platform.relation_lineage`. Với mỗi
+**Nguồn.** Migration `20261204110000_relation_lineage.sql` của Tầng 2 tạo view `platform.relation_lineage`. Với mỗi
 gói trong `platform.apps`, view lấy mọi bảng, view trong lược đồ của gói, rồi lần theo `pg_rewrite` và `pg_depend` tới
 các quan hệ mà view đọc, đệ quy, chỉ khi quan hệ đó nằm trong lược đồ của chính gói hay trong `core`, `platform`.
 Hiện chưa view nào của gói đọc `platform`; lược đồ đó vẫn được lần theo vì gói được dùng thành phần Tầng 2, và bảng
