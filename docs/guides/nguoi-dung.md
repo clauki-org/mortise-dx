@@ -23,7 +23,17 @@ menu ở góc trái để mở menu.
 ## Trang chủ
 
 Sau khi đăng nhập là "Trang chủ": một ô cho mỗi gói với lối tắt tới các trang của gói, bên dưới là "Việc đang chờ
-bạn". Menu bên có nhóm "Chung" ("Trang chủ", "Việc của tôi") và một nhóm cho mỗi gói.
+bạn".
+
+## Menu và ô chuyển ứng dụng
+
+Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng" ghi tên ứng dụng đang mở; bấm vào để thấy danh sách
+ứng dụng đang bật kèm mô tả ngắn, bấm một ứng dụng để mở trang đầu của nó.
+
+Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi"; quản trị org có thêm "Ứng dụng"), rồi chỉ các mục của ứng dụng
+đang mở, chia nhóm theo loại trang: "Trang", "Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
+chủ" và "Việc của tôi" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
+trên để thấy menu của nó."
 
 ## Việc của tôi
 
@@ -52,15 +62,17 @@ Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy c�
 
 ## Biểu mẫu
 
-Mục có biểu tượng biểu mẫu trên menu, ví dụ "Lập đề nghị cấp vật tư", mở một biểu mẫu do gói khai. Điền các ô,
-bấm nút gửi ở cuối. Bấm hai lần hay mất mạng giữa chừng rồi gửi lại cùng nội dung vẫn chỉ tạo một hồ
-sơ. Biểu mẫu khởi tạo quy trình thì hồ sơ tới bảng việc của người duyệt.
+Biểu mẫu tạo mới không nằm trên menu: mở bằng nút ở đầu danh sách hay trang theo dõi liên quan. Ví dụ ở ứng dụng
+"Kho", nút "Lập đề nghị" trên "Đề nghị đã lập" mở biểu mẫu "Lập đề nghị cấp vật tư"; nút "Lập phiếu nhập" nằm trên
+"Phiếu nhập". Nút chỉ hiện với người được dùng biểu mẫu đó. Điền các ô, bấm nút gửi ở cuối. Bấm hai lần hay mất mạng
+giữa chừng rồi gửi lại cùng nội dung vẫn chỉ tạo một hồ sơ. Biểu mẫu khởi tạo quy trình thì hồ sơ tới bảng việc của
+người duyệt.
 
 ## Theo dõi hồ sơ đã lập
 
-Mục "… đã lập", ví dụ "Hồ sơ rà soát đã lập" hay "Đề nghị đã lập", liệt kê hồ sơ bạn đã lập. Lọc bằng "Đang xử lý",
-"Đã kết thúc", "Tất cả". Mở một hồ sơ để thấy bước đang chờ, vai trò hay đơn vị đang xử lý, các bước đã qua và kết
-quả. Ý kiến, quyết định và danh tính người xử lý không hiện ở đây; chỉ người lập mở được trang này.
+Mục "… đã lập" trong nhóm "Theo dõi", ví dụ "Hồ sơ rà soát đã lập" hay "Đề nghị đã lập", liệt kê hồ sơ bạn đã lập. Lọc
+bằng "Đang xử lý", "Đã kết thúc", "Tất cả". Mở một hồ sơ để thấy bước đang chờ, vai trò hay đơn vị đang xử lý, các
+bước đã qua và kết quả. Ý kiến, quyết định và danh tính người xử lý không hiện ở đây; chỉ người lập mở được trang này.
 
 ## Thông báo
 
@@ -76,3 +88,49 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   và có thể mất hàng chục giây.
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem.
+
+## Giao việc
+
+Ứng dụng "Giao việc" là bảng việc giao trong đơn vị, ngoài quy trình; khác "Việc của tôi" (bước của hồ sơ chờ bạn
+duyệt hay xử lý).
+
+1. Lãnh đạo (vai trò `manager`) mở "Giao việc", bấm "Thêm việc", điền "Việc cần làm", "Ưu tiên", "Hạn", "Mô tả",
+   "Liên quan tới", bấm "Thêm việc". Việc mới nằm ở cột "Cần làm".
+2. Cán bộ nhận việc bằng cách chuyển thẻ sang "Đang làm" (kéo thả hay nút "Chuyển sang"); người nhận thành chính
+   mình. Làm xong thì chuyển sang "Chờ xác nhận". Việc người khác đã nhận thì không chuyển được.
+3. Lãnh đạo mở việc, bấm "Sửa", đặt "Trạng thái" là "Xong" rồi bấm "Lưu". Chỉ lãnh đạo đặt được "Xong" hay "Đã hủy".
+
+"Việc tôi đã nhận" liệt kê việc bạn đã nhận. "Bảng điều hành giao việc" có số "Chưa ai nhận", "Chờ xác nhận", "Quá
+hạn"; bấm số để mở đúng các việc đó. Gói chưa giao được cho một người cụ thể và chưa báo khi có việc mới.
+
+## Bảng tin nội bộ
+
+Ứng dụng "Bảng tin nội bộ" chứa thông báo, lịch công tác và sổ tay của đơn vị.
+
+1. Lãnh đạo mở "Bảng tin", bấm "Đăng tin", điền "Tiêu đề", "Loại tin" ("Thông báo", "Lịch công tác", "Sổ tay"),
+   "Nội dung", và tùy chọn "Ngày diễn ra", "Hết hạn". Đánh dấu "Mỗi người phải xác nhận đã đọc" nếu ai cũng phải
+   đọc. Bấm "Đăng tin".
+2. Mọi người mở "Tin cần đọc": danh sách tin phải đọc mà mình chưa xác nhận. Mở tin, đọc nội dung, bấm "Xác nhận đã
+   đọc", đánh dấu "Tôi đã đọc và nắm nội dung tin này" rồi bấm "Xác nhận". Tin rời danh sách của bạn; mỗi người xác
+   nhận một tin một lần.
+3. Ở "Bảng tin", chọn kiểu "Lịch" để xem tin theo ngày diễn ra. Lãnh đạo sửa tin bằng nút "Sửa tin".
+
+Chi tiết tin có bảng "Đã xác nhận" (ai, lúc nào). Gói chỉ biết ai đã xác nhận, không liệt kê ai chưa đọc.
+
+## Ổ đĩa đơn vị
+
+Ứng dụng "Ổ đĩa đơn vị" giữ tài liệu của đơn vị theo thư mục, mỗi tài liệu giữ mọi bản tệp đã tải lên. Thư mục có
+ba loại: "Dùng chung, lãnh đạo nộp", "Mở, mọi người nộp" và "Của tôi" (chỉ người tạo thấy, kể cả lãnh đạo cũng không
+thấy).
+
+1. Tạo thư mục riêng: mở "Ổ đĩa đơn vị", bấm "Tạo thư mục của tôi", điền "Mã thư mục", "Tên thư mục", bấm "Tạo".
+   Quản trị đơn vị có thêm nút "Tạo thư mục dùng chung".
+2. Thêm tài liệu: mở một thư mục mở hay thư mục của mình, bấm "Thêm tài liệu", điền "Tên tài liệu", "Số văn bản",
+   "Ngày ban hành", bấm "Thêm". Tài liệu cán bộ nộp là bản nháp.
+3. Tải tệp: mở tài liệu, ở "Các bản của tài liệu" chọn tệp, ghi "Ghi chú" nếu cần, bấm "Tải lên bản mới". Bản cũ vẫn
+   còn; bấm tên tệp để tải về.
+4. Lãnh đạo nộp tài liệu vào mọi thư mục bằng nút "Nộp tài liệu" (biểu mẫu "Nộp tài liệu vào thư mục"), và mở "Sổ
+   tài liệu" để xem mọi tài liệu, bấm "Sửa, đổi trạng thái" để đặt "Bản nháp", "Đang hiệu lực" hay "Đã thay thế".
+   Mỗi số văn bản chỉ một bản đang hiệu lực: chuyển bản cũ sang "Đã thay thế" trước.
+
+Chưa có: thư mục nhiều cấp, đổi tên, xem trước, liên kết chia sẻ.
