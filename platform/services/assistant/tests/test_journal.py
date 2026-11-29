@@ -11,7 +11,7 @@ from dataclasses import replace
 import pytest
 from pg8000.exceptions import DatabaseError, InterfaceError
 
-from app import journal
+from app import draft_journal, journal
 from app.draft_schemas import DraftFile, DraftProblem, PackageDraft
 from app.errors import Denied
 from app.schemas import (
@@ -276,7 +276,7 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
         model=ModelInfo(name="m", provider="ollama", location="local", host=None),
         attempts=2,
     )
-    journal.record_draft(USER_A, "Cần một danh mục.", 50, draft)
+    draft_journal.record_draft(USER_A, "Cần một danh mục.", 50, draft)
     sql, params = connection.runs[2]
     assert "platform.assistant_package_drafts" in sql
     assert (params["outcome"], params["files"], params["problem_count"], params["attempts"]) == (
@@ -291,7 +291,7 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
 def test_failed_package_draft_keeps_the_turns_so_far(monkeypatch):
     connection = FakeConnection()
     monkeypatch.setattr(journal, "_connect", lambda: connection)
-    journal.record_draft(USER_A, "Cần một danh mục.", 50, None, "Mô hình trả sai dạng.", 1)
+    draft_journal.record_draft(USER_A, "Cần một danh mục.", 50, None, "Mô hình trả sai dạng.", 1)
     params = connection.runs[2][1]
     assert (params["outcome"], params["reason"], params["files"], params["attempts"]) == (
         "failed",

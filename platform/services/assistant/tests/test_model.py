@@ -14,7 +14,8 @@ import pytest
 
 from app.data_model import QUERY_SCHEMA
 from app.errors import Denied
-from app.model import ANSWER_SCHEMA, NOT_RUNNING, TRUNCATED, Ollama
+from app.model import ANSWER_SCHEMA, NOT_RUNNING, TRUNCATED
+from app.ollama_provider import Ollama
 from app.retrieval import Sentence
 from tests.passages import AMENDMENT
 

@@ -13,12 +13,13 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app import draft_contracts, draft_prompt, draft_report, drafts, journal
+from app import draft_contracts, draft_journal, draft_prompt, draft_report, drafts
 from app import model as model_module
 from app.auth import caller_from_token
 from app.config import settings
+from app.deps import model
 from app.errors import Denied
-from app.main import app, model
+from app.main import app
 from app.model import MALFORMED, NOT_RUNNING, TOO_SLOW, TRUNCATED
 from app.retrieval import Caller
 from app.schemas import ModelInfo
@@ -112,7 +113,7 @@ def rows(monkeypatch):
             }
         )
 
-    monkeypatch.setattr(journal, "record_draft", record_draft)
+    monkeypatch.setattr(draft_journal, "record_draft", record_draft)
     return written
 
 
@@ -342,7 +343,7 @@ def test_draft_is_not_returned_when_the_journal_cannot_be_written(use, monkeypat
         raise Denied(503, "Không ghi được nhật ký câu hỏi.")
 
     use(reply())
-    monkeypatch.setattr(journal, "record_draft", broken)
+    monkeypatch.setattr(draft_journal, "record_draft", broken)
     result = post()
     assert (result["status"], result["error"]) == (503, "Không ghi được nhật ký câu hỏi.")
 

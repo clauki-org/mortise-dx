@@ -5,8 +5,7 @@
 # platform.assistant_questions, ghi bằng vai trò CSDL `assistant` chỉ được thêm dòng. Không ghi được thì
 # main.py không trả câu trả lời: câu hỏi nào cũng phải có dấu vết. Câu hỏi dữ liệu (ADR 0027, ADR 0034) ghi
 # câu truy vấn và số dòng, không ghi dòng kết quả; câu do mô hình viết ghi thêm mô hình và số lượt. Bản nháp
-# cấu hình gói (ADR 0071) ghi vào platform.assistant_package_drafts: nhu cầu, đường dẫn tệp và số lỗi, không
-# ghi nội dung tệp.
+# cấu hình gói (ADR 0071) ghi qua draft_journal.py, bằng cùng hàm `write`.
 
 import json
 import logging
@@ -16,7 +15,6 @@ from opentelemetry import trace
 from pg8000.exceptions import DatabaseError, InterfaceError
 
 from .config import settings
-from .draft_schemas import PackageDraft
 from .errors import Denied
 from .retrieval import Caller
 from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, Question
@@ -33,14 +31,6 @@ INSERT INTO platform.assistant_questions
 VALUES (:tenant, :sub, :app, CAST(:documents AS text[]), :question, :outcome, :answer, :reason,
     CAST(:citations AS jsonb), :model, :model_provider, :model_host, :duration_ms, :item, :query, :row_count,
     :attempts)
-"""
-
-INSERT_DRAFT = """
-INSERT INTO platform.assistant_package_drafts
-    (tenant_id, asked_by, need, outcome, reason, files, problem_count, model, model_provider, model_host,
-    attempts, duration_ms)
-VALUES (:tenant, :sub, :need, :outcome, :reason, CAST(:files AS text[]), :problem_count, :model,
-    :model_provider, :model_host, :attempts, :duration_ms)
 """
 
 
@@ -82,7 +72,7 @@ def record(
         "row_count": None,
         "attempts": None,
     }
-    _write(caller, params)
+    write(caller, params)
 
 
 def record_data(
@@ -113,7 +103,7 @@ def record_data(
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": None,
     }
-    _write(caller, params)
+    write(caller, params)
 
 
 def record_data_question(
@@ -155,35 +145,7 @@ def record_data_question(
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": attempts,
     }
-    _write(caller, params)
-
-
-def record_draft(
-    caller: Caller,
-    need: str,
-    duration_ms: int,
-    draft: PackageDraft | None,
-    failure: str = "",
-    attempts: int | None = None,
-) -> None:
-    """Ghi một lần soạn bản nháp: `draft` là bản nháp hay lời từ chối; None kèm `failure` khi lỗi chặn trả
-    lời, khi đó `attempts` là số lượt mô hình đã trả trước lỗi."""
-    params = {
-        "tenant": caller.tenant,
-        "sub": caller.sub,
-        "need": need,
-        "outcome": draft.outcome if draft else "failed",
-        "reason": draft.reason if draft else failure,
-        "files": [f.path for f in draft.files] if draft else [],
-        "problem_count": len(draft.problems) if draft else 0,
-        # Từ cấu hình như record(): dòng lỗi trước khi gọi được mô hình vẫn ghi yêu cầu lẽ ra đi tới đâu.
-        "model": settings.model,
-        "model_provider": settings.llm_provider,
-        "model_host": settings.llm_host,
-        "attempts": draft.attempts if draft else attempts,
-        "duration_ms": duration_ms,
-    }
-    _write(caller, params, INSERT_DRAFT)
+    write(caller, params)
 
 
 @_tracer.start_as_current_span(
@@ -192,7 +154,8 @@ def record_draft(
     attributes={"db.system.name": "postgresql", "db.operation.name": "INSERT"},
     record_exception=False,
 )
-def _write(caller: Caller, params: dict, insert: str = INSERT) -> None:
+def write(caller: Caller, params: dict, insert: str = INSERT) -> None:
+    """Thêm một dòng nhật ký bằng câu `insert`, ghi người làm cho nhật ký thay đổi; lỗi CSDL là 503."""
     try:
         connection = _connect()
     except (InterfaceError, DatabaseError) as error:

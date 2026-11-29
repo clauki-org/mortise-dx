@@ -1070,7 +1070,7 @@
     },
     "/v1/assistant/package-drafts": {
       "post": {
-        "description": "Soạn bản nháp app.yaml và cấu hình các mục menu cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng và bản mô tả, ví dụ của các thành phần trong contracts/,\nkhông nhận dữ liệu nào của đơn vị. Bản nháp được kiểm theo luật của bộ kiểm gói áp được cho nó; có lỗi\nthì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là `refused`,\nvẫn còn lỗi thì `invalid` (mã 200). Mỗi lần soạn được ghi nhật ký kèm nhu cầu, đường dẫn tệp, số lỗi,\nmô hình và số lượt, không kèm nội dung tệp.",
+        "description": "Soạn bản nháp app.yaml và cấu hình các mục menu cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng và bản mô tả, ví dụ của các thành phần trong contracts/,\nkhông nhận dữ liệu nào của đơn vị. Bản nháp được kiểm theo luật của bộ kiểm gói áp được cho nó; có lỗi\nthì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là `refused`;\nvẫn còn lỗi thì `partial` với phần đã qua bước kiểm, hay `invalid` khi không tách được phần nào (mã 200).\nMỗi lần soạn được ghi nhật ký kèm nhu cầu, đường dẫn tệp, số lỗi, mô hình và số lượt, không kèm nội dung\ntệp.",
         "operationId": "package_drafts_v1_assistant_package_drafts_post",
         "parameters": [
           {

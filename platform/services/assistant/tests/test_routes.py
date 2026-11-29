@@ -16,9 +16,10 @@ from fastapi.testclient import TestClient
 from app import journal, retrieval
 from app import model as model_module
 from app.auth import caller_from_token
+from app.deps import model
 from app.errors import Denied
-from app.main import app, model
-from app.model import Ollama
+from app.main import app
+from app.ollama_provider import Ollama
 from app.providers import OpenAICompatible, Unconfigured
 from app.schemas import ModelInfo
 from tests.passages import PASSAGES, USER_A

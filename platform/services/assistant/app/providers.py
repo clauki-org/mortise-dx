@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Chọn nhà cung cấp mô hình theo ASSISTANT_LLM_PROVIDER (bổ sung của ADR 0021): `ollama` (mặc định, tại chỗ, ở
-# model.py) hay `openai-compatible` (POST {ASSISTANT_LLM_BASE_URL}/chat/completions với `response_format` là
-# JSON Schema). Cả hai trả cùng chữ JSON cho pipeline.py và data_question.py, nên các bước kiểm, từ chối và
-# nhật ký không biết mô hình chạy ở đâu. Khai thiếu hay sai thì không đổi sang nhà cung cấp khác: mọi câu hỏi
-# cần mô hình nhận 503 chỉ biến cần sửa, để người vận hành không tưởng câu hỏi vẫn ở lại máy chủ khi đã chọn
-# API, hay ngược lại.
+# ollama_provider.py) hay `openai-compatible` (POST {ASSISTANT_LLM_BASE_URL}/chat/completions với
+# `response_format` là JSON Schema). Cả hai trả cùng chữ JSON cho pipeline.py và data_question.py, nên các
+# bước kiểm, từ chối và nhật ký không biết mô hình chạy ở đâu. Khai thiếu hay sai thì không đổi sang nhà cung
+# cấp khác: mọi câu hỏi cần mô hình nhận 503 chỉ biến cần sửa, để người vận hành không tưởng câu hỏi vẫn ở lại
+# máy chủ khi đã chọn API, hay ngược lại.
 
 import logging
 import time
@@ -20,11 +20,11 @@ from .model import (
     TOO_SLOW,
     TRUNCATED,
     Model,
-    Ollama,
     answer_messages,
     log_call,
     parse_reply,
 )
+from .ollama_provider import Ollama
 from .retrieval import Sentence
 from .schemas import ModelInfo
 
