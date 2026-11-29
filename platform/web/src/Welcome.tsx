@@ -1,85 +1,67 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Trang chào cho khách chưa đăng nhập (ADR 0077), thay màn chờ đăng nhập trong App.tsx: tên, logo, giới thiệu, ứng
-// dụng đang dùng, liên hệ của org. Mọi nội dung đến từ tệp tĩnh công khai (welcome.ts), không gọi API dưới /v1, nên
-// trang không bao giờ có dữ liệu nghiệp vụ. Đầu trang ở WelcomeHero.tsx, các phần dưới ở WelcomeSections.tsx.
+// Trang chào cho khách chưa đăng nhập (ADR 0077), thay màn chờ đăng nhập trong App.tsx: bìa mang tên, khẩu hiệu, nút
+// Đăng nhập và hình minh họa của org, ba điểm nổi bật, ứng dụng đang mở, chân trang có liên hệ. Mọi nội dung đến từ
+// tệp tĩnh công khai (welcome.ts), không gọi API dưới /v1, nên trang không bao giờ có dữ liệu nghiệp vụ. Bìa ở
+// WelcomeHero.tsx, các phần dưới ở WelcomeSections.tsx, kiểu ở welcome.css.
 
-import { Box, Button, Container, Group, Text } from "@mantine/core";
-import { useEffect, useState } from "react";
-import { Brand } from "./Brand";
+import { type CSSProperties, useEffect, useState } from "react";
 import { useBranding } from "./branding";
+import { CUSTOM_SECONDARY } from "./theme";
 import { WelcomeHero } from "./WelcomeHero";
-import { AppCards, Contacts, Facts } from "./WelcomeSections";
+import { AppList, Highlights, WelcomeFooter, WelcomeLogo } from "./WelcomeSections";
 import { loadPublicApps, type PublicApp } from "./welcome";
 import "./welcome.css";
 
-function Header({ onSignIn }: { onSignIn: () => void }) {
-  return (
-    <Box
-      component="header"
-      bg="var(--mantine-color-white)"
-      style={{ borderBottom: "1px solid var(--mantine-color-gray-3)" }}
-    >
-      <Container size="lg" py="sm">
-        <Group justify="space-between" wrap="nowrap" gap="sm">
-          <Text fw={800} fz={{ base: "md", sm: "lg" }} style={{ minWidth: 0 }}>
-            <Brand compact />
-          </Text>
-          {/* Nút duy nhất mang chữ "Đăng nhập" trên trang: e2e (support.ts) tìm theo vai trò và tên này. */}
-          <Button size="md" onClick={onSignIn} style={{ flexShrink: 0 }}>
-            Đăng nhập
-          </Button>
-        </Group>
-      </Container>
-    </Box>
-  );
+// Màu nhấn của hình và vạch trang trí là sắc 4 của màu phụ. Không khai màu phụ thì không đặt biến, welcome.css dùng
+// sắc 0 của màu chính. Màu nhấn không bao giờ là màu chữ: vàng trên trắng dưới 3:1.
+function useAccentStyle(): CSSProperties | undefined {
+  const { secondaryColor } = useBranding().theme;
+  if (!secondaryColor) return undefined;
+  const name = typeof secondaryColor === "string" ? secondaryColor : CUSTOM_SECONDARY;
+  return { "--welcome-accent": `var(--mantine-color-${name}-4)` } as CSSProperties;
 }
 
-function Footer() {
-  const { name, logo, welcome } = useBranding();
+function Header({ hasApps, hasContacts }: { hasApps: boolean; hasContacts: boolean }) {
+  const { shortName, logo } = useBranding();
   return (
-    <Box
-      component="footer"
-      bg="var(--mantine-color-white)"
-      style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}
-    >
-      <Container size="lg" py="lg">
-        <Group justify="space-between" gap="sm">
-          <Group gap="xs" wrap="nowrap">
-            {logo && <img src={logo} alt="" style={{ height: 24, width: "auto" }} />}
-            <Text size="sm" c="dimmed">
-              © {new Date().getFullYear()} {name}
-            </Text>
-          </Group>
-          <Text size="sm" c="dimmed">
-            Vận hành trên Mortise DX{welcome?.note ? ` · ${welcome.note}` : ""}
-          </Text>
-        </Group>
-      </Container>
-    </Box>
+    <header className="wa-top">
+      <div className="w-container wa-top-row">
+        <span className="w-brand">
+          <WelcomeLogo logo={logo} />
+          <span className="w-brand-name">{shortName}</span>
+        </span>
+        {(hasApps || hasContacts) && (
+          <nav className="wa-nav" aria-label="Trong trang">
+            {hasApps && <a href="#ung-dung">Ứng dụng</a>}
+            {hasContacts && <a href="#lien-he">Liên hệ</a>}
+          </nav>
+        )}
+      </div>
+    </header>
   );
 }
 
 // Phần vẽ tách khỏi phần tải để kiểm thử dựng bằng react-dom/server, nơi useEffect không chạy.
 export function Welcome({ apps, onSignIn }: { apps: PublicApp[]; onSignIn: () => void }) {
   const { welcome } = useBranding();
+  const accent = useAccentStyle();
   const hasContacts = !!welcome && welcome.contacts.length + welcome.hours.length + welcome.links.length > 0;
   return (
-    <Box mih="100vh" bg="var(--mortise-page-background)" style={{ display: "flex", flexDirection: "column" }}>
-      <Header onSignIn={onSignIn} />
-      <Box component="main" style={{ flex: 1 }}>
-        <WelcomeHero hasApps={apps.length > 0} hasContacts={hasContacts} />
-        <Facts appCount={apps.length} />
-        <AppCards apps={apps} />
-        {welcome && <Contacts welcome={welcome} />}
-      </Box>
-      <Footer />
-    </Box>
+    <div className="welcome welcome-a" style={accent}>
+      <Header hasApps={apps.length > 0} hasContacts={hasContacts} />
+      <main>
+        <WelcomeHero hasContacts={hasContacts} onSignIn={onSignIn} />
+        <Highlights />
+        <AppList apps={apps} />
+      </main>
+      <WelcomeFooter />
+    </div>
   );
 }
 
-// Danh sách ứng dụng tải sau lần vẽ đầu: tên, giới thiệu và nút Đăng nhập không phải chờ tệp này.
+// Danh sách ứng dụng tải sau lần vẽ đầu: tên, khẩu hiệu và nút Đăng nhập không phải chờ tệp này.
 export function WelcomePage({ onSignIn }: { onSignIn: () => void }) {
   const [apps, setApps] = useState<PublicApp[]>([]);
   useEffect(() => {
