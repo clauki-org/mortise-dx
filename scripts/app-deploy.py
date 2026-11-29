@@ -364,7 +364,10 @@ def load_authorities(owner: str, files: list[str]) -> None:
 
 
 def read_knowledge(owner: str, files: list[str]) -> list[dict]:
-    documents = [load_yaml(path) for path in files]
+    # Bản nháp chưa soát (ADR 0082) bị bỏ qua dù được liệt kê; make check-fast báo lỗi khi app.yaml có nó.
+    for path in filter(app_knowledge.is_draft, files):
+        print(f"{path}: bản nháp chưa soát, không nạp; soát rồi đổi tên bỏ .draft")
+    documents = [load_yaml(path) for path in files if not app_knowledge.is_draft(path)]
     problems = app_knowledge.problems(documents)
     if problems:
         raise SystemExit(f"Văn bản của {owner} chưa nạp được:\n  " + "\n  ".join(problems))

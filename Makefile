@@ -11,7 +11,7 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare \
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check \
   obs-up obs-down obs-check tenant-login
 
 help: ## Liệt kê các lệnh
@@ -107,6 +107,18 @@ assistant-embed-compare: ## So mô hình embedding ở bước tìm đoạn: mak
 assistant-eval: ## Đo trợ lý hỏi văn bản trên lõi đang chạy: make assistant-eval [APP=facilities-commune] [ONLY=<mã câu,...>] [OUT=<thư mục>]
 	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval.py \
 	  apps/$(or $(APP),facilities-commune)/tests/assistant-questions.yaml $(if $(ONLY),--only "$(ONLY)") $(if $(OUT),--out "$(OUT)")
+
+# Văn bản pháp luật cho trợ lý từ nguồn chính thức (ADR 0082). fetch ghi bản nháp phải soát; find và check chỉ in
+# địa chỉ gợi ý, cần GEMINI_API_KEY trong .env. Trợ lý vẫn chỉ trả lời từ kho đã nạp.
+knowledge-fetch: ## Tải văn bản từ nguồn chính thức thành bản nháp: make knowledge-fetch APP=<gói> URL=<địa chỉ> ID=<mã> [TITLE=...] [OUT=<tệp>] [FORCE=yes]
+	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/knowledge-fetch.py --app "$(APP)" --url "$(URL)" \
+	  --id "$(ID)" --title "$(TITLE)" $(if $(OUT),--out "$(OUT)") $(if $(filter yes,$(FORCE)),--force)
+
+knowledge-find: ## Tìm địa chỉ chính thức của một văn bản qua Gemini, in lệnh tải: make knowledge-find QUERY="<tên hay số hiệu>" [APP=<gói>]
+	@python3 scripts/knowledge-find.py --query "$(QUERY)" $(if $(APP),--app "$(APP)")
+
+knowledge-check: ## Tìm văn bản sửa đổi các văn bản của gói qua Gemini; mã thoát 3 khi thấy văn bản mới: make knowledge-check [APP=facilities-commune]
+	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/knowledge-check.py --app "$(or $(APP),facilities-commune)"
 
 basemap: env ## Cắt nền bản đồ OpenStreetMap của vùng ghim (hay BBOX=...), kiểm SHA-256, đặt cho web; LABELS=on hiện chữ; lần đầu cần mạng
 	@BBOX="$(BBOX)" MINZOOM="$(MINZOOM)" MAXZOOM="$(MAXZOOM)" SHA256="$(SHA256)" LABELS="$(LABELS)" scripts/basemap.sh
@@ -215,6 +227,10 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/hasura-metadata.py lint
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval.py --check apps/*/tests/assistant-questions.yaml
 	$(if $(DECLARATIVE_APPS),@scripts/check-declarative.sh $(DECLARATIVE_APPS))
+	@# Bản nháp văn bản chưa soát không được commit (ADR 0082); tệp nháp chưa add ở máy thì không tính.
+	@drafts="$$(git ls-files '*.draft.yaml')"; test -z "$$drafts" || { \
+	  echo "Bản nháp văn bản chưa soát bị commit (ADR 0082): $$drafts. Soát rồi đổi tên bỏ .draft." >&2; exit 1; }
+	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/test_knowledge.py
 	@# Ghim phiên bản và giấy phép phụ thuộc, không hỏi registry (ADR 0039); để cuối để các bước trên vẫn báo kết quả.
 	@python3 scripts/deps-check.py --offline
 
