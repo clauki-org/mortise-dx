@@ -97,6 +97,7 @@ capabilities:
     "Đang xem" kèm nhãn của điều kiện và nút bỏ điều kiện. Mọi lần đọc gửi vai trò của điều kiện (bỏ trống là user); token không có
     vai trò đó thì danh sách không đọc và báo. Vai trò khác user thì chỉ dạng bảng, dòng không dẫn tới chi tiết, nhãn
     ghi lý do. Tên lạ trên đường dẫn không áp gì.
+  - 'Danh sách ngoài cùng có mục "Nguồn dữ liệu" thu gọn ở cuối (ADR 0081): cây từ bảng hay view của source xuống tới bảng gốc, như ở bảng điều hành; chỉ đọc khi người xem mở.'
 limits:
   - Không xóa dòng. Chỉ sửa dòng đang xem và thêm dòng con của dòng đang xem; danh sách ngoài cùng không có nút thêm
     dòng. Việc ghi khác là khởi tạo quy trình bằng nút gói khai và đính kèm tệp ở phần tài liệu.

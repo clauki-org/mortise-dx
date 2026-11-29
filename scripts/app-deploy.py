@@ -230,13 +230,14 @@ def load_menu(directory: str, app: dict, shown: bool = True) -> None:
 # Chỉ sửa dòng đã có, không xóa rồi ghi lại: platform.app_states trỏ về đây với ON DELETE CASCADE,
 # xóa thì cài lại gói làm mất lựa chọn tắt của mọi org.
 APP_SQL = """
-INSERT INTO platform.apps (app, name, description, requires, icon, protected_data)
+INSERT INTO platform.apps (app, name, description, requires, icon, protected_data, db_schema)
 VALUES (:'app', :'app_name', nullif(:'description', ''),
         coalesce(string_to_array(nullif(:'requires', ''), ','), '{}'), nullif(:'icon', ''),
-        :'protected'::boolean)
+        :'protected'::boolean, :'db_schema')
 ON CONFLICT (app) DO UPDATE
     SET name = EXCLUDED.name, description = EXCLUDED.description, requires = EXCLUDED.requires,
-    icon = EXCLUDED.icon, protected_data = EXCLUDED.protected_data, updated_at = now();
+    icon = EXCLUDED.icon, protected_data = EXCLUDED.protected_data, db_schema = EXCLUDED.db_schema,
+    updated_at = now();
 """
 
 
@@ -267,6 +268,8 @@ def load_app(app: dict) -> None:
         requires=",".join(requires),
         icon=app.get("icon") or "",
         protected="true" if app.get("protected_data") else "false",
+        # Lược đồ của gói giới hạn nguồn dữ liệu của con số (platform.relation_lineage, ADR 0081).
+        db_schema=app["database"]["schema"],
     )
     needs = f", cần {', '.join(requires)}" if requires else ""
     print(f"postgres: gói {app['id']} vào platform.apps{needs}")

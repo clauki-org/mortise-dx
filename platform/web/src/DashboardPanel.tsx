@@ -4,8 +4,9 @@
 // Thành phần bảng điều hành: các khối theo cấu hình của gói (contracts/dashboard.schema.json), mỗi khối đọc một nguồn
 // bằng token của người xem, qua GraphQL ở đây hay qua REST ở DashboardRest.tsx (ADR 0035), rồi vẽ bằng
 // DashboardView.tsx. Khối khai vai trò chỉ được truy vấn khi token có vai trò đó (ADR 0033). Các khối xếp theo lưới
-// bốn cột trên màn hình rộng, hai cột trên màn hình vừa, đúng thứ tự khai; khối chính luôn là khối đầu (ADR 0049). Ở
-// đây không có tên bảng hay chữ của một lĩnh vực nào.
+// bốn cột trên màn hình rộng, hai cột trên màn hình vừa, đúng thứ tự khai; khối chính luôn là khối đầu (ADR 0049).
+// Khối graphql có thêm mục "Nguồn dữ liệu" dưới "Xem cách tính" (LineageDetails.tsx, ADR 0081). Ở đây không có tên
+// bảng hay chữ của một lĩnh vực nào.
 
 import { Alert, Anchor, Grid, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { type ReactNode, useMemo } from "react";
@@ -29,6 +30,7 @@ import {
   type Row,
   visiblePanels,
 } from "./dashboardConfig";
+import { LineageDetails } from "./LineageDetails";
 import { findItem, itemPath, recordPath, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
@@ -114,6 +116,8 @@ function GraphqlBody({ panel, app, link, columns }: BodyProps) {
       )}
       {link}
       <MethodDetails panel={panel} request={request} />
+      {/* Cây từ view của khối xuống tới bảng gốc (ADR 0081); chỉ nguồn graphql có view của gói để lần theo. */}
+      <LineageDetails app={app} root={panel.graphql.field} />
     </>
   );
 }

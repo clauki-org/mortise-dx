@@ -3,8 +3,8 @@
 //
 // Thành phần danh mục: danh sách và màn hình chi tiết của một loại đối tượng, hiển thị hoàn toàn theo cấu hình
 // của gói (contracts/catalog.schema.json). Thành phần không biết nó nằm ở trang nào: nơi gọi đưa cấu hình và địa
-// chỉ gốc, mọi đường dẫn bên dưới địa chỉ gốc do thành phần tự đọc. Ở đây không có tên bảng, tên cột hay chữ của
-// một lĩnh vực nào.
+// chỉ gốc, mọi đường dẫn bên dưới địa chỉ gốc do thành phần tự đọc. Danh sách ngoài cùng kết thúc bằng mục "Nguồn dữ
+// liệu" (LineageDetails.tsx, ADR 0081). Ở đây không có tên bảng, tên cột hay chữ của một lĩnh vực nào.
 
 import { Alert, Group, Stack } from "@mantine/core";
 import { useState } from "react";
@@ -19,6 +19,7 @@ import { type CatalogConfig, configProblems, problemText, resolvePath } from "./
 import { activePreset, DEFAULT_ROLE, presetProblems } from "./catalogPresets";
 import { emptyState, type ListState, readState, writeState } from "./catalogQuery";
 import { viewOf, viewProblems, viewsOf } from "./catalogViews";
+import { LineageDetails } from "./LineageDetails";
 import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { useSession } from "./session";
@@ -113,6 +114,8 @@ function RootList({ config, basePath, app }: Pick<Props, "config" | "basePath" |
           drill={drill && { role: drill.role, linked: !special }}
         />
       )}
+      {/* Bảng hay view mà danh mục đọc, xuống tới bảng gốc (ADR 0081); cùng điều kiện hiện với danh sách. */}
+      {allowed && <LineageDetails app={app} root={config.source} />}
     </Stack>
   );
 }

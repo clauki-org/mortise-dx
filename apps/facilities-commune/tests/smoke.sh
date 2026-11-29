@@ -547,6 +547,9 @@ apps/facilities-commune/tests/custom-fields.sh || fail=1
 # Số trên bảng điều hành trỏ về đúng các cơ sở tạo nên nó, chỉ số chất lượng dữ liệu (ADR 0072) ở tệp riêng.
 apps/facilities-commune/tests/data-quality.sh || fail=1
 
+# Nguồn dữ liệu của con số (ADR 0081): chuỗi view tới bảng gốc của số diện tích, không lộ gói chưa cài.
+apps/facilities-commune/tests/lineage.sh || fail=1
+
 # Quy trình rà soát (ngưỡng, công khai có hẹn giờ, trình) ở tệp riêng; thời hạn công khai dài thì bỏ qua phần chờ.
 apps/facilities-commune/tests/workflow.sh || fail=1
 
