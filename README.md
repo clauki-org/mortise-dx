@@ -89,9 +89,10 @@ việc.
 | Bật, tắt gói cho cả org (trang "Ứng dụng") | `app.yaml`: menu, trang, khối, vai trò thấy từng mục | Cài, gỡ gói: `make app-install APP=<gói>`, `make app-uninstall` |
 | Nhãn, ẩn hiện, thứ tự của mục menu, cột, trường, khối (chế độ "Chỉnh sửa") | Cấu hình thành phần: danh mục, biểu mẫu, bảng điều hành, bản đồ, trang, trợ lý | Dựng một org theo mẫu: `make install PRESET=<mẫu>` |
 | Kiểu trình bày của mục và khối (Bảng, Thẻ, Kanban, Lịch, Gọn, Đầy đủ…) trong các kiểu gói đã khai | BPMN và khai báo bước (biểu mẫu, nút của từng bước) | Thương hiệu: `branding.json` trong thư mục `MORTISE_BRANDING_DIR`, không cần dựng lại image |
-| Thêm, gỡ khối mà gói đã khai; ngưỡng của thẻ số | Luật ngưỡng thiết bị, bảng phân cấp thẩm quyền mặc định, settings | Chính sách đăng nhập của tenant: `make tenant-login` |
+| Thêm, gỡ khối mà gói đã khai; ngưỡng của thẻ số | Luật ngưỡng thiết bị, bảng phân cấp thẩm quyền mặc định, settings | Xóa OTP hay Passkey của một tài khoản khi mất thiết bị: trang quản trị Keycloak |
 | Trường tùy chỉnh (chữ, số, ngày, lựa chọn) trên bảng gói đã mở cho trường tùy chỉnh | Quyền dữ liệu Hasura (lọc theo tenant) | Tài khoản thiết bị: `make device-add` |
 | "Về mặc định" xóa phần đã chỉnh | **Migration SQL**: bảng, view tính số, ràng buộc | Tài khoản người dùng và vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ |
+| Cách đăng nhập của từng đơn vị: OTP cho mọi người hay chỉ người duyệt, Passkey (trang "Đăng nhập") | `protected_data` trong `app.yaml`: gói giữ dữ liệu cần bảo vệ | |
 
 Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile: `supplies-commune`, `field-ops`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu

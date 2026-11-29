@@ -96,6 +96,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0076](0076-branded-vietnamese-login-page.md) | Trang đăng nhập tiếng Việt mang thương hiệu của bản cài: theme Keycloak chỉ CSS, màu sinh khi seed | Đề xuất |
 | [0077](0077-public-welcome-page.md) | Trang chào công khai dựng từ thương hiệu của bản cài, danh sách ứng dụng là tệp tĩnh | Đề xuất |
 | [0078](0078-app-switcher-and-per-app-sidebar.md) | Ô chuyển app, thanh bên theo app đang mở, biểu mẫu tạo mới thành nút trên trang | Đề xuất |
+| [0079](0079-login-policy-page.md) | Quản trị org chọn cách đăng nhập của từng đơn vị trên giao diện: API trong workflow-api giữ khóa Keycloak, chỉ trong org, không hạ OTP người duyệt, chặn hay hỏi lại khi tự khóa mình, nhật ký, tư vấn theo luật | Đề xuất |
 
 ## Quyết định còn mở
 
