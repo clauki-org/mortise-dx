@@ -15,6 +15,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - **Trang "Đăng nhập"** cho quản trị org: chọn OTP (mọi người hay chỉ người duyệt) và Passkey cho từng đơn vị của org,
   kèm tư vấn theo luật có lý do và điều đổi lại, hộp xác nhận, nhật ký đổi; người duyệt luôn nhập OTP. Người vận hành
   chạy `make env` và `make seed` để có client Keycloak của trang ([ADR 0079](docs/adr/0079-login-policy-page.md)).
+- Mục "Nguồn dữ liệu" cạnh "Xem cách tính" trên bảng điều hành và cuối mỗi danh mục: sơ đồ từ view tính số xuống tới
+  bảng gốc, đọc từ catalog của PostgreSQL nên đổi theo migration, chỉ gồm gói đã cài và đang bật của org
+  ([ADR 0081](docs/adr/0081-data-lineage-from-catalog.md)).
 - Hai mẫu cài `chinh-quyen` và `dien-mat-troi` cài thêm ba gói văn phòng Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị kèm
   dữ liệu demo của mỗi org; CI cài, kiểm rồi gỡ ba gói ([ADR 0074](docs/adr/0074-general-office-packages.md)).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của

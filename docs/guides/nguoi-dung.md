@@ -60,6 +60,13 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
 
 Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công.
 
+## Bảng điều hành
+
+Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào, câu truy vấn đã gửi) và "Nguồn dữ liệu": sơ đồ từ view tính
+số xuống tới các bảng gốc, ví dụ từ diện tích của xã xuống cơ sở, tòa nhà, phòng và bảng biên chế. Sơ đồ đọc từ cấu
+trúc của cơ sở dữ liệu lúc mở, nên gói đổi cách tính thì sơ đồ đổi theo. Cuối mỗi danh mục cũng có mục "Nguồn dữ liệu"
+như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
+
 ## Biểu mẫu
 
 Biểu mẫu tạo mới không nằm trên menu: mở bằng nút ở đầu danh sách hay trang theo dõi liên quan. Ví dụ ở ứng dụng
