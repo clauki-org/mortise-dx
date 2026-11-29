@@ -160,3 +160,25 @@ Kiểm chứng: `make web-check` (`src/configTransfer.test.ts`, `src/configTrans
 - Tạo tài khoản, gán vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ.
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
 - Sửa bảng phân cấp thẩm quyền: qua API GraphQL (`docs/api.md`), chưa có màn hình.
+- Thêm, cập nhật văn bản cho trợ lý: người vận hành chạy lệnh trên máy chủ, mục dưới.
+
+## Văn bản cho trợ lý (người vận hành)
+
+Trợ lý chỉ trả lời từ văn bản đã nạp, không tra internet. Văn bản mới lấy từ máy chủ chính thức
+(`datafiles.chinhphu.vn`, `congbao.chinhphu.vn`, `vanban.chinhphu.vn`, `vbpl.vn`):
+
+- `make knowledge-find QUERY="<tên hay số hiệu>"` in các địa chỉ chính thức tìm được và lệnh tải cho từng địa chỉ
+  (cần `GEMINI_API_KEY` trong `.env`; chỉ câu tìm rời máy chủ). `knowledge-find` và `knowledge-check` chưa chạy
+  được với API thật lần nào (ADR 0082).
+- `make knowledge-fetch APP=<gói> URL=<địa chỉ> ID=<mã>` ghi bản nháp `apps/<gói>/knowledge/<mã>.draft.yaml`. Bản
+  nháp không được nạp; soát từng đoạn với bản gốc (bản quét là chữ OCR, hay sai dấu), rồi đổi tên thành `<mã>.yaml` và
+  thêm vào mục `knowledge` của `app.yaml`.
+
+Khi văn bản bị sửa đổi:
+
+1. `make knowledge-check APP=<gói>` liệt kê văn bản sửa đổi, thay thế, bãi bỏ mà kho chưa có.
+2. Tải văn bản đó bằng `make knowledge-fetch`, soát, đổi tên.
+3. Ở văn bản cũ, khai `superseded_by` cho các đoạn đã bị sửa hay bãi bỏ.
+4. `make app-install APP=<gói>` nạp lại; đoạn đã bị thay không còn được trích.
+
+Lý do và giới hạn: [ADR 0082](../adr/0082-legal-documents-from-official-sources.md).

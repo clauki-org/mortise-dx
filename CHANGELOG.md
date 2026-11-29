@@ -26,6 +26,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Kho văn bản của trợ lý hỏi văn bản ở gói cơ sở vật chất xã có thêm diện tích làm việc, sử dụng chung, chuyên dùng
   (Điều 4 tới 7 NĐ 155/2025, phần sửa của NĐ 369/2026) và Phụ lục diện tích theo chức danh; dòng phụ lục cũ có tên
   chức danh cấp xã được nạp, đánh dấu đã bị Phụ lục của NĐ 369 thay. Bộ câu đo thêm 20 câu có đáp án.
+
+- `make knowledge-fetch` tải văn bản pháp luật từ cổng chính thức thành bản nháp chia theo điều, khoản (OCR tiếng Việt
+  cho bản quét) để người soát trước khi nạp; `make knowledge-find` và `make knowledge-check` hỏi Gemini địa chỉ chính
+  thức và văn bản sửa đổi. Trợ lý vẫn không tra internet ([ADR 0082](docs/adr/0082-legal-documents-from-official-sources.md)).
 - Hai mẫu cài `chinh-quyen` và `dien-mat-troi` cài thêm ba gói văn phòng Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị kèm
   dữ liệu demo của mỗi org; CI cài, kiểm rồi gỡ ba gói ([ADR 0074](docs/adr/0074-general-office-packages.md)).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của

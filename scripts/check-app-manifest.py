@@ -50,6 +50,9 @@ def problems(path: str, configs: str | None) -> list[str]:
     ids = [entry["id"] for entry in app.get("menu", [])]
     if len(ids) != len(set(ids)):
         found.append(f"id trong menu bị trùng ({', '.join(sorted(ids))})")
+    # Bản nháp chưa soát (ADR 0082): bộ cài bỏ qua nó, nên liệt kê là tưởng đã nạp mà không có.
+    for path in filter(app_knowledge.is_draft, app.get("knowledge", [])):
+        found.append(f"knowledge: {path} là bản nháp chưa soát; soát rồi đổi tên bỏ .draft")
     missing = missing_files(directory, configs, app)
     if missing:
         # Luật văn bản dưới đây đọc các tệp đó; thiếu một tệp thì chỉ báo thiếu.

@@ -19,3 +19,5 @@ dist/
 core/keycloak/themes/mortise/login/resources/css/brand.css
 # Sinh bởi `make seed`, `make app-install`, `make app-uninstall` từ gói đã cài (scripts/welcome-apps.sh, ADR 0077).
 platform/web/welcome/
+# Bản nháp văn bản do `make knowledge-fetch` sinh, chưa soát (ADR 0082); make check-fast từ chối nếu bị commit.
+*.draft.yaml

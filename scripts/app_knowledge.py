@@ -50,6 +50,11 @@ COMMIT;
 """
 
 
+def is_draft(path: str) -> bool:
+    """Bản nháp của make knowledge-fetch (ADR 0082): chưa có người soát nên không bao giờ được nạp."""
+    return path.endswith(".draft.yaml")
+
+
 def problems(documents: list[dict]) -> list[str]:
     """Mã văn bản trùng, mã đoạn trùng, `superseded_by` trỏ tới đoạn không có."""
     found, passages = [], {}
