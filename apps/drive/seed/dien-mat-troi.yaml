@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của ổ đĩa "Công ty Điện mặt trời Lam Nguyên" (doanh nghiệp hư cấu), theo
+# Dữ liệu demo HƯ CẤU của ổ đĩa "Công ty Điện mặt trời Lục Nguyên" (doanh nghiệp hư cấu), theo
 # contracts/seed.schema.json. Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài `dien-mat-troi` tạo; tệp này không nằm
 # trong `make seed-demo`, mẫu cài trỏ tới nó và nạp bằng scripts/app-seed.py. Không có tệp, cùng lý do như
 # seed/demo.yaml.

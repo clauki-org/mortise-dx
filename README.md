@@ -50,7 +50,7 @@ org đổi được mà không phải chuyển dữ liệu. Tên của các tena
 | `xa-b` | Xã Thanh Tây |
 | `xa-c` | Xã Thanh Nam |
 | `tinh-khac` | Tỉnh Bạch Vân |
-| `dmt` | Công ty Điện mặt trời Lam Nguyên |
+| `dmt` | Công ty Điện mặt trời Lục Nguyên |
 
 ## Đề yêu cầu và bằng chứng
 
@@ -181,7 +181,7 @@ profile này cần chưa được đo. Truy vết phân tán mặc định tắt
 `make install PRESET=<mẫu>` dựng một org bằng một lệnh: tạo `.env`, dựng lõi, seed, cài các gói, nạp dữ liệu demo và
 đặt thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)). Có
 hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune` và `supplies-commune`) và `dien-mat-troi` ("Công ty
-Điện mặt trời Lam Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và
+Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và
 `field-ops`, dữ liệu demo do hai gói mang theo; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người
 duyệt). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`;
 hai mẫu được kiểm tay.

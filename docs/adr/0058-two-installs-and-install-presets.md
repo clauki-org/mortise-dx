@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Demo cần hai org chạy cạnh nhau trên một máy: chính quyền "Tỉnh Thanh Lam" và "Công ty Điện mặt trời Lam Nguyên" (cả hai
+Demo cần hai org chạy cạnh nhau trên một máy: chính quyền "Tỉnh Thanh Lam" và "Công ty Điện mặt trời Lục Nguyên" (cả hai
 hư cấu), mỗi org một bản cài riêng: CSDL, Keycloak, cổng riêng, khác thương hiệu, khác bộ gói, cùng mã nguồn.
 
 Trước quyết định này, `compose.yaml` viết cứng tên dự án `mortise` và cổng 9080 của APISIX trên máy chủ; Alloy lọc log
@@ -55,7 +55,7 @@ tạo thêm, trước khi deploy quy trình mẫu và cài gói, vì cả hai ch
 
 Hai mẫu đầu: `chinh-quyen` (gói cơ sở vật chất xã và kho vật tư, dữ liệu demo của hai gói, thương hiệu "Cổng số Tỉnh
 Thanh Lam") và `dien-mat-troi` bản tối thiểu (tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`; gói kho vật tư
-với dữ liệu kho của công ty; thương hiệu "Công ty Điện mặt trời Lam Nguyên"). Gói kho dùng chung và gói vận hành hiện
+với dữ liệu kho của công ty; thương hiệu "Công ty Điện mặt trời Lục Nguyên"). Gói kho dùng chung và gói vận hành hiện
 trường sẽ được thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
 
 ## Hệ quả

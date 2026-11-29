@@ -45,7 +45,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 - Tên hiển thị của org và đơn vị hư cấu trong demo đổi: "Tỉnh Mẫu" thành "Tỉnh Thanh Lam", ba xã thành
   "Xã Thanh Đông", "Xã Thanh Tây", "Xã Thanh Nam", "Tỉnh Khác" thành "Tỉnh Bạch Vân", công ty thành
-  "Công ty Điện mặt trời Lam Nguyên"; khách hàng, điểm lắp và nhà cung cấp trong dữ liệu demo cũng mang tên địa danh
+  "Công ty Điện mặt trời Lục Nguyên"; khách hàng, điểm lắp và nhà cung cấp trong dữ liệu demo cũng mang tên địa danh
   hư cấu của tỉnh. Mã tenant và tài khoản giữ nguyên. Bản cài đã có chạy lại `make seed` để đổi tên
   tenant; dữ liệu demo đã nạp giữ tên cũ vì `make seed-demo` không ghi đè dòng đã có.
 
