@@ -3,10 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Quyền bật, tắt gói qua cổng (ADR 0065), gọi từ scripts/smoke.sh: quản trị tỉnh (tenant gốc) thấy danh sách gói và
-# tắt, bật được; quản trị xã A (tenant con) không thấy, không ghi được; tắt thì cán bộ xã A không còn đọc được mục menu
-# của gói mà dòng vẫn còn, bật lại thì đọc được; có nhật ký. Dùng một gói thử chỉ có trong platform.apps và một mục
-# menu thử của xã A với vai trò không ai có, nên giao diện không hiện nó kể cả khi bài dừng giữa chừng; vẫn xóa khi
-# thoát.
+# tắt, bật được; quản trị xã Thanh Đông (tenant con) không thấy, không ghi được; tắt thì cán bộ xã Thanh Đông không còn
+# đọc được mục menu của gói mà dòng vẫn còn, bật lại thì đọc được; có nhật ký. Dùng một gói thử chỉ có trong
+# platform.apps và một mục menu thử của xã Thanh Đông với vai trò không ai có, nên giao diện không hiện nó kể cả khi bài
+# dừng giữa chừng; vẫn xóa khi thoát.
 #
 # SC2016: biến GraphQL ($e) nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -53,22 +53,22 @@ user_a=$(token user.a)
 list='query { platform_apps_by_tenant(where: {app: {_eq: "smoke-app-states"}}) { enabled } }'
 check "Quản trị tỉnh thấy gói đã cài, đang bật" \
   "$(gql "$admin_tinh" "$list" '{}' tenant_admin | jq -c '[.data.platform_apps_by_tenant[].enabled]')" '[true]'
-check "Quản trị xã A (tenant con) không thấy danh sách gói" \
+check "Quản trị xã Thanh Đông (tenant con) không thấy danh sách gói" \
   "$(gql "$admin_a" "$list" '{}' tenant_admin | jq '.data.platform_apps_by_tenant | length')" 0
 
 put='mutation($e: Boolean!) { insert_platform_app_states_one(object: {app: "smoke-app-states", enabled: $e},
   on_conflict: {constraint: app_states_pkey, update_columns: [enabled]}) { root_tenant_id enabled } }'
 menu='query { platform_menu_items(where: {app: {_eq: "smoke-app-states"}}) { item } }'
-check "Quản trị xã A không tắt được gói" "$(gql "$admin_a" "$put" '{"e": false}' tenant_admin | jq 'has("errors")')" true
-check "Trước khi tắt, cán bộ xã A đọc được mục menu của gói" \
+check "Quản trị xã Thanh Đông không tắt được gói" "$(gql "$admin_a" "$put" '{"e": false}' tenant_admin | jq 'has("errors")')" true
+check "Trước khi tắt, cán bộ xã Thanh Đông đọc được mục menu của gói" \
   "$(gql "$user_a" "$menu" | jq '.data.platform_menu_items | length')" 1
 check "Quản trị tỉnh tắt gói, tenant gốc lấy từ token" \
   "$(gql "$admin_tinh" "$put" '{"e": false}' tenant_admin |
     jq -r '.data.insert_platform_app_states_one.root_tenant_id')" tinh-mau
-check "Gói tắt: cán bộ xã A không đọc được mục menu, dòng vẫn còn" \
+check "Gói tắt: cán bộ xã Thanh Đông không đọc được mục menu, dòng vẫn còn" \
   "$(gql "$user_a" "$menu" | jq '.data.platform_menu_items | length') $(sql -c \
     "SELECT count(*) FROM platform.menu_items WHERE app = '$app'")" "0 1"
-check "Bật lại (on_conflict): cán bộ xã A đọc lại được mục menu" \
+check "Bật lại (on_conflict): cán bộ xã Thanh Đông đọc lại được mục menu" \
   "$(gql "$admin_tinh" "$put" '{"e": true}' tenant_admin >/dev/null
     gql "$user_a" "$menu" | jq '.data.platform_menu_items | length')" 1
 check "Nhật ký ghi lần tắt với tenant gốc" "$(sql -c "SELECT count(*) > 0 FROM core.audit_log

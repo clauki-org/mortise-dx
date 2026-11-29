@@ -4,7 +4,7 @@
 // Gói vận hành hiện trường trên trình duyệt cỡ điện thoại: nhân viên mở phiếu công việc từ menu, cập nhật trạng thái
 // bằng nút "Cập nhật" (ADR 0054), đính kèm ảnh hiện trường (ADR 0041), trang không cuộn ngang; bản đồ hiện điểm lắp
 // đặt ở lớp của giai đoạn của nó, kèm ghi chú vị trí hư cấu. Chạy bằng tài khoản của tenant `dmt` khi bản cài có (mẫu
-// cài dien-mat-troi, #244), không thì bằng tài khoản xã A, vì bộ cài nạp gói cho mọi tenant. Gói chưa cài
+// cài dien-mat-troi, #244), không thì bằng tài khoản xã Thanh Đông, vì bộ cài nạp gói cho mọi tenant. Gói chưa cài
 // (`make app-install APP=field-ops`) thì bài bỏ qua. Bài tự tạo và tự dọn dữ liệu nên không cần dữ liệu demo.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
@@ -15,7 +15,7 @@ const PREFIX = "app_field_ops";
 // Pixel 7 của Playwright: bề rộng điện thoại phổ biến, cùng cỡ với dự án "mobile" của playwright.config.ts.
 const PHONE = { width: 412, height: 915 };
 
-/** Đuôi tên tài khoản demo: dmt khi bản cài có admin.dmt, không thì a (xã A). */
+/** Đuôi tên tài khoản demo: dmt khi bản cài có admin.dmt, không thì a (xã Thanh Đông). */
 async function accountSuffix(request: APIRequestContext): Promise<string> {
   const response = await request.post("/auth/realms/mortise/protocol/openid-connect/token", {
     form: {

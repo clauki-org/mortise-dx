@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Mẫu" cho gói giao việc, theo contracts/seed.schema.json: tên việc và hạn
-# đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (scripts/app-seed.py); chạy lại
-# không tạo bản trùng. Mọi việc đều chưa ai nhận: người nhận do token của người chuyển thẻ đặt, bộ nạp không đặt thay
-# được. Việc có hạn trong quá khứ hiện ở thẻ "Quá hạn" ngay sau khi nạp.
+# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Thanh Lam" cho gói giao việc, theo contracts/seed.schema.json: tên việc và
+# hạn đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (scripts/app-seed.py); chạy
+# lại không tạo bản trùng. Mọi việc đều chưa ai nhận: người nhận do token của người chuyển thẻ đặt, bộ nạp không đặt
+# thay được. Việc có hạn trong quá khứ hiện ở thẻ "Quá hạn" ngay sau khi nạp.
 
 xa-a:
   account: admin.a

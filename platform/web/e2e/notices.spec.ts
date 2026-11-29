@@ -1,14 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Tin công khai và đăng ký nhận trên trình duyệt (ADR 0069). Xã A lập hồ sơ vượt ngưỡng, duyệt để công khai và đăng
-// tin qua API; trong thời hạn công khai, cán bộ xã B mở tin trên mục "Tin công khai", tải mẫu tin về và đăng ký nhận
-// 200 m² làm nhà văn hóa trên web; xã A đăng ký cho một đơn vị thuộc xã qua API. Xã B không thấy đăng ký của đơn vị
-// khác, tỉnh khác không thấy tin. Hết hạn, đăng ký thêm bị từ chối; người duyệt xã A mở bước trình, thấy danh sách
-// xếp đơn vị thuộc xã A trước xã B, chọn đăng ký đứng đầu và trình; bước quyết định ghi nhận, hồ sơ được niêm phong.
-// Cần gói cài với thời hạn công khai ngắn: make app-install APP=facilities-commune SETTINGS=publication_period=PT20S,
-// và `make seed-demo` (xã A có cơ sở). Tin và đăng ký của bài không xóa được qua API (đơn đã gửi là hồ sơ), nên còn lại
-// trên mục "Tin công khai" ở trạng thái đã hết hạn.
+// Tin công khai và đăng ký nhận trên trình duyệt (ADR 0069). Xã Thanh Đông lập hồ sơ vượt ngưỡng, duyệt để công khai và
+// đăng tin qua API; trong thời hạn công khai, cán bộ xã Thanh Tây mở tin trên mục "Tin công khai", tải mẫu tin về và
+// đăng ký nhận 200 m² làm nhà văn hóa trên web; xã Thanh Đông đăng ký cho một đơn vị thuộc xã qua API. Xã Thanh Tây
+// không thấy đăng ký của đơn vị khác, tỉnh khác không thấy tin. Hết hạn, đăng ký thêm bị từ chối; người duyệt xã Thanh
+// Đông mở bước trình, thấy danh sách xếp đơn vị thuộc xã Thanh Đông trước xã Thanh Tây, chọn đăng ký đứng đầu và trình;
+// bước quyết định ghi nhận, hồ sơ được niêm phong. Cần gói cài với thời hạn công khai ngắn: make app-install
+// APP=facilities-commune SETTINGS=publication_period=PT20S, và `make seed-demo` (xã Thanh Đông có cơ sở). Tin và đăng
+// ký của bài không xóa được qua API (đơn đã gửi là hồ sơ), nên còn lại trên mục "Tin công khai" ở trạng thái đã hết
+// hạn.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { complete, graphql, openMenuItem, outcome, signIn, taskOf, token, uniqueTitle } from "./support.ts";
@@ -41,7 +42,7 @@ async function register(request: APIRequestContext, username: string, object: ob
   return body.errors?.[0]?.message ?? "ok";
 }
 
-test("xã B đăng ký nhận trong thời hạn công khai; người trình chọn từ danh sách đã xếp theo thứ tự ưu tiên", async ({
+test("xã Thanh Tây đăng ký nhận trong thời hạn công khai; người trình chọn từ danh sách đã xếp theo thứ tự ưu tiên", async ({
   browser,
   page,
   request,
@@ -49,7 +50,8 @@ test("xã B đăng ký nhận trong thời hạn công khai; người trình ch�
   test.setTimeout(180_000);
   const { baseURL, locale } = test.info().project.use;
 
-  // Cán bộ xã B đăng nhập trước khi hồ sơ vào bước công khai, để thời hạn ngắn chỉ phải đủ cho việc điền đăng ký.
+  // Cán bộ xã Thanh Tây đăng nhập trước khi hồ sơ vào bước công khai, để thời hạn ngắn chỉ phải đủ cho việc điền đăng
+  // ký.
   await page.goto("/");
   await signIn(page, "user.b");
   await expect(page.getByRole("heading", { level: 1, name: "Trang chủ" })).toBeVisible();
@@ -62,7 +64,7 @@ test("xã B đăng ký nhận trong thời hạn công khai; người trình ch�
     "manager",
   );
   const facility = facilities.rows[0];
-  expect(facility, "xã A cần ít nhất một cơ sở: make seed-demo").toBeDefined();
+  expect(facility, "xã Thanh Đông cần ít nhất một cơ sở: make seed-demo").toBeDefined();
   if (!facility) return;
   const started = await request.post(`/v1/workflow/processes/${PROCESS}/instances`, {
     headers: { Authorization: `Bearer ${await token(request, "user.a")}` },
@@ -82,7 +84,7 @@ test("xã B đăng ký nhận trong thời hạn công khai; người trình ch�
     "manager",
   );
 
-  // Xã B mở tin từ menu, tải mẫu tin, đăng ký nhận trên web.
+  // Xã Thanh Tây mở tin từ menu, tải mẫu tin, đăng ký nhận trên web.
   await openMenuItem(page, "Tin công khai");
   await page.goto(`/apps/facilities-commune/notices/${encodeURIComponent(instance)}`);
   await expect(page.getByRole("heading", { level: 1, name: facility.name })).toBeVisible();
@@ -102,21 +104,21 @@ test("xã B đăng ký nhận trong thời hạn công khai; người trình ch�
   await dialog.getByLabel(/^Diện tích đề nghị tiếp nhận/).fill("200");
   await dialog
     .getByLabel(/^Thuyết minh sự phù hợp/)
-    .fill("Xã B chưa có nhà văn hóa; 200 m² nằm trong phần dự kiến bố trí.");
+    .fill("Xã Thanh Tây chưa có nhà văn hóa; 200 m² nằm trong phần dự kiến bố trí.");
   await dialog.getByRole("button", { name: "Gửi đăng ký" }).click();
   await expect(page.getByText("Đã gửi đăng ký.")).toBeVisible();
 
   expect(
     await register(request, "user.a", {
       case_id: instance,
-      unit_name: "Trường mầm non xã A",
+      unit_name: "Trường mầm non xã Thanh Đông",
       purpose: "Lớp học",
       requested_m2: 100,
       explanation: "Thiếu phòng học",
     }),
   ).toBe("ok");
 
-  // Xã B chỉ thấy đăng ký của mình, không thấy thứ tự; tỉnh khác không thấy tin.
+  // Xã Thanh Tây chỉ thấy đăng ký của mình, không thấy thứ tự; tỉnh khác không thấy tin.
   const own = await graphql<{ rows: { tenant_id: string; rank: number | null }[] }>(
     request,
     "user.b",
@@ -147,9 +149,9 @@ test("xã B đăng ký nhận trong thời hạn công khai; người trình ch�
   await reviewer.getByRole("combobox", { name: /^Đơn vị đề nghị nhận/ }).click();
   const options = reviewer.getByRole("option");
   await expect(options).toHaveCount(2);
-  await expect(options.nth(0)).toContainText("1. Trường mầm non xã A");
+  await expect(options.nth(0)).toContainText("1. Trường mầm non xã Thanh Đông");
   await expect(options.nth(1)).toContainText(
-    "2. Xã B (Tỉnh Mẫu): Nhà văn hóa; đề nghị 200,00 m², dự kiến bố trí 420,00 m²",
+    "2. Xã Thanh Tây (Tỉnh Thanh Lam): Nhà văn hóa; đề nghị 200,00 m², dự kiến bố trí 420,00 m²",
   );
   await options.nth(0).click();
   await reviewer.getByRole("button", { name: "Trình" }).click();

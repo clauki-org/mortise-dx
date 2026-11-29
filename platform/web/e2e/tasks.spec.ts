@@ -78,7 +78,7 @@ test("người duyệt của đơn vị B không thấy, không mở, không duy
   await expect(page.getByRole("heading", { level: 1, name: "Trang chủ" })).toBeVisible();
   // Tiêu đề hiện trước danh sách; chờ số việc hiện ra để khẳng định "không thấy" trên danh sách đã vẽ xong.
   await expect(page.getByText(/^\d+ việc$/)).toBeVisible();
-  await expect(page.getByText("Xã B (Tỉnh Mẫu)")).toBeVisible();
+  await expect(page.getByText("Xã Thanh Tây (Tỉnh Thanh Lam)")).toBeVisible();
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);
 
   await page.goto(`/tasks/${task}`);

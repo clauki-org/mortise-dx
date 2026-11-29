@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Sửa dòng và thêm dòng con ngay trên màn hình chi tiết của danh mục (detail.edit, add của đối tượng con, ADR 0054),
-// qua gói cơ sở vật chất xã. Cán bộ phụ trách xã A sửa địa chỉ của một cơ sở thử; trong lúc biểu mẫu thứ hai đang
-// mở, lần sửa qua API của cùng cán bộ đổi tên cơ sở, nên lần lưu ở biểu mẫu bị báo và tải lại, không ghi đè. Ở bảng
-// "Tòa nhà" bấm "Thêm tòa": mã cơ sở điền sẵn, không sửa được, tòa mới thuộc đúng cơ sở. Cán bộ xã B không thấy
-// cơ sở. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử.
+// qua gói cơ sở vật chất xã. Cán bộ phụ trách xã Thanh Đông sửa địa chỉ của một cơ sở thử; trong lúc biểu mẫu thứ hai
+// đang mở, lần sửa qua API của cùng cán bộ đổi tên cơ sở, nên lần lưu ở biểu mẫu bị báo và tải lại, không ghi đè. Ở
+// bảng "Tòa nhà" bấm "Thêm tòa": mã cơ sở điền sẵn, không sửa được, tòa mới thuộc đúng cơ sở. Cán bộ xã Thanh Tây không
+// thấy cơ sở. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
@@ -34,7 +34,7 @@ async function openFacility(page: Page, code: string, name: string) {
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 }
 
-test("cán bộ xã A sửa cơ sở, sửa đồng thời bị báo không ghi đè, thêm tòa với mã cơ sở điền sẵn", async ({
+test("cán bộ xã Thanh Đông sửa cơ sở, sửa đồng thời bị báo không ghi đè, thêm tòa với mã cơ sở điền sẵn", async ({
   page,
   request,
 }) => {
@@ -66,17 +66,17 @@ test("cán bộ xã A sửa cơ sở, sửa đồng thời bị báo không ghi 
     await page.getByRole("button", { name: "Sửa", exact: true }).click();
     let dialog = page.getByRole("dialog", { name: "Sửa cơ sở" });
     await expect(dialog.getByRole("textbox", { name: "Tên cơ sở" })).toHaveValue(name);
-    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 9, xã A");
+    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 9, xã Thanh Đông");
     await dialog.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("Đã lưu cơ sở.")).toBeVisible();
     // Ô của màn hình chi tiết, không phải dòng của khối bản đồ cơ sở (ADR 0068) cũng có cột địa chỉ.
-    await expect(page.getByRole("definition").getByText("Thôn 9, xã A")).toBeVisible();
-    expect((await facility(request, "user.a", facilityId))?.address).toBe("Thôn 9, xã A");
+    await expect(page.getByRole("definition").getByText("Thôn 9, xã Thanh Đông")).toBeVisible();
+    expect((await facility(request, "user.a", facilityId))?.address).toBe("Thôn 9, xã Thanh Đông");
 
     // Sửa đồng thời: biểu mẫu mở rồi, người khác (ở đây cùng tài khoản qua API) đổi tên trước khi lưu.
     await page.getByRole("button", { name: "Sửa", exact: true }).click();
     dialog = page.getByRole("dialog", { name: "Sửa cơ sở" });
-    await expect(dialog.getByRole("textbox", { name: "Địa chỉ" })).toHaveValue("Thôn 9, xã A");
+    await expect(dialog.getByRole("textbox", { name: "Địa chỉ" })).toHaveValue("Thôn 9, xã Thanh Đông");
     const renamed = `${name} (đổi qua API)`;
     await graphql(
       request,
@@ -84,18 +84,24 @@ test("cán bộ xã A sửa cơ sở, sửa đồng thời bị báo không ghi 
       `mutation($id: uuid!, $n: String!) { update_${PREFIX}_facilities(where: {id: {_eq: $id}}, _set: {name: $n}) { affected_rows } }`,
       { id: facilityId, n: renamed },
     );
-    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 10, xã A");
+    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 10, xã Thanh Đông");
     await dialog.getByRole("button", { name: "Lưu" }).click();
     await expect(dialog.getByText(CONFLICT)).toBeVisible();
     // Biểu mẫu tải lại giá trị mới nhất; dòng trong CSDL giữ lần sửa của người kia, địa chỉ không đổi.
     await expect(dialog.getByRole("textbox", { name: "Tên cơ sở" })).toHaveValue(renamed);
-    await expect(dialog.getByRole("textbox", { name: "Địa chỉ" })).toHaveValue("Thôn 9, xã A");
-    expect(await facility(request, "user.a", facilityId)).toMatchObject({ name: renamed, address: "Thôn 9, xã A" });
+    await expect(dialog.getByRole("textbox", { name: "Địa chỉ" })).toHaveValue("Thôn 9, xã Thanh Đông");
+    expect(await facility(request, "user.a", facilityId)).toMatchObject({
+      name: renamed,
+      address: "Thôn 9, xã Thanh Đông",
+    });
     // Lưu lại sau khi đã thấy giá trị mới thì qua.
-    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 10, xã A");
+    await dialog.getByRole("textbox", { name: "Địa chỉ" }).fill("Thôn 10, xã Thanh Đông");
     await dialog.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByText("Đã lưu cơ sở.")).toBeVisible();
-    expect(await facility(request, "user.a", facilityId)).toMatchObject({ name: renamed, address: "Thôn 10, xã A" });
+    expect(await facility(request, "user.a", facilityId)).toMatchObject({
+      name: renamed,
+      address: "Thôn 10, xã Thanh Đông",
+    });
 
     // Thêm tòa: mã cơ sở điền sẵn, không sửa được; tòa mới hiện ngay trong bảng con.
     await page.getByRole("button", { name: "Thêm tòa" }).click();
@@ -116,7 +122,10 @@ test("cán bộ xã A sửa cơ sở, sửa đồng thời bị báo không ghi 
     );
     expect(buildings.rows).toEqual([{ facility_id: facilityId }]);
 
-    expect(await facility(request, "user.b", facilityId), "xã B không thấy cơ sở của xã A").toBeUndefined();
+    expect(
+      await facility(request, "user.b", facilityId),
+      "xã Thanh Tây không thấy cơ sở của xã Thanh Đông",
+    ).toBeUndefined();
   } finally {
     // Tòa giữ cơ sở bằng khóa ngoại RESTRICT, nên xóa tòa trước rồi mới xóa cơ sở (kéo theo phân công).
     if (facilityId) {

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Kiểu Kanban và Lịch của danh mục (ADR 0066), qua danh mục cơ sở của gói cơ sở vật chất xã. Cán bộ phụ trách xã A
-// chuyển thẻ cơ sở thử sang "Dôi dư" chỉ bằng bàn phím (nút "Chuyển sang"), rồi kéo thả về "Đang sử dụng"; lần chuyển
-// sau khi người khác đã sửa cơ sở qua API bị báo, tình trạng trong CSDL không đổi. Lịch theo ngày tạo hiện cơ sở ở ô
-// hôm nay, theo tháng và theo tuần. Cán bộ xã B không thấy cơ sở. Axe đo cả hai kiểu khi có thẻ thử trên trang (lỗi
-// WCAG 2.1 A, AA mức critical, serious làm bài hỏng, như visual.spec.ts). Cần gói đã cài
+// Kiểu Kanban và Lịch của danh mục (ADR 0066), qua danh mục cơ sở của gói cơ sở vật chất xã. Cán bộ phụ trách xã Thanh
+// Đông chuyển thẻ cơ sở thử sang "Dôi dư" chỉ bằng bàn phím (nút "Chuyển sang"), rồi kéo thả về "Đang sử dụng"; lần
+// chuyển sau khi người khác đã sửa cơ sở qua API bị báo, tình trạng trong CSDL không đổi. Lịch theo ngày tạo hiện cơ sở
+// ở ô hôm nay, theo tháng và theo tuần. Cán bộ xã Thanh Tây không thấy cơ sở. Axe đo cả hai kiểu khi có thẻ thử trên
+// trang (lỗi WCAG 2.1 A, AA mức critical, serious làm bài hỏng, như visual.spec.ts). Cần gói đã cài
 // (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử.
 
 import AxeBuilder from "@axe-core/playwright";
@@ -41,7 +41,7 @@ async function openView(page: Page, code: string, view: "Kanban" | "Lịch") {
   await page.getByRole("radiogroup", { name: "Kiểu hiển thị" }).getByText(view, { exact: true }).click();
 }
 
-test("cán bộ xã A chuyển thẻ bằng bàn phím và kéo thả, lần chuyển trùng bị báo, lịch hiện cơ sở ở hôm nay", async ({
+test("cán bộ xã Thanh Đông chuyển thẻ bằng bàn phím và kéo thả, lần chuyển trùng bị báo, lịch hiện cơ sở ở hôm nay", async ({
   page,
   request,
 }) => {
@@ -125,7 +125,7 @@ test("cán bộ xã A chuyển thẻ bằng bàn phím và kéo thả, lần chu
     await page.getByRole("radiogroup", { name: "Lịch theo" }).getByText("Tuần", { exact: true }).click();
     await expect(today.getByRole("link", { name: `${name} (đổi qua API)` })).toBeVisible();
 
-    expect(await statusOf(request, "user.b", id), "xã B không thấy cơ sở của xã A").toBeUndefined();
+    expect(await statusOf(request, "user.b", id), "xã Thanh Tây không thấy cơ sở của xã Thanh Đông").toBeUndefined();
   } finally {
     if (facilityId) {
       const id = facilityId;

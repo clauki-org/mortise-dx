@@ -19,7 +19,7 @@ hasura/tables.yaml   bảng đăng ký và quyền theo tenant
 catalog/             "Giao việc" (Kanban theo trạng thái, lịch theo hạn) và "Việc tôi đã nhận"
 forms/task.yaml      biểu mẫu thêm việc, chỉ lãnh đạo
 dashboards/          bảng điều hành; số "Chưa ai nhận", "Chờ xác nhận", "Quá hạn" mở đúng các việc đó (ADR 0072)
-seed/                dữ liệu demo hư cấu: demo.yaml (xã A, xã B), dien-mat-troi.yaml (tenant dmt)
+seed/                dữ liệu demo hư cấu: demo.yaml (xã Thanh Đông, xã Thanh Tây), dien-mat-troi.yaml (tenant dmt)
 tests/smoke.sh       kiểm qua cổng; bộ cài gói không đọc tests/
 ```
 

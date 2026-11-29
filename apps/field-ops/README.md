@@ -7,8 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Gói Tầng 3 cho doanh nghiệp lắp đặt điện mặt trời: khách hàng, điểm lắp đặt trên bản đồ, thiết bị tại điểm, phiếu
 công việc (khảo sát, lắp đặt, nghiệm thu, sửa chữa) có ảnh và biên bản đính kèm, nghiệm thu cần người điều phối xác
-nhận, và hồ sơ sửa chữa tự mở khi sản lượng một điểm thấp quá lâu. Dữ liệu demo là của "Công ty Điện mặt trời Mẫu"
-(tenant `dmt`, hư cấu). Gói chỉ gồm tệp khai báo, không có mã chạy
+nhận, và hồ sơ sửa chữa tự mở khi sản lượng một điểm thấp quá lâu. Dữ liệu demo là của "Công ty Điện mặt trời Lam
+Nguyên" (tenant `dmt`, hư cấu). Gói chỉ gồm tệp khai báo, không có mã chạy
 ([ADR 0022](../../docs/adr/0022-declarative-packages.md)): `make check-fast` kiểm vì gói nằm trong `DECLARATIVE_APPS`
 của Makefile. Các quyết định riêng của gói ở [ADR 0067](../../docs/adr/0067-field-operations-package.md).
 
@@ -73,10 +73,10 @@ make app-smoke APP=field-ops                           # kiểm qua cổng
 make app-uninstall APP=field-ops CONFIRM=yes           # XÓA dữ liệu của gói ở mọi tenant
 ```
 
-Smoke chạy bằng `admin.dmt`, `user.dmt`, `manager.dmt` khi bản cài có các tài khoản đó, không thì bằng tài khoản xã A
-(bản cài chính quyền, CI). `seed/dien-mat-troi.yaml` không mang tên `demo.yaml` nên `make seed-demo` không nạp nó;
-nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai, cả hai đến từ mẫu cài hai bản cài (#244). Vị trí demo
-nằm trong vùng nền bản đồ ghim nhưng không được chọn theo công trình có thật nào; bản đồ luôn ghi chúng là hư cấu.
+Smoke chạy bằng `admin.dmt`, `user.dmt`, `manager.dmt` khi bản cài có các tài khoản đó, không thì bằng tài khoản xã
+Thanh Đông (bản cài chính quyền, CI). `seed/dien-mat-troi.yaml` không mang tên `demo.yaml` nên `make seed-demo` không
+nạp nó; nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai, cả hai đến từ mẫu cài hai bản cài (#244). Vị trí
+demo nằm trong vùng nền bản đồ ghim nhưng không được chọn theo công trình có thật nào; bản đồ luôn ghi chúng là hư cấu.
 
 Thiết bị demo của `dmt` ở `devices/simulator/dien-mat-troi.yaml` (công tơ `meter-d01` tới `meter-d03`, số đo `power`
 và `energy`). `make seed` cấp tài khoản MQTT cho chúng khi tenant `dmt` đã có. Gửi số đo, và ép một điểm xuống thấp:

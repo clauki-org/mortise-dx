@@ -7,7 +7,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyFavicon, DEFAULT_BRANDING, loadBranding, parseBranding } from "./branding";
 
-const valid = { name: "Cổng số Tỉnh Mẫu", short_name: "Tỉnh Mẫu", logo: "/brand/logo.svg", color: "indigo" };
+const valid = {
+  name: "Cổng số Tỉnh Thanh Lam",
+  short_name: "Tỉnh Thanh Lam",
+  logo: "/brand/logo.svg",
+  color: "indigo",
+};
 
 const respond = (body: string, contentType: string, status = 200): typeof fetch =>
   vi.fn(async () => new Response(body, { status, headers: { "content-type": contentType } }));
@@ -15,8 +20,8 @@ const respond = (body: string, contentType: string, status = 200): typeof fetch 
 describe("parseBranding", () => {
   it("đọc tệp đúng hợp đồng, logo không bắt buộc", () => {
     expect(parseBranding(valid)).toEqual({
-      name: "Cổng số Tỉnh Mẫu",
-      shortName: "Tỉnh Mẫu",
+      name: "Cổng số Tỉnh Thanh Lam",
+      shortName: "Tỉnh Thanh Lam",
       logo: "/brand/logo.svg",
       theme: { color: "indigo", radius: 6, font: "be-vietnam-pro", background: "gray" },
     });
@@ -52,7 +57,7 @@ describe("loadBranding", () => {
 
   it("dùng tệp của bản cài khi đúng", async () => {
     const branding = await loadBranding(respond(JSON.stringify(valid), "application/json"));
-    expect(branding.name).toBe("Cổng số Tỉnh Mẫu");
+    expect(branding.name).toBe("Cổng số Tỉnh Thanh Lam");
     expect(branding.theme.color).toBe("indigo");
   });
 

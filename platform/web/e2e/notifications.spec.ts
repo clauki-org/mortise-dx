@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Chuông thông báo trên trình duyệt (ADR 0073): người duyệt xã A đang mở trang thì cán bộ xã A gửi hồ sơ, chuông lên
-// thêm một mà không tải lại trang (subscription qua websocket của cổng); bấm dòng mới nhất mở đúng việc đó và số chưa
-// đọc giảm lại. Chạy trên quy trình mẫu core-approval của lõi; hồ sơ thử bị xóa ở Flowable khi xong.
+// Chuông thông báo trên trình duyệt (ADR 0073): người duyệt xã Thanh Đông đang mở trang thì cán bộ xã Thanh Đông gửi hồ
+// sơ, chuông lên thêm một mà không tải lại trang (subscription qua websocket của cổng); bấm dòng mới nhất mở đúng việc
+// đó và số chưa đọc giảm lại. Chạy trên quy trình mẫu core-approval của lõi; hồ sơ thử bị xóa ở Flowable khi xong.
 
 import { expect, type Page, test } from "@playwright/test";
 import { dropInstance, signIn, submitApproval, taskOf, uniqueTitle } from "./support.ts";

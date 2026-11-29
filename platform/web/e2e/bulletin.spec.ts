@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Gói bảng tin nội bộ trên trình duyệt: lãnh đạo xã A đăng tin phải đọc bằng biểu mẫu "Đăng tin", cán bộ xã A thấy tin
-// ở "Tin cần đọc", xác nhận đã đọc bằng nút thêm dòng con, tin rời danh sách của cán bộ; kiểu Lịch của "Bảng tin" hiện
-// tin ở ô hôm nay theo ngày diễn ra. Gói chưa cài (`make app-install APP=bulletin`) thì bài bỏ qua. Bài tự tạo và tự
-// dọn dữ liệu nên không cần dữ liệu demo.
+// Gói bảng tin nội bộ trên trình duyệt: lãnh đạo xã Thanh Đông đăng tin phải đọc bằng biểu mẫu "Đăng tin", cán bộ xã
+// Thanh Đông thấy tin ở "Tin cần đọc", xác nhận đã đọc bằng nút thêm dòng con, tin rời danh sách của cán bộ; kiểu Lịch
+// của "Bảng tin" hiện tin ở ô hôm nay theo ngày diễn ra. Gói chưa cài (`make app-install APP=bulletin`) thì bài bỏ qua.
+// Bài tự tạo và tự dọn dữ liệu nên không cần dữ liệu demo.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, uniqueTitle } from "./support.ts";

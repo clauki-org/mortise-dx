@@ -18,8 +18,8 @@ biết bước nào đã được CI chạy. Mỗi đoạn có dòng "Nếu hỏ
    Tùy chọn: `make basemap` để có nền OpenStreetMap; không chạy thì bản đồ dùng nền trơn.
 3. Mở sẵn bốn cửa sổ trình duyệt, mỗi cửa sổ một phiên riêng (cửa sổ riêng tư hay hồ sơ trình duyệt khác), vì cùng
    một địa chỉ chỉ giữ một phiên đăng nhập:
-   - A: `tinh.localhost:9080`, `user.a` (cán bộ xã A).
-   - B: `tinh.localhost:9080`, `manager.a` (người duyệt xã A, cần OTP).
+   - A: `tinh.localhost:9080`, `user.a` (cán bộ xã Thanh Đông).
+   - B: `tinh.localhost:9080`, `manager.a` (người duyệt xã Thanh Đông, cần OTP).
    - C: `tinh.localhost:9080`, `admin.tinh` (quản trị org chính quyền).
    - D: `dmt.localhost:9180`, `admin.dmt` (quản trị org công ty).
 4. Mật khẩu là `DEMO_USER_PASSWORD` trong `.env` của từng checkout; mã OTP: `make otp` ở đúng checkout. Mở một
@@ -41,10 +41,10 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 ## 2–6 phút: luồng của xã
 
 1. Cửa sổ A (`user.a`): "Trang chủ" có ô của gói "Cơ sở vật chất xã" và "Kho". Mở "Bảng điều hành": diện tích được
-   phép, đang dùng, phần vượt của xã A. Bấm "Xem cách tính" dưới một số để thấy cách tính và câu truy vấn
+   phép, đang dùng, phần vượt của xã Thanh Đông. Bấm "Xem cách tính" dưới một số để thấy cách tính và câu truy vấn
    (`dashboard.spec.ts`).
-2. Mở "Cơ sở nhà, đất", bấm mã `TS-A1` (Trụ sở UBND xã A). Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí. Bấm
-   "Lập hồ sơ rà soát": hộp thoại ghi tên cơ sở và phần vượt của xã; bấm "Gửi" (`record.spec.ts`).
+2. Mở "Cơ sở nhà, đất", bấm mã `TS-A1` (Trụ sở UBND xã Thanh Đông). Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí.
+   Bấm "Lập hồ sơ rà soát": hộp thoại ghi tên cơ sở và phần vượt của xã; bấm "Gửi" (`record.spec.ts`).
 3. Cửa sổ B (`manager.a`): chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông, bấm dòng mới: màn hình
    xử lý mở đúng hồ sơ (`notifications.spec.ts`). Nhập "Ý kiến", bấm "Duyệt". Người duyệt thấy mọi cơ sở của xã: trên
    "Bảng điều hành", bấm một số trong khối "Phân công cơ sở" hay "Dữ liệu cơ sở còn thiếu" để mở danh mục với đúng các
@@ -87,9 +87,9 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
 
 ## 11–13 phút: quyền và trợ lý
 
-1. Cửa sổ A: thanh trên ghi đơn vị và người đăng nhập. Danh mục cơ sở chỉ có cơ sở được phân công cho `user.a`; xã B không thấy
-   gì của xã A (`catalog.spec.ts`). Nhóm "Kho" trên menu của `user.a` không có mục "Lập phiếu nhập", "Lập phiếu xuất": gói chỉ cho
-   quản trị đơn vị thấy các mục đó.
+1. Cửa sổ A: thanh trên ghi đơn vị và người đăng nhập. Danh mục cơ sở chỉ có cơ sở được phân công cho `user.a`; xã Thanh
+   Tây không thấy gì của xã Thanh Đông (`catalog.spec.ts`). Nhóm "Kho" trên menu của `user.a` không có mục "Lập phiếu
+   nhập", "Lập phiếu xuất": gói chỉ cho quản trị đơn vị thấy các mục đó.
 2. Cửa sổ A: mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu m²?". Kết quả là bảng, "Xem câu truy vấn"
    hiện đúng câu đã chạy bằng quyền của `user.a`. Không cần mô hình.
 3. Cửa sổ A: mở "Hỏi văn bản", hỏi lần lượt, chỉ các câu đã trả lời đúng và nhanh trong

@@ -66,18 +66,18 @@ code="smoke-cf-$run"
 define='mutation($c: String!, $t: String!) { insert_platform_custom_fields_one(object: {app: "facilities-commune",
   source: $t, code: $c, label: "Hãng (kiểm thử)", kind: "choice", choices: ["A", "B"]}) { root_tenant_id } }'
 vars="{\"c\":\"$field\",\"t\":\"$target\"}"
-check "Quản trị xã A (tenant con) không định nghĩa được trường" "$(errors "$(gql "$admin_a" "$define" "$vars" "$admin")")" true
+check "Quản trị xã Thanh Đông (tenant con) không định nghĩa được trường" "$(errors "$(gql "$admin_a" "$define" "$vars" "$admin")")" true
 check "Quản trị tỉnh định nghĩa trường, tenant gốc lấy từ token" \
   "$(gql "$admin_tinh" "$define" "$vars" "$admin" | jq -r '.data.insert_platform_custom_fields_one.root_tenant_id')" \
   tinh-mau
 
 seen='query($c: String!) { platform_custom_fields(where: {code: {_eq: $c}}) { code } }'
 count() { gql "$1" "$seen" "{\"c\":\"$field\"}" "${2:-user}" | jq '.data.platform_custom_fields | length'; }
-check "Cán bộ xã A thấy trường tỉnh vừa thêm" "$(count "$user_a")" 1
-check "Tỉnh khác không thấy trường của Tỉnh Mẫu" "$(count "$manager_k")" 0
+check "Cán bộ xã Thanh Đông thấy trường tỉnh vừa thêm" "$(count "$user_a")" 1
+check "Tỉnh khác không thấy trường của Tỉnh Thanh Lam" "$(count "$manager_k")" 0
 relabel='mutation($c: String!) { update_platform_custom_fields(where: {code: {_eq: $c}}, _set: {label: "bị sửa"}) {
   affected_rows } }'
-check "Quản trị xã A không sửa được trường của tỉnh" \
+check "Quản trị xã Thanh Đông không sửa được trường của tỉnh" \
   "$(gql "$admin_a" "$relabel" "{\"c\":\"$field\"}" "$admin" | jq '.data.update_platform_custom_fields.affected_rows')" 0
 check "Nhật ký ghi lần định nghĩa với tenant gốc và người làm" "$(sql -c "SELECT tenant_id || ' ' || actor
   FROM core.audit_log WHERE table_name = 'platform.custom_fields' AND op = 'INSERT' AND after ->> 'code' = '$field'")" \

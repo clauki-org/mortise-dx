@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Bảng điều hành của gói cơ sở vật chất xã trên trình duyệt (ADR 0033): sau khi quản trị xã A thêm một phòng có diện
-// tích lẻ, cán bộ xã A thấy thẻ số đúng bằng số Hasura trả cho chính tài khoản đó, viết kiểu Việt Nam, mục "Xem cách
-// tính" ghi đúng câu truy vấn trang đã gửi, vòng đo đọc đúng phần trăm Hasura trả, thẻ phần vượt có chữ mức độ khi
-// lớn hơn 0 (ADR 0049), và trang không truy vấn khối của tỉnh; cán bộ xã B thấy số của xã B, không thấy số
-// của xã A; tỉnh thấy dòng của xã A trong bảng số liệu bằng đúng số xã A thấy, truy vấn với vai trò rollup_reader;
-// lãnh đạo xã A thấy khối phân công mà cán bộ không thấy. Nguồn REST (ADR 0035): lãnh đạo xã A thấy số hồ sơ rà soát
-// bằng đúng số workflow-api trả cho chính tài khoản đó và số việc đang chờ mình bằng số việc trên bảng việc; cán bộ
-// không thấy khối số hồ sơ; khối độ ẩm hiện số đo hoặc báo chưa có số đo.
-// Không có vi phạm Content-Security-Policy. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và
-// tự dọn dữ liệu nên không cần `make seed-demo`.
+// Bảng điều hành của gói cơ sở vật chất xã trên trình duyệt (ADR 0033): sau khi quản trị xã Thanh Đông thêm một phòng
+// có diện tích lẻ, cán bộ xã Thanh Đông thấy thẻ số đúng bằng số Hasura trả cho chính tài khoản đó, viết kiểu Việt Nam,
+// mục "Xem cách tính" ghi đúng câu truy vấn trang đã gửi, vòng đo đọc đúng phần trăm Hasura trả, thẻ phần vượt có chữ
+// mức độ khi lớn hơn 0 (ADR 0049), và trang không truy vấn khối của tỉnh; cán bộ xã Thanh Tây thấy số của xã Thanh Tây,
+// không thấy số của xã Thanh Đông; tỉnh thấy dòng của xã Thanh Đông trong bảng số liệu bằng đúng số xã Thanh Đông thấy,
+// truy vấn với vai trò rollup_reader; lãnh đạo xã Thanh Đông thấy khối phân công mà cán bộ không thấy. Nguồn REST (ADR
+// 0035): lãnh đạo xã Thanh Đông thấy số hồ sơ rà soát bằng đúng số workflow-api trả cho chính tài khoản đó và số việc
+// đang chờ mình bằng số việc trên bảng việc; cán bộ không thấy khối số hồ sơ; khối độ ẩm hiện số đo hoặc báo chưa có số
+// đo. Không có vi phạm Content-Security-Policy. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo
+// và tự dọn dữ liệu nên không cần `make seed-demo`.
 
 import { type APIRequestContext, type Browser, expect, type Page, type TestInfo, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn, token, uniqueTitle } from "./support.ts";
@@ -103,7 +103,7 @@ async function expectCards(page: Page, numbers: Summary) {
   ).toBeVisible();
 }
 
-test("số trên bảng điều hành bằng số Hasura trả cho người xem; xã B không thấy số của xã A; tỉnh thấy tổng hợp", async ({
+test("số trên bảng điều hành bằng số Hasura trả cho người xem; xã Thanh Tây không thấy số của xã Thanh Đông; tỉnh thấy tổng hợp", async ({
   browser,
   request,
 }, testInfo) => {
@@ -131,7 +131,8 @@ test("số trên bảng điều hành bằng số Hasura trả cho người xem;
       ADMIN,
     );
     buildingId = building.row.id;
-    // Diện tích lẻ để số của xã A có phần thập phân: thấy được dấu phẩy thập phân, và khác số của xã B.
+    // Diện tích lẻ để số của xã Thanh Đông có phần thập phân: thấy được dấu phẩy thập phân, và khác số của xã Thanh
+    // Tây.
     await graphql(
       request,
       "admin.a",
@@ -160,7 +161,7 @@ test("số trên bảng điều hành bằng số Hasura trả cho người xem;
     expect(commune.seen.violations, "vi phạm CSP").toEqual([]);
 
     const numbersB = await summary(request, "user.b");
-    expect(number(numbersB.in_use_m2), "phòng lẻ chỉ thêm vào xã A").not.toBe(number(numbersA.in_use_m2));
+    expect(number(numbersB.in_use_m2), "phòng lẻ chỉ thêm vào xã Thanh Đông").not.toBe(number(numbersA.in_use_m2));
     const other = await open(browser, testInfo, "user.b");
     pages.push(other.context);
     await expectCards(other.page, numbersB);

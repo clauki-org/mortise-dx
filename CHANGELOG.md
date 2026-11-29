@@ -38,6 +38,14 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang đăng nhập bằng tiếng Việt, mang logo, màu và tên org của bản cài thay cho giao diện tiếng Anh của Keycloak;
   bản cài đã có chạy lại `make seed` ([ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
 
+### Changed
+
+- Tên hiển thị của org và đơn vị hư cấu trong demo đổi: "Tỉnh Mẫu" thành "Tỉnh Thanh Lam", ba xã thành
+  "Xã Thanh Đông", "Xã Thanh Tây", "Xã Thanh Nam", "Tỉnh Khác" thành "Tỉnh Bạch Vân", công ty thành
+  "Công ty Điện mặt trời Lam Nguyên"; khách hàng, điểm lắp và nhà cung cấp trong dữ liệu demo cũng mang tên địa danh
+  hư cấu của tỉnh. Mã tenant và tài khoản giữ nguyên. Bản cài đã có chạy lại `make seed` để đổi tên
+  tenant; dữ liệu demo đã nạp giữ tên cũ vì `make seed-demo` không ghi đè dòng đã có.
+
 ## [1.0.0] - 2026-11-28
 
 Bản 1.0: nền tảng ghép thành phần. Org tự bật tắt gói và chỉnh trang trên giao diện trong phạm vi gói đã khai; một

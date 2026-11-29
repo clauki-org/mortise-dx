@@ -78,7 +78,7 @@ tenant và do người sửa lúc chạy, nên không nằm trong BPMN được.
   thêm `otp_required` cho từng tài khoản sẽ nhận bước đó; tài khoản cùng vai trò mà không có nó thấy task nhưng bị
   từ chối khi hoàn thành. Đây là vai trò của client chứ không của realm, nên nằm ở `resource_access` của token: Hasura
   (đọc vai trò từ `realm_access`) không cho chọn nó, workflow-api không coi nó là nhóm ứng viên. Bản demo có
-  `admin2.a`: `tenant_admin` của xã A có `otp_required`; `admin.a` vẫn đăng nhập bằng mật khẩu.
+  `admin2.a`: `tenant_admin` của xã Thanh Đông có `otp_required`; `admin.a` vẫn đăng nhập bằng mật khẩu.
 - **Vai trò CSDL `workflow_api`** (`core/postgres/roles.sh`, mật khẩu `WORKFLOW_DB_PASSWORD`): chỉ SELECT trên
   `core.step_authorities` và `core.tenants` (để biết tenant cha).
 - **Ai sửa:** chỉ `tenant_admin` của tenant cha, qua Hasura, trên dòng của tenant con. Lọc qua quan hệ

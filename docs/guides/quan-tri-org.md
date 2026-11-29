@@ -7,8 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 Quản trị org là người có vai trò `tenant_admin` ở tenant gốc của org (tenant không có cha). Ở bản cài demo chính
 quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
-[README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã A, không thấy trang
-"Ứng dụng" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được trang này".
+[README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
+trang "Ứng dụng" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được trang này".
 
 Mọi việc dưới đây áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
 người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
@@ -54,7 +54,7 @@ Danh mục của tỉnh trống vì tỉnh không đọc bảng cơ sở của x
 `user.a`) ở cửa sổ riêng tư khác.
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/edit-mode.spec.ts`: đổi khối "Cơ sở nhà, đất" trên "Tổng quan" sang
-Kanban, đổi nhãn cột "Địa chỉ", cán bộ xã A thấy cả hai, "Về mặc định" trả lại như gói).
+Kanban, đổi nhãn cột "Địa chỉ", cán bộ xã Thanh Đông thấy cả hai, "Về mặc định" trả lại như gói).
 
 ## Về mặc định
 

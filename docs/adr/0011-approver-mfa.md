@@ -85,7 +85,7 @@ hỏi OTP, nên không hoàn thành được bước.
   `otp_required` không mở thêm quyền nào.
 - Người vận hành gán `otp_required` cho tài khoản cần OTP mà không phải `manager`. `make seed` tạo vai trò, gộp vào
   `manager` và đổi điều kiện trên realm đang chạy, nên bản cài đã dựng không phải `make reset`; tài khoản demo
-  `admin2.a` (`tenant_admin` của xã A) có vai trò này và khóa OTP như `manager.*`.
+  `admin2.a` (`tenant_admin` của xã Thanh Đông) có vai trò này và khóa OTP như `manager.*`.
 - workflow-api vẫn tự kiểm `manager` cần `otp` như trước, không đọc `otp_required`.
 
 Đã thử ngày 2026-11-22 trên Keycloak 26.7.5, cả realm nạp mới từ tệp lẫn realm cũ được `make seed` sửa: `manager.a`

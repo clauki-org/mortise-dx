@@ -4,8 +4,8 @@
 #
 # Bản tệp của tài liệu qua cổng (ADR 0041), gọi từ tests/smoke.sh với tài liệu nó vừa tạo (biến DRIVE_*): tệp lên
 # /v1/files rồi thêm dòng nối; người thường không tải được vào tài liệu của thư mục dùng chung; bản mới nối thêm, bản
-# cũ còn; người cùng xã tải về đúng nội dung; xã B không thấy dòng nối và nhận 404 với mã tệp; EICAR bị từ chối và
-# không có dòng nối; dòng nối không sửa, không xóa được, có nhật ký. Kiểm cả giới hạn đã nói trước: dòng nối của thư
+# cũ còn; người cùng xã tải về đúng nội dung; xã Thanh Tây không thấy dòng nối và nhận 404 với mã tệp; EICAR bị từ chối
+# và không có dòng nối; dòng nối không sửa, không xóa được, có nhật ký. Kiểm cả giới hạn đã nói trước: dòng nối của thư
 # mục riêng ẩn với người khác, nhưng ai cùng xã biết mã tệp vẫn tải được tệp (files-api chỉ xét tenant). smoke.sh dọn
 # dữ liệu sau khi tệp này chạy xong; tệp ở core.files không có lệnh xóa.
 #
@@ -78,12 +78,12 @@ newer=$(file_of "$user_a" ban-moi)
 gql "$user_a" "$link" "{\"d\":\"$DRIVE_OPEN_DOC\",\"f\":\"$newer\"}" >/dev/null
 check "Thư mục mở: hai bản, bản cũ vẫn còn" "$(rows "$user_a" "$DRIVE_OPEN_DOC")" "[\"$own\",\"$newer\"]"
 
-# Xã B: không thấy dòng nối, 404 với mã tệp, không gắn được vào tài liệu của xã A.
-check "Xã B không thấy bản tệp của xã A" "$(rows "$user_b" "$DRIVE_SHARED_DOC")" "[]"
-check "Xã B nhận 404 với mã tệp của xã A" \
+# Xã Thanh Tây: không thấy dòng nối, 404 với mã tệp, không gắn được vào tài liệu của xã Thanh Đông.
+check "Xã Thanh Tây không thấy bản tệp của xã Thanh Đông" "$(rows "$user_b" "$DRIVE_SHARED_DOC")" "[]"
+check "Xã Thanh Tây nhận 404 với mã tệp của xã Thanh Đông" \
   "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $user_b" "$files/$rule") \
 $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $user_b" "$files/$rule/content")" "404 404"
-check "Xã B không gắn được tệp vào tài liệu của xã A" \
+check "Xã Thanh Tây không gắn được tệp vào tài liệu của xã Thanh Đông" \
   "$(errors "$(gql "$user_b" "$link" "{\"d\":\"$DRIVE_OPEN_DOC\",\"f\":\"$newer\"}")")" true
 
 # Chuỗi EICAR ghép từ hai nửa lúc chạy như scripts/smoke.sh, để tệp này không bị phần mềm diệt virus nhận là nhiễm.

@@ -42,8 +42,8 @@ Các lựa chọn đã xét:
 - Chính sách không truyền xuống tenant con: quan hệ cha con nằm ở `core.tenants`, còn group của các tenant ngang hàng,
   nên tỉnh bắt OTP thì xã của tỉnh vẫn theo chính sách của xã.
 - `make smoke` kiểm: `user.k` thiếu mã bị `invalid_grant`; đổi tạm `tinh-khac` về `default` thì `user.k` lấy được token
-  chỉ có `["pwd"]`; đặt lại `otp` rồi `user.k` có mã thì `amr` là `["otp","pwd"]`; `user.a` (xã A, không có chính
-  sách) vẫn chỉ có `["pwd"]`.
+  chỉ có `["pwd"]`; đặt lại `otp` rồi `user.k` có mã thì `amr` là `["otp","pwd"]`; `user.a` (xã Thanh Đông, không có
+  chính sách) vẫn chỉ có `["pwd"]`.
 - Ngoài phạm vi: Passkey (WebAuthn), làm sau với bản ghi riêng; quản trị tenant tự đổi chính sách của tenant mình (cần
   một API riêng kiểm vai trò `tenant_admin` và tenant, vì tài khoản đó không có quyền quản trị Keycloak), có thể là
   một issue sau.

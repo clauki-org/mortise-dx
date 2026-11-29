@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Menu của gói và trang danh mục trên trình duyệt: cán bộ xã A mở mục menu do gói cơ sở vật chất xã khai, thấy cơ
-// sở mình được phân công, không thấy cơ sở chưa phân công của chính xã A hay cơ sở của xã B, mở chi tiết và danh
-// sách tòa, mở lại thẳng đường dẫn chi tiết. Trang dựng hoàn toàn từ cấu hình của gói; giao diện không có mã riêng
-// cho gói. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không cần
-// `make seed-demo`.
+// Menu của gói và trang danh mục trên trình duyệt: cán bộ xã Thanh Đông mở mục menu do gói cơ sở vật chất xã khai, thấy
+// cơ sở mình được phân công, không thấy cơ sở chưa phân công của chính xã Thanh Đông hay cơ sở của xã Thanh Tây, mở chi
+// tiết và danh sách tòa, mở lại thẳng đường dẫn chi tiết. Trang dựng hoàn toàn từ cấu hình của gói; giao diện không có
+// mã riêng cho gói. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không
+// cần `make seed-demo`.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { readSheet } from "read-excel-file/node";
@@ -54,7 +54,7 @@ async function cleanUp(request: APIRequestContext, created: Facility[]): Promise
   return problems;
 }
 
-test("cán bộ xã A mở danh mục cơ sở từ menu của gói, chỉ thấy cơ sở được phân công của xã mình", async ({
+test("cán bộ xã Thanh Đông mở danh mục cơ sở từ menu của gói, chỉ thấy cơ sở được phân công của xã mình", async ({
   page,
   request,
 }) => {
@@ -65,7 +65,8 @@ test("cán bộ xã A mở danh mục cơ sở từ menu của gói, chỉ thấ
   try {
     const ownId = await facility(request, "admin.a", `${code}-a`, ownName);
     created.push({ admin: "admin.a", id: ownId });
-    // Cùng xã A nhưng không phân công cho user.a: phải bị quyền theo phân công chặn, không chỉ quyền theo tenant.
+    // Cùng xã Thanh Đông nhưng không phân công cho user.a: phải bị quyền theo phân công chặn, không chỉ quyền theo
+    // tenant.
     created.push({
       admin: "admin.a",
       id: await facility(request, "admin.a", `${code}-c`, `Trụ sở chưa phân công ${code}`),
@@ -165,7 +166,7 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
-test("cán bộ xã A xuất danh mục cơ sở ra CSV, Excel và PDF: mọi dòng đang lọc, khớp màn hình và API", async ({
+test("cán bộ xã Thanh Đông xuất danh mục cơ sở ra CSV, Excel và PDF: mọi dòng đang lọc, khớp màn hình và API", async ({
   page,
   request,
 }) => {
@@ -226,7 +227,7 @@ test("cán bộ xã A xuất danh mục cơ sở ra CSV, Excel và PDF: mọi d�
     expect(meta.get("Số dòng")).toBe(String(count));
     expect(columns).toEqual(["Mã", "Tên cơ sở", "Địa chỉ", "Tình trạng"]);
 
-    // Cùng thứ tự và cùng các dòng API trả cho user.a; cơ sở chưa phân công và cơ sở xã B không có.
+    // Cùng thứ tự và cùng các dòng API trả cho user.a; cơ sở chưa phân công và cơ sở xã Thanh Tây không có.
     const { rows } = await graphql<{ rows: { code: string }[] }>(
       request,
       "user.a",

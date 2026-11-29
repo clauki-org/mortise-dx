@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Nạp dữ liệu demo: 3 xã của "Tỉnh Mẫu" (tenant), tài khoản Keycloak cho từng xã, metadata Hasura
+# Nạp dữ liệu demo: 3 xã của "Tỉnh Thanh Lam" (tenant), tài khoản Keycloak cho từng xã, metadata Hasura
 # (track bảng + quyền theo tenant). Chạy lại nhiều lần không lỗi.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -124,10 +124,10 @@ echo "keycloak: trang đăng nhập dùng theme mortise, tiếng Việt, màu c�
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
 # trò này để tenant tự sửa dữ liệu cấu hình của mình, ví dụ phân công cán bộ. admin.tinh sửa bảng phân cấp thẩm quyền
 # của các xã con (ADR 0028), manager.tinh hoàn thành bước thuộc thẩm quyền của tỉnh trong hồ sơ của xã con (ADR 0029);
-# manager.k là người duyệt của tỉnh khác, không có quyền gì với xã của Tỉnh Mẫu. admin2.a là quản trị xã A có
-# otp_required, nhận được bước mà workflow-api gán cho tenant_admin theo bảng phân cấp; admin.a giữ đăng nhập bằng mật
-# khẩu. manager luôn phải nhập OTP vì gộp otp_required. `key` chỉ gắn khóa OTP demo, không gán vai trò: user.k phải
-# nhập OTP chỉ vì tenant của mình có chính sách otp (otp_tenants, ADR 0040), nên đổi chính sách là đổi cách user.k
+# manager.k là người duyệt của tỉnh khác, không có quyền gì với xã của Tỉnh Thanh Lam. admin2.a là quản trị xã Thanh
+# Đông có otp_required, nhận được bước mà workflow-api gán cho tenant_admin theo bảng phân cấp; admin.a giữ đăng nhập
+# bằng mật khẩu. manager luôn phải nhập OTP vì gộp otp_required. `key` chỉ gắn khóa OTP demo, không gán vai trò: user.k
+# phải nhập OTP chỉ vì tenant của mình có chính sách otp (otp_tenants, ADR 0040), nên đổi chính sách là đổi cách user.k
 # đăng nhập.
 users=(
   "user.a  xa-a  -"
@@ -151,8 +151,8 @@ users=(
 otp_tenants=(tinh-khac)
 passkey_tenants=(xa-c)
 # Tenant gốc và tài khoản demo của mẫu cài đã áp (MORTISE_PRESET, presets/<mẫu>/preset.yaml, ADR 0058), thêm vào tài
-# khoản của lõi chứ không thay: `make smoke` và smoke của gói đăng nhập bằng tài khoản Tỉnh Mẫu. Tạo ở đây, trước khi
-# deploy quy trình mẫu và trước khi cài gói, vì cả hai chỉ nạp cho tenant đã có trong core.tenants.
+# khoản của lõi chứ không thay: `make smoke` và smoke của gói đăng nhập bằng tài khoản Tỉnh Thanh Lam. Tạo ở đây, trước
+# khi deploy quy trình mẫu và trước khi cài gói, vì cả hai chỉ nạp cho tenant đã có trong core.tenants.
 preset_tenants=()
 if [[ -n "${MORTISE_PRESET:-}" ]]; then
   preset_py=(uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset.py)
@@ -229,16 +229,16 @@ for tenant in "${otp_tenants[@]}"; do scripts/tenant-login.sh "$tenant" otp; don
 for tenant in "${passkey_tenants[@]}"; do scripts/tenant-login.sh "$tenant" passkey; done
 
 # Tenant demo là dữ liệu, không phải lược đồ, nên nằm ở seed chứ không nằm trong migration:
-# bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Mẫu", tỉnh hư cấu dùng cho demo (#58), là con của
-# tenant tỉnh (ADR 0016); cha phải có trước con vì khóa ngoại parent_id. "Tỉnh Khác" (tinh-khac) không có xã nào,
+# bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo (#58), là con của
+# tenant tỉnh (ADR 0016); cha phải có trước con vì khóa ngoại parent_id. "Tỉnh Bạch Vân" (tinh-khac) không có xã nào,
 # để kiểm người duyệt của một tỉnh không thấy bước của xã thuộc tỉnh khác. Tên trùng tên group trong realm.
 docker compose exec -T postgres psql -qX -v ON_ERROR_STOP=1 --username hasura --dbname mortise <<'SQL'
 INSERT INTO core.tenants (id, name, parent_id) VALUES
-    ('tinh-mau', 'Tỉnh Mẫu', NULL),
-    ('xa-a', 'Xã A (Tỉnh Mẫu)', 'tinh-mau'),
-    ('xa-b', 'Xã B (Tỉnh Mẫu)', 'tinh-mau'),
-    ('xa-c', 'Xã C (Tỉnh Mẫu)', 'tinh-mau'),
-    ('tinh-khac', 'Tỉnh Khác', NULL)
+    ('tinh-mau', 'Tỉnh Thanh Lam', NULL),
+    ('xa-a', 'Xã Thanh Đông (Tỉnh Thanh Lam)', 'tinh-mau'),
+    ('xa-b', 'Xã Thanh Tây (Tỉnh Thanh Lam)', 'tinh-mau'),
+    ('xa-c', 'Xã Thanh Nam (Tỉnh Thanh Lam)', 'tinh-mau'),
+    ('tinh-khac', 'Tỉnh Bạch Vân', NULL)
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, parent_id = EXCLUDED.parent_id;
 SQL
 echo "postgres: tenant demo tinh-mau (cha), xa-a, xa-b, xa-c, tinh-khac"

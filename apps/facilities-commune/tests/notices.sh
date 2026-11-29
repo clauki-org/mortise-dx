@@ -3,13 +3,14 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Kiểm tin công khai và đăng ký nhận của quy trình rà soát qua cổng (ADR 0069): hồ sơ vượt ngưỡng được duyệt thì vào
-# bước công khai; người duyệt xã A đăng tin, xã khác không đăng tin hộ được; xã B cùng tỉnh và tỉnh thấy tin, tỉnh khác
-# không; xã B đăng ký nhận, xã A đăng ký cho một đơn vị thuộc xã (phải ghi tên đơn vị), tỉnh khác bị từ chối; xã B
-# không thấy đăng ký của đơn vị khác hay thứ tự; xã A và tỉnh thấy danh sách xếp đơn vị thuộc xã A trước xã B; chỉ xã A
-# ghi được tiêu chí phù hợp. Hết hạn thì đăng ký bị CSDL từ chối, bước trình chọn đăng ký đứng đầu, bước quyết định
-# ghi nhận và hồ sơ được niêm phong. Chỉ chạy khi gói cài với thời hạn công khai ngắn, ví dụ make app-install
-# APP=facilities-commune SETTINGS=publication_period=PT20S; thời hạn khác thì SKIP. smoke.sh của gói gọi tệp này; cần
-# lõi đang chạy, đã `make seed`, `make seed-demo` và đã cài gói.
+# bước công khai; người duyệt xã Thanh Đông đăng tin, xã khác không đăng tin hộ được; xã Thanh Tây cùng tỉnh và tỉnh
+# thấy tin, tỉnh khác không; xã Thanh Tây đăng ký nhận, xã Thanh Đông đăng ký cho một đơn vị thuộc xã (phải ghi tên đơn
+# vị), tỉnh khác bị từ chối; xã Thanh Tây không thấy đăng ký của đơn vị khác hay thứ tự; xã Thanh Đông và tỉnh thấy danh
+# sách xếp đơn vị thuộc xã Thanh Đông trước xã Thanh Tây; chỉ xã Thanh Đông ghi được tiêu chí phù hợp. Hết hạn thì đăng
+# ký bị CSDL từ chối, bước trình chọn đăng ký đứng đầu, bước quyết định ghi nhận và hồ sơ được niêm phong. Chỉ chạy khi
+# gói cài với thời hạn công khai ngắn, ví dụ make app-install APP=facilities-commune SETTINGS=publication_period=PT20S;
+# thời hạn khác thì SKIP. smoke.sh của gói gọi tệp này; cần lõi đang chạy, đã `make seed`, `make seed-demo` và đã cài
+# gói.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.
@@ -80,7 +81,7 @@ user_k=$(otp_token user.k)
 facility=$(gql "$manager_a" manager '{ app_facilities_commune_facilities(limit: 1, order_by: {code: asc}) { id } }' |
   jq -r '.data.app_facilities_commune_facilities[0].id // empty')
 if [[ -z "$facility" ]]; then
-  echo "FAIL  Xã A chưa có cơ sở nào: make seed-demo"
+  echo "FAIL  Xã Thanh Đông chưa có cơ sở nào: make seed-demo"
   exit 1
 fi
 
@@ -88,7 +89,7 @@ case_id=$(api "$user_a" POST "/processes/$process/instances" \
   "{\"variables\": {\"title\": \"Tin công khai kiểm thử $(date +%s)\", \"facilityId\": \"$facility\", \"excessM2\": 420}}" |
   sed '$d' | jq -r .id)
 task=$(api "$manager_a" GET /tasks | sed '$d' | jq -r --arg i "$case_id" '[.[] | select(.processInstanceId == $i)][0].id')
-check "Người duyệt xã A duyệt để công khai" \
+check "Người duyệt xã Thanh Đông duyệt để công khai" \
   "$(api "$manager_a" POST "/tasks/$task/complete" '{"variables": {"approved": true, "comment": "Công khai"}}' |
     tail -1)" 204
 
@@ -107,7 +108,7 @@ SQL
 }
 trap cleanup EXIT
 
-check "Hồ sơ đang công khai hiện trong danh sách chọn của biểu mẫu đăng tin của xã A" \
+check "Hồ sơ đang công khai hiện trong danh sách chọn của biểu mẫu đăng tin của xã Thanh Đông" \
   "$(gql "$manager_a" manager '{ app_facilities_commune_publication_cases { case_id } }' |
     jq -r --arg i "$case_id" '[.data.app_facilities_commune_publication_cases[] | select(.case_id == $i)] | length')" 1
 
@@ -116,10 +117,10 @@ post_notice='mutation($c: String!, $f: uuid!) { insert_app_facilities_commune_no
   facility_id: $f, usage: "Làm việc", offered_m2: 420, layout: "Sơ đồ tầng 2 ở giấy tờ của cơ sở",
   portal_url: "https://example.invalid/tin/1"}) { affected_rows } }'
 vars=$(jq -cn --arg c "$case_id" --arg f "$facility" '{c: $c, f: $f}')
-check "Người duyệt xã B không đăng tin cho hồ sơ của xã A" \
+check "Người duyệt xã Thanh Tây không đăng tin cho hồ sơ của xã Thanh Đông" \
   "$(gql "$manager_b" manager "$post_notice" "$vars" | outcome)" \
   "Check constraint violation. Hồ sơ này chưa vào bước công khai của xã bạn: chỉ đăng tin cho hồ sơ đang công khai."
-check "Người duyệt xã A đăng tin cho hồ sơ đang công khai" "$(gql "$manager_a" manager "$post_notice" "$vars" |
+check "Người duyệt xã Thanh Đông đăng tin cho hồ sơ đang công khai" "$(gql "$manager_a" manager "$post_notice" "$vars" |
   jq -r '.data.insert_app_facilities_commune_notices.affected_rows // .errors[0].message')" 1
 
 # shellcheck disable=SC2016
@@ -127,9 +128,9 @@ board='query($c: String!) { app_facilities_commune_notice_board(where: {case_id:
   notice_text } }'
 seen() { gql "$1" "$2" "$board" "{\"c\": \"$case_id\"}" | jq -r '[.data.app_facilities_commune_notice_board[] |
   "\(.tenant_id) \(.status)"] | join(",")'; }
-check "Xã B (cùng tỉnh) thấy tin của xã A, đang nhận đăng ký" "$(seen "$user_b" user)" "xa-a open"
-check "Người quyết định của tỉnh thấy tin của xã A" "$(seen "$manager_tinh" manager)" "xa-a open"
-check "Tỉnh khác không thấy tin của xã A" "[$(seen "$user_k" user)]" "[]"
+check "Xã Thanh Tây (cùng tỉnh) thấy tin của xã Thanh Đông, đang nhận đăng ký" "$(seen "$user_b" user)" "xa-a open"
+check "Người quyết định của tỉnh thấy tin của xã Thanh Đông" "$(seen "$manager_tinh" manager)" "xa-a open"
+check "Tỉnh khác không thấy tin của xã Thanh Đông" "[$(seen "$user_k" user)]" "[]"
 check "Mẫu tin có đủ năm nội dung của điểm a và nơi đăng tải" \
   "$(gql "$user_b" user "$board" "{\"c\": \"$case_id\"}" | jq -r '.data.app_facilities_commune_notice_board[0].notice_text' |
     grep -cE '^(1\. Địa chỉ|2\. Công năng|3\. Phần diện tích.*420,00 m²|4\. Sơ đồ|5\. Thông tin khác|Nơi đăng tải.*https://example.invalid/tin/1)')" 6
@@ -138,14 +139,14 @@ check "Mẫu tin có đủ năm nội dung của điểm a và nơi đăng tải
 register='mutation($o: app_facilities_commune_receive_requests_insert_input!) {
   insert_app_facilities_commune_receive_requests(objects: [$o]) { affected_rows } }'
 request() { jq -cn --arg c "$case_id" --argjson extra "$1" '{o: ({case_id: $c, explanation: "Thuyết minh kiểm thử"} + $extra)}'; }
-check "Xã B đăng ký nhận 200 m² làm nhà văn hóa" "$(gql "$user_b" user "$register" \
+check "Xã Thanh Tây đăng ký nhận 200 m² làm nhà văn hóa" "$(gql "$user_b" user "$register" \
   "$(request '{"purpose": "Nhà văn hóa", "requested_m2": 200}')" |
   jq -r '.data.insert_app_facilities_commune_receive_requests.affected_rows // .errors[0].message')" 1
-check "Xã A đăng ký từ chính xã mà không ghi tên đơn vị bị từ chối" "$(gql "$user_a" user "$register" \
+check "Xã Thanh Đông đăng ký từ chính xã mà không ghi tên đơn vị bị từ chối" "$(gql "$user_a" user "$register" \
   "$(request '{"purpose": "Lớp học", "requested_m2": 100}')" | outcome)" \
   "Check constraint violation. Đăng ký từ chính xã đăng tin phải ghi tên đơn vị thuộc xã có nhu cầu tiếp nhận."
-check "Xã A đăng ký cho đơn vị thuộc xã" "$(gql "$user_a" user "$register" \
-  "$(request '{"unit_name": "Trường mầm non xã A", "purpose": "Lớp học", "requested_m2": 100}')" |
+check "Xã Thanh Đông đăng ký cho đơn vị thuộc xã" "$(gql "$user_a" user "$register" \
+  "$(request '{"unit_name": "Trường mầm non xã Thanh Đông", "purpose": "Lớp học", "requested_m2": 100}')" |
   jq -r '.data.insert_app_facilities_commune_receive_requests.affected_rows // .errors[0].message')" 1
 check "Tỉnh khác đăng ký bị từ chối" "$(gql "$user_k" user "$register" \
   "$(request '{"purpose": "Kho", "requested_m2": 50}')" | outcome | jq -Rr '.[0:61]')" \
@@ -155,13 +156,13 @@ check "Tỉnh khác đăng ký bị từ chối" "$(gql "$user_k" user "$registe
 ranked='query($c: String!) { app_facilities_commune_request_board(where: {case_id: {_eq: $c}}, order_by: {rank: asc})
   { id tenant_id rank choice } }'
 list() { gql "$1" "$2" "$ranked" "{\"c\": \"$case_id\"}"; }
-check "Xã B chỉ thấy đăng ký của mình, không thấy thứ tự" \
+check "Xã Thanh Tây chỉ thấy đăng ký của mình, không thấy thứ tự" \
   "$(list "$user_b" user | jq -c '[.data.app_facilities_commune_request_board[] | [.tenant_id, .rank, .choice]]')" \
   '[["xa-b",null,null]]'
-check "Xã B không đọc được đăng ký của xã A ở bảng gốc" \
+check "Xã Thanh Tây không đọc được đăng ký của xã Thanh Đông ở bảng gốc" \
   "$(gql "$user_b" user '{ app_facilities_commune_receive_requests { tenant_id } }' |
     jq -r '[.data.app_facilities_commune_receive_requests[].tenant_id] | unique | join(",")')" xa-b
-check "Xã A thấy thứ tự: đơn vị thuộc xã A (bậc 2) rồi xã B (bậc 3)" \
+check "Xã Thanh Đông thấy thứ tự: đơn vị thuộc xã Thanh Đông (bậc 2) rồi xã Thanh Tây (bậc 3)" \
   "$(list "$manager_a" manager | jq -c '[.data.app_facilities_commune_request_board[] | [.rank, .tenant_id]]')" \
   '[[1,"xa-a"],[2,"xa-b"]]'
 check "Người quyết định của tỉnh thấy cùng thứ tự" \
@@ -172,10 +173,10 @@ b_request=$(list "$manager_a" manager | jq -r '.data.app_facilities_commune_requ
 # shellcheck disable=SC2016
 assess='mutation($r: uuid!) { insert_app_facilities_commune_request_assessments(objects: {request_id: $r,
   purpose_fit: "fit", area_fit: "fit"}) { affected_rows } }'
-check "Người duyệt xã B không ghi tiêu chí cho đăng ký vào tin của xã A" \
+check "Người duyệt xã Thanh Tây không ghi tiêu chí cho đăng ký vào tin của xã Thanh Đông" \
   "$(gql "$manager_b" manager "$assess" "{\"r\": \"$b_request\"}" | outcome)" \
   "Check constraint violation. Chỉ xã đăng tin ghi được tiêu chí phù hợp cho đăng ký vào tin của mình."
-check "Người duyệt xã A ghi đăng ký của xã B phù hợp: xã B lên đầu (tiêu chí thứ nhất trước bậc)" \
+check "Người duyệt xã Thanh Đông ghi đăng ký của xã Thanh Tây phù hợp: xã Thanh Tây lên đầu (tiêu chí thứ nhất trước bậc)" \
   "$(gql "$manager_a" manager "$assess" "{\"r\": \"$b_request\"}" >/dev/null
     list "$manager_a" manager | jq -c '[.data.app_facilities_commune_request_board[] | .tenant_id]')" '["xa-b","xa-a"]'
 
@@ -192,7 +193,7 @@ if [[ -z "$(submit_task)" ]]; then
   echo "FAIL  Hết ${wait_limit} giây hồ sơ vẫn đang công khai"
   exit 1
 fi
-check "Hết hạn: xã B đăng ký thêm bị CSDL từ chối" "$(gql "$user_b" user "$register" \
+check "Hết hạn: xã Thanh Tây đăng ký thêm bị CSDL từ chối" "$(gql "$user_b" user "$register" \
   "$(request '{"purpose": "Kho", "requested_m2": 20}')" | outcome)" \
   "Check constraint violation. Đã hết thời hạn công khai: không nhận đăng ký sau hạn."
 check "Hết hạn: tin hiện đã hết hạn" "$(seen "$user_b" user)" "xa-a closed"
@@ -203,11 +204,11 @@ check "Bước trình: chọn đăng ký đứng đầu danh sách" "$(api "$man
   tail -1)" 204
 decide=$(api "$manager_a" GET /tasks | sed '$d' |
   jq -r --arg i "$case_id" '[.[] | select(.processInstanceId == $i and .step == "decide")][0]')
-check "Bước quyết định thấy đơn vị đã chọn" "$(jq -r '.variables.recipient[0:19]' <<<"$decide")" \
-  "1. Xã B (Tỉnh Mẫu):"
+check "Bước quyết định thấy đơn vị đã chọn" "$(jq -r '.variables.recipient[0:33]' <<<"$decide")" \
+  "1. Xã Thanh Tây (Tỉnh Thanh Lam):"
 check "Ghi nhận quyết định: hồ sơ kết thúc và được niêm phong" \
   "$(api "$manager_a" POST "/tasks/$(jq -r .id <<<"$decide")/complete" \
-    '{"variables": {"decision": "Điều chuyển cho xã B", "decided": true}}' | tail -1) $(
+    '{"variables": {"decision": "Điều chuyển cho xã Thanh Tây", "decided": true}}' | tail -1) $(
     api "$manager_a" GET "/instances/$case_id" | sed '$d' | jq -r '"\(.outcome) \(.seal.hash // "" | test("^[0-9a-f]{64}$"))"')" \
   "204 decided true"
 

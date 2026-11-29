@@ -4,8 +4,9 @@
 #
 # Giấy tờ đính kèm cơ sở qua cổng (ADR 0041), gọi từ tests/smoke.sh: cán bộ phụ trách tải tệp lên /v1/files rồi
 # thêm dòng nối, tenant và người đính kèm lấy từ token; người duyệt cùng xã được phân công thấy và tải được tệp nhưng
-# không đính kèm được; xã B không thấy dòng nối và nhận 404 với mã tệp; tệp thử EICAR bị từ chối và không có dòng
-# nối nào; dòng nối không sửa, không xóa được, có nhật ký. Tự tạo và tự dọn cơ sở thử, chạy lại nhiều lần không lỗi.
+# không đính kèm được; xã Thanh Tây không thấy dòng nối và nhận 404 với mã tệp; tệp thử EICAR bị từ chối và không có
+# dòng nối nào; dòng nối không sửa, không xóa được, có nhật ký. Tự tạo và tự dọn cơ sở thử, chạy lại nhiều lần không
+# lỗi.
 #
 # SC2016: biến GraphQL ($f, $id) nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -56,13 +57,13 @@ manager_a=$(token manager.a "$(uv run --quiet --no-project python scripts/otp.py
 code="smoke-doc-$(date +%s)-$RANDOM"
 
 facility=$(gql "$admin_a" 'mutation($code: String!) { insert_app_facilities_commune_facilities_one(
-  object: {code: $code, name: "Trụ sở UBND xã A (kiểm thử giấy tờ)"}) { id } }' "{\"code\":\"$code\"}" "$admin" |
+  object: {code: $code, name: "Trụ sở UBND xã Thanh Đông (kiểm thử giấy tờ)"}) { id } }' "{\"code\":\"$code\"}" "$admin" |
   jq -r '.data.insert_app_facilities_commune_facilities_one.id')
 assign='mutation($f: uuid!, $u: String!, $d: String!) {
   insert_app_facilities_commune_facility_assignments_one(object: {facility_id: $f, user_id: $u, duty: $d}) { id } }'
 gql "$admin_a" "$assign" "{\"f\":\"$facility\",\"u\":\"$(sub_of "$user_a")\",\"d\":\"custodian\"}" "$admin" >/dev/null
-# Người duyệt xã A đọc danh mục bằng vai trò user như mọi người (ADR 0023), nên chỉ thấy cơ sở khi được phân công
-# approver; vai trò manager không tự cho thấy cơ sở trên danh mục.
+# Người duyệt xã Thanh Đông đọc danh mục bằng vai trò user như mọi người (ADR 0023), nên chỉ thấy cơ sở khi được phân
+# công approver; vai trò manager không tự cho thấy cơ sở trên danh mục.
 gql "$admin_a" "$assign" "{\"f\":\"$facility\",\"u\":\"$(sub_of "$manager_a")\",\"d\":\"approver\"}" "$admin" >/dev/null
 
 # Tệp thử nhỏ dạng PDF; nội dung không quan trọng, chỉ cần so được băm sau khi tải về.
@@ -88,16 +89,16 @@ rows() { gql "$1" "$listed" "{\"f\":\"$facility\"}" | jq -c '[.data.rows[].file_
 digest() { curl -fsS -H "Authorization: Bearer $1" "$files/$file_id/content" | sha256sum | cut -d' ' -f1; }
 want=$(printf '%s' "$pdf" | sha256sum | cut -d' ' -f1)
 check "user.a thấy tệp của cơ sở" "$(rows "$user_a")" "[\"$file_id\"]"
-check "Người duyệt xã A (approver, vai trò user) thấy tệp của cơ sở" "$(rows "$manager_a")" "[\"$file_id\"]"
-check "Người duyệt xã A tải về đúng nội dung đã tải lên" "$(digest "$manager_a")" "$want"
+check "Người duyệt xã Thanh Đông (approver, vai trò user) thấy tệp của cơ sở" "$(rows "$manager_a")" "[\"$file_id\"]"
+check "Người duyệt xã Thanh Đông tải về đúng nội dung đã tải lên" "$(digest "$manager_a")" "$want"
 check "Người duyệt (approver) không gắn được tệp vào cơ sở" \
   "$(errors "$(gql "$manager_a" "$link" "{\"f\":\"$facility\",\"file\":\"$file_id\"}")")" true
 
-check "user.b (xã B) không thấy dòng nối của cơ sở xã A" "$(rows "$user_b")" "[]"
-check "user.b nhận 404 với mã tệp của xã A" \
+check "user.b (xã Thanh Tây) không thấy dòng nối của cơ sở xã Thanh Đông" "$(rows "$user_b")" "[]"
+check "user.b nhận 404 với mã tệp của xã Thanh Đông" \
   "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $user_b" "$files/$file_id") \
 $(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $user_b" "$files/$file_id/content")" "404 404"
-check "user.b không gắn được tệp vào cơ sở xã A" \
+check "user.b không gắn được tệp vào cơ sở xã Thanh Đông" \
   "$(errors "$(gql "$user_b" "$link" "{\"f\":\"$facility\",\"file\":\"$file_id\"}")")" true
 
 # Chuỗi EICAR ghép từ hai nửa lúc chạy như scripts/smoke.sh, để tệp này không bị phần mềm diệt virus nhận là nhiễm.

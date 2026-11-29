@@ -10,8 +10,8 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Người dùng cần tải danh sách của đơn vị mình về thành tệp để lưu hay gửi đi. Ví dụ: cán bộ xã A tải danh sách cơ sở
-của xã A. Tệp phải:
+Người dùng cần tải danh sách của đơn vị mình về thành tệp để lưu hay gửi đi. Ví dụ: cán bộ xã Thanh Đông tải danh sách
+cơ sở của xã Thanh Đông. Tệp phải:
 
 - chỉ chứa dữ liệu người tải được phép xem;
 - khớp với điều đang thấy trên màn hình;

@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Đo dung lượng nhật ký thay đổi và thời gian một truy vấn phân tích trước và sau khi chuyển sang kho lạnh (ADR 0014,
-# #97). Nhật ký sinh bằng thao tác thật: user.a sửa diện tích thông thủy mọi phòng của xã A qua GraphQL ở cổng, cộng
-# rồi trừ lại 0,5 m², nên dữ liệu gói không đổi. Cần lõi đã `make seed`, gói facilities-commune đã cài và
+# #97). Nhật ký sinh bằng thao tác thật: user.a sửa diện tích thông thủy mọi phòng của xã Thanh Đông qua GraphQL ở cổng,
+# cộng rồi trừ lại 0,5 m², nên dữ liệu gói không đổi. Cần lõi đã `make seed`, gói facilities-commune đã cài và
 # `make seed-demo`. Lệnh này GHI nhật ký và CHUYỂN mọi dòng tới lúc chạy sang kho lạnh; chạy trên bản cài thử.
 #   scripts/audit-measure.sh <số cặp sửa>      mỗi cặp là hai lần sửa, mỗi lần một dòng nhật ký cho mỗi phòng
 set -euo pipefail

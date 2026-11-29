@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Mẫu" (doanh nghiệp hư cấu) cho bảng tin nội bộ, theo
+# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Lam Nguyên" (doanh nghiệp hư cấu) cho bảng tin nội bộ, theo
 # contracts/seed.schema.json: tin đặt ra để minh họa. Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài `dien-mat-troi`
 # tạo; tệp này không mang tên demo.yaml nên không nằm trong `make seed-demo` của bản cài chính quyền. Không nạp lượt
 # xác nhận, như seed/demo.yaml. Chạy lại không tạo bản trùng (khóa là tiêu đề).

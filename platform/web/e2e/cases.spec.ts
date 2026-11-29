@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Thành phần theo dõi hồ sơ trên trình duyệt (ADR 0032), qua trang "Đề nghị đã lập" của gói kho vật tư. Cán bộ xã A
-// lập đề nghị bằng biểu mẫu, mở hồ sơ vừa lập và thấy bước duyệt đang chờ vai trò manager; người duyệt xã A duyệt
-// kèm ý kiến; cán bộ tải lại và thấy kết quả "Đã duyệt" mà không thấy ý kiến. Quản trị cùng xã và cán bộ xã B mở
-// cùng đường dẫn thì không thấy hồ sơ. Cần gói đã cài (`make app-install APP=supplies-commune`); bài tự tạo và tự
-// dọn dữ liệu.
+// Thành phần theo dõi hồ sơ trên trình duyệt (ADR 0032), qua trang "Đề nghị đã lập" của gói kho vật tư. Cán bộ xã Thanh
+// Đông lập đề nghị bằng biểu mẫu, mở hồ sơ vừa lập và thấy bước duyệt đang chờ vai trò manager; người duyệt xã Thanh
+// Đông duyệt kèm ý kiến; cán bộ tải lại và thấy kết quả "Đã duyệt" mà không thấy ý kiến. Quản trị cùng xã và cán bộ xã
+// Thanh Tây mở cùng đường dẫn thì không thấy hồ sơ. Cần gói đã cài (`make app-install APP=supplies-commune`); bài tự
+// tạo và tự dọn dữ liệu.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { complete, graphql, openMenuItem, signIn, token, uniqueTitle } from "./support.ts";
@@ -26,7 +26,7 @@ async function stores(request: APIRequestContext, mutation: string, variables: o
   await graphql(request, "admin.a", mutation, variables, "tenant_admin");
 }
 
-test("cán bộ xã A theo dõi đề nghị vừa lập tới khi được duyệt, không thấy ý kiến; người khác không mở được", async ({
+test("cán bộ xã Thanh Đông theo dõi đề nghị vừa lập tới khi được duyệt, không thấy ý kiến; người khác không mở được", async ({
   browser,
   page,
   request,
@@ -68,7 +68,7 @@ test("cán bộ xã A theo dõi đề nghị vừa lập tới khi được duy�
     await expect(page.getByRole("row", { name: new RegExp(`${title}\\s*Duyệt đề nghị cấp vật tư`) })).toBeVisible();
 
     const [task] = await pendingOf(request, title);
-    expect(task, "người duyệt xã A thấy đề nghị").toBeDefined();
+    expect(task, "người duyệt xã Thanh Đông thấy đề nghị").toBeDefined();
     expect(await complete(request, "manager.a", task ?? "", { approved: true, comment: COMMENT })).toBe(204);
     await page.goto(url);
     await expect(page.getByRole("row", { name: /Kết quả\s*Đã duyệt/ })).toBeVisible();

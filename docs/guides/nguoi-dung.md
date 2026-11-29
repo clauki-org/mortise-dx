@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Hướng dẫn cho người dùng
 
 Hướng dẫn cho cán bộ, nhân viên và người duyệt của một đơn vị. Tên mục trên menu lấy từ gói mà org đã bật, nên mỗi
-org có menu khác nhau; ví dụ dưới đây dùng bản cài demo chính quyền (tài khoản `user.a`, `manager.a` của xã A).
+org có menu khác nhau; ví dụ dưới đây dùng bản cài demo chính quyền (tài khoản `user.a`, `manager.a` của xã Thanh Đông).
 
 ## Đăng nhập
 

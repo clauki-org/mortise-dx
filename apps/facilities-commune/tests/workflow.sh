@@ -5,17 +5,17 @@
 # Kiểm quy trình rà soát của gói (bpmn/facilities-review.bpmn20.xml) qua cổng, bằng API quy trình như giao
 # diện: phần vượt trên ngưỡng thì sau khi duyệt chờ hết thời hạn công khai rồi mới sang bước trình và bước quyết
 # định, từ ngưỡng trở xuống thì duyệt xong là kết thúc; người lập không tự duyệt; biến gửi kèm khi lập hay khi duyệt
-# không đổi được nhánh. Bảng phân cấp (ADR 0028): quản trị tỉnh đổi dòng của xã A thì hồ sơ lập sau có bước quyết
-# định ở vai trò mới, hồ sơ đã lập giữ vai trò cũ, và bước quyết định cần OTP. Hồ sơ vượt dòng `province` (trên
+# không đổi được nhánh. Bảng phân cấp (ADR 0028): quản trị tỉnh đổi dòng của xã Thanh Đông thì hồ sơ lập sau có bước
+# quyết định ở vai trò mới, hồ sơ đã lập giữ vai trò cũ, và bước quyết định cần OTP. Hồ sơ vượt dòng `province` (trên
 # 1000 m²) có bước quyết định ở người duyệt của tỉnh (ADR 0029): manager.tinh chỉ thấy bước đó, người của xã khác và
 # tỉnh khác nhận 404. Trường của bước (ADR 0031): người lập hay người trình không gửi sẵn được nội dung quyết định.
-# Số hồ sơ (ADR 0035): lập hồ sơ thì số của xã A tăng, xã B không đổi; chỉ vai trò của một bước, kể cả vai trò trong
-# bảng phân cấp của xã, xem được số. Hồ sơ vào bước công khai có dòng hạn trong lõi, hồ sơ có quyết định được niêm
-# phong (ADR 0053).
+# Số hồ sơ (ADR 0035): lập hồ sơ thì số của xã Thanh Đông tăng, xã Thanh Tây không đổi; chỉ vai trò của một bước, kể cả
+# vai trò trong bảng phân cấp của xã, xem được số. Hồ sơ vào bước công khai có dòng hạn trong lõi, hồ sơ có quyết định
+# được niêm phong (ADR 0053).
 # Ngưỡng 300 m² là giá trị trong app.yaml; thời hạn công khai đọc từ quy trình đã deploy (ADR 0019): chỉ chờ hết hạn
 # khi gói được cài với thời hạn ngắn, ví dụ make app-install APP=facilities-commune SETTINGS=publication_period=PT20S,
-# còn không thì báo SKIP phần đó. Mọi hồ sơ tạo ra đều được đưa tới kết thúc hoặc bị xóa; dòng của xã A được đặt lại
-# về manager.
+# còn không thì báo SKIP phần đó. Mọi hồ sơ tạo ra đều được đưa tới kết thúc hoặc bị xóa; dòng của xã Thanh Đông được
+# đặt lại về manager.
 # smoke.sh của gói gọi tệp này; cần lõi đang chạy, đã `make seed` và đã cài gói.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -75,8 +75,8 @@ complete() {
 
 status() { api "$manager" GET "/instances/$1" | sed '$d' | jq -r '"\(.ended) \(.outcome)"'; }
 
-# set_decider TOKEN VAI_TRÒ: đổi vai trò của dòng gốc bước quyết định của xã A qua GraphQL với vai trò tenant_admin,
-# như quản trị tỉnh làm; in affected_rows, hoặc mã lỗi của Hasura.
+# set_decider TOKEN VAI_TRÒ: đổi vai trò của dòng gốc bước quyết định của xã Thanh Đông qua GraphQL với vai trò
+# tenant_admin, như quản trị tỉnh làm; in affected_rows, hoặc mã lỗi của Hasura.
 set_decider() {
   # shellcheck disable=SC2016 # biến GraphQL, không phải biến shell
   jq -nc --arg t "$tenant" --arg p "$process" --arg r "$2" '{query: "mutation($t: String!, $p: String!, $r: String!) {
@@ -86,8 +86,8 @@ set_decider() {
       -H 'Content-Type: application/json' -d @- |
     jq -r '.data.update_core_step_authorities.affected_rows // .errors[0].extensions.code'
 }
-# Đặt lại dòng của xã A về manager như tệp mặc định của gói. Cài lại gói không ghi đè dòng đã đổi, nên lần chạy dừng
-# giữa chừng mà không đặt lại sẽ để bước quyết định của xã A ở vai trò khác cho tới khi có người sửa.
+# Đặt lại dòng của xã Thanh Đông về manager như tệp mặc định của gói. Cài lại gói không ghi đè dòng đã đổi, nên lần chạy
+# dừng giữa chừng mà không đặt lại sẽ để bước quyết định của xã Thanh Đông ở vai trò khác cho tới khi có người sửa.
 restore_decider() { set_decider "$(token admin.tinh)" manager; }
 
 # Gọi thẳng Flowable trong máy chủ bằng tài khoản rest-admin, như scripts/smoke.sh của lõi, chỉ ở hai việc API quy
@@ -103,7 +103,7 @@ otp_token() { token "$1" "$(uv run --quiet --no-project python scripts/otp.py ne
 user=$(token user.a)
 # Người duyệt phải gửi kèm mã OTP (ADR 0011); một token dùng cho cả bài để không tốn mã.
 manager=$(otp_token manager.a)
-# Người duyệt của tỉnh (tenant cha của xã A), của xã B cùng tỉnh, và của tỉnh khác (scripts/seed.sh).
+# Người duyệt của tỉnh (tenant cha của xã Thanh Đông), của xã Thanh Tây cùng tỉnh, và của tỉnh khác (scripts/seed.sh).
 manager_tinh=$(otp_token manager.tinh)
 manager_b=$(otp_token manager.b)
 manager_k=$(otp_token manager.k)
@@ -127,7 +127,7 @@ fi
 short=false
 if [[ "$period" =~ ^PT([0-9]+)S$ ]] && ((BASH_REMATCH[1] < wait_limit)); then short=true; fi
 
-# Lần chạy trước dừng giữa lúc đổi và đặt lại dòng thì dòng của xã A còn ở vai trò khác.
+# Lần chạy trước dừng giữa lúc đổi và đặt lại dòng thì dòng của xã Thanh Đông còn ở vai trò khác.
 restore_decider >/dev/null
 
 # Bốn mắt: manager.a có vai trò duyệt nhưng là người lập thì không tự duyệt được. Phải là người có vai trò manager,
@@ -142,9 +142,9 @@ check "Người lập là manager cũng không tự duyệt hồ sơ của mình
 # thêm một hồ sơ cho tới khi gỡ gói.
 flowable DELETE "/runtime/process-instances/$own" >/dev/null
 
-# Vượt 420 m², trên ngưỡng 300: bước duyệt để công khai. Hồ sơ A lập khi dòng của xã A là manager; quản trị tỉnh
-# đổi dòng sang tenant_admin rồi lập hồ sơ A2, rồi đặt lại ngay về manager: vai trò ghi vào hồ sơ lúc lập, nên A vẫn
-# ở manager, A2 vẫn ở tenant_admin dù dòng đã đổi lại.
+# Vượt 420 m², trên ngưỡng 300: bước duyệt để công khai. Hồ sơ A lập khi dòng của xã Thanh Đông là manager; quản trị
+# tỉnh đổi dòng sang tenant_admin rồi lập hồ sơ A2, rồi đặt lại ngay về manager: vai trò ghi vào hồ sơ lúc lập, nên A
+# vẫn ở manager, A2 vẫn ở tenant_admin dù dòng đã đổi lại.
 # counts TOKEN JQ: lọc JQ trên số hồ sơ của quy trình mà TOKEN thấy.
 counts() { api "$1" GET "/processes/$process/counts" | sed '$d' | jq -c "$2"; }
 at_publish='[.open, (.steps[] | select(.step == "review_publish") | .open)]'
@@ -152,9 +152,9 @@ counts_before=$(counts "$manager" "$at_publish")
 counts_b=$(counts "$manager_b" .open)
 above=$(file "{\"title\": \"$title A\", \"excessM2\": 420}")
 check "Vượt 420 m² (trên ngưỡng): hồ sơ vào bước duyệt để công khai" "$(step_of "$above")" review_publish
-check "Số hồ sơ: lập một hồ sơ thì số đang xử lý của xã A và số chờ ở bước duyệt để công khai cùng tăng một" \
+check "Số hồ sơ: lập một hồ sơ thì số đang xử lý của xã Thanh Đông và số chờ ở bước duyệt để công khai cùng tăng một" \
   "$(counts "$manager" "$at_publish")" "$(jq -c 'map(. + 1)' <<<"$counts_before")"
-check "Số hồ sơ: manager.b thấy số của xã B, không đổi" "$(counts "$manager_b" .open)" "$counts_b"
+check "Số hồ sơ: manager.b thấy số của xã Thanh Tây, không đổi" "$(counts "$manager_b" .open)" "$counts_b"
 check "Số hồ sơ: cán bộ và quản trị xã không có vai trò của bước nào nhận 404" \
   "$(api "$user" GET "/processes/$process/counts" | tail -1) $(api "$admin_a" GET "/processes/$process/counts" |
     tail -1)" "404 404"
@@ -164,16 +164,16 @@ check "Bảng phân cấp: hồ sơ lập theo dòng mặc định có bước q
 province=$(file "{\"title\": \"$title P\", \"excessM2\": 1500}")
 check "Bước của tỉnh: hồ sơ vượt 1500 m² có bước quyết định ở tinh-mau/manager" "$(decider_of "$province")" \
   tinh-mau/manager
-check "Bước của tỉnh: manager.tinh không thấy bước duyệt để công khai của xã A" "[$(step_of "$province" \
+check "Bước của tỉnh: manager.tinh không thấy bước duyệt để công khai của xã Thanh Đông" "[$(step_of "$province" \
   "$manager_tinh")]" "[]"
-check "Bảng phân cấp: quản trị xã A không sửa được bảng của chính xã mình" "$(set_decider "$admin_a" tenant_admin)" 0
+check "Bảng phân cấp: quản trị xã Thanh Đông không sửa được bảng của chính xã mình" "$(set_decider "$admin_a" tenant_admin)" 0
 trap 'restore_decider >/dev/null || true' EXIT
-check "Bảng phân cấp: quản trị tỉnh đổi dòng của xã A sang tenant_admin" \
+check "Bảng phân cấp: quản trị tỉnh đổi dòng của xã Thanh Đông sang tenant_admin" \
   "$(set_decider "$(token admin.tinh)" tenant_admin)" 1
-check "Số hồ sơ: tenant_admin có trong bảng phân cấp của xã A thì admin.a xem được số" \
+check "Số hồ sơ: tenant_admin có trong bảng phân cấp của xã Thanh Đông thì admin.a xem được số" \
   "$(api "$admin_a" GET "/processes/$process/counts" | tail -1)" 200
 later=$(file "{\"title\": \"$title A2\", \"excessM2\": 420}")
-check "Bảng phân cấp: quản trị tỉnh đặt lại dòng của xã A về manager" "$(restore_decider)" 1
+check "Bảng phân cấp: quản trị tỉnh đặt lại dòng của xã Thanh Đông về manager" "$(restore_decider)" 1
 trap - EXIT
 check "Bảng phân cấp: hồ sơ lập sau khi đổi có bước quyết định ở tenant_admin, hồ sơ lập trước vẫn ở manager" \
   "$(decider_of "$later") $(decider_of "$above")" "tenant_admin manager"
@@ -215,7 +215,7 @@ SQL
   else
     check "Hết thời hạn công khai: hồ sơ sang bước trình người có thẩm quyền" \
       "$(step_of "$above") $(step_of "$later") $(step_of "$province")" "submit submit submit"
-    check "Bước của tỉnh: manager.tinh không thấy bước trình của xã A" "[$(step_of "$province" "$manager_tinh")]" "[]"
+    check "Bước của tỉnh: manager.tinh không thấy bước trình của xã Thanh Đông" "[$(step_of "$province" "$manager_tinh")]" "[]"
     # Trường của bước (ADR 0031): decision là trường của bước quyết định, người trình không ghi sẵn được.
     check "Người trình không gửi được nội dung quyết định khi hoàn thành bước trình" \
       "$(complete "$manager" "$above" '{"submitted": true, "decision": "Đặt sẵn"}')" 400
@@ -236,7 +236,7 @@ SQL
     out=$(api "$manager" POST "/tasks/$(task_of "$later" "$admin_a")/complete" "{\"variables\": $decision}")
     check "Bước quyết định ở tenant_admin: manager.a (có OTP) hoàn thành bằng mã task bị từ chối vì sai vai trò" \
       "$(tail -1 <<<"$out") $(sed '$d' <<<"$out" | jq -r '.error // "" | startswith("Vai trò")')" "403 true"
-    # admin2.a là tenant_admin của xã A có otp_required (scripts/seed.sh), nên đăng nhập phải kèm mã OTP.
+    # admin2.a là tenant_admin của xã Thanh Đông có otp_required (scripts/seed.sh), nên đăng nhập phải kèm mã OTP.
     admin2_a=$(token admin2.a "$(uv run --quiet --no-project python scripts/otp.py next admin2.a)")
     check "Bước quyết định: admin2.a (tenant_admin, có OTP) ghi nhận quyết định hồ sơ A2" \
       "$(complete "$admin2_a" "$later" "$decision")" 204
@@ -263,15 +263,15 @@ SQL
       [[ $name == manager.a ]] && want=403 || want=404
       check "Bước của tỉnh: $name hoàn thành bước quyết định bằng mã task bị từ chối" "$out" "$want"
     done
-    check "Bước của tỉnh: tỉnh không đọc được trạng thái hồ sơ của xã A" \
+    check "Bước của tỉnh: tỉnh không đọc được trạng thái hồ sơ của xã Thanh Đông" \
       "$(api "$manager_tinh" GET "/instances/$province" | tail -1)" 404
     check "Bước của tỉnh: manager.tinh (có OTP) ghi nhận quyết định" \
       "$(complete "$manager_tinh" "$province" "$decision")" 204
-    check "Bước của tỉnh: hồ sơ của xã A kết thúc ở đã có quyết định" "$(status "$province")" "true decided"
+    check "Bước của tỉnh: hồ sơ của xã Thanh Đông kết thúc ở đã có quyết định" "$(status "$province")" "true decided"
   fi
 fi
 # Hồ sơ chưa kết thúc vì một bước ở trên hỏng (hết giờ chờ công khai, bị từ chối) thì xóa: hồ sơ đang công khai không
-# trả lại được qua API, và để lại thì nó nằm trên bảng việc của xã A sau mỗi lần chạy hỏng.
+# trả lại được qua API, và để lại thì nó nằm trên bảng việc của xã Thanh Đông sau mỗi lần chạy hỏng.
 for instance in "$above" "$later" "$province"; do
   [[ "$(status "$instance")" == true\ * ]] || flowable DELETE "/runtime/process-instances/$instance" >/dev/null
 done

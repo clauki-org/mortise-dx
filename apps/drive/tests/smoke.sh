@@ -6,9 +6,9 @@
 # thường chỉ tạo được thư mục riêng, chỉ nộp vào thư mục mở hay thư mục riêng của mình, không đặt được trạng thái;
 # thư mục riêng cùng tài liệu trong nó ẩn với mọi vai trò khác người tạo, kể cả đọc thẳng theo mã; mỗi số văn bản
 # chỉ một bản hiệu lực; khóa ngoại ghép chặn nối vào thư mục của xã khác; menu theo tenant. Phần bản tệp (tải lên,
-# EICAR, chỉ nối thêm) ở tests/files.sh, gọi ở cuối. Chạy trên xã A, đối chứng là xã B: tài khoản demo của lõi có ở
-# mọi bản cài. Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo
-# bằng psql trong máy chủ, vì gói không cho xóa tài liệu đã hiệu lực qua API.
+# EICAR, chỉ nối thêm) ở tests/files.sh, gọi ở cuối. Chạy trên xã Thanh Đông, đối chứng là xã Thanh Tây: tài khoản demo
+# của lõi có ở mọi bản cài. Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ
+# liệu đã tạo bằng psql trong máy chủ, vì gói không cho xóa tài liệu đã hiệu lực qua API.
 #
 # SC2016: biến GraphQL ($code) phải nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -126,11 +126,11 @@ check "Lãnh đạo không sửa được tài liệu trong thư mục riêng c�
   update_app_drive_documents(where: {id: {_eq: $id}}, _set: {title: "bị sửa"}) { affected_rows } }' \
   "{\"id\":\"$private_doc\"}" manager | pick update_app_drive_documents.affected_rows)" 0
 
-# Cách ly tenant: xã B không thấy gì của xã A và không nối được vào thư mục của xã A.
-check "Xã B không thấy thư mục, tài liệu của xã A" "$(gql "$user_b" 'query($c: String!) {
+# Cách ly tenant: xã Thanh Tây không thấy gì của xã Thanh Đông và không nối được vào thư mục của xã Thanh Đông.
+check "Xã Thanh Tây không thấy thư mục, tài liệu của xã Thanh Đông" "$(gql "$user_b" 'query($c: String!) {
   f: app_drive_folders(where: {code: {_like: $c}}) { code } d: app_drive_documents(where: {folder_code: {_like: $c}})
   { id } }' "{\"c\":\"$code%\"}" | jq -c '[(.data.f | length), (.data.d | length)]')" "[0,0]"
-check "Quản trị xã B không nộp được vào thư mục của xã A" "$(errors "$(gql "$admin_b" "$issue" \
+check "Quản trị xã Thanh Tây không nộp được vào thư mục của xã Thanh Đông" "$(errors "$(gql "$admin_b" "$issue" \
   "{\"f\":\"$code-qc\",\"t\":\"x\",\"n\":null,\"s\":\"draft\"}" "$admin")")" true
 
 # Xóa: tài liệu đã hiệu lực không xóa được qua API; thư mục còn tài liệu không xóa được.
@@ -148,12 +148,12 @@ menu='{ platform_menu_items(where: {app: {_eq: "drive"}}) { tenant_id } }'
 check "Menu của gói: năm mục, chỉ của tenant mình" \
   "$(gql "$user_a" "$menu" | jq -c '[.data.platform_menu_items[].tenant_id] | [unique, length]')" '[["xa-a"],5]'
 
-# Dữ liệu demo (seed/demo.yaml): hai thư mục, năm tài liệu ở xã A; quy chế làm việc có đúng một bản hiệu lực.
+# Dữ liệu demo (seed/demo.yaml): hai thư mục, năm tài liệu ở xã Thanh Đông; quy chế làm việc có đúng một bản hiệu lực.
 demo='{ f: app_drive_folders(where: {code: {_in: ["QUY-CHE", "BIEU-MAU"]}}) { code }
   e: app_drive_documents(where: {doc_no: {_eq: "01/QC-MAU"}, status: {_eq: "effective"}}) { id } }'
 counts=$(gql "$user_a" "$demo" | jq -r '.data | "\(.f | length)/\(.e | length)"')
 if [[ "$counts" != "0/0" ]]; then
-  check "Dữ liệu demo của xã A: hai thư mục, một bản hiệu lực của 01/QC-MAU" "$counts" "2/1"
+  check "Dữ liệu demo của xã Thanh Đông: hai thư mục, một bản hiệu lực của 01/QC-MAU" "$counts" "2/1"
 else
   echo "SKIP  Dữ liệu demo chưa nạp (make seed-demo)"
 fi

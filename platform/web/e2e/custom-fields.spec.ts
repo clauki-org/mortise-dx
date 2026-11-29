@@ -3,9 +3,9 @@
 //
 // Trường tùy chỉnh trên trình duyệt (ADR 0059), qua gói cơ sở vật chất xã: quản trị tỉnh (tenant gốc) mở phần
 // "Trường tùy chỉnh" trong chế độ Chỉnh sửa của danh mục cơ sở và thêm một trường lựa chọn; gửi giá trị sai kiểu qua
-// API thì CSDL từ chối kèm lý do; cán bộ phụ trách xã A chọn giá trị trong biểu mẫu "Sửa", danh mục và màn hình chi tiết hiện giá trị đó.
-// Trường không bắt buộc: một trường bắt buộc còn sót lại khi bài hỏng giữa chừng sẽ chặn mọi lần thêm cơ sở ở các xã
-// của tỉnh. Mã trường mang tiền tố e2e_cf_ và được dọn trước và sau bài. Cần gói đã cài
+// API thì CSDL từ chối kèm lý do; cán bộ phụ trách xã Thanh Đông chọn giá trị trong biểu mẫu "Sửa", danh mục và màn
+// hình chi tiết hiện giá trị đó. Trường không bắt buộc: một trường bắt buộc còn sót lại khi bài hỏng giữa chừng sẽ chặn
+// mọi lần thêm cơ sở ở các xã của tỉnh. Mã trường mang tiền tố e2e_cf_ và được dọn trước và sau bài. Cần gói đã cài
 // (`make app-install APP=facilities-commune`).
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
@@ -36,7 +36,7 @@ async function customOf(request: APIRequestContext, id: string): Promise<Record<
   return data.rows[0]?.custom;
 }
 
-test("quản trị tỉnh thêm trường lựa chọn, CSDL từ chối giá trị sai, cán bộ xã A chọn giá trị trong biểu mẫu sửa", async ({
+test("quản trị tỉnh thêm trường lựa chọn, CSDL từ chối giá trị sai, cán bộ xã Thanh Đông chọn giá trị trong biểu mẫu sửa", async ({
   page,
   browser,
   request,
@@ -94,7 +94,7 @@ test("quản trị tỉnh thêm trường lựa chọn, CSDL từ chối giá tr
     expect(body.errors?.[0]?.message).toContain(`Trường "${label}" (${fieldCode}) phải là một trong`);
     expect(await customOf(request, facilityId)).toEqual({});
 
-    // Cán bộ phụ trách xã A chọn giá trị trong biểu mẫu sửa; chi tiết và danh mục hiện giá trị đó.
+    // Cán bộ phụ trách xã Thanh Đông chọn giá trị trong biểu mẫu sửa; chi tiết và danh mục hiện giá trị đó.
     const { baseURL, locale } = test.info().project.use;
     const context = await browser.newContext({ baseURL, locale });
     const officer = await context.newPage();

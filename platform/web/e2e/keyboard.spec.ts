@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Đi hết kịch bản demo chỉ bằng bàn phím (#194): cán bộ xã A chọn app ở ô chuyển app, mở mục menu của danh mục cơ sở,
-// mở một cơ sở, mở hộp "Lập hồ sơ rà soát", đóng bằng Escape, mở lại rồi gửi. Sau khi đăng nhập bài không bấm chuột
-// và không gọi focus(): mỗi điều khiển phải tới được bằng Tab trong một số bước có hạn (không tới được là bài hỏng),
-// và lúc đứng trên nó phải thấy viền tiêu điểm. Chạy ở cỡ laptop (dự án chromium). Bài tự tạo một cơ sở riêng phân
-// công cho user.a như bài đếm số lần bấm (visual.spec.ts), không lập hồ sơ trên trụ sở demo: bước dọn tìm hồ sơ theo
-// cơ sở, trên trụ sở dùng chung sẽ trả lại cả hồ sơ của bài khác. Bài thứ hai kiểm menu gập trên màn hình hẹp.
+// Đi hết kịch bản demo chỉ bằng bàn phím (#194): cán bộ xã Thanh Đông chọn app ở ô chuyển app, mở mục menu của danh mục
+// cơ sở, mở một cơ sở, mở hộp "Lập hồ sơ rà soát", đóng bằng Escape, mở lại rồi gửi. Sau khi đăng nhập bài không bấm
+// chuột và không gọi focus(): mỗi điều khiển phải tới được bằng Tab trong một số bước có hạn (không tới được là bài
+// hỏng), và lúc đứng trên nó phải thấy viền tiêu điểm. Chạy ở cỡ laptop (dự án chromium). Bài tự tạo một cơ sở riêng
+// phân công cho user.a như bài đếm số lần bấm (visual.spec.ts), không lập hồ sơ trên trụ sở demo: bước dọn tìm hồ sơ
+// theo cơ sở, trên trụ sở dùng chung sẽ trả lại cả hồ sơ của bài khác. Bài thứ hai kiểm menu gập trên màn hình hẹp.
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { appList, appSwitcher, complete, graphql, sidebar, signIn, subOf, token, uniqueTitle } from "./support.ts";
@@ -54,7 +54,7 @@ async function reviewsOf(request: APIRequestContext, id: string): Promise<Task[]
   return tasks.filter((task) => task.process === "facilities-review" && task.variables.facilityId === id);
 }
 
-test("cán bộ xã A lập hồ sơ rà soát từ cơ sở chỉ bằng bàn phím", async ({ page, request }) => {
+test("cán bộ xã Thanh Đông lập hồ sơ rà soát từ cơ sở chỉ bằng bàn phím", async ({ page, request }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const code = uniqueTitle("e2e-phim").replaceAll(" ", "-");
   const name = `Trụ sở bàn phím ${code}`;

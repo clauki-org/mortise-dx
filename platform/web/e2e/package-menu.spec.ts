@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Menu của mọi gói đã cài trên trình duyệt: với mỗi mục menu mà cán bộ xã A thấy qua GraphQL, nhãn của mục có trên
-// menu, bấm vào thì mở đúng trang của mục, trang biểu mẫu và bảng điều hành hiện tiêu đề theo cấu hình (bảng điều hành
-// đọc được số liệu của mọi khối hiện ra), và trang danh mục hiện tiêu đề, cột theo cấu hình của gói, tải được dữ liệu,
-// chuyển được sang dạng thẻ và về; có dòng thì mở chi tiết dòng đầu, thấy mọi trường thành ô, cùng các bảng con. Bài
-// đọc mục và cấu hình từ platform_menu_items nên không biết gói nào hay từ ngữ của lĩnh vực nào: gói mới cài vào được
-// kiểm mà không phải sửa bài. Bài không kiểm một gói cụ thể có mục menu; việc đó thuộc smoke của từng gói. Cần ít nhất
-// một gói có mục menu đã cài (`make app-install`). Trang gồm khối (ADR 0061) được kiểm tiêu đề và không có khối hỏng.
-// Thanh bên chỉ có menu của app đang mở (ADR 0078), nên mục của app khác mở qua ô chuyển app (openMenuItem). Biểu mẫu
-// đã ra khỏi menu (on_menu false) mở bằng nút tạo mới mà danh sách, trang hay trang theo dõi của gói khai.
+// Menu của mọi gói đã cài trên trình duyệt: với mỗi mục menu mà cán bộ xã Thanh Đông thấy qua GraphQL, nhãn của mục có
+// trên menu, bấm vào thì mở đúng trang của mục, trang biểu mẫu và bảng điều hành hiện tiêu đề theo cấu hình (bảng điều
+// hành đọc được số liệu của mọi khối hiện ra), và trang danh mục hiện tiêu đề, cột theo cấu hình của gói, tải được dữ
+// liệu, chuyển được sang dạng thẻ và về; có dòng thì mở chi tiết dòng đầu, thấy mọi trường thành ô, cùng các bảng con.
+// Bài đọc mục và cấu hình từ platform_menu_items nên không biết gói nào hay từ ngữ của lĩnh vực nào: gói mới cài vào
+// được kiểm mà không phải sửa bài. Bài không kiểm một gói cụ thể có mục menu; việc đó thuộc smoke của từng gói. Cần ít
+// nhất một gói có mục menu đã cài (`make app-install`). Trang gồm khối (ADR 0061) được kiểm tiêu đề và không có khối
+// hỏng. Thanh bên chỉ có menu của app đang mở (ADR 0078), nên mục của app khác mở qua ô chuyển app (openMenuItem). Biểu
+// mẫu đã ra khỏi menu (on_menu false) mở bằng nút tạo mới mà danh sách, trang hay trang theo dõi của gói khai.
 
 import { expect, test } from "@playwright/test";
 import { graphql, openMenuItem, signIn } from "./support.ts";
