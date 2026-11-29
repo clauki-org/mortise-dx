@@ -41,6 +41,29 @@ def _pinned_model(path: str) -> str:
     return lines[0][0]
 
 
+def _pinned_digest(path: str, name: str) -> str | None:
+    # Mô hình embedding (ADR 0080) chọn theo tên, không theo vị trí: dòng đầu của tệp ghim vẫn là mô hình
+    # sinh. Không có trong tệp thì None, và tìm theo nghĩa tắt (semantic.py ghi log) chứ không dừng dịch vụ.
+    try:
+        with open(path, encoding="utf-8") as file:
+            lines = [line.split() for line in file if line.strip() and not line.startswith("#")]
+    except OSError:
+        return None
+    return next((parts[1] for parts in lines if len(parts) > 1 and parts[0] == name), None)
+
+
+def _optional_number(name: str, default: float) -> float:
+    # Biến của tìm theo nghĩa không bắt buộc: thiếu thì dùng mặc định, để bản cài cũ và kiểm thử vẫn chạy.
+    return _number(name) if os.environ.get(name) else default
+
+
+def _retrieval(name: str) -> str:
+    value = (os.environ.get(name) or "keyword").lower()
+    if value not in ("keyword", "hybrid"):
+        raise RuntimeError(f"Biến môi trường {name} chỉ nhận keyword, hybrid; nhận: {value}.")
+    return value
+
+
 def _log_level(name: str) -> str:
     # Không bắt buộc: mặc định INFO (một dòng mỗi lời gọi mô hình, không kèm nội dung). DEBUG thêm lý do mô
     # hình tự ghi khi viết câu truy vấn, chỉ để người vận hành gỡ lỗi.
@@ -53,6 +76,7 @@ def _log_level(name: str) -> str:
 # compose.yaml truyền chuỗi rỗng cho biến không có trong .env, nên rỗng cũng là chưa khai.
 _PROVIDER = os.environ.get("ASSISTANT_LLM_PROVIDER") or "ollama"
 _BASE_URL = os.environ.get("ASSISTANT_LLM_BASE_URL", "")
+_EMBED_MODEL = os.environ.get("ASSISTANT_EMBED_MODEL") or "bge-m3:567m"
 
 
 def _host(url: str) -> str | None:
@@ -92,6 +116,20 @@ class Settings:
     db_user: str
     db_password: str
     log_level: str
+    # Tìm đoạn (ADR 0080): `keyword` (mặc định) như ADR 0021; `hybrid` lấy ứng viên theo nghĩa trong CSDL
+    # rồi trộn điểm từ khóa với độ tương đồng, thiếu mô hình thì quay về `keyword`.
+    retrieval: str
+    # Nhà cung cấp embedding: chỉ `ollama`; embedding.py báo khi khai tên khác.
+    embed_provider: str
+    embed_model: str
+    # Digest trọng số ghim trong models.txt; lưu kèm véc-tơ để không so véc-tơ của hai bản trọng số.
+    embed_digest: str | None
+    # Phần của độ tương đồng trong điểm trộn, 0 tới 1: 1 là chỉ theo nghĩa, 0 là chỉ từ khóa trên ứng viên.
+    hybrid_weight: float
+    # Ngưỡng của điểm trộn; tách khỏi ASSISTANT_MIN_SCORE vì cosine không cùng thang với điểm từ khóa.
+    hybrid_min_score: float
+    # Số ứng viên hàm tìm trả về (k).
+    vector_candidates: int
     # Thư mục contracts/ gắn chỉ đọc (compose.yaml): bản mô tả, ví dụ và schema để soạn và kiểm bản nháp.
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
@@ -124,6 +162,13 @@ settings = Settings(
     db_user=_required("ASSISTANT_DB_USER"),
     db_password=_required("ASSISTANT_DB_PASSWORD"),
     log_level=_log_level("ASSISTANT_LOG_LEVEL"),
+    retrieval=_retrieval("ASSISTANT_RETRIEVAL"),
+    embed_provider=os.environ.get("ASSISTANT_EMBED_PROVIDER") or "ollama",
+    embed_model=_EMBED_MODEL,
+    embed_digest=_pinned_digest(os.environ.get("ASSISTANT_MODELS_FILE", ""), _EMBED_MODEL),
+    hybrid_weight=_optional_number("ASSISTANT_HYBRID_WEIGHT", 0.5),
+    hybrid_min_score=_optional_number("ASSISTANT_HYBRID_MIN_SCORE", 0.5),
+    vector_candidates=int(_optional_number("ASSISTANT_VECTOR_CANDIDATES", 20)),
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
 )

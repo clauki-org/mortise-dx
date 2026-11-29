@@ -5,4 +5,7 @@
 # Digest là băm của tệp trọng số, tức tệp ở dòng FROM đầu tiên của `ollama show --modelfile`; tải về mà khác thì
 # lệnh dừng. Chỉ trọng số được ghim; mẫu prompt và tham số mặc định đi kèm trên registry không được đối chiếu. Đổi
 # mô hình hay digest thì đo lại và ghi kết quả theo ADR 0021.
+# Dòng đầu là mô hình sinh câu trả lời mà trợ lý gọi; các dòng sau là mô hình khác trợ lý chọn theo tên, ví dụ mô hình
+# embedding của tìm theo nghĩa (ASSISTANT_EMBED_MODEL, ADR 0080). Đổi mô hình embedding thì chạy `make assistant-embed`.
 qwen3.5:4b sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50
+bge-m3:567m sha256:daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c

@@ -11,7 +11,7 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export \
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed \
   obs-up obs-down obs-check tenant-login
 
 help: ## Liệt kê các lệnh
@@ -88,6 +88,11 @@ simulate: ## Chạy bộ giả lập thiết bị demo, gửi số đo mỗi 5 g
 
 ai-up: env ## Chạy Ollama (profile ai), tải mô hình ghim trong core/ollama/models.txt và kiểm digest; lần đầu cần mạng
 	@scripts/ai.sh
+
+# Véc-tơ cho tìm theo nghĩa (ADR 0080): cài gói và seed đã tự tính khi mô hình sẵn sàng; lệnh này tính phần còn thiếu
+# hay lỗi thời, sau make ai-up hay sau khi đổi ASSISTANT_EMBED_MODEL.
+assistant-embed: env ## Tính véc-tơ còn thiếu của mọi đoạn văn bản bằng mô hình embedding đang cấu hình; cần make ai-up
+	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py embed
 
 # Đo trợ lý hỏi văn bản bằng bộ câu hỏi có đáp án của gói (docs/assistant-eval.md); câu tới mô hình chờ từng câu một.
 # ONLY=<mã,...> chạy một phần, kết quả ghi là không đủ bộ.

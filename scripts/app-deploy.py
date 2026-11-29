@@ -5,7 +5,9 @@
 # Flowable, khai báo bước vào platform.workflow_steps, mục menu kèm nội dung tệp cấu hình vào
 # platform.menu_items, luật ngưỡng vào core.threshold_rules, văn bản cho trợ lý vào bảng knowledge của
 # platform (scripts/app_knowledge.py), bảng phân cấp mặc định vào core.step_authorities, tên, mô tả và gói cần
-# (`requires`) vào platform.apps cho trang "Ứng dụng" (ADR 0065). Bảy lệnh:
+# (`requires`) vào platform.apps cho trang "Ứng dụng" (ADR 0065). Sau mỗi lần nạp văn bản, tính véc-tơ
+# còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080); thiếu mô hình thì chỉ in cảnh báo.
+# Tám lệnh:
 #   install <thư mục gói>   đọc app.yaml (workflows, menu, blocks, rules, knowledge, authorities) và
 #                           <gói>/workflows/*.yaml; app.sh gọi khi cài
 #   remove <thư mục gói>    xóa deployment (kèm hồ sơ đang chạy), khai báo bước, menu, luật, văn bản, bảng
@@ -17,6 +19,8 @@
 #   menu --owner core <tệp menu>       chỉ nạp mọi mục menu liệt kê trong tệp (dạng mục `menu` của app.yaml),
 #        [--off-menu]                  kiểm như mục menu của gói; make seed gọi với scripts/core-menu.yaml;
 #                                      --off-menu nạp mục mà không đưa lên thanh bên, trang chủ
+#   embed                              chỉ tính véc-tơ còn thiếu của mọi đoạn; make assistant-embed gọi, thiếu
+#                                      mô hình thì báo lỗi
 # Chạy lại không tạo bản trùng: tên deployment mang băm của tệp, nên tệp không đổi thì không deploy lại.
 # BPMN của gói có thể chứa {{tên}}: được thay bằng giá trị trong `settings` của app.yaml, ghi đè lúc cài
 # bằng biến môi trường APP_SETTINGS (make app-install SETTINGS=tên=giá trị), trước khi băm và deploy
@@ -42,6 +46,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
+import app_embeddings
 import app_knowledge
 import yaml
 from app_entries import entries
@@ -371,6 +376,7 @@ def load_knowledge(owner: str, documents: list[dict]) -> None:
     rows, passages = app_knowledge.rows(documents)
     psql(app_knowledge.SQL, app=owner, documents=json.dumps(rows), passages=json.dumps(passages))
     print(f"postgres: {len(rows)} văn bản, {len(passages)} đoạn của {owner}")
+    app_embeddings.embed(psql, strict=False)
 
 
 def check_menu_entry(owner: str, entry: dict) -> None:
@@ -473,7 +479,11 @@ def main() -> int:
     menu.add_argument("--owner", required=True)
     menu.add_argument("file")
     menu.add_argument("--off-menu", action="store_true")
+    commands.add_parser("embed")
     args = parser.parse_args()
+    if args.command == "embed":
+        app_embeddings.embed(psql, strict=True)
+        return 0
 
     every = tenants()
     if args.command == "workflows":
