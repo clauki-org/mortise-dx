@@ -79,6 +79,32 @@ else
   echo "keycloak: .env chưa có WORKFLOW_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để bật thông báo theo vai trò" >&2
 fi
 
+# Tài khoản dịch vụ của trang "Đăng nhập" (ADR 0079): workflow-api gán, gỡ otp_required và passkey_allowed trên group
+# của tenant thay cho quản trị org, như scripts/tenant-login.sh. Keycloak không có quyền hẹp hơn manage-users cho việc
+# gán vai trò lên group, nên tách client riêng khỏi mortise-workflow-api: lần quét thông báo không cầm quyền ghi, và
+# sự kiện quản trị của Keycloak ghi rõ client nào đã đổi. view-clients để tìm vai trò của mortise-web. Secret chỉ nằm
+# trong .env và biến môi trường của workflow-api. .env cũ chưa có secret thì bỏ qua và báo: trang báo chưa cấu hình.
+if [[ -n "${LOGIN_POLICY_CLIENT_SECRET:-}" ]]; then
+  login_spec=$(jq -n --arg secret "$LOGIN_POLICY_CLIENT_SECRET" '{
+      clientId: "mortise-login-policy", name: "Mortise DX trang Đăng nhập (dịch vụ, gán vai trò cho group)",
+      enabled: true, publicClient: false, secret: $secret, serviceAccountsEnabled: true, standardFlowEnabled: false,
+      implicitFlowEnabled: false, directAccessGrantsEnabled: false, redirectUris: [], webOrigins: []
+    }')
+  login_client=$(kc get clients -r mortise -q clientId=mortise-login-policy --fields id --format csv --noquotes)
+  if [[ -z "$login_client" ]]; then
+    kc create clients -r mortise -f - <<<"$login_spec" >/dev/null
+  else
+    kc update "clients/$login_client" -r mortise -f - <<<"$login_spec" >/dev/null
+  fi
+  kc add-roles -r mortise --uusername service-account-mortise-login-policy --cclientid realm-management \
+    --rolename manage-users --rolename view-users --rolename query-groups --rolename view-clients \
+    --rolename query-clients >/dev/null
+  kc remove-roles -r mortise --uusername service-account-mortise-login-policy --rolename default-roles-mortise
+  echo "keycloak: tài khoản dịch vụ mortise-login-policy (gán vai trò đăng nhập cho group của tenant)"
+else
+  echo "keycloak: .env chưa có LOGIN_POLICY_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để mở trang Đăng nhập" >&2
+fi
+
 # Địa chỉ đăng nhập của client giao diện theo URL công khai hiện tại: tệp realm chỉ được nạp khi Keycloak khởi động lần
 # đầu, nên bản cài đổi MORTISE_PUBLIC_URL sau đó (ví dụ sang tinh.localhost khi chạy hai bản cài, ADR 0058) mà không
 # đặt lại ở đây thì Keycloak từ chối redirect URI mới. Danh sách ghi đè chứ không cộng dồn, để URL cũ không còn đăng

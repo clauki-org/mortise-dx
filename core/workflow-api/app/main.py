@@ -18,6 +18,7 @@ from .auth import caller_from_token
 from .authority import group, pick
 from .case_routes import router as case_router
 from .counts import router as count_router
+from .login_routes import router as login_router
 from .policy import (
     IDEMPOTENCY_VARIABLE,
     RESERVED_PREFIX,
@@ -103,6 +104,7 @@ QUERY_HINT = (
 
 app.include_router(case_router)
 app.include_router(count_router)
+app.include_router(login_router)
 
 
 # Healthcheck của Docker, không đi qua cổng nên không thuộc hợp đồng.

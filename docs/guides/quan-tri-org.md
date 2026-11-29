@@ -8,9 +8,10 @@ SPDX-License-Identifier: Apache-2.0
 Quản trị org là người có vai trò `tenant_admin` ở tenant gốc của org (tenant không có cha). Ở bản cài demo chính
 quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
 [README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
-trang "Ứng dụng" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được trang này".
+trang "Ứng dụng", trang "Đăng nhập" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được
+trang này".
 
-Mọi việc dưới đây áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
+Mọi việc dưới đây, trừ cách đăng nhập (chọn cho từng đơn vị), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
 người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 
 ## Bật, tắt một gói
@@ -85,6 +86,29 @@ Giới hạn hiện tại: chưa tìm, lọc hay sắp xếp theo trường tùy
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/custom-fields.spec.ts`), smoke gói
 (`apps/facilities-commune/tests/custom-fields.sh`).
+
+## Chọn cách đăng nhập của một đơn vị
+
+1. Trên menu bên, nhóm "Chung", bấm "Đăng nhập". Mỗi đơn vị của org là một thẻ: cách đăng nhập hiện tại ("OTP: mọi
+   người" hay "OTP: chỉ người duyệt", "Passkey: cho phép" hay "Passkey: không"), số người duyệt, số đơn vị con. Đơn vị
+   của chính mình có nhãn "Đơn vị của bạn". Đơn vị của org khác không có trên trang và không đổi được.
+2. Bấm "Chọn" trên thẻ của đơn vị. Chọn "OTP cho mọi người của đơn vị" hay "OTP chỉ cho người duyệt (mặc định)", và
+   "Cho phép Passkey" hay "Không cho Passkey". Người duyệt luôn phải nhập OTP dù chọn gì.
+3. Phần "Tư vấn" ghi cách nên chọn và từng lý do, mỗi lý do kèm điều phải đổi lại. Ví dụ đơn vị có người duyệt, có đơn
+   vị con, hay org đang bật gói giữ dữ liệu cần bảo vệ thì nên bắt OTP cho mọi người, đổi lại mỗi lần đăng nhập thêm
+   một bước. Tư vấn tính theo luật cố định, không dùng mô hình ngôn ngữ; "Chọn theo tư vấn" điền sẵn lựa chọn đó.
+4. Bấm "Áp dụng". Hộp xác nhận ghi cách cũ, cách mới và điều sẽ xảy ra, ví dụ ai chưa cài OTP sẽ gặp trang cài OTP ở
+   lần đăng nhập sau. Bấm "Áp dụng" trong hộp. Cách mới có hiệu lực từ lần đăng nhập sau; phiên đang mở không bị cắt.
+5. "Nhật ký đổi" dưới trang ghi mỗi lần đổi trên trang này: lúc nào, đơn vị nào, ai đổi, trước và sau.
+
+Đổi đơn vị của chính mình có thể đổi cách chính mình đăng nhập. Chưa cài OTP mà bắt OTP, hay đang đăng nhập bằng
+Passkey mà tắt Passkey, thì phải đánh dấu "Tôi đã đọc..." mới áp dụng được. Tài khoản không có mật khẩu thì không tắt
+được Passkey cho đơn vị của mình, vì lần sau sẽ không đăng nhập được; nhờ người vận hành đặt mật khẩu trước.
+
+Trang báo chưa cấu hình thì người vận hành chạy `make env` rồi `make seed` (tạo client Keycloak cho trang này).
+Người vận hành vẫn đổi được bằng `make tenant-login`; lần đổi đó không có dòng trong nhật ký của trang.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/login-policy.spec.ts`), `make smoke`.
 
 ## Việc chưa làm được trên giao diện
 

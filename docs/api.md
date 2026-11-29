@@ -302,6 +302,32 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/processes/core-approval/inst
 | `429` | Vượt giới hạn 300 yêu cầu mỗi phút cho mỗi token |
 | `502` / `503` | Flowable trả lỗi (thông điệp được chuyển lại), hay khi đếm hồ sơ trả dòng ngoài tenant, quy trình, bước đã hỏi / không kết nối được Flowable, hay không đọc được bảng phân cấp hoặc tenant con trong CSDL |
 
+### Cách đăng nhập của đơn vị: `/v1/workflow/login-policies`
+
+Chỉ quản trị org (`tenant_admin` của tenant gốc) gọi được; đổi được cách đăng nhập của tenant gốc và mọi tenant con
+([ADR 0079](adr/0079-login-policy-page.md)). Trang "Đăng nhập" của giao diện gọi hai route này.
+
+```bash
+ADMIN=$(curl -fsS http://localhost:9080/auth/realms/mortise/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=mortise-test -d username=admin.tinh \
+  -d "password=$DEMO_USER_PASSWORD" | jq -r .access_token)
+curl -fsS http://localhost:9080/v1/workflow/login-policies -H "Authorization: Bearer $ADMIN"
+curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"otp":"all","passkey":false}'
+```
+
+`otp` là `all` (mọi người nhập OTP) hay `approvers` (chỉ người duyệt và người được gán `otp_required` riêng);
+`passkey` cho hay không cho đăng nhập bằng Passkey. Áp dụng từ lần đăng nhập sau; mỗi lần đổi có một dòng trong
+`changes` của `GET`.
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` | Đã đổi, hay đã đúng như yêu cầu (`changed: false`, không ghi nhật ký) |
+| `403` | Người gọi không phải quản trị org; đơn vị không thuộc org của người gọi hay không có (cùng một lời) |
+| `409` | Đổi đơn vị của chính người gọi làm họ không đăng nhập lại được: tắt Passkey khi tài khoản không có mật khẩu (luôn từ chối); bắt OTP khi chưa cài OTP, tắt Passkey khi đang đăng nhập bằng Passkey (gửi lại kèm `"confirm_self": true`) |
+| `422` | Thân sai định dạng hay có khóa lạ |
+| `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `LOGIN_POLICY_CLIENT_SECRET` (`make env`, `make seed`); không ghi được nhật ký (vai trò trên Keycloak đã được trả lại) |
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước

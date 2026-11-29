@@ -453,6 +453,22 @@ passkey_of() {
 }
 check "Chỉ tenant demo xa-c bật Passkey, xa-a không" "$(passkey_of xa-c) $(passkey_of xa-a)" "true false"
 
+# Trang "Đăng nhập" (ADR 0079): chỉ quản trị org đổi được cách đăng nhập, chỉ cho đơn vị trong org của mình. Lệnh bị từ
+# chối gửi đúng chính sách mà seed đã đặt cho đơn vị, nên lỡ kiểm quyền hỏng thì cũng không đổi gì.
+login_post() {
+  curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+    -d "$3" "$base/v1/workflow/login-policies/$2"
+}
+admin_tinh_login=$(token admin.tinh)
+check "Quản trị org đọc được cách đăng nhập của các đơn vị trong org" \
+  "$(curl -fsS -H "Authorization: Bearer $admin_tinh_login" "$base/v1/workflow/login-policies" |
+    jq -c '[.units[].tenant] | sort')" '["tinh-mau","xa-a","xa-b","xa-c"]'
+check "Người không phải quản trị org nhận 403 khi đổi cách đăng nhập" \
+  "$(login_post "$user_a" xa-a '{"otp":"approvers","passkey":false}') \
+$(login_post "$(token admin.a)" xa-a '{"otp":"approvers","passkey":false}')" "403 403"
+check "Quản trị Tỉnh Thanh Lam đổi cách đăng nhập của tinh-khac (org khác) nhận 403" \
+  "$(login_post "$admin_tinh_login" tinh-khac '{"otp":"all","passkey":false}')" 403
+
 # Flowable chỉ chứa quy trình deploy theo tenant. Hỏi thẳng Flowable ở cổng chỉ mở trong máy
 # chủ, vì workflow-api không cho thấy quy trình ngoài tenant của người gọi.
 stray=$(curl -fsS -u "rest-admin:$FLOWABLE_ADMIN_PASSWORD" \

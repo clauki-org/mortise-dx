@@ -289,6 +289,39 @@
         "title": "CaseSummary",
         "type": "object"
       },
+      "Change": {
+        "properties": {
+          "actor": {
+            "description": "Tên đăng nhập của người đổi",
+            "title": "Actor",
+            "type": "string"
+          },
+          "after": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "at": {
+            "description": "Thời điểm đổi, ISO 8601",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "actor",
+          "before",
+          "after",
+          "at"
+        ],
+        "title": "Change",
+        "type": "object"
+      },
       "CurrentStep": {
         "properties": {
           "due": {
@@ -376,6 +409,141 @@
           "seal"
         ],
         "title": "InstanceStatus",
+        "type": "object"
+      },
+      "LoginPolicies": {
+        "properties": {
+          "changes": {
+            "description": "Các lần đổi gần nhất trong org, mới nhất trước",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "me": {
+            "$ref": "#/components/schemas/Me"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/Unit"
+            },
+            "title": "Units",
+            "type": "array"
+          }
+        },
+        "required": [
+          "units",
+          "me",
+          "changes"
+        ],
+        "title": "LoginPolicies",
+        "type": "object"
+      },
+      "Me": {
+        "properties": {
+          "otp_configured": {
+            "description": "Người gọi đã cài OTP",
+            "title": "Otp Configured",
+            "type": "boolean"
+          },
+          "password_configured": {
+            "description": "Người gọi có mật khẩu",
+            "title": "Password Configured",
+            "type": "boolean"
+          },
+          "via_passkey": {
+            "description": "Phiên hiện tại đăng nhập bằng Passkey (amr có hwk)",
+            "title": "Via Passkey",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "otp_configured",
+          "password_configured",
+          "via_passkey"
+        ],
+        "title": "Me",
+        "type": "object"
+      },
+      "Policy": {
+        "properties": {
+          "otp": {
+            "description": "all: mọi tài khoản của đơn vị nhập OTP; approvers: chỉ người duyệt và người được gán otp_required riêng (mặc định)",
+            "enum": [
+              "all",
+              "approvers"
+            ],
+            "title": "Otp",
+            "type": "string"
+          },
+          "passkey": {
+            "description": "Cho đăng nhập bằng Passkey",
+            "title": "Passkey",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "otp",
+          "passkey"
+        ],
+        "title": "Policy",
+        "type": "object"
+      },
+      "PolicyApplied": {
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "changed": {
+            "description": "false khi chính sách đã đúng như yêu cầu, không có gì để đổi",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "before",
+          "after",
+          "changed"
+        ],
+        "title": "PolicyApplied",
+        "type": "object"
+      },
+      "PolicyChange": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_self": {
+            "default": false,
+            "description": "Người đổi đã đọc và chấp nhận cảnh báo về cách chính họ đăng nhập lần sau; thiếu thì đổi có rủi ro cho chính người đổi nhận 409",
+            "title": "Confirm Self",
+            "type": "boolean"
+          },
+          "otp": {
+            "enum": [
+              "all",
+              "approvers"
+            ],
+            "title": "Otp",
+            "type": "string"
+          },
+          "passkey": {
+            "title": "Passkey",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "otp",
+          "passkey"
+        ],
+        "title": "PolicyChange",
         "type": "object"
       },
       "ProcessCounts": {
@@ -592,6 +760,66 @@
           "variables"
         ],
         "title": "Task",
+        "type": "object"
+      },
+      "Unit": {
+        "properties": {
+          "approvers": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Số người duyệt (vai trò manager) đang bật trong đơn vị; null khi chưa đọc được từ Keycloak",
+            "title": "Approvers"
+          },
+          "children": {
+            "description": "Số đơn vị con trực tiếp",
+            "title": "Children",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "own": {
+            "description": "Đơn vị của chính người gọi",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Đơn vị cấp trên; null với đơn vị gốc của org",
+            "title": "Parent"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Policy"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "name",
+          "parent",
+          "own",
+          "policy",
+          "approvers",
+          "children"
+        ],
+        "title": "Unit",
         "type": "object"
       },
       "VariablesBody": {
@@ -1103,6 +1331,265 @@
           }
         },
         "summary": "Instance Status"
+      }
+    },
+    "/v1/workflow/login-policies": {
+      "get": {
+        "description": "Các đơn vị trong org của người gọi với cách đăng nhập hiện tại, và các lần đổi gần nhất. Chỉ quản trị\norg.",
+        "operationId": "list_policies_v1_workflow_login_policies_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginPolicies"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Policies"
+      }
+    },
+    "/v1/workflow/login-policies/{unit}": {
+      "post": {
+        "description": "Đặt cách đăng nhập của đơn vị `unit` (mã tenant) trong org của người gọi; áp từ lần đăng nhập sau.\nChỉ quản trị org.\n\nKhông hạ được OTP của người duyệt: `approvers` chỉ gỡ yêu cầu chung của đơn vị, vai trò của từng người\ngiữ nguyên.",
+        "operationId": "change_policy_v1_workflow_login_policies__unit__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyApplied"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Change Policy"
       }
     },
     "/v1/workflow/processes/{key}/counts": {

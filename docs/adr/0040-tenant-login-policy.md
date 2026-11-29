@@ -69,3 +69,9 @@ Các lựa chọn đã xét:
 - Mỗi lần lấy token của `user.k` tốn một mã OTP như người duyệt, nên `make smoke` có thể chờ thêm tới khoảng 30 giây
   cho mã mới.
 - Không chặn được người giữ quyền quản trị Keycloak: gỡ vai trò khỏi group là tắt chính sách.
+
+## Bổ sung 2026-11-29
+
+Quản trị org đổi chính sách của các tenant trong org mình trên trang "Đăng nhập", qua API của workflow-api giữ khóa
+quản trị Keycloak và có nhật ký ([ADR 0079](0079-login-policy-page.md)). `make tenant-login` giữ nguyên cho người vận
+hành; lần đổi bằng lệnh này không có dòng trong nhật ký của trang.
