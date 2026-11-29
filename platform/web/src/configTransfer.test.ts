@@ -87,8 +87,24 @@ apps:
 `);
   });
 
-  it("org chưa chỉnh gì thì tệp rỗng vẫn đọc được; tên tệp theo tenant gốc", () => {
-    expect(exportText({})).toBe(`${MARKER}\n{}\n`);
+  it("đặt nháy đúng chỗ PyYAML đặt: y, N, 1e3 để trơn; yes, 1.5e+3 trong nháy", () => {
+    const field = { app: "tasks", source: "s", code: "c", kind: "choice", required: false };
+    const rows: ConfigRows = {
+      overrides: [],
+      custom_fields: [{ ...field, label: "1e3", choices: ["y", "N", "yes", "1.5e+3"] }],
+      apps: {},
+    };
+    expect(exportText(sectionsOf(rows, "t", installed))).toContain(
+      "      label: 1e3\n      kind: choice\n      choices:\n        - y\n        - N\n        - 'yes'\n        - '1.5e+3'\n",
+    );
+  });
+
+  it("org chưa chỉnh gì thì tệp rỗng, nhập lại không có thay đổi; tên tệp theo tenant gốc", () => {
+    const empty: ConfigRows = { overrides: [], custom_fields: [], apps: {} };
+    const text = exportText(sectionsOf(empty, "tinh-mau", installed));
+    expect(text).toBe(`${MARKER}\n{}\n`);
+    expect(planImport(readConfigFile(text, "tinh-mau"), empty, installed).steps).toEqual([]);
+    expect(readConfigFile(MARKER, "tinh-mau").tenant).toBe("tinh-mau");
     expect(exportName("tinh-mau")).toBe("cau-hinh-tinh-mau.yaml");
   });
 });

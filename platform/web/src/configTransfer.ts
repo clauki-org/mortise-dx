@@ -9,6 +9,7 @@
 import { stringify } from "yaml";
 import { PACKAGE_STATE_TYPENAME } from "./apps";
 import { CUSTOM_FIELDS_TYPENAME } from "./customFields";
+import { YAML_11 } from "./yaml11";
 
 export type OverrideRow = { app: string; item: string; kind: string; target: string; value: unknown };
 export type FieldRow = {
@@ -120,7 +121,8 @@ export function sectionsOf(rows: ConfigRows, tenant: string, installed: Installe
 }
 
 /**
- * Văn bản của tệp xuất. YAML 1.1 như PyYAML của bộ xuất: chữ `yes`, `on` được đặt trong nháy để đọc lại vẫn là chữ.
+ * Văn bản của tệp xuất. YAML 1.1 như PyYAML của bộ xuất (yaml11.ts): chữ `yes`, `on` được đặt trong nháy để đọc lại
+ * vẫn là chữ.
  * Không gập dòng: PyYAML gập chuỗi dài hơn khoảng 110 cột ở chỗ khác thư viện này, nên nhãn rất dài có thể xuống
  * dòng khác `make preset-export`; giá trị đọc ra như nhau.
  */
@@ -129,6 +131,6 @@ export function exportText(sections: Record<string, unknown>): string {
   return `${MARKER}\n${body}`;
 }
 
-const YAML_OUT = { version: "1.1", lineWidth: 0, singleQuote: true } as const;
+const YAML_OUT = { ...YAML_11, lineWidth: 0, singleQuote: true };
 
 export const exportName = (tenant: string) => `cau-hinh-${tenant}.yaml`;

@@ -10,6 +10,7 @@ import { LineCounter, parseDocument } from "yaml";
 import { OVERRIDE_KINDS, type OverrideKind, valueFits } from "./configOverrides";
 import type { FieldRow, OverrideRow } from "./configTransfer";
 import { CHOICES_MAX, CODE, KINDS, LABEL_MAX } from "./customFields";
+import { YAML_11 } from "./yaml11";
 
 /** Một dòng của tệp: vị trí như bộ cài báo (overrides.dmt[2]), số dòng trong tệp, nội dung. */
 export type Located<T> = { where: string; line: number; row: T };
@@ -88,7 +89,10 @@ export function fieldProblems(row: unknown): string[] {
   return found;
 }
 
-/** Tenant gốc mà tệp ghi cho mọi khóa; ưu tiên tenant đang đăng nhập, không thì tệp chỉ được có một tenant. */
+/**
+ * Tenant gốc mà tệp ghi cho mọi khóa; ưu tiên tenant đang đăng nhập, không thì tệp chỉ được có một tenant. Tệp không có
+ * tenant nào là tệp xuất từ org chưa chỉnh gì (`{}`): đọc như tệp của tenant đang đăng nhập, không có dòng nào.
+ */
 function pickTenant(data: Json, current: string): string {
   const tenants = new Set<string>();
   for (const section of SECTIONS) {
@@ -98,10 +102,8 @@ function pickTenant(data: Json, current: string): string {
       throw new FileError(`Khóa ${section} phải xếp theo mã tenant gốc (ví dụ ${section}.${current}).`);
     for (const key of Object.keys(value)) tenants.add(key);
   }
-  if (tenants.has(current)) return current;
+  if (tenants.has(current) || tenants.size === 0) return current;
   if (tenants.size === 1) return [...tenants][0] as string;
-  if (tenants.size === 0)
-    throw new FileError("Tệp không có cấu hình nào: cần ít nhất một trong overrides, custom_fields, apps.");
   throw new FileError(
     `Tệp có cấu hình của nhiều org (${[...tenants].sort().join(", ")}) mà không có ${current}; chỉ giữ phần của một org.`,
   );
@@ -115,11 +117,12 @@ const shown = (value: unknown) => JSON.stringify(value) ?? String(value);
  */
 export function readConfigFile(text: string, current: string): ConfigFile {
   const lines = new LineCounter();
-  const doc = parseDocument(text, { version: "1.1", lineCounter: lines, uniqueKeys: true });
+  const doc = parseDocument(text, { ...YAML_11, lineCounter: lines, uniqueKeys: true });
   const syntax = doc.errors[0];
   if (syntax)
     throw new FileError(`Tệp không phải YAML hợp lệ, dòng ${syntax.linePos?.[0].line ?? "?"}: ${syntax.message}`);
-  const data: unknown = doc.toJS();
+  // Tệp chỉ có chú thích đọc ra null; coi như không khóa nào.
+  const data: unknown = doc.toJS() ?? {};
   if (!isObject(data)) throw new FileError("Tệp phải là các khóa overrides, custom_fields, apps của preset.yaml.");
   const tenant = pickTenant(data, current);
   if (!SLUG.test(tenant)) throw new FileError(`Mã tenant gốc "${tenant}" phải là chữ thường, số, gạch ngang.`);

@@ -134,10 +134,17 @@ name: mau
 
   it("báo lỗi của cả tệp: sai cú pháp, không có cấu hình, khóa không xếp theo tenant", () => {
     expect(() => readConfigFile("overrides: [", "t")).toThrow(FileError);
-    expect(() => readConfigFile("name: mau\n", "t")).toThrow(/không có cấu hình nào/);
     expect(() => readConfigFile("- a\n", "t")).toThrow(/phải là các khóa/);
     expect(() => readConfigFile("apps: [a]\n", "t")).toThrow(/xếp theo mã tenant gốc/);
     expect(() => readConfigFile("apps:\n  a: {x: true}\n  a: {y: true}\n", "t")).toThrow(FileError);
+  });
+
+  it("theo luật của PyYAML: y, n, 1e3 là chữ; yes, on là true", () => {
+    const text =
+      "custom_fields:\n  t:\n    - { app: a, source: s, code: c, label: 1e3, kind: choice, choices: [Y, N] }\n";
+    const read = readConfigFile(text, "t");
+    expect(read.problems).toEqual([]);
+    expect(read.custom_fields[0]?.row).toMatchObject({ label: "1e3", choices: ["Y", "N"] });
   });
 
   it("trùng mã trường tùy chỉnh của cùng bảng là dòng sai", () => {
