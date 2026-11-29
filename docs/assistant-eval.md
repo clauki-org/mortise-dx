@@ -48,7 +48,7 @@ một khi đo qua `http://localhost:9080`. Lõi dựng từ commit khác thì c�
 
 Tìm theo nghĩa ([ADR 0080](adr/0080-semantic-retrieval-pgvector.md)) có ba cách đo trên cùng bộ câu: từ khóa (mặc
 định), chỉ theo nghĩa (`ASSISTANT_RETRIEVAL=hybrid`, `ASSISTANT_HYBRID_WEIGHT=1`) và kết hợp (`hybrid`, trọng số 0,5).
-Chưa có lượt đo nào; chưa đo thì mặc định vẫn là từ khóa. Cần lõi đang chạy, đã `make seed` và đã cài gói như trên.
+Lượt đo ngày 2026-11-29 ở mục dưới; mặc định vẫn là từ khóa. Cần lõi đang chạy, đã `make seed` và đã cài gói như trên.
 
 ```bash
 make ai-up                                  # tải qwen3.5:4b và bge-m3:567m, kiểm digest
@@ -81,6 +81,35 @@ trên. Số cần xem cùng số trích đúng là số câu ngoài phạm vi b�
 ngưỡng thấp đưa câu ngoài văn bản tới mô hình. Với trọng số 0,5 và ngưỡng 0,5, đoạn cần điểm từ khóa cộng độ tương
 đồng từ 1 trở lên, chặt hơn ngưỡng 0,35 của từ khóa khi độ tương đồng dưới 0,65; lượt 3 vì vậy có thể chỉ đo ngưỡng.
 Nên chạy thêm vài ngưỡng (ví dụ `ASSISTANT_HYBRID_MIN_SCORE=0.4`, `0.3`) với cùng trọng số; mỗi ngưỡng một tệp. Chỉ đổi mặc định khi lượt kết hợp không kém lượt 2026-11-28 ở cả hai số.
+
+## So mô hình embedding ở bước tìm đoạn
+
+`make assistant-embed-compare` chỉ đo bước tìm đoạn, không gọi LLM. Với mỗi câu có đáp án: đoạn đúng có đứng đầu
+(hit@1), có trong ba đoạn đầu (hit@3) không, và MRR. Thêm một số: một ngưỡng tách đúng bao nhiêu câu có đáp án khỏi
+câu ngoài phạm vi.
+
+```bash
+make assistant-embed-compare EMBED_MODELS="ollama:bge-m3:567m \
+  st:bkai-foundation-models/vietnamese-bi-encoder+pyvi st:intfloat/multilingual-e5-base+e5"
+```
+
+`ollama:` dùng Ollama của lõi đang chạy; `st:` chạy trên máy chạy lệnh, `+pyvi` tách từ, `+e5` thêm tiền tố.
+
+Đo ngày 2026-11-29 trên Intel Core 7 240H, CPU: 14 đoạn còn hiệu lực, 28 câu có đáp án, 6 câu ngoài phạm vi.
+
+| Mô hình | hit@1 | hit@3 | MRR | hit@1 câu từ thường ngày | Ngưỡng tách đúng | Đoạn bị cắt |
+|---|---|---|---|---|---|---|
+| `bge-m3:567m` | 27/28 | 28/28 | 0,98 | 6/6 | 32/34 | 0 |
+| `bkai-foundation-models/vietnamese-bi-encoder` | 26/28 | 28/28 | 0,96 | 5/6 | 31/34 | 3 |
+| `intfloat/multilingual-e5-base` | 24/28 | 27/28 | 0,92 | 5/6 | 32/34 | 2 |
+
+Tìm theo từ khóa từ chối 7 câu có đáp án ngay ở bước tìm đoạn, 6 trong số đó dùng từ thường ngày
+([2026-11-29-qwen3.5-4b](assistant-eval/2026-11-29-qwen3.5-4b.md)). Kho nhỏ, ba mô hình chỉ chênh 1 đến 3 câu:
+`bge-m3` đủ tốt, chưa nói được mô hình nào hơn hẳn.
+
+Lượt đầu cuối chỉ theo nghĩa ([2026-11-29-qwen3.5-4b-hybrid-w1-t0.5](assistant-eval/2026-11-29-qwen3.5-4b-hybrid-w1-t0.5.md))
+không còn câu bị từ chối ở bước tìm, nhưng 11 câu quá giờ vì Qwen chạy trên CPU, nên trích đúng 12/28 (từ khóa:
+15/28). Mặc định vẫn là từ khóa cho tới khi đo với LLM đủ nhanh.
 
 ## Cách chấm
 
