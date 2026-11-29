@@ -47,6 +47,11 @@ test("mở Nguồn dữ liệu của số diện tích thấy view và các bả
   await expect(tree.getByText("(bảng gốc)").first()).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const overflow = await page.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth");
-  expect(overflow, "trang không cuộn ngang ở 390px").toBeLessThanOrEqual(0);
+  // Thanh bên thu vào bằng hiệu ứng sau khi đổi cỡ; đo ngay lúc đó thì trang còn rộng hơn màn hình một nhịp. Chờ bố
+  // cục ổn định thay vì đo một lần.
+  await expect
+    .poll(() => page.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth"), {
+      message: "trang không cuộn ngang ở 390px",
+    })
+    .toBeLessThanOrEqual(0);
 });
