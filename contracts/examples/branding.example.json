@@ -4,10 +4,10 @@
   "logo": "/brand/logo.svg",
   "color": "indigo",
   "welcome": {
-    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Thanh Lam (hư cấu).",
+    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Thanh Lam.",
     "note": "Dữ liệu minh họa, hư cấu",
     "contacts": [
-      { "label": "Điện thoại", "value": "0000 000 000 (số hư cấu)" },
+      { "label": "Điện thoại", "value": "0000 000 000" },
       { "label": "Thư điện tử", "value": "lienhe@thanh-lam.example.invalid" }
     ],
     "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 17:00"],

@@ -8,9 +8,9 @@
   "background": "tint",
   "welcome": {
     "note": "Dữ liệu minh họa, hư cấu",
-    "intro": "Hệ thống vận hành của Công ty Điện mặt trời Lam Nguyên (công ty hư cấu): lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",
+    "intro": "Hệ thống vận hành của Công ty Điện mặt trời Lam Nguyên: lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",
     "contacts": [
-      { "label": "Tổng đài", "value": "0000 000 002 (số hư cấu)" },
+      { "label": "Tổng đài", "value": "0000 000 002" },
       { "label": "Thư điện tử", "value": "hotro@dien-mat-troi.example.invalid" }
     ],
     "hours": ["Tổng đài: 7:00 đến 21:00 mọi ngày", "Văn phòng: Thứ Hai đến Thứ Bảy, 8:00 đến 17:00"],
