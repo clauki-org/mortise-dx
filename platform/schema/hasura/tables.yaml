@@ -157,9 +157,17 @@
 
 # Bật, tắt gói theo org (ADR 0065). Danh sách gói đọc qua view, chỉ quản trị của chính tenant gốc (dòng có tenant_id
 # trùng tenant gốc) thấy: trang "Ứng dụng" chỉ dành cho quản trị org. Gói tắt đi qua quan hệ `disabled` của menu_items
-# ở trên; view disabled_apps không vai trò nào đọc thẳng.
+# ở trên; view disabled_apps không vai trò nào đọc thẳng. Vai trò user chỉ đọc tên, mô tả của gói đang bật trong
+# tenant của mình, cho ô chuyển app (ADR 0078); không đọc gói cần hay gói đã tắt.
 - table: { schema: platform, name: apps_by_tenant }
   select_permissions:
+    - role: user
+      permission:
+        columns: [tenant_id, app, name, description]
+        filter:
+          _and:
+            - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+            - { enabled: { _eq: true } }
     - role: tenant_admin
       permission:
         columns: [tenant_id, root_tenant_id, app, name, description, requires, enabled]

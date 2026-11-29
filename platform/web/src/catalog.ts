@@ -6,6 +6,7 @@
 // ở catalogQuery.ts; phần hiển thị ở Catalog.tsx, CatalogRecord.tsx và CatalogTable.tsx. Không có React ở đây để
 // kiểm thử được bằng hàm thuần.
 
+import type { CreateAction } from "./appNav";
 import type { Attach } from "./blockContext";
 import type { Preset } from "./catalogPresets";
 import type { CalendarConfig, KanbanConfig } from "./catalogViews";
@@ -38,6 +39,8 @@ export type CatalogNode = {
     filters?: string[];
     sort?: Sort;
     page_size?: number;
+    /** Nút tạo mới trên đầu danh sách ngoài cùng, mỗi nút mở một biểu mẫu của gói (ADR 0078) */
+    actions?: CreateAction[];
   };
   detail?: {
     title?: string;

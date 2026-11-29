@@ -6,7 +6,7 @@
 // chỉ gốc, mọi đường dẫn bên dưới địa chỉ gốc do thành phần tự đọc. Ở đây không có tên bảng, tên cột hay chữ của
 // một lĩnh vực nào.
 
-import { Alert, Stack } from "@mantine/core";
+import { Alert, Group, Stack } from "@mantine/core";
 import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { recordWhere, useBlock } from "./blockContext";
@@ -14,6 +14,7 @@ import { CatalogExport } from "./CatalogExport";
 import { CatalogPreset } from "./CatalogPreset";
 import { CatalogRecord } from "./CatalogRecord";
 import { CatalogTable } from "./CatalogTable";
+import { CreateActions } from "./CreateActions";
 import { type CatalogConfig, configProblems, problemText, resolvePath } from "./catalog";
 import { activePreset, DEFAULT_ROLE, presetProblems } from "./catalogPresets";
 import { emptyState, type ListState, readState, writeState } from "./catalogQuery";
@@ -71,7 +72,7 @@ function BlockList({ config, basePath }: Pick<Props, "config" | "basePath">) {
  * thành điều kiện cố định và vai trò của nó đi kèm mọi lần đọc, kể cả khi xuất. Vai trò khác vai trò mặc định thì chỉ
  * dạng bảng, không dẫn tới chi tiết: Kanban, Lịch và màn hình chi tiết đọc bằng vai trò mặc định, sẽ thấy ít dòng hơn.
  */
-function RootList({ config, basePath }: Pick<Props, "config" | "basePath">) {
+function RootList({ config, basePath, app }: Pick<Props, "config" | "basePath" | "app">) {
   const [params, setParams] = useSearchParams();
   const { getToken } = useSession();
   const state = readState(params);
@@ -85,7 +86,12 @@ function RootList({ config, basePath }: Pick<Props, "config" | "basePath">) {
       <PageHeader
         title={config.title}
         description={config.description}
-        action={allowed && <CatalogExport config={config} state={state} drill={drill} />}
+        action={
+          <Group gap="xs">
+            <CreateActions app={app} actions={config.list.actions} />
+            {allowed && <CatalogExport config={config} state={state} drill={drill} />}
+          </Group>
+        }
       />
       {drill && (
         <CatalogPreset
@@ -126,7 +132,7 @@ export function Catalog({ config, basePath, app, item }: Props) {
   // Đọc địa chỉ thô của trình duyệt thay vì tham số của router: router đổi %2F thành / trước khi trả tham số, nên
   // một khóa chứa dấu / sẽ bị hiểu thành hai đoạn đường dẫn.
   const segments = pathname.slice(basePath.length).split("/").filter(Boolean).map(decodeURIComponent);
-  if (segments.length === 0) return <RootList config={config} basePath={basePath} />;
+  if (segments.length === 0) return <RootList config={config} basePath={basePath} app={app} />;
   const steps = resolvePath(config, segments);
   if (!steps) {
     return (

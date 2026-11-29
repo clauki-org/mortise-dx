@@ -9,6 +9,7 @@
 import { ActionIcon, Button, Checkbox, Group, NativeSelect, NumberInput, Stack, Text, TextInput } from "@mantine/core";
 import { IconArrowDown, IconArrowUp } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
+import { kindPositions } from "./appNav";
 import { CustomFieldsEditor } from "./CustomFieldsDialog";
 import type { CatalogConfig } from "./catalog";
 import { ITEM_TARGET, type ItemOverride, type OverrideKind } from "./configOverrides";
@@ -161,8 +162,17 @@ export function ItemSection({ entry, own, overrides, items, add }: SectionProps)
   const model = itemModel(entry, own);
   const siblings = menuSiblings(items, overrides, entry.app);
   const index = siblings.findIndex((row) => row.target === entry.item);
+  // Thanh bên chia nhóm theo loại (ADR 0078): lên, xuống là đổi chỗ với mục cùng nhóm kề bên, nhảy qua mục khác loại.
+  const same = kindPositions(
+    siblings.map((row) => items.find((other) => other.app === entry.app && other.item === row.target)?.component ?? ""),
+    index,
+  );
+  const position = same.indexOf(index);
   // Thứ tự trên menu là phần chỉnh của từng mục anh em, mỗi mục một dòng có target rỗng.
-  const move = (step: -1 | 1) => add(menuMoveChanges(entry.app, siblings, index, step));
+  const move = (step: -1 | 1) => {
+    const to = same[position + step];
+    if (to !== undefined) add(menuMoveChanges(entry.app, siblings, index, to - index));
+  };
   return (
     <Fieldset legend="Mục trên menu">
       <LabelInput
@@ -176,7 +186,7 @@ export function ItemSection({ entry, own, overrides, items, add }: SectionProps)
           checked={model.hidden}
           onChange={(event) => add(hiddenChange(entry, ITEM_TARGET, event.currentTarget.checked, "mục khỏi menu"))}
         />
-        {index >= 0 && <MoveButtons name="mục trên menu" index={index} count={siblings.length} onMove={move} />}
+        {position >= 0 && <MoveButtons name="mục trên menu" index={position} count={same.length} onMove={move} />}
       </Group>
       {model.variant !== undefined && model.variants.length > 1 && (
         <NativeSelect

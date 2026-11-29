@@ -34,6 +34,7 @@ menu:
     component: form
     config: forms/work-order.yaml
     icon: form
+    on_menu: false
   - id: sites
     label: Điểm lắp đặt
     component: catalog
@@ -55,6 +56,7 @@ menu:
     config: forms/customer.yaml
     icon: form
     roles: [tenant_admin]
+    on_menu: false
   # Người đề nghị theo dõi đề nghị nghiệm thu của mình (ADR 0032). Hồ sơ sửa chữa do luật mở không có ở đây: tài khoản
   # dịch vụ mở, không có người lập nào.
   - id: acceptances

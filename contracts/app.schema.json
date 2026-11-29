@@ -12,14 +12,14 @@
       "$ref": "#/$defs/slug",
       "maxLength": 63
     },
-    "name": { "description": "Tên hiển thị; khung giao diện dùng làm tên nhóm của các mục menu của gói (ADR 0044)", "$ref": "#/$defs/text" },
+    "name": { "description": "Tên hiển thị; khung giao diện dùng làm tên app trên ô chuyển app và tên ô của gói trên trang chủ (ADR 0044, ADR 0078)", "$ref": "#/$defs/text" },
     "version": {
       "description": "Phiên bản của gói, Semantic Versioning: ba số, không có số 0 đứng đầu",
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
     },
     "description": {
-      "description": "Một hai câu nói gói làm gì; trang \"Ứng dụng\" của quản trị org hiện dưới tên gói (ADR 0065)",
+      "description": "Một hai câu nói gói làm gì; trang \"Ứng dụng\" của quản trị org và ô chuyển app hiện dưới tên gói (ADR 0065, ADR 0078)",
       "$ref": "#/$defs/text"
     },
     "requires": {
@@ -105,14 +105,24 @@
             "description": "Vai trò thấy mục này",
             "type": "array",
             "items": { "type": "string" }
+          },
+          "on_menu": {
+            "description": "false: mục không lên thanh bên, trang chủ hay ô chuyển app nhưng vẫn mở được theo địa chỉ /apps/<gói>/<mục>; dùng cho biểu mẫu tạo mới mở bằng nút `actions` trên trang danh sách, trang hay trang theo dõi của gói (ADR 0078). Bỏ trống là true.",
+            "type": "boolean"
           }
         }
       }
     },
     "blocks": {
-      "description": "Khối chỉ đặt trên trang (thành phần page) của chính gói, không hiện trên menu (ADR 0061). Khối có dạng như một mục menu và qua cùng bước kiểm; bộ cài ghi nó thành một dòng platform.menu_items với on_menu = false. id không trùng id nào trong menu; không có icon vì khối không đứng trên thanh bên.",
+      "description": "Khối chỉ đặt trên trang (thành phần page) của chính gói, không hiện trên menu (ADR 0061). Khối có dạng như một mục menu và qua cùng bước kiểm; bộ cài ghi nó thành một dòng platform.menu_items với on_menu = false. id không trùng id nào trong menu; không có icon hay on_menu vì khối không bao giờ đứng trên thanh bên.",
       "type": "array",
-      "items": { "allOf": [{ "$ref": "#/properties/menu/items" }, { "not": { "required": ["icon"] } }] }
+      "items": {
+        "allOf": [
+          { "$ref": "#/properties/menu/items" },
+          { "not": { "required": ["icon"] } },
+          { "not": { "required": ["on_menu"] } }
+        ]
+      }
     }
   },
   "$defs": {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Kiểm cách thanh bên vẽ nhóm (MenuNav.tsx): mỗi nhóm có tên làm nhãn, liên kết mang nhãn của mục và biểu tượng ẩn
-// khỏi trình đọc màn hình; nhóm phụ thu gọn sau nút có aria-expanded, trừ khi đang mở một trang của nhóm đó. Dựng ra
-// HTML bằng react-dom/server, không cần trình duyệt.
+// khỏi trình đọc màn hình, mục của trang đang mở được đánh dấu. Dựng ra HTML bằng react-dom/server, không cần trình
+// duyệt.
 
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +14,7 @@ import type { MenuGroup } from "./menu";
 
 const groups: MenuGroup[] = [
   { id: "", label: "Chung", links: [{ to: "/tasks", label: "Việc", icon: "inbox" }], collapsible: false },
-  { id: "extra", label: "Phụ", links: [{ to: "/apps/extra/one", label: "Một", icon: null }], collapsible: true },
+  { id: "x:Danh mục", label: "Danh mục", links: [{ to: "/apps/x/one", label: "Một", icon: null }], collapsible: false },
 ];
 
 // Bỏ thẻ <style> mà Mantine chèn: trong đó có sẵn `display: none` của các lớp ẩn theo bề rộng.
@@ -36,16 +36,10 @@ describe("MenuNav", () => {
     expect(page).toMatch(/<svg[^>]*aria-hidden="true"/);
   });
 
-  it("nhóm phụ thu gọn lúc đầu, liên kết vẫn có trong trang nhưng ẩn", () => {
-    const page = html("/tasks");
-    expect(page).toContain('aria-expanded="false"');
-    expect(page).toContain('href="/apps/extra/one"');
-    expect(page).toMatch(/style="[^"]*display:\s*none[^"]*"[^>]*aria-hidden="true"/);
-  });
-
-  it("đang ở trang của nhóm phụ thì nhóm mở sẵn", () => {
-    const page = html("/apps/extra/one");
-    expect(page).toContain('aria-expanded="true"');
-    expect(page).not.toMatch(/display:\s*none/);
+  it("mọi nhóm mở, không có nút thu gọn; mục của trang đang mở được đánh dấu", () => {
+    const page = html("/apps/x/one/12");
+    expect(page).not.toContain("aria-expanded");
+    expect(page).toContain('href="/apps/x/one"');
+    expect(page).toMatch(/data-active="true"[^>]*href="\/apps\/x\/one"|href="\/apps\/x\/one"[^>]*data-active="true"/);
   });
 });

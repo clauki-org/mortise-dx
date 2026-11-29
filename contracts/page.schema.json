@@ -9,6 +9,12 @@
   "properties": {
     "title": { "description": "Tiêu đề của trang", "$ref": "#/$defs/text" },
     "description": { "description": "Đoạn giới thiệu dưới tiêu đề", "$ref": "#/$defs/text" },
+    "actions": {
+      "description": "Nút tạo mới dưới đầu trang, mỗi nút mở một biểu mẫu của chính gói (ADR 0078). Nút chỉ hiện khi người xem thấy mục biểu mẫu đó (vai trò của mục); make check-fast kiểm form là id của một mục component form trong menu của cùng gói.",
+      "type": "array",
+      "maxItems": 4,
+      "items": { "type": "object", "additionalProperties": false, "required": ["form", "label"], "properties": { "form": { "description": "id của mục biểu mẫu trong menu của gói", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }, "label": { "description": "Chữ trên nút", "$ref": "#/$defs/text" } } }
+    },
     "blocks": {
       "description": "Các khối theo thứ tự hiện từ trên xuống. Một mục có thể đặt nhiều lần với kiểu khác nhau.",
       "type": "array",

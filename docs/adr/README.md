@@ -93,6 +93,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0073](0073-in-app-notifications.md) | Thông báo trong ứng dụng: workflow-api quét Flowable, một dòng cho mỗi người nhận, nhận qua subscription | Đề xuất |
 | [0074](0074-general-office-packages.md) | Ba gói văn phòng dùng chung (Giao việc, Bảng tin, Ổ đĩa): luật nằm trong CSDL và quyền, không chỉ là thành phần | Chấp nhận |
 | [0076](0076-branded-vietnamese-login-page.md) | Trang đăng nhập tiếng Việt mang thương hiệu của bản cài: theme Keycloak chỉ CSS, màu sinh khi seed | Đề xuất |
+| [0078](0078-app-switcher-and-per-app-sidebar.md) | Ô chuyển app, thanh bên theo app đang mở, biểu mẫu tạo mới thành nút trên trang | Đề xuất |
 
 ## Quyết định còn mở
 

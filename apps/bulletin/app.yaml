@@ -36,6 +36,7 @@ menu:
     config: forms/post.yaml
     icon: form
     roles: [manager]
+    on_menu: false
   - id: dashboard
     label: Bảng điều hành bảng tin
     component: dashboard

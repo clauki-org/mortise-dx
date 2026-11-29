@@ -8,6 +8,7 @@
 
 import { Alert, Stack } from "@mantine/core";
 import { Block } from "./Block";
+import { CreateActions } from "./CreateActions";
 import { findItem } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
@@ -30,7 +31,11 @@ export function Page({ config, app }: { config: PageConfig; app: string }) {
   });
   return (
     <Stack>
-      <PageHeader title={config.title} description={config.description} />
+      <PageHeader
+        title={config.title}
+        description={config.description}
+        action={<CreateActions app={app} actions={config.actions} />}
+      />
       {blocks.length === 0 && <Empty title="Trang chưa có khối nào mà tài khoản này được xem." />}
       {/* Khóa theo vị trí: một mục được đặt nhiều lần với kiểu khác nhau, nên item không duy nhất. */}
       {blocks.map(({ entry, variant }, index) => (

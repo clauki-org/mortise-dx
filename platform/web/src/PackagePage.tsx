@@ -91,7 +91,7 @@ export const COMPONENTS = new Map<string, Render>([
   ],
   ["map", (config, _basePath, app) => <MapPanel config={config as MapConfig} app={app} />],
   ["form", (config, _basePath, app) => <FormPanel config={config as FormConfig} app={app} />],
-  ["cases", (config, basePath) => <Cases config={config as CasesConfig} basePath={basePath} />],
+  ["cases", (config, basePath, app) => <Cases config={config as CasesConfig} basePath={basePath} app={app} />],
   ["dashboard", (config, _basePath, app) => <DashboardPanel config={config as DashboardConfig} app={app} />],
   [
     "assistant",

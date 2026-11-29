@@ -40,23 +40,27 @@ menu:
     config: forms/receipt.yaml
     icon: form
     roles: [tenant_admin]
+    on_menu: false
   - id: issue
     label: Lập phiếu xuất
     component: form
     config: forms/issue.yaml
     icon: form
     roles: [tenant_admin]
+    on_menu: false
   - id: supply-request
     label: Lập đề nghị cấp vật tư
     component: form
     config: forms/supply-request.yaml
     icon: form
+    on_menu: false
   - id: item
     label: Thêm mặt hàng
     component: form
     config: forms/item.yaml
     icon: form
     roles: [tenant_admin]
+    on_menu: false
   - id: my-requests
     label: Đề nghị đã lập
     component: cases

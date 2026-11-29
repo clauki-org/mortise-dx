@@ -214,10 +214,11 @@ def load_menu(directory: str, app: dict, shown: bool = True) -> None:
             "config": load_yaml(os.path.join(directory, entry["config"])),
             "roles": entry.get("roles") or None,
             "icon": entry.get("icon"),
-            # Khối (mục `blocks`, ADR 0061) nằm cùng bảng để trang tìm được nó, nhưng không lên thanh bên.
+            # Khối (mục `blocks`, ADR 0061) nằm cùng bảng để trang tìm được nó, nhưng không lên thanh
+            # bên; mục menu khai on_menu: false (biểu mẫu mở bằng nút trên trang, ADR 0078) cũng vậy.
             # shown=False: bản cài tắt nhóm mẫu của lõi; mục vẫn có để smoke và trợ lý tìm được theo
             # (app, item).
-            "on_menu": shown and position < len(app.get("menu", [])),
+            "on_menu": shown and position < len(app.get("menu", [])) and entry.get("on_menu", True),
         }
         for position, entry in enumerate(entries(app))
     ]

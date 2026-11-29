@@ -37,6 +37,8 @@ list:
   search: [code, title, site_code, assignee]
   filters: [kind, status]
   sort: { field: due_on, direction: asc }
+  # Biểu mẫu tạo mới đã ra khỏi menu (on_menu: false trong app.yaml, ADR 0078); nút ở đầu danh sách mở nó.
+  actions: [{ form: work-order, label: Lập phiếu công việc }]
 detail:
   title: title
   # Biến theo workflows/work-acceptance.yaml: title hiện trên bảng việc của người điều phối, các mã để họ mở lại phiếu.

@@ -37,6 +37,8 @@ capabilities:
   - Sắp xếp tăng hoặc giảm theo một cột khi bấm tiêu đề cột; thứ tự lúc mới mở theo list.sort. Dòng chưa có giá
     trị ở cột sắp xếp đứng cuối.
   - Phân trang theo list.page_size, có nút trang trước và trang sau.
+  - Nút tạo mới trên đầu danh sách ngoài cùng (list.actions, ADR 0078), mỗi nút là liên kết tới một biểu mẫu của chính
+    gói, chỉ hiện khi người xem thấy mục biểu mẫu đó; danh sách trong khối của trang không có nút.
   - Tìm, lọc, thứ tự và trang của danh sách nằm trên đường dẫn; mở lại đường dẫn là về đúng chỗ đang xem.
   - Màn hình chi tiết của một dòng hiện mọi trường trong fields theo thứ tự khai, mỗi trường một ô trong lưới (nhãn
     trên, giá trị dưới).

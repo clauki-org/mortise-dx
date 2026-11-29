@@ -8,3 +8,5 @@
 title: Đề nghị đã lập
 description: Đề nghị cấp vật tư bạn đã gửi, đang chờ ai duyệt và kết quả.
 processes: [supply-request]
+# Biểu mẫu lập đề nghị ra khỏi menu (ADR 0078); người theo dõi đề nghị lập đề nghị mới ngay từ đây.
+actions: [{ form: supply-request, label: Lập đề nghị }]

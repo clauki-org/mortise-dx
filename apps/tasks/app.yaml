@@ -30,6 +30,7 @@ menu:
     config: forms/task.yaml
     icon: form
     roles: [manager]
+    on_menu: false
   - id: mine
     label: Việc tôi đã nhận
     component: catalog

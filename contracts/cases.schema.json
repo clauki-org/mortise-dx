@@ -9,6 +9,12 @@
   "properties": {
     "title": { "description": "Tiêu đề của trang", "$ref": "#/$defs/text" },
     "description": { "description": "Một đoạn hướng dẫn hiện dưới tiêu đề", "$ref": "#/$defs/text" },
+    "actions": {
+      "description": "Nút tạo mới trên đầu trang theo dõi (không hiện khi trang đặt trong một khối), mỗi nút mở một biểu mẫu của chính gói (ADR 0078). Nút chỉ hiện khi người xem thấy mục biểu mẫu đó (vai trò của mục); make check-fast kiểm form là id của một mục component form trong menu của cùng gói.",
+      "type": "array",
+      "maxItems": 4,
+      "items": { "type": "object", "additionalProperties": false, "required": ["form", "label"], "properties": { "form": { "description": "id của mục biểu mẫu trong menu của gói", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }, "label": { "description": "Chữ trên nút", "$ref": "#/$defs/text" } } }
+    },
     "processes": {
       "description": "Khóa các quy trình (id của <process> trong BPMN của cùng gói) có hồ sơ hiện ở trang này",
       "type": "array",

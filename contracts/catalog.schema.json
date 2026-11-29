@@ -192,6 +192,12 @@
             "direction": { "enum": ["asc", "desc"] }
           }
         },
+        "actions": {
+          "description": "Nút tạo mới trên đầu danh sách ngoài cùng, mỗi nút mở một biểu mẫu của chính gói (ADR 0078). Nút chỉ hiện khi người xem thấy mục biểu mẫu đó (vai trò của mục); make check-fast kiểm form là id của một mục component form trong menu của cùng gói.",
+          "type": "array",
+          "maxItems": 4,
+          "items": { "type": "object", "additionalProperties": false, "required": ["form", "label"], "properties": { "form": { "description": "id của mục biểu mẫu trong menu của gói", "$ref": "#/$defs/slug" }, "label": { "description": "Chữ trên nút", "$ref": "#/$defs/text" } } }
+        },
         "page_size": {
           "description": "Số dòng mỗi trang. Bỏ trống là 20. Có trần để một trang không tải cả bảng.",
           "type": "integer",

@@ -3,24 +3,36 @@
 //
 // Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, chuông thông báo, đơn vị và người dùng, thêm Passkey khi
 // đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
-// bề rộng. Dưới cỡ `sm` thanh bên thu vào nút mở menu; hai nút tài khoản chuyển xuống cuối thanh bên.
+// bề rộng. Thanh bên có ô chuyển app ở trên cùng rồi chỉ menu của app đang hiện, chia nhóm theo loại (ADR 0078). Dưới
+// cỡ `sm` thanh bên thu vào nút mở menu; hai nút tài khoản chuyển xuống cuối thanh bên.
 
 import { AppShell, Burger, Button, Container, Group, ScrollArea, Stack, Text, useMatches } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation } from "react-router";
+import { useQuery } from "urql";
+import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
+import {
+  APP_DESCRIPTIONS_QUERY,
+  type AppDescriptionsData,
+  appEntries,
+  appFromPath,
+  shownApp,
+  sidebarGroups,
+} from "./appNav";
 import { userManager } from "./auth";
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
-import { type MenuGroup, type MenuLink, menuGroups } from "./menu";
+import type { MenuGroup, MenuLink } from "./menu";
 import { NotificationBell } from "./NotificationBell";
 import { usePackageMenu } from "./PackagePage";
 import { addPasskey, canAddPasskey } from "./passkey";
 import { useSession } from "./session";
 import { TenantInfo } from "./TenantInfo";
 
-// Nhóm của các màn hình dùng chung, luôn có, đứng đầu; trang chủ là mục đầu (ADR 0051). Mục do các gói đã cài khai trong app.yaml (menu) gom theo gói
-// ở sau, đọc qua GraphQL theo tenant: gỡ gói hay quản trị org tắt gói thì nhóm của nó tự mất, không phải sửa giao diện.
+// Nhóm của các màn hình dùng chung, luôn có, đứng đầu; trang chủ là mục đầu (ADR 0051). Sau nó là mục của app đang hiện
+// (ADR 0078), đọc qua GraphQL theo tenant: gỡ gói hay quản trị org tắt gói thì app tự mất khỏi ô chuyển app.
 const SHARED_LINKS: MenuLink[] = [
   { to: "/", label: "Trang chủ", icon: "home" },
   { to: "/tasks", label: "Việc của tôi", icon: "inbox" },
@@ -34,6 +46,24 @@ const sharedGroup = (orgAdmin: boolean): MenuGroup => ({
   links: orgAdmin ? [...SHARED_LINKS, APPS_LINK] : SHARED_LINKS,
   collapsible: false,
 });
+
+// App mở gần nhất, để trang dùng chung (trang chủ, việc của tôi) vẫn hiện menu của app người dùng đang làm. Chỉ là
+// tiện lợi của trình duyệt này: bộ nhớ bị chặn (cửa sổ riêng tư) thì trang dùng chung không có menu app, không lỗi.
+const LAST_APP_KEY = "mortise.last-app";
+const readLastApp = () => {
+  try {
+    return localStorage.getItem(LAST_APP_KEY);
+  } catch {
+    return null;
+  }
+};
+const writeLastApp = (app: string) => {
+  try {
+    localStorage.setItem(LAST_APP_KEY, app);
+  } catch {
+    // Không lưu được thì lần sau trang dùng chung không có menu app; không có gì để báo người dùng.
+  }
+};
 
 const signOut = () => userManager.signoutRedirect();
 
@@ -59,8 +89,24 @@ export function Shell() {
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname, search } = useLocation();
   const packages = usePackageMenu();
-  const orgAdmin = useOrgAdmin() === true;
-  const groups = menuGroups(sharedGroup(orgAdmin), packages.items);
+  const admin = useOrgAdmin();
+  const orgAdmin = admin === true;
+  const [described] = useQuery<AppDescriptionsData>({ query: APP_DESCRIPTIONS_QUERY });
+  const descriptions = useMemo(
+    () => new Map((described.data?.platform_apps_by_tenant ?? []).map((row) => [row.app, row.description ?? ""])),
+    [described.data],
+  );
+  const apps = useMemo(() => appEntries(packages.items, descriptions), [packages.items, descriptions]);
+  const [lastApp, setLastApp] = useState(readLastApp);
+  const fromPath = appFromPath(pathname);
+  useEffect(() => {
+    if (fromPath && fromPath !== lastApp) {
+      setLastApp(fromPath);
+      writeLastApp(fromPath);
+    }
+  }, [fromPath, lastApp]);
+  const current = shownApp(pathname, lastApp, apps);
+  const groups = sidebarGroups(sharedGroup(orgAdmin), packages.items, current);
   // Dưới cỡ `sm` thanh bên đóng chỉ bị đẩy ra ngoài màn hình, các liên kết vẫn nhận Tab mà người dùng không thấy tiêu
   // điểm ở đâu. `inert` bỏ cả thanh khỏi thứ tự Tab và cây trợ năng cho tới khi mở menu.
   const narrow = useMatches({ base: true, sm: false }, { getInitialValueInEffect: false });
@@ -98,9 +144,22 @@ export function Shell() {
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Navbar aria-label="Menu chính" inert={narrow && !opened}>
+      {/* aria-busy tới khi menu của gói và quyền quản trị org (mục "Ứng dụng") đã đọc xong: e2e chờ cờ này rồi mới kết
+          luận một mục không có trên thanh bên. */}
+      <AppShell.Navbar
+        aria-label="Menu chính"
+        aria-busy={(!packages.loaded && !packages.error) || admin === undefined}
+        inert={narrow && !opened}
+      >
         <AppShell.Section grow component={ScrollArea} p="xs">
+          {/* Chọn app không đóng menu gập trên điện thoại: người dùng chọn app để thấy menu của nó ngay bên dưới. */}
+          <AppSwitcher apps={apps} current={current} />
           <MenuNav groups={groups} pathname={pathname} onNavigate={close} />
+          {!current && apps.length > 0 && (
+            <Text size="xs" c="gray.7" p="xs">
+              Chọn một ứng dụng ở ô trên để thấy menu của nó.
+            </Text>
+          )}
           {/* Lỗi đọc menu của gói không chặn các màn hình dùng chung; chỉ báo ở cuối menu. */}
           {packages.error && (
             <Text size="xs" c="red.8" p="xs" title={packages.error.message}>
