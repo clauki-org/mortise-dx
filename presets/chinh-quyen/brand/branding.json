@@ -4,7 +4,6 @@
   "logo": "/brand/logo.svg",
   "color": "blue",
   "welcome": {
-    "note": "Dữ liệu minh họa, hư cấu",
     "intro": "Nơi cán bộ các xã của Tỉnh Thanh Lam quản lý cơ sở vật chất, kho vật tư và xử lý hồ sơ theo quy trình. Người dân và đơn vị khác xem thông tin liên hệ bên dưới.",
     "contacts": [
       { "label": "Địa chỉ", "value": "Số 1 đường Thanh Lam, Tỉnh Thanh Lam" },
