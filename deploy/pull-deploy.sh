@@ -134,7 +134,15 @@ switch_to() {
     env_set MORTISE_IMAGE_PREFIX "$MORTISE_IMAGE_PREFIX" &&
     env_set MORTISE_VERSION "$1" &&
     env_set MORTISE_NO_BUILD 1 &&
-    scripts/compose.sh up -d --wait --force-recreate --remove-orphans && make seed
+    scripts/compose.sh up -d --wait --force-recreate --remove-orphans && migrate_installed && make seed
+}
+
+# Seed áp lại quyền Hasura của mọi gói đã cài theo tệp của tag mới; bảng mà tag mới thêm cho gói chưa có cho tới khi
+# migration của gói chạy, và Hasura từ chối cả lô. Chạy migration của các gói đã cài trước seed, như scripts/install.sh.
+migrate_installed() {
+  local package installed
+  installed=$(uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/hasura-metadata.py installed) || return 1
+  for package in $installed; do scripts/app.sh "$package" migrate || return 1; done
 }
 
 install_apps() {
