@@ -45,6 +45,9 @@ def declared_tables(owner: str) -> dict[str, dict]:
         for path in sorted(glob.glob(os.path.join(directory, "*.yaml"))):
             with open(path, encoding="utf-8") as file:
                 for entry in yaml.safe_load(file) or []:
+                    # Mục `function` (ADR 0080) không phải bảng; trợ lý dữ liệu chỉ đọc bảng.
+                    if "function" in entry:
+                        continue
                     table = entry["table"]
                     tables[f"{table['schema']}_{table['name']}"] = entry
     return tables

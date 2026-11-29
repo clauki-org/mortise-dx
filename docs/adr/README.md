@@ -98,7 +98,9 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0077](0077-public-welcome-page.md) | Trang chào công khai dựng từ thương hiệu của bản cài, danh sách ứng dụng là tệp tĩnh | Đề xuất |
 | [0078](0078-app-switcher-and-per-app-sidebar.md) | Ô chuyển app, thanh bên theo app đang mở, biểu mẫu tạo mới thành nút trên trang | Đề xuất |
 | [0079](0079-login-policy-page.md) | Quản trị org chọn cách đăng nhập của từng đơn vị trên giao diện: API trong workflow-api giữ khóa Keycloak, chỉ trong org, không hạ OTP người duyệt, chặn hay hỏi lại khi tự khóa mình, nhật ký, tư vấn theo luật | Đề xuất |
+| [0080](0080-semantic-retrieval-pgvector.md) | Tìm đoạn theo nghĩa bằng pgvector, lọc quyền ngay trong câu tìm | Đề xuất |
 | [0081](0081-data-lineage-from-catalog.md) | Nguồn dữ liệu của con số đọc từ catalog của PostgreSQL, giới hạn trong gói đã cài và đang bật của org | Đề xuất |
+
 
 ## Quyết định còn mở
 

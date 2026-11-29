@@ -4,7 +4,7 @@
 # Đường ống cố định của ADR 0021: kiểm đầu vào, tìm, phân loại bằng điểm tìm, sinh, kiểm, trả. Thứ tự không
 # đổi theo câu hỏi và mô hình không gọi công cụ nào, để mọi câu trả lời đi qua cùng các bước kiểm.
 
-from . import retrieval
+from . import retrieval, semantic
 from .config import settings
 from .errors import Denied
 from .model import Model, one_turn
@@ -20,14 +20,24 @@ def refuse(reason: str, model: ModelInfo | None = None) -> Answer:
     return Answer(outcome="refused", answer=None, reason=reason, citations=[], model=model)
 
 
+def _evidence(caller: Caller, question: Question, text: str) -> list[retrieval.Sentence]:
+    # Tìm kết hợp chỉ khi bật (ADR 0080); không dùng được thì semantic.ranked trả None và câu hỏi đi đúng
+    # đường từ khóa của ADR 0021, nên mặc định và lúc thiếu mô hình cho cùng kết quả như trước.
+    if settings.retrieval == "hybrid":
+        scored = semantic.ranked(caller, question.app, question.documents, text)
+        if scored is not None:
+            passing = [passage for score, passage in scored if score >= settings.hybrid_min_score]
+            return retrieval.sentences(passing[: settings.top_passages])
+    return retrieval.evidence(text, retrieval.fetch(caller, question.app, question.documents))
+
+
 def ask(caller: Caller, question: Question, model: Model) -> Answer:
     text = question.question.strip()
     if not text:
         raise Denied(400, "Câu hỏi trống.")
     if len(text) > settings.max_question_chars:
         raise Denied(400, f"Câu hỏi dài quá {settings.max_question_chars} ký tự; hỏi ngắn hơn.")
-    passages = retrieval.fetch(caller, question.app, question.documents)
-    sentences = retrieval.evidence(text, passages)
+    sentences = _evidence(caller, question, text)
     if not sentences:
         return refuse(NO_EVIDENCE)
     with one_turn():

@@ -93,7 +93,7 @@ Mỗi câu hỏi đi qua đúng các bước sau, mô hình không gọi công c
    nhật ký qua GraphQL.
 
 **Khi nào chuyển sang hàm SQL.** Khi thêm tìm bằng vector (pgvector), hoặc khi đo thấy thời gian đọc và xếp hạng các
-đoạn được phép không còn nhỏ so với thời gian sinh.
+đoạn được phép không còn nhỏ so với thời gian sinh. Tìm bằng vector qua hàm SQL: [ADR 0080](0080-semantic-retrieval-pgvector.md).
 
 **Kiểm thử (kế hoạch, cùng dịch vụ).** CI chạy đường ống với mô hình giả trả JSON soạn sẵn: trả lời đúng, bịa số, mã câu lạ, viết lại câu
 trích, mô hình từ chối, quá giờ. Lệnh riêng `make assistant-eval` chạy bộ 22 câu của #114 với mô hình thật; kết quả

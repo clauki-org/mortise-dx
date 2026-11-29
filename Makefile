@@ -11,7 +11,7 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export \
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare \
   obs-up obs-down obs-check tenant-login
 
 help: ## Liệt kê các lệnh
@@ -88,6 +88,19 @@ simulate: ## Chạy bộ giả lập thiết bị demo, gửi số đo mỗi 5 g
 
 ai-up: env ## Chạy Ollama (profile ai), tải mô hình ghim trong core/ollama/models.txt và kiểm digest; lần đầu cần mạng
 	@scripts/ai.sh
+
+# Véc-tơ cho tìm theo nghĩa (ADR 0080): cài gói và seed đã tự tính khi mô hình sẵn sàng; lệnh này tính phần còn thiếu
+# hay lỗi thời, sau make ai-up hay sau khi đổi ASSISTANT_EMBED_MODEL.
+assistant-embed: env ## Tính véc-tơ còn thiếu của mọi đoạn văn bản bằng mô hình embedding đang cấu hình; cần make ai-up
+	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/app-deploy.py embed
+
+# So mô hình embedding ở riêng bước tìm đoạn, không gọi mô hình sinh (docs/assistant-eval.md). Mô hình st: chạy
+# sentence-transformers trên máy chạy lệnh, bản PyTorch chỉ CPU; mô hình ollama: cần lõi đang chạy và make ai-up.
+EMBED_MODELS ?= ollama:bge-m3:567m
+assistant-embed-compare: ## So mô hình embedding ở bước tìm đoạn: make assistant-embed-compare [EMBED_MODELS="ollama:bge-m3:567m st:<mô hình>[+pyvi][+e5]"]
+	@uv run --quiet --no-project --with pyyaml==6.0.3 \
+	  $(if $(findstring st:,$(EMBED_MODELS)),--index https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --with torch==2.15.0+cpu --with sentence-transformers==6.3.0 --with pyvi==0.1.1) \
+	  python scripts/assistant-embed-compare.py $(EMBED_MODELS)
 
 # Đo trợ lý hỏi văn bản bằng bộ câu hỏi có đáp án của gói (docs/assistant-eval.md); câu tới mô hình chờ từng câu một.
 # ONLY=<mã,...> chạy một phần, kết quả ghi là không đủ bộ.
