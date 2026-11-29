@@ -22,6 +22,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trợ lý hỏi văn bản tìm được đoạn theo nghĩa cùng từ khóa, vẫn chỉ trong đoạn người hỏi được xem: véc-tơ bge-m3 lưu trong
   pgvector, CSDL lọc tenant ngay trong câu tìm. Bật bằng `ASSISTANT_RETRIEVAL=hybrid`; mặc định vẫn là từ khóa tới khi
   có lượt đo; `make assistant-embed` tính véc-tơ ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)).
+
+- Kho văn bản của trợ lý hỏi văn bản ở gói cơ sở vật chất xã có thêm diện tích làm việc, sử dụng chung, chuyên dùng
+  (Điều 4 tới 7 NĐ 155/2025, phần sửa của NĐ 369/2026) và Phụ lục diện tích theo chức danh; dòng phụ lục cũ có tên
+  chức danh cấp xã được nạp, đánh dấu đã bị Phụ lục của NĐ 369 thay. Bộ câu đo thêm 20 câu có đáp án.
 - Hai mẫu cài `chinh-quyen` và `dien-mat-troi` cài thêm ba gói văn phòng Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị kèm
   dữ liệu demo của mỗi org; CI cài, kiểm rồi gỡ ba gói ([ADR 0074](docs/adr/0074-general-office-packages.md)).
 - **Gói bảng tin nội bộ** (`bulletin`): đăng thông báo, lịch công tác, sổ tay; tin phải đọc nằm ở "Tin cần đọc" của

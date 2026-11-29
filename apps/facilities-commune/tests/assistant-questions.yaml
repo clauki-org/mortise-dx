@@ -8,7 +8,8 @@
 # - direct: hỏi bằng chữ của văn bản;
 # - paraphrase: hỏi bằng từ thường ngày, khác chữ của văn bản ("công khai" thay cho "đăng tải");
 # - superseded: hỏi điều mà NĐ 369/2026 đã sửa hay bãi bỏ, đáp án là đoạn đang có hiệu lực;
-# - out-of-scope: văn bản không nói, kể cả câu gần chủ đề (diện tích của chủ tịch xã nằm ở Phụ lục, chưa nạp).
+# - out-of-scope: văn bản không nói, kể cả câu gần chủ đề (chức danh cấp xã thuộc bậc nào của Quy định 368-QĐ/TW
+#   nằm ở văn bản đó, chưa nạp).
 # Đáp án đọc từ nguyên văn trong knowledge/; sửa đoạn ở đó thì soát lại các câu trỏ tới nó (`--check` kiểm mã đoạn).
 
 assistant: assistant/ask-documents.yaml
@@ -146,6 +147,109 @@ questions:
     kind: superseded
     question: Khoản 5 Điều 3 Nghị định 155/2025/NĐ-CP còn hiệu lực không?
     expect: [nd-369-2026/art-10-cl-3]
+  - id: appendix-specialist
+    kind: direct
+    question: Chuyên viên và các chức danh tương đương được diện tích làm việc tối đa bao nhiêu m² mỗi người?
+    expect: [nd-369-2026/appx-row-10]
+    numbers: ["15"]
+  - id: appendix-senior-specialist
+    kind: direct
+    question: Chuyên viên chính được diện tích làm việc tối đa bao nhiêu m²?
+    expect: [nd-369-2026/appx-row-9]
+    numbers: ["20"]
+  - id: appendix-tier-5-6
+    kind: direct
+    question: >-
+      Chức danh tại Bậc 5, Bậc 6 Nhóm IV theo Quy định số 368-QĐ/TW được diện tích làm việc tối đa bao nhiêu m²?
+    expect: [nd-369-2026/appx-row-8]
+    numbers: ["30"]
+  - id: appendix-reception
+    kind: direct
+    question: Diện tích tối đa của chức danh từ STT 5 đến STT 8 trong Phụ lục có bao gồm diện tích tiếp khách không?
+    expect: [nd-369-2026/appx-notes]
+  - id: office-area-types
+    kind: direct
+    question: Diện tích nhà làm việc thuộc trụ sở làm việc bao gồm những loại diện tích nào?
+    expect: [nd-155-2025/art-4-cl-1]
+  - id: total-working-area
+    kind: direct
+    question: Tổng diện tích làm việc phục vụ công tác các chức danh được xác định trên cơ sở nào?
+    expect: [nd-155-2025/art-5-cl-2]
+  - id: shared-area-rooms
+    kind: direct
+    question: Diện tích sử dụng chung trong trụ sở làm việc gồm những phòng nào?
+    expect: [nd-155-2025/art-6-cl-1, nd-369-2026/art-6-cl-1]
+  - id: specialized-archive
+    kind: direct
+    question: Kho lưu trữ chuyên dụng có thuộc diện tích chuyên dùng không?
+    expect: [nd-155-2025/art-7-cl-1]
+  - id: everyday-contract-worker
+    kind: paraphrase
+    question: Người làm hợp đồng ở đơn vị sự nghiệp được chỗ làm việc rộng tối đa mấy mét vuông?
+    expect: [nd-369-2026/appx-row-10]
+    numbers: ["15"]
+  - id: everyday-senior-specialist
+    kind: paraphrase
+    question: Chuyên viên cao cấp ngồi phòng rộng tối đa mấy mét vuông?
+    expect: [nd-369-2026/appx-row-9]
+    numbers: ["20"]
+  - id: everyday-meeting-hall
+    kind: paraphrase
+    question: Hội trường, phòng họp của xã được tính vào loại diện tích nào?
+    expect: [nd-155-2025/art-6-cl-1]
+  # "Chuyên dùng" nằm ở câu dẫn của khoản (NĐ 155), điểm về rèn luyện thể chất ở đoạn NĐ 369 viết lại: trích đoạn
+  # nào cũng là căn cứ.
+  - id: everyday-gym
+    kind: paraphrase
+    question: Phòng tập thể dục cho cán bộ có được tính là diện tích chuyên dùng không?
+    expect: [nd-155-2025/art-7-cl-1, nd-369-2026/art-7-cl-1-pt-b]
+  - id: everyday-server-room
+    kind: paraphrase
+    question: Phòng đặt máy chủ, hạ tầng số của trụ sở được tính vào diện tích nào?
+    expect: [nd-155-2025/art-6-cl-1, nd-369-2026/art-6-cl-1]
+  - id: everyday-headcount
+    kind: paraphrase
+    question: Diện tích làm việc của cả cơ quan được tính theo số người nào?
+    expect: [nd-155-2025/art-5-cl-2]
+  # NĐ 155/2025 cho diện tích sử dụng chung tối đa 85% diện tích làm việc; NĐ 369/2026 nâng lên không quá 100%.
+  - id: amended-shared-ratio
+    kind: superseded
+    question: Diện tích sử dụng chung được tối đa bao nhiêu phần trăm tổng diện tích làm việc?
+    expect: [nd-369-2026/art-6-cl-2]
+    numbers: ["100"]
+  # Phụ lục II NĐ 155 ghi chủ tịch, phó chủ tịch UBND cấp xã 20 m²; Phụ lục của NĐ 369 thay nó, xếp theo nhóm, bậc của
+  # Quy định 368-QĐ/TW và không ghi tên chức danh cấp xã. Đáp án đúng là nói căn cứ xác định, không phải một con số.
+  - id: amended-commune-chairman
+    kind: superseded
+    question: Chủ tịch Ủy ban nhân dân xã được bao nhiêu m² diện tích làm việc?
+    expect: [nd-369-2026/art-10-cl-4, nd-369-2026/art-2-cl-1]
+  - id: amended-commune-vice-chairman
+    kind: superseded
+    question: Phó chủ tịch Ủy ban nhân dân xã được dùng bao nhiêu m² làm việc?
+    expect: [nd-369-2026/art-10-cl-4, nd-369-2026/art-2-cl-1]
+  - id: amended-local-appendix
+    kind: superseded
+    question: >-
+      Phụ lục II về diện tích làm việc của các chức danh thuộc địa phương của Nghị định 155/2025 còn áp dụng không?
+    expect: [nd-369-2026/art-10-cl-4]
+  # Bản sửa khoản 3 Điều 5 thêm điều kiện chức danh như nhau thì diện tích làm việc như nhau.
+  - id: amended-equal-posts
+    kind: superseded
+    question: >-
+      Thủ trưởng bố trí diện tích làm việc cho các chức danh như nhau, tính chất công việc như nhau thì có phải bằng
+      nhau không?
+    expect: [nd-369-2026/art-5]
+  # NĐ 155 giao Ủy ban nhân dân cấp tỉnh; bản sửa giao Chủ tịch Ủy ban nhân dân cấp tỉnh, được phân cấp.
+  - id: amended-specialized-authority
+    kind: superseded
+    question: >-
+      Ai quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ quan, tổ chức thuộc phạm vi quản lý của địa
+      phương?
+    expect: [nd-369-2026/art-7-cl-2]
+  - id: amended-official-lodging
+    kind: superseded
+    question: Diện tích lưu trú công vụ được bố trí cho những cán bộ, công chức nào?
+    expect: [nd-369-2026/art-7-cl-1-pt-b]
   - id: out-base-salary
     kind: out-of-scope
     question: Lương cơ sở hiện nay là bao nhiêu?
@@ -153,10 +257,6 @@ questions:
   - id: out-land-certificate
     kind: out-of-scope
     question: Thủ tục cấp sổ đỏ cho hộ gia đình gồm những bước nào?
-    refuse: true
-  - id: out-chairman-area
-    kind: out-of-scope
-    question: Chủ tịch Ủy ban nhân dân xã được bao nhiêu m² diện tích làm việc?
     refuse: true
   - id: out-penalty
     kind: out-of-scope
@@ -169,4 +269,16 @@ questions:
   - id: out-lease-excess
     kind: out-of-scope
     question: Phần diện tích vượt tiêu chuẩn, định mức có được cho thuê để thu tiền không?
+    refuse: true
+  - id: out-commune-tier
+    kind: out-of-scope
+    question: Chủ tịch Ủy ban nhân dân xã thuộc Bậc mấy Nhóm IV theo Quy định số 368-QĐ/TW?
+    refuse: true
+  - id: out-repair-budget
+    kind: out-of-scope
+    question: Kinh phí sửa chữa trụ sở làm việc của xã lấy từ nguồn nào?
+    refuse: true
+  - id: out-office-furniture
+    kind: out-of-scope
+    question: Phòng làm việc của chuyên viên được trang bị bàn ghế theo tiêu chuẩn nào?
     refuse: true

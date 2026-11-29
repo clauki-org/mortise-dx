@@ -1,12 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Văn bản cho trợ lý hỏi văn bản của gói (contracts/knowledge.schema.json, ADR 0021): Điều 3 của Nghị định
-# 155/2025/NĐ-CP. Bản gốc là bản quét có chữ ký số, không có lớp chữ: chữ lấy bằng OCR rồi soát từng dòng với ảnh
-# trang 2 và 3 của tệp đã băm. Khoản 2, 3 đã được Điều 2 NĐ 369/2026 sửa và khoản 5 đã bị Điều 10 khoản 3 NĐ 369
-# bãi bỏ, nên ba đoạn đó khai `superseded_by` (tệp nd-369-2026.yaml) để trợ lý không trích nội dung hết hiệu lực.
-# Số khoản nằm ở nhãn, không lặp ở đầu `text`.
-
+# Văn bản cho trợ lý hỏi văn bản của gói (contracts/knowledge.schema.json, ADR 0021): Điều 3 tới 7 và các dòng cấp
+# xã của Phụ lục II Nghị định 155/2025/NĐ-CP. Bản gốc là bản quét có chữ ký số, không có lớp chữ: chữ lấy bằng OCR
+# rồi soát từng dòng với ảnh trang 2 tới 6 và 17 của tệp đã băm. Số khoản, số điểm nằm ở nhãn, không lặp ở đầu `text`.
+#
+# Đoạn đã bị NĐ 369/2026 sửa, thay hay bãi bỏ khai `superseded_by` (tệp nd-369-2026.yaml) để trợ lý không trích
+# nội dung hết hiệu lực. `text` luôn chép đúng bản gốc, không ghép bản hợp nhất:
+# - khoản được viết lại cả khoản trỏ tới đoạn viết lại nó;
+# - điểm được viết lại tách thành đoạn riêng trỏ tới điểm mới; phần còn lại của khoản vẫn được tìm;
+# - khoản chỉ bị thay hay bỏ một cụm từ trỏ tới khoản của Điều 10 NĐ 369 nêu việc thay, bỏ đó;
+# - Phụ lục II bị Điều 10 khoản 4 NĐ 369 thay bằng Phụ lục mới (xếp theo nhóm, bậc của Quy định 368-QĐ/TW, không ghi
+#   tên chức danh cấp xã), nên mọi dòng trỏ tới khoản đó.
+# Một dòng của bảng thành một đoạn: ô "Chức danh" rồi ô "Diện tích tối đa (m²/người)", mỗi gạch đầu dòng trong ô một
+# dòng; nhãn nhắc lại mức diện tích như ở tệp nd-369-2026.yaml. Chỉ nạp STT 6 tới 10 là các dòng có chức danh cấp xã
+# hay chức danh chung; STT 1 tới 5 (trang 16) chỉ có chức danh trung ương, cấp tỉnh.
 id: nd-155-2025
 title: Nghị định 155/2025/NĐ-CP quy định tiêu chuẩn, định mức sử dụng trụ sở làm việc, cơ sở hoạt động sự nghiệp
 source:
@@ -76,3 +84,242 @@ passages:
     superseded_by:
       document: nd-369-2026
       passage: art-10-cl-3
+  - id: art-4-cl-1
+    label: Điều 4 khoản 1
+    text: >-
+      Diện tích nhà làm việc thuộc trụ sở làm việc bao gồm các loại diện tích sau đây:
+
+      a) Diện tích làm việc phục vụ công tác của các chức danh quy định tại Điều 5 Nghị định này;
+
+      b) Diện tích sử dụng chung quy định tại Điều 6 Nghị định này;
+
+      c) Diện tích chuyên dùng quy định tại Điều 7 Nghị định này.
+  - id: art-4-cl-2
+    label: Điều 4 khoản 2
+    text: >-
+      Diện tích đất thuộc trụ sở làm việc của cơ quan, tổ chức được xác định căn cứ diện tích nhà làm việc quy định
+      tại khoản 1 Điều này, quy hoạch sử dụng đất, quy hoạch xây dựng theo quy định của pháp luật về đất đai, pháp
+      luật về xây dựng và pháp luật khác có liên quan.
+    # Điều 10 khoản 2 điểm a NĐ 369 thay "quy hoạch xây dựng" bằng "quy hoạch đô thị và nông thôn".
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-2
+  - id: art-5-cl-1
+    label: Điều 5 khoản 1
+    text: >-
+      Tiêu chuẩn, định mức sử dụng diện tích làm việc phục vụ công tác các chức danh thuộc trung ương và địa phương
+      được quy định tại Phụ lục I, Phụ lục II kèm theo Nghị định này.
+    # Điều 10 khoản 2 điểm b NĐ 369 thay "Phụ lục I, Phụ lục II kèm theo Nghị định này" bằng "Phụ lục ban hành kèm
+    # theo Nghị định này".
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-2
+  - id: art-5-cl-2
+    label: Điều 5 khoản 2
+    text: >-
+      Tổng diện tích làm việc phục vụ công tác các chức danh được xác định trên cơ sở số lượng biên chế hoặc số người
+      làm việc được cấp có thẩm quyền giao, phê duyệt hoặc theo đề án vị trí làm việc được cơ quan, người có thẩm
+      quyền phê duyệt và số lượng người làm việc của đơn vị ký hợp đồng lao động không xác định thời hạn được cơ
+      quan, người có thẩm quyền quyết định theo quy định của pháp luật hoặc định hướng biên chế, số lượng người làm
+      việc xác định trong định hướng phát triển ngành, lĩnh vực đã được cơ quan, người có thẩm quyền phê duyệt (nếu
+      có) tại thời điểm xác định tiêu chuẩn, định mức.
+  - id: art-5-cl-3
+    label: Điều 5 khoản 3
+    text: >-
+      Căn cứ thiết kế và hiện trạng của trụ sở làm việc, Thủ trưởng cơ quan, tổ chức quyết định bố trí diện tích làm
+      việc cụ thể cho các chức danh cho phù hợp với tình hình thực tế, có thể cao hơn hoặc thấp hơn diện tích theo
+      tiêu chuẩn, định mức quy định tại Phụ lục I, Phụ lục II kèm theo Nghị định này nhưng bảo đảm tổng diện tích bố
+      trí cho các chức danh không vượt quá tổng diện tích làm việc được xác định theo quy định tại Phụ lục I, Phụ lục
+      II kèm theo Nghị định này.
+    superseded_by:
+      document: nd-369-2026
+      passage: art-5
+  # Điểm đ khoản 1 Điều 6 đã được Điều 6 khoản 1 NĐ 369 viết lại nên nằm ở đoạn riêng ngay sau đoạn này.
+  - id: art-6-cl-1
+    label: Điều 6 khoản 1, trừ điểm đ
+    text: >-
+      Diện tích sử dụng chung là diện tích sử dụng phục vụ hoạt động chung trong trụ sở làm việc của cơ quan, tổ
+      chức, gồm:
+
+      a) Phòng tiếp nhận và trả hồ sơ (bộ phận một cửa); phòng tiếp dân; phòng văn thư, đánh máy, hành chính, quản
+      trị; phòng nhân sao tài liệu;
+
+      b) Phòng tiếp khách (trong nước, quốc tế);
+
+      c) Hội trường, phòng họp;
+
+      d) Phòng lưu trữ, phòng hồ sơ, phòng tư liệu và sách;
+
+      e) Phòng thường trực, bảo vệ hoặc phòng bảo vệ có yêu cầu trực đêm; phòng truyền thống; phòng y tế; nhà ăn;
+      kho thiết bị, dụng cụ, văn phòng phẩm; sảnh, hành lang; ban công, lô gia; nơi thu gom giấy loại và rác thải;
+      nhà làm việc của đội xe; khu vệ sinh; diện tích phục vụ công tác phòng cháy, chữa cháy;
+
+      g) Diện tích sử dụng chung khác không thuộc diện tích quy định tại các điểm a, b, c, d, đ và e khoản này.
+  - id: art-6-cl-1-pt-dd
+    label: Điều 6 khoản 1 điểm đ
+    text: >-
+      Phòng trung tâm dữ liệu, phòng máy tính, quản trị mạng, phòng đặt thiết bị kỹ thuật, quản lý toà nhà;
+    superseded_by:
+      document: nd-369-2026
+      passage: art-6-cl-1
+  - id: art-6-cl-2
+    label: Điều 6 khoản 2
+    text: >-
+      Diện tích sử dụng chung quy định tại khoản 1 Điều này được xác định tối đa không quá 85% tổng diện tích làm
+      việc phục vụ công tác các chức danh của cơ quan, tổ chức và được phân bổ cho từng loại diện tích cụ thể quy định
+      tại các điểm a, b, c, d, đ, e và g khoản 1 Điều này.
+
+      Trường hợp sau khi phân bổ cho từng loại diện tích quy định tại khoản 1 Điều này mà diện tích của các phòng/bộ
+      phận có quy định cụ thể tại Tiêu chuẩn Xây dựng Việt Nam (công sở cơ quan hành chính nhà nước) thấp hơn so với
+      mức tối thiểu được quy định tại Tiêu chuẩn Xây dựng Việt Nam thì được áp dụng diện tích của phòng/bộ phận đó
+      theo mức tối thiểu quy định tại Tiêu chuẩn Xây dựng Việt Nam. Phần diện tích chênh lệch giữa diện tích được
+      phân bổ và diện tích tối thiểu theo Tiêu chuẩn Xây dựng Việt Nam được bổ sung vào diện tích sử dụng chung của
+      cơ quan, tổ chức.
+    superseded_by:
+      document: nd-369-2026
+      passage: art-6-cl-2
+  # Điểm a và điểm d khoản 1 Điều 7 đã được Điều 7 khoản 1 NĐ 369 viết lại nên nằm ở hai đoạn riêng sau đoạn này.
+  - id: art-7-cl-1
+    label: Điều 7 khoản 1, trừ điểm a, d
+    text: >-
+      Diện tích chuyên dùng là diện tích sử dụng để phục vụ hoạt động đặc thù của cơ quan, tổ chức, gồm:
+
+      b) Kho chuyên ngành như: Kho dự trữ quốc gia, kho bảo quản tiền, vàng, bạc, đá quý, kim loại quý, chứng từ có
+      giá, kho bảo quản vật chứng, kho bảo quản vật chứng đặc biệt, kho bảo quản các tài sản khác theo yêu cầu thực
+      hiện nhiệm vụ đặc thù của ngành;
+
+      c) Kho lưu trữ chuyên dụng (nếu có);
+
+      đ) Diện tích chuyên dùng khác không thuộc diện tích quy định tại các điểm a, b, c và d khoản này phục vụ nhiệm
+      vụ đặc thù của cơ quan, tổ chức (nếu có).
+  - id: art-7-cl-1-pt-a
+    label: Điều 7 khoản 1 điểm a
+    text: >-
+      Diện tích sử dụng cho hoạt động kiểm sát, xét xử, hỏi cung trong trụ sở của cơ quan tư pháp; diện tích giao
+      dịch của hệ thống ngân hàng nhà nước, kho bạc nhà nước;
+    superseded_by:
+      document: nd-369-2026
+      passage: art-7-cl-1-pt-a
+  - id: art-7-cl-1-pt-d
+    label: Điều 7 khoản 1 điểm d
+    text: >-
+      Nhà lưu trú công vụ phục vụ hoạt động nghiệp vụ đặc thù của ngành, diện tích rèn luyện thể chất của cán bộ,
+      công chức, viên chức, người lao động của cơ quan, tổ chức (nếu có);
+    superseded_by:
+      document: nd-369-2026
+      passage: art-7-cl-1-pt-b
+  - id: art-7-cl-2
+    label: Điều 7 khoản 2
+    text: >-
+      Căn cứ chức năng, nhiệm vụ, văn bản thể hiện nhiệm vụ đặc thù của cơ quan, tổ chức, nhu cầu sử dụng thực tế và
+      quy định khác có liên quan, cơ quan, người có thẩm quyền quyết định tiêu chuẩn, định mức diện tích chuyên dùng,
+      cụ thể như sau:
+
+      a) Chánh Văn phòng Trung ương Đảng quyết định hoặc phân cấp thẩm quyền quyết định đối với các cơ quan của Đảng
+      ở trung ương;
+
+      b) Ban Thường trực Ủy ban Trung ương Mặt trận Tổ quốc Việt Nam quyết định hoặc phân cấp thẩm quyền quyết định
+      đối với các cơ quan, tổ chức thuộc phạm vi quản lý;
+
+      c) Bộ trưởng, Thủ trưởng cơ quan ngang bộ, cơ quan thuộc Chính phủ, cơ quan khác ở trung ương (sau đây gọi là
+      Bộ trưởng, Thủ trưởng cơ quan trung ương) quyết định hoặc phân cấp thẩm quyền quyết định đối với các cơ quan,
+      tổ chức thuộc phạm vi quản lý;
+
+      d) Ban Thường vụ tỉnh uỷ, thành uỷ quyết định hoặc phân cấp thẩm quyền quyết định đối với cơ quan của Đảng ở
+      địa phương;
+
+      đ) Ủy ban nhân dân các tỉnh, thành phố trực thuộc trung ương (sau đây gọi là Ủy ban nhân dân cấp tỉnh) quyết
+      định hoặc phân cấp thẩm quyền quyết định theo Luật Tổ chức chính quyền địa phương, Luật khác có liên quan đối
+      với các cơ quan, tổ chức của địa phương; trừ trường hợp quy định tại điểm d khoản này.
+    superseded_by:
+      document: nd-369-2026
+      passage: art-7-cl-2
+  - id: art-7-cl-3
+    label: Điều 7 khoản 3
+    text: >-
+      Trường hợp bộ, cơ quan ngang bộ quản lý chuyên ngành đã quy định chi tiết hướng dẫn về tiêu chuẩn, định mức
+      diện tích chuyên dùng thuộc lĩnh vực quản lý nhà nước thì xác định diện tích chuyên dùng căn cứ quy định chi
+      tiết hướng dẫn của bộ, cơ quan ngang bộ quản lý chuyên ngành.
+    # Điều 10 khoản 3 điểm b NĐ 369 bỏ từ "đã" ở khoản này.
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-3
+  - id: art-7-cl-4
+    label: Điều 7 khoản 4
+    text: >-
+      Quyết định tiêu chuẩn, định mức diện tích chuyên dùng quy định tại khoản 2 Điều này được công khai trên Cổng
+      thông tin điện tử của Văn phòng Trung ương Đảng, Ủy ban Trung ương Mặt trận Tổ quốc Việt Nam, bộ, cơ quan trung
+      ương, tỉnh, thành phố trực thuộc trung ương.
+    # Điều 10 khoản 2 điểm c NĐ 369 thay danh sách cổng thông tin ở khoản này.
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-2
+  - id: appx-2-row-6
+    label: Phụ lục II, STT 6, tối đa 30 m²/người
+    text: >-
+      Chức danh:
+
+      - Phó Trưởng ban Đảng, cơ quan trực thuộc tỉnh ủy, thành ủy; Phó Chủ tịch Ủy ban Mặt trận Tổ quốc Việt Nam
+      tỉnh, thành phố trực thuộc trung ương; Thư ký bí thư tỉnh ủy, thành ủy;
+
+      - Phó giám đốc sở, phó trưởng các cơ quan, ban, ngành và tương đương thuộc địa phương; Ủy viên ủy ban kiểm tra
+      tỉnh ủy, thành ủy trực thuộc trung ương;
+
+      - Bí thư đảng ủy cấp xã và tương đương;
+
+      - Các chức danh, chức vụ tương đương.
+
+      Diện tích tối đa (m²/người): 30
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-4
+  - id: appx-2-row-7
+    label: Phụ lục II, STT 7, tối đa 20 m²/người
+    text: >-
+      Chức danh:
+
+      - Phó bí thư đảng uỷ cấp xã và tương đương; Chủ tịch Hội đồng nhân dân, Ủy ban nhân dân cấp xã;
+
+      - Phó Chủ tịch Hội đồng nhân dân, Phó Chủ tịch Ủy ban nhân dân cấp xã; Chủ tịch Ủy ban Mặt trận Tổ quốc cấp xã;
+
+      - Trưởng phòng, Phó trưởng phòng và tương đương các ban, cơ quan thuộc tỉnh ủy, thành ủy, văn phòng Hội đồng
+      nhân dân, văn phòng Ủy ban nhân dân tỉnh, thành phố;
+
+      - Trưởng phòng, Phó trưởng phòng và tương đương của sở, các cơ quan, ban, ngành cấp tỉnh;
+
+      - Chuyên viên cao cấp, chuyên viên chính và tương đương của sở, các cơ quan, ban, ngành cấp tỉnh, cấp xã;
+
+      - Các chức danh, chức vụ tương đương.
+
+      Diện tích tối đa (m²/người): 20
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-4
+  - id: appx-2-row-8
+    label: Phụ lục II, STT 8, tối đa 18 m²/người
+    text: >-
+      Chức danh: Trưởng phòng, Phó trưởng phòng, ban, cơ quan và tương đương cấp xã.
+
+      Diện tích tối đa (m²/người): 18
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-4
+  - id: appx-2-row-9
+    label: Phụ lục II, STT 9, tối đa 15 m²/người
+    text: >-
+      Chức danh: Chuyên viên và các chức danh tương đương thuộc địa phương (bao gồm cả công chức cấp xã).
+
+      Diện tích tối đa (m²/người): 15
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-4
+  - id: appx-2-row-10
+    label: Phụ lục II, STT 10, tối đa 10 m²/người
+    text: >-
+      Chức danh: Cá nhân ký hợp đồng lao động theo quy định của Chính phủ về hợp đồng đối với một số loại công việc
+      trong cơ quan hành chính, đơn vị sự nghiệp công lập.
+
+      Diện tích tối đa (m²/người): 10
+    superseded_by:
+      document: nd-369-2026
+      passage: art-10-cl-4

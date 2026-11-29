@@ -23,8 +23,8 @@ rules:
 # Vai trò của bước quyết định trong quy trình rà soát, theo từng xã (ADR 0028); bộ cài chỉ thêm dòng chưa có.
 authorities:
   - authorities/facilities-review.yaml
-# Văn bản cho trợ lý hỏi văn bản (ADR 0021): Điều 3 NĐ 155/2025 và các điều của NĐ 369/2026 sửa, bổ sung điều đó;
-# nguồn, mã băm và cách soát chữ ở README của gói.
+# Văn bản cho trợ lý hỏi văn bản (ADR 0021): Điều 3 tới 7 và phụ lục diện tích theo chức danh của NĐ 155/2025, cùng
+# các điều của NĐ 369/2026 sửa, bổ sung, thay chúng; nguồn, mã băm và cách soát chữ ở README của gói.
 knowledge:
   - knowledge/nd-155-2025.yaml
   - knowledge/nd-369-2026.yaml

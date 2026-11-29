@@ -95,22 +95,31 @@ chặn, và nhật ký câu hỏi không chứa dòng dữ liệu.
 
 Mục menu "Hỏi văn bản" (`ask-documents`, `assistant/ask-documents.yaml`,
 [ADR 0021](../../docs/adr/0021-document-assistant.md)) trả lời bằng câu trích nguyên văn của hai văn bản ở
-`knowledge/`, mỗi đoạn là một khoản:
+`knowledge/`, mỗi đoạn là một khoản, một điểm được sửa riêng, hay một dòng của phụ lục:
 
 | Tệp | Văn bản | Các đoạn |
 |---|---|---|
-| `nd-155-2025.yaml` | NĐ 155/2025/NĐ-CP | Điều 3 khoản 1 tới 5 |
-| `nd-369-2026.yaml` | NĐ 369/2026/NĐ-CP | Điều 2 khoản 1, 2 (sửa khoản 2, 3 Điều 3 NĐ 155); Điều 3 (Điều 3a khoản 1 tới 4 bổ sung vào NĐ 155); Điều 4 (Điều 3b khoản 1 tới 4); Điều 10 khoản 3; Điều 11 khoản 1 |
+| `nd-155-2025.yaml` | NĐ 155/2025/NĐ-CP | Điều 3 tới 7; Phụ lục II STT 6 tới 10 (các dòng có chức danh cấp xã) |
+| `nd-369-2026.yaml` | NĐ 369/2026/NĐ-CP | Điều 2 khoản 1, 2 (sửa khoản 2, 3 Điều 3 NĐ 155); Điều 3 (Điều 3a khoản 1 tới 4 bổ sung vào NĐ 155); Điều 4 (Điều 3b khoản 1 tới 4); Điều 5, 6, 7 (sửa Điều 5, 6, 7 NĐ 155); Điều 10 khoản 2 tới 4; Điều 11 khoản 1; Phụ lục STT 1 tới 10 và Ghi chú |
 
 Điều 3a, 3b chỉ có nguyên văn trong NĐ 369, nên nằm ở văn bản NĐ 369 cho khớp mã băm của tệp đó; nhãn đoạn ghi điều,
-khoản của NĐ 155 mà đoạn trở thành. Khoản 2, 3 Điều 3 NĐ 155 khai `superseded_by` trỏ tới Điều 2 khoản 1, 2 NĐ 369;
-khoản 5 bị bãi bỏ, không có đoạn nào viết lại, nên trỏ tới Điều 10 khoản 3 NĐ 369 là khoản bãi bỏ nó. Trợ lý không
-trích ba đoạn đó. Chưa nạp: phụ lục của hai nghị định, Điều 12 (chuyển tiếp) NĐ 369 và NĐ 186/2025.
+khoản của NĐ 155 mà đoạn trở thành. Đoạn của NĐ 155 đã hết hiệu lực khai `superseded_by` và trợ lý không trích:
+
+- khoản hay điểm được NĐ 369 viết lại trỏ tới đoạn viết lại nó; điểm được sửa riêng (Điều 6 khoản 1 điểm đ, Điều 7
+  khoản 1 điểm a, d) tách thành đoạn riêng để phần còn lại của khoản vẫn được trích;
+- khoản chỉ bị thay hay bỏ một cụm từ (Điều 4 khoản 2, Điều 5 khoản 1, Điều 7 khoản 3, 4) và khoản 5 Điều 3 bị bãi
+  bỏ trỏ tới khoản của Điều 10 NĐ 369 nêu việc đó;
+- các dòng Phụ lục II trỏ tới Điều 10 khoản 4 NĐ 369, khoản thay Phụ lục I, II bằng Phụ lục mới. Phụ lục mới xếp
+  theo nhóm, bậc của Quy định 368-QĐ/TW và không ghi tên chức danh cấp xã; văn bản đang có hiệu lực trong kho không có
+  số m² cho chủ tịch, phó chủ tịch xã, chỉ có căn cứ xác định (khoản thay phụ lục, Điều 3 khoản 2 sửa bởi NĐ 369).
+
+Chưa nạp: Điều 1, 2, 8 tới 15 NĐ 155 và Phụ lục I, Phụ lục II STT 1 tới 5 (chức danh trung ương, cấp tỉnh); Điều 1,
+8, 9, Điều 10 khoản 1, Điều 12 (chuyển tiếp) NĐ 369; Quy định 368-QĐ/TW và NĐ 186/2025.
 
 Nguồn là tệp PDF trên datafiles.chinhphu.vn ghi ở `source.url`, tải ngày 2026-11-27; `source.sha256` là SHA-256 của
 tệp tải về. Hai tệp là bản quét có chữ ký số, không có lớp chữ: chữ lấy bằng `pdftoppm` và `tesseract -l vie`, rồi
-soát từng dòng với ảnh trang 300 dpi (NĐ 155 trang 2, 3; NĐ 369 trang 1 tới 7, 12, 13), sửa lỗi dấu, số và ký hiệu
-của OCR theo ảnh. Phần sửa đổi trong bản gốc đặt trong ngoặc kép; `text` bỏ ngoặc kép bao ngoài và số khoản ở đầu
+soát từng dòng với ảnh trang 300 dpi (NĐ 155 trang 2 tới 6, 16, 17; NĐ 369 trang 1 tới 9, 12, 13, 15, 16), sửa lỗi dấu,
+số và ký hiệu của OCR theo ảnh; ô diện tích của bảng đọc từ ảnh, không lấy từ OCR. Phần sửa đổi trong bản gốc đặt trong ngoặc kép; `text` bỏ ngoặc kép bao ngoài và số khoản ở đầu
 (số nằm ở nhãn); "m" kèm số 2 viết trên được ghi là "m²".
 
 ## Bảng điều hành
