@@ -62,10 +62,10 @@ describe("TableScroll", () => {
     expect(html).toContain('tabindex="0"');
   });
 
-  it("giá trị trống là gạch mờ, trình đọc màn hình đọc Chưa có", () => {
+  it("giá trị trống là chữ Chưa có mờ, không có gạch", () => {
     const html = render(<Blank />);
-    expect(html).toMatch(/aria-hidden="true"[^>]*>—</);
     expect(html).toContain("Chưa có");
+    expect(html).not.toContain("—");
   });
 
   it("mã ngắn không xuống dòng, câu có khoảng trắng thì được", () => {

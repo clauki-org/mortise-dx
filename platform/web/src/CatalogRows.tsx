@@ -26,7 +26,7 @@ import { rowPath } from "./menu";
 import { StatusBadge } from "./StatusBadge";
 import { Blank, keepTogether, TableScroll } from "./TableScroll";
 
-/** Một giá trị của dòng: nhãn có màu khi gói khai tone cho lựa chọn đó, không thì chữ, trống thì gạch mờ. */
+/** Một giá trị của dòng: nhãn có màu khi gói khai tone cho lựa chọn đó, không thì chữ, trống thì chữ mờ "Chưa có". */
 export function CellValue({ field, value }: { field: Field; value: unknown }) {
   const text = display(field, value);
   if (text === "") return <Blank />;

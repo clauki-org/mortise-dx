@@ -238,10 +238,10 @@ test("cán bộ xã Thanh Đông xuất danh mục cơ sở ra CSV, Excel và PD
     expect(data).toHaveLength(count);
 
     // Trang đầu trên màn hình khớp từng ô với 20 dòng đầu của tệp; riêng tên bắt đầu bằng "=" có thêm dấu '. Ô trống
-    // trên màn hình là gạch mờ kèm chữ ẩn "Chưa có" cho trình đọc màn hình (TableScroll.tsx), trong tệp là ô rỗng.
+    // trên màn hình là chữ mờ "Chưa có" (TableScroll.tsx), trong tệp là ô rỗng.
     expect(screen).toHaveLength(20);
     const shown = screen.map((cells) =>
-      cells.map((cell) => (cell === "—Chưa có" ? "" : /^[=+\-@]/.test(cell) ? `'${cell}` : cell)),
+      cells.map((cell) => (cell === "Chưa có" ? "" : /^[=+\-@]/.test(cell) ? `'${cell}` : cell)),
     );
     expect(data.slice(0, 20)).toEqual(shown);
     expect(data.some((line) => line[1]?.startsWith("'=Trụ sở kiểm thử, "))).toBe(true);
