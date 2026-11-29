@@ -71,12 +71,16 @@ sed -i '/^ASSISTANT_RETRIEVAL=/d; /^ASSISTANT_HYBRID_WEIGHT=/d' .env && make up
 ```
 
 `make up` dựng lại container assistant khi `.env` đổi. Ba lượt ghi ba tệp khác tên: `<ngày>-qwen3.5-4b`,
-`<ngày>-qwen3.5-4b-hybrid-w1`, `<ngày>-qwen3.5-4b-hybrid-w0.5`; tệp ghi kèm cách tìm, trọng số và ngưỡng đọc từ `.env`.
+`<ngày>-qwen3.5-4b-hybrid-w1-t0.5`, `<ngày>-qwen3.5-4b-hybrid-w0.5-t0.5`; tệp ghi kèm cách tìm, trọng số và ngưỡng đọc
+từ `.env`. Đoạn nạp hay sửa lúc chưa có mô hình chưa có véc-tơ, và ở cách tìm kết hợp nó không được tìm thấy (trợ lý
+chỉ quay về từ khóa khi không đoạn nào có véc-tơ): chạy `make assistant-embed` trước mỗi lượt đo.
 Lượt theo nghĩa chỉ tính khi trợ lý thật sự tìm theo nghĩa: sau lượt 2 và 3, `docker compose logs assistant | grep
 "tìm theo từ khóa"` phải không có dòng nào; có dòng thì trợ lý đã quay về từ khóa (thiếu mô hình hay véc-tơ) và lượt
 đó là lượt từ khóa. Ngưỡng của điểm trộn là `ASSISTANT_HYBRID_MIN_SCORE` (mặc định 0,5, chưa đo), đổi trong `.env` như
 trên. Số cần xem cùng số trích đúng là số câu ngoài phạm vi bị từ chối đúng: độ tương đồng gần như luôn dương, nên
-ngưỡng thấp đưa câu ngoài văn bản tới mô hình. Chỉ đổi mặc định khi lượt kết hợp không kém lượt 2026-11-28 ở cả hai số.
+ngưỡng thấp đưa câu ngoài văn bản tới mô hình. Với trọng số 0,5 và ngưỡng 0,5, đoạn cần điểm từ khóa cộng độ tương
+đồng từ 1 trở lên, chặt hơn ngưỡng 0,35 của từ khóa khi độ tương đồng dưới 0,65; lượt 3 vì vậy có thể chỉ đo ngưỡng.
+Nên chạy thêm vài ngưỡng (ví dụ `ASSISTANT_HYBRID_MIN_SCORE=0.4`, `0.3`) với cùng trọng số; mỗi ngưỡng một tệp. Chỉ đổi mặc định khi lượt kết hợp không kém lượt 2026-11-28 ở cả hai số.
 
 ## Cách chấm
 

@@ -99,4 +99,9 @@ theo [assistant-eval.md](../assistant-eval.md) không kém lượt 2026-11-28, n
 - Điểm trộn chỉ thấy k ứng viên theo nghĩa: đoạn khớp từ khóa mà xa nghĩa nằm ngoài k thì không được xét. Lượt đo cho
   biết k và `w` có cần đổi không.
 - Ngưỡng 0,5 và trọng số 0,5 là điểm xuất phát, chưa đo.
+- Ở cách tìm kết hợp, đoạn chưa có véc-tơ của mô hình đang cấu hình (nạp hay sửa lúc thiếu mô hình) không được tìm
+  thấy; trợ lý chỉ quay về từ khóa khi không đoạn nào được hỏi có véc-tơ. Nạp văn bản lúc thiếu mô hình thì chạy
+  `make assistant-embed` sau `make ai-up`.
+- Câu hỏi chờ tính véc-tơ tối đa `ASSISTANT_EMBED_TIMEOUT_SECONDS`, quá giờ thì tìm theo từ khóa, để tổng thời gian
+  vẫn dưới thời gian chờ của cổng.
 - Tenant tạo sau khi cài gói nhận đoạn và véc-tơ khi chạy lại `make app-install`, như ADR 0021.

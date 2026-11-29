@@ -843,7 +843,9 @@ check "Nguồn dữ liệu: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca k
 result=$(sql -f - <platform/schema/tests/knowledge_search.sql 2>&1 >/dev/null) && status=qua || status=lỗi
 check "Tìm theo nghĩa: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
 [[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
+# Xóa trước khi ghi: lần chạy trước dừng giữa chừng thì dòng thử còn lại.
 sql >/dev/null <<'SQL'
+DELETE FROM platform.knowledge_documents WHERE app = 'smoke-search';
 INSERT INTO platform.knowledge_documents (tenant_id, app, document_id, title, source_url, source_sha256, retrieved)
 VALUES ('xa-a', 'smoke-search', 'private', 'Văn bản riêng thử', 'https://example.invalid/', 'x', '2026-11-29');
 INSERT INTO platform.knowledge_passages (tenant_id, app, document_id, passage_id, position, label, text)
@@ -853,14 +855,15 @@ INSERT INTO platform.knowledge_passage_embeddings
 VALUES ('xa-a', 'smoke-search', 'private', 'secret', 'smoke-fixed', 'sha256:smoke',
         platform.passage_content_sha256('Điều 1', 'Đoạn riêng của xã A.'), 3, '[0,0,1]');
 SQL
-search_query=$(jq -nc --arg q '{ platform_search_passages(args: {query_vector: "[0,0,1]", model: "smoke-fixed",
-  model_digest: "sha256:smoke", app: "smoke-search", documents: ["private"], k: 5}) { tenant_id passage { passage_id } } }' \
-  '{query: $q}')
+# Cùng dạng biến với trợ lý (app/semantic.py): véc-tơ là chuỗi, documents là jsonb.
+search_query=$(jq -nc --arg q 'query($v: String!, $d: jsonb!) { platform_search_passages(args: {query_vector: $v,
+  model: "smoke-fixed", model_digest: "sha256:smoke", app: "smoke-search", documents: $d, k: 5})
+  { tenant_id passage { passage_id } } }' '{query: $q, variables: {v: "[0,0,1]", d: ["private"]}}')
 for pair in "user.a [[\"xa-a\",\"secret\"]]" "user.b []"; do
   read -r user wanted <<<"$pair"
   found=$(curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $(token "$user")" \
     -H 'Content-Type: application/json' -d "$search_query" \
-    | jq -c '[.data.platform_search_passages[] | [.tenant_id, .passage.passage_id]]')
+    | jq -c '[.data.platform_search_passages[] | [.tenant_id, .passage.passage_id]]') || found="lỗi gọi GraphQL"
   check "Tìm theo nghĩa qua cổng: $user chỉ nhận đoạn của tenant mình" "$found" "$wanted"
 done
 sql -c "DELETE FROM platform.knowledge_documents WHERE app = 'smoke-search'" >/dev/null

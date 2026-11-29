@@ -245,11 +245,10 @@ def write(report: dict, out: str) -> None:
     model = (
         (meta_["models"][0]["name"] if meta_["models"] else "no-model").replace(":", "-").replace("/", "-")
     )
-    # Ba cách tìm đo cùng ngày không ghi đè nhau: lượt kết hợp mang đuôi cách tìm và trọng số.
+    # Các cách tìm đo cùng ngày không ghi đè nhau: lượt kết hợp mang đuôi cách tìm, trọng số và ngưỡng.
     chosen = retrieval()
-    mode = (
-        "" if chosen["ASSISTANT_RETRIEVAL"] == "keyword" else f"-hybrid-w{chosen['ASSISTANT_HYBRID_WEIGHT']}"
-    )
+    weight, threshold = chosen["ASSISTANT_HYBRID_WEIGHT"], chosen["ASSISTANT_HYBRID_MIN_SCORE"]
+    mode = "" if chosen["ASSISTANT_RETRIEVAL"] == "keyword" else f"-hybrid-w{weight}-t{threshold}"
     stem = f"{meta_['date'][:10]}-{model}{mode}{'' if meta_['complete'] else '-partial'}"
     for suffix, text in (
         (".json", json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
