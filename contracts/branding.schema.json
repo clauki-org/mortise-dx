@@ -90,11 +90,48 @@
           "pattern": "\\S"
         },
         "note": {
-          "description": "Một dòng ở chân trang, sau \"Vận hành trên Mortise DX\"; mẫu cài demo ghi dữ liệu là hư cấu.",
+          "description": "Một dòng ở chân trang của trang chào và cuối trang đăng nhập, đứng riêng cạnh \"Vận hành trên Mortise DX\". Không ghi thì không có dòng nào.",
           "type": "string",
           "minLength": 1,
           "maxLength": 120,
           "pattern": "\\S"
+        },
+        "tagline": {
+          "description": "Khẩu hiệu một dòng: tiêu đề của trang chào và dòng dưới tên org ở trang đăng nhập. Không ghi thì trang chào ghi \"Chào mừng đến với\" và tên ngắn.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "highlights": {
+          "description": "Tối đa ba điểm nổi bật dưới phần chào. Không ghi thì trang hiện ba điểm cố định của nền tảng.",
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text"],
+            "properties": {
+              "title": {
+                "description": "Tên điểm.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "pattern": "\\S"
+              },
+              "text": {
+                "description": "Một câu giải thích.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 140,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "illustration": {
+          "description": "Hình minh họa trên bìa trang chào và cột trái trang đăng nhập, chọn trong bộ đóng gói cùng giao diện và theme đăng nhập. Không ghi là geometric.",
+          "enum": ["geometric", "horizon", "landscape"]
         },
         "contacts": {
           "description": "Dòng liên hệ, ví dụ địa chỉ, điện thoại, thư điện tử. Hiện thành chữ, không thành liên kết.",
