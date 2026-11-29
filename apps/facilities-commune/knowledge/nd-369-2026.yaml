@@ -2,11 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Văn bản cho trợ lý hỏi văn bản của gói (contracts/knowledge.schema.json, ADR 0021): các điều của Nghị định
-# 369/2026/NĐ-CP sửa Điều 3, bổ sung Điều 3a, 3b vào NĐ 155/2025 và nói ngày hiệu lực. Điều 3a, 3b chỉ có nguyên văn
-# trong tệp NĐ 369 nên nằm ở văn bản này, khớp `source.sha256` của tệp đó; nhãn ghi điều, khoản của NĐ 155 mà đoạn
-# đó trở thành. Bản gốc là bản quét có chữ ký số: chữ lấy bằng OCR rồi soát từng dòng với ảnh trang 1 tới 7, 12 và
-# 13. Phần sửa đổi trong bản gốc nằm trong ngoặc kép; `text` bỏ ngoặc kép bao ngoài và số khoản ở đầu (số nằm ở nhãn).
-
+# 369/2026/NĐ-CP sửa Điều 3, 5, 6, 7, bổ sung Điều 3a, 3b vào NĐ 155/2025, thay cụm từ và phụ lục, nói ngày hiệu lực,
+# cùng Phụ lục mới về diện tích làm việc theo chức danh. Phần sửa, bổ sung chỉ có nguyên văn trong tệp NĐ 369 nên
+# nằm ở văn bản này, khớp `source.sha256` của tệp đó; nhãn ghi điều, khoản của NĐ 155 mà đoạn đó trở thành. Bản gốc
+# là bản quét có chữ ký số: chữ lấy bằng OCR rồi soát từng dòng với ảnh trang 1 tới 9, 12, 13, 15 và 16. Phần sửa
+# đổi trong bản gốc nằm trong ngoặc kép; `text` bỏ ngoặc kép bao ngoài và số khoản, số điểm ở đầu (số nằm ở nhãn).
+# Một dòng của Phụ lục thành một đoạn: ô "Chức danh" rồi ô "Diện tích tối đa (m²/người)", mỗi gạch đầu dòng trong ô
+# một dòng; Ghi chú dưới bảng là một đoạn. Nhãn của dòng nhắc lại mức diện tích: trợ lý tách đoạn thành câu ở dấu
+# hai chấm và xuống dòng, nên ô diện tích thành câu riêng; số trong nhãn được tính là căn cứ, nhờ vậy câu trả lời
+# trích dòng chức danh vẫn qua bước kiểm số.
 id: nd-369-2026
 title: Nghị định 369/2026/NĐ-CP sửa đổi, bổ sung một số điều của Nghị định 155/2025/NĐ-CP
 source:
@@ -229,6 +233,126 @@ passages:
 
       đ) Việc rà soát để xử lý trong các trường hợp quy định tại các điểm a, b, c và d khoản này được thực hiện
       theo quy định tại các khoản 1, 2 và 3 Điều 3a Nghị định này.
+  - id: art-5
+    label: Điều 5, sửa khoản 3 Điều 5 NĐ 155/2025
+    text: >-
+      Căn cứ diện tích thực tế, thiết kế, hiện trạng của trụ sở làm việc, Thủ trưởng cơ quan, tổ chức quyết định bố
+      trí diện tích làm việc cụ thể cho từng chức danh cho phù hợp với tình hình thực tế, có thể cao hơn hoặc thấp
+      hơn diện tích theo tiêu chuẩn, định mức quy định tại Phụ lục ban hành kèm theo Nghị định này nhưng bảo đảm các
+      chức danh như nhau và tính chất công việc của các chức danh đó như nhau thì có diện tích làm việc như nhau và
+      tổng diện tích bố trí cho các chức danh không vượt quá tổng diện tích làm việc được xác định theo quy định tại
+      Phụ lục ban hành kèm theo Nghị định này (không bao gồm diện tích làm việc bố trí cho các chức danh quy định tại
+      số thứ tự 01 và số thứ tự 02 Phụ lục ban hành kèm theo Nghị định này).
+  - id: art-6-cl-1
+    label: Điều 6 khoản 1, sửa điểm đ khoản 1 Điều 6 NĐ 155/2025
+    text: >-
+      Phòng trung tâm dữ liệu, quản trị mạng, phòng đặt thiết bị kỹ thuật, phòng phục vụ hạ tầng số, điều khiển
+      thông minh và các phòng khác phục vụ việc quản lý, vận hành tòa nhà;
+  - id: art-6-cl-2
+    label: Điều 6 khoản 2, sửa khoản 2 Điều 6 NĐ 155/2025
+    text: >-
+      Diện tích sử dụng chung quy định tại khoản 1 Điều này được xác định như sau:
+
+      a) Không quá 100% tổng diện tích làm việc phục vụ công tác các chức danh của cơ quan, tổ chức hoặc tổng diện
+      tích làm việc phục vụ công tác các chức danh của các cơ quan, tổ chức trong trường hợp các cơ quan, tổ chức này
+      được bố trí trong cùng một trụ sở làm việc, cơ sở hoạt động sự nghiệp và được phân bổ cho từng loại diện tích
+      cụ thể quy định tại các điểm a, b, c, d, đ, e và g khoản 1 Điều này; việc quản lý phần diện tích sử dụng chung
+      trong trường hợp bố trí nhiều cơ quan, tổ chức trong cùng một trụ sở làm việc được thực hiện theo quy định tại
+      khoản 6 Điều 6 Nghị định số 186/2025/NĐ-CP ngày 01 tháng 7 năm 2025 của Chính phủ quy định chi tiết một số điều
+      của Luật Quản lý, sử dụng tài sản công, trừ trường hợp quy định tại điểm b khoản này.
+
+      b) Trường hợp sau khi phân bổ cho từng loại diện tích quy định tại khoản 1 Điều này mà diện tích của các
+      phòng/bộ phận thấp hơn so với mức tối thiểu được quy định cụ thể tại Tiêu chuẩn quốc gia (Công sở cơ quan hành
+      chính nhà nước - Yêu cầu thiết kế) thì được áp dụng diện tích của phòng/bộ phận đó theo mức tối thiểu quy định
+      tại Tiêu chuẩn quốc gia. Phần diện tích chênh lệch giữa diện tích được phân bổ và diện tích tối thiểu theo Tiêu
+      chuẩn quốc gia được bổ sung vào diện tích sử dụng chung của cơ quan, tổ chức. Trong trường hợp này, diện tích
+      sử dụng chung được xác định bằng (=) diện tích quy định tại điểm a khoản này cộng (+) phần diện tích chênh lệch
+      giữa diện tích được phân bổ và diện tích tối thiểu theo Tiêu chuẩn quốc gia.
+  # Điều 7 khoản 1 NĐ 369 sửa hai điểm của khoản 1 Điều 7 NĐ 155; mỗi điểm một đoạn.
+  - id: art-7-cl-1-pt-a
+    label: Điều 7 khoản 1 điểm a, sửa điểm a khoản 1 Điều 7 NĐ 155/2025
+    text: >-
+      Diện tích sử dụng cho hoạt động kiểm sát, xét xử, hỏi cung trong trụ sở của cơ quan tư pháp; diện tích giao
+      dịch của hệ thống ngân hàng nhà nước, kho bạc nhà nước; phòng thí nghiệm, kho mẫu vật, khu xử lý kỹ thuật
+      chuyên ngành;
+  - id: art-7-cl-1-pt-b
+    label: Điều 7 khoản 1 điểm b, sửa điểm d khoản 1 Điều 7 NĐ 155/2025
+    text: >-
+      Diện tích rèn luyện thể chất của cán bộ, công chức, viên chức, người lao động của cơ quan, tổ chức (nếu có);
+      diện tích lưu trú công vụ phục vụ hoạt động nghiệp vụ đặc thù của ngành, diện tích lưu trú công vụ của cán bộ,
+      công chức, viên chức, người lao động được điều động, luân chuyển, biệt phái trong một thời hạn nhất định tại cơ
+      quan, tổ chức, bao gồm cả đối tượng được sử dụng nhà ở công vụ theo quy định của pháp luật về nhà ở nhưng địa
+      phương không có quỹ nhà ở công vụ phù hợp để bố trí; trường hợp địa phương có quỹ nhà ở công vụ phù hợp để bố
+      trí cho các đối tượng được sử dụng nhà ở công vụ thì không bố trí trong diện tích lưu trú công vụ.
+  - id: art-7-cl-2
+    label: Điều 7 khoản 2, sửa khoản 2 Điều 7 NĐ 155/2025
+    text: >-
+      Căn cứ chức năng, nhiệm vụ được giao, phạm vi, đối tượng quản lý, văn bản thể hiện nhiệm vụ đặc thù của cơ
+      quan, tổ chức, nhu cầu sử dụng thực tế và quy định khác có liên quan (nếu có), cơ quan, người có thẩm quyền
+      quyết định tiêu chuẩn, định mức diện tích chuyên dùng. Thẩm quyền quyết định được quy định như sau:
+
+      a) Chánh Văn phòng Trung ương Đảng quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ quan của
+      Đảng ở trung ương.
+
+      b) Giám đốc Học viện Chính trị quốc gia Hồ Chí Minh quyết định tiêu chuẩn, định mức diện tích chuyên dùng của
+      các cơ quan thuộc phạm vi quản lý.
+
+      c) Chủ nhiệm Văn phòng Chủ tịch nước quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ quan
+      thuộc phạm vi quản lý.
+
+      d) Bộ trưởng, Chủ nhiệm Văn phòng Chính phủ quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ
+      quan thuộc phạm vi quản lý, bao gồm Văn phòng Đảng ủy Chính phủ.
+
+      đ) Bộ trưởng, Thủ trưởng cơ quan ngang bộ quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ
+      quan, tổ chức thuộc phạm vi quản lý.
+
+      e) Tổng Thư ký Quốc hội - Chủ nhiệm Văn phòng Quốc hội quyết định tiêu chuẩn, định mức diện tích chuyên dùng
+      của các cơ quan của Quốc hội, Văn phòng Quốc hội, Văn phòng Đảng ủy Quốc hội.
+
+      g) Chánh án Tòa án nhân dân tối cao, Viện trưởng Viện Kiểm sát nhân dân tối cao, Tổng Kiểm toán nhà nước quyết
+      định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ quan thuộc phạm vi quản lý.
+
+      h) Ban Thường trực Ủy ban Mặt trận Tổ quốc Việt Nam các cấp quyết định tiêu chuẩn, định mức diện tích chuyên
+      dùng của các cơ quan, tổ chức thuộc phạm vi quản lý (bao gồm các tổ chức chính trị - xã hội trực thuộc Mặt trận
+      Tổ quốc Việt Nam, Văn phòng Đảng ủy Mặt trận Tổ quốc, các đoàn thể Trung ương).
+
+      i) Ban Thường vụ tỉnh ủy, thành ủy quyết định tiêu chuẩn, định mức diện tích chuyên dùng của cơ quan của Đảng
+      thuộc phạm vi quản lý; không bao gồm Đảng ủy Ủy ban nhân dân cấp tỉnh.
+
+      k) Thường trực Hội đồng nhân dân cấp tỉnh quyết định tiêu chuẩn, định mức diện tích chuyên dùng của Văn phòng
+      Đoàn đại biểu Quốc hội và Hội đồng nhân dân cấp tỉnh.
+
+      l) Chủ tịch Ủy ban nhân dân cấp tỉnh quyết định tiêu chuẩn, định mức diện tích chuyên dùng của các cơ quan, tổ
+      chức thuộc phạm vi quản lý của địa phương, bao gồm Đảng ủy Ủy ban nhân dân cấp tỉnh; trừ trường hợp quy định
+      tại các điểm h, i và k khoản này.
+
+      m) Cơ quan, người có thẩm quyền quy định tại các điểm d, đ và l khoản này được phân cấp thẩm quyền quyết định,
+      cơ quan, người có thẩm quyền quy định tại các điểm a, b, c, e, g, h và i khoản này được giao thẩm quyền quyết
+      định (sau đây gọi là phân cấp thẩm quyền quyết định) tiêu chuẩn, định mức diện tích chuyên dùng.
+
+      Việc phân cấp của cơ quan, người có thẩm quyền quy định tại các điểm d, đ và l khoản này phải phù hợp với quy
+      định tại Luật Tổ chức Chính phủ, Luật Tổ chức chính quyền địa phương.
+  - id: art-10-cl-2
+    label: Điều 10 khoản 2, thay cụm từ trong NĐ 155/2025
+    text: >-
+      Thay thế một số cụm từ sau đây:
+
+      a) Thay thế cụm từ “quy hoạch xây dựng” bằng cụm từ “quy hoạch đô thị và nông thôn” tại khoản 2 Điều 4, khoản
+      2 Điều 8.
+
+      b) Thay thế cụm từ “Phụ lục I, Phụ lục II kèm theo Nghị định này” bằng cụm từ “Phụ lục ban hành kèm theo Nghị
+      định này” tại khoản 1 Điều 5.
+
+      c) Thay thế cụm từ “Văn phòng Trung ương Đảng, Ủy ban Trung ương Mặt trận Tổ quốc Việt Nam, bộ, cơ quan trung
+      ương, tỉnh, thành phố trực thuộc trung ương” bằng cụm từ “bộ, cơ quan trung ương, Ủy ban nhân dân cấp tỉnh”
+      tại khoản 4 Điều 7, khoản 4 Điều 11, khoản 4 Điều 12.
+
+      d) Thay thế cụm từ “cơ quan, người có thẩm quyền quy định tại khoản 2 Điều 11 Nghị định này” bằng cụm từ “cơ
+      quan, người có thẩm quyền theo quy định tại khoản 2 Điều 11 Nghị định này (bao gồm cơ quan, người được phân cấp
+      thẩm quyền quyết định)” tại điểm b, điểm c khoản 2, khoản 3 Điều 12.
+
+      đ) Thay thế cụm từ “Phụ lục I, Phụ lục II ban hành kèm theo Nghị định này” bằng cụm từ “Phụ lục ban hành kèm
+      theo Nghị định này” tại khoản 4 Điều 14.
   - id: art-10-cl-3
     label: Điều 10 khoản 3, bãi bỏ trong NĐ 155/2025
     text: >-
@@ -241,6 +365,112 @@ passages:
       c) Bãi bỏ cụm từ “công lập” tại tên Chương III.
 
       d) Bãi bỏ cụm từ “cơ quan thuộc Chính phủ”, “trực thuộc trung ương” tại khoản 5 Điều 15.
+  - id: art-10-cl-4
+    label: Điều 10 khoản 4, thay Phụ lục I, II NĐ 155/2025
+    text: >-
+      Thay thế Phụ lục I - Tiêu chuẩn, định mức sử dụng diện tích làm việc của các chức danh thuộc trung ương, Phụ
+      lục II - Tiêu chuẩn, định mức sử dụng diện tích làm việc của các chức danh thuộc địa phương bằng Phụ lục - Tiêu
+      chuẩn, định mức sử dụng diện tích làm việc của các chức danh.
   - id: art-11-cl-1
     label: Điều 11 khoản 1
     text: Nghị định này có hiệu lực thi hành từ ngày 11 tháng 11 năm 2026.
+  # Phụ lục kèm theo NĐ 369, thay Phụ lục I, II của NĐ 155 (Điều 10 khoản 4).
+  - id: appx-row-1
+    label: Phụ lục, STT 1, bố trí theo yêu cầu công tác
+    text: >-
+      Chức danh: Tổng Bí thư, Chủ tịch nước, Thủ tướng Chính phủ, Chủ tịch Quốc hội, Thường trực Ban Bí thư.
+
+      Diện tích tối đa (m²/người): Được bố trí theo yêu cầu công tác
+  - id: appx-row-2
+    label: Phụ lục, STT 2, bố trí theo yêu cầu công tác
+    text: >-
+      Chức danh: Ủy viên Bộ Chính trị, Ủy viên Ban Bí thư, Chủ tịch Ủy ban Trung ương Mặt trận Tổ quốc Việt Nam,
+      Chủ nhiệm Ủy ban Kiểm tra Trung ương, Trưởng ban đảng ở Trung ương, Chánh Văn phòng Trung ương Đảng, Giám
+      đốc Học viện Chính trị quốc gia Hồ Chí Minh, Phó Chủ tịch nước, Phó Thủ tướng Chính phủ, Phó Chủ tịch Quốc
+      hội, Chánh án Tòa án nhân dân tối cao, Viện trưởng Viện Kiểm sát nhân dân tối cao.
+
+      Diện tích tối đa (m²/người): Được bố trí theo yêu cầu công tác
+  - id: appx-row-3
+    label: Phụ lục, STT 3, tối đa 65 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Nhóm II Danh mục vị trí chức danh, nhóm chức danh, chức vụ lãnh đạo
+      của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận số
+      31-KL/TW).
+
+      Diện tích tối đa (m²/người): 65
+  - id: appx-row-4
+    label: Phụ lục, STT 4, tối đa 55 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Nhóm III Danh mục vị trí chức danh, nhóm chức danh, chức vụ lãnh đạo
+      của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận số
+      31-KL/TW).
+
+      Diện tích tối đa (m²/người): 55
+  - id: appx-row-5
+    label: Phụ lục, STT 5, tối đa 50 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Bậc 1 Nhóm IV Danh mục vị trí chức danh, nhóm chức danh, chức vụ
+      lãnh đạo của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận số
+      31-KL/TW).
+
+      Diện tích tối đa (m²/người): 50
+  - id: appx-row-6
+    label: Phụ lục, STT 6, tối đa 45 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Bậc 2 Nhóm IV Danh mục vị trí chức danh, nhóm chức danh, chức vụ
+      lãnh đạo của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận số
+      31-KL/TW).
+
+      Diện tích tối đa (m²/người): 45
+  - id: appx-row-7
+    label: Phụ lục, STT 7, tối đa 40 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Bậc 3, Bậc 4 Nhóm IV Danh mục vị trí chức danh, nhóm chức danh, chức
+      vụ lãnh đạo của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận
+      số 31-KL/TW).
+
+      Diện tích tối đa (m²/người): 40
+  - id: appx-row-8
+    label: Phụ lục, STT 8, tối đa 30 m²/người
+    text: >-
+      Chức danh: Các chức danh, chức vụ tại Bậc 5, Bậc 6 Nhóm IV Danh mục vị trí chức danh, nhóm chức danh, chức
+      vụ lãnh đạo của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh theo Kết luận
+      số 31-KL/TW).
+
+      Diện tích tối đa (m²/người): 30
+  - id: appx-row-9
+    label: Phụ lục, STT 9, tối đa 20 m²/người
+    text: >-
+      Chức danh:
+
+      - Các chức danh, chức vụ tại Bậc 7, Bậc 8, Bậc 9, Bậc 10 Nhóm IV Danh mục vị trí chức danh, nhóm chức
+      danh, chức vụ lãnh đạo của hệ thống chính trị ban hành kèm theo Quy định số 368-QĐ/TW (được điều chỉnh
+      theo Kết luận số 31-KL/TW).
+
+      - Chuyên viên cao cấp, chuyên viên chính và các chức danh tương đương.
+
+      Diện tích tối đa (m²/người): 20
+  - id: appx-row-10
+    label: Phụ lục, STT 10, tối đa 15 m²/người
+    text: >-
+      Chức danh:
+
+      - Chuyên viên và các chức danh tương đương.
+
+      - Cán sự và các chức danh tương đương.
+
+      - Nhân viên.
+
+      - Cá nhân ký hợp đồng lao động theo quy định của Chính phủ về hợp đồng thực hiện công việc trong đơn vị sự
+      nghiệp công lập.
+
+      Diện tích tối đa (m²/người): 15
+  - id: appx-notes
+    label: Phụ lục, Ghi chú
+    text: >-
+      Đối với chức danh từ STT 3 đến STT 4 thì diện tích tối đa nêu trên bao gồm diện tích làm việc, diện tích tiếp
+      khách, ngoài ra các chức danh này được bố trí diện tích cần thiết khác (nếu có) và diện tích này không tính vào
+      tổng diện tích của cơ quan, tổ chức, đơn vị quy định tại khoản 3 Điều 5 Nghị định này.
+
+      Đối với chức danh từ STT 5 đến STT 8 thì diện tích tối đa nêu trên bao gồm diện tích làm việc, diện tích tiếp
+      khách.
