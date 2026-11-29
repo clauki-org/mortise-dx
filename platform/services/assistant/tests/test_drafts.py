@@ -28,7 +28,12 @@ client = TestClient(app)
 INFO = ModelInfo(name="fake", provider="openai-compatible", location="api", host="api.invalid")
 ADMIN = Caller(sub="admin-a", tenant="xa-a", token="token-of-admin-a", roles=("user", "tenant_admin"))  # noqa: S106
 NEED = "Cần một bản đồ các điểm của đơn vị, tô màu theo trạng thái."
-MAP = (Path(settings.contracts_dir) / "examples/map.example.yaml").read_text(encoding="utf-8")
+# Bản đồ mẫu liên kết tới danh mục `items` của gói mẫu; gói thử ở đây chỉ có bản đồ, nên bỏ liên kết đó.
+MAP = (
+    (Path(settings.contracts_dir) / "examples/map.example.yaml")
+    .read_text(encoding="utf-8")
+    .replace("    record: { item: items, column: item_id }\n", "")
+)
 APP = (
     "id: draft\nname: Bản nháp\nversion: 0.1.0\n"
     "database:\n  schema: app_draft\n  migrations: schema/migrations\n"
@@ -296,10 +301,23 @@ def test_model_errors_keep_their_status_and_are_journaled(use, rows, answer, sta
     assert rows == [{"need": NEED, "outcome": "failed", "reason": error, "attempts": None}]
 
 
-def test_failure_in_the_repair_is_journaled_with_the_turns_so_far(use, rows):
-    use(BROKEN, "không phải JSON")
-    assert post()["status"] == 502
-    assert [(r["outcome"], r["attempts"]) for r in rows] == [("failed", 1)]
+@pytest.mark.parametrize(
+    ("answer", "cause"),
+    [
+        ("không phải JSON", MALFORMED),
+        (Denied(502, TRUNCATED), drafts.DRAFT_TRUNCATED),
+        (Denied(503, NOT_RUNNING), NOT_RUNNING),
+    ],
+)
+def test_failed_repair_returns_the_first_draft_with_the_cause(use, rows, answer, cause):
+    # Lượt sửa có prompt dài hơn lượt đầu nên dễ bị cắt hơn: mất bản nháp lượt đầu thì quản trị không còn gì
+    # để sửa tay.
+    use(BROKEN, answer)
+    result = post()
+    assert (result["status"], result["outcome"], result["attempts"]) == (200, "invalid", 1)
+    assert result["reason"] == drafts.REPAIR_FAILED.format(cause=cause.rstrip("."))
+    assert [p["path"] for p in result["problems"]] == ["map-layers/where.yaml"]
+    assert [(r["outcome"], r["attempts"]) for r in rows] == [("invalid", 1)]
 
 
 def test_draft_is_not_returned_when_the_journal_cannot_be_written(use, monkeypatch):

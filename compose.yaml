@@ -632,8 +632,8 @@ services:
       # 2026-11-28 với gemini-3.5-flash-lite, docs/assistant-eval/); trần dư để bản nháp nhiều mục hơn không bị cắt.
       ASSISTANT_DRAFT_NUM_PREDICT: "4000"
       # Cửa sổ ngữ cảnh của Ollama (num_ctx) cho bản nháp: không đặt thì Ollama cắt prompt dài hơn cửa sổ mặc định mà
-      # không báo lỗi (đo 2026-11-26: mô hình chỉ đọc 2.050 trong 7.712 token). Prompt lượt đầu là 13.039 token với
-      # qwen3.5:4b (đo 2026-11-28); lượt sửa thêm bản nháp và lỗi (2.682 token với Gemini cùng ngày), cộng trần
+      # không báo lỗi (đo 2026-11-26: mô hình chỉ đọc 2.050 trong 7.712 token). Prompt lượt đầu là 14.836 token với
+      # qwen3.5:4b (đo 2026-11-29); lượt sửa thêm bản nháp và lỗi (2.275 token với Gemini cùng ngày), cộng trần
       # token sinh ở trên còn dưới số này. API tương thích OpenAI bỏ qua số này.
       ASSISTANT_DRAFT_NUM_CTX: "24576"
       # Thời gian chờ mô hình, giây; nhỏ hơn thời gian chờ đọc của upstream assistant trong core/apisix/apisix.yaml

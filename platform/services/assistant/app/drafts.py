@@ -35,6 +35,7 @@ MODEL_DECLINED = (
 )
 STILL_INVALID = "Bản nháp còn lỗi sau một lượt sửa; xem `problems` và sửa tay trước khi đặt vào apps/."
 NO_TIME = "Bản nháp có lỗi và không còn thời gian để mô hình sửa; xem `problems` và sửa tay."
+REPAIR_FAILED = "Bản nháp có lỗi và lượt sửa của mô hình hỏng ({cause}); xem `problems` và sửa tay."
 # Bản nháp có trần token sinh riêng: lời báo chung của model.py chỉ tới ASSISTANT_NUM_PREDICT, sửa số đó không
 # giúp gì.
 DRAFT_TRUNCATED = (
@@ -98,13 +99,14 @@ def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progre
     problems = [f"{p.path}: {p.message}" for p in first.checked.problems]
     try:
         content = _chat(model, draft_prompt.repair(messages, content, problems), remaining)
+        second = _take(content, contracts, progress)
     except Denied as error:
-        # Hết hạn chung trong lượt sửa: người gọi nhận bản nháp lượt đầu kèm lỗi thay vì 504, vì lượt đầu đã
-        # có kết quả. Lỗi khác của mô hình (không chạy, quá tải) vẫn là lỗi.
-        if error.status != 504:
-            raise
-        return _answer(first, contracts, model, need, 1, NO_TIME)
-    second = _take(content, contracts, progress)
+        # Lượt đầu đã có bản nháp đã kiểm: lượt sửa hỏng vì bất cứ lý do gì (hết hạn chung, bị cắt vì hết
+        # token, trả sai dạng, API lỗi) thì người gọi nhận bản nháp đó kèm lỗi và nguyên nhân, thay vì một lỗi
+        # không có gì để sửa tay. Lượt sửa có prompt dài hơn lượt đầu nên dễ bị cắt hơn.
+        log.warning("Lượt sửa bản nháp cấu hình gói hỏng: %s %s", error.status, error.reason)
+        reason = NO_TIME if error.status == 504 else REPAIR_FAILED.format(cause=error.reason.rstrip("."))
+        return _answer(first, contracts, model, need, 1, reason)
     # Lượt sửa nói không soạn được thì trả bản nháp lượt đầu: dù còn lỗi, nó vẫn có ích hơn lời từ chối.
     return _answer(first if second.declined else second, contracts, model, need, 2, STILL_INVALID)
 

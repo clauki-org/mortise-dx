@@ -34,14 +34,15 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 - **Chỉ quản trị đơn vị** (vai trò `tenant_admin` trong token) gọi được; người khác nhận 403 trước khi mô hình chạy.
   Sửa cấu hình hệ thống là việc cần quản trị viên chấp nhận, và mỗi lần gọi tốn lượt của mô hình.
 - **Nguồn tri thức là tài liệu nền tảng và `contracts/` của bản đang chạy**, gắn chỉ đọc vào container
-  (`ASSISTANT_CONTRACTS_DIR`, `ASSISTANT_PACKAGE_GUIDE`), không chép vào image. Tài liệu nền tảng là
-  [docs/packages.md](../packages.md): tệp của một gói nối với nhau thế nào, chữ nào cho máy, chữ nào cho người, kiểm
-  và cài ra sao; người viết gói đọc cùng tệp đó. Thành phần được đề xuất là thành phần vừa có `*.component.yaml` vừa
-  có trong danh sách `menu[].component` của `app.schema.json`, dò lúc đọc; thành phần mới có bản mô tả thì tự có mặt.
-  Prompt gồm tài liệu nền tảng, tóm tắt, từng câu `capabilities` và `limits` có mã (`catalog.c2`, `map.l1`), ví dụ cấu
-  hình của từng thành phần và `app.example.yaml`. Không đưa gói trong `apps/` vào prompt, để mô hình soạn theo nhu cầu
-  thay vì chép gói có sẵn. Nhu cầu nằm giữa hai dòng đánh dấu, là dữ liệu chứ không phải chỉ dẫn, như [ADR
-  0034](0034-model-written-guarded-graphql.md).
+  (`ASSISTANT_CONTRACTS_DIR`, `ASSISTANT_PACKAGE_GUIDE`), không chép vào image. Dịch vụ đọc chúng ở lần soạn đầu rồi
+  giữ trong bộ nhớ; sửa trên máy đang chạy thì khởi động lại dịch vụ (`docker compose restart assistant`). Tài liệu
+  nền tảng là [docs/packages.md](../packages.md): tệp của một gói nối với nhau thế nào, chữ nào cho máy, chữ nào cho
+  người, kiểm và cài ra sao; người viết gói đọc cùng tệp đó. Thành phần được đề xuất là thành phần vừa có
+  `*.component.yaml` vừa có trong danh sách `menu[].component` của `app.schema.json`, dò lúc đọc; thành phần mới có
+  bản mô tả thì tự có mặt. Prompt gồm tài liệu nền tảng, tóm tắt, từng câu `capabilities` và `limits` có mã
+  (`catalog.c2`, `map.l1`), ví dụ cấu hình của từng thành phần và `app.example.yaml`. Không đưa gói trong `apps/` vào
+  prompt, để mô hình soạn theo nhu cầu thay vì chép gói có sẵn. Nhu cầu nằm giữa hai dòng đánh dấu, là dữ liệu chứ
+  không phải chỉ dẫn, như [ADR 0034](0034-model-written-guarded-graphql.md).
 - **Chữ cho máy không dấu, chữ cho người có dấu.** Prompt nêu lý do của từng loại theo mục "Chữ cho máy và chữ cho
   người" của tài liệu nền tảng: id, đường dẫn, bảng, cột, khóa quy trình nằm trong đường dẫn, câu truy vấn và CSDL nên
   là ASCII; `name`, `description`, `label`, `title`, `message` hiện trên màn hình nên là tiếng Việt chuẩn có dấu. Bản
@@ -50,20 +51,29 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
   độ strict của API tương thích OpenAI không nhận đối tượng có khóa tự do.
 - **Kiểm theo luật của bộ kiểm gói (`scripts/contracts.sh package`) áp được cho một gói chỉ gồm app.yaml và cấu hình
   thành phần:** `app.yaml` theo `app.schema.json`; mỗi tệp theo schema của thành phần mà mục menu hay khối trỏ tới nó
-  khai, không theo tên thư mục; khóa trùng là lỗi như check-jsonschema; `id` của menu và khối không trùng như
-  `scripts/app-deploy.py`; khối trên trang trỏ tới mục có thật, đúng kiểu như `scripts/check-page-config.py`; mỗi mục
-  có đúng tệp của nó, không tệp thừa, đường dẫn nằm trong gói. Dịch vụ ghim `jsonschema` 4.26.0, cùng bản
-  `check-jsonschema` 0.29.4 dùng, và PyYAML 6.0.3 như các script. Kiểm thử đối chiếu với ví dụ đúng và sai của
-  `contracts/` (đúng từng chữ của `expected-errors.txt`), với gói sai của bộ kiểm gói và với chính
-  `check-page-config.py`. Kiểm chéo với BPMN, bảng, quyền Hasura không làm vì bản nháp chưa có những phần đó.
+  khai, không theo tên thư mục; khóa trùng là lỗi như check-jsonschema, khóa gộp `<<` đọc được như check-jsonschema;
+  `id` của menu và khối không trùng như `scripts/app-deploy.py`, lời báo chỉ nêu id bị trùng để lượt sửa biết đổi id
+  nào; mỗi mục có đúng tệp của nó, không tệp thừa, đường dẫn nằm trong gói. Luật nối giữa các mục chạy trên cấu hình
+  đã qua schema, như check-fast chạy các script sau schema: khối trên trang trỏ tới mục có thật, đúng kiểu như
+  `scripts/check-page-config.py`; phần không cần quyền Hasura hay BPMN của `scripts/check-record-blocks.py` (khối
+  trong chi tiết dòng trỏ tới mục có thật, không phải trang, đúng kiểu; `attach` chỉ ở thành phần lọc được theo dòng,
+  `attach.source` là nguồn của khối, không lọc hồ sơ theo biến lõi đặt; `record.item` là mục danh mục, `record` chỉ
+  với nguồn graphql) và của `scripts/check-drilldown.py` (thẻ số trỏ tới mục danh mục, điều kiện có tên có thật, cùng
+  vai trò với khối). Cấu hình sai dạng không chạy qua luật nối: lỗi schema đã có để lượt sửa đọc, và đọc nó theo dạng
+  đúng làm dịch vụ lỗi 500. Dịch vụ ghim `jsonschema` 4.26.0, cùng bản `check-jsonschema` 0.29.4 dùng, và PyYAML 6.0.3
+  như các script. Kiểm thử đối chiếu với ví dụ đúng và sai của `contracts/` (đúng từng chữ của `expected-errors.txt`),
+  với gói sai của bộ kiểm gói và với chính ba script trên. Phần cần BPMN, bảng, quyền Hasura (cột đọc được, trường của
+  bước, vai trò thấy mọi dòng, cột của điều kiện có tên) không làm vì bản nháp chưa có những phần đó; `make
+  check-fast` bắt chúng khi gói được đặt vào `apps/`.
 - **Tệp app.yaml khai mà bản nháp không viết** (`workflows`, `rules`, `knowledge`, `authorities`) không phải lỗi:
   chúng vào `to_write`, danh sách tệp còn phải viết trước khi cài. Coi là lỗi thì cách sửa ngắn nhất là bỏ quy trình
   khỏi app.yaml, và biểu mẫu khởi tạo quy trình mất chỗ dựa.
 - **Sửa tối đa một lần, một hạn chung** (`ASSISTANT_TIMEOUT_SECONDS`), như ADR 0034: lượt sửa nhận lại bản nháp và
-  đúng các lỗi khi kiểm. Vẫn lỗi, hết giờ trong lượt sửa, hay lượt sửa nói không soạn được thì trả bản nháp còn lỗi
-  (`invalid`, mã 200). Trần token sinh riêng `ASSISTANT_DRAFT_NUM_PREDICT` (4.000); hết trần thì lời báo chỉ đúng biến
-  này. Với Ollama, `ASSISTANT_DRAFT_NUM_CTX` đặt cửa sổ ngữ cảnh đủ cho prompt của lượt sửa cộng trần token sinh, để
-  prompt không bị cắt lặng lẽ.
+  đúng các lỗi khi kiểm. Vẫn lỗi, hết giờ trong lượt sửa, lượt sửa hỏng (bị cắt vì hết token, trả sai dạng, API lỗi)
+  hay lượt sửa nói không soạn được thì trả bản nháp còn lỗi (`invalid`, mã 200), lý do ghi nguyên nhân; lượt sửa có
+  prompt dài hơn lượt đầu nên dễ bị cắt hơn, và trả lỗi thì quản trị mất cả bản nháp để sửa tay. Trần token sinh riêng
+  `ASSISTANT_DRAFT_NUM_PREDICT` (4.000); hết trần thì lời báo chỉ đúng biến này. Với Ollama, `ASSISTANT_DRAFT_NUM_CTX`
+  đặt cửa sổ ngữ cảnh đủ cho prompt của lượt sửa cộng trần token sinh, để prompt không bị cắt lặng lẽ.
 - **Lập luận chọn thành phần nối nhu cầu với công dụng.** Mỗi mục có một tới ba lập luận: `need` là đoạn mô hình chép
   từ nhu cầu, dịch vụ kiểm có trong nhu cầu (sau khi bỏ khác biệt về dạng Unicode, hoa thường, khoảng trắng, dấu câu ở
   hai đầu); `capability` là câu chép nguyên văn từ bản mô tả của thành phần mà `app.yaml` khai cho mục đó, theo mã mô

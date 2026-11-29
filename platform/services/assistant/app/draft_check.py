@@ -4,19 +4,21 @@
 # Kiểm bản nháp cấu hình gói (ADR 0071) theo những luật của `scripts/contracts.sh package` áp được cho một gói
 # chỉ gồm app.yaml và cấu hình thành phần: app.yaml theo app.schema.json; mỗi tệp cấu hình theo schema của
 # thành phần mà mục menu hay khối trỏ tới nó khai, không theo tên thư mục hay nhãn mô hình tự ghi; id của mục
-# menu và khối không trùng (scripts/app-deploy.py); khối trên trang trỏ tới mục có thật, đúng kiểu
-# (scripts/check-page-config.py). Thêm: mỗi mục có đúng tệp của nó, không có tệp thừa, đường dẫn nằm trong
-# gói. Tệp quy trình, luật, văn bản, bảng thẩm quyền mà app.yaml khai không phải lỗi của bản nháp: chúng vào
-# danh sách tệp còn phải viết trước khi cài. Kiểm chéo với BPMN, bảng hay quyền Hasura (scripts/check-*.py)
-# không làm ở đây vì bản nháp chưa có những phần đó.
+# menu và khối không trùng (scripts/app-deploy.py); luật giữa các mục (draft_cross.py): khối trên trang, khối
+# trong chi tiết dòng, liên kết và thẻ số trỏ tới mục có thật, đúng loại. Thêm: mỗi mục có đúng tệp của nó,
+# không có tệp thừa, đường dẫn nằm trong gói. Tệp quy trình, luật, văn bản, bảng thẩm quyền mà app.yaml khai
+# không phải lỗi của bản nháp: chúng vào danh sách tệp còn phải viết trước khi cài. Phần cần BPMN, bảng hay
+# quyền Hasura của scripts/check-*.py không làm ở đây vì bản nháp chưa có những phần đó. YAML đọc bằng
+# draft_yaml.py; drafts.py gọi `check`.
 
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 import yaml
 from jsonschema import Draft202012Validator
 
-from . import draft_pages
+from . import draft_cross, draft_yaml
 from .draft_contracts import Contracts
 
 APP_FILE = "app.yaml"
@@ -43,26 +45,6 @@ class Checked:
     to_write: list[Problem] = field(default_factory=list)
 
 
-class _UniqueKeys(yaml.SafeLoader):
-    """SafeLoader từ chối khóa trùng như check-jsonschema. SafeLoader thường giữ giá trị sau, bỏ giá trị
-    trước, nên tệp có một khóa khai hai lần sẽ qua bước kiểm này mà bị check-fast từ chối."""
-
-
-def _mapping(loader: _UniqueKeys, node: yaml.MappingNode, deep: bool = False) -> dict:
-    seen = set()
-    for key_node, _ in node.value:
-        key = loader.construct_object(key_node, deep=deep)
-        if key in seen:
-            raise yaml.constructor.ConstructorError(
-                None, None, f"khóa {key!r} bị khai hai lần", key_node.start_mark
-            )
-        seen.add(key)
-    return yaml.SafeLoader.construct_mapping(loader, node, deep)
-
-
-_UniqueKeys.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
-
-
 def check(files: list[tuple[str, str]], contracts: Contracts) -> Checked:
     """Kiểm các tệp (đường dẫn, nội dung YAML) của một bản nháp; trả thành phần của từng tệp và mọi lỗi."""
     result = Checked()
@@ -79,10 +61,14 @@ def check(files: list[tuple[str, str]], contracts: Contracts) -> Checked:
         return result
     entries = _entries(app)
     _unique_ids(entries, result)
+    items = draft_cross.components_by_id(entries)
     configs = {}
     for label, item in entries:
-        configs[item.get("id")] = _check_item(label, item, contents, contracts, result)
-    _check_pages(entries, configs, contracts, result)
+        config = _check_item(label, item, contents, contracts, result)
+        if isinstance(config, dict) and draft_cross.entry_id(item) in items:
+            configs[item["id"]] = config
+    for path, problem in draft_cross.cross_problems(entries, items, configs, contracts):
+        result.problems.append(Problem(path, problem))
     _files_to_write(app, contents, result)
     _extra_files(contents, result)
     return result
@@ -112,7 +98,7 @@ def _extra_files(contents: dict[str, str], result: Checked) -> None:
             )
 
 
-def _entries(app: dict) -> list[tuple[str, dict]]:
+def _entries(app: dict) -> draft_cross.Entries:
     # Mục menu rồi tới khối, như scripts/app_entries.py: khối có cùng dạng và qua cùng bước kiểm.
     found = []
     for section in ("menu", "blocks"):
@@ -123,17 +109,19 @@ def _entries(app: dict) -> list[tuple[str, dict]]:
     return found
 
 
-def _unique_ids(entries: list[tuple[str, dict]], result: Checked) -> None:
-    ids = [str(item.get("id")) for _, item in entries]
-    if len(ids) != len(set(ids)):
-        listed = ", ".join(sorted(ids))
-        result.problems.append(Problem(APP_FILE, f"id trong menu và blocks bị trùng ({listed})."))
+def _unique_ids(entries: draft_cross.Entries, result: Checked) -> None:
+    # Chỉ nêu id bị trùng, để lượt sửa biết đổi id nào; mục thiếu id hay id sai kiểu thì schema đã báo.
+    counts = Counter(item["id"] for _, item in entries if isinstance(item.get("id"), str))
+    repeated = sorted(id_ for id_, count in counts.items() if count > 1)
+    if repeated:
+        listed = ", ".join(repeated)
+        result.problems.append(Problem(APP_FILE, f"id trong menu và blocks bị trùng: {listed}."))
 
 
 def _check_item(
     label: str, item: dict, contents: dict[str, str], contracts: Contracts, result: Checked
 ) -> object | None:
-    """Kiểm tệp cấu hình của một mục; trả cấu hình đã đọc, None khi không đọc được."""
+    """Kiểm tệp cấu hình của một mục; trả cấu hình đã qua schema, None khi thiếu, không đọc được hay sai."""
     name, path = item.get("component"), item.get("config")
     if not isinstance(name, str) or not isinstance(path, str):
         return None  # app.schema.json đã báo thiếu hay sai kiểu.
@@ -154,23 +142,11 @@ def _check_item(
         return None
     result.components[path] = name
     config = _parse(path, contents[path], result)
-    if config is not None:
-        _validate(path, config, component.validator, result)
-    return config
-
-
-def _check_pages(
-    entries: list[tuple[str, dict]], configs: dict, contracts: Contracts, result: Checked
-) -> None:
-    items = {item.get("id"): item.get("component") for _, item in entries}
-    for _, item in entries:
-        if item.get("component") != "page":
-            continue
-        page = configs.get(item.get("id"))
-        if not isinstance(page, dict):
-            continue
-        for problem in draft_pages.page_problems(page, items, configs, contracts):
-            result.problems.append(Problem(item["config"], problem))
+    if config is None:
+        return None
+    before = len(result.problems)
+    _validate(path, config, component.validator, result)
+    return config if len(result.problems) == before else None
 
 
 def _files_to_write(app: dict, contents: dict[str, str], result: Checked) -> None:
@@ -186,7 +162,7 @@ def _files_to_write(app: dict, contents: dict[str, str], result: Checked) -> Non
 
 def _parse(path: str, content: str, result: Checked) -> object | None:
     try:
-        return yaml.load(content, Loader=_UniqueKeys)  # noqa: S506 - _UniqueKeys là SafeLoader.
+        return draft_yaml.load(content)
     except yaml.YAMLError as error:
         result.problems.append(Problem(path, f"Không đọc được YAML: {error}"))
         return None
