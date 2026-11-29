@@ -20,10 +20,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Ô chuyển app ở đầu thanh bên; thanh bên chỉ hiện menu của app đang mở, chia nhóm theo loại (Danh mục, Theo dõi,
   Bảng điều hành, ...). Biểu mẫu tạo mới của các gói rời menu, thành nút trên danh sách hay trang theo dõi liên quan
   ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
-- **Trang chào cho khách:** chưa đăng nhập thì thấy bìa nền đậm mang tên, khẩu hiệu, hình minh họa của org và nút
-  Đăng nhập, ba điểm nổi bật, ứng dụng đang mở, liên hệ ở chân trang (`welcome.tagline`, `highlights`, `illustration`
-  mới); trang đăng nhập chia đôi cùng kiểu, phông Be Vietnam Pro, câu chữ gọn hơn. `/v1` vẫn đòi token
-  ([ADR 0077](docs/adr/0077-public-welcome-page.md), [ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
+- **Trang chào cho khách:** bìa nền đậm mang tên, khẩu hiệu, hình minh họa của org và nút Đăng nhập, ba điểm nổi bật,
+  ứng dụng đang mở, liên hệ ở chân trang (`welcome.tagline`, `highlights`, `illustration`); trang đăng nhập chia đôi
+  cùng kiểu. `/v1` vẫn đòi token ([ADR 0077](docs/adr/0077-public-welcome-page.md),
+  [ADR 0076](docs/adr/0076-branded-vietnamese-login-page.md)).
 - Bấm một con số trên bảng điều hành thì mở danh mục với đúng các dòng tạo nên số đó (điều kiện có tên của danh mục,
   đọc bằng cùng vai trò với khối); gói cơ sở vật chất xã có khối "Dữ liệu cơ sở còn thiếu" (địa chỉ, tọa độ, tòa nhà)
   và số phân công dẫn về cơ sở chưa có người phụ trách, người duyệt ([ADR 0072](docs/adr/0072-drill-down-and-data-quality.md)).

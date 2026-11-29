@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Tên và logo của bản cài (branding.ts), dùng ở trang chào cho khách (Welcome.tsx) và thanh trên (Shell.tsx). Chỉ gồm
-// phần tử inline, để đặt được trong tiêu đề hay đoạn chữ của nơi gọi; ngữ nghĩa (tiêu đề cấp 1 hay không) do nơi gọi
-// quyết định.
+// Tên và logo của bản cài (branding.ts), dùng ở thanh trên (Shell.tsx); trang chào vẽ tên và logo riêng theo
+// welcome.css. Chỉ gồm phần tử inline, để đặt được trong tiêu đề hay đoạn chữ của nơi gọi; ngữ nghĩa (tiêu đề cấp 1
+// hay không) do nơi gọi quyết định.
 
 import { Box } from "@mantine/core";
 import { useBranding } from "./branding";

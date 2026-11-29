@@ -82,7 +82,7 @@ Trang chào đổi sang kiểu trang bìa của một tổ chức; dữ liệu v
   `illustration` (`geometric` mặc định, `horizon`, `landscape`). Hình là SVG tĩnh đóng gói cùng `welcome.css` và
   `mortise.css` dưới dạng `data:`, lớp nền chỉ dùng trắng, đen trong suốt nên hợp với màu đậm nào; lớp nhấn tô bằng sắc
   4 của `secondary_color`, không khai thì sắc 0 của màu chính. Màu nhấn chỉ vẽ hình và vạch, không là màu chữ: vàng
-  trên trắng dưới 2:1.
+  trên trắng chỉ 1,69:1 (`#f5c021`) và 1,48:1 (`#ffcf1f`), đo bằng công thức WCAG 2 ngày 2026-11-29.
 - `themeContrast.ts` đo thêm chữ trắng và chữ sắc 0 trên sắc 9, chữ sắc 9 trên nút trắng và trên sắc 0 khi di chuột,
   chữ trắng và chữ phụ trên chân trang; sắc độ tự khai dưới AA ở các cặp này làm giao diện bỏ cả tệp như cặp khác.
 - Giao diện phải phát hành trước tệp thương hiệu dùng trường mới: giao diện cũ gặp khóa lạ trong `welcome` sẽ bỏ cả
