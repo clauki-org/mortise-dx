@@ -17,6 +17,7 @@ import { CALLBACK_PATH, userManager } from "./auth";
 import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
+import { LoginPolicyPage } from "./LoginPolicyPage";
 import { PackagePage } from "./PackagePage";
 import { Shell } from "./Shell";
 import { ErrorNotice } from "./States";
@@ -54,6 +55,8 @@ const createRouter = () =>
             { path: "tasks/:taskId", element: <TaskScreen /> },
             // Bật, tắt gói của org (ADR 0065); không nằm dưới apps/ để không trùng địa chỉ của mục menu của gói.
             { path: "packages", element: <AppsPage /> },
+            // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
+            { path: "login-policy", element: <LoginPolicyPage /> },
             // Mục menu của gói; phần đường dẫn sau mục do thành phần của mục tự đọc (ví dụ dòng chi tiết của danh mục).
             { path: "apps/:app/:item/*", element: <PackagePage /> },
             { path: "*", element: <NotFound /> },

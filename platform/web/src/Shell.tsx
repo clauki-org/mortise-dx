@@ -39,11 +39,13 @@ const SHARED_LINKS: MenuLink[] = [
 ];
 // Trang bật, tắt gói chỉ dành cho quản trị org (ADR 0065); người khác mở đường dẫn thì trang tự báo không có quyền.
 const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "settings" };
+// Cách đăng nhập của từng đơn vị (ADR 0079), cũng chỉ cho quản trị org; workflow-api kiểm lại quyền.
+const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon: "settings" };
 
 const sharedGroup = (orgAdmin: boolean): MenuGroup => ({
   id: "",
   label: "Chung",
-  links: orgAdmin ? [...SHARED_LINKS, APPS_LINK] : SHARED_LINKS,
+  links: orgAdmin ? [...SHARED_LINKS, APPS_LINK, LOGIN_LINK] : SHARED_LINKS,
   collapsible: false,
 });
 
