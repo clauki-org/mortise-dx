@@ -57,6 +57,14 @@ def _optional_number(name: str, default: float) -> float:
     return _number(name) if os.environ.get(name) else default
 
 
+def _fraction(name: str, default: float) -> float:
+    # Trọng số trộn điểm phải trong [0, 1]: ngoài khoảng đó điểm trộn lệch thang, xếp hạng sai lặng lẽ.
+    value = _optional_number(name, default)
+    if not 0 <= value <= 1:
+        raise RuntimeError(f"Biến môi trường {name} phải trong khoảng 0 đến 1; nhận: {value}.")
+    return value
+
+
 def _retrieval(name: str) -> str:
     value = (os.environ.get(name) or "keyword").lower()
     if value not in ("keyword", "hybrid"):
@@ -170,7 +178,7 @@ settings = Settings(
     embed_provider=os.environ.get("ASSISTANT_EMBED_PROVIDER") or "ollama",
     embed_model=_EMBED_MODEL,
     embed_digest=_pinned_digest(os.environ.get("ASSISTANT_MODELS_FILE", ""), _EMBED_MODEL),
-    hybrid_weight=_optional_number("ASSISTANT_HYBRID_WEIGHT", 0.5),
+    hybrid_weight=_fraction("ASSISTANT_HYBRID_WEIGHT", 0.5),
     hybrid_min_score=_optional_number("ASSISTANT_HYBRID_MIN_SCORE", 0.5),
     vector_candidates=int(_optional_number("ASSISTANT_VECTOR_CANDIDATES", 20)),
     embed_query_timeout=_optional_number("ASSISTANT_EMBED_TIMEOUT_SECONDS", 10),
