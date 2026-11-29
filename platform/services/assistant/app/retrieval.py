@@ -121,11 +121,13 @@ def rank(question: str, passages: list[Passage]) -> list[tuple[float, Passage]]:
 def evidence(question: str, passages: list[Passage]) -> list[Sentence]:
     """Câu của tối đa `top_passages` đoạn đạt ngưỡng, mã p<đoạn>.s<câu>; rỗng là không có căn cứ."""
     passing = [passage for score, passage in rank(question, passages) if score >= settings.min_score]
-    chosen = passing[: settings.top_passages]
-    sentences = []
+    return sentences(passing[: settings.top_passages])
+
+
+def sentences(chosen: list[Passage]) -> list[Sentence]:
+    """Câu của các đoạn đã chọn theo thứ tự, mã p<đoạn>.s<câu>; tìm kết hợp (semantic.py) dùng chung."""
+    found = []
     for number, passage in enumerate(chosen, start=1):
         parts = [part.strip() for part in _SENTENCE_END.split(passage.text) if part.strip()]
-        sentences += [
-            Sentence(f"p{number}.s{index}", passage, part) for index, part in enumerate(parts, start=1)
-        ]
-    return sentences
+        found += [Sentence(f"p{number}.s{index}", passage, part) for index, part in enumerate(parts, start=1)]
+    return found

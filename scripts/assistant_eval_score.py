@@ -138,7 +138,7 @@ def markdown(run: dict) -> str:
         f"- Mô hình: {models}; ghim: {meta['pinned_model'] or 'không đọc được'}",
         f"- Máy chạy lệnh đo: {meta['machine']['cpu']}, {meta['machine']['cpus']} luồng, "
         f"{meta['machine']['ram_gib']} GiB RAM, {meta['machine']['os']}",
-        f"- Cấu hình trợ lý trong compose.yaml: {meta['service_settings']}",
+        f"- Cấu hình trợ lý trong compose.yaml, cách tìm theo .env: {meta['service_settings']}",
         "",
         "| Chỉ số | Kết quả |",
         "|---|---|",

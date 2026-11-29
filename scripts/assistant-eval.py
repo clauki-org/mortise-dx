@@ -147,12 +147,27 @@ def pinned_model(names: set[str]) -> str | None:
     return None
 
 
+# Cách tìm đoạn (ADR 0080) khai trong .env, mặc định như compose.yaml; ghi vào kết quả để so được các lượt đo.
+RETRIEVAL_DEFAULTS = {
+    "ASSISTANT_RETRIEVAL": "keyword",
+    "ASSISTANT_HYBRID_WEIGHT": "0.5",
+    "ASSISTANT_HYBRID_MIN_SCORE": "0.5",
+}
+
+
+def retrieval() -> dict[str, str]:
+    # Đọc như lõi đọc (.env, rồi mặc định); lõi chưa `make up` lại sau khi sửa .env thì đang chạy giá trị cũ.
+    return {name: env_value(name) or default for name, default in RETRIEVAL_DEFAULTS.items()}
+
+
 def service_settings() -> str:
     # Giá trị trong compose.yaml của commit này; bản đang chạy dựng từ commit khác thì có thể khác.
     found = re.findall(
-        r'(ASSISTANT_(?:MIN_SCORE|TOP_PASSAGES|NUM_PREDICT|TIMEOUT_SECONDS)): "([^"]+)"',
+        r"(ASSISTANT_(?:MIN_SCORE|TOP_PASSAGES|NUM_PREDICT|TIMEOUT_SECONDS|EMBED_MODEL|VECTOR_CANDIDATES)):"
+        r' "?([^"\s]+)',
         _read_text(os.path.join(ROOT, "compose.yaml")),
     )
+    found += list(retrieval().items())
     return ", ".join(f"{name}={value}" for name, value in found)
 
 
@@ -230,7 +245,12 @@ def write(report: dict, out: str) -> None:
     model = (
         (meta_["models"][0]["name"] if meta_["models"] else "no-model").replace(":", "-").replace("/", "-")
     )
-    stem = f"{meta_['date'][:10]}-{model}{'' if meta_['complete'] else '-partial'}"
+    # Ba cách tìm đo cùng ngày không ghi đè nhau: lượt kết hợp mang đuôi cách tìm và trọng số.
+    chosen = retrieval()
+    mode = (
+        "" if chosen["ASSISTANT_RETRIEVAL"] == "keyword" else f"-hybrid-w{chosen['ASSISTANT_HYBRID_WEIGHT']}"
+    )
+    stem = f"{meta_['date'][:10]}-{model}{mode}{'' if meta_['complete'] else '-partial'}"
     for suffix, text in (
         (".json", json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
         (".md", score.markdown(report)),
