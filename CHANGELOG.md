@@ -77,6 +77,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   hư cấu của tỉnh. Mã tenant và tài khoản giữ nguyên. Bản cài đã có chạy lại `make seed` để đổi tên
   tenant; dữ liệu demo đã nạp giữ tên cũ vì `make seed-demo` không ghi đè dòng đã có.
 
+### Fixed
+
+- `make install` chạy lại được trên bản cài cũ để nâng cấp: migration của các gói đã cài chạy trước seed, nên seed
+  không còn dừng vì quyền Hasura của bảng gói mới thêm mà chưa có trong CSDL.
+
 ## [1.0.0] - 2026-11-28
 
 Bản 1.0: nền tảng ghép thành phần. Org tự bật tắt gói và chỉnh trang trên giao diện trong phạm vi gói đã khai; một

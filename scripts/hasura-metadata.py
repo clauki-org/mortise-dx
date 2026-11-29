@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Quyền dữ liệu của Hasura khai báo trong repo (core/hasura/, platform/schema/hasura/) là bản gốc; Hasura đang
-# chạy là bản sao. Ba lệnh:
+# chạy là bản sao. Ba lệnh chính:
 #   apply  đưa Hasura về đúng tệp: đăng ký bảng còn thiếu, thay quyền và quan hệ sai, bỏ phần không khai
 #          (make seed)
 #   check  báo lỗi khi Hasura lệch khỏi tệp, kể cả bảng đăng ký mà không khai (make smoke)
 #   lint   không cần Hasura: mọi quyền phải lọc theo tenant trong token (make check-fast)
+# Thêm `installed`: in tên các gói đã cài, để make install chạy migration của chúng trước seed.
 # Không truyền tệp thì dùng mọi tệp *.yaml trong DECLARATIONS, để danh sách tệp chỉ nằm một chỗ, cộng tệp của
 # gói (apps/<gói>/hasura/, ADR 0005): lint xét mọi gói; apply và check chỉ xét gói đã cài, tức gói có ít nhất
 # một bảng đang đăng ký trong Hasura, vì bảng của gói do scripts/app.sh tạo và gỡ chứ không có sẵn.
@@ -318,14 +319,16 @@ def declaration_files(folders: tuple[str, ...]) -> list[str]:
     return sorted(f for folder in folders for f in glob.glob(f"{folder}/*.yaml"))
 
 
+def installed_folders(current: dict) -> list[str]:
+    """Thư mục khai báo của các gói đã cài: gói có ít nhất một bảng đang đăng ký trong Hasura. Gói thêm bảng
+    ở bản mới vẫn được tính nhờ bảng cũ, dù migration tạo bảng mới chưa chạy."""
+    folders = sorted(f for pattern in PACKAGE_DECLARATIONS for f in glob.glob(pattern))
+    return [folder for folder in folders if load(declaration_files((folder,))).keys() & current.keys()]
+
+
 def installed_packages(current: dict) -> list[str]:
-    """Tệp khai báo của các gói đã cài: gói có ít nhất một bảng đang đăng ký trong Hasura."""
-    files = []
-    for folder in sorted(f for pattern in PACKAGE_DECLARATIONS for f in glob.glob(pattern)):
-        package = declaration_files((folder,))
-        if package and load(package).keys() & current.keys():
-            files += package
-    return files
+    """Tệp khai báo của các gói đã cài."""
+    return [f for folder in installed_folders(current) for f in declaration_files((folder,))]
 
 
 def untrack(declared: dict, current: dict) -> int:
@@ -346,8 +349,9 @@ def untrack(declared: dict, current: dict) -> int:
 
 
 def main() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] not in {"apply", "check", "lint", "untrack"}:
-        print("Cách dùng: hasura-metadata.py apply|check|lint|untrack [tệp khai báo...]", file=sys.stderr)
+    if len(sys.argv) < 2 or sys.argv[1] not in {"apply", "check", "lint", "untrack", "installed"}:
+        usage = "Cách dùng: hasura-metadata.py apply|check|lint|untrack|installed [tệp khai báo...]"
+        print(usage, file=sys.stderr)
         return 2
     mode, files = sys.argv[1], sys.argv[2:]
     if mode == "lint":
@@ -360,6 +364,10 @@ def main() -> int:
         return 1 if problems else 0
     source = default_source()
     current = running(source)
+    if mode == "installed":
+        # Chỉ in tên gói ra stdout để install.sh đọc thẳng.
+        print("\n".join(folder.split("/")[1] for folder in installed_folders(current)))
+        return 0
     if mode == "untrack":
         if not files:
             print("untrack cần tệp khai báo của gói, để không bỏ đăng ký bảng của lõi.", file=sys.stderr)
