@@ -76,7 +76,7 @@ trước:
 - Danh sách giá trị của từng biến nằm ở schema và ở `branding.ts`; `make check-fast` báo lỗi khi hai nơi khác nhau.
 
 **Thương hiệu mẫu của doanh nghiệp**: `presets/dien-mat-troi/brand/branding.json` ("Công ty Điện mặt trời Lục Nguyên",
-hư cấu): bảng cam tự khai, màu phụ `indigo`, bo 4px, nền `tint`. Thư mục này là giá trị của `MORTISE_BRANDING_DIR` cho
+hư cấu): bảng cam tự khai, màu phụ `indigo`, bo 4px, nền `tint` (màu đổi ở phần bổ sung cuối tệp). Thư mục này là giá trị của `MORTISE_BRANDING_DIR` cho
 bản cài đó.
 
 `/branding.json` vẫn đọc trước lần vẽ đầu và trước đăng nhập như ADR 0043.
@@ -91,3 +91,14 @@ bản cài đó.
   lệnh kiểm tệp trước khi gắn.
 - Màu phụ không đổi màu nút filled hay nhãn trạng thái; nhãn trạng thái vẫn theo bộ nghĩa chung (ADR 0048).
 - Ngoài phạm vi: sửa biến giao diện trên web, chế độ tối, trang đăng nhập của Keycloak.
+
+## Bổ sung: màu đỏ, màu xanh lá và màu nhấn (2026-11-29)
+
+- Hai mẫu cài đổi bảng màu: `chinh-quyen` dùng mười sắc độ đỏ tự khai (nút sắc 8 `#bf101e`) với màu phụ vàng kim tự
+  khai; `dien-mat-troi` dùng mười sắc độ xanh lá tự khai (nút sắc 8 `#0f6637`) với màu phụ vàng nắng tự khai, thay bảng
+  cam và `indigo`. Bảng `red` có tên vẫn không nhận: màu chính đỏ chỉ đi qua sắc độ tự khai và phép đo lúc đọc tệp. Cả
+  hai bộ qua `contrastProblems` (Welcome.test.tsx đọc hai tệp của mẫu cài).
+- Đỏ là màu chính thì nút chính gần màu lỗi; lỗi luôn có hình cảnh báo và câu chữ, không chỉ dựa vào màu. Trên trang
+  đăng nhập, vòng tiêu điểm đổi sang màu chữ để ô đang chọn không trông như ô lỗi (ADR 0076).
+- `secondary_color` còn là màu nhấn của hình minh họa và vạch trang trí trên trang chào và trang đăng nhập (sắc 4,
+  ADR 0077). Màu nhấn chỉ nằm trên nền đậm và không là màu chữ, nên không có cặp tương phản nào.

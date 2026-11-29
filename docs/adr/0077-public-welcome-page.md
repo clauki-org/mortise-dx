@@ -49,9 +49,8 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
   tin, thư mục, dụng cụ, giấy tờ, biểu đồ), riêng với danh mục icon của menu (ADR 0044). Bộ cài ghi vào cột
   `platform.apps.icon`, `welcome-apps.sh` đưa vào tệp công khai, giao diện đổi thành hình Tabler nhập tĩnh như
   `menuIcons.tsx`. Tệp công khai không mang được tên hình tùy ý; giá trị lạ chỉ làm thẻ dùng hình chung.
-- Chân trang ghi "Vận hành trên Mortise DX" và `welcome.note` nếu khai. Câu "Dữ liệu minh họa, hư cấu" là của hai mẫu
-  cài demo, nên nằm trong `branding.json` của mẫu cài, không viết cứng trong giao diện; bản cài thật không khai thì
-  không có.
+- Chân trang ghi "Vận hành trên Mortise DX" và `welcome.note` nếu khai. Dòng ghi chú là của bản cài, không viết cứng
+  trong giao diện; không khai thì không có. Hai mẫu cài demo không khai.
 
 ## Hệ quả
 
@@ -68,3 +67,23 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
 - `nginx.conf` nằm trong image web, và thư mục mới gắn vào container: bản cài đang chạy phải dựng lại image và
   container web (`docker compose build web`, rồi `make up`, cũng áp migration thêm cột `icon`), cài lại các gói
   (`make app-install APP=<gói>`) để ghi `icon`, rồi `make seed` để có danh sách.
+
+## Bổ sung: kiểu trang bìa (2026-11-29)
+
+Trang chào đổi sang kiểu trang bìa của một tổ chức; dữ liệu vẫn chỉ đến từ hai tệp công khai.
+
+- Bìa nền sắc 9 của màu chính: tên org, tiêu đề cấp 1, giới thiệu, nút "Đăng nhập" trắng (vẫn là nút duy nhất mang chữ
+  đó), hình minh họa bên phải cột chữ. Đầu trang chỉ còn tên và hai liên kết trong trang. Dưới bìa là ba điểm nổi bật
+  và danh mục ứng dụng chỉ có hình và tên; liên hệ, giờ làm việc, liên kết vào chân trang đậm (sắc 9 pha 62%
+  `#0b0d12`). Bỏ dải số ứng dụng, thẻ có mô tả và khối liên hệ ba cột: mô tả bị cắt giữa chừng, số ứng dụng không giúp
+  khách làm gì.
+- Ba trường tùy chọn mới trong `welcome`: `tagline` (1 đến 80 ký tự, tiêu đề cấp 1; không khai thì "Chào mừng đến với"
+  và tên ngắn), `highlights` (tối đa ba `{title, text}`; không khai thì ba tính chất cố định của nền tảng),
+  `illustration` (`geometric` mặc định, `horizon`, `landscape`). Hình là SVG tĩnh đóng gói cùng `welcome.css` và
+  `mortise.css` dưới dạng `data:`, lớp nền chỉ dùng trắng, đen trong suốt nên hợp với màu đậm nào; lớp nhấn tô bằng sắc
+  4 của `secondary_color`, không khai thì sắc 0 của màu chính. Màu nhấn chỉ vẽ hình và vạch, không là màu chữ: vàng
+  trên trắng dưới 2:1.
+- `themeContrast.ts` đo thêm chữ trắng và chữ sắc 0 trên sắc 9, chữ sắc 9 trên nút trắng và trên sắc 0 khi di chuột,
+  chữ trắng và chữ phụ trên chân trang; sắc độ tự khai dưới AA ở các cặp này làm giao diện bỏ cả tệp như cặp khác.
+- Giao diện phải phát hành trước tệp thương hiệu dùng trường mới: giao diện cũ gặp khóa lạ trong `welcome` sẽ bỏ cả
+  tệp thương hiệu.

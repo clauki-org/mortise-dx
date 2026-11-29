@@ -87,3 +87,28 @@ nhạt (trang trí, không mang chữ), logo và tên org phía trên thẻ tr�
 `contrast` của `login-brand.py`: chữ nút phụ trên nền nút 8,71:1 (blue) tới 11,66:1 (dark) với sáu bảng màu có tên,
 indigo của `dien-mat-troi` 9,36:1; tên org `#212529` trên sắc 0 của blue 13,89:1. Trang không có dòng phụ đề dưới tên
 org: CSS chỉ chèn được chữ cố định hay chữ sinh vào brand.css, mà tên org đã là tên đầy đủ của bản cài.
+
+## Bổ sung: chia đôi màn hình, câu chữ và phông riêng (2026-11-29)
+
+Trang đăng nhập đổi theo kiểu trang bìa của trang chào (ADR 0077), vẫn không có tệp `.ftl` riêng và giữ mọi id.
+
+- Bố cục: cột trái nền sắc 9 có logo, tên org, khẩu hiệu và hình minh họa của bản cài; cột phải là biểu mẫu trên nền
+  trắng, không có thẻ. Dưới 62em cột trái thu thành dải tên trên đầu trang. Vòng tiêu điểm đổi sang màu chữ (gray.9),
+  để với màu chính đỏ ô đang chọn không trông như ô lỗi. Nút hiện mật khẩu nằm trong ô; "Đăng nhập bằng cách khác" là
+  liên kết dưới đường kẻ "hoặc"; sai tên hoặc mật khẩu thì khối lỗi lên đầu biểu mẫu và cả hai ô viền đỏ (dùng
+  `:has()`, trình duyệt cũ giữ kiểu của PatternFly).
+- Theme có `messages/messages_vi.properties` đè năm câu của bản dịch có sẵn: `loginAccountTitle` "Đăng nhập",
+  `usernameOrEmail`, `username` "Tên đăng nhập", `invalidUserMessage`, `doTryAnotherWay` "Đăng nhập bằng cách khác".
+  Nhãn "Mật khẩu" giữ nguyên. Hai chuỗi cố định nằm trong CSS ("Dùng tài khoản do đơn vị cấp.", "hoặc") vì realm chỉ
+  có tiếng Việt; không chuỗi nào mang thông tin bắt buộc.
+- Phông Be Vietnam Pro (400, 600, 800; ba bộ ký tự) chép từ `@fontsource/be-vietnam-pro` 5.3.0 vào
+  `resources/fonts/`, OFL-1.1 khai trong `REUSE.toml`. Bốn hình nét mảnh của Tabler Icons (MIT) nhúng trong
+  `mortise.css` dưới dạng mặt nạ `data:`.
+- `login-brand.py` ghi thêm `--mortise-accent` (sắc 4 của màu phụ, `PALETTES` chép thêm cột sắc 4),
+  `--mortise-illustration` và `--mortise-illustration-accent`, `--mortise-tagline` và `--mortise-note` (chuỗi CSS,
+  `\`, `"`, xuống dòng, `<`, `>`, `&` thành mã hex; `scripts/contracts.sh` kiểm), `--mortise-font` khi `font: system`,
+  `--mortise-logo-size: 3.5rem`; bỏ `--mortise-logo-gap` và `--mortise-secondary-background`. Thiếu biến nào thì
+  `mortise.css` dùng mặc định: blue, hình `geometric`, không khẩu hiệu.
+- Kiểm trên bản chụp DOM của trang đăng nhập Keycloak 26.7.5 với CSS thật của theme (2026-11-29): phông nạp đúng,
+  không tràn ngang ở 390px. Màn mã OTP, màn chọn cách đăng nhập và màn Passkey chưa xem trên lõi chạy thật.
+
