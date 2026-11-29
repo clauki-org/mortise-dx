@@ -4,13 +4,13 @@
   "logo": "/brand/logo.svg",
   "color": "indigo",
   "welcome": {
-    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Mẫu (hư cấu).",
+    "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Thanh Lam (hư cấu).",
     "note": "Dữ liệu minh họa, hư cấu",
     "contacts": [
       { "label": "Điện thoại", "value": "0000 000 000 (số hư cấu)" },
-      { "label": "Thư điện tử", "value": "lienhe@tinh-mau.example.invalid" }
+      { "label": "Thư điện tử", "value": "lienhe@thanh-lam.example.invalid" }
     ],
     "hours": ["Thứ Hai đến Thứ Sáu: 7:30 đến 17:00"],
-    "links": [{ "label": "Trang thông tin", "url": "https://tinh-mau.example.invalid/" }]
+    "links": [{ "label": "Trang thông tin", "url": "https://thanh-lam.example.invalid/" }]
   }
 }

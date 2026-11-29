@@ -30,17 +30,17 @@ const render = (branding: Branding, list: PublicApp[] = apps) =>
     </BrandingContext>,
   ).replace(/<style[^>]*>[^<]*<\/style>/g, "");
 
-const base = { name: "Cổng số Tỉnh Mẫu", short_name: "Tỉnh Mẫu", color: "blue" };
+const base = { name: "Cổng số Tỉnh Thanh Lam", short_name: "Tỉnh Thanh Lam", color: "blue" };
 
 describe("Welcome", () => {
   it("hiện tên org, ứng dụng và liên hệ của mẫu cài", () => {
     const branding = parseBranding(JSON.parse(chinhQuyen)) as Branding;
     expect(branding.welcome?.contacts.length).toBeGreaterThan(0);
     const html = render(branding);
-    expect(html).toContain("Cổng số Tỉnh Mẫu");
+    expect(html).toContain("Cổng số Tỉnh Thanh Lam");
     expect(html).toContain(branding.welcome?.intro);
     expect(html.match(/<h1[^>]*>/g)).toHaveLength(1);
-    expect(html).toContain("Chào mừng đến với Tỉnh Mẫu");
+    expect(html).toContain("Chào mừng đến với Tỉnh Thanh Lam");
     expect(html).toContain("Ứng dụng đang mở");
     expect(html).toContain("tabler-icon-package");
     expect(html).toContain("tabler-icon-apps");
@@ -48,10 +48,10 @@ describe("Welcome", () => {
     expect(html).toContain('href="#lien-he"');
     expect(html).toContain("Kho, mặt hàng, phiếu nhập, phiếu xuất.");
     expect(html).toContain("Gói không mô tả");
-    expect(html).toContain("vanphong@tinh-mau.example.invalid");
+    expect(html).toContain("vanphong@thanh-lam.example.invalid");
     expect(html).toContain("Giờ làm việc");
     expect(html).toContain("Vận hành trên Mortise DX · Dữ liệu minh họa, hư cấu");
-    expect(html).toContain('href="https://tinh-mau.example.invalid/" target="_blank" rel="noopener noreferrer"');
+    expect(html).toContain('href="https://thanh-lam.example.invalid/" target="_blank" rel="noopener noreferrer"');
   });
 
   it("có đúng một nút Đăng nhập", () => {
@@ -81,7 +81,7 @@ describe("mục welcome của branding.json", () => {
 
   it.each([
     ["liên kết javascript:", { links: [{ label: "x", url: "javascript:alert(1)" }] }],
-    ["liên kết http", { links: [{ label: "x", url: "http://tinh-mau.example.invalid/" }] }],
+    ["liên kết http", { links: [{ label: "x", url: "http://thanh-lam.example.invalid/" }] }],
     ["liên hệ thiếu giá trị", { contacts: [{ label: "Điện thoại" }] }],
     ["liên hệ có trường lạ", { contacts: [{ label: "a", value: "b", href: "tel:0" }] }],
     ["giờ làm việc rỗng", { hours: [" "] }],
