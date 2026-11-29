@@ -82,6 +82,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Kho lạnh chạy theo lịch mỗi đêm (dịch vụ `cold-scheduler`, giờ đặt bằng `COLD_SCHEDULE_AT`): nhật ký cũ, bản ghi đã
   đóng mà gói khai trong mục `archive` của `app.yaml`, và số đo thiết bị sang Parquet có kiểm băm; mỗi lần ghi
   `core.cold_runs`. `make cold-run` chạy tay, `make cold-query` có `closed_all` và `readings_all` (ADR 0087).
+- Màn hình "Thiết bị" ở nhóm Chung của menu: số đo mới nhất của mọi thiết bị đơn vị và lúc đo, tự tải lại mỗi 30
+  giây, chỉ thấy thiết bị của đơn vị mình ([ADR 0105](docs/adr/0105-devices-screen.md)).
 
 ## [1.1.0] - 2026-11-30
 

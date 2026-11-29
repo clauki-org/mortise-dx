@@ -17,6 +17,7 @@ import { AuditPage } from "./AuditPage";
 import { AuthoritiesPage } from "./AuthoritiesPage";
 import { ApiError } from "./api";
 import { CALLBACK_PATH, userManager } from "./auth";
+import { DevicesPage } from "./DevicesPage";
 import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
@@ -64,6 +65,7 @@ const createRouter = () =>
             { index: true, element: <Home /> },
             { path: "tasks", element: <TaskList /> },
             { path: "tasks/:taskId", element: <TaskScreen /> },
+            { path: "devices", element: <DevicesPage /> },
             // Bật, tắt gói của org (ADR 0065); không nằm dưới apps/ để không trùng địa chỉ của mục menu của gói.
             { path: "packages", element: <AppsPage /> },
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).

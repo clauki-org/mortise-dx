@@ -55,10 +55,10 @@ bạn".
 Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng" ghi tên ứng dụng đang mở; bấm vào để thấy danh sách
 ứng dụng đang bật kèm mô tả ngắn, bấm một ứng dụng để mở trang đầu của nó.
 
-Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu"; quản trị có thêm các trang quản trị, xem
+Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu", "Thiết bị"; quản trị có thêm các trang quản trị, xem
 [hướng dẫn quản trị org](quan-tri-org.md)), rồi chỉ các mục của ứng dụng đang mở, chia nhóm theo loại trang: "Trang",
 "Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
-chủ" và "Việc của tôi" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
+chủ", "Việc của tôi" và "Thiết bị" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
 
 ![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành": mỗi ứng dụng kèm mô tả ngắn](../assets/screens/chon-ung-dung.png)
@@ -75,6 +75,11 @@ người duyệt phải đăng nhập có OTP.
 ![Việc của tôi của `manager.a`: việc đang chờ, bộ lọc theo hạn](../assets/screens/viec-cua-toi.png)
 
 ![Màn hình xử lý một việc: thông tin hồ sơ, ô "Ý kiến" và các nút của bước](../assets/screens/xu-ly-viec.png)
+
+## Thiết bị
+
+"Thiết bị" liệt kê số đo mới nhất mà từng thiết bị của đơn vị gửi về, mỗi số đo một dòng kèm lúc đo. Trang tự tải lại
+mỗi 30 giây; bấm "Tải lại" để xem ngay. Chỉ có thiết bị của đơn vị bạn.
 
 ## Danh mục
 
