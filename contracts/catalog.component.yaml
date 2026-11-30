@@ -95,6 +95,9 @@ capabilities:
   - detail.text hiện một trường chữ dài (văn bản mẫu do view của gói dựng sẵn) thành khối riêng dưới phần chi tiết,
     giữ nguyên xuống dòng, kèm nút tải về tệp .txt UTF-8 có BOM, tên <download>-<khóa>.txt; trường đó không hiện lại
     trong lưới ô (ADR 0069).
+  - detail.device hiện số đo mới nhất của thiết bị có mã nằm trong một trường của dòng (ADR 0105), mỗi số đo một dòng
+    kèm lúc đo, đọc qua /v1/context bằng token người xem nên chỉ thấy thiết bị của đơn vị mình. Trường trống thì không
+    có khối; thiết bị chưa gửi số đo, hay mã thuộc đơn vị khác, thì khối báo chưa có số đo. Không có lịch sử số đo.
   - writes (ở mọi cấp) cho biểu mẫu sửa dòng và thêm dòng con ghi vào bảng gốc khi danh sách đọc một view đọc chéo
     đơn vị dựng trên bảng đó; khóa của dòng cùng tên ở cả hai (ADR 0069).
   - description của tệp hiện thành đoạn hướng dẫn dưới tiêu đề màn hình danh sách.

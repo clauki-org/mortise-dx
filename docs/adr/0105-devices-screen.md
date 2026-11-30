@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Mortise DX contributors
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# 0105. Màn hình "Thiết bị" của lõi: số đo mới nhất của mọi thiết bị đơn vị
+# 0105. Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng
 
 - Trạng thái: Đề xuất
 - Ngày: 2026-11-29
@@ -14,7 +14,7 @@ Thiết bị gửi số đo qua MQTT, lõi giữ theo NGSI-LD và mở đọc qu
 ([ADR 0012](0012-device-context-ngsi-ld.md)). Trên web, số đo chỉ hiện trong khối `context` của bảng điều hành
 ([ADR 0035](0035-case-counts-and-device-readings-on-dashboards.md)): mỗi khối một loại số đo do gói khai, ví dụ độ ẩm.
 Cán bộ không có chỗ xem mọi thiết bị của đơn vị cùng mọi số đo, và đơn vị không cài gói nào khai khối đó thì không
-thấy số đo nào. Issue #90.
+thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy số đo của cảm biến đặt trong phòng đó. Issue #90.
 
 Đã xét:
 
@@ -22,6 +22,17 @@ thấy số đo nào. Issue #90.
   hình, mà thiết bị gửi qua MQTT không thuộc gói nào.
 - **Gói riêng cho thiết bị.** Lõi đã có đủ dữ liệu và API; một gói chỉ để đọc lại `/v1/context` không thêm gì.
 - **Màn hình của lõi ở nhóm Chung**, như "Việc của tôi": có ở mọi đơn vị, không cần cấu hình.
+
+Để gắn số đo với một dòng của gói (phòng), đã xét:
+
+- **Khối `context` của bảng điều hành đặt trong chi tiết dòng qua `attach`** ([ADR 0068](0068-blocks-in-record-detail.md)).
+  `attach` lọc theo khóa của dòng đang xem, còn thiết bị cần giá trị của một cột khác (mã thiết bị); và khối `context`
+  đọc mọi thiết bị theo một loại số đo, không đọc một thiết bị.
+- **Quan hệ NGSI-LD từ thiết bị tới phòng** (`locatedIn`). Thiết bị phải biết mã phòng trong CSDL của gói, mà
+  thiết bị gửi qua MQTT không thuộc gói nào; gắn lại thiết bị thì phải cấu hình lại thiết bị.
+- **Cột mã thiết bị trong bảng của gói và khóa `detail.device` của component danh mục**, như `detail.text`
+  ([ADR 0069](0069-public-notices-and-receive-requests.md)): gói nói trường nào mang mã, component đọc đúng một thiết
+  bị. Gắn lại cảm biến là sửa một ô của phòng.
 
 ## Quyết định
 
@@ -34,12 +45,27 @@ thấy số đo nào. Issue #90.
 - **Tối đa 200 thiết bị**, hỏi 201 để biết còn thiết bị bị bỏ; quá thì trang báo và chỉ tới `/v1/context`.
 - **Tự tải lại mỗi 30 giây** và có nút "Tải lại": bộ giả lập gửi mỗi 5 giây, nửa phút đủ để số không cũ mà không gọi
   cổng liên tục khi trang để mở.
+- **Đơn vị chưa có thiết bị nào** thì trang báo "Bạn chưa có thiết bị cảm biến nào trong hệ thống." bằng lời của người
+  dùng thường: mục có ở mọi bản cài, kể cả org không lắp cảm biến.
+- **Khối số đo trên chi tiết một dòng: `detail.device: {field, title}`** trong cấu hình danh mục
+  (contracts/catalog.schema.json). `field` là trường đã khai trong `fields`, chứa mã thiết bị theo luật tên của tài
+  khoản thiết bị (chữ thường, số, gạch nối, tối đa 64 ký tự). Component đọc
+  `GET /v1/context/entities/urn:ngsi-ld:Device:<mã>` bằng token người xem và vẽ bằng cùng bảng của màn hình "Thiết bị",
+  tự tải lại mỗi 30 giây. Trường trống thì không có khối. context-api trả 404 khi tenant của token không có thiết bị
+  đó, kể cả khi mã thuộc đơn vị khác, nên khối báo "chưa gửi số đo" và không lộ số đo của đơn vị khác; lỗi khác báo
+  lỗi kèm nút thử lại.
+- **Gói cơ sở vật chất xã** thêm cột `device` cho bảng phòng (CSDL từ chối mã sai dạng), cho cán bộ phụ trách ghi mã
+  trong biểu mẫu thêm, sửa, nạp phòng, và khai `detail.device` ở cấp phòng. Dữ liệu demo gắn kho lưu trữ K01 của xã
+  Thanh Đông với `archive-01` và phòng P101 với `room-101`.
 
 ## Hệ quả
 
 - Mọi đơn vị có màn hình số đo mà không phải cài gói. `make e2e` (`devices.spec.ts`) gửi số đo qua bộ giả lập cho một
   thiết bị xã A và một thiết bị cùng tên của xã B, kiểm mỗi xã thấy đúng các dòng context-api trả cho chính tài khoản
   đó và không thấy số của xã kia.
-- Màn hình chưa có lịch sử số đo (`/v1/context/temporal`) và chưa gắn với dòng của gói, ví dụ số đo cạnh hồ sơ phòng:
-  bảng phòng của gói chưa có cột nào trỏ tới thiết bị. Đó là việc tiếp theo của #90, cần cả gói và component danh mục.
+- `make e2e` (`room-device.spec.ts`) gửi hai số độ ẩm khác nhau cho `archive-01` của xã A và `archive-01` cùng tên
+  của xã B, kiểm trang kho K01 của xã A hiện số của xã A, không hiện số của xã B; một phòng của xã B ghi mã
+  `room-101`, thiết bị chỉ xã A có, thì trang báo chưa có số đo; phòng không ghi mã thì không có khối.
+- Chưa có lịch sử số đo (`/v1/context/temporal`) ở cả hai chỗ, và chưa có màn hình gắn thiết bị: gắn bằng ô "Mã cảm
+  biến" của phòng.
 - Tên số đo hiện nguyên chữ thiết bị gửi (`humidity`, `energy`); nhãn cho người đọc cần một khai báo của gói, chưa có.

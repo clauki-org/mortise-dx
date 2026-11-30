@@ -5,7 +5,7 @@
 // người xem, context-api lọc theo tenant trong token (ADR 0012). Ở đây có lời gọi và cách đổi entity NGSI-LD thành
 // dòng; không có React để kiểm thử bằng hàm thuần.
 
-import { callApi } from "./api";
+import { ApiError, callApi } from "./api";
 import type { Entity } from "./dashboardSources";
 
 /** Số thiết bị hiện tối đa; context-api nhận limit tới 1000, hỏi thêm một để biết còn thiết bị bị bỏ. */
@@ -20,6 +20,30 @@ export type Reading = { name: string; value: unknown; observedAt: string | null 
 export type Device = { id: string; name: string; readings: Reading[] };
 
 export const fetchDevices = (token: string | undefined) => callApi<Entity[]>(DEVICE_PATH, token);
+
+// Luật tên của tài khoản thiết bị (scripts/device.sh) và chủ đề MQTT (core/iot-bridge/app/message.py): mã khác dạng
+// không bao giờ có số đo, nên không gọi cổng cho nó.
+const DEVICE_CODE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Mã thiết bị hợp lệ: chữ thường, số, gạch nối, tối đa 64 ký tự. */
+export const isDeviceCode = (code: string) => code.length <= 64 && DEVICE_CODE.test(code);
+
+/**
+ * Một thiết bị theo mã, cho khối số đo trên trang chi tiết (CatalogDevice.tsx). context-api trả 404 khi tenant của
+ * token không có thiết bị đó, kể cả khi mã thuộc đơn vị khác, nên 404 là "chưa có số đo", không phải lỗi.
+ */
+export async function fetchDevice(token: string | undefined, code: string): Promise<Device | null> {
+  try {
+    const entity = await callApi<Entity>(
+      `/v1/context/entities/${encodeURIComponent(`urn:ngsi-ld:Device:${code}`)}`,
+      token,
+    );
+    return devices([entity])[0] ?? null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
 
 /** Mã ngắn của thiết bị: phần sau `urn:ngsi-ld:Device:`, đúng tên trong devices/simulator/devices.yaml. */
 export const deviceName = (id: string) => id.replace(/^urn:ngsi-ld:Device:/, "");

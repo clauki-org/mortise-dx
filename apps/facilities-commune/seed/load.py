@@ -125,6 +125,23 @@ def place(access: str, facility_id: str, location: dict) -> None:
         raise SystemExit(f"Không ghi được tọa độ cho cơ sở {facility_id}: quản trị xã không thấy dòng này.")
 
 
+def rooms_of(access: str, building_id: str) -> dict[str, dict]:
+    """Mã → {id, device} của các phòng đã có trong một tòa."""
+    name = f"{TABLE}_rooms"
+    query = f"query($b: uuid!) {{ {name}(where: {{building_id: {{_eq: $b}}}}) {{ id code device }} }}"
+    return {row["code"]: row for row in graphql(access, query, {"b": building_id})[name]}
+
+
+def attach_device(access: str, room_id: str, device: str) -> None:
+    name = f"{TABLE}_rooms"
+    mutation = (
+        f"mutation($id: uuid!, $device: String!) {{"
+        f" update_{name}_by_pk(pk_columns: {{id: $id}}, _set: {{device: $device}}) {{ id }} }}"
+    )
+    if graphql(access, mutation, {"id": room_id, "device": device})[f"update_{name}_by_pk"] is None:
+        raise SystemExit(f"Không ghi được mã cảm biến cho phòng {room_id}: quản trị xã không thấy dòng này.")
+
+
 def claims(access: str) -> dict:
     payload = access.split(".")[1]
     return json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
@@ -187,11 +204,16 @@ def load_tenant(tenant: str, spec: dict) -> int:
             if building_id is None:
                 fields = {k: building[k] for k in ("code", "name", "floors")} | {"facility_id": facility_id}
                 building_id, added = insert(access, "buildings", fields), added + 1
-            rooms = codes(access, "rooms", {"building_id": {"_eq": building_id}})
+            rooms = rooms_of(access, building_id)
             for room in building["rooms"]:
-                if room["code"] not in rooms:
+                stored_room = rooms.get(room["code"])
+                if stored_room is None:
                     insert(access, "rooms", room | {"building_id": building_id})
                     added += 1
+                elif room.get("device") and stored_room["device"] != room["device"]:
+                    # Phòng nạp trước khi gói có cột mã cảm biến (#90): ghi thêm mã, không đụng cột khác.
+                    attach_device(access, stored_room["id"], room["device"])
+                    placed += 1
     name = f"{TABLE}_staffing"
     existing = {row["position"] for row in graphql(access, f"{{ {name} {{ position }} }}", {})[name]}
     for row in spec.get("staffing", []):
@@ -199,8 +221,8 @@ def load_tenant(tenant: str, spec: dict) -> int:
             insert(access, "staffing", row)
             added += 1
     print(
-        f"{tenant}: thêm {added} dòng (cơ sở, tòa, phòng, phân công, biên chế), ghi tọa độ {placed} cơ sở;"
-        " phần đã có giữ nguyên"
+        f"{tenant}: thêm {added} dòng (cơ sở, tòa, phòng, phân công, biên chế), ghi tọa độ hay mã cảm biến"
+        f" cho {placed} dòng đã có; phần đã có giữ nguyên"
     )
     return added
 

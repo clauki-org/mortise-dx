@@ -123,7 +123,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0102](0102-process-designer.md) | Trình thiết kế quy trình: danh sách bước sinh BPMN trên máy chủ, sơ đồ chỉ xem bằng React Flow | Đề xuất |
 | [0103](0103-report-templates.md) | Mẫu văn bản báo cáo do gói khai (thành phần `report`): số đọc qua Hasura bằng token người xuất, thiếu số thì không ra PDF, PDF dựng bằng pdfmake với phông Be Vietnam Pro | Đề xuất |
 | [0104](0104-simulator-demo-controls.md) | Bộ giả lập có nhịp ngày đêm và mất tín hiệu; API điều khiển trong bộ giả lập sau route `/v1/simulator` chỉ bật khi `SIMULATOR_CONTROL=on`; luật ngưỡng dạng dải; trần thời gian giữ cho bản demo | Đề xuất |
-| [0105](0105-devices-screen.md) | Màn hình "Thiết bị" của lõi: số đo mới nhất của mọi thiết bị đơn vị | Đề xuất |
+| [0105](0105-devices-screen.md) | Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng | Đề xuất |
 
 ## Quyết định còn mở
 

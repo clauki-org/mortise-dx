@@ -52,6 +52,7 @@ export type CatalogNode = {
     edit?: Edit;
     blocks?: RecordBlock[];
     text?: TextBlock;
+    device?: DeviceBlock;
   };
 };
 
@@ -63,6 +64,9 @@ export type Edit = { label: string; form: FormConfig };
 
 /** Một trường chữ dài hiện nguyên dòng trên màn hình chi tiết, kèm nút tải về thành tệp .txt (tên tệp: download-khóa). */
 export type TextBlock = { field: string; title: string; download: string };
+
+/** Số đo mới nhất của thiết bị có mã nằm trong một trường của dòng (ADR 0105). */
+export type DeviceBlock = { field: string; title: string };
 
 /** Nút thêm dòng con: biểu mẫu có submit.insert trỏ tới bảng của loại con; cột via nhận khóa của dòng cha. */
 export type Add = { label: string; parent?: string; form: FormConfig };
@@ -155,6 +159,7 @@ function nodeProblems(config: CatalogNode): string[] {
     ["list.sort", config.list.sort ? [config.list.sort.field] : []],
     ["detail.title", config.detail?.title ? [config.detail.title] : []],
     ["detail.text", config.detail?.text ? [config.detail.text.field] : []],
+    ["detail.device", config.detail?.device ? [config.detail.device.field] : []],
   ];
   for (const [where, list] of used) {
     for (const name of list) {

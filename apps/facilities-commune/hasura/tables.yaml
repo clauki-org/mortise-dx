@@ -135,8 +135,8 @@
   select_permissions:
     - role: user
       permission:
-        columns: &room_columns [id, tenant_id, building_id, code, name, floor, area_type, clear_area_m2, created_at,
-                                updated_at, custom]
+        columns: &room_columns [id, tenant_id, building_id, code, name, floor, area_type, clear_area_m2, device,
+                                created_at, updated_at, custom]
         filter: { _and: [*tenant, { building: { facility: *facility_assigned } }] }
     - role: manager
       permission: { columns: *room_columns, filter: *tenant }
@@ -145,7 +145,7 @@
   insert_permissions:
     - role: user
       permission:
-        columns: &room_input [building_id, code, name, floor, area_type, clear_area_m2, custom]
+        columns: &room_input [building_id, code, name, floor, area_type, clear_area_m2, device, custom]
         check: &room_custodian { _and: [*tenant, { building: { facility: *facility_custodian } }] }
         set: *tenant_from_token
     - role: tenant_admin
