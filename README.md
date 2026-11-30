@@ -144,8 +144,8 @@ make restore FROM=<thư mục sao lưu> CONFIRM=yes   # GHI ĐÈ dữ liệu hi�
 Bản sao lưu được mã hóa bằng khóa `~/.config/mortise-dx/backup.key` (`MORTISE_BACKUP_KEY` để đổi), do `make backup`
 tạo lần đầu; khóa không nằm trong bản sao lưu. Giữ một bản khóa ở nơi khác: thiếu khóa thì không khôi phục được. Tệp
 mới trong SeaweedFS cũng được mã hóa lúc lưu, nhưng khóa của chúng nằm cùng volume, nên chỉ chống người có riêng tệp
-volume; tệp ghi trước khi bật vẫn là bản rõ. Viết xong, chưa chạy trên lõi
-([ADR 0083](docs/adr/0083-https-proxy-and-encryption-at-rest.md)).
+volume; tệp ghi trước khi bật vẫn là bản rõ. Đã kiểm ngày 2026-11-30 trên bản cài trắng: sao lưu rồi khôi phục tải
+về đúng tệp, thiếu hay sai khóa thì dừng trước khi ghi đè ([ADR 0083](docs/adr/0083-https-proxy-and-encryption-at-rest.md)).
 
 Trong lúc sao lưu, các dịch vụ ghi dữ liệu dừng, kể cả cổng: người dùng và thiết bị không gọi được lõi cho tới khi sao
 lưu xong. Nhờ vậy CSDL, CSDL của Scorpio và kho tệp trong bản sao lưu cùng một thời điểm. Diễn tập khôi phục trên máy
@@ -205,8 +205,8 @@ Mẫu cài cũng mang cấu hình giao diện của org: phần chỉnh nhãn, c
 (`custom_fields`) và gói bật tắt (`apps`), theo tenant gốc. `make install` áp chúng sau dữ liệu demo qua trigger kiểm
 của CSDL, dòng sai thì dừng và chỉ đúng dòng. `make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>` ghi lại phần
 quản trị org đã chỉnh trên bản cài đang chạy vào mẫu, giữ nguyên khóa khác của tệp. Không xuất dữ liệu, giá trị của
-trường tùy chỉnh hay tài khoản ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)). Trạng thái: đã viết, chờ
-chạy trên lõi; `make check-fast` đã kiểm schema, tham chiếu và dạng tệp xuất.
+trường tùy chỉnh hay tài khoản ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)). CI cài mẫu `dien-mat-troi`
+trên máy trắng, xuất lại cấu hình và đòi `git diff` rỗng.
 
 Hai bản cài chạy cạnh nhau từ hai checkout, mỗi checkout một `.env` với tên dự án, cổng và tên máy riêng. Tên
 `*.localhost` trỏ về máy mình, và hai tên máy khác nhau giữ cookie đăng nhập của hai bản tách nhau:
