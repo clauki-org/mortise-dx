@@ -36,7 +36,8 @@ def package_drafts(request: DraftRequest, caller: CallerDep, chosen: ModelDep) -
     tệp.
     """
     started = time.monotonic()
-    need = request.need.strip()
+    # Nhật ký ghi đúng chữ mô hình nhận, gồm cả các tin trước còn vừa ngân sách.
+    need = drafts.conversation(request.earlier, request.need.strip())
     progress = drafts.Progress()
     try:
         answer = drafts.draft(caller, request, chosen, progress)

@@ -70,7 +70,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   lượt sửa thì nhận phần qua bước kiểm, mục lỗi tách riêng kèm lý do; có nhật ký; không tự cài (ADR 0071).
 - Màn hình "Tạo ứng dụng bằng trợ lý" cho quản trị đơn vị, dạng khung chat: trợ lý (tên theo bản cài,
   `assistant_name`, mặc định ClauKi) trả lời bằng lời thường, liệt kê tệp đã tạo kèm lý do chọn; bấm một tệp thì đọc
-  trong khung bên phải, tải tệp về; không hiện lỗi kỹ thuật (ADR 0071).
+  trong khung bên phải, tải tệp về; mỗi tin tối đa 2.000 ký tự, các tin trước gửi kèm làm ngữ cảnh; không hiện lỗi kỹ
+  thuật (ADR 0071).
 
 ### Changed
 

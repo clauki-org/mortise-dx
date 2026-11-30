@@ -99,6 +99,8 @@ describe("PackageDraftResult", () => {
     expect(main).toContain('aria-label="Tệp đã tạo"');
     for (const file of DRAFTED.files) expect(main).toContain(file.path);
     expect(html).toContain(`Tải tệp cấu hình (${DRAFTED.files.length})`);
+    // Dưới nút tải là gợi ý việc làm tiếp: bản nháp chưa cài được ngay.
+    expect(main).toContain("gửi cho bộ phận kỹ thuật");
     // Không còn khối chi tiết kỹ thuật: người dùng không cần biết lỗi khi kiểm hay tệp còn phải viết.
     expect(html).not.toContain("<details");
     for (const file of DRAFTED.to_write) expect(html).not.toContain(file.path);

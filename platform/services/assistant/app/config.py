@@ -118,6 +118,10 @@ class Settings:
     draft_num_predict: int
     # Cửa sổ ngữ cảnh của Ollama cho bản nháp: prompt gồm tài liệu, bản mô tả và ví dụ của mọi thành phần.
     draft_num_ctx: int
+    # Độ dài tối đa của tin người dùng vừa gửi trong khung chat soạn bản nháp, ký tự; tin trước không tính.
+    draft_max_message_chars: int
+    # Tổng độ dài các tin trước được gửi kèm làm ngữ cảnh, ký tự; tin cũ nhất bị bỏ trước khi vượt.
+    draft_max_earlier_chars: int
     timeout_seconds: float
     db_host: str
     db_name: str
@@ -168,6 +172,8 @@ settings = Settings(
     num_predict=int(_number("ASSISTANT_NUM_PREDICT")),
     draft_num_predict=int(_number("ASSISTANT_DRAFT_NUM_PREDICT")),
     draft_num_ctx=int(_number("ASSISTANT_DRAFT_NUM_CTX")),
+    draft_max_message_chars=int(_number("ASSISTANT_DRAFT_MAX_MESSAGE_CHARS")),
+    draft_max_earlier_chars=int(_number("ASSISTANT_DRAFT_MAX_EARLIER_CHARS")),
     timeout_seconds=_number("ASSISTANT_TIMEOUT_SECONDS"),
     db_host=_required("ASSISTANT_DB_HOST"),
     db_name=_required("ASSISTANT_DB_NAME"),

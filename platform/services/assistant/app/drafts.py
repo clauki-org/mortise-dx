@@ -59,7 +59,7 @@ class _Turn:
 def draft(caller: Caller, request: DraftRequest, model: Model, progress: Progress) -> PackageDraft:
     if ADMIN_ROLE not in caller.roles:
         raise Denied(403, NOT_ADMIN)
-    need = need_text(request.need)
+    need = conversation(request.earlier, need_text(request.need))
     contracts = draft_contracts.load()
     with one_turn():
         return _write(model, contracts, need, progress)
@@ -69,9 +69,23 @@ def need_text(need: str) -> str:
     text = need.strip()
     if not text:
         raise Denied(400, "Mô tả nhu cầu trống.")
-    if len(text) > settings.max_question_chars:
-        raise Denied(400, f"Mô tả nhu cầu dài quá {settings.max_question_chars} ký tự; viết ngắn hơn.")
+    limit = settings.draft_max_message_chars
+    if len(text) > limit:
+        raise Denied(400, f"Tin nhắn dài quá {limit} ký tự; viết ngắn hơn hay chia thành nhiều tin.")
     return text
+
+
+def conversation(earlier: list[str], latest: str) -> str:
+    """Nhu cầu gửi mô hình: các tin trước còn vừa ngân sách, cũ trước, rồi tin vừa gửi, cách nhau một dòng
+    trống như lời dặn của draft_reply.py. Tin cũ nhất bị bỏ trước: tin gần đây là điều người dùng đang sửa."""
+    kept: list[str] = []
+    budget = settings.draft_max_earlier_chars
+    for text in reversed([message.strip() for message in earlier if message.strip()]):
+        if len(text) > budget:
+            break
+        kept.insert(0, text)
+        budget -= len(text)
+    return "\n\n".join([*kept, latest])
 
 
 def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progress: Progress) -> PackageDraft:

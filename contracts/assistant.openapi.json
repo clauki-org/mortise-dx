@@ -489,8 +489,16 @@
         "additionalProperties": false,
         "description": "Nhu cầu cần soạn bản nháp cấu hình gói (ADR 0071).",
         "properties": {
+          "earlier": {
+            "description": "Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
           "need": {
-            "description": "Nhu cầu người dựng hệ thống gõ: gói cần những màn hình nào, quản lý gì; độ dài tối đa: ASSISTANT_MAX_QUESTION_CHARS",
+            "description": "Tin người dựng hệ thống vừa gõ: gói cần những màn hình nào, quản lý gì, hay một câu hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS",
             "title": "Need",
             "type": "string"
           }

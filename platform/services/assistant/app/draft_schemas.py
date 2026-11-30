@@ -18,8 +18,13 @@ class DraftRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     need: str = Field(
-        description="Nhu cầu người dựng hệ thống gõ: gói cần những màn hình nào, quản lý gì; độ dài tối đa: "
-        "ASSISTANT_MAX_QUESTION_CHARS"
+        description="Tin người dựng hệ thống vừa gõ: gói cần những màn hình nào, quản lý gì, hay một câu "
+        "hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS"
+    )
+    earlier: list[str] = Field(
+        default_factory=list,
+        description="Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin "
+        "cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
     )
 
 

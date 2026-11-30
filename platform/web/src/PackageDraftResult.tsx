@@ -8,7 +8,7 @@
 // PackageDraftChat.tsx gọi; tách ra để PackageDraftResult.test.tsx dựng mà không cần trình duyệt.
 
 import { Button, Stack, Text } from "@mantine/core";
-import { IconDownload } from "@tabler/icons-react";
+import { IconBulb, IconDownload } from "@tabler/icons-react";
 import { kindOf } from "./appNav";
 import classes from "./PackageDraft.module.css";
 import { FileList, type FileViewing, saveFile } from "./PackageDraftFiles";
@@ -24,9 +24,10 @@ const STATUS: Record<PackageDraft["outcome"], string | null> = {
   refused: null,
 };
 
-// Bản nháp chỉ có cấu hình màn hình, chưa có phần lưu dữ liệu (ADR 0071); giao diện tự nói cạnh nút tải, vì lời của
-// mô hình có thể không nhắc, và không ai được tưởng tải về là cài được ngay.
-const NOT_YET_INSTALLABLE = "Đây mới là bản nháp các màn hình; bộ phận kỹ thuật cần thêm phần lưu dữ liệu rồi mới cài.";
+// Bản nháp chỉ có cấu hình màn hình, chưa có phần lưu dữ liệu (ADR 0071); giao diện tự nói dưới nút tải, như một
+// gợi ý việc làm tiếp, vì lời của mô hình có thể không nhắc, và không ai được tưởng tải về là cài được ngay.
+const NEXT_STEP =
+  "Tải các tệp này rồi gửi cho bộ phận kỹ thuật: họ thêm phần lưu dữ liệu và cài ứng dụng cho bạn dùng.";
 
 // Nút sửa nhanh chỉ điền đầu câu vào ô nhập: một nhãn ngắn không đủ để soạn lại, người dùng gõ tiếp phần còn lại.
 export const QUICK_EDITS = [
@@ -53,9 +54,10 @@ export function PackageDraftResult({ draft, onPick, viewing }: Props) {
             <Button leftSection={<IconDownload size={16} aria-hidden />} onClick={() => saveAll(draft)}>
               Tải tệp cấu hình ({draft.files.length})
             </Button>
-            <Text size="sm" c="dimmed">
-              {NOT_YET_INSTALLABLE}
-            </Text>
+            <div className={classes.hint}>
+              <IconBulb size={18} stroke={1.8} aria-hidden className={classes.hintIcon} />
+              <Text size="sm">{NEXT_STEP}</Text>
+            </div>
           </div>
         </>
       )}

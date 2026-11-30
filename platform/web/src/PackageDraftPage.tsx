@@ -27,9 +27,9 @@ export function PackageDraftPage() {
   const end = useRef<HTMLDivElement>(null);
   const controller = useRef<AbortController | null>(null);
   const drafting = useMutation({
-    mutationFn: (need: string) => {
+    mutationFn: ({ need, earlier }: { need: string; earlier: string[] }) => {
       controller.current = new AbortController();
-      return draftPackage(getToken(), need, controller.current.signal);
+      return draftPackage(getToken(), need, earlier, controller.current.signal);
     },
   });
   const [viewed, setViewed] = useState<DraftFile | null>(null);
@@ -67,22 +67,25 @@ export function PackageDraftPage() {
     const said = text.trim();
     // Mỗi lần gửi tốn một lượt của mô hình và một dòng nhật ký: không gửi lại khi lượt trước chưa xong.
     if (!said || drafting.isPending) return;
-    // Dịch vụ chưa nhớ hội thoại (#288): tin sau bổ sung cho tin trước, nên gửi cả mô tả đã ghép để bản nháp mới đủ ý.
-    const need = [...turns.map((turn) => turn.text), said].join("\n\n");
+    // Dịch vụ chưa nhớ hội thoại (#288): tin sau bổ sung cho tin trước, nên gửi kèm các tin trước làm ngữ cảnh.
+    const earlier = turns.map((turn) => turn.text);
     const id = turns.length;
     const settle = (next: Turn) => setTurns((all) => all.map((turn) => (turn.id === id ? next : turn)));
     setTurns((all) => [...all, { id, text: said, state: "pending" }]);
     setMessage("");
-    drafting.mutate(need, {
-      onSuccess: (draft) => settle({ id, text: said, state: "done", draft }),
-      // Dừng chỉ bỏ chờ ở trình duyệt; dịch vụ vẫn có thể soạn xong và ghi nhật ký lượt đó.
-      onError: (error) =>
-        settle(
-          controller.current?.signal.aborted
-            ? { id, text: said, state: "stopped" }
-            : { id, text: said, state: "failed", error },
-        ),
-    });
+    drafting.mutate(
+      { need: said, earlier },
+      {
+        onSuccess: (draft) => settle({ id, text: said, state: "done", draft }),
+        // Dừng chỉ bỏ chờ ở trình duyệt; dịch vụ vẫn có thể soạn xong và ghi nhật ký lượt đó.
+        onError: (error) =>
+          settle(
+            controller.current?.signal.aborted
+              ? { id, text: said, state: "stopped" }
+              : { id, text: said, state: "failed", error },
+          ),
+      },
+    );
   };
 
   // Bấm gợi ý thì điền câu vào ô và đưa con trỏ về ô, để người dùng sửa rồi gửi ngay.

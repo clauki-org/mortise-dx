@@ -27,7 +27,7 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 
 ## Quyết định
 
-- **Đường mới `POST /v1/assistant/package-drafts`**, nhận `need` (tối đa `ASSISTANT_MAX_QUESTION_CHARS` ký tự), trả
+- **Đường mới `POST /v1/assistant/package-drafts`**, nhận `need` (tối đa `ASSISTANT_DRAFT_MAX_MESSAGE_CHARS` ký tự), trả
   `outcome` (`drafted`, `partial`, `invalid`, `refused`), các tệp (đường dẫn, thành phần, nội dung YAML đúng chữ mô
   hình viết), lỗi còn lại, phần đã tách ra, tệp còn phải viết, lập luận chọn thành phần và nhận xét về nhu cầu. Dịch
   vụ không ghi vào `apps/`: quản trị viên tự xem, tự đặt vào `apps/<gói>/`, tự `make app-install`.
@@ -134,8 +134,11 @@ quản trị đơn vị con, không chỉ quản trị org như trang "Ứng d�
 dẫn mà không có vai trò thì màn hình báo không có quyền; dịch vụ vẫn tự trả 403.
 
 Màn hình là một khung chat: luồng tin cuộn riêng, ô nhập dính đáy. Dịch vụ chưa nhớ hội thoại (#288), nên mỗi lần gửi
-màn hình ghép mọi tin người dùng đã gõ trong lượt mở trang, tin cũ trước, thành một `need`; hai yêu cầu không liên
-quan gửi liền nhau thì yêu cầu sau mang theo yêu cầu trước. Màn hình không cài hay xem trước bản nháp trong component.
+màn hình gửi tin vừa gõ trong `need` và mọi tin trước trong lượt mở trang trong `earlier`, tin cũ trước. Dịch vụ giới
+hạn tin vừa gõ (`ASSISTANT_DRAFT_MAX_MESSAGE_CHARS`, 2.000 ký tự) riêng với các tin trước
+(`ASSISTANT_DRAFT_MAX_EARLIER_CHARS`, 4.000 ký tự, tin cũ nhất bỏ trước), rồi ghép thành nhu cầu gửi mô hình và ghi
+nhật ký. Bản đầu ghép mọi tin rồi kiểm theo giới hạn 500 ký tự của câu hỏi văn bản, nên vài tin là bị từ chối dù tin
+cuối rất ngắn. Hai yêu cầu không liên quan gửi liền nhau thì yêu cầu sau mang theo yêu cầu trước. Màn hình không cài hay xem trước bản nháp trong component.
 Mỗi câu trả lời gồm lời của trợ lý (`reply`, phần dưới), các tệp đã tạo, nút tải mọi tệp, một câu nói bản nháp chưa
 cài được ngay, dòng ghi mô hình nào soạn và qua đâu, và nút sửa nhanh điền sẵn đầu câu vào ô nhập. Mỗi tệp là một thẻ
 có loại màn hình, đường dẫn và câu `why` của lập luận đã qua kiểm của đúng mục trỏ tới tệp đó (trường `item` của

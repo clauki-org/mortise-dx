@@ -37,11 +37,14 @@ const ADMIN_ROLE = "tenant_admin";
 
 export const canDraft = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
-/** Gửi nhu cầu; độ dài tối đa do dịch vụ kiểm và trả lời bằng 400 kèm lý do, giao diện không đặt số riêng. */
-export function draftPackage(token: string | undefined, need: string, signal?: AbortSignal) {
+/**
+ * Gửi tin vừa gõ cùng các tin trước của cuộc trò chuyện (cũ trước) làm ngữ cảnh. Độ dài tối đa của tin và ngân sách
+ * của các tin trước do dịch vụ đặt và kiểm; tin quá dài nhận 400 kèm lý do, giao diện không đặt số riêng.
+ */
+export function draftPackage(token: string | undefined, need: string, earlier: string[], signal?: AbortSignal) {
   return callApi<PackageDraft>("/v1/assistant/package-drafts", token, {
     method: "POST",
-    body: JSON.stringify({ need }),
+    body: JSON.stringify({ need, earlier }),
     signal,
   });
 }
