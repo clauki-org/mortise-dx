@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Màn hình soạn cấu hình gói trên trình duyệt (ADR 0071): quản trị xã A (tenant con) mở "Soạn cấu hình gói" từ nhóm
-// "Chung", gõ nhu cầu và gửi; có mô hình thì hiện kết quả của bước kiểm kèm dòng ghi mô hình đã soạn (độ đúng của bản
-// nháp đo riêng ở docs/assistant-eval/), chưa có mô hình thì hiện thông điệp chỉ cách bật. Cán bộ không thấy mục,
+// Màn hình soạn cấu hình gói trên trình duyệt (ADR 0071): quản trị xã A (tenant con) mở "Tạo ứng dụng bằng trợ lý" từ
+// nhóm "Chung", gõ nhu cầu và gửi; có mô hình thì hiện câu trả lời (độ đúng của bản nháp đo riêng ở
+// docs/assistant-eval/), chưa có mô hình thì hiện thông điệp chỉ cách bật. Cán bộ không thấy mục,
 // mở thẳng đường dẫn thì được báo không có quyền. Cần `make seed`.
 
 import { expect, test } from "@playwright/test";
@@ -14,20 +14,23 @@ test("quản trị đơn vị con gửi nhu cầu: bản nháp hay thông điệ
   test.setTimeout(200_000);
   await page.goto("/");
   await signIn(page, "admin.a");
-  await openMenuItem(page, "Soạn cấu hình gói");
-  await expect(page.getByRole("heading", { level: 1, name: "Soạn cấu hình gói" })).toBeVisible();
+  await openMenuItem(page, "Tạo ứng dụng bằng trợ lý");
+  await expect(page.getByRole("heading", { level: 2, name: "Bạn muốn ứng dụng làm gì?" })).toBeVisible();
 
-  const submit = page.getByRole("button", { name: "Soạn bản nháp" });
+  const submit = page.getByRole("button", { name: "Gửi", exact: true });
   await expect(submit).toBeDisabled();
   await page
-    .getByLabel("Nhu cầu")
+    .getByLabel("Bạn muốn ứng dụng làm gì?")
     .fill("Cần danh sách đối tượng có mã, tên, trạng thái và một biểu mẫu để thêm đối tượng mới.");
   await submit.click();
 
-  // Dòng "Soạn bởi ..." hiện với mọi kết quả có gọi mô hình: qua bước kiểm, còn lỗi hay mô hình từ chối.
-  const drafted = page.getByText(/^Soạn bởi .+, (chạy tại chỗ|qua API )/);
-  const notRunning = page.getByRole("alert").filter({ hasText: "make ai-up" });
-  await expect(drafted.or(notRunning)).toBeVisible({ timeout: 190_000 });
+  // Dòng "đang soạn câu trả lời" mất là đã có câu trả lời: bản nháp, lời từ chối hay một lỗi.
+  const pending = page.getByRole("region", { name: "Hội thoại" }).getByRole("status");
+  await expect(pending).toBeVisible();
+  await expect(pending).toBeHidden({ timeout: 190_000 });
+  // Lỗi chỉ được phép là chưa có mô hình: khi đó trợ lý trả lời bằng một câu chỉ cách bật.
+  const failed = page.getByText(/^Chưa soạn được bản nháp\./);
+  if ((await failed.count()) > 0) await expect(failed).toContainText("make ai-up");
 });
 
 test("cán bộ không thấy mục, mở thẳng đường dẫn thì được báo không có quyền", async ({ page }) => {
@@ -35,9 +38,9 @@ test("cán bộ không thấy mục, mở thẳng đường dẫn thì được 
   await signIn(page, "user.a");
   const nav = page.getByRole("navigation", { name: "Menu chính" });
   await expect(nav.getByRole("link", { name: "Việc của tôi", includeHidden: true })).toBeAttached();
-  await expect(nav.getByRole("link", { name: "Soạn cấu hình gói", includeHidden: true })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Tạo ứng dụng bằng trợ lý", includeHidden: true })).toHaveCount(0);
 
   await page.goto("/package-drafts");
-  await expect(page.getByText("Chỉ quản trị đơn vị mở được trang này")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Soạn bản nháp" })).toHaveCount(0);
+  await expect(page.getByText(/Chỉ quản trị đơn vị dùng được trợ lý này/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Gửi", exact: true })).toHaveCount(0);
 });

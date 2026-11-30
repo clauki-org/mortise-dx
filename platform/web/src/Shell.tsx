@@ -43,7 +43,7 @@ const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "set
 // Cách đăng nhập của từng đơn vị (ADR 0079), cũng chỉ cho quản trị org; workflow-api kiểm lại quyền.
 const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon: "settings" };
 // Soạn bản nháp cấu hình gói dành cho mọi quản trị đơn vị, kể cả đơn vị con (ADR 0071), không chỉ quản trị org.
-const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Soạn cấu hình gói", icon: "form" };
+const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng bằng trợ lý", icon: "form" };
 
 const sharedGroup = (orgAdmin: boolean, drafter: boolean): MenuGroup => ({
   id: "",

@@ -10,7 +10,7 @@ import { type ModelInfo, modelWhere } from "./assistant";
 import { rolesOf } from "./menu";
 
 export type DraftProblem = { path: string; message: string };
-export type DraftFile = { path: string; component: string | null; content: string };
+export type DraftFile = { path: string; component: string | null; item: string | null; content: string };
 export type DraftArgument = { need: string; capability: string; why: string };
 export type DraftChoice = { item: string; component: string; arguments: DraftArgument[] };
 export type DraftSetAside = { item: string | null; component: string | null; files: DraftFile[]; reasons: string[] };
@@ -27,6 +27,8 @@ export type PackageDraft = {
   choices: DraftChoice[];
   model: ModelInfo;
   attempts: number;
+  // Lời trả lời mô hình tự viết cho người dùng; null hay thiếu thì giao diện tự nói bằng câu của mình.
+  reply?: string | null;
 };
 
 // Vai trò mà dịch vụ đòi (ADR 0071). Giao diện chỉ dùng nó để ẩn mục menu; dịch vụ vẫn tự từ chối người khác bằng 403,
@@ -36,10 +38,11 @@ const ADMIN_ROLE = "tenant_admin";
 export const canDraft = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
 /** Gửi nhu cầu; độ dài tối đa do dịch vụ kiểm và trả lời bằng 400 kèm lý do, giao diện không đặt số riêng. */
-export function draftPackage(token: string | undefined, need: string) {
+export function draftPackage(token: string | undefined, need: string, signal?: AbortSignal) {
   return callApi<PackageDraft>("/v1/assistant/package-drafts", token, {
     method: "POST",
     body: JSON.stringify({ need }),
+    signal,
   });
 }
 

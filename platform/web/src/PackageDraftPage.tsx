@@ -1,75 +1,142 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Màn hình "Soạn cấu hình gói" của quản trị đơn vị (ADR 0071): gõ nhu cầu, gửi tới /v1/assistant/package-drafts, xem
-// bản nháp mô hình soạn và tải từng tệp về. Màn hình không cài gì: quản trị viên tự đặt tệp vào apps/<gói>/ và tự cài.
-// Không phải mục menu của gói nào, nên nằm ở nhóm "Chung" như trang "Ứng dụng"; Shell.tsx chỉ hiện mục cho người có
-// tenant_admin (canDraft), mở thẳng đường dẫn thì màn hình tự báo.
+// Màn hình "Tạo ứng dụng bằng trợ lý" của quản trị đơn vị (ADR 0071), dạng khung chat: gõ nhu cầu, gửi tới
+// /v1/assistant/package-drafts, đọc câu trả lời là bản nháp và tải từng tệp về. Màn hình không cài gì: quản trị viên tự
+// đặt tệp vào apps/<gói>/ và tự cài. Không phải mục menu của gói nào, nên nằm ở nhóm "Chung" như trang "Ứng dụng";
+// Shell.tsx chỉ hiện mục cho người có tenant_admin (canDraft), mở thẳng đường dẫn thì màn hình tự báo.
 
-import { Alert, Button, Group, Loader, Stack, Text, Textarea } from "@mantine/core";
+import { Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
-import { PackageDraftResult } from "./PackageDraftResult";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import classes from "./PackageDraft.module.css";
+import { Composer, type Turn, TurnView } from "./PackageDraftChat";
+import { FileViewer } from "./PackageDraftViewer";
+import { Welcome } from "./PackageDraftWelcome";
 import { PageHeader } from "./PageHeader";
-import { canDraft, draftPackage } from "./packageDraft";
-import { ErrorNotice } from "./States";
+import { canDraft, type DraftFile, draftPackage } from "./packageDraft";
 import { useSession } from "./session";
+
+const TITLE = "Tạo ứng dụng bằng trợ lý";
 
 export function PackageDraftPage() {
   const { getToken } = useSession();
-  const [need, setNeed] = useState("");
-  const drafting = useMutation({ mutationFn: (text: string) => draftPackage(getToken(), text) });
-  const header = (
-    <PageHeader
-      title="Soạn cấu hình gói"
-      description="Mô tả các màn hình đơn vị cần; trợ lý soạn bản nháp app.yaml và cấu hình component theo hợp đồng của nền tảng, kèm lý do chọn từng component. Trợ lý không cài gì."
-    />
-  );
+  const [message, setMessage] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const inputId = useId();
+  const end = useRef<HTMLDivElement>(null);
+  const controller = useRef<AbortController | null>(null);
+  const drafting = useMutation({
+    mutationFn: (need: string) => {
+      controller.current = new AbortController();
+      return draftPackage(getToken(), need, controller.current.signal);
+    },
+  });
+  const [viewed, setViewed] = useState<DraftFile | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  // Đóng khung đọc thì trả con trỏ về thẻ tệp đã mở nó, để người dùng bàn phím không phải tìm lại từ đầu trang.
+  const closeViewer = useCallback(() => {
+    setViewed(null);
+    requestAnimationFrame(() => opener.current?.focus());
+  }, []);
+  const viewing = {
+    open: viewed?.path ?? null,
+    onOpen: (file: DraftFile) => {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setViewed(file);
+    },
+  };
+  const last = turns.at(-1);
+  // Tin mới hay câu trả lời mới thì cuộn tới cuối luồng, như các khung chat.
+  useEffect(() => {
+    if (last) end.current?.scrollIntoView({ block: "end" });
+  }, [last]);
+
   if (!canDraft(getToken())) {
     return (
-      <>
-        {header}
-        <Alert color="yellow" title="Chỉ quản trị đơn vị mở được trang này">
-          Cấu hình hệ thống cần quản trị viên của đơn vị chấp nhận.
-        </Alert>
-      </>
+      <Stack>
+        <PageHeader title={TITLE} />
+        <Text>
+          Chỉ quản trị đơn vị dùng được trợ lý này, vì cấu hình hệ thống cần quản trị viên của đơn vị chấp nhận.
+        </Text>
+      </Stack>
     );
   }
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+
+  const send = (text: string) => {
+    const said = text.trim();
     // Mỗi lần gửi tốn một lượt của mô hình và một dòng nhật ký: không gửi lại khi lượt trước chưa xong.
-    const text = need.trim();
-    if (text && !drafting.isPending) drafting.mutate(text);
+    if (!said || drafting.isPending) return;
+    // Dịch vụ chưa nhớ hội thoại (#288): tin sau bổ sung cho tin trước, nên gửi cả mô tả đã ghép để bản nháp mới đủ ý.
+    const need = [...turns.map((turn) => turn.text), said].join("\n\n");
+    const id = turns.length;
+    const settle = (next: Turn) => setTurns((all) => all.map((turn) => (turn.id === id ? next : turn)));
+    setTurns((all) => [...all, { id, text: said, state: "pending" }]);
+    setMessage("");
+    drafting.mutate(need, {
+      onSuccess: (draft) => settle({ id, text: said, state: "done", draft }),
+      // Dừng chỉ bỏ chờ ở trình duyệt; dịch vụ vẫn có thể soạn xong và ghi nhật ký lượt đó.
+      onError: (error) =>
+        settle(
+          controller.current?.signal.aborted
+            ? { id, text: said, state: "stopped" }
+            : { id, text: said, state: "failed", error },
+        ),
+    });
   };
+
+  // Bấm gợi ý thì điền câu vào ô và đưa con trỏ về ô, để người dùng sửa rồi gửi ngay.
+  const pick = (text: string) => {
+    setMessage(text);
+    // Chờ ô nhận câu mới rồi mới đặt con trỏ: bôi đen chỗ "..." đầu tiên để gõ là thay luôn, không có thì về cuối câu.
+    requestAnimationFrame(() => {
+      const input = document.getElementById(inputId);
+      if (!(input instanceof HTMLTextAreaElement)) return;
+      input.focus();
+      const blank = text.indexOf("...");
+      if (blank >= 0) input.setSelectionRange(blank, blank + 3);
+      else input.setSelectionRange(text.length, text.length);
+    });
+  };
+
   return (
-    <Stack>
-      {header}
-      <form onSubmit={submit}>
-        <Stack gap="xs">
-          <Textarea
-            label="Nhu cầu"
-            description="Ví dụ: quản lý danh sách gì, ai lập hồ sơ gì, gửi ai duyệt, ai theo dõi gì."
-            value={need}
-            onChange={(event) => setNeed(event.currentTarget.value)}
-            autosize
-            minRows={3}
-          />
-          <Group>
-            <Button type="submit" disabled={!need.trim() || drafting.isPending}>
-              Soạn bản nháp
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-      {drafting.isPending && (
-        // Mô hình soạn và có thể sửa một lần, mất nhiều giây; nói rõ để người dùng không bấm lại hay rời trang.
-        <Group gap="xs">
-          <Loader size="sm" aria-hidden />
-          <Text>Mô hình đang soạn bản nháp; có thể mất một lúc.</Text>
-        </Group>
-      )}
-      {drafting.isError && <ErrorNotice title="Chưa soạn được bản nháp" error={drafting.error} />}
-      {drafting.data && !drafting.isPending && <PackageDraftResult draft={drafting.data} />}
-    </Stack>
+    <div className={classes.viewport}>
+      <VisuallyHidden>
+        <h1>{TITLE}</h1>
+      </VisuallyHidden>
+      <div className={classes.chat}>
+        <section className={classes.thread} aria-label="Hội thoại">
+          <div className={classes.threadInner}>
+            {turns.length === 0 ? (
+              <Welcome current={message} onPick={pick} />
+            ) : (
+              turns.map((turn, index) => (
+                <TurnView
+                  key={turn.id}
+                  turn={turn}
+                  onPick={index === turns.length - 1 ? pick : undefined}
+                  viewing={viewing}
+                />
+              ))
+            )}
+            <div ref={end} />
+          </div>
+        </section>
+        <footer className={classes.dock}>
+          <div className={classes.dockInner}>
+            <Composer
+              value={message}
+              onChange={setMessage}
+              onSubmit={() => send(message)}
+              onStop={() => controller.current?.abort()}
+              busy={drafting.isPending}
+              followUp={turns.length > 0}
+              inputId={inputId}
+            />
+          </div>
+        </footer>
+      </div>
+      {viewed && <FileViewer key={viewed.path} file={viewed} onClose={closeViewer} />}
+    </div>
   );
 }

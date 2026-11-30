@@ -21,6 +21,13 @@
       "maxLength": 24,
       "pattern": "\\S"
     },
+    "assistant_name": {
+      "description": "Tên của trợ lý trong khung chat, ví dụ trên màn hình soạn bản nháp ứng dụng; bỏ trống thì là ClauKi.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24,
+      "pattern": "\\S"
+    },
     "logo": {
       "description": "Tệp ảnh trong thư mục thương hiệu, viết là /brand/<tệp>. Chỉ ảnh cùng origin: CSP của giao diện chặn ảnh từ nơi khác.",
       "type": "string",

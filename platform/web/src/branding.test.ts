@@ -22,6 +22,7 @@ describe("parseBranding", () => {
     expect(parseBranding(valid)).toEqual({
       name: "Cổng số Tỉnh Thanh Lam",
       shortName: "Tỉnh Thanh Lam",
+      assistantName: "ClauKi",
       logo: "/brand/logo.svg",
       theme: { color: "indigo", radius: 6, font: "be-vietnam-pro", background: "gray" },
     });
@@ -30,6 +31,7 @@ describe("parseBranding", () => {
     ).toEqual({ color: "indigo", secondaryColor: "grape", radius: 4, font: "system", background: "white" });
     const { logo: _, ...noLogo } = valid;
     expect(parseBranding(noLogo)).not.toHaveProperty("logo");
+    expect(parseBranding({ ...valid, assistant_name: "Trợ lý Lam" })?.assistantName).toBe("Trợ lý Lam");
   });
 
   it.each([
@@ -39,6 +41,7 @@ describe("parseBranding", () => {
     ["logo thoát khỏi /brand/", { ...valid, logo: "/brand/../index.html" }],
     ["màu không đạt tương phản", { ...valid, color: "teal" }],
     ["thiếu tên ngắn", { name: valid.name, color: "blue" }],
+    ["tên trợ lý chỉ có khoảng trắng", { ...valid, assistant_name: "  " }],
     ["tên chỉ có khoảng trắng", { ...valid, name: "   " }],
     ["trường lạ", { ...valid, theme: "dark" }],
     ["bo góc ngoài danh sách", { ...valid, radius: 5 }],

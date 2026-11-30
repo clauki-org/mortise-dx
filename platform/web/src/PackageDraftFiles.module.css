@@ -1,0 +1,86 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Kiểu của thẻ tệp dưới câu trả lời (PackageDraftFiles.tsx) và khung đọc tệp bên phải (PackageDraftViewer.tsx) của
+ * khung chat soạn bản nháp ứng dụng. Bố cục chung của trang ở PackageDraft.module.css.
+ */
+
+/* Thẻ tệp dưới lời trả lời, như tệp đính kèm trong tin nhắn; thẻ đang mở trong khung đọc có viền màu chính. */
+.files {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  text-align: left;
+  background: var(--mantine-color-white);
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-md);
+  overflow-wrap: anywhere;
+}
+
+.file:hover {
+  border-color: var(--mantine-primary-color-3);
+}
+
+.file[aria-pressed="true"] {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.fileText {
+  min-width: 0;
+}
+
+/* Khung đọc tệp: nửa phải trên màn rộng; màn hẹp không đủ chỗ cho hai cột nên phủ cả vùng dưới thanh trên. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 min(50%, 720px);
+  min-width: 0;
+  background: var(--mantine-color-white);
+  border-left: 1px solid var(--mantine-color-gray-3);
+}
+
+@media (max-width: 62em) {
+  .panel {
+    position: fixed;
+    inset: var(--app-shell-header-offset, 56px) 0 0 0;
+    z-index: 200;
+    border-left: 0;
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--mantine-color-gray-3);
+}
+
+.code {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre;
+  background: var(--mantine-color-gray-0);
+  color: var(--mantine-color-text);
+}

@@ -41,7 +41,17 @@ export type ThemeTokens = {
   background: (typeof BRAND_BACKGROUNDS)[number];
 };
 
-export type Branding = { name: string; shortName: string; logo?: string; theme: ThemeTokens; welcome?: Welcome };
+// Tên trợ lý khi bản cài không khai assistant_name: tên sản phẩm của trợ lý, giống nhau ở mọi bản cài chưa đổi.
+export const DEFAULT_ASSISTANT_NAME = "ClauKi";
+
+export type Branding = {
+  name: string;
+  shortName: string;
+  assistantName: string;
+  logo?: string;
+  theme: ThemeTokens;
+  welcome?: Welcome;
+};
 
 // Cùng luật với schema: logo phải là tệp trong /brand/ của chính origin. CSP chỉ cho ảnh cùng origin, và /brand/ là
 // thư mục duy nhất người vận hành gắn vào được mà không dựng lại image.
@@ -84,11 +94,13 @@ function parseTokens(fields: Record<string, unknown>): ThemeTokens | null {
 // chỉ đo được ở đây, và bỏ qua thì cả giao diện của bản cài dưới AA.
 export function parseBranding(value: unknown): Branding | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const { name, short_name, logo, color, secondary_color, radius, font, background, welcome, ...rest } =
+  const { name, short_name, assistant_name, logo, color, secondary_color, radius, font, background, welcome, ...rest } =
     value as Record<string, unknown>;
   const fullName = text(name, 80);
   const shortName = text(short_name, 24);
   if (!fullName || !shortName || Object.keys(rest).length > 0) return null;
+  const assistantName = assistant_name === undefined ? DEFAULT_ASSISTANT_NAME : text(assistant_name, 24);
+  if (!assistantName) return null;
   if (logo !== undefined && !(typeof logo === "string" && LOGO.test(logo))) return null;
   const theme = parseTokens({ color, secondary_color, radius, font, background });
   const welcomeContent = parseWelcome(welcome);
@@ -101,6 +113,7 @@ export function parseBranding(value: unknown): Branding | null {
   return {
     name: fullName,
     shortName,
+    assistantName,
     theme,
     ...(logo === undefined ? {} : { logo }),
     ...(welcomeContent === undefined ? {} : { welcome: welcomeContent }),

@@ -128,12 +128,47 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 
 ## Bổ sung: màn hình cho quản trị đơn vị
 
-Đường này có màn hình "Soạn cấu hình gói" (`/package-drafts`) trong nhóm "Chung" của menu, như trang "Ứng dụng"
+Đường này có màn hình "Tạo ứng dụng bằng trợ lý" (`/package-drafts`) trong nhóm "Chung" của menu, như trang "Ứng dụng"
 ([ADR 0065](0065-package-on-off.md)), vì nó không thuộc gói nào. Mục hiện cho mọi token có `tenant_admin`, kể cả
 quản trị đơn vị con, không chỉ quản trị org như trang "Ứng dụng": dịch vụ cho mọi `tenant_admin` soạn. Mở thẳng đường
-dẫn mà không có vai trò thì màn hình báo không có quyền; dịch vụ vẫn tự trả 403. Màn hình gửi một nhu cầu mỗi lần,
-không phải hội thoại nhiều lượt, và không cài hay xem trước bản nháp trong component: nó hiện kết luận của bước kiểm
-(qua, qua một phần, còn lỗi), lỗi, phần đã tách ra kèm lý do và tệp để sửa tay, tệp còn phải viết, nhận xét về chỗ nhu
-cầu chưa rõ hay mâu thuẫn kèm đoạn trích, lập luận (câu giải thích của mô hình ghi là chưa kiểm) và nội dung từng tệp
-kèm nút tải về.
+dẫn mà không có vai trò thì màn hình báo không có quyền; dịch vụ vẫn tự trả 403.
+
+Màn hình là một khung chat: luồng tin cuộn riêng, ô nhập dính đáy. Dịch vụ chưa nhớ hội thoại (#288), nên mỗi lần gửi
+màn hình ghép mọi tin người dùng đã gõ trong lượt mở trang, tin cũ trước, thành một `need`; hai yêu cầu không liên
+quan gửi liền nhau thì yêu cầu sau mang theo yêu cầu trước. Màn hình không cài hay xem trước bản nháp trong component.
+Mỗi câu trả lời gồm lời của trợ lý (`reply`, phần dưới), các tệp đã tạo, nút tải mọi tệp, một câu nói bản nháp chưa
+cài được ngay, dòng ghi mô hình nào soạn và qua đâu, và nút sửa nhanh điền sẵn đầu câu vào ô nhập. Mỗi tệp là một thẻ
+có loại màn hình, đường dẫn và câu `why` của lập luận đã qua kiểm của đúng mục trỏ tới tệp đó (trường `item` của
+tệp); bấm thẻ thì mở khung đọc tệp bên phải, phủ cả màn hình trên điện thoại, đóng bằng nút hay phím Esc. Người dùng
+màn hình là quản trị đơn vị, không cần đọc YAML hay lỗi của bước kiểm, nên lỗi còn lại, phần đã tách ra, tệp còn phải
+viết và câu công dụng chép từ hợp đồng không hiện; chúng vẫn có trong phản hồi của API. Bản nháp còn lỗi hay qua một
+phần thì màn hình nói bằng một câu thường. Chỗ chưa rõ hay mâu thuẫn đã qua kiểm mà lời của trợ lý không trích đủ
+đoạn thì hiện thêm ngay dưới lời.
 Tên tệp tải về giữ thư mục (`catalog__requests.yaml`) vì hai tệp cùng tên ở hai thư mục là chuyện thường.
+
+## Bổ sung: lời trả lời tự do của mô hình
+
+Bản đầu của màn hình ghép câu trả lời từ câu soạn sẵn và các trường đã kiểm; người dùng thử ngày 2026-11-29 thấy nó
+máy móc, cùng một khuôn cho mọi câu hỏi, và không trả lời được câu như "bạn gợi ý thêm đi" hay "bạn làm được gì?".
+
+- **Mô hình viết thêm `reply`**, một lời nói với người dùng trong khung chat (`app/draft_reply.py`). Lời dặn nêu các ý
+  nên có khi hợp với điều người dùng vừa nói (kết quả ở đoạn đầu, điều đã hiểu, người dùng sẽ thấy gì, phần còn phải
+  làm, chỗ chưa rõ, một câu hỏi lại), không phải khuôn cố định; tin cuối của `need` là điều cần trả lời, kể cả câu hỏi
+  hay lời nhờ gợi ý, và không thành `concerns`. Lời dặn không liệt kê chữ kỹ thuật cần tránh: liệt kê "apps/" làm mô
+  hình đặt mọi tệp vào `apps/<gói>/` và cả ba câu mẫu thiếu `app.yaml` ở gốc (thử ngày 2026-11-29).
+- **`reply` là chữ mô hình viết, chưa kiểm nghĩa**, khác `reason` và lời báo lỗi do dịch vụ viết. Điểm "mô hình chỉ
+  được nói nhu cầu có vấn đề qua `concerns`" ở trên vẫn đúng với phần đã kiểm; `reply` có thể nói khác, và màn hình
+  vẫn hiện nhận xét đã kiểm khi lời không trích đủ đoạn.
+- **Dịch vụ lọc trước khi trả:** bỏ ký hiệu markdown, bỏ câu có chữ kỹ thuật (yaml, bpmn, migration, hasura, graphql,
+  đường dẫn `apps/`, lệnh `make`, tên dạng `snake_case`...), bỏ lời dài quá 3.000 ký tự và câu dẫn còn trơ dấu hai
+  chấm. Bỏ cả lời thì đã thử: mô hình hay nhắc tên công cụ ở câu "bộ phận kỹ thuật cần làm thêm", nên một nửa số lời
+  bị bỏ. Mỗi câu bị bỏ ghi một dòng log kèm chữ bị bắt, không kèm câu.
+- **Chỉ trả `reply` khi bản nháp qua bước kiểm hay mô hình từ chối:** lời viết trước bước kiểm, nên với bản nháp còn
+  lỗi hay qua một phần nó có thể nói đã xong. Lượt sửa được dặn giữ lời nói với người dùng, không kể việc sửa lỗi.
+- **Đã thử ngày 2026-11-29 với `gemini-3.5-flash-lite` qua API**, gửi lần lượt từng câu: ba câu mẫu đã điền, câu có
+  hai đoạn mâu thuẫn về người được sửa và câu "cuối tháng cần xem báo cáo" ra bản nháp, lời mở đầu nói đã tạo và nêu
+  chỗ mâu thuẫn bằng đoạn trích; câu mẫu còn để trống "..." bị từ chối kèm lời nói cần thêm gì; "bạn gợi ý thêm đi"
+  nhận gợi ý cụ thể (loại đối tượng, thông tin nên lưu, các bước duyệt); "bạn làm được gì?" nhận lời kể các loại màn
+  hình. Có lần câu mẫu danh sách thiết bị ra bản nháp còn lỗi vì mô hình viết sai dạng biểu mẫu, gửi lại thì qua. Mô
+  hình vẫn hay mở đầu bằng lời chào và lúc xưng "mình" lúc "tôi".
+

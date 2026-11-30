@@ -29,6 +29,10 @@ class DraftFile(BaseModel):
         description="Thành phần mà mục menu trỏ tới tệp này khai trong app.yaml; null với app.yaml, tệp "
         "không mục nào trỏ tới, và tệp của mục khai thành phần chưa có bản mô tả"
     )
+    item: str | None = Field(
+        description="id của mục menu hay khối trỏ tới tệp này trong app.yaml; null với app.yaml và tệp không "
+        "mục nào trỏ tới"
+    )
     content: str = Field(
         description="Nội dung YAML do mô hình viết, đúng chữ; riêng app.yaml của bản nháp partial là bản "
         "dịch vụ viết lại sau khi bỏ các mục đã tách ra"
@@ -108,5 +112,10 @@ class PackageDraft(BaseModel):
         "viết trước khi cài. Không làm bản nháp thành invalid"
     )
     choices: list[DraftChoice] = Field(description="Lý do chọn thành phần của từng mục menu hay khối")
+    reply: str | None = Field(
+        description="Lời trả lời của mô hình cho người dùng, viết tự do, chưa kiểm nghĩa; câu có chữ kỹ "
+        "thuật đã bị bỏ. null khi mô hình không viết, không còn câu nào, hay bản nháp còn lỗi hoặc bị tách "
+        "một phần (lời viết trước bước kiểm)"
+    )
     model: ModelInfo | None = Field(description="Mô hình đã soạn bản nháp")
     attempts: int = Field(description="Số lượt mô hình đã trả bản nháp: 1, hay 2 khi có lượt sửa trả về")

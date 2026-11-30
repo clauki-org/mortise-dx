@@ -78,7 +78,8 @@ describe("bo góc và phông", () => {
 
 describe("màu phụ", () => {
   it("mục menu đang chọn và nút phụ lấy màu phụ, nút chính giữ màu chính", () => {
-    const { theme } = lightTheme({ ...base, secondaryColor: "grape" });
+    // Màu chính đặt rõ: màu mặc định (brand/branding.json) là sắc độ tự khai, tên bảng màu của nó là "brand".
+    const { theme } = lightTheme({ ...base, color: "blue", secondaryColor: "grape" });
     expect(theme.primaryColor).toBe("blue");
     expect(theme.components.NavLink?.defaultProps).toMatchObject({ color: "grape" });
     const vars = theme.components.Button?.vars;
