@@ -267,12 +267,13 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
     draft = PackageDraft(
         outcome="invalid",
         reason="còn lỗi",
-        files=[DraftFile(path="app.yaml", component=None, content="id: x\n")],
+        files=[DraftFile(path="app.yaml", component=None, item=None, content="id: x\n")],
         problems=[DraftProblem(path="app.yaml", message="lỗi")],
         to_write=[],
         choices=[],
         set_aside=[],
         concerns=[],
+        reply=None,
         model=ModelInfo(name="m", provider="ollama", location="local", host=None),
         attempts=2,
     )

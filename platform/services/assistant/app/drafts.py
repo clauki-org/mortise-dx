@@ -13,7 +13,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from . import draft_check, draft_contracts, draft_prompt, draft_report, draft_trim
+from . import draft_check, draft_contracts, draft_prompt, draft_reply, draft_report, draft_trim
 from .config import settings
 from .draft_schemas import DraftFile, DraftProblem, DraftRequest, DraftSetAside, PackageDraft
 from .errors import Denied
@@ -59,7 +59,7 @@ class _Turn:
 def draft(caller: Caller, request: DraftRequest, model: Model, progress: Progress) -> PackageDraft:
     if ADMIN_ROLE not in caller.roles:
         raise Denied(403, NOT_ADMIN)
-    need = need_text(request.need)
+    need = conversation(request.earlier, need_text(request.need))
     contracts = draft_contracts.load()
     with one_turn():
         return _write(model, contracts, need, progress)
@@ -69,9 +69,23 @@ def need_text(need: str) -> str:
     text = need.strip()
     if not text:
         raise Denied(400, "Mô tả nhu cầu trống.")
-    if len(text) > settings.max_question_chars:
-        raise Denied(400, f"Mô tả nhu cầu dài quá {settings.max_question_chars} ký tự; viết ngắn hơn.")
+    limit = settings.draft_max_message_chars
+    if len(text) > limit:
+        raise Denied(400, f"Tin nhắn dài quá {limit} ký tự; viết ngắn hơn hay chia thành nhiều tin.")
     return text
+
+
+def conversation(earlier: list[str], latest: str) -> str:
+    """Nhu cầu gửi mô hình: các tin trước còn vừa ngân sách, cũ trước, rồi tin vừa gửi, cách nhau một dòng
+    trống như lời dặn của draft_reply.py. Tin cũ nhất bị bỏ trước: tin gần đây là điều người dùng đang sửa."""
+    kept: list[str] = []
+    budget = settings.draft_max_earlier_chars
+    for text in reversed([message.strip() for message in earlier if message.strip()]):
+        if len(text) > budget:
+            break
+        kept.insert(0, text)
+        budget -= len(text)
+    return "\n\n".join([*kept, latest])
 
 
 def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progress: Progress) -> PackageDraft:
@@ -140,23 +154,33 @@ def _answer(
     """Bản nháp trả cho người gọi; `why` nói vì sao lượt cuối còn lỗi mà không sửa tiếp, `raised` là nhận xét
     về nhu cầu của mọi lượt (mặc định: của chính lượt đó)."""
     concerns = draft_report.concerns(turn.reply["concerns"] if raised is None else raised, need)
+    reply = draft_reply.clean(turn.reply.get("reply"))
     answer = {"model": model.info, "attempts": attempts, "concerns": concerns}
     if turn.declined:
         empty = {"files": [], "problems": [], "to_write": [], "choices": [], "set_aside": []}
-        return PackageDraft(outcome="refused", reason=draft_report.refused(concerns), **empty, **answer)
+        reason = draft_report.refused(concerns)
+        return PackageDraft(outcome="refused", reason=reason, reply=reply, **empty, **answer)
     result = _outcome(turn, contracts, why)
     checked = result.checked
     return PackageDraft(
         outcome=result.outcome,
         reason=result.reason,
         files=[
-            DraftFile(path=path, component=checked.components.get(path), content=text)
+            DraftFile(
+                path=path,
+                component=checked.components.get(path),
+                item=checked.owners.get(path),
+                content=text,
+            )
             for path, text in result.files
         ],
         problems=[DraftProblem(path=p.path, message=p.message) for p in result.problems],
         to_write=[DraftProblem(path=p.path, message=p.message) for p in checked.to_write],
         choices=draft_report.choices(turn.reply["choices"], checked.items, contracts, need),
         set_aside=result.set_aside,
+        # Mô hình viết lời trước bước kiểm: khi một phần bị tách ra hay còn lỗi, lời đó có thể kể màn hình
+        # không còn trong bản nháp hay nói đã xong, nên chỉ giữ khi mọi tệp qua bước kiểm.
+        reply=reply if result.outcome == "drafted" else None,
         **answer,
     )
 
@@ -189,5 +213,8 @@ def _outcome(turn: _Turn, contracts: draft_contracts.Contracts, why: str) -> _Ou
 
 
 def _set_aside(part: draft_trim.SetAside) -> DraftSetAside:
-    files = [DraftFile(path=path, component=part.component, content=text) for path, text in part.files]
+    files = [
+        DraftFile(path=path, component=part.component, item=part.item, content=text)
+        for path, text in part.files
+    ]
     return DraftSetAside(item=part.item, component=part.component, files=files, reasons=part.reasons)

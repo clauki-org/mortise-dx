@@ -94,6 +94,7 @@ def test_complete_draft_has_no_problems_and_files_get_their_menu_component():
     )
     assert checked.problems == []
     assert checked.components == {"app.yaml": None, "map-layers/where.yaml": "map"}
+    assert checked.owners == {"map-layers/where.yaml": "where"}
 
 
 def test_config_is_checked_against_the_schema_its_menu_item_names():

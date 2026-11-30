@@ -42,6 +42,9 @@ class Checked:
     # id mục menu hay khối tới thành phần nó khai, chỉ với thành phần có bản mô tả: lý do chọn tra theo bảng
     # này.
     items: dict[str, str] = field(default_factory=dict)
+    # Tệp cấu hình tới id mục menu hay khối trỏ tới nó: giao diện đặt lý do chọn của mục dưới đúng tệp, vì hai
+    # mục cùng thành phần thì thành phần không phân biệt được tệp nào của mục nào.
+    owners: dict[str, str] = field(default_factory=dict)
     problems: list[Problem] = field(default_factory=list)
     # Tệp app.yaml khai mà bản nháp không có; người dùng viết trước khi cài.
     to_write: list[Problem] = field(default_factory=list)
@@ -142,6 +145,8 @@ def _check_item(
         )
         return None
     result.components[path] = name
+    if isinstance(item.get("id"), str):
+        result.owners.setdefault(path, item["id"])
     config = _parse(path, contents[path], result)
     if config is None:
         return None

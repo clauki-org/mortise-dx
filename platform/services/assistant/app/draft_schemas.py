@@ -18,8 +18,13 @@ class DraftRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     need: str = Field(
-        description="Nhu cầu người dựng hệ thống gõ: gói cần những màn hình nào, quản lý gì; độ dài tối đa: "
-        "ASSISTANT_MAX_QUESTION_CHARS"
+        description="Tin người dựng hệ thống vừa gõ: gói cần những màn hình nào, quản lý gì, hay một câu "
+        "hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS"
+    )
+    earlier: list[str] = Field(
+        default_factory=list,
+        description="Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin "
+        "cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
     )
 
 
@@ -28,6 +33,10 @@ class DraftFile(BaseModel):
     component: str | None = Field(
         description="Thành phần mà mục menu trỏ tới tệp này khai trong app.yaml; null với app.yaml, tệp "
         "không mục nào trỏ tới, và tệp của mục khai thành phần chưa có bản mô tả"
+    )
+    item: str | None = Field(
+        description="id của mục menu hay khối trỏ tới tệp này trong app.yaml; null với app.yaml và tệp không "
+        "mục nào trỏ tới"
     )
     content: str = Field(
         description="Nội dung YAML do mô hình viết, đúng chữ; riêng app.yaml của bản nháp partial là bản "
@@ -108,5 +117,10 @@ class PackageDraft(BaseModel):
         "viết trước khi cài. Không làm bản nháp thành invalid"
     )
     choices: list[DraftChoice] = Field(description="Lý do chọn thành phần của từng mục menu hay khối")
+    reply: str | None = Field(
+        description="Lời trả lời của mô hình cho người dùng, viết tự do, chưa kiểm nghĩa; câu có chữ kỹ "
+        "thuật đã bị bỏ. null khi mô hình không viết, không còn câu nào, hay bản nháp còn lỗi hoặc bị tách "
+        "một phần (lời viết trước bước kiểm)"
+    )
     model: ModelInfo | None = Field(description="Mô hình đã soạn bản nháp")
     attempts: int = Field(description="Số lượt mô hình đã trả bản nháp: 1, hay 2 khi có lượt sửa trả về")

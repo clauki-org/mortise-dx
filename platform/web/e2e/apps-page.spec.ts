@@ -105,5 +105,6 @@ test("quản trị đơn vị con không thấy mục Ứng dụng, mở thẳng
   await expect(page.getByText("Chỉ quản trị org mở được trang này")).toBeVisible();
   const nav = sidebar(page);
   await expect(nav.getByRole("link", { name: "Việc của tôi", includeHidden: true })).toBeAttached();
-  await expect(nav.getByRole("link", { name: "Ứng dụng", includeHidden: true })).toHaveCount(0);
+  // Khớp đúng tên: không exact thì mục "Tạo ứng dụng bằng trợ lý" mà quản trị đơn vị nào cũng có cũng khớp.
+  await expect(nav.getByRole("link", { name: "Ứng dụng", exact: true, includeHidden: true })).toHaveCount(0);
 });

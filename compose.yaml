@@ -657,6 +657,11 @@ services:
       # qwen3.5:4b (đo 2026-11-29); lượt sửa thêm bản nháp và lỗi (2.275 token với Gemini cùng ngày), cộng trần
       # token sinh ở trên còn dưới số này. API tương thích OpenAI bỏ qua số này.
       ASSISTANT_DRAFT_NUM_CTX: "24576"
+      # Khung chat soạn bản nháp: mỗi tin người dùng gửi tối đa 2.000 ký tự; các tin trước gửi kèm làm ngữ cảnh tới
+      # 4.000 ký tự, tin cũ nhất bỏ trước. 6.000 ký tự tiếng Việt cộng prompt lượt sửa và trần token sinh ở trên còn
+      # trong ASSISTANT_DRAFT_NUM_CTX; chưa đo.
+      ASSISTANT_DRAFT_MAX_MESSAGE_CHARS: "2000"
+      ASSISTANT_DRAFT_MAX_EARLIER_CHARS: "4000"
       # Thời gian chờ mô hình, giây; nhỏ hơn thời gian chờ đọc của upstream assistant trong core/apisix/apisix.yaml
       # (200 giây), cộng cả thời gian chờ tính véc-tơ câu hỏi ở trên khi tìm kết hợp. Câu hỏi dữ liệu gõ tự do (ADR
       # 0034) dùng số này làm hạn chung cho cả lượt viết câu và lượt sửa; cộng thời gian chờ đã cấu hình của việc đọc

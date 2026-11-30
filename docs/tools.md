@@ -288,7 +288,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   cùng lõi; Ollama chưa bật thì câu hỏi cần mô hình nhận 503 kèm cách bật.
 - **Cấu hình:** dịch vụ `assistant` trong `compose.yaml`: ngưỡng điểm tìm, số đoạn, độ dài câu hỏi,
   thời gian chờ, trần token sinh và cỡ cửa sổ ngữ cảnh của Ollama cho bản nháp (`ASSISTANT_DRAFT_NUM_PREDICT`,
-  `ASSISTANT_DRAFT_NUM_CTX`); `contracts/` gắn chỉ đọc vào `/srv/contracts`, `docs/` vào `/srv/docs`
+  `ASSISTANT_DRAFT_NUM_CTX`), độ dài tin và ngữ cảnh của khung chat soạn bản nháp
+  (`ASSISTANT_DRAFT_MAX_MESSAGE_CHARS`, `ASSISTANT_DRAFT_MAX_EARLIER_CHARS`); `contracts/` gắn chỉ đọc vào `/srv/contracts`, `docs/` vào `/srv/docs`
   (`ASSISTANT_PACKAGE_GUIDE` trỏ tới `docs/packages.md`). Mã ở `platform/services/assistant/`; route và giới hạn tần suất ở `core/apisix/apisix.yaml`. Nhà
   cung cấp mô hình: mặc định Ollama; `ASSISTANT_LLM_PROVIDER=openai-compatible` cùng địa chỉ, tên mô hình và khóa
   (`ASSISTANT_LLM_*` trong `.env`) gọi `{địa chỉ}/chat/completions` với JSON Schema; khai thiếu thì 503 chỉ biến

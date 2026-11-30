@@ -18,6 +18,7 @@ import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
 import { LoginPolicyPage } from "./LoginPolicyPage";
+import { PackageDraftPage } from "./PackageDraftPage";
 import { PackagePage } from "./PackagePage";
 import { Shell } from "./Shell";
 import { ErrorNotice } from "./States";
@@ -57,6 +58,8 @@ const createRouter = () =>
             { path: "packages", element: <AppsPage /> },
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
             { path: "login-policy", element: <LoginPolicyPage /> },
+            // Soạn bản nháp cấu hình gói của quản trị đơn vị (ADR 0071), cũng ngoài apps/ vì không thuộc gói nào.
+            { path: "package-drafts", element: <PackageDraftPage /> },
             // Mục menu của gói; phần đường dẫn sau mục do thành phần của mục tự đọc (ví dụ dòng chi tiết của danh mục).
             { path: "apps/:app/:item/*", element: <PackagePage /> },
             { path: "*", element: <NotFound /> },

@@ -29,7 +29,7 @@ const KIND_GROUPS: { label: string; components: string[] }[] = [
 ];
 const OTHER_GROUP = "Khác";
 
-const kindOf = (component: string) =>
+export const kindOf = (component: string) =>
   KIND_GROUPS.find((group) => group.components.includes(component))?.label ?? OTHER_GROUP;
 const kindRank = (label: string) => {
   const index = KIND_GROUPS.findIndex((group) => group.label === label);

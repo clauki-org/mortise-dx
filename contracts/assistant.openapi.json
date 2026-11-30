@@ -438,6 +438,18 @@
             "title": "Content",
             "type": "string"
           },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "id của mục menu hay khối trỏ tới tệp này trong app.yaml; null với app.yaml và tệp không mục nào trỏ tới",
+            "title": "Item"
+          },
           "path": {
             "description": "Đường dẫn tương đối trong thư mục gói apps/<gói>/",
             "title": "Path",
@@ -447,6 +459,7 @@
         "required": [
           "path",
           "component",
+          "item",
           "content"
         ],
         "title": "DraftFile",
@@ -476,8 +489,16 @@
         "additionalProperties": false,
         "description": "Nhu cầu cần soạn bản nháp cấu hình gói (ADR 0071).",
         "properties": {
+          "earlier": {
+            "description": "Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Earlier",
+            "type": "array"
+          },
           "need": {
-            "description": "Nhu cầu người dựng hệ thống gõ: gói cần những màn hình nào, quản lý gì; độ dài tối đa: ASSISTANT_MAX_QUESTION_CHARS",
+            "description": "Tin người dựng hệ thống vừa gõ: gói cần những màn hình nào, quản lý gì, hay một câu hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS",
             "title": "Need",
             "type": "string"
           }
@@ -688,6 +709,18 @@
             "description": "Câu tiếng Việt do dịch vụ viết cho người gửi khi partial, invalid hay refused: phần nào chưa dùng được và vì sao; lỗi của bước kiểm luôn ghi là lỗi của bản nháp. null khi drafted",
             "title": "Reason"
           },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lời trả lời của mô hình cho người dùng, viết tự do, chưa kiểm nghĩa; câu có chữ kỹ thuật đã bị bỏ. null khi mô hình không viết, không còn câu nào, hay bản nháp còn lỗi hoặc bị tách một phần (lời viết trước bước kiểm)",
+            "title": "Reply"
+          },
           "set_aside": {
             "description": "Mục và tệp đã tách ra kèm lý do: khi partial, và khi invalid vì mọi mục đều lỗi",
             "items": {
@@ -714,6 +747,7 @@
           "concerns",
           "to_write",
           "choices",
+          "reply",
           "model",
           "attempts"
         ],

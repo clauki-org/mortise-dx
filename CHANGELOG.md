@@ -68,9 +68,15 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trợ lý soạn bản nháp cấu hình gói cho quản trị đơn vị (`POST /v1/assistant/package-drafts`): gõ nhu cầu, nhận
   `app.yaml` và cấu hình component đã kiểm theo luật của bộ kiểm gói, kèm lập luận và tệp còn phải viết; còn lỗi sau
   lượt sửa thì nhận phần qua bước kiểm, mục lỗi tách riêng kèm lý do; có nhật ký; không tự cài (ADR 0071).
+- Màn hình "Tạo ứng dụng bằng trợ lý" cho quản trị đơn vị, dạng khung chat: trợ lý (tên theo bản cài,
+  `assistant_name`, mặc định ClauKi) trả lời bằng lời thường, liệt kê tệp đã tạo kèm lý do chọn; bấm một tệp thì đọc
+  trong khung bên phải, tải tệp về; mỗi tin tối đa 2.000 ký tự, các tin trước gửi kèm làm ngữ cảnh; không hiện lỗi kỹ
+  thuật (ADR 0071).
 
 ### Changed
 
+- Màu mặc định của giao diện Mortise là dải mười sắc từ xanh trời `#62A7EA` tới xanh than `#0C1848`, qua bộ kiểm tương
+  phản trên cả ba kiểu nền; bản cài vẫn đổi màu riêng trong `branding.json` (ADR 0063).
 - Tên hiển thị của org và đơn vị hư cấu trong demo đổi: "Tỉnh Mẫu" thành "Tỉnh Thanh Lam", ba xã thành
   "Xã Thanh Đông", "Xã Thanh Tây", "Xã Thanh Nam", "Tỉnh Khác" thành "Tỉnh Bạch Vân", công ty thành
   "Công ty Điện mặt trời Lục Nguyên"; khách hàng, điểm lắp và nhà cung cấp trong dữ liệu demo cũng mang tên địa danh
