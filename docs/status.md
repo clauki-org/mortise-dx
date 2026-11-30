@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Bảng chỉ ghi điều đã chạy thật. Cột "Kiểm chứng" nêu lệnh hay bài kiểm tự động chứng minh dòng đó; dòng không có
 kiểm tra tự động thì ghi rõ là kiểm tay. Lệnh `make smoke`, `make e2e` và smoke của từng gói chạy trong CI
-(`.github/workflows/ci.yml`) trên mỗi commit vào `main`. Tên bài `*.spec.ts` nằm ở `platform/web/e2e/`, tên
+(`.github/workflows/ci.yml`) khi gọi tay và trước mỗi bản phát hành; mỗi commit vào `main` chỉ chạy kiểm nhanh. Tên bài `*.spec.ts` nằm ở `platform/web/e2e/`, tên
 `tests/*.sh` nằm ở `apps/<gói>/tests/`.
 
 Mục "Bản chưa phát hành" ứng với mục `Unreleased` của [CHANGELOG](../CHANGELOG.md): đã ở `main`, chưa ở tag nào.
