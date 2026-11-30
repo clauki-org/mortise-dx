@@ -10,6 +10,27 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+Bản 1.1: mỗi org một bộ mặt và một bộ app, cấu hình mang đi được, an toàn hơn khi chạy thật. Trang chào và trang
+đăng nhập theo thương hiệu, ô chuyển ứng dụng, ba gói văn phòng; quản trị org chọn cách đăng nhập từng đơn vị trên giao
+diện; cấu hình giao diện xuất, nhập được và đi theo mẫu cài; số liệu có nguồn tới bảng gốc; trợ lý tìm được theo nghĩa
+trong quyền người hỏi; chạy sau HTTPS, tệp và bản sao lưu được mã hóa.
+
+- **Thương hiệu và điều hướng:** trang chào cho khách, trang đăng nhập tiếng Việt theo thương hiệu, biểu tượng tab là
+  logo của bản cài; ô chuyển ứng dụng, thanh bên chỉ hiện menu của app đang mở.
+- **Gói:** Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị cho mọi org; thông báo trong ứng dụng.
+- **Tự cấu hình:** trang "Đăng nhập" (OTP, Passkey theo đơn vị, có tư vấn và nhật ký); xuất, nhập cấu hình trên trang
+  "Ứng dụng"; mẫu cài mang cấu hình giao diện.
+- **Dữ liệu và trợ lý:** bấm số mở dòng nguồn, "Nguồn dữ liệu" từ view tới bảng gốc; tìm theo nghĩa (pgvector,
+  bge-m3, bật bằng `.env`); kho văn bản thêm NĐ 155, NĐ 369 và Phụ lục; lệnh tìm, tải, kiểm văn bản từ cổng chính thức.
+- **Vận hành:** chạy sau proxy HTTPS, SeaweedFS mã hóa tệp mới, `make backup` mã hóa bằng khóa ngoài thư mục sao lưu.
+
+Nâng cấp từ 1.0.0: chạy `make env` (thêm `LOGIN_POLICY_CLIENT_SECRET`, `MORTISE_TRUSTED_PROXIES`), rồi
+`make install PRESET=<mẫu>` hay `make app-install` cho từng gói rồi `make seed`; sau proxy HTTPS thì đặt
+`MORTISE_TRUSTED_PROXIES` và `MORTISE_PUBLIC_URL=https://…`. `make backup` đầu tiên tạo `~/.config/mortise-dx/backup.key`:
+giữ một bản ở nơi khác, thiếu khóa thì không khôi phục được bản sao lưu mới.
+
 ### Added
 
 - Chạy sau HTTPS: `MORTISE_TRUSTED_PROXIES` trong `.env` cho cổng tin header của proxy TLS (mặc định không tin ai),
@@ -404,6 +425,7 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - API quy trình trả 422 khi thân request có khóa ngoài `variables`, thay vì bỏ qua khóa đó và rẽ sang nhánh mặc định.
 - Flowable không còn tự deploy các quy trình minh họa của image `flowable-rest`.
 
-[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/clauki-org/mortise-dx/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/clauki-org/mortise-dx/releases/tag/v0.1.0
