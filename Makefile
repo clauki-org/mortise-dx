@@ -74,7 +74,7 @@ audit-verify: ## Kiểm nhật ký thay đổi không bị sửa lén; ANCHOR=<t
 seal-verify: ## Dựng lại hồ sơ đã niêm phong từ lịch sử Flowable, so băm; in hồ sơ bị sửa lén (cần lõi đang chạy)
 	@scripts/seal-verify.sh
 
-backup: ## Sao lưu CSDL, tệp và .env ra ngoài repo (BACKUP_DIR để đổi nơi lưu); dịch vụ ghi dữ liệu dừng trong lúc sao lưu
+backup: ## Sao lưu CSDL, tệp và .env ra ngoài repo (BACKUP_DIR để đổi nơi lưu), mã hóa bằng ~/.config/mortise-dx/backup.key (MORTISE_BACKUP_KEY để đổi); dịch vụ ghi dữ liệu dừng trong lúc sao lưu
 	@scripts/backup.sh
 
 backup-under-load: ## Sao lưu trong khi tải tệp lên liên tục qua cổng; khôi phục bản này để kiểm core.files khớp kho tệp

@@ -348,6 +348,9 @@ services:
     environment:
       # Bộ lấy mẫu của plugin opentelemetry (apisix.yaml): MORTISE_TRACING chỉ nhận on hoặc off (ADR 0038).
       APISIX_TRACE_SAMPLER: always_${MORTISE_TRACING:-off}
+      # Địa chỉ proxy TLS được tin (core/apisix/config.yaml, ADR 0083). `:-` thay cả giá trị rỗng do `make env` ghi:
+      # APISIX nhận chuỗi rỗng là một địa chỉ sai và không khởi động.
+      MORTISE_TRUSTED_PROXIES: ${MORTISE_TRUSTED_PROXIES:-127.0.0.1}
     volumes:
       - ./core/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./core/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
@@ -388,6 +391,9 @@ services:
   seaweedfs:
     # -volume.max: mặc định chỉ 8 volume, mà mỗi bucket (collection) chiếm vài volume ngay khi ghi tệp đầu, nên
     # bucket thứ hai (kho lạnh, ADR 0014) không ghi được. Volume rỗng không chiếm chỗ đáng kể trên đĩa.
+    # -s3.encryptVolumeData mã hóa từng khối tệp ghi qua S3 (files-api, kho lạnh) bằng khóa riêng của khối, lưu trong
+    # kho metadata của filer dưới /data (ADR 0083); -filer.encryptVolumeData làm vậy cho tệp ghi thẳng vào filer. Khối
+    # ghi trước khi bật vẫn để nguyên, không mã hóa. Mất kho metadata là mất khóa, nên sao lưu chép cả /data.
     image: chrislusf/seaweedfs:4.52
     restart: unless-stopped
     environment:
@@ -399,7 +405,8 @@ services:
         cat > /tmp/s3.json <<EOF
         {"identities":[{"name":"mortise","credentials":[{"accessKey":"$$S3_ACCESS_KEY","secretKey":"$$S3_SECRET_KEY"}],"actions":["Admin","Read","Write","List","Tagging"]}]}
         EOF
-        exec weed server -dir=/data -volume.max=100 -s3 -s3.config=/tmp/s3.json
+        exec weed server -dir=/data -volume.max=100 -filer.encryptVolumeData -s3 -s3.config=/tmp/s3.json \
+          -s3.encryptVolumeData
     volumes:
       - seaweed:/data
     ports:

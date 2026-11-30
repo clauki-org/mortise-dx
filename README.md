@@ -141,12 +141,18 @@ make backup                                       # CSDL, tệp, .env → ~/.loc
 make restore FROM=<thư mục sao lưu> CONFIRM=yes   # GHI ĐÈ dữ liệu hiện tại
 ```
 
+Bản sao lưu được mã hóa bằng khóa `~/.config/mortise-dx/backup.key` (`MORTISE_BACKUP_KEY` để đổi), do `make backup`
+tạo lần đầu; khóa không nằm trong bản sao lưu. Giữ một bản khóa ở nơi khác: thiếu khóa thì không khôi phục được. Tệp
+mới trong SeaweedFS cũng được mã hóa lúc lưu, nhưng khóa của chúng nằm cùng volume, nên chỉ chống người có riêng tệp
+volume; tệp ghi trước khi bật vẫn là bản rõ. Viết xong, chưa chạy trên lõi
+([ADR 0083](docs/adr/0083-https-proxy-and-encryption-at-rest.md)).
+
 Trong lúc sao lưu, các dịch vụ ghi dữ liệu dừng, kể cả cổng: người dùng và thiết bị không gọi được lõi cho tới khi sao
 lưu xong. Nhờ vậy CSDL, CSDL của Scorpio và kho tệp trong bản sao lưu cùng một thời điểm. Diễn tập khôi phục trên máy
 trắng và kết quả đo: [docs/restore-drill.md](docs/restore-drill.md).
 
 Bản phát hành là một tag `vX.Y.Z`; máy chủ demo chạy image CI đã dựng cho tag đó và tự kéo bản mới về: cài đặt, ghim
-bản, quay về và khôi phục ở [deploy/README.md](deploy/README.md).
+bản, quay về và khôi phục ở [deploy/README.md](deploy/README.md), kể cả cách chạy sau HTTPS bằng Caddy.
 
 Tài khoản demo: `user.a`, `manager.a`, `admin.a` (tenant `xa-a`), tương tự `.b` cho `xa-b` và `.c` cho `xa-c`, ba xã
 của "Tỉnh Thanh Lam", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của ba xã), `admin.tinh` (quản

@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Mẫu Caddy cho hai bản cài trên một máy chủ, mỗi bản một tên miền (ADR 0083, deploy/README.md mục "Chạy sau HTTPS").
+# Caddy tự xin chứng chỉ, nhận HTTPS ở cổng 443 rồi chuyển vào cổng APISIX của từng bản, chỉ nghe 127.0.0.1
+# (MORTISE_BIND=127.0.0.1). Mỗi bản đặt trong .env:
+#   MORTISE_PUBLIC_URL=https://<tên miền>
+#   MORTISE_TRUSTED_PROXIES=<địa chỉ Caddy mà APISIX của bản đó thấy>
+# Thay <tên miền tỉnh>, <tên miền công ty> bằng tên thật trỏ về máy chủ.
+
+<tên miền tỉnh> {
+	reverse_proxy 127.0.0.1:9080 {
+		# Caddy gửi X-Forwarded-Proto và Host nhưng không gửi Port. Thiếu Port thì APISIX điền cổng nó nghe (9080), và
+		# Keycloak dựng URL https://<tên miền>:9080 mà trình duyệt không vào được.
+		header_up X-Forwarded-Port 443
+	}
+}
+
+<tên miền công ty> {
+	reverse_proxy 127.0.0.1:9180 {
+		header_up X-Forwarded-Port 443
+	}
+}

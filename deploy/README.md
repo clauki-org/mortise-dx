@@ -13,6 +13,7 @@ Lý do và các cách đã cân nhắc: [ADR 0036](../docs/adr/0036-pull-based-g
 | `pull-deploy.sh` | Một lần kéo và triển khai: chọn tag, kéo image, sao lưu, dựng, smoke, quay về nếu lỗi |
 | `systemd/mortise-deploy.service`, `.timer` | Chạy `pull-deploy.sh` 5 phút sau khi khởi động, rồi 15 phút một lần |
 | `deploy.env.example` | Mẫu cho `/etc/mortise/deploy.env` |
+| `Caddyfile.example` | Mẫu Caddy nhận HTTPS cho hai bản cài, xem [Chạy sau HTTPS](#chạy-sau-https) |
 
 **Chỉ dành cho máy chủ demo.** Mỗi lần triển khai chạy `make seed` và smoke, chúng tạo tài khoản demo, hồ sơ và tệp thử.
 Không dùng cho bản cài có dữ liệu thật. Keycloak vẫn chạy chế độ `start-dev`.
@@ -29,9 +30,9 @@ sudo useradd --system --create-home --groups docker mortise
 sudo install -d -o mortise -g mortise -m 700 /opt/mortise-dx /var/backups/mortise-dx
 sudo -iu mortise
 git clone https://github.com/clauki-org/mortise-dx.git /opt/mortise-dx && cd /opt/mortise-dx
-git checkout --detach v0.1.0
+git checkout --detach v1.0.0
 make env                         # sinh .env; sửa MORTISE_PUBLIC_URL, MORTISE_BIND theo địa chỉ của máy chủ
-printf 'MORTISE_IMAGE_PREFIX=ghcr.io/clauki-org/mortise-dx\nMORTISE_VERSION=v0.1.0\nMORTISE_NO_BUILD=1\n' >> .env
+printf 'MORTISE_IMAGE_PREFIX=ghcr.io/clauki-org/mortise-dx\nMORTISE_VERSION=v1.0.0\nMORTISE_NO_BUILD=1\n' >> .env
 make up && make seed && make smoke
 make app-install APP=facilities-commune && make app-install APP=supplies-commune && make seed-demo
 ```
@@ -75,7 +76,7 @@ Thư mục clone phải sạch (không có thay đổi chưa commit), nếu khô
 ## Ghim một bản, bỏ ghim
 
 ```bash
-sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=v0.1.0/' /etc/mortise/deploy.env   # giữ ở v0.1.0, kể cả khi có bản mới
+sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=v1.0.0/' /etc/mortise/deploy.env   # giữ ở v1.0.0, kể cả khi có bản mới
 sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=/' /etc/mortise/deploy.env         # theo Release mới nhất trở lại
 ```
 
@@ -108,6 +109,35 @@ sudo systemctl start mortise-deploy.timer
 ```
 
 Khôi phục cài lại `.env` của bản sao lưu, gồm `MORTISE_VERSION` lúc sao lưu, nên image khớp dữ liệu.
+
+Từ bản có [ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md), bản sao lưu được mã hóa bằng khóa
+`/home/mortise/.config/mortise-dx/backup.key`, do lần `make backup` đầu tiên tạo. Chép khóa này ra nơi khác ngay sau
+lần triển khai đầu: mất máy chủ mà không còn khóa thì bản sao lưu vô dụng. Bản sao lưu cũ hơn, chưa mã hóa, vẫn khôi
+phục được.
+
+## Chạy sau HTTPS
+
+Áp dụng từ bản có [ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md); `v1.0.0` chưa có biến
+`MORTISE_TRUSTED_PROXIES`. Caddy chạy trên máy chủ, nhận HTTPS ở cổng 443, tự xin chứng chỉ, chuyển vào cổng APISIX
+của từng bản cài. APISIX chỉ tin `X-Forwarded-*` từ địa chỉ ghi trong `MORTISE_TRUSTED_PROXIES`; thiếu nó thì Keycloak
+trả địa chỉ `http://...:9080` và trình duyệt báo "Failed to fetch" khi đăng nhập.
+
+1. Trỏ tên miền về máy chủ, mở cổng 80 và 443. Giữ `MORTISE_BIND=127.0.0.1` để cổng APISIX chỉ vào được qua Caddy.
+2. Trong `.env` của từng bản cài:
+
+   ```bash
+   MORTISE_PUBLIC_URL=https://<tên miền>
+   MORTISE_TRUSTED_PROXIES=<gateway của mạng docker của bản cài>
+   ```
+
+   Gateway lấy bằng `docker network inspect <COMPOSE_PROJECT_NAME>_default -f '{{(index .IPAM.Config 0).Gateway}}'`
+   (thường là `172.18.0.1`; bản cài thứ hai có mạng và gateway khác). Không chắc thì xem cột đầu của log truy cập:
+   `docker compose logs apisix | tail`, sau khi gọi thử qua Caddy. Một IP hoặc một CIDR; để trống là không tin ai.
+3. Chép `deploy/Caddyfile.example` thành `/etc/caddy/Caddyfile`, thay tên miền, rồi `sudo systemctl reload caddy`.
+   Mẫu có `header_up X-Forwarded-Port 443`: Caddy không tự gửi cổng, thiếu thì URL của Keycloak mang cổng 9080.
+4. `make up && make seed`: tạo lại APISIX, Keycloak với biến mới và đặt lại địa chỉ đăng nhập theo URL https.
+5. Kiểm: `curl -s https://<tên miền>/auth/realms/mortise/.well-known/openid-configuration | jq -r .token_endpoint`
+   phải bắt đầu bằng `https://<tên miền>/`, không có `:9080`.
 
 ## Xem log và trạng thái
 

@@ -7,6 +7,12 @@
 apisix:
   node_listen: 9080
   enable_admin: false
+  # Chỉ tin X-Forwarded-Proto/Host/Port từ địa chỉ này (proxy TLS như Caddy, ADR 0083); từ địa chỉ khác, cổng ghi đè
+  # chúng bằng giá trị nó thấy, nên Keycloak dựng URL http://...:9080 và trình duyệt trên trang https chặn. Một IP
+  # hoặc một CIDR, vì APISIX thay biến trong từng giá trị chứ không tách danh sách. compose.yaml đặt mặc định
+  # 127.0.0.1 (chính container cổng, tức không tin ai bên ngoài): danh sách rỗng thì APISIX từ chối khởi động.
+  trusted_addresses:
+    - "${{MORTISE_TRUSTED_PROXIES}}"
 
 deployment:
   role: data_plane
