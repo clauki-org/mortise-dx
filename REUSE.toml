@@ -23,6 +23,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# Ảnh chụp màn hình trong hướng dẫn: chụp bằng Playwright trên bản cài demo, tệp PNG không chứa được chú thích.
+[[annotations]]
+path = ["docs/guides/img/*.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mortise DX contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Phông Be Vietnam Pro của trang đăng nhập (ADR 0076): chép nguyên từ @fontsource/be-vietnam-pro 5.3.0, cùng tệp mà
 # giao diện đóng gói (ADR 0048). Tệp woff2 không chứa được chú thích.
 [[annotations]]

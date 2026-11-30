@@ -27,6 +27,8 @@ người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 Gói cài trước khi có trang này có thể chưa hiện trong danh sách; người vận hành chạy lại `make app-install
 APP=<gói>` cho gói đó.
 
+![Trang "Ứng dụng" của `admin.tinh`: nút "Nhập cấu hình", "Xuất cấu hình" và thẻ của từng gói](img/trang-ung-dung.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/apps-page.spec.ts`).
 
 ## Chỉnh một trang
@@ -92,18 +94,24 @@ Kiểm chứng: `make e2e` (`platform/web/e2e/custom-fields.spec.ts`), smoke gó
 1. Trên menu bên, nhóm "Chung", bấm "Đăng nhập". Mỗi đơn vị của org là một thẻ: cách đăng nhập hiện tại ("OTP: mọi
    người" hay "OTP: chỉ người duyệt", "Passkey: cho phép" hay "Passkey: không"), số người duyệt, số đơn vị con. Đơn vị
    của chính mình có nhãn "Đơn vị của bạn". Đơn vị của org khác không có trên trang và không đổi được.
-2. Bấm "Chọn" trên thẻ của đơn vị. Chọn "OTP cho mọi người của đơn vị" hay "OTP chỉ cho người duyệt (mặc định)", và
-   "Cho phép Passkey" hay "Không cho Passkey". Người duyệt luôn phải nhập OTP dù chọn gì.
-3. Phần "Tư vấn" ghi cách nên chọn và từng lý do, mỗi lý do kèm điều phải đổi lại. Ví dụ đơn vị có người duyệt, có đơn
+2. Bấm nút "Chọn <tên đơn vị>" trên thẻ, ví dụ "Chọn Xã Thanh Đông (Tỉnh Thanh Lam)"; nút đổi thành "Đang chọn".
+   Chọn "OTP cho mọi người của đơn vị" hay "OTP chỉ cho người duyệt (mặc định)", và "Cho phép Passkey" hay "Không cho
+   Passkey". Người duyệt luôn phải nhập OTP dù chọn gì.
+3. Phần "Tư vấn" ghi "Nên chọn: …" và từng lý do, mỗi lý do kèm điều phải đổi lại. Ví dụ đơn vị có người duyệt, có đơn
    vị con, hay org đang bật gói giữ dữ liệu cần bảo vệ thì nên bắt OTP cho mọi người, đổi lại mỗi lần đăng nhập thêm
    một bước. Tư vấn tính theo luật cố định, không dùng mô hình ngôn ngữ; "Chọn theo tư vấn" điền sẵn lựa chọn đó.
-4. Bấm "Áp dụng". Hộp xác nhận ghi cách cũ, cách mới và điều sẽ xảy ra, ví dụ ai chưa cài OTP sẽ gặp trang cài OTP ở
-   lần đăng nhập sau. Bấm "Áp dụng" trong hộp. Cách mới có hiệu lực từ lần đăng nhập sau; phiên đang mở không bị cắt.
+
+   ![Trang "Đăng nhập" của `admin.tinh`: thẻ của từng đơn vị, lựa chọn OTP và Passkey của Xã Thanh Đông, phần "Tư vấn"](img/trang-cach-dang-nhap.png)
+
+4. Bấm "Áp dụng" (bị khóa khi lựa chọn trùng cách hiện tại; "Bỏ thay đổi" trả về cách hiện tại). Hộp "Đổi cách đăng
+   nhập" ghi cách cũ, cách mới và điều sẽ xảy ra, ví dụ ai chưa cài OTP sẽ gặp trang cài OTP ở lần đăng nhập sau. Bấm
+   "Áp dụng" trong hộp, hay "Hủy" để thôi. Cách mới có hiệu lực từ lần đăng nhập sau; phiên đang mở không bị cắt.
 5. "Nhật ký đổi" dưới trang ghi mỗi lần đổi trên trang này: lúc nào, đơn vị nào, ai đổi, trước và sau.
 
 Đổi đơn vị của chính mình có thể đổi cách chính mình đăng nhập. Chưa cài OTP mà bắt OTP, hay đang đăng nhập bằng
-Passkey mà tắt Passkey, thì phải đánh dấu "Tôi đã đọc..." mới áp dụng được. Tài khoản không có mật khẩu thì không tắt
-được Passkey cho đơn vị của mình, vì lần sau sẽ không đăng nhập được; nhờ người vận hành đặt mật khẩu trước.
+Passkey mà tắt Passkey, thì phải đánh dấu "Tôi đã đọc và hiểu cách đăng nhập của chính tôi sẽ đổi" mới áp dụng
+được. Tài khoản không có mật khẩu thì không tắt được Passkey cho đơn vị của mình, vì lần sau sẽ không đăng nhập được;
+nhờ người vận hành đặt mật khẩu trước.
 
 Trang báo chưa cấu hình thì người vận hành chạy `make env` rồi `make seed` (tạo client Keycloak cho trang này).
 Người vận hành vẫn đổi được bằng `make tenant-login`; lần đổi đó không có dòng trong nhật ký của trang.
@@ -151,8 +159,8 @@ uv run --no-project --with pyyaml==6.0.3 python scripts/preset-config.py rows pr
 uv run --no-project --with pyyaml==6.0.3 python scripts/preset-config.py export <tenant> presets/<mẫu> --rows /tmp/rows.json
 ```
 
-Kiểm chứng: `make web-check` (`src/configTransfer.test.ts`, `src/configTransferCheck.test.ts`); bài trên trình duyệt
-`platform/web/e2e/config-transfer.spec.ts` đã viết, chưa chạy trên lõi.
+Kiểm chứng: `make e2e` (`platform/web/e2e/config-transfer.spec.ts`: xuất rồi nhập lại cùng tệp thì "Không có thay đổi",
+tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/configTransfer.test.ts`, `src/configTransferCheck.test.ts`).
 
 ## Việc chưa làm được trên giao diện
 
@@ -161,6 +169,14 @@ Kiểm chứng: `make web-check` (`src/configTransfer.test.ts`, `src/configTrans
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
 - Sửa bảng phân cấp thẩm quyền: qua API GraphQL (`docs/api.md`), chưa có màn hình.
 - Thêm, cập nhật văn bản cho trợ lý: người vận hành chạy lệnh trên máy chủ, mục dưới.
+
+## Máy chủ (người vận hành)
+
+- Chạy sau HTTPS bằng Caddy: [deploy/README.md, mục Chạy sau HTTPS](../../deploy/README.md#chạy-sau-https). Khóa mã
+  hóa bản sao lưu: [README, mục Chạy từ mã nguồn](../../README.md#chạy-từ-mã-nguồn). Lý do:
+  [ADR 0083](../adr/0083-https-proxy-and-encryption-at-rest.md).
+- Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
+  theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
 
 ## Văn bản cho trợ lý (người vận hành)
 

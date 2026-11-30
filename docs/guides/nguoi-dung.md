@@ -8,14 +8,22 @@ SPDX-License-Identifier: Apache-2.0
 Hướng dẫn cho cán bộ, nhân viên và người duyệt của một đơn vị. Tên mục trên menu lấy từ gói mà org đã bật, nên mỗi
 org có menu khác nhau; ví dụ dưới đây dùng bản cài demo chính quyền (tài khoản `user.a`, `manager.a` của xã Thanh Đông).
 
-## Đăng nhập
+## Trang chào và đăng nhập
 
-1. Mở địa chỉ của bản cài, bấm "Đăng nhập".
-2. Trang đăng nhập hỏi tên đăng nhập và mật khẩu.
+Chưa đăng nhập thì địa chỉ của bản cài mở trang chào: tên và khẩu hiệu của org, nút "Đăng nhập", ba điểm nổi bật,
+mục "Ứng dụng đang mở" liệt kê ứng dụng của bản cài, và mục "Liên hệ" ở chân trang khi org khai. Trang chào chỉ đọc
+thương hiệu và danh sách ứng dụng công khai, không có dữ liệu của đơn vị.
+
+![Trang chào của bản cài demo: tên org, nút "Đăng nhập" và ba điểm nổi bật](img/trang-chao.png)
+
+1. Trên trang chào, bấm "Đăng nhập".
+2. Trang đăng nhập mang tên và màu của org. Điền "Tên đăng nhập hoặc email", "Mật khẩu", bấm "Đăng nhập".
 3. Người duyệt (vai trò `manager`) và mọi người ở đơn vị bắt buộc OTP được hỏi thêm mã OTP từ ứng dụng OTP trên
    điện thoại. Ở bản cài demo, `make otp` trên máy chủ in mã hiện tại.
-4. Đơn vị cho phép Passkey thì thanh trên có nút "Thêm Passkey" (màn hình hẹp: cuối thanh menu); lần sau chọn Passkey trên trang đăng nhập thay mật
-   khẩu. Ai phải nhập OTP vẫn nhập OTP sau Passkey.
+4. Đơn vị cho phép Passkey thì thanh trên có nút "Thêm Passkey" (màn hình hẹp: cuối thanh menu). Lần sau, trên trang
+   đăng nhập bấm "Đăng nhập bằng cách khác", chọn "Passkey". Ai phải nhập OTP vẫn nhập OTP sau Passkey.
+
+![Trang đăng nhập: ô "Tên đăng nhập hoặc email", "Mật khẩu", nút "Đăng nhập" và "Đăng nhập bằng cách khác"](img/trang-dang-nhap.png)
 
 Thanh trên luôn ghi đơn vị và tên người đăng nhập, có chuông thông báo và nút "Đăng xuất". Trên điện thoại, bấm nút
 menu ở góc trái để mở menu.
@@ -34,6 +42,8 @@ Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi"; quản trị o
 đang mở, chia nhóm theo loại trang: "Trang", "Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
 chủ" và "Việc của tôi" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
+
+![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành": mỗi ứng dụng kèm mô tả ngắn](img/chon-ung-dung.png)
 
 ## Việc của tôi
 
@@ -66,6 +76,8 @@ Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào,
 số xuống tới các bảng gốc, ví dụ từ diện tích của xã xuống cơ sở, tòa nhà, phòng và bảng biên chế. Sơ đồ đọc từ cấu
 trúc của cơ sở dữ liệu lúc mở, nên gói đổi cách tính thì sơ đồ đổi theo. Cuối mỗi danh mục cũng có mục "Nguồn dữ liệu"
 như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
+
+![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](img/nguon-du-lieu.png)
 
 ## Biểu mẫu
 
