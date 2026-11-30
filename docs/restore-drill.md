@@ -35,8 +35,9 @@ từng giai đoạn và kết quả. Giai đoạn `restore` gồm cả thời gi
   `make restore-drill CONFIRM=yes`. Bản sao lưu chứa `.env` nên không bao giờ được tải lên làm artifact.
 - **Máy đang chạy lõi:** `make restore-drill CONFIRM=yes`. Lệnh XÓA toàn bộ dữ liệu và image của lõi trên máy, và xóa
   bộ đệm build của Docker cho mọi dự án trên máy. Cần lõi đang chạy và đã `make seed`.
-- **Máy mới:** chép thư mục sao lưu sang, clone repo, checkout đúng commit ghi ở `git_commit` trong `MANIFEST` của bản
-  sao lưu, rồi `make restore-drill FROM=<thư mục sao lưu> CONFIRM=yes`.
+- **Máy mới:** chép thư mục sao lưu và khóa sao lưu (`~/.config/mortise-dx/backup.key` của máy cũ, ADR 0083) sang,
+  clone repo, checkout đúng commit ghi ở `git_commit` trong `MANIFEST` của bản sao lưu, rồi
+  `make restore-drill FROM=<thư mục sao lưu> CONFIRM=yes`. Thiếu khóa hay sai khóa thì khôi phục dừng trước khi ghi đè.
 
 Khôi phục xong, `.env` là bản trong sao lưu; `.env.before-drill` chỉ còn lại khi khác bản đó.
 
