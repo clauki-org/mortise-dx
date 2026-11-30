@@ -348,6 +348,9 @@ services:
     environment:
       # Bộ lấy mẫu của plugin opentelemetry (apisix.yaml): MORTISE_TRACING chỉ nhận on hoặc off (ADR 0038).
       APISIX_TRACE_SAMPLER: always_${MORTISE_TRACING:-off}
+      # Địa chỉ proxy TLS được tin (core/apisix/config.yaml, ADR 0083). `:-` thay cả giá trị rỗng do `make env` ghi:
+      # APISIX nhận chuỗi rỗng là một địa chỉ sai và không khởi động.
+      MORTISE_TRUSTED_PROXIES: ${MORTISE_TRUSTED_PROXIES:-127.0.0.1}
     volumes:
       - ./core/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./core/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
