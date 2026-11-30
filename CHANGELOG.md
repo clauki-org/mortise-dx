@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Added
 
+- Chạy sau HTTPS: `MORTISE_TRUSTED_PROXIES` trong `.env` cho cổng tin header của proxy TLS (mặc định không tin ai),
+  kèm mẫu `deploy/Caddyfile.example`. Tệp mới trong SeaweedFS (khóa nằm cùng volume) và bản sao lưu được mã hóa lúc
+  lưu; khóa sao lưu ở `~/.config/mortise-dx/backup.key`, cần giữ một bản ở nơi khác ([ADR 0083](docs/adr/0083-https-proxy-and-encryption-at-rest.md)).
 - **Trang "Đăng nhập"** cho quản trị org: chọn OTP (mọi người hay chỉ người duyệt) và Passkey cho từng đơn vị của org,
   kèm tư vấn theo luật có lý do và điều đổi lại, hộp xác nhận, nhật ký đổi; người duyệt luôn nhập OTP. Người vận hành
   chạy `make env` và `make seed` để có client Keycloak của trang ([ADR 0079](docs/adr/0079-login-policy-page.md)).

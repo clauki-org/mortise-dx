@@ -182,7 +182,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
 - **Làm gì:** lưu tệp (tài liệu, ảnh, bản quét) và cung cấp API tương thích S3, nên ứng dụng dùng được thư viện S3
   có sẵn.
 - **Trong dự án:** chạy một máy chủ gộp, khóa truy cập S3 lấy từ `S3_ACCESS_KEY` và `S3_SECRET_KEY`. Ứng dụng vào
-  qua files-api, không gọi thẳng.
+  qua files-api, không gọi thẳng. Khối tệp mới được mã hóa trên volume, khóa nằm trong metadata của filer cùng volume
+  ([ADR 0083](adr/0083-https-proxy-and-encryption-at-rest.md)).
 - **Xem:** API S3 tại `http://127.0.0.1:8333`.
 
 ### ClamAV: quét mã độc
@@ -202,7 +203,7 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   điểm đo), trả lời truy vấn theo loại, mã, điều kiện.
 - **Trong dự án:** bản native không cần Kafka, CSDL riêng `scorpio-db` (PostgreSQL có PostGIS, Scorpio bắt buộc).
   Mỗi tenant một CSDL, tách theo header `NGSILD-Tenant`. Scorpio không xác thực nên không có route qua cổng; người
-  dùng đọc qua context-api ([ADR 0012](adr/0012-device-context-ngsi-ld.md)). `make backup` có `scorpio.sql.gz`.
+  dùng đọc qua context-api ([ADR 0012](adr/0012-device-context-ngsi-ld.md)). `make backup` có `scorpio.sql.gz.enc`.
 - **Cấu hình:** dịch vụ `scorpio` và `scorpio-db` trong `compose.yaml`; mật khẩu CSDL `SCORPIO_DB_PASSWORD`.
 - **Xem:** `http://127.0.0.1:9090/ngsi-ld/v1/entities?type=Device` kèm header `NGSILD-Tenant: <tenant>` và
   `Accept: application/json` (chỉ máy chủ, không xác thực).
