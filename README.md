@@ -190,6 +190,11 @@ hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune` và `suppl
 duyệt). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. Chưa có workflow CI nào gọi `make install`;
 hai mẫu được kiểm tay.
 
+Nâng cấp một bản cài đã dựng bằng mẫu: kéo code mới rồi chạy lại `make install PRESET=<mẫu>`. Lệnh chạy migration của
+mọi gói đã cài trước seed, rồi cài lại từng gói. `make seed` chạy riêng không có bước này: sau khi kéo code mới thì chạy
+`make app-install APP=<gói>` cho từng gói đã cài trước. Cấu hình gắn vào container (APISIX, nginx) chỉ có hiệu lực khi
+container được tạo lại: chạy thêm `docker compose up -d --force-recreate --wait apisix web`.
+
 Mẫu cài cũng mang cấu hình giao diện của org: phần chỉnh nhãn, cột, khối (`overrides`), định nghĩa trường tùy chỉnh
 (`custom_fields`) và gói bật tắt (`apps`), theo tenant gốc. `make install` áp chúng sau dữ liệu demo qua trigger kiểm
 của CSDL, dòng sai thì dừng và chỉ đúng dòng. `make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>` ghi lại phần

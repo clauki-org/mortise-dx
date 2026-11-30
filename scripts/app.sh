@@ -10,7 +10,7 @@
 # metadata rồi mới lùi migration, để Hasura không trỏ tới bảng đã xóa. Chạy lại nhiều lần không lỗi; tenant tạo
 # sau khi cài gói thì chạy lại app-install để nhận quy trình và menu của gói. Trước khi cài, gói qua đúng bộ kiểm của
 # make check-fast (scripts/contracts.sh package); lỗi thì dừng trước khi đụng CSDL. `check` chỉ chạy bộ kiểm đó,
-# không cần lõi đang chạy.
+# không cần lõi đang chạy. `migrate` chỉ chạy migration của gói, cho make install nâng cấp bản cài cũ trước seed.
 # Gọi qua Makefile: make app-install|app-uninstall|app-status|app-check APP=<gói>.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 app="${1:-}"
 action="${2:-}"
 manifest="apps/$app/app.yaml"
-if [[ ! "$app" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! -f "$manifest" || ! "$action" =~ ^(install|uninstall|status|check)$ ]]
+if [[ ! "$app" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! -f "$manifest" || ! "$action" =~ ^(install|uninstall|status|check|migrate)$ ]]
 then
   echo "Cách dùng: make app-install|app-uninstall|app-status|app-check APP=<gói>" \
     "(gói là thư mục trong apps/ có app.yaml)" >&2
@@ -81,6 +81,9 @@ applied() { dbmate status 2>/dev/null | awk '/^Applied:/ {print $2}'; }
 case "$action" in
   status)
     dbmate status
+    ;;
+  migrate)
+    dbmate up --strict
     ;;
   install)
     dbmate up --strict

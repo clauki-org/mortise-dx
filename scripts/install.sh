@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Dựng một bản cài theo mẫu presets/<mẫu>/preset.yaml bằng một lệnh (ADR 0058): kiểm mẫu, tạo .env, ghi mẫu và thư mục
-# thương hiệu vào .env, dựng lõi, seed (gồm tenant và tài khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình
-# giao diện của org (ADR 0075). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
+# thương hiệu vào .env, dựng lõi, chạy migration của gói đã cài (khi nâng cấp bản cài cũ), seed (gồm tenant và tài
+# khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình giao diện của org (ADR 0075). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
 # án compose, cổng và URL công khai không do mẫu quyết định mà nằm trong .env, đặt trước lần cài đầu (README, mục chạy
 # hai bản cài).
 # Gọi qua Makefile: make install PRESET=<mẫu>.
@@ -88,6 +88,11 @@ echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding, MORTISE_SAMP
 load_env
 
 scripts/compose.sh up -d --wait
+# Seed áp lại quyền Hasura của mọi gói đã cài theo tệp khai báo hiện tại. Bản cài cũ chạy code mới thì tệp có thể khai
+# bảng mà migration mới của gói chưa tạo, và Hasura từ chối cả lô. Nên chạy migration của các gói đó trước. Bản cài
+# mới chưa có gói nào đăng ký nên bước này không làm gì.
+installed=$("${py[@]}" scripts/hasura-metadata.py installed)
+for package in $installed; do scripts/app.sh "$package" migrate; done
 scripts/seed.sh
 for package in "${packages[@]}"; do scripts/app.sh "$package" install; done
 
