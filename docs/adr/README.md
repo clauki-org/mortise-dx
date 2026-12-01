@@ -76,17 +76,17 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0053](0053-case-seals-and-timer-deadlines.md) | Niêm phong hồ sơ đã kết thúc bằng băm nối vào nhật ký, và ghi hạn của bước chờ hẹn giờ | Chấp nhận |
 | [0054](0054-edit-and-add-child-from-catalog.md) | Sửa dòng và thêm dòng con từ màn hình danh mục, so cột version để không ghi đè | Chấp nhận |
 | [0056](0056-self-hosted-osm-basemap.md) | Nền bản đồ OpenStreetMap tự lưu trữ dạng PMTiles, mặc định không chữ | Chấp nhận |
+| [0058](0058-two-installs-and-install-presets.md) | Hai bản cài trên một máy và mẫu cài | Chấp nhận |
 | [0059](0059-custom-fields.md) | Trường tùy chỉnh: giá trị jsonb, định nghĩa theo tenant gốc, CSDL kiểm | Chấp nhận |
 | [0060](0060-config-overrides.md) | Ghi đè cấu hình theo org: bảng riêng, đích theo tên, trộn và kiểm lại trên trình duyệt | Chấp nhận |
-| [0065](0065-package-on-off.md) | Bật, tắt gói theo org: ẩn qua quyền đọc menu, dữ liệu giữ nguyên | Chấp nhận |
 | [0061](0061-block-composition.md) | Nguyên tắc ghép: trang gồm khối, kiểu trình bày, bài kiểm tổ hợp | Chấp nhận |
-| [0066](0066-catalog-kanban-and-calendar.md) | Kiểu Kanban và Lịch của danh mục, chuyển thẻ bằng lệnh sửa có so version | Chấp nhận |
-| [0063](0063-install-theme-tokens.md) | Bộ biến giao diện theo bản cài: màu chính, màu phụ, bo góc, phông, nền trang, vẫn đạt AA | Chấp nhận |
 | [0062](0062-shared-warehouse-package.md) | Gói kho dùng chung, luật trên nhiều dòng qua hàm của nền tảng | Chấp nhận |
+| [0063](0063-install-theme-tokens.md) | Bộ biến giao diện theo bản cài: màu chính, màu phụ, bo góc, phông, nền trang, vẫn đạt AA | Chấp nhận |
+| [0064](0064-import-child-rows-from-file.md) | Nạp dòng con từ tệp Excel hay CSV, xem trước lỗi theo dòng, thêm trong một lệnh | Chấp nhận |
+| [0065](0065-package-on-off.md) | Bật, tắt gói theo org: ẩn qua quyền đọc menu, dữ liệu giữ nguyên | Chấp nhận |
+| [0066](0066-catalog-kanban-and-calendar.md) | Kiểu Kanban và Lịch của danh mục, chuyển thẻ bằng lệnh sửa có so version | Chấp nhận |
 | [0067](0067-field-operations-package.md) | Gói vận hành hiện trường: cột sửa cuối qua hàm của nền tảng, việc sửa chữa do luật mở là hồ sơ | Chấp nhận |
 | [0068](0068-blocks-in-record-detail.md) | Khối trong chi tiết một dòng, lọc theo dòng đang xem, liên kết chung tới chi tiết dòng | Chấp nhận |
-| [0064](0064-import-child-rows-from-file.md) | Nạp dòng con từ tệp Excel hay CSV, xem trước lỗi theo dòng, thêm trong một lệnh | Chấp nhận |
-| [0058](0058-two-installs-and-install-presets.md) | Hai bản cài trên một máy và mẫu cài | Chấp nhận |
 | [0069](0069-public-notices-and-receive-requests.md) | Tin công khai, đăng ký nhận và danh sách xếp theo thứ tự ưu tiên trong quy trình rà soát | Chấp nhận |
 | [0070](0070-in-page-edit-mode.md) | Chế độ Chỉnh sửa trên trang: bản nháp trên trình duyệt, ghi từng thay đổi | Chấp nhận |
 | [0071](0071-package-config-drafts.md) | Bản nháp cấu hình gói cho quản trị đơn vị: mô hình soạn app.yaml và cấu hình thành phần từ `docs/packages.md` và `contracts/`; dịch vụ kiểm theo luật của bộ kiểm gói, sửa tối đa một lần; lập luận nối đoạn nhu cầu đã kiểm với câu công dụng chép từ hợp đồng; nhật ký mỗi lần soạn; không tự cài; dùng mô hình qua API theo quyết định của người phụ trách vì mô hình tại chỗ quá chậm (đo) | Chấp nhận |
@@ -104,8 +104,8 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 
 | [0082](0082-legal-documents-from-official-sources.md) | Văn bản pháp luật cho trợ lý: tải từ nguồn chính thức thành bản nháp có người soát | Đề xuất |
 | [0083](0083-https-proxy-and-encryption-at-rest.md) | Chạy sau proxy HTTPS (địa chỉ proxy được tin từ `.env`), mã hóa tệp trong SeaweedFS và bản sao lưu lúc lưu | Đề xuất |
-| [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
 | [0086](0086-authority-table-page.md) | Trang "Phân cấp thẩm quyền": gói khai vai trò được chọn, CSDL giữ mặc định và từ chối vai trò ngoài danh sách | Đề xuất |
+| [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
 
 ## Quyết định còn mở
 
