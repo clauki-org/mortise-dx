@@ -96,6 +96,12 @@ def tables(path: str) -> tuple[tuple[str, str], set[str], list[str]]:
     ]
     if not any("above" not in row for row in rows):
         errors.append(f"{path}: thiếu dòng gốc (dòng không có above)")
+    # CSDL từ chối dòng có vai trò ngoài choices (ADR 0086), nên tệp sai dạng này làm hỏng lần cài giữa chừng.
+    errors += [
+        f"{path}: dòng '{row['rule']}' có role '{row['role']}' không nằm trong choices"
+        for row in rows
+        if "choices" in row and row.get("role") not in row["choices"]
+    ]
     return key, variables, errors
 
 

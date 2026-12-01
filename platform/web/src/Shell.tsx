@@ -13,6 +13,7 @@ import { Outlet, useLocation } from "react-router";
 import { useQuery } from "urql";
 import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
+import { useAuthorityEditor } from "./AuthoritiesPage";
 import {
   APP_DESCRIPTIONS_QUERY,
   type AppDescriptionsData,
@@ -42,13 +43,21 @@ const SHARED_LINKS: MenuLink[] = [
 const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "settings" };
 // Cách đăng nhập của từng đơn vị (ADR 0079), cũng chỉ cho quản trị org; workflow-api kiểm lại quyền.
 const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon: "settings" };
+// Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086): cho người Hasura trả ít nhất một dòng, tức quản trị của một
+// đơn vị có đơn vị con, kể cả khi đơn vị đó không phải gốc của org.
+const AUTHORITY_LINK: MenuLink = { to: "/authorities", label: "Phân cấp thẩm quyền", icon: "settings" };
 // Soạn bản nháp cấu hình gói dành cho mọi quản trị đơn vị, kể cả đơn vị con (ADR 0071), không chỉ quản trị org.
 const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng bằng trợ lý", icon: "form" };
 
-const sharedGroup = (orgAdmin: boolean, drafter: boolean): MenuGroup => ({
+const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean): MenuGroup => ({
   id: "",
   label: "Chung",
-  links: [...SHARED_LINKS, ...(drafter ? [DRAFT_LINK] : []), ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : [])],
+  links: [
+    ...SHARED_LINKS,
+    ...(drafter ? [DRAFT_LINK] : []),
+    ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : []),
+    ...(authorities ? [AUTHORITY_LINK] : []),
+  ],
   collapsible: false,
 });
 
@@ -96,6 +105,7 @@ export function Shell() {
   const packages = usePackageMenu();
   const admin = useOrgAdmin();
   const orgAdmin = admin === true;
+  const authorities = useAuthorityEditor() === true;
   const [described] = useQuery<AppDescriptionsData>({ query: APP_DESCRIPTIONS_QUERY });
   const descriptions = useMemo(
     () => new Map((described.data?.platform_apps_by_tenant ?? []).map((row) => [row.app, row.description ?? ""])),
@@ -111,7 +121,11 @@ export function Shell() {
     }
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
-  const groups = sidebarGroups(sharedGroup(orgAdmin, canDraft(user.access_token)), packages.items, current);
+  const groups = sidebarGroups(
+    sharedGroup(orgAdmin, canDraft(user.access_token), authorities),
+    packages.items,
+    current,
+  );
   // Dưới cỡ `sm` thanh bên đóng chỉ bị đẩy ra ngoài màn hình, các liên kết vẫn nhận Tab mà người dùng không thấy tiêu
   // điểm ở đâu. `inert` bỏ cả thanh khỏi thứ tự Tab và cây trợ năng cho tới khi mở menu.
   const narrow = useMatches({ base: true, sm: false }, { getInitialValueInEffect: false });

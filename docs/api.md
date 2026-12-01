@@ -251,7 +251,7 @@ client `mortise-web` (mọi `manager` có sẵn), nên người vận hành gán
 của bản demo. Biến ngưỡng nên là dữ liệu người lập không tự khai được
 (do lõi hay hệ thống đặt, ví dụ iot-bridge, hay tính từ dữ liệu đã kiểm): người lập khai thấp là né được cấp duyệt
 cao. Dùng biến người lập gửi thì người duyệt cấp thấp phải đối chiếu với hồ sơ; kiểm chéo giá trị là việc sau. Quy
-trình mẫu `core-authority` dùng biến `amount` do người lập gửi, chỉ để kiểm thử; quản trị (`tenant_admin`) của tenant cha sửa vai trò và ngưỡng của tenant con qua GraphQL:
+trình mẫu `core-authority` dùng biến `amount` do người lập gửi, chỉ để kiểm thử; quản trị (`tenant_admin`) của tenant cha sửa vai trò và ngưỡng của tenant con trên trang "Phân cấp thẩm quyền" hay qua GraphQL; vai trò phải nằm trong `choices` gói khai cho dòng, không thì CSDL từ chối (ràng buộc `step_authorities_choices`, [ADR 0086](adr/0086-authority-table-page.md)):
 
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/graphql \

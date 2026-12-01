@@ -314,18 +314,38 @@ def load_rules(owner: str, files: list[str]) -> None:
     print(f"postgres: {len(rules)} luật ngưỡng của {owner}")
 
 
-# Chỉ thêm dòng chưa có (ON CONFLICT DO NOTHING theo mã dòng): dòng do tenant cha sửa phải giữ nguyên khi cài
-# lại gói (ADR 0028). Vì vậy đổi vai trò hay ngưỡng mặc định trong tệp không tới dòng đã nạp, và dòng gói bỏ
-# khỏi tệp vẫn còn tới khi gỡ gói; bước không còn trong BPMN thì không quy trình nào đọc dòng đó.
+# Dòng đã có giữ role và above: dòng do tenant cha sửa phải giữ nguyên khi cài lại gói (ADR 0028). Vì
+# vậy đổi vai trò hay ngưỡng mặc định trong tệp không tới role, above của dòng đã nạp, và dòng gói bỏ khỏi
+# tệp vẫn còn tới khi gỡ gói; bước không còn trong BPMN thì không quy trình nào đọc dòng đó. Tên bước, mặc
+# định và vai trò được chọn thì luôn theo tệp (ADR 0086): "Về mặc định" trên trang phải trả về đúng giá trị
+# gói đang khai. Chỉ ghi khi khác, để nhật ký không có dòng cho mỗi lần cài.
 AUTHORITIES_SQL = """
 BEGIN;
 CREATE TEMP TABLE authority ON COMMIT DROP AS SELECT * FROM jsonb_to_recordset(:'rows'::jsonb)
-    AS x(process text, step text, rule text, variable text, above numeric, role text, scope text);
-INSERT INTO core.step_authorities (tenant_id, app, process, step, rule, variable, above, role, scope)
-SELECT t.id, :'app', a.process, a.step, a.rule, a.variable, a.above, a.role, coalesce(a.scope, 'tenant')
+    AS x(process text, step text, title text, rule text, variable text, above numeric, role text, scope text,
+         choices text[]);
+INSERT INTO core.step_authorities AS s (tenant_id, app, process, step, rule, variable, above, role, scope,
+    title, default_role, default_above, choices)
+SELECT t.id, :'app', a.process, a.step, a.rule, a.variable, a.above, a.role, coalesce(a.scope, 'tenant'),
+    a.title, a.role, a.above, a.choices
 FROM core.tenants t, authority a
-ON CONFLICT (tenant_id, process, step, rule) DO NOTHING;
+ON CONFLICT (tenant_id, process, step, rule) DO UPDATE
+    SET title = EXCLUDED.title, default_role = EXCLUDED.default_role, default_above = EXCLUDED.default_above,
+        choices = EXCLUDED.choices
+    WHERE (s.title, s.default_role, s.default_above, s.choices)
+        IS DISTINCT FROM (EXCLUDED.title, EXCLUDED.default_role, EXCLUDED.default_above, EXCLUDED.choices);
 COMMIT;
+"""
+
+# Dòng tenant cha đã đổi sang vai trò mà tệp mới không còn cho chọn: CSDL từ chối cả lần cài (ràng buộc
+# step_authorities_choices), nên báo trước từng dòng thay cho lỗi ràng buộc giữa chừng.
+CHOICE_DROPPED_SQL = """
+SELECT s.tenant_id || ' ' || s.process || ' ' || s.step || ' ' || s.rule || ' ' || s.role
+FROM core.step_authorities s
+JOIN jsonb_to_recordset(:'rows'::jsonb) AS a(process text, step text, rule text, choices text[])
+    ON (s.process, s.step, s.rule) = (a.process, a.step, a.rule)
+WHERE a.choices IS NOT NULL AND NOT s.role = ANY (a.choices)
+ORDER BY 1;
 """
 
 
@@ -343,7 +363,7 @@ ORDER BY 1;
 
 def load_authorities(owner: str, files: list[str]) -> None:
     rows = [
-        {"process": table["process"], "step": table["step"]} | row
+        {"process": table["process"], "step": table["step"], "title": table.get("title")} | row
         for table in (load_yaml(path) for path in files)
         for row in table["rows"]
     ]
@@ -352,15 +372,21 @@ def load_authorities(owner: str, files: list[str]) -> None:
         f"tenant {tenant}, bước {step} của {process}: dòng gốc đã nạp có mã '{old}', tệp khai '{new}'"
         for tenant, process, step, old, new in (line.split(" ") for line in renamed if line)
     ]
+    dropped = psql(CHOICE_DROPPED_SQL, rows=json.dumps(rows)).split("\n")
+    problems += [
+        f"tenant {tenant}, dòng {rule} bước {step} của {process}: đang dùng vai trò '{role}', tệp không "
+        "còn cho chọn; thêm lại vào choices, hoặc quản trị tenant cha đổi dòng sang vai trò khác trước"
+        for tenant, process, step, rule, role in (line.split(" ") for line in dropped if line)
+    ]
     if problems:
         raise SystemExit(
             f"Bảng phân cấp của {owner} chưa nạp được:\n  "
             + "\n  ".join(problems)
-            + "\nGiữ mã cũ cho dòng gốc trong tệp, hoặc người vận hành xóa mọi dòng của bước đó trong "
+            + "\nDòng gốc đổi mã: giữ mã cũ trong tệp, hoặc người vận hành xóa mọi dòng của bước đó trong "
             "core.step_authorities (mất dòng tenant cha đã sửa) rồi cài lại."
         )
     psql(AUTHORITIES_SQL, app=owner, rows=json.dumps(rows))
-    print(f"postgres: {len(rows)} dòng phân cấp mặc định của {owner} (dòng đã có giữ nguyên)")
+    print(f"postgres: {len(rows)} dòng phân cấp mặc định của {owner} (vai trò, ngưỡng đã có giữ nguyên)")
 
 
 def read_knowledge(owner: str, files: list[str]) -> list[dict]:

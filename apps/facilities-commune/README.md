@@ -226,13 +226,15 @@ Vai trò làm bước `decide` không viết trong BPMN mà lấy từ bảng ph
 workflow-api chọn dòng lúc lập hồ sơ và đặt biến `authority_decide`. Dòng mặc định ở
 `authorities/facilities-review.yaml`, khai trong `authorities` của `app.yaml`:
 
-| Mã dòng | So biến | Ngưỡng | Vai trò | Phạm vi |
-|---|---|---|---|---|
-| `default` | | | `manager` | xã của hồ sơ |
-| `province` | `excessM2` | 1000 (minh họa) | `manager` | tỉnh, tenant cha của xã |
+| Mã dòng | So biến | Ngưỡng | Vai trò | Vai trò được chọn | Phạm vi |
+|---|---|---|---|---|---|
+| `default` | | | `manager` | `manager`, `tenant_admin` | xã của hồ sơ |
+| `province` | `excessM2` | 1000 (minh họa) | `manager` | `manager` | tỉnh, tenant cha của xã |
 
-- **Ai sửa:** `tenant_admin` của tỉnh (tenant cha), qua GraphQL, chỉ cột `role` và `above` của dòng thuộc xã con. Quản
-  trị xã không sửa được bảng của chính xã mình. Cài lại gói chỉ thêm dòng chưa có, nên giữ dòng tỉnh đã sửa.
+- **Ai sửa:** `tenant_admin` của tỉnh (tenant cha), trên trang "Phân cấp thẩm quyền" hay qua GraphQL, chỉ cột `role`
+  và `above` của dòng thuộc xã con, và chỉ trong các vai trò được chọn
+  ([ADR 0086](../../docs/adr/0086-authority-table-page.md)). Quản trị xã không sửa được bảng của chính xã mình. Cài lại
+  gói giữ vai trò và ngưỡng tỉnh đã sửa.
 - **Đổi một dòng thì hồ sơ lập sau đi theo dòng mới; hồ sơ đã lập giữ vai trò cũ**, kể cả khi dòng được đổi lại.
 - **Bước quyết định cần OTP với mọi vai trò.** `manager` luôn có OTP. Giao bước cho vai trò khác, ví dụ
   `tenant_admin`, thì người vận hành gán vai trò `otp_required` của client `mortise-web` cho tài khoản nhận bước; bản

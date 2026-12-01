@@ -943,6 +943,11 @@ check "Bảng phân cấp: hồ sơ đầu tới manager của xã Thanh Đông"
 check "Bảng phân cấp: quản trị xã Thanh Đông không sửa được bảng của chính xã mình" "$(set_root_role "$admin_a" xa-a tenant_admin)" 0
 check "Bảng phân cấp: tenant không có cha (tỉnh) không tự sửa được bảng của mình" \
   "$(set_root_role "$admin_tinh" tinh-mau tenant_admin)" 0
+# Vai trò ngoài `choices` của tệp mẫu bị CSDL từ chối, kể cả khi gọi thẳng GraphQL (ADR 0086): dòng giữ vai trò cũ.
+set_root_role "$admin_tinh" xa-a user >/dev/null
+check "Bảng phân cấp: quản trị tỉnh không đặt được vai trò gói không cho chọn" "$(sql -c "SELECT role
+  FROM core.step_authorities WHERE tenant_id = 'xa-a' AND process = 'core-authority' AND step = 'decide'
+  AND rule = 'default'")" manager
 check "Bảng phân cấp: quản trị tỉnh đổi dòng của xã Thanh Đông sang tenant_admin" "$(set_root_role "$admin_tinh" xa-a tenant_admin)" 1
 # Cài lại gói (ở đây: nạp lại dòng mẫu của lõi) chỉ thêm dòng chưa có, không ghi đè dòng tỉnh đã sửa.
 load_authorities

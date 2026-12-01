@@ -11,7 +11,7 @@ quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `adm
 trang "Ứng dụng", trang "Đăng nhập" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được
 trang này".
 
-Mọi việc dưới đây, trừ cách đăng nhập (chọn cho từng đơn vị), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
+Mọi việc dưới đây, trừ cách đăng nhập và phân cấp thẩm quyền (chọn cho từng đơn vị), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
 người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 
 ## Bật, tắt một gói
@@ -118,6 +118,34 @@ Người vận hành vẫn đổi được bằng `make tenant-login`; lần đ�
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/login-policy.spec.ts`), `make smoke`.
 
+## Đổi phân cấp thẩm quyền của đơn vị con
+
+Bảng phân cấp thẩm quyền nói bước nào của hồ sơ tới vai trò nào, riêng cho từng đơn vị
+([ADR 0028](../adr/0028-step-authority-table.md)). Trang này dành cho quản trị (`tenant_admin`) của một đơn vị có đơn
+vị con, đúng luật quyền của Hasura; ở bản cài demo là `admin.tinh`. Quản trị xã không thấy mục này.
+
+1. Trên menu bên, nhóm "Chung", bấm "Phân cấp thẩm quyền". Ở ô "Đơn vị", chọn một đơn vị con, ví dụ "Xã Thanh Nam
+   (Tỉnh Thanh Lam)".
+2. Mỗi bước đọc bảng phân cấp là một khung, ví dụ "Quyết định của người có thẩm quyền". Mỗi dòng ghi áp cho hồ sơ nào
+   ("Hồ sơ không vượt ngưỡng nào", hay hồ sơ vượt một ngưỡng), vai trò hiện tại và mặc định của gói; dòng khác mặc định
+   có nhãn "Đã đổi".
+3. Chọn vai trò mới ở ô "Vai trò hiện tại". Ô chỉ có các vai trò gói cho chọn ở dòng đó (`choices` trong tệp bảng phân
+   cấp của gói); gói chưa khai thì ô bị khóa. Bấm "Lưu".
+4. Hộp "Đổi phân cấp thẩm quyền" ghi vai trò cũ, vai trò mới và điều sẽ xảy ra: hồ sơ lập từ lúc lưu theo dòng mới;
+   hồ sơ đã lập trước đó, kể cả hồ sơ chưa tới bước này, giữ vai trò đã chọn lúc lập hồ sơ. Hộp cũng nhắc bước này cần
+   đăng nhập có OTP. Bấm "Lưu" trong hộp, hay "Hủy".
+5. "Về mặc định" trả vai trò và ngưỡng của dòng về đúng giá trị gói khai, cũng qua hộp xác nhận.
+
+CSDL từ chối vai trò ngoài danh sách gói cho chọn, kể cả khi gọi thẳng GraphQL. Mỗi lần lưu có một dòng trong nhật ký
+thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sau. Người nhận bước có vai trò khác `manager` vẫn phải
+đăng nhập có OTP mới hoàn thành được bước, nên người vận hành gán vai trò `otp_required` cho họ (như `admin2.a`).
+
+Dòng nạp trước bản có trang này ghi "Chưa ghi (cài lại gói)" ở cột mặc định và chưa có "Về mặc định": người vận hành
+chạy lại `make app-install APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke`, `make web-check`
+(`src/authorities.test.ts`).
+
 ## Xuất, nhập cấu hình giao diện
 
 Phần đã chỉnh của org (nhãn, cột, khối, ngưỡng; định nghĩa trường tùy chỉnh; gói bật, tắt) nằm trong một tệp YAML,
@@ -169,7 +197,6 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Tạo tài khoản, gán vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ.
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
-- Sửa bảng phân cấp thẩm quyền: qua API GraphQL (`docs/api.md`), chưa có màn hình.
 - Thêm, cập nhật văn bản cho trợ lý: người vận hành chạy lệnh trên máy chủ, mục dưới.
 
 ## Máy chủ (người vận hành)
