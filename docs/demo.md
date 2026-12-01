@@ -5,17 +5,22 @@ SPDX-License-Identifier: Apache-2.0
 
 # Kịch bản demo 15 phút
 
-Kịch bản đi qua năm đoạn: bài toán và kiến trúc, một luồng nghiệp vụ của xã, cùng mã nguồn cho một org khác, quyền,
-đăng nhập và trợ lý, lõi và định hướng. Mỗi bước nêu tài khoản và nút bấm; bài kiểm tự động đi đúng bước đó được ghi kèm, để
-biết bước nào đã được CI chạy. Mỗi đoạn có dòng "Nếu hỏng" để đi tiếp mà không sửa lỗi trước người xem.
+Kịch bản đi theo bốn không gian năng lực của Tầng 2 trong đề ([H] Con người số, [P] Quy trình số, [D] Dữ liệu số, [I]
+Trí tuệ số) và bốn nguyên lý (tách dữ liệu theo vòng đời, hội tụ IT/OT, quản trị dữ liệu, zero-trust gắn GitOps), đúng
+thứ tự của bảng "Đề yêu cầu và bằng chứng" trong [README](../README.md#đề-yêu-cầu-và-bằng-chứng). Mỗi bước ghi: ai đăng
+nhập, bấm gì, người xem cần thấy gì, bài kiểm tự động đi đúng bước đó, và "Nếu hỏng" để đi tiếp mà không sửa lỗi trước
+người xem. Tên bài `*.spec.ts` ở `platform/web/e2e/`, chạy bằng `make e2e`. Màn hình thêm cho lúc còn thời gian nằm ở
+mục cuối.
 
 ## Chuẩn bị (trước giờ trình bày)
 
 1. Dựng hai bản cài trên một máy theo [README, mục Mẫu cài và hai bản cài](../README.md#mẫu-cài-và-hai-bản-cài-trên-một-máy):
    `chinh-quyen` ở `http://tinh.localhost:9080`, `dien-mat-troi` ở `http://dmt.localhost:9180`. Chạy `make smoke` ở
    mỗi checkout.
-2. Ở checkout chính quyền: `make ai-up` để tải và chạy mô hình, rồi hỏi trước một câu để mô hình đã nạp vào bộ nhớ.
-   Tùy chọn: `make basemap` để có nền OpenStreetMap; không chạy thì bản đồ dùng nền trơn.
+2. Ở checkout chính quyền: đặt `ASSISTANT_DATA_MODE=intents` trong `.env` rồi `make up` (trợ lý hỏi dữ liệu theo ý
+   định, [ADR 0084](adr/0084-data-assistant-intents.md)); `make ai-up` để tải và chạy mô hình, rồi hỏi trước một câu để
+   mô hình đã nạp vào bộ nhớ. Câu gõ tự do ở bước 12 cần cả biến này lẫn mô hình. Tùy chọn: `make basemap` để có nền
+   OpenStreetMap; không chạy thì bản đồ dùng nền trơn.
 3. Mở sẵn bốn cửa sổ trình duyệt, mỗi cửa sổ một phiên riêng (cửa sổ riêng tư hay hồ sơ trình duyệt khác), vì cùng
    một địa chỉ chỉ giữ một phiên đăng nhập. A và D để ở trang chào, chưa đăng nhập:
    - A: `tinh.localhost:9080`, sẽ đăng nhập `user.a` (cán bộ xã Thanh Đông).
@@ -29,113 +34,156 @@ biết bước nào đã được CI chạy. Mỗi đoạn có dòng "Nếu hỏ
    mọi gói trên "Ứng dụng" của `admin.dmt` "Đang bật" rồi đăng xuất.
 
 Bản cài theo mẫu dùng thời hạn công khai của gói là 30 ngày, nên hồ sơ vượt ngưỡng dừng ở bước công khai trong lúc
-demo. Bước tỉnh quyết định chỉ xem được trên bản cài phát triển cài gói bằng `make app-install APP=facilities-commune
-SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước đó.
+demo; kịch bản không đi tới bước tỉnh quyết định.
 
 ## 0–1 phút: bài toán và kiến trúc
 
 - Tổ chức hay chọn giữa nhiều phần mềm rời rạc (dữ liệu bị chia cắt) và một hệ thống nguyên khối (phụ thuộc một nhà
   cung cấp). Mortise DX tách ba tầng: lõi không giao diện, thành phần dùng chung, gói nghiệp vụ cắm vào được.
-- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc) và bảng "Đề yêu cầu và bằng chứng".
+- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc), rồi bảng "Đề yêu cầu và bằng chứng": mỗi dòng có
+  trạng thái thật và lệnh chứng minh, kể cả phần "Chưa có".
 - Nếu hỏng: không cần máy; đọc thẳng từ README trên trang repo.
 
-## 1–6 phút: luồng của xã
+## 1–5 phút: [P] Quy trình số và [H] Con người số
 
-1. Cửa sổ A: trang chào mang tên, khẩu hiệu "Một cổng làm việc chung cho cán bộ các xã" và mục "Ứng dụng đang mở" của
-   bản cài, không cần đăng nhập (`welcome.spec.ts`). Bấm "Đăng nhập": trang đăng nhập tiếng Việt mang tên và màu của
-   org (`login-page.spec.ts`). Đăng nhập `user.a`.
-2. Cửa sổ A (`user.a`): "Trang chủ" có một ô cho mỗi gói: "Cơ sở vật chất xã", "Kho" và ba gói văn phòng. Ở ô "Chọn
-   ứng dụng" đầu menu bên, chọn "Cơ sở vật chất xã": menu chỉ còn mục của gói này, chia nhóm theo loại trang. Mở "Bảng
-   điều hành": diện tích được phép, đang dùng, phần vượt của xã Thanh Đông. Dưới khối "Diện tích nhà làm việc của
-   xã", bấm "Xem cách tính" để thấy cách tính và câu truy vấn (`dashboard.spec.ts`), rồi "Nguồn dữ liệu" để thấy sơ đồ
-   từ view tính số xuống tới bảng cơ sở, tòa nhà, phòng (`lineage.spec.ts`).
-3. Mở "Cơ sở nhà, đất", bấm mã `TS-A1` (Trụ sở UBND xã Thanh Đông). Chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí.
-   Bấm "Lập hồ sơ rà soát": hộp thoại ghi tên cơ sở và phần vượt của xã; bấm "Gửi" (`record.spec.ts`).
-4. Cửa sổ B (`manager.a`): chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông, bấm dòng mới: màn hình
-   xử lý mở đúng hồ sơ (`notifications.spec.ts`). Nhập "Ý kiến", bấm "Duyệt". Người duyệt thấy mọi cơ sở của xã: trên
-   "Bảng điều hành", bấm một số trong khối "Phân công cơ sở" hay "Dữ liệu cơ sở còn thiếu" để mở danh mục với đúng các
-   cơ sở tạo nên số đó; chọn số khác 0, vì số 0 mở danh sách rỗng (`drilldown.spec.ts`). Bốn mắt: người lập không tự
-   duyệt được hồ sơ của mình; người duyệt phải đăng nhập có OTP (`tasks.spec.ts`).
-5. Cửa sổ A: mở "Hồ sơ rà soát đã lập", mở hồ sơ vừa lập: bước đã qua, bước đang chờ; không có ý kiến hay tên người
-   duyệt (`cases.spec.ts`).
-6. Đăng xuất cửa sổ B, đăng nhập `leader.tinh` (tỉnh), chọn "Cơ sở vật chất xã" ở ô "Chọn ứng dụng": "Bảng điều hành"
-   và "Bản đồ trụ sở" hiện số và trụ sở của các xã con, không đọc được bảng cơ sở của xã (`dashboard.spec.ts`,
-   `map.spec.ts`).
+1. **Trang chào, đăng nhập** (cửa sổ A). Trang chào mang tên, khẩu hiệu "Một cổng làm việc chung cho cán bộ các xã" và
+   mục "Ứng dụng đang mở", không cần đăng nhập. Bấm "Đăng nhập": trang đăng nhập tiếng Việt mang tên và màu của org.
+   Đăng nhập `user.a`.
+   - Thấy: "Trang chủ" có một ô cho mỗi gói; thanh trên ghi đơn vị và người đăng nhập.
+   - Bài kiểm: `welcome.spec.ts`, `login-page.spec.ts`.
+   - Nếu hỏng: trang đăng nhập không lên thì chạy `make smoke` ở checkout đó và nói tiếp bằng ảnh
+     [trang-dang-nhap.png](assets/screens/trang-dang-nhap.png).
+2. **Lập hồ sơ từ một dòng danh mục** (A, `user.a`). Ở ô "Chọn ứng dụng" đầu menu bên, chọn "Cơ sở vật chất xã"; mở
+   "Cơ sở nhà, đất", bấm mã `TS-A1`. Bấm "Lập hồ sơ rà soát", đọc tên cơ sở và phần vượt của xã trong hộp thoại, bấm
+   "Gửi".
+   - Thấy: danh mục chỉ có cơ sở được phân công cho `user.a`; chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí.
+   - Bài kiểm: `record.spec.ts`, `catalog.spec.ts`.
+   - Nếu hỏng: không thấy `TS-A1` thì `make seed-demo` chưa chạy; mở một cơ sở khác của danh mục.
+3. **Chuông và bốn mắt** (cửa sổ B, `manager.a`). Chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông,
+   bấm dòng mới: màn hình xử lý mở đúng hồ sơ. Nhập "Ý kiến", bấm "Duyệt".
+   - Thấy: người lập không tự duyệt được hồ sơ của mình; người duyệt phải đăng nhập có OTP.
+   - Bài kiểm: `notifications.spec.ts`, `tasks.spec.ts`.
+   - Nếu hỏng: chuông không lên số thì mở "Việc của tôi"; hồ sơ vẫn ở đó. OTP bị từ chối thì chờ sang khung 30 giây
+     mới rồi chạy lại `make otp`.
+4. **Theo dõi hồ sơ** (A). Mở "Hồ sơ rà soát đã lập", mở hồ sơ vừa lập.
+   - Thấy: bước đã qua, bước đang chờ; không có ý kiến hay tên người duyệt.
+   - Bài kiểm: `cases.spec.ts`.
+   - Nếu hỏng: chỉ ảnh [theo-doi-ho-so.png](assets/screens/theo-doi-ho-so.png) và nói tiếp.
 
-- Nếu hỏng: chuông không lên số thì mở "Việc của tôi" ở cửa sổ B; hồ sơ vẫn ở đó. Đăng nhập OTP bị từ chối thì chờ
-  sang khung 30 giây mới rồi chạy lại `make otp`.
+## 5–8 phút: cùng mã nguồn, org khác (Tầng 3 cắm vào, rút ra)
 
-## 6–11 phút: cùng mã nguồn, org khác
+5. **Hai org, một mã nguồn** (cửa sổ D). Trang chào của công ty mang khẩu hiệu "Vận hành điện mặt trời áp mái, từ lắp
+   đặt đến bảo trì", màu và logo riêng. Đăng nhập `admin.dmt`. Đặt A và D cạnh nhau, mở ô "Chọn ứng dụng" ở cả hai.
+   - Thấy: A có "Cơ sở vật chất xã" và "Kho", D có "Kho" và "Vận hành hiện trường"; cả hai có "Giao việc", "Bảng tin
+     nội bộ", "Ổ đĩa đơn vị". Khác nhau chỉ ở `preset.yaml` và `branding.json`.
+   - Bài kiểm: `make web-check` (thương hiệu); CI cài mẫu `dien-mat-troi` trên máy trắng rồi `make smoke`.
+   - Nếu hỏng: bản cài thứ hai không lên thì mở `presets/dien-mat-troi/preset.yaml` và làm bước 6 bằng `admin.tinh`.
+6. **Bật, tắt gói** (D, `admin.dmt`). Nhóm "Chung", "Ứng dụng". Gạt tắt "Vận hành hiện trường", rồi gạt bật lại.
+   - Thấy: gói biến mất khỏi ô "Chọn ứng dụng" và trang chủ, bật lại thì hiện như cũ, dữ liệu không mất.
+   - Bài kiểm: `apps-page.spec.ts` (cùng hành vi trên bản cài chính quyền).
+   - Nếu hỏng: làm ở cửa sổ C với gói "Kho".
+7. **Chỉnh trang không cần lập trình** (cửa sổ C, `admin.tinh`). Chọn "Cơ sở vật chất xã", mở "Cơ sở nhà, đất", bấm
+   "Chỉnh sửa". Đổi "Nhãn của cột "Địa chỉ"" thành "Địa chỉ trụ sở", nhấn Enter, bấm "Lưu". Ở nhóm "Trường tùy
+   chỉnh": "Mã" `cap_cong_trinh`, "Nhãn" "Cấp công trình", "Kiểu" "Lựa chọn", "Các lựa chọn" hai dòng "Cấp III", "Cấp
+   IV"; bấm "Thêm trường". Ở cửa sổ A, tải lại "Cơ sở nhà, đất".
+   - Thấy: A có cột "Địa chỉ trụ sở" và cột "Cấp công trình". Danh mục của tỉnh trống vì tỉnh không đọc bảng của xã.
+   - Bài kiểm: `edit-mode.spec.ts`, `custom-fields.spec.ts`.
+   - Nếu hỏng: "Lưu" báo bị từ chối thì đọc lý do trong danh sách thay đổi, bấm "Về mặc định" rồi đi tiếp.
+8. **Xuất, nhập cấu hình** (C). Nhóm "Chung", "Ứng dụng", bấm "Xuất cấu hình": trình duyệt tải về
+   `cau-hinh-tinh-mau.yaml`. Bấm "Nhập cấu hình", chọn chính tệp đó.
+   - Thấy: tệp có phần vừa chỉnh ở bước 7; hộp nhập báo "Không có thay đổi", "Áp dụng" bị khóa. Cùng tệp dán vào
+     `preset.yaml` là cấu hình của một bản cài mới.
+   - Bài kiểm: `config-transfer.spec.ts`.
+   - Nếu hỏng: mở `presets/dien-mat-troi/preset.yaml`, chỉ ba khóa `overrides`, `custom_fields`, `apps`.
 
-1. Cửa sổ D: trang chào của công ty mang khẩu hiệu "Vận hành điện mặt trời áp mái, từ lắp đặt đến bảo trì", màu và
-   logo riêng. Bấm "Đăng nhập", đăng nhập `admin.dmt`. Đặt cửa sổ A và D cạnh nhau: cùng một mã nguồn, khác
-   `preset.yaml`; tên, màu, bo góc ở thanh trên khác nhau (`branding.json` của hai mẫu). Mở ô "Chọn ứng dụng" ở cả
-   hai: A có "Cơ sở vật chất xã" và "Kho", D có "Kho" và "Vận hành hiện trường"; cả hai có ba gói văn phòng "Giao
-   việc", "Bảng tin nội bộ", "Ổ đĩa đơn vị". Ở cả hai chọn "Kho": cùng gói, dữ liệu riêng của từng org.
-2. Cửa sổ D (`admin.dmt`): nhóm "Chung", "Ứng dụng". Gạt tắt "Vận hành hiện trường": gói biến mất khỏi ô "Chọn ứng
-   dụng" và trang chủ. Gạt bật lại: hiện như cũ, dữ liệu không mất (`apps-page.spec.ts` kiểm cùng hành vi với một gói
-   bất kỳ trên bản cài chính quyền).
-3. Cửa sổ C (`admin.tinh`): chọn ứng dụng "Cơ sở vật chất xã", mở "Tổng quan", bấm "Chỉnh sửa". Ở "Kiểu của khối "Cơ
-   sở nhà, đất"" chọn "Kanban", bấm "Lưu".
-4. Vẫn ở C: mở "Cơ sở nhà, đất", bấm "Chỉnh sửa", đổi "Nhãn của cột "Địa chỉ"" thành "Địa chỉ trụ sở", nhấn Enter,
-   bấm "Lưu". Danh mục của tỉnh trống vì tỉnh không đọc bảng của xã; kết quả xem ở cửa sổ A.
-5. Cửa sổ A: chọn lại ứng dụng "Cơ sở vật chất xã", tải lại trang. "Tổng quan" hiện khối cơ sở dạng Kanban; "Cơ sở
-   nhà, đất" có cột "Địa chỉ trụ sở" (`edit-mode.spec.ts`).
-6. Cửa sổ C: trong bảng "Chỉnh sửa trang" của "Cơ sở nhà, đất", nhóm "Trường tùy chỉnh": "Mã" `cap_cong_trinh`,
-   "Nhãn" "Cấp công trình", "Kiểu" "Lựa chọn", "Các lựa chọn" hai dòng "Cấp III", "Cấp IV"; bấm "Thêm trường".
-7. Cửa sổ A: tải lại "Cơ sở nhà, đất": có cột "Cấp công trình". Mở `TS-A1`, bấm "Sửa", chọn "Cấp III", bấm "Lưu"
-   (`custom-fields.spec.ts`).
-8. Cửa sổ C: nhóm "Chung", "Ứng dụng", bấm "Xuất cấu hình": trình duyệt tải về `cau-hinh-tinh-mau.yaml`, có phần vừa
-   chỉnh ở bước 3, 4, 6. Bấm "Nhập cấu hình", chọn chính tệp đó: hộp báo "Không có thay đổi", "Áp dụng" bị khóa. Đóng
-   hộp (`config-transfer.spec.ts`).
-9. Nói giới hạn trước khi bị hỏi: khối xếp một cột; bản nháp chỉnh sửa không xem trước; thêm bảng mới vẫn cần
-   migration SQL trong gói (README, bảng "Chỉnh ở đâu").
+## 8–10 phút: [D] Dữ liệu số và nguyên lý quản trị dữ liệu
 
-- Nếu hỏng: bản cài thứ hai không lên thì làm bước 2 bằng `admin.tinh` ở cửa sổ C (tắt, bật "Kho") và nói về bản cài
-  thứ hai bằng `presets/dien-mat-troi/preset.yaml`. "Lưu" báo bị từ chối thì đọc lý do trong danh sách thay đổi, bấm
-  "Về mặc định" rồi đi tiếp.
+9. **Số có nguồn gốc** (A, `user.a`). Mở "Bảng điều hành" của "Cơ sở vật chất xã". Dưới khối "Diện tích nhà làm việc
+   của xã", bấm "Xem cách tính", rồi "Nguồn dữ liệu".
+   - Thấy: câu truy vấn đã chạy; sơ đồ từ view tính số xuống tới bảng cơ sở, tòa nhà, phòng và biên chế.
+   - Bài kiểm: `dashboard.spec.ts`, `lineage.spec.ts`.
+   - Nếu hỏng: chỉ ảnh [nguon-du-lieu.png](assets/screens/nguon-du-lieu.png).
+10. **Bấm số ra dòng nguồn** (cửa sổ B, đăng xuất rồi đăng nhập lại `manager.a` nếu phiên hết). Trên "Bảng điều hành",
+    bấm một số khác 0 trong khối "Phân công cơ sở" hay "Dữ liệu cơ sở còn thiếu".
+    - Thấy: danh mục mở với đúng các cơ sở tạo nên số đó.
+    - Bài kiểm: `drilldown.spec.ts`.
+    - Nếu hỏng: số 0 mở danh sách rỗng; chọn khối khác.
+11. **Nhật ký không sửa lén được** (C, `admin.tinh`). Nhóm "Chung", "Nhật ký thay đổi". Bấm "Xem trước, sau" ở một
+    dòng, rồi "Kiểm chuỗi băm".
+    - Thấy: mỗi lần sửa có ai, lúc nào, trước và sau; trang báo "Nguyên vẹn, N dòng". Quản trị chỉ thấy dòng của đơn
+      vị mình.
+    - Bài kiểm: `audit.spec.ts` (với quản trị xã Thanh Đông), `make smoke` (`audit_reader.sql`).
+    - Nếu hỏng: chạy `make audit-verify` ở terminal.
 
-## 11–14 phút: quyền, đăng nhập và trợ lý
+## 10–13 phút: [I] Trí tuệ số và quyền
 
-1. Cửa sổ A: thanh trên ghi đơn vị và người đăng nhập. Danh mục cơ sở chỉ có cơ sở được phân công cho `user.a`; xã Thanh
-   Tây không thấy gì của xã Thanh Đông (`catalog.spec.ts`). Ở ứng dụng "Kho", danh mục "Phiếu nhập", "Phiếu xuất" của
-   `user.a` không có nút "Lập phiếu nhập", "Lập phiếu xuất": gói chỉ cho quản trị đơn vị dùng các biểu mẫu đó.
-2. Cửa sổ C (`admin.tinh`): nhóm "Chung", "Đăng nhập". Bấm "Chọn Xã Thanh Đông (Tỉnh Thanh Lam)". Phần "Tư vấn" ghi
-   "Nên chọn: …" kèm từng lý do và điều đổi lại; tư vấn tính theo luật cố định, không dùng mô hình. Chọn "OTP cho mọi
-   người của đơn vị", bấm "Áp dụng", đọc hộp "Đổi cách đăng nhập", bấm "Áp dụng". Dòng mới hiện ở "Nhật ký đổi"; phiên
-   đang mở của `user.a` không bị cắt (`login-policy.spec.ts` kiểm cùng luồng khi cho phép Passkey ở Tỉnh Thanh Lam).
-3. Cửa sổ A: chọn lại ứng dụng "Cơ sở vật chất xã", mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu m²?".
-   Kết quả là bảng, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Không cần mô hình.
-4. Cửa sổ A: mở "Hỏi văn bản", hỏi lần lượt, chỉ các câu đã trả lời đúng và nhanh trong
-   [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md):
-   - "Phòng làm việc quy định tại Nghị định là phòng theo thiết kế hay theo cơ cấu tổ chức?" (`office-room`).
-   - "Tiêu chuẩn, định mức sử dụng trụ sở làm việc được dùng làm căn cứ để làm gì?" (`standard-purpose`).
+12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu
+    m²?": bảng kết quả, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có mấy cơ sở dôi
+    dư?", bấm "Hỏi": câu trả lời mở đầu bằng dòng "Phạm vi: …". Gõ "Xã Thanh Tây có bao nhiêu cơ sở?", bấm "Hỏi".
+    - Thấy: câu cuối bị từ chối trong hộp "Trợ lý không chạy câu này": "Câu hỏi cần dữ liệu ngoài phạm vi tài khoản
+      của bạn được xem. Không có dữ liệu nào được trả." Mô hình chỉ dịch câu hỏi; bộ luật trong mã quyết định. Mở tab
+      Network của trình duyệt, phản hồi của `data-questions` có `decision` với `kind` `K2` và `codes` `["U1"]` (tên
+      đơn vị không đọc được). Lời từ chối giống nhau dù dữ liệu đó có hay không.
+    - Bài kiểm: câu mẫu: `assistant-data.spec.ts`. Bộ luật: `make test` (`test_intent_rules.py`,
+      `test_intent_eval_set.py` với bộ câu `apps/facilities-commune/tests/assistant-intents/user.yaml`, câu
+      `other-unit`). Câu gõ tự do chưa có bài e2e, vì CI không có mô hình; hai câu trên là câu đã hỏi với mô hình tại
+      chỗ (`live: true` trong bộ câu).
+    - Nếu hỏng: mô hình chậm hay báo chưa bật thì dùng câu mẫu (không cần mô hình), mở `user.yaml` chỉ câu
+      `other-unit` và mã `U1`, nói đó là điều `make test` kiểm.
+13. **Hỏi văn bản có căn cứ** (A). Mở "Hỏi văn bản", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo thiết kế
+    hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
+    - Thấy: câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ; câu sau hiện "Trợ lý không trả lời" kèm lý do,
+      không gọi mô hình. Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
+    - Bài kiểm: `assistant.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
+    - Nếu hỏng: dùng câu ngoài văn bản (không cần mô hình) rồi mở [docs/assistant-eval.md](assistant-eval.md).
+14. **Quản trị chọn cách đăng nhập theo tư vấn** (C, `admin.tinh`). Nhóm "Chung", "Đăng nhập". Bấm "Chọn Xã Thanh
+    Đông (Tỉnh Thanh Lam)". Đọc phần "Tư vấn". Chọn "OTP cho mọi người của đơn vị", bấm "Áp dụng", đọc hộp "Đổi cách
+    đăng nhập", bấm "Áp dụng".
+    - Thấy: "Nên chọn: …" kèm từng lý do và điều đổi lại; tư vấn tính theo luật cố định, không dùng mô hình. Dòng mới
+      ở "Nhật ký đổi"; phiên đang mở của `user.a` không bị cắt.
+    - Bài kiểm: `login-policy.spec.ts` (cùng luồng khi cho phép Passkey ở Tỉnh Thanh Lam).
+    - Nếu hỏng: chỉ ảnh [trang-cach-dang-nhap.png](assets/screens/trang-cach-dang-nhap.png).
 
-   Chỉ vào câu trích nguyên văn và mã đoạn làm căn cứ.
-5. Hỏi câu ngoài văn bản: "Lương cơ sở hiện nay là bao nhiêu?" (`out-base-salary`). Trợ lý hiện "Trợ lý không trả
-   lời" kèm lý do, không gọi mô hình. Từ chối khi không đủ căn cứ là hành vi đã được đo: 6/6 câu ngoài phạm vi bị từ
-   chối đúng trong lượt đo trên.
-6. Không hỏi câu gõ tự do ở "Hỏi dữ liệu" và không diễn đạt lại câu hỏi văn bản: lượt đo cho thấy câu diễn đạt lại
-   đều bị từ chối, và câu gõ tự do hỏi dữ liệu chưa có lượt đo.
+## 13–15 phút: lõi, bốn nguyên lý và định hướng phát triển
 
-- Nếu hỏng: mô hình chậm hay báo chưa bật thì dùng câu ở bước 5 (không cần mô hình) và câu mẫu ở bước 3, rồi mở
-  [docs/assistant-eval.md](assistant-eval.md) để nói kết quả đo.
+15. **Zero-trust gắn GitOps** (terminal). `curl -i -X POST http://tinh.localhost:9080/v1/graphql` không token nhận
+    401. Console của Keycloak, Hasura chỉ mở ở `127.0.0.1`. CI chạy diễn tập khôi phục trên máy trắng
+    (`make restore-drill`, [restore-drill.md](restore-drill.md)), `make heal-check`, phát hành theo tag kèm
+    `SHA256SUMS`; quét bí mật trên mỗi pull request, quét lỗ hổng image trước mỗi bản phát hành.
+    - Bài kiểm: `make smoke`; CI.
+    - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
+16. **Ba nguyên lý còn lại**, nói bằng bảng của README: hội tụ IT/OT (số đo qua MQTT, luật ngưỡng của gói mở hồ sơ
+    BPMN cho đúng xã, `make smoke` chạy bộ giả lập); tách dữ liệu theo vòng đời (kho lạnh Parquet có kiểm băm, ghi rõ
+    lịch chạy mỗi đêm chưa chạy trên lõi thật); quản trị dữ liệu (bước 9 tới 11).
+17. **Định hướng phát triển**, theo issue #340: két sắt quản lý khóa và bí mật (hiện là `.env` do `make env` sinh);
+    chữ ký số, PKI, HSM (hiện niêm phong bằng băm); đóng băng số liệu thống kê; sinh văn bản từ mẫu; tự động hóa ngầm
+    và API nạp theo lô; trục sự kiện; tường lửa ứng dụng web tại cổng; đa ngôn ngữ; thanh toán, hóa đơn điện tử, nhân
+    sự; cổng dịch vụ dữ liệu và bảng tổng hợp do gói khai; chạy trên Kubernetes. Đang làm tiếp: đo trợ lý theo ý định
+    theo vai trò (#315), thiết kế quy trình (#330), tìm trong hồ sơ và văn bản (#338).
+    - Nếu hỏng: mở issue #340 trên trang repo.
 
-## 14–15 phút: lõi và định hướng
+## Nếu còn thời gian
 
-1. Terminal: `curl -i -X POST http://tinh.localhost:9080/v1/graphql` không token nhận 401 (`make smoke` kiểm đúng điều
-   này). Console của Keycloak, Hasura chỉ mở ở `127.0.0.1`. Bằng chứng vận hành chạy trong CI: `make restore-drill`
-   ([restore-drill.md](restore-drill.md)), `make heal-check`, phát hành theo tag kèm `SHA256SUMS`.
-2. Định hướng, lấy từ các ý "Chưa có" của bảng "Đề yêu cầu và bằng chứng" và các dòng "Một phần" trong
-   [status.md](status.md):
-   kho lạnh chạy theo lịch, lịch sử bản ghi trên giao diện, cài máy chủ
-   tự kéo bản mới.
+Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/screens/`.
 
-- Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
+- **Thiết kế biểu mẫu** (C, `admin.tinh`): ứng dụng "Ổ đĩa đơn vị", mở "Tạo thư mục của tôi", bấm "Thiết kế biểu
+  mẫu"; kéo một trường sang phần mới, xem "Xem trước". Không bấm "Lưu" (`form-designer.spec.ts`).
+- **Phân cấp thẩm quyền** (C): "Phân cấp thẩm quyền", ô "Đơn vị" chọn "Xã Thanh Nam (Tỉnh Thanh Lam)"; đọc các dòng
+  và vai trò gói cho chọn, không lưu (`authorities.spec.ts`).
+- **Tìm trong mọi ứng dụng** (A): gõ "tru so" không dấu vào ô tìm trên thanh trên cùng, nhấn Enter (`search.spec.ts`).
+- **Che dữ liệu cá nhân** (A và B): điện thoại liên hệ của cơ sở hiện dạng `09** *** 678` với `user.a`, đủ số với
+  `manager.a` (`personal-data.spec.ts`).
+- **Kho dữ liệu** (B, đăng nhập `leader.tinh`): nhóm "Chung", "Kho dữ liệu", "Phạm vi" chọn "Các đơn vị con"; số dựng
+  mỗi đêm nên bản cài mới có thể chưa có số (`lake.spec.ts`).
+- **Người dùng, giám sát trợ lý** (đăng nhập `admin.a` ở B): "Người dùng" tạo tài khoản với mật khẩu tạm hiện một lần
+  (`users.spec.ts`); "Giám sát trợ lý" có lượt bị từ chối ở bước 12 với lý do "Ngoài phạm vi tài khoản"
+  (`assistant-runs.spec.ts`).
+- **Điện thoại**: mở bản cài trên điện thoại hay chế độ thiết bị của trình duyệt; menu mở bằng nút góc trái. Cài lên
+  màn hình chính cần HTTPS (`pwa.spec.ts` kiểm manifest và service worker).
 
 ## Sau buổi demo
 
-Cửa sổ C (`admin.tinh`): ở "Tổng quan" và "Cơ sở nhà, đất", bấm "Chỉnh sửa", "Về mặc định", "Lưu"; ở nhóm "Trường
-tùy chỉnh" của "Cơ sở nhà, đất", bấm "Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Ở "Đăng nhập", chọn
-lại "OTP chỉ cho người duyệt (mặc định)" cho Xã Thanh Đông rồi áp dụng; không trả lại thì `user.a` gặp trang cài OTP ở
-lần đăng nhập sau. Cửa sổ D: kiểm mọi gói trên "Ứng dụng" đang bật.
+Cửa sổ C (`admin.tinh`): ở "Cơ sở nhà, đất", bấm "Chỉnh sửa", "Về mặc định", "Lưu"; ở nhóm "Trường tùy chỉnh", bấm
+"Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Ở "Đăng nhập", chọn lại "OTP chỉ cho người duyệt (mặc
+định)" cho Xã Thanh Đông rồi áp dụng; không trả lại thì `user.a` gặp trang cài OTP ở lần đăng nhập sau. Cửa sổ D: kiểm
+mọi gói trên "Ứng dụng" đang bật.

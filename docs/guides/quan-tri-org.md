@@ -11,8 +11,18 @@ quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `adm
 trang "Ứng dụng", trang "Đăng nhập" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được
 trang này".
 
-Mọi việc dưới đây, trừ cách đăng nhập, phân cấp thẩm quyền (chọn cho từng đơn vị) và tài khoản (của đơn vị mình), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, xóa tài khoản là việc của
-người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
+Mọi việc dưới đây, trừ cách đăng nhập, phân cấp thẩm quyền (chọn cho từng đơn vị) và tài khoản (của đơn vị mình), áp
+cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, xóa tài khoản là việc của người vận hành trên
+máy chủ (bảng "Chỉnh ở đâu" trong README).
+
+Ai thấy mục nào trong nhóm "Chung" của menu bên:
+
+| Mục | Ai thấy |
+|---|---|
+| "Ứng dụng", "Đăng nhập", nút "Chỉnh sửa" và "Thiết kế biểu mẫu" | Quản trị org (`tenant_admin` của tenant gốc) |
+| "Phân cấp thẩm quyền" | Quản trị của đơn vị có đơn vị con |
+| "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
+| "Kho dữ liệu" | Mọi người; quản trị đơn vị thấy thêm phần dữ liệu gốc đã lưu trữ |
 
 ## Bật, tắt một gói
 
@@ -27,7 +37,7 @@ người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 Gói cài trước khi có trang này có thể chưa hiện trong danh sách; người vận hành chạy lại `make app-install
 APP=<gói>` cho gói đó.
 
-![Trang "Ứng dụng" của `admin.tinh`: nút "Nhập cấu hình", "Xuất cấu hình" và thẻ của từng gói](img/trang-ung-dung.png)
+![Trang "Ứng dụng" của `admin.tinh`: nút "Nhập cấu hình", "Xuất cấu hình" và thẻ của từng gói](../assets/screens/trang-ung-dung.png)
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/apps-page.spec.ts`).
 
@@ -86,6 +96,8 @@ phòng của gói cơ sở vật chất xã, bảng mặt hàng của gói Kho, 
 
 Giới hạn hiện tại: chưa tìm, lọc hay sắp xếp theo trường tùy chỉnh; Kanban, Lịch và nạp từ tệp chưa có chúng.
 
+![Bảng "Chỉnh sửa trang" mở trên "Cơ sở nhà, đất" của `admin.tinh`](../assets/screens/che-do-chinh-sua.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/custom-fields.spec.ts`), smoke gói
 (`apps/facilities-commune/tests/custom-fields.sh`).
 
@@ -117,6 +129,8 @@ chế độ "Chỉnh sửa" ([ADR 0096](../adr/0096-form-designer.md)).
 Biểu mẫu khởi tạo quy trình không có trường tùy chỉnh. Biểu mẫu mở từ danh mục ("Sửa", thêm dòng con) chưa thiết kế
 được.
 
+![Trình thiết kế của biểu mẫu "Tạo thư mục của tôi": "Trường có thể thêm", khung biểu mẫu, "Thuộc tính", "Xem trước"](../assets/screens/thiet-ke-bieu-mau.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/form-designer.spec.ts`: quản trị tỉnh thêm trường ngày vào phần "Kiểm tra",
 đặt bắt buộc, lưu; cán bộ xã Thanh Đông thấy trường trong phần đó và không gửi được khi bỏ trống).
 
@@ -132,7 +146,7 @@ Kiểm chứng: `make e2e` (`platform/web/e2e/form-designer.spec.ts`: quản tr�
    vị con, hay org đang bật gói giữ dữ liệu cần bảo vệ thì nên bắt OTP cho mọi người, đổi lại mỗi lần đăng nhập thêm
    một bước. Tư vấn tính theo luật cố định, không dùng mô hình ngôn ngữ; "Chọn theo tư vấn" điền sẵn lựa chọn đó.
 
-   ![Trang "Đăng nhập" của `admin.tinh`: thẻ của từng đơn vị, lựa chọn OTP và Passkey của Xã Thanh Đông, phần "Tư vấn"](img/trang-cach-dang-nhap.png)
+   ![Trang "Đăng nhập" của `admin.tinh`: thẻ của từng đơn vị, lựa chọn OTP và Passkey của Xã Thanh Đông, phần "Tư vấn"](../assets/screens/trang-cach-dang-nhap.png)
 
 4. Bấm "Áp dụng" (bị khóa khi lựa chọn trùng cách hiện tại; "Bỏ thay đổi" trả về cách hiện tại). Hộp "Đổi cách đăng
    nhập" ghi cách cũ, cách mới và điều sẽ xảy ra, ví dụ ai chưa cài OTP sẽ gặp trang cài OTP ở lần đăng nhập sau. Bấm
@@ -174,6 +188,8 @@ thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sa
 Dòng nạp trước bản có trang này ghi "Chưa ghi (cài lại gói)" ở cột mặc định và chưa có "Về mặc định": người vận hành
 chạy lại `make app-install APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
 
+![Trang "Phân cấp thẩm quyền" của `admin.tinh` với Xã Thanh Nam đang chọn](../assets/screens/phan-cap-tham-quyen.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke`, `make web-check`
 (`src/authorities.test.ts`).
 
@@ -198,6 +214,8 @@ vị mình, không sửa được tài khoản của chính mình ([ADR 0097](..
 Trang báo chưa cấu hình thì người vận hành chạy `make env`, `make up` rồi `make seed`. Tài khoản sửa trên trang quản
 trị Keycloak chỉ vào danh sách sau khi người vận hành chạy `make users-sync`.
 
+![Trang "Người dùng" của `admin.a`](../assets/screens/nguoi-dung.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/users.spec.ts`), `make smoke`.
 
 ## Xem nhật ký thay đổi của đơn vị
@@ -218,6 +236,8 @@ Hồ sơ đã kết thúc của quy trình có niêm phong hiện khung "Niêm p
 phong", lúc niêm phong, mã băm và nút "Kiểm lại". Nút dựng lại hồ sơ từ lịch sử quy trình và so với mã băm, như `make
 seal-verify` cho riêng hồ sơ đó.
 
+![Trang "Nhật ký thay đổi" của `admin.a` sau khi bấm "Kiểm chuỗi băm"](../assets/screens/nhat-ky-thay-doi.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/audit.spec.ts`), `make smoke` (`core/postgres/tests/audit_reader.sql`, kiểm
 lại niêm phong của hồ sơ `core-sealed`).
 
@@ -236,7 +256,9 @@ không thấy dòng gốc của xã, chỉ thấy số tổng hợp của xã kh
 Bảng tổng hợp được dựng mỗi đêm sau lần chạy kho lạnh; người vận hành dựng lại ngay bằng `make lake-build`. Kho lạnh
 chưa có gì (bản cài mới) thì trang báo chưa có dòng.
 
-Kiểm chứng: `make test` (`tests/test_api.py` của cold-archive).
+![Trang "Kho dữ liệu" của `admin.a`: số tổng hợp và phần "Dữ liệu gốc đã lưu trữ"](../assets/screens/du-lieu-luu-tru.png)
+
+Kiểm chứng: `make test` (`tests/test_api.py` của cold-archive), `make e2e` (`platform/web/e2e/lake.spec.ts`).
 
 ## Giám sát trợ lý của đơn vị
 
@@ -256,8 +278,28 @@ bảng nguồn không lưu chúng.
 Lỗi đầu vào (câu hỏi trống, quá dài, mục menu không có) không thành lượt. Nhiều lượt "Mô hình chưa sẵn sàng hay đang
 bận" thì báo người vận hành kiểm tra `make ai-up` hay khóa API.
 
+Khi bản cài bật hỏi dữ liệu theo ý định (`ASSISTANT_DATA_MODE=intents`), lời từ chối của bộ luật có lý do "Hỏi lại vì
+chưa rõ phạm vi", "Ngoài phạm vi tài khoản" hay "Câu hỏi chưa hỗ trợ". Mã luật cụ thể (ví dụ `U1`: hỏi tên một đơn vị
+mà tài khoản không đọc được) nằm trong phản hồi API và nhật ký câu hỏi của dịch vụ, không hiện trên trang này
+([ADR 0084](../adr/0084-data-assistant-intents.md)).
+
+![Trang "Giám sát trợ lý" của `admin.a`](../assets/screens/giam-sat-tro-ly.png)
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/assistant-runs.spec.ts`), `make test` (`tests/test_runs.py` của
 assistant), `make web-check` (`src/assistantRuns.test.ts`).
+
+## Tạo ứng dụng bằng trợ lý
+
+Mọi quản trị đơn vị mở được mục "Tạo ứng dụng bằng trợ lý" (nhóm "Chung"). Gõ nhu cầu vào ô "Bạn muốn ứng dụng làm
+gì?" rồi gửi; trợ lý soạn bản nháp `app.yaml` và cấu hình thành phần theo hợp đồng trong `contracts/`, kiểm bản nháp như
+bộ kiểm gói và nói rõ mục nào chưa qua kèm lý do. Mỗi tệp hiện thành một thẻ; bấm thẻ để đọc tệp ở khung bên phải và
+tải về. Bản nháp không tự cài: người viết gói soát, viết phần còn thiếu (ví dụ BPMN, migration SQL) rồi người vận hành
+cài bằng `make app-install`. Cần mô hình đang chạy hay khai API; chưa có thì trang báo cách bật
+([ADR 0071](../adr/0071-package-config-drafts.md)).
+
+![Trang "Tạo ứng dụng bằng trợ lý" của `admin.a`](../assets/screens/tao-ung-dung-bang-tro-ly.png)
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/package-draft.spec.ts`), `make test`.
 
 ## Xuất, nhập cấu hình giao diện
 
@@ -321,6 +363,9 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 - Chạy sau HTTPS bằng Caddy: [deploy/README.md, mục Chạy sau HTTPS](../../deploy/README.md#chạy-sau-https). Khóa mã
   hóa bản sao lưu: [README, mục Chạy từ mã nguồn](../../README.md#chạy-từ-mã-nguồn). Lý do:
   [ADR 0083](../adr/0083-https-proxy-and-encryption-at-rest.md).
+- Trợ lý hỏi dữ liệu theo ý định: đặt `ASSISTANT_DATA_MODE=intents` trong `.env` rồi `make up`. Câu gõ tự do khi đó
+  qua bộ luật trong mã: trả lời kèm dòng phạm vi, hỏi lại hay từ chối; cần mô hình. Mặc định vẫn là `graphql`
+  ([ADR 0084](../adr/0084-data-assistant-intents.md), [docs/api.md](../api.md)).
 - Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
   theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
 

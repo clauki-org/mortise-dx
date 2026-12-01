@@ -14,7 +14,7 @@ Chưa đăng nhập thì địa chỉ của bản cài mở trang chào: tên v�
 mục "Ứng dụng đang mở" liệt kê ứng dụng của bản cài, và mục "Liên hệ" ở chân trang khi org khai. Trang chào chỉ đọc
 thương hiệu và danh sách ứng dụng công khai, không có dữ liệu của đơn vị.
 
-![Trang chào của bản cài demo: tên org, nút "Đăng nhập" và ba điểm nổi bật](img/trang-chao.png)
+![Trang chào của bản cài demo: tên org, nút "Đăng nhập" và ba điểm nổi bật](../assets/screens/trang-chao.png)
 
 1. Trên trang chào, bấm "Đăng nhập".
 2. Trang đăng nhập mang tên và màu của org. Điền "Tên đăng nhập hoặc email", "Mật khẩu", bấm "Đăng nhập".
@@ -23,7 +23,7 @@ thương hiệu và danh sách ứng dụng công khai, không có dữ liệu c
 4. Đơn vị cho phép Passkey thì thanh trên có nút "Thêm Passkey" (màn hình hẹp: cuối thanh menu). Lần sau, trên trang
    đăng nhập bấm "Đăng nhập bằng cách khác", chọn "Passkey". Ai phải nhập OTP vẫn nhập OTP sau Passkey.
 
-![Trang đăng nhập: ô "Tên đăng nhập hoặc email", "Mật khẩu", nút "Đăng nhập" và "Đăng nhập bằng cách khác"](img/trang-dang-nhap.png)
+![Trang đăng nhập: ô "Tên đăng nhập hoặc email", "Mật khẩu", nút "Đăng nhập" và "Đăng nhập bằng cách khác"](../assets/screens/trang-dang-nhap.png)
 
 Thanh trên luôn ghi đơn vị và tên người đăng nhập, có chuông thông báo và nút "Đăng xuất". Trên điện thoại, bấm nút
 menu ở góc trái để mở menu.
@@ -39,22 +39,29 @@ khác vẫn dùng được như trang web.
 
 Ứng dụng vẫn cần mạng: mất mạng thì hiện trang "Không có kết nối mạng" với nút "Thử lại", dữ liệu không lưu trên máy.
 
+![Trang chủ của `user.a` trên màn hình điện thoại](../assets/screens/dien-thoai-trang-chu.png)
+
+![Menu mở bằng nút ở góc trái trên màn hình điện thoại](../assets/screens/dien-thoai-menu.png)
+
 ## Trang chủ
 
 Sau khi đăng nhập là "Trang chủ": một ô cho mỗi gói với lối tắt tới các trang của gói, bên dưới là "Việc đang chờ
 bạn".
+
+![Trang chủ của `user.a`: một ô cho mỗi gói và "Việc đang chờ bạn"](../assets/screens/trang-chu.png)
 
 ## Menu và ô chuyển ứng dụng
 
 Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng" ghi tên ứng dụng đang mở; bấm vào để thấy danh sách
 ứng dụng đang bật kèm mô tả ngắn, bấm một ứng dụng để mở trang đầu của nó.
 
-Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi"; quản trị org có thêm "Ứng dụng"), rồi chỉ các mục của ứng dụng
-đang mở, chia nhóm theo loại trang: "Trang", "Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
+Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu"; quản trị có thêm các trang quản trị, xem
+[hướng dẫn quản trị org](quan-tri-org.md)), rồi chỉ các mục của ứng dụng đang mở, chia nhóm theo loại trang: "Trang",
+"Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
 chủ" và "Việc của tôi" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
 
-![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành": mỗi ứng dụng kèm mô tả ngắn](img/chon-ung-dung.png)
+![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành": mỗi ứng dụng kèm mô tả ngắn](../assets/screens/chon-ung-dung.png)
 
 ## Việc của tôi
 
@@ -64,6 +71,10 @@ trên để thấy menu của nó."
 Bấm một việc để mở màn hình xử lý: thông tin hồ sơ (người gửi, lúc nhận, hạn), biểu mẫu của bước và các nút do gói
 khai, ví dụ "Duyệt", "Trả lại" kèm ô "Ý kiến". Người lập hồ sơ không tự duyệt được hồ sơ của mình (quy tắc bốn mắt);
 người duyệt phải đăng nhập có OTP.
+
+![Việc của tôi của `manager.a`: việc đang chờ, bộ lọc theo hạn](../assets/screens/viec-cua-toi.png)
+
+![Màn hình xử lý một việc: thông tin hồ sơ, ô "Ý kiến" và các nút của bước](../assets/screens/xu-ly-viec.png)
 
 ## Danh mục
 
@@ -79,7 +90,15 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
   tệp.
 - Nút "Xuất" tải danh sách đang lọc ra CSV, Excel hay PDF, chỉ gồm các dòng bạn được xem.
 
-Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công.
+Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công. Cột chứa dữ liệu cá nhân, ví dụ điện
+thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò không được đọc bản gốc; bản che có cả trên chi
+tiết và tệp xuất.
+
+![Danh mục "Cơ sở nhà, đất" của `user.a`](../assets/screens/danh-muc.png)
+
+![Chi tiết cơ sở `TS-A1`: các ô, tòa nhà, phòng, giấy tờ và các nút của gói](../assets/screens/chi-tiet-co-so.png)
+
+![Danh mục trên màn hình điện thoại](../assets/screens/dien-thoai-danh-muc.png)
 
 ## Tìm kiếm chung
 
@@ -91,14 +110,21 @@ và "Bảng tin". Trên điện thoại, bấm nút kính lúp để mở trang 
 - Kết quả nhóm theo danh mục, mỗi nhóm tối đa 10 dòng; bấm một dòng để mở chi tiết. Nhiều dòng quá thì gõ thêm từ.
 - Bạn chỉ thấy dòng mình được xem ở danh mục đó: dữ liệu của đơn vị mình, và với cán bộ, cơ sở được phân công.
 
+![Kết quả tìm "tru so": các dòng khớp, nhóm theo danh mục](../assets/screens/tim-kiem.png)
+
 ## Bảng điều hành
+
+Bấm một số trên khối (ví dụ trong "Phân công cơ sở" hay "Dữ liệu cơ sở còn thiếu") để mở danh mục với đúng các dòng tạo
+nên số đó.
+
+![Bảng điều hành của xã Thanh Đông: diện tích được phép, đang dùng, phần vượt](../assets/screens/bang-dieu-hanh.png)
 
 Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào, câu truy vấn đã gửi) và "Nguồn dữ liệu": sơ đồ từ view tính
 số xuống tới các bảng gốc, ví dụ từ diện tích của xã xuống cơ sở, tòa nhà, phòng và bảng biên chế. Sơ đồ đọc từ cấu
 trúc của cơ sở dữ liệu lúc mở, nên gói đổi cách tính thì sơ đồ đổi theo. Cuối mỗi danh mục cũng có mục "Nguồn dữ liệu"
 như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
 
-![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](img/nguon-du-lieu.png)
+![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](../assets/screens/nguon-du-lieu.png)
 
 ## Kho dữ liệu
 
@@ -107,6 +133,8 @@ sang kho lạnh: số đo thiết bị (số lần đo, nhỏ nhất, trung bìn
 Chọn bảng và khoảng ngày; trang vẽ biểu đồ cột và bảng số. Tài khoản đọc tổng hợp của đơn vị con (ví dụ `leader.tinh`)
 chọn thêm "Phạm vi: Các đơn vị con" để thấy số của từng xã cạnh nhau. Số được dựng mỗi đêm, nên số của hôm nay có từ
 ngày mai ([ADR 0095](../adr/0095-lakehouse-aggregates-and-cold-reader.md)).
+
+![Trang "Kho dữ liệu" của `admin.a`: số đo theo ngày và dòng đã lưu trữ kèm băm](../assets/screens/kho-du-lieu.png)
 
 ## Biểu mẫu
 
@@ -122,11 +150,15 @@ Mục "… đã lập" trong nhóm "Theo dõi", ví dụ "Hồ sơ rà soát đ�
 bằng "Đang xử lý", "Đã kết thúc", "Tất cả". Mở một hồ sơ để thấy bước đang chờ, vai trò hay đơn vị đang xử lý, các
 bước đã qua và kết quả. Ý kiến, quyết định và danh tính người xử lý không hiện ở đây; chỉ người lập mở được trang này.
 
+![Danh sách "Hồ sơ rà soát đã lập" của `user.a`](../assets/screens/theo-doi-ho-so.png)
+
 ## Thông báo
 
 Chuông trên thanh trên hiện số thông báo chưa đọc, không cần tải lại trang. Thông báo tới khi có việc mới cho vai trò
 của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mới hoặc kết thúc. Bấm chuông để xem danh sách; bấm một dòng
 để mở đúng việc hay hồ sơ, dòng đó thành đã đọc. "Đánh dấu đã đọc hết" xóa số trên chuông.
+
+![Danh sách thông báo mở từ chuông của `manager.a`](../assets/screens/thong-bao.png)
 
 Để nhận thông báo cả khi không mở ứng dụng, bấm "Cài đặt thông báo" ở cuối danh sách của chuông hay trên thanh trên:
 
@@ -136,17 +168,29 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   hiện trên máy cả khi đã đóng trang. Mỗi trình duyệt, mỗi máy bật riêng. Trình duyệt chỉ cho bật khi trang mở qua
   HTTPS (hay `localhost` trên máy cài thử). Bấm thông báo mở đúng việc hay hồ sơ.
 
+![Trang "Cài đặt thông báo": "Nhận email" và "Thông báo đẩy trên trình duyệt này"](../assets/screens/cai-dat-thong-bao.png)
+
 ## Trợ lý
 
 - **Hỏi văn bản:** gõ câu vào ô "Câu hỏi", bấm "Hỏi", hay bấm một câu mẫu. Trợ lý trả lời bằng câu trích nguyên văn
   kèm căn cứ; không đủ căn cứ thì hiện "Trợ lý không trả lời" kèm lý do. Trả lời cần mô hình đang chạy trên máy chủ
   và có thể mất hàng chục giây.
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
-  được dữ liệu bạn được xem.
+  được dữ liệu bạn được xem. Câu mẫu không cần mô hình.
+- **Hỏi dữ liệu bằng câu gõ tự do:** cần mô hình. Khi bản cài bật hỏi theo ý định (`ASSISTANT_DATA_MODE=intents`,
+  [ADR 0084](../adr/0084-data-assistant-intents.md)), câu trả lời mở đầu bằng dòng "Phạm vi: …" nói số đó tính trên
+  phần nào, ví dụ chỉ các cơ sở giao cho bạn hay cả xã. Hỏi dữ liệu ngoài quyền của tài khoản, ví dụ cán bộ xã Thanh
+  Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không chạy câu này" với lời "Câu hỏi cần dữ liệu
+  ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không. Trợ lý chưa
+  chắc bạn hỏi phạm vi nào thì hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi này."
 - **Hỏi về bản scan:** khi máy chủ bật nhận dạng chữ, ảnh chụp và PDF scan đính kèm có nhãn "Đã nhận dạng chữ" sau ít
   giây (đang làm thì "Đang nhận dạng chữ", không đọc được thì "Chưa nhận dạng được chữ" kèm lý do). Bấm "Xem chữ" để
   đọc chữ từng trang và hỏi trợ lý về riêng tệp đó; câu trích có ghi "chữ nhận dạng từ ảnh, có thể sai so với bản
   gốc", nên đối chiếu với tệp trước khi dùng.
+
+![Trang "Hỏi dữ liệu cơ sở" sau khi bấm câu mẫu "Xã mình vượt bao nhiêu m²?"](../assets/screens/hoi-du-lieu.png)
+
+![Trang "Hỏi văn bản": ô "Câu hỏi" và các câu mẫu](../assets/screens/hoi-van-ban.png)
 
 ## Giao việc
 
@@ -162,6 +206,8 @@ duyệt hay xử lý).
 "Việc tôi đã nhận" liệt kê việc bạn đã nhận. "Bảng điều hành giao việc" có số "Chưa ai nhận", "Chờ xác nhận", "Quá
 hạn"; bấm số để mở đúng các việc đó. Gói chưa giao được cho một người cụ thể và chưa báo khi có việc mới.
 
+![Bảng "Giao việc" dạng Kanban](../assets/screens/giao-viec.png)
+
 ## Bảng tin nội bộ
 
 Ứng dụng "Bảng tin nội bộ" chứa thông báo, lịch công tác và sổ tay của đơn vị.
@@ -174,7 +220,10 @@ hạn"; bấm số để mở đúng các việc đó. Gói chưa giao được 
    nhận một tin một lần.
 3. Ở "Bảng tin", chọn kiểu "Lịch" để xem tin theo ngày diễn ra. Lãnh đạo sửa tin bằng nút "Sửa tin".
 
-Chi tiết tin có bảng "Đã xác nhận" (ai, lúc nào). Gói chỉ biết ai đã xác nhận, không liệt kê ai chưa đọc.
+Chi tiết tin có bảng "Đã xác nhận" (ai, lúc nào) và bảng "Chưa xác nhận": tên người trong đơn vị chưa xác nhận, đọc từ
+danh bạ người dùng do quản trị đơn vị giữ trên trang "Người dùng".
+
+![Danh mục "Bảng tin"](../assets/screens/bang-tin.png)
 
 ## Ổ đĩa đơn vị
 
@@ -193,3 +242,5 @@ thấy).
    Mỗi số văn bản chỉ một bản đang hiệu lực: chuyển bản cũ sang "Đã thay thế" trước.
 
 Chưa có: thư mục nhiều cấp, đổi tên, xem trước, liên kết chia sẻ.
+
+![Danh mục "Ổ đĩa đơn vị": các thư mục `user.a` thấy](../assets/screens/o-dia.png)

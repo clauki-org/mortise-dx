@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync docs-screens
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -294,16 +294,24 @@ WEB_LICENSES_TOOLING := $(WEB_LICENSES_SHIPPED);MPL-2.0;CC0-1.0;CC-BY-3.0
 
 # Bài kiểm chỉ nhận mật khẩu demo và địa chỉ cổng, không nhận các bí mật khác của .env. Trình duyệt Chromium do
 # Playwright tải đúng phiên bản nó cần; đã có thì bước cài chỉ kiểm rồi bỏ qua.
-e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đang chạy, đã seed và cài gói facilities-commune, supplies-commune (cần Node)
-	cd platform/web && npm ci --no-audit --no-fund && npx playwright install chromium
-	cd platform/web && DEMO_USER_PASSWORD="$$(sed -n 's/^DEMO_USER_PASSWORD=//p' ../../.env)" \
+# Biến môi trường chung của make e2e và make docs-screens.
+E2E_ENV = DEMO_USER_PASSWORD="$$(sed -n 's/^DEMO_USER_PASSWORD=//p' ../../.env)" \
 	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' ../../.env)" \
 	  FLOWABLE_ADMIN_PASSWORD="$$(sed -n 's/^FLOWABLE_ADMIN_PASSWORD=//p' ../../.env)" \
 	  FLOWABLE_PORT="$$(sed -n 's/^FLOWABLE_PORT=//p' ../../.env)" \
 	  KEYCLOAK_ADMIN_PASSWORD="$$(sed -n 's/^KEYCLOAK_ADMIN_PASSWORD=//p' ../../.env)" \
 	  KEYCLOAK_ADMIN_PORT="$$(sed -n 's/^KEYCLOAK_ADMIN_PORT=//p' ../../.env)" \
 	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" \
-	  SCORPIO_PORT="$$(sed -n 's/^SCORPIO_PORT=//p' ../../.env)" npx playwright test
+	  SCORPIO_PORT="$$(sed -n 's/^SCORPIO_PORT=//p' ../../.env)"
+
+e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đang chạy, đã seed và cài gói facilities-commune, supplies-commune (cần Node)
+	cd platform/web && npm ci --no-audit --no-fund && npx playwright install chromium
+	cd platform/web && $(E2E_ENV) npx playwright test
+
+# Ảnh chụp cho docs/guides và docs/demo.md (platform/web/e2e/screens.spec.ts); ghi đè docs/assets/screens/*.png.
+docs-screens: ## Chụp lại ảnh màn hình của tài liệu vào docs/assets/screens/; cần bản cài chính quyền đã make seed, make seed-demo (cần Node)
+	cd platform/web && npm ci --no-audit --no-fund && npx playwright install chromium
+	cd platform/web && MORTISE_DOCS_SCREENS=1 $(E2E_ENV) npx playwright test --project=screens --project=screens-phone
 
 web-check: ## Giao diện: cài theo package-lock, Biome, kiểm thử đơn vị, kiểu TypeScript, build, giấy phép phụ thuộc (cần Node)
 	cd platform/web && npm ci --no-audit --no-fund
