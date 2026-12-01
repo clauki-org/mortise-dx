@@ -154,6 +154,17 @@ Câu hỏi dữ liệu cũng có một dòng ở `platform_assistant_questions`:
 đã chạy hay bị từ chối, `row_count` là số dòng trả về; dòng kết quả không được lưu. Câu mẫu chạy không qua mô hình nên `model` và
 `attempts` trống. Câu gõ tự do ghi mô hình theo cấu hình và `attempts`; `query` trống khi mô hình không viết câu nào.
 
+Điều người hỏi được hỏi về dữ liệu ([ADR 0084](adr/0084-data-assistant-intents.md)) đọc tại
+`POST /v1/assistant/semantics`, thân `{}` hay `{"app": "<gói>"}`, không cần mô hình. Kết quả lấy từ lớp ngữ nghĩa của
+các gói đang bật ở đơn vị của token, chỉ gồm thực thể mà vai trò trong token được khai hỏi, kèm tập dòng nó nhận
+(`assigned_to_me`, `whole_unit`, `child_units`, `shared_with_unit`) và nhãn của số đo, chiều lọc; không có tên bảng,
+cột hay vai trò. Chưa có đường nào trả lời câu hỏi theo lớp này.
+
+```bash
+curl -fsS -X POST http://localhost:9080/v1/assistant/semantics \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"app":"facilities-commune"}'
+```
+
 Bản nháp cấu hình gói ([ADR 0071](adr/0071-package-config-drafts.md)) đi qua `POST /v1/assistant/package-drafts`
 với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi được, người khác nhận 403. Mô hình soạn `app.yaml`
 và tệp cấu hình của từng mục menu, khối từ [docs/packages.md](packages.md), bản mô tả và ví dụ trong `contracts/`;

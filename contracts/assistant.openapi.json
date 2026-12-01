@@ -65,6 +65,160 @@
         "title": "Answer",
         "type": "object"
       },
+      "Askable": {
+        "properties": {
+          "packages": {
+            "description": "Gói có ít nhất một thực thể mà vai trò trong token hỏi được; không có nguồn, cột hay vai trò",
+            "items": {
+              "$ref": "#/components/schemas/AskablePackage"
+            },
+            "title": "Packages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "packages"
+        ],
+        "title": "Askable",
+        "type": "object"
+      },
+      "AskableEntity": {
+        "properties": {
+          "aggregate_only": {
+            "description": "true: chỉ hỏi được số, không liệt kê dòng",
+            "title": "Aggregate Only",
+            "type": "boolean"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/AskableTerm"
+            },
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/AskableTerm"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "rowsets": {
+            "description": "Tập dòng mà vai trò trong token nhận: dòng giao cho người hỏi, cả đơn vị, đơn vị cấp dưới, hay dòng đơn vị khác chia sẻ",
+            "items": {
+              "enum": [
+                "assigned_to_me",
+                "whole_unit",
+                "child_units",
+                "shared_with_unit"
+              ],
+              "type": "string"
+            },
+            "title": "Rowsets",
+            "type": "array"
+          },
+          "time_fields": {
+            "items": {
+              "$ref": "#/components/schemas/AskableTerm"
+            },
+            "title": "Time Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "rowsets",
+          "aggregate_only",
+          "measures",
+          "dimensions",
+          "time_fields"
+        ],
+        "title": "AskableEntity",
+        "type": "object"
+      },
+      "AskablePackage": {
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/AskableEntity"
+            },
+            "title": "Entities",
+            "type": "array"
+          },
+          "unit_noun": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Từ gọi đơn vị của người hỏi trong câu trả lời",
+            "title": "Unit Noun"
+          }
+        },
+        "required": [
+          "app",
+          "unit_noun",
+          "entities"
+        ],
+        "title": "AskablePackage",
+        "type": "object"
+      },
+      "AskableTerm": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "description": "Nhãn lấy từ lớp ngữ nghĩa của gói",
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Đơn vị của số đo, nếu có",
+            "title": "Unit"
+          },
+          "values": {
+            "default": [],
+            "description": "Nhãn các giá trị được lọc của chiều, nếu gói liệt kê",
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "AskableTerm",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "document_id": {
@@ -790,6 +944,28 @@
         "title": "Question",
         "type": "object"
       },
+      "SemanticsQuery": {
+        "additionalProperties": false,
+        "description": "Điều người hỏi được hỏi về dữ liệu (ADR 0084), theo lớp ngữ nghĩa của gói đang bật ở tenant.",
+        "properties": {
+          "app": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chỉ gói này; không gửi thì mọi gói",
+            "title": "App"
+          }
+        },
+        "title": "SemanticsQuery",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1354,6 +1530,113 @@
           }
         },
         "summary": "Questions"
+      }
+    },
+    "/v1/assistant/semantics": {
+      "post": {
+        "description": "Điều người hỏi được hỏi về dữ liệu, theo lớp ngữ nghĩa của các gói đang bật ở tenant (ADR 0084).\n\nChỉ có thực thể mà ít nhất một vai trò trong token được khai hỏi, kèm tập dòng nó nhận; không có nguồn,\ncột hay tên vai trò. Chưa trả lời câu hỏi nào và không cần mô hình.",
+        "operationId": "semantics_v1_assistant_semantics_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SemanticsQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Askable"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Semantics"
       }
     }
   }

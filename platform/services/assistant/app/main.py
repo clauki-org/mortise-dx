@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Trợ lý (ADR 0021, ADR 0027, ADR 0034, ADR 0071), đứng sau APISIX tại /v1/assistant. Các đường: hỏi văn bản,
-# nhận câu trả lời kèm câu trích đã kiểm hoặc lời từ chối có lý do (pipeline.py); chạy câu mẫu của mục hỏi dữ
-# liệu, một câu GraphQL chỉ đọc đã qua guard, bằng token người hỏi, nhận bảng kèm câu đã chạy (data_run.py),
-# không cần mô hình; hỏi dữ liệu gõ tự do, mô hình viết câu rồi câu đi cùng đường đó (data_question.py); soạn
-# bản nháp cấu hình gói cho quản trị đơn vị, kiểm theo contracts/ (draft_routes.py gắn vào đây, ADR 0071). Mô
-# hình là Ollama ở profile `ai` hay một API tương thích OpenAI theo cấu hình (providers.py).
+# Trợ lý (ADR 0021, ADR 0027, ADR 0034, ADR 0071, ADR 0084), đứng sau APISIX tại /v1/assistant. Các đường: hỏi
+# văn bản, nhận câu trả lời kèm câu trích đã kiểm hoặc lời từ chối có lý do (pipeline.py); chạy câu mẫu của
+# mục hỏi dữ liệu, một câu GraphQL chỉ đọc đã qua guard, bằng token người hỏi, nhận bảng kèm câu đã chạy
+# (data_run.py), không cần mô hình; hỏi dữ liệu gõ tự do, mô hình viết câu rồi câu đi cùng đường đó
+# (data_question.py); soạn bản nháp cấu hình gói cho quản trị đơn vị, kiểm theo contracts/ (draft_routes.py
+# gắn vào đây, ADR 0071); liệt kê điều người hỏi được hỏi về dữ liệu theo lớp ngữ nghĩa của gói
+# (semantic_view.py, ADR 0084). Mô hình là Ollama ở profile `ai` hay một API tương thích OpenAI theo cấu hình
+# (providers.py).
 
 import logging
 import time
@@ -16,13 +18,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import data_question, data_run, journal
+from . import data_question, data_run, journal, semantic_layer, semantic_view
 from .config import settings
 from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms
 from .draft_routes import router as draft_router
 from .errors import Denied
 from .pipeline import ask
-from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, ErrorBody, Question
+from .schemas import Answer, Askable, DataAnswer, DataQuery, DataQuestion, ErrorBody, Question, SemanticsQuery
 
 # Chỉ logger của dịch vụ ở mức cấu hình; gốc để WARNING, vì httpx ghi mỗi yêu cầu ở mức INFO. Không cấu hình
 # gì thì Python chỉ in WARNING trở lên và dòng INFO của mỗi lời gọi mô hình không tới log của container.
@@ -155,6 +157,20 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
         raise Denied(500, UNEXPECTED) from error
     journal.record_data_question(caller, request, elapsed_ms(started), answer)
     return answer
+
+
+@app.post(
+    "/v1/assistant/semantics",
+    response_model=Askable,
+    responses={code: {"model": ErrorBody} for code in (400, 401, 403, 502, 503)},
+)
+def semantics(request: SemanticsQuery, caller: CallerDep) -> Askable:
+    """Điều người hỏi được hỏi về dữ liệu, theo lớp ngữ nghĩa của các gói đang bật ở tenant (ADR 0084).
+
+    Chỉ có thực thể mà ít nhất một vai trò trong token được khai hỏi, kèm tập dòng nó nhận; không có nguồn,
+    cột hay tên vai trò. Chưa trả lời câu hỏi nào và không cần mô hình.
+    """
+    return semantic_view.askable(caller, semantic_layer.load(caller), request.app)
 
 
 def _question_text(question: str) -> str:

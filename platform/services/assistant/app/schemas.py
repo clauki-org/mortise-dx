@@ -140,3 +140,46 @@ class DataAnswer(BaseModel):
         description="Bước đã từ chối câu hỏi gõ tự do: mô hình nói không trả lời được, guard chặn câu mô "
         "hình viết, hay Hasura từ chối câu đã qua guard; null khi có dữ liệu và với câu mẫu",
     )
+
+
+class SemanticsQuery(BaseModel):
+    """Điều người hỏi được hỏi về dữ liệu (ADR 0084), theo lớp ngữ nghĩa của gói đang bật ở tenant."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    app: str | None = Field(
+        default=None, pattern=_SLUG, max_length=64, description="Chỉ gói này; không gửi thì mọi gói"
+    )
+
+
+class AskableTerm(BaseModel):
+    id: str
+    label: str = Field(description="Nhãn lấy từ lớp ngữ nghĩa của gói")
+    unit: str | None = Field(default=None, description="Đơn vị của số đo, nếu có")
+    values: list[str] = Field(default=[], description="Nhãn các giá trị được lọc của chiều, nếu gói liệt kê")
+
+
+class AskableEntity(BaseModel):
+    id: str
+    label: str
+    rowsets: list[Literal["assigned_to_me", "whole_unit", "child_units", "shared_with_unit"]] = Field(
+        description="Tập dòng mà vai trò trong token nhận: dòng giao cho người hỏi, cả đơn vị, đơn vị cấp "
+        "dưới, hay dòng đơn vị khác chia sẻ"
+    )
+    aggregate_only: bool = Field(description="true: chỉ hỏi được số, không liệt kê dòng")
+    measures: list[AskableTerm]
+    dimensions: list[AskableTerm]
+    time_fields: list[AskableTerm]
+
+
+class AskablePackage(BaseModel):
+    app: str
+    unit_noun: str | None = Field(description="Từ gọi đơn vị của người hỏi trong câu trả lời")
+    entities: list[AskableEntity]
+
+
+class Askable(BaseModel):
+    packages: list[AskablePackage] = Field(
+        description="Gói có ít nhất một thực thể mà vai trò trong token hỏi được; không có nguồn, cột "
+        "hay vai trò"
+    )
