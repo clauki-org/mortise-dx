@@ -105,8 +105,8 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0082](0082-legal-documents-from-official-sources.md) | Văn bản pháp luật cho trợ lý: tải từ nguồn chính thức thành bản nháp có người soát | Đề xuất |
 | [0083](0083-https-proxy-and-encryption-at-rest.md) | Chạy sau proxy HTTPS (địa chỉ proxy được tin từ `.env`), mã hóa tệp trong SeaweedFS và bản sao lưu lúc lưu | Đề xuất |
 | [0086](0086-authority-table-page.md) | Trang "Phân cấp thẩm quyền": gói khai vai trò được chọn, CSDL giữ mặc định và từ chối vai trò ngoài danh sách | Đề xuất |
-| [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
 | [0089](0089-audit-log-screen-and-verification.md) | Màn hình nhật ký thay đổi cho quản trị đơn vị, kiểm chuỗi băm và niêm phong qua workflow-api | Đề xuất |
+| [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
 
 ## Quyết định còn mở
 
