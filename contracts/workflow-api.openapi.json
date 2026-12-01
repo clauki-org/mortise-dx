@@ -265,6 +265,12 @@
             "title": "Items",
             "type": "array"
           },
+          "partial": {
+            "default": false,
+            "description": "Chỉ khi tìm theo q: true khi còn hồ sơ cũ hơn chưa được xét, nên tổng có thể thiếu",
+            "title": "Partial",
+            "type": "boolean"
+          },
           "total": {
             "description": "Số hồ sơ khớp bộ lọc, không chỉ trang này",
             "title": "Total",
@@ -2175,6 +2181,26 @@
                 }
               ],
               "title": "Variable Value"
+            }
+          },
+          {
+            "description": "Chỉ hồ sơ có tên hay dòng thông tin khớp chữ này, không cần dấu; cần process",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 2,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ hồ sơ có tên hay dòng thông tin khớp chữ này, không cần dấu; cần process",
+              "title": "Q"
             }
           },
           {

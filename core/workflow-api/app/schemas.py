@@ -94,6 +94,10 @@ class CaseSummary(BaseModel):
 class CaseList(BaseModel):
     total: int = Field(description="Số hồ sơ khớp bộ lọc, không chỉ trang này")
     items: list[CaseSummary]
+    partial: bool = Field(
+        default=False,
+        description="Chỉ khi tìm theo q: true khi còn hồ sơ cũ hơn chưa được xét, nên tổng có thể thiếu",
+    )
 
 
 class CaseStep(BaseModel):
