@@ -57,7 +57,7 @@ org đổi được mà không phải chuyển dữ liệu. Tên của các tena
 Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). [H], [P], [D], [I] là bốn không gian
 năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ liệu số, Trí tuệ số.
 
-"Đã chạy" là có kiểm tra tự động chạy trong CI, trừ khi ghi khác: kiểm nhanh chạy trên mỗi pull request và commit vào `main`; e2e, cài mẫu và diễn tập khôi phục trên máy trắng chạy khi gọi tay và trước mỗi bản phát hành. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
+"Đã chạy" là có kiểm tra tự động chạy trong CI, trừ khi ghi khác: kiểm nhanh và quét bí mật (gitleaks) chạy trên mỗi pull request và commit vào `main`; quét lỗ hổng image (Trivy) chạy trước mỗi bản phát hành; e2e, cài mẫu và diễn tập khôi phục trên máy trắng chạy khi gọi tay và trước mỗi bản phát hành. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
 `platform/web/e2e/`.
 
 | Yêu cầu | Trạng thái | Bằng chứng |
