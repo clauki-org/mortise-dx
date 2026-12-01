@@ -86,7 +86,7 @@ lần) và DuckDB (`EXPLAIN ANALYZE` trên `audit_all`, trung vị 3 lần, khô
 
 ## Hệ quả
 
-- Tự động chuyển theo lịch là kế hoạch; hiện người vận hành chạy `make archive`.
+- Chuyển theo lịch, cùng dữ liệu nghiệp vụ đã đóng và số đo thiết bị: [ADR 0087](0087-scheduled-cold-archive.md).
 - Kho lạnh không làm mạnh thêm khả năng phát hiện sửa: ai giữ quyền ghi bucket và quyền chủ CSDL vẫn thay được tệp
   rồi sửa bảng đoạn. SHA-256 của tệp chỉ phát hiện thay tệp khi bảng đoạn còn nguyên.
 - Tệp kho lạnh nằm trong bản sao lưu cùng SeaweedFS (bản sao lưu lớn dần theo kho lạnh); bảng đoạn nằm trong bản
