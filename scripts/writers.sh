@@ -8,4 +8,4 @@
 # một dịch vụ thì bản sao lưu có thể có dòng trỏ tới tệp không có, hoặc tệp không còn dòng nào trỏ tới.
 # shellcheck disable=SC2034  # dùng ở tệp source tệp này
 writers=(apisix workflow-api files-api flowable hasura keycloak context-api iot-bridge mosquitto scorpio seaweedfs assistant
-  cold-scheduler)
+  cold-scheduler ocr)

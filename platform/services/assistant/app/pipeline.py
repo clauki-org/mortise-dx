@@ -4,7 +4,7 @@
 # Đường ống cố định của ADR 0021: kiểm đầu vào, tìm, phân loại bằng điểm tìm, sinh, kiểm, trả. Thứ tự không
 # đổi theo câu hỏi và mô hình không gọi công cụ nào, để mọi câu trả lời đi qua cùng các bước kiểm.
 
-from . import retrieval, semantic
+from . import file_texts, retrieval, semantic
 from .config import settings
 from .errors import Denied
 from .model import Model, one_turn
@@ -21,6 +21,10 @@ def refuse(reason: str, model: ModelInfo | None = None) -> Answer:
 
 
 def _evidence(caller: Caller, question: Question, text: str) -> list[retrieval.Sentence]:
+    # Chữ nhận dạng của tệp tải lên (ADR 0092) không có véc-tơ, nên luôn tìm theo từ khóa; rẽ trước nhánh tìm
+    # kết hợp, nếu không hàm tìm theo nghĩa chỉ tìm trong văn bản của gói và trả rỗng.
+    if question.app == file_texts.FILES:
+        return retrieval.evidence(text, file_texts.fetch(caller, question.documents))
     # Tìm kết hợp chỉ khi bật (ADR 0080); không dùng được thì semantic.ranked trả None và câu hỏi đi đúng
     # đường từ khóa của ADR 0021, nên mặc định và lúc thiếu mô hình cho cùng kết quả như trước.
     if settings.retrieval == "hybrid":
@@ -55,6 +59,7 @@ def ask(caller: Caller, question: Question, model: Model) -> Answer:
             passage_id=s.passage.passage_id,
             label=s.passage.label,
             sentence=s.text,
+            ocr=s.passage.ocr,
         )
         for s in cited
     ]

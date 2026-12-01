@@ -17,6 +17,7 @@ const amendment: Citation = {
   passage_id: "art-1",
   label: "Điều 1",
   sentence: "Phòng họp được đặt trước tối đa 14 ngày.",
+  ocr: false,
 };
 
 function render(answer: Answer): string {
@@ -41,6 +42,19 @@ describe("Result", () => {
     expect(html).toContain("<blockquote");
     expect(html).toContain(amendment.sentence);
     expect(html).toContain(`${amendment.title}, ${amendment.label}`);
+    expect(html).not.toContain("chữ nhận dạng");
+  });
+
+  it("ghi rõ câu trích lấy từ chữ nhận dạng của tệp", () => {
+    const scanned: Citation = {
+      ...amendment,
+      document_id: "6f1c2b0e-1111-4000-8000-000000000001",
+      title: "quyet-dinh-scan.pdf",
+      label: "Trang 1, đoạn 2",
+      ocr: true,
+    };
+    const html = render({ outcome: "answered", answer: "a", reason: null, citations: [scanned], model: null });
+    expect(html).toContain("quyet-dinh-scan.pdf, Trang 1, đoạn 2, chữ nhận dạng từ ảnh, có thể sai so với bản gốc");
   });
 
   it("hiện lý do khi từ chối", () => {

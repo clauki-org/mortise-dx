@@ -109,6 +109,7 @@ export function Result({ answer }: { answer: Answer }) {
           <Text>{citation.sentence}</Text>
           <Text size="sm" c="dimmed" mt="xs">
             {citation.title}, {citation.label}
+            {citation.ocr && ", chữ nhận dạng từ ảnh, có thể sai so với bản gốc"}
           </Text>
         </Blockquote>
       ))}

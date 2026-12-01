@@ -230,6 +230,12 @@
             "title": "Label",
             "type": "string"
           },
+          "ocr": {
+            "default": false,
+            "description": "true: câu lấy từ chữ nhận dạng (OCR) của tệp tải lên, có thể sai so với bản gốc (ADR 0092)",
+            "title": "Ocr",
+            "type": "boolean"
+          },
           "passage_id": {
             "title": "Passage Id",
             "type": "string"
@@ -250,7 +256,8 @@
           "title",
           "passage_id",
           "label",
-          "sentence"
+          "sentence",
+          "ocr"
         ],
         "title": "Citation",
         "type": "object"
@@ -912,7 +919,7 @@
         "additionalProperties": false,
         "properties": {
           "app": {
-            "description": "Gói sở hữu văn bản, hay `core` cho văn bản mẫu",
+            "description": "Gói sở hữu văn bản, `core` cho văn bản mẫu, hay `files` cho chữ nhận dạng của tệp tải lên (ADR 0092); với `files`, `documents` là mã tệp của /v1/files",
             "maxLength": 64,
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "title": "App",

@@ -20,7 +20,10 @@ class Question(BaseModel):
         description="Câu hỏi; độ dài tối đa do người vận hành đặt (ASSISTANT_MAX_QUESTION_CHARS)"
     )
     app: str = Field(
-        pattern=_SLUG, max_length=64, description="Gói sở hữu văn bản, hay `core` cho văn bản mẫu"
+        pattern=_SLUG,
+        max_length=64,
+        description="Gói sở hữu văn bản, `core` cho văn bản mẫu, hay `files` cho chữ nhận dạng của tệp tải "
+        "lên (ADR 0092); với `files`, `documents` là mã tệp của /v1/files",
     )
     # Mã văn bản cùng dạng với `documents` của cấu hình trợ lý: chỉ chữ thường, số, gạch ngang.
     documents: list[Annotated[str, Field(pattern=_SLUG, max_length=64)]] = Field(
@@ -31,11 +34,20 @@ class Question(BaseModel):
 
 
 class Citation(BaseModel):
+    # `ocr` có mặc định để mã cũ tạo Citation không phải đổi, nhưng phản hồi luôn mang nó: OpenAPI ghi là bắt
+    # buộc.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     document_id: str
     title: str = Field(description="Tên văn bản")
     passage_id: str
     label: str = Field(description="Vị trí của đoạn trong văn bản, lấy từ dữ liệu của gói")
     sentence: str = Field(description="Câu nguyên văn trong dữ liệu, không phải chữ của mô hình")
+    ocr: bool = Field(
+        default=False,
+        description="true: câu lấy từ chữ nhận dạng (OCR) của tệp tải lên, có thể sai so với bản gốc "
+        "(ADR 0092)",
+    )
 
 
 class ModelInfo(BaseModel):

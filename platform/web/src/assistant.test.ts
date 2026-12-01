@@ -109,7 +109,7 @@ describe("hợp đồng", () => {
   const configSchema = JSON.parse(configText);
   // Đối tượng mang đúng kiểu: TypeScript buộc đủ mọi trường và không cho trường thừa, nên khóa của nó là các trường
   // của kiểu.
-  const citation: Citation = { document_id: "d", title: "t", passage_id: "p", label: "l", sentence: "s" };
+  const citation: Citation = { document_id: "d", title: "t", passage_id: "p", label: "l", sentence: "s", ocr: false };
   const model: ModelInfo = { name: "m", provider: "ollama", location: "local", host: null };
   const answer: Answer = { outcome: "answered", answer: "a", reason: null, citations: [citation], model };
   const outcomes = { answered: true, refused: true } satisfies Record<Answer["outcome"], true>;
