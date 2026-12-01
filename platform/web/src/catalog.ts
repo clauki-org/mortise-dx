@@ -21,6 +21,8 @@ export type Field = {
   label: string;
   type?: "text" | "number" | "date" | "datetime";
   choices?: Choice[];
+  /** Cột dữ liệu cá nhân (ADR 0094): computed field đã che, và vai trò được đọc bản gốc; cách đọc ở catalogMask.ts */
+  masked?: { field: string; roles: string[] };
 };
 
 /** Một giá trị cố định của trường: giá trị lưu, chữ hiện ra, và nghĩa màu của nhãn nếu gói khai (ADR 0050). */
@@ -109,6 +111,8 @@ export const titleField = (config: CatalogNode) => config.detail?.title ?? first
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const FIELD_PATH = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/;
+// Cùng luật tên vai trò với điều kiện có tên (catalogPresets.ts).
+const MASK_ROLE = /^[a-z][a-z0-9_]*$/;
 
 /** Giá trị của một trường trên dòng Hasura trả; trường qua quan hệ nằm trong đối tượng con cùng tên quan hệ. */
 export function fieldValue(row: Row, name: string): unknown {
@@ -135,6 +139,14 @@ function nodeProblems(config: CatalogNode): string[] {
   }
   for (const name of new Set(names.filter((name, index) => names.indexOf(name) !== index))) {
     problems.push(`trường "${name}" được khai hai lần trong fields`);
+  }
+  // Tên computed field ghép vào câu truy vấn, vai trò vào header X-Hasura-Role (ADR 0094): kiểm lại theo luật tên.
+  for (const field of config.fields) {
+    if (!field.masked) continue;
+    if (!IDENTIFIER.test(field.name) || !IDENTIFIER.test(field.masked.field))
+      problems.push(`trường che "${field.name}" cần tên cột và masked.field hợp lệ`);
+    for (const role of field.masked.roles.filter((role) => !MASK_ROLE.test(role)))
+      problems.push(`masked.roles của "${field.name}" có vai trò "${role}" không hợp lệ`);
   }
   const used: [string, string[]][] = [
     ["list.columns", config.list.columns],

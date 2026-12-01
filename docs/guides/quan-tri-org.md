@@ -239,6 +239,9 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Tạo tài khoản, gán vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ.
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
+- Đổi cột nào là dữ liệu cá nhân hay vai trò nào thấy đủ số: sửa `personal_data` và quyền trong tệp của gói, rồi cài lại
+  gói ([ADR 0094](../adr/0094-personal-data-masking.md)). Ở gói cơ sở vật chất xã, lãnh đạo và quản trị xã thấy đủ điện
+  thoại liên hệ, cán bộ chỉ thấy dạng `09** *** 678`.
 - Thêm, cập nhật văn bản cho trợ lý: người vận hành chạy lệnh trên máy chủ, mục dưới.
 
 ## Máy chủ (người vận hành)

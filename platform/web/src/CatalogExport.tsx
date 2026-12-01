@@ -9,7 +9,7 @@
 
 import { Alert, Button, Menu } from "@mantine/core";
 import { useState } from "react";
-import { useClient } from "urql";
+import { type Client, useClient } from "urql";
 import type { CatalogConfig, Row } from "./catalog";
 import {
   buildCsv,
@@ -22,9 +22,11 @@ import {
   TooManyRows,
 } from "./catalogExport";
 import { pdfBlob, xlsxBlob } from "./catalogExportOffice";
+import { mergeRaw, rawPlan, rawQuery, rawVariables } from "./catalogMask";
 import type { Drill } from "./catalogPresets";
 import { type ListState, rowsQuery } from "./catalogQuery";
 import { withCustomColumn } from "./customFields";
+import { rolesOf } from "./menu";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
 
@@ -44,7 +46,7 @@ type Props = { config: CatalogConfig; state: ListState; drill?: Drill };
 
 export function CatalogExport({ config, state, drill }: Props) {
   const client = useClient();
-  const { user } = useSession();
+  const { user, getToken } = useSession();
   const custom = useCustomFields(config.source);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function CatalogExport({ config, state, drill }: Props) {
     setProblem(null);
     try {
       const query = rowsQuery(config, withCustomColumn(config.list.columns, custom.fields));
-      const rows = await readAll(async (limit) => {
+      const read = await readAll(async (limit) => {
         // network-only: tệp phải là dữ liệu lúc bấm, không phải bản đã lưu khi xem các trang trước.
         const result = await client
           .query<{ rows: Row[] }>(query, exportVariables(config, state, limit, drill?.where), {
@@ -65,6 +67,7 @@ export function CatalogExport({ config, state, drill }: Props) {
         if (result.error || !result.data) throw new Error(result.error?.message ?? "Không đọc được dữ liệu");
         return result.data.rows;
       });
+      const rows = await unmask(client, config, read, rolesOf(getToken()));
       const exportedAt = new Date();
       const table = exportTable(
         config,
@@ -117,6 +120,23 @@ export function CatalogExport({ config, state, drill }: Props) {
       )}
     </>
   );
+}
+
+/**
+ * Tệp mang bản gốc của trường dữ liệu cá nhân chỉ khi người xuất được đọc nó (ADR 0094): đọc thêm bằng vai trò đó,
+ * như màn hình. Không đọc được thì dừng chứ không xuất bản che: người được xem bản gốc sẽ tưởng dữ liệu bị hỏng.
+ */
+async function unmask(client: Client, config: CatalogConfig, rows: Row[], roles: string[]): Promise<Row[]> {
+  const plan = rawPlan(config, config.list.columns, roles);
+  if (!plan || rows.length === 0) return rows;
+  const result = await client
+    .query<{ rows: Row[] }>(rawQuery(config, plan), rawVariables(config, rows), {
+      requestPolicy: "network-only",
+      role: plan.role,
+    })
+    .toPromise();
+  if (result.error || !result.data) throw new Error(result.error?.message ?? "Không đọc được dữ liệu");
+  return mergeRaw(config, rows, plan, result.data.rows);
 }
 
 // Đơn vị lấy từ claim `tenant` của token (contracts/token-claims.schema.json), để người nhận biết tệp của đơn vị nào.

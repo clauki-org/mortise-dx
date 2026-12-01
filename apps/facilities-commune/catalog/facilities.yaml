@@ -17,6 +17,11 @@ fields:
   - { name: code, label: Mã }
   - { name: name, label: Tên cơ sở }
   - { name: address, label: Địa chỉ }
+  # Dữ liệu cá nhân (ADR 0094): danh mục đọc bản đã che bằng vai trò mặc định, rồi đọc bản gốc bằng manager hay
+  # tenant_admin nếu người xem có một trong hai vai trò đó; khớp personal_data của app.yaml.
+  - name: contact_phone
+    label: Điện thoại liên hệ
+    masked: { field: contact_phone_masked, roles: [manager, tenant_admin] }
   # Tọa độ khai kiểu text: kiểu number làm tròn còn ba chữ số thập phân, lệch tới khoảng 55 m.
   - { name: latitude, label: Vĩ độ }
   - { name: longitude, label: Kinh độ }
@@ -31,7 +36,7 @@ fields:
   # hasura/tables.yaml), không tính riêng từng cơ sở; hồ sơ rà soát của mọi cơ sở trong xã mang cùng số này.
   - { name: summary.excess_m2, label: Phần vượt tiêu chuẩn của xã (m²), type: number }
 list:
-  columns: [code, name, address, status]
+  columns: [code, name, address, contact_phone, status]
   search: [code, name, address]
   filters: [status]
 # Ô tìm kiếm chung trên thanh trên cùng (ADR 0093): tìm không dấu trong mã, tên, địa chỉ; chỉ mục do migration

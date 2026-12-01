@@ -30,6 +30,33 @@
       "description": "Gói giữ dữ liệu cần bảo vệ cao, ví dụ hồ sơ tài sản của cơ quan nhà nước hay dữ liệu cá nhân. Trang \"Đăng nhập\" của quản trị org khuyên bắt OTP cho mọi người khi org đang bật một gói như vậy (ADR 0079). Bỏ trống là false.",
       "type": "boolean"
     },
+    "personal_data": {
+      "description": "Cột chứa thông tin định danh cá nhân (số điện thoại, số giấy tờ, email, họ tên của người không phải tài khoản) và ai được đọc bản gốc (ADR 0094). Che ở CSDL: vai trò ngoài raw_roles không có cột trong quyền đọc của hasura/, chỉ đọc computed field `masked`, hàm SQL của gói gọi platform.mask_<style>. Quyền thêm, sửa không đổi. `make check-fast` kiểm cột không lộ cho vai trò khác qua quyền đọc, quan hệ, view, danh mục, tìm kiếm chung và lớp ngữ nghĩa.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["table", "column", "style", "masked", "raw_roles"],
+        "properties": {
+          "table": { "description": "Bảng hay view trong lược đồ của gói", "$ref": "#/$defs/identifier" },
+          "column": { "description": "Cột giữ bản gốc", "$ref": "#/$defs/identifier" },
+          "style": {
+            "description": "Kiểu che: phone giữ hai số đầu và ba số cuối; id_number giữ ba số cuối; email giữ ký tự đầu và tên miền; name giữ chữ cái đầu của mỗi từ",
+            "enum": ["phone", "id_number", "email", "name"]
+          },
+          "masked": {
+            "description": "Tên computed field trả bản đã che, khai ở hasura/ của gói và có trong quyền đọc của mọi vai trò đọc được bảng",
+            "$ref": "#/$defs/identifier"
+          },
+          "raw_roles": {
+            "description": "Vai trò Hasura được đọc bản gốc; vai trò khác không được có cột trong quyền đọc",
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/identifier" }
+          }
+        }
+      }
+    },
     "requires": {
       "description": "Mã các gói mà gói này cần để chạy đúng. Bộ cài từ chối cài khi gói cần chưa cài và từ chối gỡ gói mà gói khác cần; quản trị org không tắt được gói mà gói đang bật khác cần, không bật được gói khi gói nó cần đang tắt (ADR 0065).",
       "type": "array",

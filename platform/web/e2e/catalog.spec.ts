@@ -225,7 +225,7 @@ test("cán bộ xã Thanh Đông xuất danh mục cơ sở ra CSV, Excel và PD
     expect(meta.get("Nguồn")).toBe(`${PREFIX}_facilities`);
     expect(meta.get("Điều kiện")).toContain(`Tìm "${code}"`);
     expect(meta.get("Số dòng")).toBe(String(count));
-    expect(columns).toEqual(["Mã", "Tên cơ sở", "Địa chỉ", "Tình trạng"]);
+    expect(columns).toEqual(["Mã", "Tên cơ sở", "Địa chỉ", "Điện thoại liên hệ", "Tình trạng"]);
 
     // Cùng thứ tự và cùng các dòng API trả cho user.a; cơ sở chưa phân công và cơ sở xã Thanh Tây không có.
     const { rows } = await graphql<{ rows: { code: string }[] }>(

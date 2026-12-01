@@ -35,6 +35,7 @@ import { PageHeader } from "./PageHeader";
 import { RecordBlocks } from "./RecordBlocks";
 import { ErrorNotice, Loading } from "./States";
 import { useCustomFields } from "./useCustomFields";
+import { useUnmasked } from "./useUnmasked";
 
 /** Tiêu đề của một dòng theo cấu hình; trường tiêu đề trống thì dùng giá trị khóa. */
 function titleOf(step: Step, row: Row): string {
@@ -118,6 +119,14 @@ export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
     // Chờ định nghĩa trường tùy chỉnh để biết có đọc cột `custom` không (ADR 0059).
     pause: !custom.settled,
   });
+  // Trường dữ liệu cá nhân của dòng đang xem: bản gốc cho người xem được đọc nó (ADR 0094). Gọi trước mọi lần trả
+  // sớm vì là hook.
+  const found = data?.[`s${steps.length - 1}`]?.[0];
+  const [unmasked] = useUnmasked(
+    current.node,
+    found ? [found] : [],
+    current.node.fields.map((field) => field.name),
+  );
   if (error) {
     return (
       <ErrorNotice
@@ -129,7 +138,7 @@ export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
   }
   if (!data && (fetching || !custom.settled)) return <Loading />;
   const rows = steps.map((_, index) => data?.[`s${index}`]?.[0]);
-  const row = rows[rows.length - 1];
+  const row = unmasked ?? rows[rows.length - 1];
   if (!row || rows.some((found) => found === undefined)) {
     return (
       <Stack align="flex-start">

@@ -37,6 +37,10 @@ capabilities:
     cho mỗi bảng, tối đa 10 dòng tìm bằng hàm <bảng>_search qua Hasura với vai trò user, không phân biệt dấu và hoa
     thường, mỗi từ khớp tiền tố; dòng là liên kết tới chi tiết, kèm subtitle. Mã ở SearchBox.tsx, SearchPage.tsx,
     search.ts.
+  - Trường dữ liệu cá nhân (fields[].masked, ADR 0094) đọc computed field đã che dưới tên trường; người xem có một
+    vai trò trong masked.roles thì danh sách, chi tiết và tệp xuất đọc thêm cột gốc của các dòng đang hiện bằng vai trò
+    đó và hiện bản gốc. Kanban, Lịch hiện bản che; xếp theo trường che là xếp theo bản che. Mã ở catalogMask.ts,
+    useUnmasked.ts.
   - Lọc theo một giá trị của mỗi trường có choices khai trong list.filters.
   - Sắp xếp tăng hoặc giảm theo một cột khi bấm tiêu đề cột; thứ tự lúc mới mở theo list.sort. Dòng chưa có giá
     trị ở cột sắp xếp đứng cuối.

@@ -7,6 +7,7 @@
 // vẽ ở CatalogKanban.tsx và CatalogCalendar.tsx. Không có React ở đây để kiểm thử được bằng hàm thuần.
 
 import { type CatalogConfig, type CatalogNode, type Field, fieldOf, firstColumn, keyOf, pageSize } from "./catalog";
+import { selectName } from "./catalogMask";
 import { type ListState, listVariables, type View } from "./catalogQuery";
 import type { Tone } from "./tones";
 
@@ -123,7 +124,10 @@ export function boardSelection(config: CatalogNode, kanban: KanbanConfig): strin
 export function boardQuery(config: CatalogNode, kanban: KanbanConfig, columns: BoardColumn[]): string {
   const source = config.source;
   const parameters = columns.map((column) => `$${column.alias}: ${source}_bool_exp!`).join(", ");
-  const selection = boardSelection(config, kanban).join(" ");
+  // Thẻ Kanban hiện bản đã che của trường dữ liệu cá nhân cho mọi người xem (ADR 0094).
+  const selection = boardSelection(config, kanban)
+    .map((name) => selectName(config, name))
+    .join(" ");
   const parts = columns.map(
     (column) =>
       `${column.alias}: ${source}(where: $${column.alias}, order_by: $order_by, limit: $limit) { ${selection} }`,
