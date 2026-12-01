@@ -12,6 +12,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Provider } from "urql";
 import { AppsPage } from "./AppsPage";
+import { AssistantRunsPage } from "./AssistantRunsPage";
 import { AuditPage } from "./AuditPage";
 import { AuthoritiesPage } from "./AuthoritiesPage";
 import { ApiError } from "./api";
@@ -68,6 +69,8 @@ const createRouter = () =>
             { path: "package-drafts", element: <PackageDraftPage /> },
             // Nhật ký thay đổi của đơn vị (ADR 0089).
             { path: "audit", element: <AuditPage /> },
+            // Giám sát trợ lý của đơn vị (ADR 0091).
+            { path: "assistant-runs", element: <AssistantRunsPage /> },
             // Email và thông báo đẩy (ADR 0085): trang cài đặt của từng người, và đích của liên kết trong thư và tin đẩy.
             { path: "notification-settings", element: <NotificationSettingsPage /> },
             { path: "notices/:noticeId", element: <NoticeOpen /> },
