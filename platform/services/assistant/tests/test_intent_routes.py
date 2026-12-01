@@ -15,7 +15,7 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from app import data_run, intent_flow, intent_query, semantic_layer
+from app import data_run, explain, intent_flow, intent_query, semantic_layer
 from app import journal as journal_module
 from app import main as main_module
 from app.auth import caller_from_token
@@ -76,6 +76,8 @@ def setup(monkeypatch):
     monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
     for module in (main_module, intent_flow):
         monkeypatch.setattr(module, "settings", replace(module.settings, data_mode="intents"))
+    # Lời giải thích (ADR 0100) gọi mô hình lần thứ hai; kiểm riêng ở test_explain.py.
+    monkeypatch.setattr(explain, "settings", replace(explain.settings, explain=False))
 
     def install(*replies, rows=None, errors=None):
         fake, hasura = FakeModel([], *replies), Hasura(rows, errors)

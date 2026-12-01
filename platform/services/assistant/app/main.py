@@ -138,12 +138,13 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
 
     Với ASSISTANT_DATA_MODE=intents (ADR 0084), mô hình chỉ dịch câu hỏi thành ý định; bộ luật trong mã trả
     lời kèm dòng phạm vi, hỏi lại (K1), từ chối vì ngoài phạm vi (K2) hay chưa hỗ trợ (K3), và mã dựng câu
-    truy vấn.
-    Mô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu. Guard từ chối thì
-    mô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được, guard vẫn từ chối hay
-    Hasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa chạy hay đang bận là
-    503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn, số lượt và số dòng,
-    không kèm dòng.
+    truy vấn. Câu trả lời có dữ liệu có thể kèm `explanation`: đoạn mô hình viết từ những gì câu trả lời đã
+    hiện, chỉ có khi qua bước kiểm X1 tới X5 (ADR 0100).
+    Ở chế độ mặc định, mô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu.
+    Guard từ chối thì mô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được,
+    guard vẫn từ chối hay Hasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa
+    chạy hay đang bận là 503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn,
+    số lượt và số dòng, không kèm dòng.
     """
     started = time.monotonic()
     text = _question_text(request.question)

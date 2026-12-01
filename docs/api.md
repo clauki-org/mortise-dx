@@ -175,6 +175,14 @@ kèm `pin` của nút đã bấm là hỏi lại với lựa chọn đó; bộ l
 Dòng trả về lệch tenant của token, hay Hasura từ chối câu đã dựng, là 502 và không hiện dòng nào. Dòng nhật ký ghi
 thêm `intent`, `rule_codes` và `decision`, kể cả khi từ chối vì quyền.
 
+Câu trả lời có dữ liệu ở chế độ này có thể kèm `explanation` ([ADR 0100](adr/0100-verified-data-explanation.md)): một
+đoạn mô hình viết từ câu hỏi, câu theo mẫu và các dòng đã hiện (`text`), cùng số và tên đoạn nhắc tới (`numbers`,
+`names`). Đoạn chỉ có khi qua năm luật kiểm trong mã: số, tên, đơn vị và tập dòng phải có trong câu trả lời, không nhận
+định cần dòng không trả về, một đoạn ngắn không liên kết hay lời bảo làm gì. Qua thì `decision.codes` thêm `X`; trượt
+thì `explanation` là null và `decision.codes` thêm mã đã chặn (`X1` tới `X5`, `X0` khi mô hình lỗi, bận hay hết thời
+gian). Không có `explanation` khi `ASSISTANT_EXPLAIN=off`, khi câu trả lời không nói số, và khi gói khai `protected_data`
+mà mô hình là API ngoài. Chữ của đoạn không vào nhật ký; mã thì vào `rule_codes`.
+
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/semantics \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"app":"facilities-commune"}'

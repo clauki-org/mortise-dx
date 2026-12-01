@@ -119,6 +119,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0096](0096-form-designer.md) | Trình thiết kế biểu mẫu: lưu ở lớp ghi đè, năm loại phần chỉnh mới trên trường, trường tùy chỉnh là đích `custom.<mã>` | Đề xuất |
 | [0097](0097-unit-user-admin.md) | Quản trị đơn vị quản lý tài khoản của đơn vị mình qua workflow-api; danh bạ core.users đọc qua Hasura | Đề xuất |
 | [0098](0098-secret-and-vulnerability-scanning.md) | Quét bí mật bằng gitleaks trên mọi pull request, quét lỗ hổng image và Dockerfile bằng Trivy trước khi phát hành; bản ghim kiểm SHA-256, không dùng CodeQL | Đề xuất |
+| [0100](0100-verified-data-explanation.md) | Lời giải thích của mô hình sau câu trả lời dữ liệu theo ý định, chỉ hiện khi qua năm luật kiểm trong mã (X1 tới X5) | Đề xuất |
 
 ## Quyết định còn mở
 

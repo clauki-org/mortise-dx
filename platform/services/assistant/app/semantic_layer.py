@@ -20,7 +20,7 @@ from .retrieval import Caller
 log = logging.getLogger("assistant.semantics")
 _client = httpx.Client(timeout=10)
 
-QUERY = "query Layers { platform_semantic_layers(order_by: {app: asc}) { app layer } }"
+QUERY = "query Layers { platform_semantic_layers(order_by: {app: asc}) { app layer protected_data } }"
 
 
 @dataclass(frozen=True)
@@ -88,6 +88,9 @@ class Package:
     app: str
     unit_noun: str | None
     entities: MappingProxyType
+    # Gói khai `protected_data` (ADR 0079): không gửi dòng kết quả ra API mô hình ngoài (ADR 0100). Mặc định
+    # true để dòng thiếu cột này không bao giờ được coi là gói thường.
+    protected_data: bool = True
 
     def askable(self, roles: tuple[str, ...]) -> tuple[Entity, ...]:
         return tuple(e for e in self.entities.values() if e.rowsets_for(roles))
@@ -137,7 +140,7 @@ def _entity(app: str, raw: dict) -> Entity:
     )
 
 
-def package(app: str, layer: dict) -> Package:
+def package(app: str, layer: dict, protected_data: bool = True) -> Package:
     """Một gói từ nội dung tệp `semantics`; sai dạng thì ném KeyError, TypeError hay ValueError."""
     entities = {}
     for raw in layer["entities"]:
@@ -145,7 +148,7 @@ def package(app: str, layer: dict) -> Package:
         if entity.id in entities:
             raise ValueError(f"mã thực thể '{entity.id}' bị trùng")
         entities[entity.id] = entity
-    return Package(app, layer.get("unit_noun"), MappingProxyType(entities))
+    return Package(app, layer.get("unit_noun"), MappingProxyType(entities), protected_data)
 
 
 def packages(rows: list) -> dict[str, Package]:
@@ -154,7 +157,7 @@ def packages(rows: list) -> dict[str, Package]:
     found = {}
     for row in rows:
         try:
-            found[row["app"]] = package(row["app"], row["layer"])
+            found[row["app"]] = package(row["app"], row["layer"], row.get("protected_data") is not False)
         except (KeyError, TypeError, ValueError) as error:
             log.error("Lớp ngữ nghĩa của gói %s sai dạng, bỏ qua: %s", row.get("app"), error)
     return found

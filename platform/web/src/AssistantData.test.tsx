@@ -175,4 +175,22 @@ describe("DataResult", () => {
     });
     expect(refused).toContain("Trợ lý chưa chắc bạn hỏi trong phạm vi nào.");
   });
+
+  it("hiện lời giải thích đã kiểm sau câu theo mẫu, ghi rõ là của mô hình", () => {
+    const html = render({
+      outcome: "data",
+      reason: null,
+      query: QUERY,
+      tables: [],
+      model: API_MODEL,
+      attempts: 1,
+      refused_by: null,
+      answer: "Phạm vi: Xã Thanh Đông, toàn xã.\nSố cơ sở: 2.",
+      decision: { kind: "answer", codes: ["A1", "X"], choices: [], askable: [] },
+      explanation: { text: "Con số <b>2</b> đếm mọi cơ sở.", numbers: ["2"], names: [] },
+    });
+    expect(html).toContain("Giải thích của mô hình");
+    expect(html).toContain("Con số &lt;b&gt;2&lt;/b&gt; đếm mọi cơ sở.");
+    expect(html.indexOf("Số cơ sở: 2.")).toBeLessThan(html.indexOf("Giải thích của mô hình"));
+  });
 });

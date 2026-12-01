@@ -702,6 +702,9 @@ services:
       # hai lần, lệch nhau thì hỏi lại.
       ASSISTANT_DATA_MODE: ${ASSISTANT_DATA_MODE:-graphql}
       ASSISTANT_INTENT_TWICE: ${ASSISTANT_INTENT_TWICE:-off}
+      # Lời giải thích của mô hình sau câu trả lời theo ý định, chỉ hiện khi qua bước kiểm (ADR 0100); chỉ chạy ở chế độ
+      # `intents`. `off` chỉ trả câu theo mẫu.
+      ASSISTANT_EXPLAIN: ${ASSISTANT_EXPLAIN:-on}
       # Bản mô tả, ví dụ và schema của thành phần để soạn và kiểm bản nháp cấu hình gói (ADR 0071); gắn chỉ đọc để
       # dịch vụ đọc đúng hợp đồng của bản đang chạy, không giữ bản chép riêng trong image.
       ASSISTANT_CONTRACTS_DIR: /srv/contracts

@@ -4,15 +4,16 @@
 # Đường hỏi dữ liệu theo ý định (ADR 0084), chạy khi ASSISTANT_DATA_MODE=intents thay cho data_question.py:
 # kiểm mục menu như ADR 0027, đọc lớp ngữ nghĩa và tên đơn vị bằng token người hỏi, mô hình dịch câu hỏi thành
 # ý định (intent_model.py), bộ luật quyết định (intent_rules.py), mã dựng và chạy câu (intent_query.py), rồi
-# câu trả lời theo mẫu (intent_answer.py). Mọi lời gọi mô hình xong và nhả lượt trước khi đọc dữ liệu, nên mô
-# hình không thấy dòng nào. Tiến độ (ý định, mã luật, câu đã dựng) ghi vào `Progress` để main.py ghi nhật ký
-# cả khi lỗi giữa chừng.
+# câu trả lời theo mẫu (intent_answer.py). Lời dịch xong và nhả lượt trước khi đọc dữ liệu, nên ý định không
+# phụ thuộc dòng nào. Sau câu theo mẫu, mô hình có thể được xin một lời giải thích (explain.py, ADR 0100): nó
+# chỉ thấy những gì câu trả lời đã hiện, và đoạn chỉ được thêm khi qua bước kiểm. Tiến độ (ý định, mã luật,
+# câu đã dựng) ghi vào `Progress` để main.py ghi nhật ký cả khi lỗi giữa chừng.
 
 import time
 from dataclasses import dataclass, field
 from functools import cache
 
-from . import data_run, intent_answer, intent_model, intent_query, semantic_layer
+from . import data_run, explain, intent_answer, intent_model, intent_query, semantic_layer
 from .config import settings
 from .errors import Denied
 from .intent_rules import Pin, Units, decide, differs
@@ -83,4 +84,10 @@ def ask(caller: Caller, request: DataQuestion, text: str, model: Model, progress
     progress.rows = len(result.rows)
     answer = intent_answer.compose(decision.plan, result, package, units.own, model.info, progress.codes)
     progress.decision = answer.decision.kind
+    if explain.wanted(package, answer):
+        # Cùng hạn chung với lượt dịch: tổng thời gian chờ mô hình vẫn dưới thời gian chờ của cổng.
+        found, code = explain.explain(model, text, answer, package, units.own, deadline - clock())
+        answer.explanation = found
+        progress.codes.append(code)
+        answer.decision.codes.append(code)
     return answer
