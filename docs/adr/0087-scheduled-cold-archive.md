@@ -26,8 +26,10 @@ hai mẫu cài. Hồ sơ đã niêm phong (ADR 0053) khai theo cùng cách: gói
 `core.case_seals` theo mã hồ sơ, mốc đóng là `sealed_at`, ví dụ `after_days: 365`.
 
 **Dữ liệu đã đóng.** Mỗi dòng xuất thành bản JSON chuẩn của PostgreSQL cùng SHA-256 của nó, nên một cách xuất dùng
-được cho mọi bảng của mọi gói. Bản JSON do hàm `core.cold_row_json` dựng, với múi giờ UTC và dạng số cố định: băm được
-tính qua hai phiên khác nhau (DuckDB lúc xuất, pg8000 lúc đối chiếu và xóa) và phải trùng nhau. Sau khi ghi tệp, công cụ đọc lại tệp, tính lại băm từng dòng và
+được cho mọi bảng của mọi gói. Bản JSON do hàm `core.cold_row_json` dựng, với múi giờ UTC và dạng số cố định, để băm
+của một dòng không đổi theo thiết lập của phiên giữa các lần chạy. Dòng nóng đọc bằng pg8000 rồi nạp vào DuckDB, không
+qua `postgres_query`: ở lần xuất thứ hai của một nguồn, khi câu DuckDB có thêm điều kiện so với tệp đã xuất, đọc qua
+`postgres_query` báo lỗi đọc lệch cột (BIGINT nhận 137 byte); nghi do DuckDB đẩy việc chọn cột vào một câu SQL tùy ý. Sau khi ghi tệp, công cụ đọc lại tệp, tính lại băm từng dòng và
 so với danh sách định ghi; rồi trong một giao dịch: đối chiếu từng dòng với CSDL nóng theo khóa và băm, xóa nếu gói
 cho phép, ghi nhận tệp vào `core.cold_exports` (chỉ thêm) với SHA-256 của tệp và SHA-256 của danh sách băm dòng.
 Một bước không khớp thì không ghi nhận, không xóa gì.

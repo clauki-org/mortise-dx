@@ -62,8 +62,8 @@ CREATE TABLE core.cold_runs (
 );
 
 -- Bản JSON chuẩn của một dòng, nguồn của băm từng dòng. Chữ của timestamptz, interval và số thực trong to_jsonb tùy
--- TimeZone, IntervalStyle và extra_float_digits của phiên; cold-archive băm cùng một dòng qua hai phiên khác nhau (DuckDB
--- đọc PostgreSQL lúc xuất, pg8000 lúc đối chiếu và xóa), nên cố định ba thiết lập ở đây. Thiếu bước này thì cùng một
+-- TimeZone, IntervalStyle và extra_float_digits của phiên; cold-archive so băm của cùng một dòng giữa lúc xuất, lúc
+-- xóa và các lần chạy sau, nên cố định ba thiết lập ở đây. Thiếu bước này thì cùng một
 -- dòng có hai băm, và dòng không bao giờ được xóa hay đối chiếu khớp.
 CREATE FUNCTION core.cold_row_json(r anyelement) RETURNS text
 LANGUAGE sql STABLE

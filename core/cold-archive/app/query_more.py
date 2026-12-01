@@ -29,15 +29,12 @@ def _files(pg: pg8000.native.Connection, bucket: str, kind: str) -> list[str]:
 
 def define_closed(pg: pg8000.native.Connection, duck: duckdb.DuckDBPyConnection, bucket: str) -> None:
     columns = "app, relation, tenant_id, key, closed_at_us, row_json"
-    queries = [closed.rows_sql(source, None).replace("'", "''") for source in closed.sources(pg)]
-    parts = [f"SELECT {columns} FROM postgres_query('pg', '{query}')" for query in queries]
-    if parts:
-        duck.execute(f"CREATE TEMP TABLE closed_live AS {' UNION ALL '.join(parts)}")
-    else:
-        duck.execute(
-            "CREATE TEMP TABLE closed_live (app VARCHAR, relation VARCHAR, tenant_id VARCHAR, key VARCHAR, "
-            "closed_at_us BIGINT, row_json VARCHAR)"
-        )
+    # Đọc dòng nóng bằng pg8000, như lúc xuất (closed.load_hot): postgres_query dưới một câu DuckDB có
+    # chọn cột thì đọc lệch cột.
+    duck.execute(f"CREATE TEMP TABLE closed_live ({closed.COLUMNS})")
+    for source in closed.sources(pg):
+        closed.load_hot(pg, duck, "closed_part", closed.rows_sql(source, None))
+        duck.execute("INSERT INTO closed_live SELECT * FROM closed_part")
     files = _files(pg, bucket, "closed")
     cold = "SELECT * FROM closed_live WHERE false"
     if files:

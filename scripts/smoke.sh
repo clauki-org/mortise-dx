@@ -1426,7 +1426,8 @@ for _ in $(seq 1 30); do
 done
 cold_count() { cold query "SELECT count(*) AS n FROM $1" | grep -oE '│ +[0-9]+ +│' | tr -dc '0-9'; }
 closed_before=$(cold_count "closed_all WHERE app = 'cold-smoke'")
-report=$(cold run --audit-days 0 --readings-days 0 || true)
+# Chỉ giữ dòng JSON: khi image chưa có, compose in cả log dựng image ra stdout trước báo cáo.
+report=$(cold run --audit-days 0 --readings-days 0 | grep '^{' || true)
 entry() { jq -sc --arg s "$1" '.[] | select(.source == $s)' <<<"$report"; }
 check "Kho lạnh theo lịch: lần chạy ghi core.cold_runs, mọi nguồn kiểm băm qua" \
   "$(sql -c "SELECT ok AND finished_at IS NOT NULL FROM core.cold_runs ORDER BY id DESC LIMIT 1")" t
@@ -1441,7 +1442,7 @@ check "Truy vấn gộp số đo đếm bằng lịch sử của Scorpio" \
   "$(cold_count "readings_all WHERE entity_id = '$cold_device'")" "$(scorpio_count)"
 check "Kho lạnh: mọi tệp xuất đọc lại khớp băm (cold verify)" \
   "$(cold verify >/dev/null && echo khớp || echo lệch)" khớp
-again=$(cold run --audit-days 0 --readings-days 0 || true)
+again=$(cold run --audit-days 0 --readings-days 0 | grep '^{' || true)
 check "Lần chạy thứ hai không xuất lại dòng đã đóng nào" \
   "$(jq -s '[.[] | select(.source | contains("/")) | select(.source | startswith("readings/") | not) | .rows] | add // 0' \
     <<<"$again")" 0

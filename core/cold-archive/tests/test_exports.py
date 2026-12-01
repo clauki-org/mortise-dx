@@ -117,3 +117,47 @@ def test_object_key_matches_pattern():
 
 def test_keys_csv_quotes_commas():
     assert closed.as_csv([("xa-a", 'k,"1"', "ab")]).getvalue() == '"xa-a","k,""1""","ab"\n'
+
+
+class FakePg:
+    """pg8000 giả: trả các dòng như rows_sql trả từ PostgreSQL."""
+
+    def __init__(self, rows):
+        self.rows = rows
+
+    def run(self, sql, **params):
+        return self.rows
+
+
+def closed_row(key: str, note: str) -> tuple:
+    row_json = f'{{"id": "{key}", "note": "{note}"}}'
+    return (
+        "cold-smoke",
+        "closed_rows",
+        "xa-a",
+        key,
+        1_700_000_000_000_000,
+        row_json,
+        manifest.row_hash(row_json),
+    )
+
+
+def test_second_pass_after_table_recreated_reads_old_file_and_new_rows(tmp_path):
+    # Lần xuất thứ hai của một nguồn đã có tệp trong kho lạnh, sau khi bảng được dựng lại với khóa mới:
+    # chỉ dòng mới vào batch, dòng trùng nội dung với tệp cũ thì không, và kiểu cột của tệp cũ khớp bảng tạm.
+    duck = duckdb.connect()
+    old = [closed_row("a-1", "x"), closed_row("a-2", "y")]
+    closed.load_hot(FakePg(old), duck, "hot", "")
+    path = str(tmp_path / "old.parquet")
+    duck.execute(f"COPY hot TO '{path}' (FORMAT parquet)")
+    fresh = [closed_row("b-1", "x"), closed_row("b-2", "y"), closed_row("b-3", "z"), old[0]]
+    closed.load_hot(FakePg(fresh), duck, "hot", "")
+    assert closed.pending(duck, [path]) == 3
+    assert {k for (k,) in duck.execute("SELECT key FROM batch").fetchall()} == {"b-1", "b-2", "b-3"}
+    assert duck.execute("SELECT typeof(closed_at_us) FROM batch LIMIT 1").fetchone()[0] == "BIGINT"
+
+
+def test_first_pass_without_files_takes_every_hot_row():
+    duck = duckdb.connect()
+    closed.load_hot(FakePg([closed_row("a-1", "x")]), duck, "hot", "")
+    assert closed.pending(duck, []) == 1

@@ -59,8 +59,8 @@ def sources(pg: pg8000.native.Connection) -> list[Source]:
 
 
 def row_hash_sql(alias: str) -> str:
-    # core.cold_row_json cố định múi giờ và dạng số của phiên: băm tính lúc xuất (qua DuckDB) và lúc
-    # xóa (qua pg8000) phải trùng nhau.
+    # core.cold_row_json cố định múi giờ và dạng số của phiên: băm của một dòng phải trùng giữa lúc xuất,
+    # lúc xóa và các lần chạy sau, dù phiên đặt thiết lập khác.
     return f"encode(sha256(convert_to(core.cold_row_json({alias}), 'UTF8')), 'hex')"
 
 
@@ -90,18 +90,43 @@ def exported_files(pg: pg8000.native.Connection, bucket: str, source: Source) ->
     return [f"s3://{bucket}/{key}" for key in keys]
 
 
-def stage(duck: duckdb.DuckDBPyConnection, source: Source, before: datetime, files: list[str]) -> int:
-    """Nạp vào bảng tạm `batch` của DuckDB các dòng đóng trước mốc mà kho lạnh chưa có với đúng băm đó."""
-    query = rows_sql(source, before).replace("'", "''")
-    live = f"SELECT * FROM postgres_query('pg', '{query}')"
+# Dạng cột của tệp và của bảng tạm trong DuckDB, theo thứ tự cột của rows_sql.
+COLUMNS = (
+    "app VARCHAR, relation VARCHAR, tenant_id VARCHAR, key VARCHAR, closed_at_us BIGINT, row_json VARCHAR, "
+    "row_hash VARCHAR"
+)
+
+
+def load_hot(pg: pg8000.native.Connection, duck: duckdb.DuckDBPyConnection, table: str, sql: str) -> None:
+    """Đọc dòng nóng bằng pg8000 rồi nạp vào bảng tạm có kiểu cột cố định.
+
+    Không đọc qua postgres_query của DuckDB: khi câu DuckDB bên trên có điều kiện (NOT EXISTS với tệp
+    đã xuất), cột bị đọc lệch ("expected 8 bytes for a value of type BIGINT, got 137" ở lần xuất thứ
+    hai trên lõi thật); nghi do trình tối ưu đẩy việc chọn cột vào một câu SQL tùy ý.
+    """
+    duck.execute(f"CREATE OR REPLACE TEMP TABLE {table} ({COLUMNS})")
+    rows = pg.run(sql)
+    if rows:
+        duck.executemany(f"INSERT INTO {table} VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+
+
+def pending(duck: duckdb.DuckDBPyConnection, files: list[str]) -> int:
+    """Bảng tạm `batch`: dòng của `hot` mà kho lạnh chưa có với đúng tenant, khóa và băm."""
+    picked = "SELECT * FROM hot"
     if files:
         listed = ", ".join(f"'{path}'" for path in files)
-        live += (
-            f" l WHERE NOT EXISTS (SELECT 1 FROM read_parquet([{listed}]) c "
-            "WHERE c.tenant_id = l.tenant_id AND c.key = l.key AND c.row_hash = l.row_hash)"
+        picked += (
+            f" h WHERE NOT EXISTS (SELECT 1 FROM read_parquet([{listed}]) c "
+            "WHERE c.tenant_id = h.tenant_id AND c.key = h.key AND c.row_hash = h.row_hash)"
         )
-    duck.execute(f"CREATE OR REPLACE TEMP TABLE batch AS {live}")
+    duck.execute(f"CREATE OR REPLACE TEMP TABLE batch AS {picked}")
     return duck.execute("SELECT count(*) FROM batch").fetchone()[0]
+
+
+def stage(pg, duck: duckdb.DuckDBPyConnection, source: Source, before: datetime, files: list[str]) -> int:
+    """Nạp vào bảng tạm `batch` các dòng đóng trước mốc mà kho lạnh chưa có với đúng băm đó."""
+    load_hot(pg, duck, "hot", rows_sql(source, before))
+    return pending(duck, files)
 
 
 def as_csv(rows: list[tuple]) -> io.StringIO:
@@ -165,7 +190,7 @@ def commit(
 
 def export(pg, duck, bucket: str, source: Source, before: datetime, now: datetime) -> dict:
     """Xuất một nguồn; trả mục của báo cáo lần chạy. Lỗi kiểm thì Mismatch, không ghi nhận gì."""
-    count = stage(duck, source, before, exported_files(pg, bucket, source))
+    count = stage(pg, duck, source, before, exported_files(pg, bucket, source))
     report = {"source": source.label, "rows": count, "deleted": 0, "verified": None}
     if not count:
         return report
