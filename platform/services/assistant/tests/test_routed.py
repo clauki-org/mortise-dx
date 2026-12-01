@@ -13,7 +13,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import data_run, intent_flow, intent_query, retrieval, routed, routing, semantic_layer
+from app import data_run, intent_flow, intent_model, intent_query, retrieval, routed, routing, semantic_layer
 from app import journal as journal_module
 from app.auth import caller_from_token
 from app.deps import model
@@ -22,12 +22,14 @@ from app.main import app
 from app.semantic_view import intent_schema
 from tests.intent_cases import FACILITIES, intent
 from tests.passages import PASSAGES, USER_A
-from tests.test_data_questions import FakeModel
+from tests.test_data_questions import GOOD, ROWS, FakeModel, wrote
+from tests.test_data_routes import CONFIG, FakeHasura
 from tests.test_intent_routes import SURPLUS, Hasura, _rows_for
 
 client = TestClient(app)
 DOCUMENTS = ["nd-155-2025", "nd-369-2026"]
 BOTH = {"intro": "Hỏi", "documents": DOCUMENTS, "data": {"max_rows": 20, "sources": [], "examples": []}}
+CORE = {**CONFIG, "documents": ["example-rules"]}
 REQUEST = {"question": "Lương cơ sở hiện nay là bao nhiêu?", "app": "facilities-commune", "item": "ask"}
 GROUNDED = {"answerable": True, "answer": "Tối đa 14 ngày.", "sentences": ["p1.s2"]}
 
@@ -196,12 +198,57 @@ def test_missing_item_is_a_404(setup):
     assert ask()["status"] == 404
 
 
-def test_documents_after_the_deadline_is_a_504_not_a_second_full_wait(setup, monkeypatch, runs_recorded):
-    fake, *_ = setup(BOTH, intent(kind="documents"))
-    monkeypatch.setattr(routed, "clock", lambda: float("inf"))
+def test_documents_after_the_deadline_is_a_logged_504_not_a_second_full_wait(
+    setup, monkeypatch, runs_recorded
+):
+    fake, _, logged, _ = setup(BOTH, intent(kind="documents"))
+    ticks = iter([0.0])
+    monkeypatch.setattr(routed, "clock", lambda: next(ticks, 1e9))
     result = ask()
     assert (result["status"], result["error"]) == (504, routed.LATE)
     assert fake.generated == []
+    assert logged["documents"] == [(DOCUMENTS, routed.LATE)]
+    assert runs_recorded == [("documents", "error", "timeout")]
+
+
+def test_chosen_both_gives_documents_only_what_is_left(setup, monkeypatch):
+    # Không dịch ý định nhưng phần dữ liệu đã gọi mô hình: phần văn bản không được thêm một hạn đầy đủ.
+    asked = intent(entity="facilities", form="list", rowset="whole_unit")
+    fake, *_ = setup(BOTH, asked)
+    result = ask({**REQUEST, "question": "Phòng họp được đặt trước tối đa bao nhiêu ngày?", "route": "both"})
+    assert (result["route"], result["routed_by"]) == ("both", "user")
+    (timeout,) = fake.generated
+    assert timeout is not None and timeout <= routed.settings.timeout_seconds
+
+
+def test_routed_prompt_names_documents_and_both_and_data_prompt_does_not(setup):
+    fake, *_ = setup(BOTH, intent(kind="documents"))
+    ask()
+    (routed_call,) = fake.calls
+    assert intent_model.DOCUMENTS in routed_call["messages"][0]["content"]
+    plain = intent_model.messages(FACILITIES, "Câu hỏi?")
+    assert intent_model.DOCUMENTS not in plain[0]["content"]
+    assert plain[0]["content"] == intent_model.SYSTEM
+
+
+def test_default_mode_data_route_writes_graphql_and_logs_it(monkeypatch, runs_recorded):
+    rows: list = []
+
+    def record(caller, request, duration_ms, answer, failure="", query=None, attempts=None):
+        rows.append((request.item, answer.outcome if answer else failure))
+
+    monkeypatch.setattr(journal_module, "record_data_question", record)
+    monkeypatch.setattr(routed, "settings", replace(routed.settings, data_mode="graphql"))
+    monkeypatch.setattr(
+        data_run, "_client", FakeHasura(items=[{"component": "assistant", "config": CORE}], data=ROWS)
+    )
+    monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
+    monkeypatch.setitem(app.dependency_overrides, model, lambda: Both(wrote(GOOD)))
+    body = {"question": "Đơn vị mình có những văn bản nào?", "app": "core", "item": "ask-routed-example"}
+    result = ask({**body, "route": "data"})
+    assert (result["status"], result["route"], result["data"]["outcome"]) == (200, "data", "data")
+    assert rows == [("ask-routed-example", "data")]
+    assert runs_recorded == [("data", "answered", None)]
 
 
 def test_model_error_while_routing_is_logged_as_a_data_failure(setup, runs_recorded):

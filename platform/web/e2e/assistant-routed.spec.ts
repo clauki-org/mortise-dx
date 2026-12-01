@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Màn hình hỏi chung của trợ lý (ADR 0099): cán bộ mở mục mẫu "Trợ lý mẫu" của lõi, bấm một câu mẫu dữ liệu và thấy
+// Màn hình hỏi chung của trợ lý (ADR 0099): cán bộ mở mục mẫu "Hỏi chung mẫu" của lõi, bấm một câu mẫu dữ liệu và thấy
 // bảng văn bản mẫu, rồi gõ một câu ngoài văn bản mẫu trên cùng màn hình và thấy lời từ chối của đường văn bản kèm nút
 // đổi sang dữ liệu. Không bước nào cần mô hình: câu mẫu dữ liệu chạy câu truy vấn viết sẵn, câu gõ đi đường văn bản
 // (không dịch ý định vì lõi không có lớp ngữ nghĩa) và bị từ chối ở bước tìm. Cần `make seed`.
@@ -14,7 +14,7 @@ test.skip(sampleMenuHidden(), "Bản cài tắt nhóm Mẫu thử của lõi (MO
 test("một màn hình cho câu hỏi dữ liệu và câu hỏi văn bản", async ({ page }) => {
   await page.goto("/");
   await signIn(page, "user.a");
-  await openMenuItem(page, "Trợ lý mẫu");
+  await openMenuItem(page, "Hỏi chung mẫu");
   await expect(page.getByRole("heading", { level: 1, name: "Trợ lý" })).toBeVisible();
 
   await page.getByRole("button", { name: "Đơn vị mình có những văn bản mẫu nào?" }).click();

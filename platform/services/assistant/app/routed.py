@@ -45,6 +45,9 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     K1, K2, K3 của bộ luật (ADR 0084).
     """
     text = _text(request.question)
+    # Một hạn chung cho mọi lượt mô hình của câu hỏi (bản dịch, câu dữ liệu, câu văn bản): mỗi lượt một hạn
+    # đầy đủ thì tổng vượt thời gian chờ của cổng.
+    deadline = clock() + settings.timeout_seconds
     config = data_run.item_config(caller, request.app, request.item) or {}
     offer = routing.Offer(documents=bool(config.get("documents")), data=isinstance(config.get("data"), dict))
     if not (offer.documents or offer.data):
@@ -64,12 +67,14 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
         route, by = routing.by_intent(translation.first), "intent"
     else:
         route, by = routing.FALLBACK, "fallback"
-    # Phần dữ liệu chạy trước: sau bản dịch nó không gọi mô hình nữa, còn phần văn bản dùng nốt hạn chung.
+    # Phần dữ liệu chạy trước: theo ý định nó không gọi mô hình nữa, còn phần văn bản dùng nốt hạn chung.
     data = _data(caller, data_request, text, chosen, translation) if route != "documents" else None
     documents = None
     if route in ("documents", "both"):
         question = Question(question=request.question, app=request.app, documents=config["documents"])
-        documents = _documents(caller, question, chosen, translation)
+        # Chưa lượt mô hình nào chạy thì phần văn bản nhận hạn đầy đủ như route riêng.
+        shared = deadline if translation is not None or data is not None else None
+        documents = _documents(caller, question, chosen, shared)
     return RoutedAnswer(route=route, routed_by=by, documents=documents, data=data)
 
 
@@ -122,20 +127,18 @@ def _data(
     return _logged(caller, "data", lambda: data_question.ask(caller, request, text, model, written), write)
 
 
-def _documents(
-    caller: Caller, question: Question, model: Model, translation: intent_flow.Translation | None
-) -> Answer:
-    timeout = None
-    if translation is not None:
-        # Bản dịch đã dùng một phần hạn: hai lượt mô hình mỗi lượt một hạn đầy đủ thì vượt thời gian chờ của
-        # cổng.
-        timeout = translation.deadline - clock()
-        if timeout <= 0:
+def _documents(caller: Caller, question: Question, model: Model, deadline: float | None) -> Answer:
+    def work() -> Answer:
+        # Hết hạn ở trong phần được ghi, để lượt 504 này có dòng nhật ký và dòng giám sát như mọi lỗi 5xx.
+        timeout = None if deadline is None else deadline - clock()
+        if timeout is not None and timeout <= 0:
             raise Denied(504, LATE)
+        return pipeline.ask(caller, question, model, timeout)
+
     return _logged(
         caller,
         "documents",
-        lambda: pipeline.ask(caller, question, model, timeout),
+        work,
         lambda result, ms, failure: journal.record(caller, question, ms, result, failure),
     )
 

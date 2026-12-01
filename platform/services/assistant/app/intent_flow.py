@@ -52,13 +52,12 @@ def _asked_label(package, intent: dict | None, pin: Pin | None) -> str:
 
 @dataclass(frozen=True)
 class Translation:
-    """Ý định mô hình dịch và hạn chung của lượt hỏi; màn hình hỏi chung (ADR 0099) dịch một lần để chọn đường
-    rồi đưa cùng bản dịch vào `ask`, không gọi mô hình lần nữa."""
+    """Ý định mô hình dịch; màn hình hỏi chung (ADR 0099) dịch một lần để chọn đường rồi đưa cùng bản dịch vào
+    `ask`, không gọi mô hình lần nữa."""
 
     package: Package
     first: dict | None
     second: dict | None
-    deadline: float
 
 
 def translate(
@@ -74,11 +73,11 @@ def translate(
     # thì tổng vượt thời gian chờ của cổng.
     deadline = clock() + settings.timeout_seconds
     with one_turn():
-        first = intent_model.translate(model, package, text, schema, settings.timeout_seconds)
+        first = intent_model.translate(model, package, text, schema, settings.timeout_seconds, documents)
         second = None
         if settings.intent_twice and first is not None and deadline - clock() > 0:
-            second = intent_model.translate(model, package, text, schema, deadline - clock())
-    return Translation(package, first, second, deadline)
+            second = intent_model.translate(model, package, text, schema, deadline - clock(), documents)
+    return Translation(package, first, second)
 
 
 def _as_data(intent: dict | None) -> dict | None:

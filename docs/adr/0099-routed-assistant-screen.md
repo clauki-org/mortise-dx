@@ -10,11 +10,11 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Trợ lý có hai mục menu riêng: hỏi văn bản ([ADR 0021](0021-document-assistant.md)) và hỏi dữ liệu
-([ADR 0027](0027-data-assistant-guarded-graphql.md), [ADR 0034](0034-model-written-guarded-graphql.md),
-[ADR 0084](0084-data-assistant-intents.md)). Người dùng phải biết trước câu hỏi của mình thuộc mục nào; câu như "xã mình
-vượt bao nhiêu và luật bắt xử lý thế nào" cần cả hai. Bước 3 của ADR 0084 hẹn một mục "Trợ lý" chọn đường theo `kind`
-của ý định; schema ý định đã có `documents` và `both` khi mục hỏi cả văn bản.
+Trợ lý có hai mục menu riêng: hỏi văn bản ([ADR 0021](0021-document-assistant.md)) và hỏi dữ liệu ([ADR
+0027](0027-data-assistant-guarded-graphql.md), [ADR 0034](0034-model-written-guarded-graphql.md), [ADR
+0084](0084-data-assistant-intents.md)). Người dùng phải biết trước câu hỏi của mình thuộc mục nào; câu như "xã mình vượt
+bao nhiêu và luật bắt xử lý thế nào" cần cả hai. Bước 3 của ADR 0084 hẹn một mục "Trợ lý" chọn đường theo `kind` của ý
+định; schema ý định đã có `documents` và `both` khi mục hỏi cả văn bản.
 
 Ràng buộc:
 
@@ -36,9 +36,10 @@ Các lựa chọn:
 ## Quyết định
 
 **Cấu hình.** `contracts/assistant.schema.json` nhận mục khai cả `documents` lẫn `data`; `examples` (câu mẫu văn bản)
-vẫn chỉ dùng cùng `documents`. Mục như vậy mở màn hình hỏi chung; mục chỉ khai một trong hai chạy như trước. Gói trỏ menu
-của mình tới màn hình hỏi chung bằng cách thêm một mục như vậy (gói cơ sở vật chất xã: mục `ask`, nhãn "Trợ lý"); khối
-`data` được chép vì tệp cấu hình không trỏ được sang tệp khác.
+vẫn chỉ dùng cùng `documents`. Mục như vậy mở màn hình hỏi chung; mục chỉ khai một trong hai chạy như trước. Gói trỏ
+menu của mình tới màn hình hỏi chung bằng cách thêm một mục như vậy (gói cơ sở vật chất xã: mục `ask`, nhãn "Hỏi chung";
+nhãn không là "Trợ lý" vì thanh bên đã gom mọi mục trợ lý dưới nhóm tên đó); khối `data` được chép vì tệp cấu hình không
+trỏ được sang tệp khác.
 
 **Route.** `POST /v1/assistant/routed-questions` nhận `question`, `app`, `item`, tùy chọn `route` (`documents`,
 `data`, `both`: nút đổi đường người hỏi bấm) và `pin` (nút hỏi lại K1). Dịch vụ đọc cấu hình mục bằng token người hỏi;
@@ -52,19 +53,20 @@ văn bản được hỏi lấy từ `documents` của mục, thân yêu cầu k
 | `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ nghĩa | `kind` của ý định: `documents`, `data`, `both`; `unclear` hay ý định sai dạng là `unclear` | `intent` |
 | Còn lại | văn bản | `fallback` |
 
-Theo ý định, mô hình dịch một lần với schema có `documents` và `both`; cùng bản dịch đi vào phần dữ liệu, không dịch
-lại. `both` chỉ thêm đường văn bản: phần dữ liệu đổi `kind` thành `data` rồi qua đúng bộ luật. `unclear` vẫn chạy phần
-dữ liệu, bộ luật trả K1 (luật V3) hay K3 (luật V1). Phần dữ liệu chạy trước; phần văn bản dùng nốt hạn chung
-`ASSISTANT_TIMEOUT_SECONDS` đã bắt đầu từ lúc dịch, hết hạn thì 504, để hai lượt mô hình không vượt thời gian chờ của
-cổng.
+Theo ý định, mô hình dịch một lần với schema có `documents` và `both`, prompt thêm một đoạn nói nghĩa hai giá trị đó
+(prompt của `/data-questions` không đổi); cùng bản dịch đi vào phần dữ liệu, không dịch lại. `both` chỉ thêm đường văn
+bản: phần dữ liệu đổi `kind` thành `data` rồi qua đúng bộ luật. `unclear` vẫn chạy phần dữ liệu, bộ luật trả K1 (luật
+V3) hay K3 (luật V1). Phần dữ liệu chạy trước. Mọi lượt mô hình của một câu hỏi chung một hạn
+`ASSISTANT_TIMEOUT_SECONDS` tính từ lúc nhận câu: đã dịch ý định hay đã chạy phần dữ liệu thì phần văn bản chỉ nhận phần
+còn lại, hết hạn thì 504 (có dòng nhật ký như mọi lỗi 5xx), để hai lượt mô hình không vượt thời gian chờ của cổng.
 
 Không dịch ý định thì văn bản đi trước: đường đó từ chối ở bước tìm khi không có đoạn đủ gần mà không cần mô hình, và
 câu hỏi số liệu chỉ cần một lần bấm "Hỏi trong dữ liệu". Dòng đường trên màn hình nói rõ điều này.
 
 Phản hồi gồm `route`, `routed_by`, `documents` (đúng `Answer` của hỏi văn bản) và `data` (đúng `DataAnswer` của hỏi dữ
-liệu), null khi đường không gồm phần đó. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát của chính đường đó, cùng cách
-ghi lỗi như route riêng; bản dịch lỗi (mô hình chưa chạy, quá giờ) ghi như một câu hỏi dữ liệu lỗi. Không có bảng hay
-cột mới.
+liệu), null khi đường không gồm phần đó. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát của chính đường đó, cùng cách ghi
+lỗi như route riêng; bản dịch lỗi (mô hình chưa chạy, quá giờ) ghi như một câu hỏi dữ liệu lỗi. Không có bảng hay cột
+mới.
 
 **Màn hình.** Ô hỏi, câu mẫu văn bản (hỏi thẳng đường văn bản) và câu mẫu dữ liệu (chạy câu viết sẵn qua
 `/v1/assistant/data-queries`, không cần mô hình). Kết quả:
@@ -81,10 +83,11 @@ cột mới.
 
 ## Hệ quả
 
-- Một mục "Trợ lý" hỏi được cả hai loại câu; hai mục cũ vẫn chạy cho tới bước 5 của ADR 0084.
+- Một mục hỏi được cả hai loại câu; hai mục cũ vẫn chạy cho tới bước 5 của ADR 0084.
 - Ở chế độ mặc định không có chọn đường thật: câu hỏi số liệu gõ tay cần một lần bấm. Chọn đường theo ý định cần
   `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ nghĩa; mục mẫu của lõi không có lớp đó nên luôn đi văn bản trước.
-- Đúng đường chưa đo: bộ câu hỏi theo vai trò (ADR 0084) chưa ghi đường đúng cho từng câu.
+- Đúng đường chưa đo: bộ câu hỏi theo vai trò (ADR 0084) chưa ghi đường đúng cho từng câu. Chọn đường theo ý định mới
+  chạy với mô hình giả trong kiểm thử đơn vị, chưa chạy với mô hình thật.
 - Khối `data` của mục hỏi chung chép từ mục hỏi dữ liệu của gói; sửa một bên phải sửa bên kia.
 - Câu trả lời một con số chưa có nút mở dòng nguồn; "Cách quyết" ghi nguồn, tập dòng và câu truy vấn.
 - Theo ý định, câu hỏi văn bản chịu thêm một lượt dịch trước khi tìm đoạn.
