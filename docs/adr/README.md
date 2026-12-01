@@ -106,6 +106,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0083](0083-https-proxy-and-encryption-at-rest.md) | Chạy sau proxy HTTPS (địa chỉ proxy được tin từ `.env`), mã hóa tệp trong SeaweedFS và bản sao lưu lúc lưu | Đề xuất |
 | [0086](0086-authority-table-page.md) | Trang "Phân cấp thẩm quyền": gói khai vai trò được chọn, CSDL giữ mặc định và từ chối vai trò ngoài danh sách | Đề xuất |
 | [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
+| [0084](0084-data-assistant-intents.md) | Trợ lý hỏi dữ liệu theo ý định: gói khai lớp ngữ nghĩa đối chiếu với quyền Hasura, mô hình chỉ dịch câu hỏi, mã quyết định phạm vi | Đề xuất |
 
 ## Quyết định còn mở
 
