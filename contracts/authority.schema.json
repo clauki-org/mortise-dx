@@ -17,6 +17,12 @@
       "type": "string",
       "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
     },
+    "title": {
+      "description": "Tên bước cho người đọc, hiện trên trang \"Phân cấp thẩm quyền\" thay cho id của userTask; thường trùng name của userTask",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
     "rows": {
       "description": "Đúng một dòng gốc (không có `above`), là dòng áp khi hồ sơ không vượt ngưỡng nào; các dòng khác mỗi dòng một ngưỡng",
       "type": "array",
@@ -58,6 +64,18 @@
           "pattern": "^[a-z][a-z0-9_]*(-[a-z0-9_]+)*$",
           "maxLength": 64,
           "allOf": [{ "not": { "pattern": "^authority_" } }]
+        },
+        "choices": {
+          "description": "Vai trò quản trị tenant cha được chọn cho dòng này trên trang \"Phân cấp thẩm quyền\" (ADR 0086); phải gồm `role`, `make check-fast` kiểm. CSDL từ chối vai trò ngoài danh sách, kể cả khi gọi thẳng GraphQL. Không khai thì trang không cho đổi vai trò của dòng",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(-[a-z0-9_]+)*$",
+            "maxLength": 64,
+            "allOf": [{ "not": { "pattern": "^authority_" } }]
+          }
         },
         "scope": {
           "description": "`tenant`: vai trò trong chính tenant của hồ sơ; `parent`: vai trò ở tenant cha, bỏ qua khi tenant không có cha. Người của tenant cha có vai trò đó thấy và hoàn thành bước này, không thấy bước nào khác của hồ sơ (ADR 0029)",
