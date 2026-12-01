@@ -962,6 +962,15 @@ if docker compose --profile ocr ps --status running --services 2>/dev/null | gre
   check "Ảnh chữ tiếng Việt được nhận dạng sau khi quét mã độc" "$ocr_status" "done"
   check "Chữ nhận dạng đọc được qua GraphQL và có đúng câu mẫu" "$(ocr_read "$user_a")" true
   check "Tenant khác không đọc được chữ nhận dạng" "$(ocr_read "$user_b")" false
+  # Tìm chung trong văn bản (ADR 0093): gõ không dấu tìm ra tệp kèm đoạn trích; tenant khác không tìm ra.
+  ocr_search() { # in: mã tệp và đoạn trích khớp mà token tìm được, "không" nếu không có
+    curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+      -d "$(jq -n '{query: "query($q: String!) { platform_file_texts_search(args: {q: $q}) { file_id snippet(args: {q: $q}) } }", variables: {q: "quyet dinh phan cap cho"}}')" |
+      jq -r --arg id "$ocr_file" '[.data.platform_file_texts_search[] | select(.file_id == $id)
+        | (.snippet // "" | test("phân cấp")) ] | if length == 0 then "không" else (.[0] | tostring) end'
+  }
+  check "Tìm không dấu ra tệp đã nhận dạng, đoạn trích có chữ gốc" "$(ocr_search "$user_a")" true
+  check "Tenant khác không tìm ra tệp đã nhận dạng" "$(ocr_search "$user_b")" "không"
 else
   echo "SKIP  Nhận dạng chữ: chưa chạy \`make ocr-up\`"
 fi
