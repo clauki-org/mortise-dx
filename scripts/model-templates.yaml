@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Mẫu đã review của bộ sinh mô hình (scripts/model_gen.py, ADR 0088). Bộ sinh chỉ thay tên lược đồ, bảng, cột vào
+# đây, không tự ghép điều kiện quyền hay câu SQL. Sửa tệp này là đổi quyền và lược đồ của mọi gói sinh ra: chạy
+# make model-gen cho từng gói, rồi make check-fast (bộ kiểm độc lập scripts/check-model-package.py và kiểm thử
+# ngược scripts/test_model_check.py).
+#
+# Quyền: chuỗi "$TÊN" là chỗ bộ sinh thay một giá trị; khóa "$REL" thay bằng tên quan hệ tới dòng cha.
+#   $TENANT   điều kiện tenant của token        $OWN      điều kiện "của tôi" (own_creator hay own_parent)
+#   $COLUMNS  cột đọc, thêm hay sửa             $SET      cột đặt từ token khi thêm dòng
+# SQL: {tên} là chỗ thay theo str.format của Python.
+
+version: 1
+
+permissions:
+  tenant: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+  # "Của tôi": dòng do chính người trong token tạo. Thực thể part_of đi qua quan hệ tới dòng cha.
+  own_creator: { created_by: { _eq: X-Hasura-User-Id } }
+  own_parent: { $REL: $PARENT_OWN }
+  # Người tạo, tên và tenant luôn do token đặt, không bao giờ nằm trong cột client ghi được.
+  set: { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id, created_by_name: X-Hasura-User-Name }
+  select:
+    unit: { columns: $COLUMNS, filter: $TENANT }
+    own: { columns: $COLUMNS, filter: { _and: [$TENANT, $OWN] } }
+  insert:
+    unit: { columns: $COLUMNS, check: $TENANT, set: $SET }
+    own: { columns: $COLUMNS, check: { _and: [$TENANT, $OWN] }, set: $SET }
+  update:
+    unit: { columns: $COLUMNS, filter: $TENANT, check: $TENANT }
+    own: { columns: $COLUMNS, filter: { _and: [$TENANT, $OWN] }, check: { _and: [$TENANT, $OWN] } }
+  delete:
+    unit: { filter: $TENANT }
+  # View số đo là số của cả đơn vị: chỉ vai trò đọc được mọi dòng (unit) mới đọc view.
+  measure:
+    unit: { columns: $COLUMNS, filter: $TENANT }
+  relationship:
+    name: $REL
+    using:
+      manual_configuration:
+        remote_table: { schema: $SCHEMA, name: $TARGET }
+        column_mapping: { tenant_id: tenant_id, $COLUMN: id }
+
+sql:
+  schema: "CREATE SCHEMA {schema};"
+  head:
+    - "id uuid PRIMARY KEY DEFAULT gen_random_uuid()"
+    - "tenant_id text NOT NULL REFERENCES core.tenants (id) ON DELETE RESTRICT"
+  tail:
+    - "created_by text NOT NULL CHECK (created_by <> '')"
+    - "created_by_name text CHECK (length(created_by_name) <= 200)"
+    - "created_at timestamptz NOT NULL DEFAULT now()"
+    - "updated_at timestamptz NOT NULL DEFAULT now()"
+  # Đích của khóa ngoại ghép từ bảng con: con không trỏ được sang dòng của tenant khác.
+  keys:
+    - "UNIQUE (tenant_id, id)"
+  # Mỗi kiểu trường: cột khi bắt buộc và khi không. {nn} là " NOT NULL" hay "", {default} là " DEFAULT '<mã>'" hay "".
+  columns:
+    text: "{column} text{nn} CHECK ({nonempty}length({column}) <= 200)"
+    long_text: "{column} text{nn} CHECK ({nonempty}length({column}) <= 4000)"
+    integer: "{column} bigint{nn}"
+    decimal: "{column} numeric(14, 2){nn}"
+    boolean: "{column} boolean NOT NULL DEFAULT false"
+    date: "{column} date{nn}"
+    choice: "{column} text{nn}{default} CHECK ({column} IN ({choices}))"
+    code: "{column} text NOT NULL CHECK ({column} <> '' AND length({column}) <= 50)"
+  nonempty: "{column} <> '' AND "
+  relation_column: "{column} uuid{nn}"
+  relation_key: "FOREIGN KEY (tenant_id, {column}) REFERENCES {schema}.{target} (tenant_id, id) ON DELETE RESTRICT"
+  unique: "UNIQUE (tenant_id, {column})"
+  index: "CREATE INDEX {table}_{column} ON {schema}.{table} (tenant_id, {column});"
+  attach:
+    - "SELECT core.audit_attach('{schema}.{table}');"
+    - "SELECT platform.row_version_attach('{schema}.{table}');"
+    - "SELECT platform.custom_fields_attach('{schema}.{table}', '{package}');"
+  aggregate:
+    count: "count(t.id)"
+    sum: "coalesce(sum(t.{field}), 0)"
+    avg: "round(avg(t.{field}), 2)"
+  # Không nhóm: mỗi tenant một dòng kể cả khi chưa có dữ liệu, để thẻ số hiện 0 thay vì "chưa có số liệu".
+  measure_total: |-
+    CREATE VIEW {schema}.{view} AS
+    SELECT n.id AS tenant_id, {aggregate} AS value
+    FROM core.tenants n
+    LEFT JOIN {schema}.{table} t ON t.tenant_id = n.id
+    GROUP BY n.id;
+  measure_field: |-
+    CREATE VIEW {schema}.{view} AS
+    SELECT t.tenant_id, t.{group} AS {group}, {aggregate} AS value
+    FROM {schema}.{table} t
+    GROUP BY t.tenant_id, t.{group};
+  measure_month: |-
+    CREATE VIEW {schema}.{view} AS
+    SELECT t.tenant_id, date_trunc('month', t.{group})::date AS month, {aggregate} AS value
+    FROM {schema}.{table} t
+    WHERE t.{group} IS NOT NULL
+    GROUP BY t.tenant_id, date_trunc('month', t.{group})::date;
+  detach: "SELECT platform.custom_fields_detach('{schema}.{table}');"
+  # CASCADE xóa bảng, view cùng trigger nhật ký gắn trên chúng; dòng đã ghi trong core.audit_log vẫn còn.
+  drop: "DROP SCHEMA {schema} CASCADE;"

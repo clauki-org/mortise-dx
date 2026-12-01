@@ -1,0 +1,158 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+title: Phòng
+source: app_equipment_register_phong
+key: id
+fields:
+- name: ma
+  label: Mã phòng
+- name: ten
+  label: Tên phòng
+- name: tang
+  label: Tầng
+  type: number
+- name: dien_tich
+  label: Diện tích (m2)
+  type: number
+- name: ghi_chu
+  label: Ghi chú
+- name: created_by_name
+  label: Người tạo
+- name: created_at
+  label: Ngày tạo
+  type: datetime
+list:
+  columns:
+  - ma
+  - ten
+  - tang
+  - dien_tich
+  search:
+  - ma
+  - ten
+  actions:
+  - form: phong-new
+    label: Thêm phòng
+detail:
+  title: ten
+  edit:
+    label: Sửa
+    form:
+      title: Sửa phòng
+      role: manager
+      fields:
+      - name: ma
+        label: Mã phòng
+        type: string
+        max_length: 50
+        required: true
+      - name: ten
+        label: Tên phòng
+        type: string
+        max_length: 200
+        required: true
+      - name: tang
+        label: Tầng
+        type: integer
+      - name: dien_tich
+        label: Diện tích (m2)
+        type: number
+      - name: ghi_chu
+        label: Ghi chú
+        type: string
+        multiline: true
+        max_length: 4000
+      submit:
+        label: Lưu
+        update: app_equipment_register_phong
+        version: updated_at
+      done:
+        message: Đã lưu.
+  children:
+  - id: thiet-bi
+    label: Thiết bị
+    via: phong_id
+    source: app_equipment_register_thiet_bi
+    fields:
+    - name: ma
+      label: Mã thiết bị
+    - name: ten
+      label: Tên thiết bị
+    - name: ngay_mua
+      label: Ngày mua
+      type: date
+    - name: gia_tri
+      label: Giá trị (đồng)
+      type: number
+    - name: con_bao_hanh
+      label: Còn bảo hành
+    - name: tinh_trang
+      label: Tình trạng
+      choices:
+      - value: dang_dung
+        label: Đang dùng
+      - value: hong
+        label: Hỏng
+      - value: thanh_ly
+        label: Đã thanh lý
+    - name: phong.ten
+      label: Phòng
+    - name: created_by_name
+      label: Người tạo
+    - name: created_at
+      label: Ngày tạo
+      type: datetime
+    list:
+      columns:
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+    detail:
+      title: ten
+    add:
+      label: Thêm thiết bị
+      form:
+        title: Thêm thiết bị
+        role: manager
+        fields:
+        - name: ma
+          label: Mã thiết bị
+          type: string
+          max_length: 50
+          required: true
+        - name: ten
+          label: Tên thiết bị
+          type: string
+          max_length: 200
+          required: true
+        - name: ngay_mua
+          label: Ngày mua
+          type: date
+        - name: gia_tri
+          label: Giá trị (đồng)
+          type: number
+        - name: con_bao_hanh
+          label: Còn bảo hành
+          type: boolean
+        - name: tinh_trang
+          label: Tình trạng
+          type: choice
+          required: true
+          choices:
+          - value: dang_dung
+            label: Đang dùng
+          - value: hong
+            label: Hỏng
+          - value: thanh_ly
+            label: Đã thanh lý
+        submit:
+          label: Thêm
+          insert: app_equipment_register_thiet_bi
+        done:
+          message: Đã thêm.

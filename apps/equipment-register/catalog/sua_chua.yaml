@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+title: Lần sửa chữa
+source: app_equipment_register_sua_chua
+key: id
+fields:
+- name: noi_dung
+  label: Nội dung
+- name: ngay_sua
+  label: Ngày sửa
+  type: date
+- name: chi_phi
+  label: Chi phí (đồng)
+  type: number
+- name: bao_hong.tieu_de
+  label: Phiếu báo hỏng
+- name: created_by_name
+  label: Người tạo
+- name: created_at
+  label: Ngày tạo
+  type: datetime
+list:
+  columns:
+  - noi_dung
+  - ngay_sua
+  - chi_phi
+  search:
+  - noi_dung
+  actions:
+  - form: sua-chua-new
+    label: Thêm lần sửa chữa
+detail:
+  title: noi_dung
+  edit:
+    label: Sửa
+    form:
+      title: Sửa lần sửa chữa
+      fields:
+      - name: noi_dung
+        label: Nội dung
+        type: string
+        max_length: 200
+        required: true
+      - name: ngay_sua
+        label: Ngày sửa
+        type: date
+        required: true
+      - name: chi_phi
+        label: Chi phí (đồng)
+        type: number
+      submit:
+        label: Lưu
+        update: app_equipment_register_sua_chua
+        version: updated_at
+      done:
+        message: Đã lưu.

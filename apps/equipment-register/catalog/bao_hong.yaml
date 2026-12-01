@@ -1,0 +1,142 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+title: Phiếu báo hỏng
+source: app_equipment_register_bao_hong
+key: id
+fields:
+- name: tieu_de
+  label: Tiêu đề
+- name: mo_ta
+  label: Mô tả hỏng hóc
+- name: ngay_bao
+  label: Ngày báo
+  type: date
+- name: trang_thai
+  label: Trạng thái
+  choices:
+  - value: moi
+    label: Mới báo
+  - value: dang_sua
+    label: Đang sửa
+  - value: xong
+    label: Đã sửa xong
+- name: thiet_bi.ten
+  label: Thiết bị
+- name: created_by_name
+  label: Người tạo
+- name: created_at
+  label: Ngày tạo
+  type: datetime
+list:
+  columns:
+  - tieu_de
+  - ngay_bao
+  - trang_thai
+  search:
+  - tieu_de
+  filters:
+  - trang_thai
+  actions:
+  - form: bao-hong-new
+    label: Thêm phiếu báo hỏng
+detail:
+  title: tieu_de
+  edit:
+    label: Sửa
+    form:
+      title: Sửa phiếu báo hỏng
+      fields:
+      - name: thiet_bi_id
+        label: Thiết bị
+        type: choice
+        source:
+          table: app_equipment_register_thiet_bi
+          value: id
+          label: ten
+        required: true
+      - name: tieu_de
+        label: Tiêu đề
+        type: string
+        max_length: 200
+        required: true
+      - name: mo_ta
+        label: Mô tả hỏng hóc
+        type: string
+        multiline: true
+        max_length: 4000
+        required: true
+      - name: ngay_bao
+        label: Ngày báo
+        type: date
+        required: true
+      - name: trang_thai
+        label: Trạng thái
+        type: choice
+        required: true
+        choices:
+        - value: moi
+          label: Mới báo
+        - value: dang_sua
+          label: Đang sửa
+        - value: xong
+          label: Đã sửa xong
+      submit:
+        label: Lưu
+        update: app_equipment_register_bao_hong
+        version: updated_at
+      done:
+        message: Đã lưu.
+  children:
+  - id: sua-chua
+    label: Lần sửa chữa
+    via: bao_hong_id
+    source: app_equipment_register_sua_chua
+    fields:
+    - name: noi_dung
+      label: Nội dung
+    - name: ngay_sua
+      label: Ngày sửa
+      type: date
+    - name: chi_phi
+      label: Chi phí (đồng)
+      type: number
+    - name: bao_hong.tieu_de
+      label: Phiếu báo hỏng
+    - name: created_by_name
+      label: Người tạo
+    - name: created_at
+      label: Ngày tạo
+      type: datetime
+    list:
+      columns:
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+    detail:
+      title: noi_dung
+    add:
+      label: Thêm lần sửa chữa
+      form:
+        title: Thêm lần sửa chữa
+        fields:
+        - name: noi_dung
+          label: Nội dung
+          type: string
+          max_length: 200
+          required: true
+        - name: ngay_sua
+          label: Ngày sửa
+          type: date
+          required: true
+        - name: chi_phi
+          label: Chi phí (đồng)
+          type: number
+        submit:
+          label: Thêm
+          insert: app_equipment_register_sua_chua
+        done:
+          message: Đã thêm.

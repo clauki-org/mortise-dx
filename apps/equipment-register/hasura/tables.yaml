@@ -1,0 +1,741 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+- table:
+    schema: app_equipment_register
+    name: phong
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: manager
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  insert_permissions:
+  - role: manager
+    permission:
+      columns:
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: tenant_admin
+    permission:
+      columns:
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  update_permissions:
+  - role: manager
+    permission:
+      columns:
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - ma
+      - ten
+      - tang
+      - dien_tich
+      - ghi_chu
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  delete_permissions:
+  - role: tenant_admin
+    permission:
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: thiet_bi
+  object_relationships:
+  - name: phong
+    using:
+      manual_configuration:
+        remote_table:
+          schema: app_equipment_register
+          name: phong
+        column_mapping:
+          tenant_id: tenant_id
+          phong_id: id
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: manager
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  insert_permissions:
+  - role: manager
+    permission:
+      columns:
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: tenant_admin
+    permission:
+      columns:
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  update_permissions:
+  - role: manager
+    permission:
+      columns:
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - phong_id
+      - ma
+      - ten
+      - ngay_mua
+      - gia_tri
+      - con_bao_hanh
+      - tinh_trang
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  delete_permissions:
+  - role: tenant_admin
+    permission:
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: bao_hong
+  object_relationships:
+  - name: thiet_bi
+    using:
+      manual_configuration:
+        remote_table:
+          schema: app_equipment_register
+          name: thiet_bi
+        column_mapping:
+          tenant_id: tenant_id
+          thiet_bi_id: id
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - created_by:
+            _eq: X-Hasura-User-Id
+  - role: manager
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  insert_permissions:
+  - role: user
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      check:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - created_by:
+            _eq: X-Hasura-User-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: manager
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: tenant_admin
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  update_permissions:
+  - role: user
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      filter:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - created_by:
+            _eq: X-Hasura-User-Id
+      check:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - created_by:
+            _eq: X-Hasura-User-Id
+  - role: manager
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - thiet_bi_id
+      - tieu_de
+      - mo_ta
+      - ngay_bao
+      - trang_thai
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  delete_permissions:
+  - role: tenant_admin
+    permission:
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: sua_chua
+  object_relationships:
+  - name: bao_hong
+    using:
+      manual_configuration:
+        remote_table:
+          schema: app_equipment_register
+          name: bao_hong
+        column_mapping:
+          tenant_id: tenant_id
+          bao_hong_id: id
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - bao_hong:
+            created_by:
+              _eq: X-Hasura-User-Id
+  - role: manager
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - id
+      - tenant_id
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - created_by
+      - created_by_name
+      - created_at
+      - updated_at
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  insert_permissions:
+  - role: user
+    permission:
+      columns:
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      check:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - bao_hong:
+            created_by:
+              _eq: X-Hasura-User-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: manager
+    permission:
+      columns:
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  - role: tenant_admin
+    permission:
+      columns:
+      - bao_hong_id
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      set:
+        tenant_id: X-Hasura-Tenant-Id
+        created_by: X-Hasura-User-Id
+        created_by_name: X-Hasura-User-Name
+  update_permissions:
+  - role: user
+    permission:
+      columns:
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      filter:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - bao_hong:
+            created_by:
+              _eq: X-Hasura-User-Id
+      check:
+        _and:
+        - tenant_id:
+            _eq: X-Hasura-Tenant-Id
+        - bao_hong:
+            created_by:
+              _eq: X-Hasura-User-Id
+  - role: manager
+    permission:
+      columns:
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - noi_dung
+      - ngay_sua
+      - chi_phi
+      - custom
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+      check:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  delete_permissions:
+  - role: tenant_admin
+    permission:
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: thiet_bi_theo_tinh_trang
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - tenant_id
+      - tinh_trang
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: manager
+    permission:
+      columns:
+      - tenant_id
+      - tinh_trang
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - tenant_id
+      - tinh_trang
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: tong_gia_tri_thiet_bi
+  select_permissions:
+  - role: user
+    permission:
+      columns:
+      - tenant_id
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: manager
+    permission:
+      columns:
+      - tenant_id
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - tenant_id
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: bao_hong_theo_thang
+  select_permissions:
+  - role: manager
+    permission:
+      columns:
+      - tenant_id
+      - month
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - tenant_id
+      - month
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+- table:
+    schema: app_equipment_register
+    name: chi_phi_sua_trung_binh
+  select_permissions:
+  - role: manager
+    permission:
+      columns:
+      - tenant_id
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
+  - role: tenant_admin
+    permission:
+      columns:
+      - tenant_id
+      - value
+      filter:
+        tenant_id:
+          _eq: X-Hasura-Tenant-Id
