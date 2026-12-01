@@ -146,6 +146,7 @@ describe("hợp đồng", () => {
       scope: null,
       decision: null,
       evidence: null,
+      explanation: null,
     };
     const dataOutcomes = { data: true, refused: true } satisfies Record<DataAnswer["outcome"], true>;
     const refusers = { model: true, guard: true, hasura: true, rules: true } satisfies Record<

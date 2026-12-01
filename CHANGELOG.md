@@ -16,6 +16,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Người dùng" cho quản trị đơn vị: tạo tài khoản với mật khẩu tạm hiện một lần, gán vai trò, khóa, đặt mật
   khẩu tạm, chỉ cho tài khoản của đơn vị mình; danh bạ người dùng theo đơn vị, bảng tin hiện tên người chưa xác nhận.
   Bản cài cũ chạy `make env`, `make up`, `make seed` ([ADR 0097](docs/adr/0097-unit-user-admin.md)).
+- Trợ lý hỏi dữ liệu theo ý định có thêm một đoạn giải thích của mô hình dưới câu theo mẫu, chỉ hiện khi mọi số và tên
+  trong đoạn có trong câu trả lời; tắt bằng `ASSISTANT_EXPLAIN=off`. Gói giữ dữ liệu cần bảo vệ không gửi dòng ra API
+  mô hình ngoài ([ADR 0100](docs/adr/0100-verified-data-explanation.md)).
 - Trợ lý hỏi dữ liệu theo ý định, bật bằng `ASSISTANT_DATA_MODE=intents`: mô hình chỉ dịch câu hỏi, bộ luật trong mã
   trả lời kèm dòng phạm vi đứng đầu, hỏi lại hay từ chối; nhật ký ghi ý định và mã luật. Mặc định chưa đổi
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md)).

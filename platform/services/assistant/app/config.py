@@ -159,6 +159,9 @@ class Settings:
     data_mode: str
     # Luật T1 của ADR 0084: dịch câu hỏi hai lần, lệch nhau thì hỏi lại. Tắt mặc định (`off`).
     intent_twice: bool
+    # Lời giải thích của mô hình sau câu trả lời theo ý định (ADR 0100); chỉ chạy ở chế độ `intents`. Bật mặc
+    # định (`on`); `off` chỉ trả câu theo mẫu và không gọi mô hình lần thứ hai.
+    explain: bool
     # Thư mục contracts/ gắn chỉ đọc (compose.yaml): bản mô tả, ví dụ và schema để soạn và kiểm bản nháp.
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
@@ -203,6 +206,7 @@ settings = Settings(
     embed_query_timeout=_optional_number("ASSISTANT_EMBED_TIMEOUT_SECONDS", 10),
     data_mode=_choice("ASSISTANT_DATA_MODE", ("graphql", "intents")),
     intent_twice=_choice("ASSISTANT_INTENT_TWICE", ("off", "on")) == "on",
+    explain=_choice("ASSISTANT_EXPLAIN", ("on", "off")) == "on",
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
 )

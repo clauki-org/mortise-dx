@@ -270,10 +270,11 @@
 
 # Lớp ngữ nghĩa của gói cho trợ lý hỏi dữ liệu (ADR 0084): thực thể, số đo, chiều lọc và tập dòng theo vai trò của gói
 # đang bật ở tenant của người hỏi; không có dòng dữ liệu. View đã bỏ gói tắt và gói chưa cài, nên quyền chỉ còn lọc
-# theo tenant. Trợ lý đọc bằng token người hỏi rồi tự lọc theo vai trò trong token.
+# theo tenant. Trợ lý đọc bằng token người hỏi rồi tự lọc theo vai trò trong token; `protected_data` cho trợ lý biết
+# không gửi dòng của gói ra API mô hình ngoài (ADR 0100).
 - table: { schema: platform, name: semantic_layers }
   select_permissions:
     - role: user
       permission:
-        columns: [tenant_id, app, layer]
+        columns: [tenant_id, app, layer, protected_data]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }

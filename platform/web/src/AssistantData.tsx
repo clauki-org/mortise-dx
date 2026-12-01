@@ -11,6 +11,7 @@
 import { Alert, Box, Button, Code, Group, Loader, Stack, Table, Text, Textarea, Title } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { ExplanationNote } from "./AssistantExplanation";
 import {
   askData,
   type Cell,
@@ -115,6 +116,7 @@ export function DataResult({ answer }: { answer: DataAnswer }) {
     <Stack>
       {/* Câu theo mẫu của ADR 0084, dòng phạm vi đứng đầu; chữ của dịch vụ, không của mô hình. */}
       {answer.answer && <Text style={{ whiteSpace: "pre-line" }}>{answer.answer}</Text>}
+      {answer.explanation && <ExplanationNote explanation={answer.explanation} />}
       {answer.outcome === "refused" ? (
         <Refusal answer={answer} />
       ) : (

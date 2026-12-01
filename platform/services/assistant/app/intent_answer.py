@@ -5,7 +5,7 @@
 # định, nút hỏi lại, và câu trả lời theo mẫu mở đầu bằng dòng phạm vi. Dòng phạm vi lấy từ tập dòng của vai
 # trò mà luật đã chọn để chạy câu và từ số dòng thật, không từ ý định của mô hình: mô hình dịch sai tập dòng
 # thì câu trả lời vẫn nói đúng nó là phần nào. Số đo dưới ngưỡng `min_group_size` (E4) thành K2, chạm trần số
-# dòng (E3) thì không nói số. Không gọi mô hình: lời giải thích của mô hình là bước sau (#322).
+# dòng (E3) thì không nói số. Không gọi mô hình: lời giải thích của mô hình thêm sau ở explain.py (ADR 0100).
 
 import re
 

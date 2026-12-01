@@ -28,13 +28,15 @@ export type DataAnswer = {
   model: ModelInfo | null;
   attempts: number | null;
   refused_by: "model" | "guard" | "hasura" | "rules" | null;
-  // Bốn trường dưới chỉ có giá trị khi dịch vụ chạy ASSISTANT_DATA_MODE=intents (ADR 0084). Dịch vụ luôn gửi
+  // Năm trường dưới chỉ có giá trị khi dịch vụ chạy ASSISTANT_DATA_MODE=intents (ADR 0084, ADR 0100). Dịch vụ luôn gửi
   // (null ở chế độ khác); để tùy chọn ở đây cho dữ liệu kiểm thử của câu mẫu khỏi phải ghi lại. Giao diện chỉ hiện câu
   // theo mẫu và lời từ chối; nút hỏi lại và căn cứ là việc của #321.
   answer?: string | null;
   scope?: string | null;
   decision?: IntentDecision | null;
   evidence?: IntentEvidence | null;
+  // Lời giải thích của mô hình, chỉ có khi qua bước kiểm (ADR 0100).
+  explanation?: Explanation | null;
 };
 
 export type Rowset = "assigned_to_me" | "whole_unit" | "child_units" | "shared_with_unit";
@@ -45,6 +47,7 @@ export type IntentDecision = {
   choices: { label: string; pin: IntentPin }[];
   askable: string[];
 };
+export type Explanation = { text: string; numbers: string[]; names: string[] };
 export type IntentEvidence = { entity: string; rowset: Rowset; measure: string | null; filters: string[] };
 
 export type Citation = {

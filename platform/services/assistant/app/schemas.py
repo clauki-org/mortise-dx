@@ -153,7 +153,10 @@ class IntentDecision(BaseModel):
     kind: Literal["answer", "K1", "K2", "K3"] = Field(
         description="answer: trả lời; K1: hỏi lại kèm nút; K2: ngoài phạm vi tài khoản; K3: chưa hỗ trợ"
     )
-    codes: list[str] = Field(description="Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4")
+    codes: list[str] = Field(
+        description="Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4; với câu trả lời có dữ liệu thêm X "
+        "khi lời giải thích qua bước kiểm, hay mã đã chặn nó (X0 tới X5, ADR 0100)"
+    )
     choices: list[IntentChoice] = Field(description="Nút hỏi lại của K1; rỗng với loại khác")
     askable: list[str] = Field(description="Điều hỏi được, sinh từ lớp ngữ nghĩa; chỉ có ở K3")
 
@@ -163,6 +166,16 @@ class IntentEvidence(BaseModel):
     rowset: Rowset = Field(description="Tập dòng đã đọc, theo vai trò mà luật chọn, không theo mô hình")
     measure: str | None = Field(description="Nhãn số đo; null khi trả danh sách")
     filters: list[str] = Field(description="Điều kiện lọc đã áp, dạng `nhãn: giá trị`")
+
+
+class Explanation(BaseModel):
+    """Lời giải thích của mô hình đã qua bước kiểm X1 tới X5 (ADR 0100)."""
+
+    text: str = Field(
+        description="Một đoạn ngắn, chữ của mô hình; mọi số và tên trong đoạn có trong câu trả lời"
+    )
+    numbers: list[str] = Field(description="Các số đoạn nhắc tới, đúng chữ trong đoạn")
+    names: list[str] = Field(description="Các tên riêng (cụm viết hoa) đoạn nhắc tới")
 
 
 class DataAnswer(BaseModel):
@@ -195,7 +208,7 @@ class DataAnswer(BaseModel):
         "hình viết, Hasura từ chối câu đã qua guard, hay bộ luật của ADR 0084 (chế độ intents); null khi có "
         "dữ liệu và với câu mẫu",
     )
-    # Bốn trường dưới chỉ có giá trị ở chế độ ASSISTANT_DATA_MODE=intents (ADR 0084).
+    # Năm trường dưới chỉ có giá trị ở chế độ ASSISTANT_DATA_MODE=intents (ADR 0084, ADR 0100).
     answer: str | None = Field(
         default=None, description="Câu trả lời theo mẫu, dòng phạm vi đứng đầu; null khi từ chối"
     )
@@ -203,6 +216,11 @@ class DataAnswer(BaseModel):
     decision: IntentDecision | None = Field(default=None, description="Loại quyết định và mã luật")
     evidence: IntentEvidence | None = Field(
         default=None, description="Căn cứ của câu trả lời; null khi từ chối"
+    )
+    explanation: Explanation | None = Field(
+        default=None,
+        description="Lời giải thích của mô hình sau câu theo mẫu, chỉ có khi qua bước kiểm (ADR 0100); null "
+        "khi tắt, khi gói giữ dữ liệu cần bảo vệ mà mô hình là API ngoài, hay khi không qua",
     )
 
 
