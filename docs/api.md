@@ -432,6 +432,36 @@ curl -fsS -X POST "http://localhost:9080/v1/files?name=bien-ban.pdf" \
 Trạng thái tệp: `clean` là đã quét trước khi lưu, không thấy mã độc; `unscanned` là tệp tải lên trước khi có bước
 quét. Quét chỉ bắt mã độc đã có mẫu; giới hạn ở [ADR 0010](adr/0010-upload-malware-scan.md).
 
+## Kho dữ liệu: `/v1/lake`
+
+Hợp đồng đầy đủ: [`contracts/lake-api.openapi.json`](../contracts/lake-api.openapi.json). `lake-api` đọc bảng tổng hợp
+và dòng gốc đã lưu trữ từ tệp Parquet của kho lạnh, chỉ đọc, theo tenant trong token
+([ADR 0095](adr/0095-lakehouse-aggregates-and-cold-reader.md)). Không nhận câu SQL, không có tham số chọn tenant.
+
+| Phương thức | Đường dẫn | Việc |
+|---|---|---|
+| `GET` | `/v1/lake/catalog` | Bảng tổng hợp người gọi đọc được, đơn vị con (khi có `rollup_reader`), có đọc được dòng gốc không |
+| `GET` | `/v1/lake/aggregates/{bảng}` | Dòng của `readings_daily`, `closed_monthly` hay `audit_daily`; `scope=own` (mặc định) hay `children`, `from`, `to` (ngày, mặc định 365 ngày tới hôm nay); tối đa 5000 dòng, `truncated` báo bị cắt |
+| `GET` | `/v1/lake/archive/sources` | Nguồn có dòng gốc đã lưu trữ: `readings`, `closed:<gói>/<bảng>`; chỉ `tenant_admin` |
+| `GET` | `/v1/lake/archive/rows` | Một trang dòng gốc của đơn vị mình (`source`, `page`, `size` 1–100), mỗi dòng có `row_hash` và `row_ok`; chỉ `tenant_admin` |
+| `GET` | `/v1/lake/archive/files/{id}/check` | Đọc lại một tệp đã lưu trữ có dòng của đơn vị, so SHA-256 và băm từng dòng; chỉ `tenant_admin` |
+
+```bash
+curl -fsS "http://localhost:9080/v1/lake/aggregates/readings_daily?from=2026-11-01&to=2026-11-30" \
+  -H "Authorization: Bearer $TOKEN"
+curl -fsS "http://localhost:9080/v1/lake/aggregates/closed_monthly?scope=children" -H "Authorization: Bearer $LEADER"
+```
+
+| Mã trả về | Khi nào |
+|---|---|
+| `400` | `scope` hay `source` sai dạng, `from` sau `to` |
+| `403` | `scope=children` mà không có `rollup_reader`; `audit_daily` hay dòng gốc mà không có `tenant_admin` |
+| `404` | Bảng tổng hợp không có; tệp không có hay không có dòng của đơn vị (cùng một lời) |
+| `503` | Không đọc được CSDL hay tệp trong kho lạnh |
+
+Nguồn có dòng riêng (`core.audit_concealed`) trả `row: null`: thấy khóa, thời điểm, băm và kết quả kiểm, không thấy nội
+dung.
+
 ## Dữ liệu thiết bị: `/v1/context`
 
 Hợp đồng đầy đủ: [`contracts/context-api.openapi.json`](../contracts/context-api.openapi.json). Lớp `context-api` đứng

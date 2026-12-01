@@ -2,9 +2,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Cấu hình đọc từ biến môi trường do compose.yaml truyền vào; thiếu biến bắt buộc thì dừng ngay. Tuổi dữ liệu
-# và giờ chạy theo lịch (ADR 0087) có mặc định trong compose.yaml, đổi trong .env.
+# và giờ chạy theo lịch (ADR 0087), múi giờ của bảng tổng hợp (ADR 0095) có mặc định trong compose.yaml, đổi
+# trong .env.
 
 import os
+import re
 from dataclasses import dataclass
 
 
@@ -22,6 +24,15 @@ def _days(name: str) -> int:
     return int(value)
 
 
+def _offset(name: str) -> int:
+    value = _required(name)
+    if not re.fullmatch(r"-?[0-9]{1,2}", value) or not -12 <= int(value) <= 14:
+        raise SystemExit(
+            f"{name} phải là số giờ lệch so với UTC, từ -12 tới 14, nhận: {value}; sửa trong .env."
+        )
+    return int(value)
+
+
 @dataclass(frozen=True)
 class Settings:
     db_host: str
@@ -36,6 +47,7 @@ class Settings:
     audit_days: int
     readings_days: int
     schedule_at: str
+    lake_utc_offset: int
 
 
 def load() -> Settings:
@@ -52,4 +64,5 @@ def load() -> Settings:
         audit_days=_days("COLD_AUDIT_DAYS"),
         readings_days=_days("COLD_READINGS_DAYS"),
         schedule_at=_required("COLD_SCHEDULE_AT"),
+        lake_utc_offset=_offset("COLD_LAKE_UTC_OFFSET"),
     )

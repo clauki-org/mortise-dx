@@ -73,7 +73,7 @@ năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ
 | Ít nhất một ứng dụng có giao diện ở Tầng 2 | Đã chạy | `make e2e`, `make web-check` |
 | [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo kèm email và thông báo đẩy của trình duyệt theo lựa chọn của từng người (demo gửi vào Mailpit tại chỗ), ba gói văn phòng: "Giao việc" (Kanban, kéo thẻ là nhận việc), "Bảng tin nội bộ" (tin phải đọc, mỗi người xác nhận một lần, sổ tay), "Ổ đĩa đơn vị" (thư mục, bản hiệu lực, quét mã độc); giao diện dùng được trên điện thoại và cài được lên màn hình chính theo thương hiệu của bản cài, cần HTTPS ([ADR 0090](docs/adr/0090-installable-web-app.md)); mất mạng chỉ hiện trang báo, không làm việc ngoại tuyến. Chưa có: trao đổi hai chiều, danh bạ người dùng | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `notification-settings.spec.ts`, `tasks-app.spec.ts`, `bulletin.spec.ts`, `drive.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại; `pwa.spec.ts`), smoke ba gói, `make smoke` (một email trong Mailpit khi chạy `make mail-up`) |
 | [P] Quy trình số: lập hồ sơ từ một dòng danh mục, bốn mắt, bảng phân cấp, tin công khai và đăng ký nhận, theo dõi hồ sơ, niêm phong bằng băm; chỉnh trang và trường tùy chỉnh trên giao diện. Chưa có: thanh toán, hóa đơn, nhân sự, trình thiết kế biểu mẫu và BPMN trực quan (biểu mẫu, BPMN vẫn là tệp) | Một phần | `make e2e` (`record.spec.ts`, `notices.spec.ts`, `cases.spec.ts`, `edit-mode.spec.ts`), `make smoke` (`core-sealed`) |
-| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn, trang "Nhật ký thay đổi" có nút kiểm chuỗi băm. Chưa có: kho dữ liệu tổng hợp (lakehouse), màn hình đọc dữ liệu lạnh | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`, `audit.spec.ts`) |
+| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn, trang "Nhật ký thay đổi" có nút kiểm chuỗi băm; trang "Kho dữ liệu": số tổng hợp theo ngày, tháng dựng mỗi đêm từ kho lạnh và CSDL, tỉnh xem số của các xã, quản trị đơn vị đọc dòng gốc đã lưu trữ kèm kiểm băm ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)). Chưa có: bảng tổng hợp do gói khai | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`, `audit.spec.ts`), `make test` (`test_lake.py`, `test_api.py` của cold-archive) |
 | [I] Trí tuệ số: trợ lý hỏi văn bản trả lời bằng câu trích nguyên văn đã kiểm, từ chối khi không đủ căn cứ; trợ lý hỏi dữ liệu chạy câu GraphQL chỉ đọc qua guard bằng quyền người hỏi; có lượt đo. Tìm kết hợp từ khóa và véc-tơ (pgvector, bge-m3) trong quyền người hỏi viết xong, bật bằng `.env`; đo bước tìm ngày 2026-11-29, mặc định vẫn là từ khóa ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)). Nhận dạng chữ (OCR) ảnh và PDF scan tải lên bằng Tesseract tiếng Việt tại chỗ, profile `ocr`: nhãn "Đã nhận dạng chữ" trên tệp, trợ lý trích nguyên văn từ chữ nhận dạng và ghi rõ nguồn đó ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)); chưa đo trên văn bản scan thật. Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt theo ngày và kết quả, lý do, mô hình, thời gian, không có câu hỏi ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)) | Một phần | `make e2e` (`assistant.spec.ts`, `assistant-data.spec.ts`, `assistant-runs.spec.ts`), `make test` (gồm Tesseract thật trên ảnh và PDF vẽ lúc kiểm), `make smoke` (tìm theo nghĩa không trả đoạn của tenant khác; nhận dạng chữ khi chạy `make ocr-up`); lượt đo ngày 2026-11-28: [docs/assistant-eval.md](docs/assistant-eval.md) |
 | Nguyên lý tách dữ liệu theo vòng đời: mỗi đêm nhật ký cũ, bản ghi đã đóng theo khai báo của gói và số đo thiết bị cũ xuất sang Parquet (kho lạnh) có kiểm băm, truy vấn gộp nóng và lạnh bằng DuckDB ([ADR 0087](docs/adr/0087-scheduled-cold-archive.md)). Nhật ký bị xóa khỏi CSDL sau khi kiểm; bản ghi đã đóng chỉ khi gói khai; số đo vẫn ở lại Scorpio. Lịch và bài smoke của nó chưa chạy trên lõi thật | Một phần | `make smoke`, `make test`, `make cold-run`, `make cold-verify`, `make cold-query` |
 | Nguyên lý hội tụ IT/OT: số đo qua MQTT → NGSI-LD → luật ngưỡng của gói mở hồ sơ BPMN cho đúng đơn vị; cả hai gói ngành dùng (độ ẩm kho lưu trữ, sản lượng thấp). Chạy với thiết bị giả lập | Đã chạy | `make smoke` (bộ giả lập, luật mẫu), smoke gói `facilities-commune` và `field-ops` |
@@ -124,6 +124,7 @@ make e2e     # kịch bản demo trên trình duyệt (cần Node và hai gói: 
 | `http://localhost:9080/v1/workflow/...` | API quy trình, bắt buộc token |
 | `http://localhost:9080/v1/files` | API tệp, bắt buộc token |
 | `http://localhost:9080/v1/context/entities` | Dữ liệu thiết bị (NGSI-LD), chỉ đọc, bắt buộc token |
+| `http://localhost:9080/v1/lake/catalog` | Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ, chỉ đọc, bắt buộc token |
 | `http://localhost:9080/v1/assistant/questions` | Trợ lý hỏi văn bản, bắt buộc token; trả lời cần bật profile `ai` hay khai API |
 | `http://localhost:9080/v1/assistant/data-queries` | Trợ lý hỏi dữ liệu: câu GraphQL chỉ đọc qua guard, bắt buộc token; không cần mô hình |
 | `http://localhost:9080/v1/assistant/package-drafts` | Trợ lý soạn bản nháp cấu hình gói, chỉ quản trị đơn vị; cần mô hình, nên dùng API ([ADR 0071](docs/adr/0071-package-config-drafts.md)) |
@@ -253,6 +254,7 @@ Tầng 1  APISIX (cổng duy nhất, kiểm JWT, giới hạn tần suất)
           ├─ workflow-api → Flowable  quy trình BPMN theo tenant và vai trò
           ├─ files-api → SeaweedFS    tệp theo tenant, giới hạn cỡ, quét mã độc (ClamAV)
           ├─ context-api → Scorpio    dữ liệu thiết bị theo NGSI-LD, chỉ đọc, theo tenant
+          ├─ lake-api → kho lạnh      bảng tổng hợp và dòng đã lưu trữ (Parquet, DuckDB), chỉ đọc, theo tenant
           │    ↑ iot-bridge ← Mosquitto (MQTT, mạng ot riêng) ← thiết bị
           │      └→ workflow-api khi số đo vượt ngưỡng (luật của gói)
           ├─ PostgreSQL dữ liệu có cấu trúc (+ pgvector)
@@ -283,7 +285,7 @@ trong repo: [ADR 0003](docs/adr/0003-three-tier-layout.md) và [AGENTS.md](AGENT
 | Lớp đọc dữ liệu thiết bị (tự viết) | Python 3.13, FastAPI, HTTPX, PyJWT, OpenTelemetry | khóa trong `core/context-api/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 / MPL-2.0 (certifi) |
 | Cầu nối MQTT sang NGSI-LD (tự viết) | Python 3.13, paho-mqtt, HTTPX, pg8000 | khóa trong `core/iot-bridge/uv.lock` | Python-2.0.1 / EPL-2.0 / EDL-1.0 (paho-mqtt) / BSD-3-Clause / MIT / MIT-0 / Apache-2.0 / MPL-2.0 (certifi) |
 | Truy vấn kho lạnh ([ADR 0014](docs/adr/0014-cold-audit-archive.md)) | DuckDB | 2.0.0 | MIT |
-| Công cụ kho lạnh (tự viết) | Python 3.13, DuckDB, pg8000, boto3 | khóa trong `core/cold-archive/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 |
+| Công cụ kho lạnh và lake-api (tự viết) | Python 3.13, DuckDB, pg8000, boto3, FastAPI, PyJWT | khóa trong `core/cold-archive/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 |
 | Chạy mô hình ngôn ngữ tại chỗ, tùy chọn: profile `ai` ([ADR 0021](docs/adr/0021-document-assistant.md)) | Ollama | 0.40.16 | MIT |
 | Mô hình ngôn ngữ, tải khi `make ai-up` | Qwen3.5 4B | digest trọng số ghim trong `core/ollama/models.txt` | Apache-2.0 |
 | Mô hình embedding cho tìm theo nghĩa, tải khi `make ai-up` ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)) | BGE-M3 (`bge-m3:567m`) | digest trọng số ghim trong `core/ollama/models.txt` | MIT |
@@ -334,7 +336,8 @@ core/                 Tầng 1: cấu hình lõi và dịch vụ tự viết c�
   context-api/        đọc dữ liệu thiết bị trước Scorpio (Python)
   iot-bridge/         nhận số đo qua MQTT, ghi vào Scorpio, mở hồ sơ khi vượt ngưỡng (Python)
   mosquitto/          cấu hình Mosquitto
-  cold-archive/       xuất nhật ký, dữ liệu đã đóng, số đo cũ sang kho lạnh theo lịch, truy vấn bằng DuckDB (Python)
+  cold-archive/       xuất nhật ký, dữ liệu đã đóng, số đo cũ sang kho lạnh theo lịch, bảng tổng hợp, truy vấn bằng
+                      DuckDB; lake-api đọc chúng qua cổng (Python)
   ollama/             mô hình Ollama tải về, ghim theo digest trọng số
   observability/      cấu hình giám sát: Prometheus, Loki, Alloy, blackbox, Jaeger, nguồn dữ liệu và dashboard Grafana
   workflow/fixtures/  quy trình mẫu chỉ dùng để kiểm thử lõi

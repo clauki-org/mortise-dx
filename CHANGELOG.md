@@ -16,6 +16,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Che dữ liệu cá nhân theo vai trò: danh mục cơ sở có điện thoại liên hệ, lãnh đạo và quản trị xã thấy đủ số, cán bộ
   thấy `09** *** 678` trên danh sách, chi tiết và tệp xuất; trợ lý và API không trả bản gốc cho cán bộ. Gói đã cài chạy lại `make app-install`
   ([ADR 0094](docs/adr/0094-personal-data-masking.md)).
+- Trang "Kho dữ liệu": số tổng hợp theo ngày, tháng (số đo thiết bị, bản ghi đã đóng, thay đổi dữ liệu) dựng mỗi đêm từ
+  kho lạnh và CSDL; tỉnh xem số của các xã, quản trị đơn vị đọc dòng gốc đã lưu trữ kèm kiểm băm. API mới `/v1/lake`
+  ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
   trả lời ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)).

@@ -100,6 +100,14 @@ như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
 
 ![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](img/nguon-du-lieu.png)
 
+## Kho dữ liệu
+
+Trang "Kho dữ liệu" (nhóm "Chung" trên menu) hiện số tổng hợp theo ngày, theo tháng của đơn vị, kể cả tháng đã chuyển
+sang kho lạnh: số đo thiết bị (số lần đo, nhỏ nhất, trung bình, lớn nhất mỗi ngày) và số bản ghi đã đóng mỗi tháng.
+Chọn bảng và khoảng ngày; trang vẽ biểu đồ cột và bảng số. Tài khoản đọc tổng hợp của đơn vị con (ví dụ `leader.tinh`)
+chọn thêm "Phạm vi: Các đơn vị con" để thấy số của từng xã cạnh nhau. Số được dựng mỗi đêm, nên số của hôm nay có từ
+ngày mai ([ADR 0095](../adr/0095-lakehouse-aggregates-and-cold-reader.md)).
+
 ## Biểu mẫu
 
 Biểu mẫu tạo mới không nằm trên menu: mở bằng nút ở đầu danh sách hay trang theo dõi liên quan. Ví dụ ở ứng dụng

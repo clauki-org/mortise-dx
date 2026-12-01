@@ -59,6 +59,8 @@ scrape_configs:
         labels: {service: files-api}
       - targets: ["http://context-api:8000/healthz"]
         labels: {service: context-api}
+      - targets: ["http://lake-api:8000/healthz"]
+        labels: {service: lake-api}
       - targets: ["http://assistant:8000/healthz"]
         labels: {service: assistant}
       - targets: ["http://hasura:8080/healthz"]

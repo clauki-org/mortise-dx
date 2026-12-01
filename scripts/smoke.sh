@@ -1475,6 +1475,38 @@ again=$(cold run --audit-days 0 --readings-days 0 | grep '^{' || true)
 check "Lần chạy thứ hai không xuất lại dòng đã đóng nào" \
   "$(jq -s '[.[] | select(.source | contains("/")) | select(.source | startswith("readings/") | not) | .rows] | add // 0' \
     <<<"$again")" 0
+
+# Kho dữ liệu (ADR 0095): lần chạy trên đã dựng bảng tổng hợp sau khi xuất. Đọc qua cổng (/v1/lake) bằng token mới vì
+# token lấy đầu bài có thể đã hết hạn: user.a chỉ thấy số của xa-a, leader.tinh (rollup_reader) thấy số của đơn vị con,
+# user.b không thấy gì của xa-a và không đọc được đơn vị con; dòng gốc chỉ quản trị đơn vị đọc, băm tính lại khớp.
+check "Bảng tổng hợp dựng sau lần chạy, mọi bảng không lỗi" \
+  "$(jq -sc '[.[] | select(.source | startswith("lake.")) | .verified] | [length, all]' <<<"$report")" '[3,true]'
+lake="$base/v1/lake"
+span="from=$(date -u -d '-2 days' +%F)&to=$(date -u -d '+2 days' +%F)"
+lake_get() { curl -s -H "Authorization: Bearer $1" "$lake/$2"; }
+lake_a=$(lake_get "$(token user.a)" "aggregates/readings_daily?$span")
+check "Kho dữ liệu: user.a chỉ nhận số của xa-a, có thiết bị vừa đo" \
+  "$(jq -c --arg d "$cold_device" '[([.rows[].tenant_id] | unique), any(.rows[]; .entity_id == $d)]' <<<"$lake_a")" \
+  '[["xa-a"],true]'
+lake_leader=$(lake_get "$(token leader.tinh)" "aggregates/readings_daily?scope=children&$span")
+check "Kho dữ liệu: leader.tinh đọc số của đơn vị con, thiết bị vừa đo thuộc xa-a" \
+  "$(jq -c --arg d "$cold_device" '[([.rows[].tenant_id] | unique | . - ["xa-a", "xa-b", "xa-c"]),
+    ([.rows[] | select(.entity_id == $d) | .tenant_id] | unique)]' <<<"$lake_leader")" '[[],["xa-a"]]'
+user_b_lake=$(token user.b)
+check "Kho dữ liệu: user.b không nhận dòng nào của đơn vị khác" \
+  "$(lake_get "$user_b_lake" "aggregates/readings_daily?$span" | jq '[.rows[] | select(.tenant_id != "xa-b")] | length')" 0
+check "Kho dữ liệu: user.b không có rollup_reader thì không đọc được đơn vị con" \
+  "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $user_b_lake" \
+    "$lake/aggregates/readings_daily?scope=children")" 403
+check "Kho dữ liệu: cán bộ không đọc được dòng gốc đã lưu trữ" \
+  "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $(token user.a)" \
+    "$lake/archive/rows?source=readings")" 403
+admin_lake=$(token admin.a)
+raw=$(lake_get "$admin_lake" "archive/rows?source=readings&size=100")
+check "Kho dữ liệu: admin.a đọc lần đo đã lưu trữ của xa-a, băm tính lại khớp" \
+  "$(jq -c --arg d "$cold_device" '[.rows[] | select(.key | startswith($d)) | .row_ok] | unique' <<<"$raw")" '[true]'
+check "Kho dữ liệu: đọc lại tệp đã lưu trữ khớp SHA-256 và băm từng dòng" \
+  "$(lake_get "$admin_lake" "archive/files/$(jq '.files[0].id' <<<"$raw")/check" | jq -r .ok)" true
 sql -c "DELETE FROM core.cold_sources WHERE app = 'cold-smoke'; DROP SCHEMA app_cold_smoke CASCADE" >/dev/null
 
 exit $fail

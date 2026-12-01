@@ -58,6 +58,9 @@ const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng
 const AUDIT_LINK: MenuLink = { to: "/audit", label: "Nhật ký thay đổi", icon: "list" };
 // Giám sát trợ lý của đơn vị (ADR 0091), cũng cho mọi quản trị đơn vị; Hasura chỉ trả lượt của đơn vị trong token.
 const RUNS_LINK: MenuLink = { to: "/assistant-runs", label: "Giám sát trợ lý", icon: "chart" };
+// Kho dữ liệu (ADR 0095) cho mọi người có tenant: lake-api chỉ trả số tổng hợp của đơn vị trong token, thêm đơn vị con
+// cho rollup_reader và dòng gốc đã lưu trữ cho quản trị đơn vị.
+const LAKE_LINK: MenuLink = { to: "/lake", label: "Kho dữ liệu", icon: "chart" };
 
 const sharedGroup = (
   orgAdmin: boolean,
@@ -70,6 +73,7 @@ const sharedGroup = (
   label: "Chung",
   links: [
     ...SHARED_LINKS,
+    LAKE_LINK,
     ...(drafter ? [DRAFT_LINK] : []),
     ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),

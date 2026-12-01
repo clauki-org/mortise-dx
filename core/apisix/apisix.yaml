@@ -25,6 +25,10 @@ upstreams:
     type: roundrobin
     nodes:
       "context-api:8000": 1
+  - id: lake-api
+    type: roundrobin
+    nodes:
+      "lake-api:8000": 1
   - id: web
     type: roundrobin
     nodes:
@@ -206,6 +210,20 @@ routes:
     plugins:
       limit-count:
         count: 300
+        time_window: 60
+        key_type: var
+        key: http_authorization
+        rejected_code: 429
+
+  # Kho dữ liệu (lake-api, ADR 0095), chỉ đọc: bảng tổng hợp và dòng gốc đã lưu trữ, lọc theo tenant trong token.
+  - id: lake
+    uri: /v1/lake/*
+    methods: ["GET"]
+    upstream_id: lake-api
+    plugin_config_id: bearer-token
+    plugins:
+      limit-count:
+        count: 120
         time_window: 60
         key_type: var
         key: http_authorization

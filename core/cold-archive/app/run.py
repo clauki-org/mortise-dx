@@ -3,8 +3,9 @@
 #
 # Một lần chạy kho lạnh và vòng lặp theo lịch (ADR 0087). Một lần chạy làm ba việc theo thứ tự: nhật ký cũ hơn
 # COLD_AUDIT_DAYS (ADR 0014), từng nguồn dữ liệu nghiệp vụ đã đóng trong core.cold_sources, số đo thiết bị cũ
-# hơn COLD_READINGS_DAYS của từng tenant. Một nguồn lỗi không chặn các nguồn khác; mỗi lần chạy để lại một
-# dòng core.cold_runs với giờ bắt đầu, giờ kết thúc, số dòng và kết quả kiểm của từng nguồn.
+# hơn COLD_READINGS_DAYS của từng tenant; sau đó dựng lại bảng tổng hợp của kho dữ liệu (ADR 0095). Một nguồn
+# lỗi không chặn các nguồn khác; mỗi lần chạy để lại một dòng core.cold_runs với giờ bắt đầu, giờ kết thúc, số
+# dòng và kết quả kiểm của từng nguồn.
 #
 # Dịch vụ cold-scheduler (compose.yaml) chạy `schedule`: ngủ tới giờ COLD_SCHEDULE_AT (UTC) rồi chạy một lần,
 # mỗi lần một kết nối CSDL mới. Kết nối phải đóng sau mỗi lần: archive() giữ khóa advisory tới hết phiên,
@@ -19,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 import duckdb
 import pg8000
 
-from . import closed, readings, stores
+from . import closed, lake, readings, stores
 from .archive import Busy, archive
 from .archive import Mismatch as ChainMismatch
 from .config import Settings
@@ -33,6 +34,7 @@ SOURCE_ERRORS = (
     ChainMismatch,
     Busy,
     readings.ScorpioError,
+    lake.LakeError,
     duckdb.Error,
     pg8000.exceptions.DatabaseError,
     ValueError,
@@ -88,10 +90,22 @@ def passes(pg, duck, settings: Settings, now: datetime, days: dict[str, int | No
             f"readings/{tenant}",
             lambda t=tenant: readings.export(pg, duck, settings, t, upper, now),
         )
+    report += aggregates(pg, duck, settings, now)
     return report
 
 
-def run_once(settings: Settings, trigger: str, days: dict[str, int | None]) -> tuple[bool, list[dict]]:
+def aggregates(pg, duck, settings: Settings, now: datetime) -> list[dict]:
+    """Bảng tổng hợp (ADR 0095), dựng sau khi xuất để có cả dữ liệu vừa chuyển sang kho lạnh."""
+    report: list[dict] = []
+    for name in lake.AGGREGATES:
+        guarded(report, f"lake.{name}", lambda n=name: lake.build(pg, duck, settings, n, now))
+    return report
+
+
+def run_once(
+    settings: Settings, trigger: str, days: dict[str, int | None], only_lake: bool = False
+) -> tuple[bool, list[dict]]:
+    """Một lần chạy; only_lake chỉ dựng lại bảng tổng hợp, không xuất hay xóa gì (make lake-build)."""
     pg = stores.postgres(settings)
     try:
         # Hai lần chạy cùng lúc sẽ cùng đọc một mốc số đo và ghi hai tệp trùng nhau.
@@ -100,7 +114,8 @@ def run_once(settings: Settings, trigger: str, days: dict[str, int | None]) -> t
         stores.ensure_bucket(settings)
         duck = stores.duck(settings)
         run_id = pg.run("INSERT INTO core.cold_runs (trigger) VALUES (:t) RETURNING id", t=trigger)[0][0]
-        report = passes(pg, duck, settings, datetime.now(UTC), days)
+        now = datetime.now(UTC)
+        report = aggregates(pg, duck, settings, now) if only_lake else passes(pg, duck, settings, now, days)
         ok = all(entry["verified"] is not False for entry in report)
         pg.run(
             "UPDATE core.cold_runs SET finished_at = now(), ok = :o, report = CAST(:r AS jsonb) "
