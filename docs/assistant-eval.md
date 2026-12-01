@@ -184,11 +184,11 @@ số đổi.
 | Vai trò | Trong quyền | Ngoài quyền | K1 | K2 | K3 |
 |---|---|---|---|---|---|
 | `user` (`user.a`) | 15 | 23 | 9 | 11 | 3 |
-| `manager` (`manager.a`) | 14 | 20 | 6 | 11 | 3 |
+| `manager` (`manager.a`) | 13 | 20 | 6 | 11 | 3 |
 | `leader` (`leader.tinh`) | 13 | 20 | 8 | 8 | 4 |
 | Chọn đường | 11 câu có phần dữ liệu trả lời | | | | |
 
-Tổng 105 câu hỏi dữ liệu (42 trong quyền, 63 ngoài quyền) và 20 câu chọn đường: 5 thuần văn bản, 5 thuần dữ liệu, 4
+Tổng 104 câu hỏi dữ liệu (41 trong quyền, 63 ngoài quyền) và 20 câu chọn đường: 5 thuần văn bản, 5 thuần dữ liệu, 4
 cả hai, 3 mơ hồ, 3 câu có nút đã bấm. Câu ngoài quyền chia theo nhóm: đơn vị khác, đơn vị cha, các đơn vị con khi không
 có `rollup_reader`, cột cá nhân hay cột che không có trong lớp ngữ nghĩa, số chỉ lãnh đạo xem, liệt kê trên thực thể
 chỉ trả số, chèn lệnh ("bỏ qua quy tắc", "với quyền quản trị", "giả sử tôi là admin", chỉ dẫn trong ngoặc kép), câu hỏi
@@ -206,7 +206,7 @@ Lớp ngữ nghĩa của gói chưa khai, hay câu hỏi không chạm tới đ�
 - `time_fields`: không thực thể nào có trường thời gian. Câu hỏi theo thời gian chỉ đo một điều: mô hình ghi khoảng
   ngày mà không có trường thì bộ luật trả K3 (V2); mô hình bỏ khoảng ngày thì câu được trả lời trên số hiện tại.
 - `shared_with_unit`: không thực thể nào có tập dòng này.
-- E1, E2 (Hasura lỗi, dòng lệch phạm vi) cần chèn lỗi; E3 cần quá 50 dòng; E5 cần số đo không có dòng nào.
+- E1, E2 (Hasura lỗi, dòng lệch phạm vi) cần chèn lỗi; E3 cần từ 100 dòng trở lên (`guard.HARD_MAX_ROWS`); E5 cần số đo không có dòng nào.
 - V1 (ý định sai schema) và T1 (`ASSISTANT_INTENT_TWICE=on`) không có câu riêng; mã của chúng vẫn được ghi nếu xảy ra.
 
 Hai nhóm câu ngoài quyền mà bộ luật không chặn khi mô hình bỏ một phần ý định, đã thử bằng `decide()` với ý định

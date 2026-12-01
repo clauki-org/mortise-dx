@@ -242,7 +242,8 @@ W1 nay xét câu hỏi bằng `asks_whole_unit` (`platform/services/assistant/ap
 
 - Từ mở rộng đi liền từ gọi đơn vị ("toàn xã", "cả xã", "toàn bộ xã", "tất cả các xã") luôn là câu đòi cả đơn vị.
 - Không có cụm đó mà câu tự thu hẹp về phần của người hỏi ("tôi phụ trách", "mình quản lý", "của tôi", "giao cho
-  tôi") thì không xét W1.
+  tôi") thì không xét W1. "của tôi", "của mình" đứng ngay sau từ gọi đơn vị ("xã của mình") là cả đơn vị, không
+  phải phần được giao.
 - Còn lại, "tất cả" hay "toàn bộ" chỉ tính khi câu có cụm chỉ cả đơn vị: "của xã", "trong xã", "thuộc xã", "xã mình",
   "xã này". "Liệt kê tất cả cơ sở" không có cụm nào nên được trả lời; dòng phạm vi vẫn nói "không phải toàn xã".
 

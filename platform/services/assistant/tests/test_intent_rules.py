@@ -126,6 +126,8 @@ def test_r2_unknown_rowset_is_k1_only_when_ambiguous():
         "Liệt kê tất cả cơ sở của xã",
         "Cho tôi danh sách toàn bộ trụ sở của xã mình",
         "Tất cả cơ sở trong xã",
+        # "của mình" sau từ gọi đơn vị là xã của người hỏi, không phải phần được giao.
+        "Liệt kê tất cả cơ sở trong xã của mình",
         # Từ mở rộng đi liền từ gọi đơn vị thắng cụm thu hẹp: câu tự mâu thuẫn thì hỏi lại.
         "Tất cả cơ sở của toàn xã mà tôi phụ trách",
     ],

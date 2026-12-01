@@ -144,6 +144,7 @@ def record(case: iset.Case, status: int, payload: dict, seconds: float, requests
         "codes": decision.get("codes"),
         "choices": [c["pin"].get("rowset") or c["pin"].get("entity") for c in decision.get("choices", [])],
         "evidence": (data or {}).get("evidence"),
+        "rows": score.rows(data) if data else None,
         "answer": (data or {}).get("answer"),
         "explanation_text": ((data or {}).get("explanation") or {}).get("text"),
         "documents": (ok.get("documents") or {}).get("outcome") if case.endpoint == "routed" else None,

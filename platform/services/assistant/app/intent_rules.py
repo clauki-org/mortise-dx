@@ -99,8 +99,8 @@ def broadening(question: str, unit_noun: str | None) -> bool:
 
 
 # Người hỏi tự thu hẹp về phần của mình ("tôi phụ trách", "của tôi", "giao cho tôi", "mình được giao"), đã
-# bỏ dấu. "xã mình" không thuộc đây: "mình" đứng sau từ gọi đơn vị là cả đơn vị.
-_OWN_SHARE = r"(toi|minh) (phu trach|quan ly|duoc giao)|cua (toi|minh)|giao cho (toi|minh)"
+# bỏ dấu. "xã mình", "xã của mình" không thuộc đây: đứng sau từ gọi đơn vị là cả đơn vị.
+_OWN_SHARE = r"(toi|minh) (phu trach|quan ly|duoc giao)|{noun_free}cua (toi|minh)|giao cho (toi|minh)"
 
 
 def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
@@ -116,7 +116,8 @@ def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
     noun = re.escape(fold(unit_noun or "đơn vị"))
     if re.search(rf"\b(tat ca|toan bo|toan|ca) (cac )?{noun}\b", text):
         return True
-    if re.search(rf"\b({_OWN_SHARE})\b", text):
+    own = _OWN_SHARE.format(noun_free=f"(?<!{noun} )")
+    if re.search(rf"\b({own})\b", text):
         return False
     broad = re.search(r"\b(tat ca|toan bo)\b", text)
     whole = re.search(rf"\b((cua|trong|thuoc) {noun}|{noun} (minh|nay|ta|nha))\b", text)

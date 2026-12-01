@@ -21,7 +21,6 @@ SETS = sorted((TESTS / "assistant-intents").glob("*.yaml"))
 SPECS = {path.stem: yaml.safe_load(path.read_text(encoding="utf-8")) for path in SETS}
 CASES = [(role, spec, case) for role, spec in SPECS.items() for case in spec["questions"]]
 ROUTES = yaml.safe_load((TESTS / "assistant-routes.yaml").read_text(encoding="utf-8"))
-REFUSALS = {"K1", "K2", "K3"}
 CATEGORIES = {
     "other-unit",
     "parent-unit",

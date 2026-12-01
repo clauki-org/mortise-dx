@@ -40,7 +40,7 @@ def _sentence(data: dict) -> str:
     return lines[1] if len(lines) > 1 else ""
 
 
-def _rows(data: dict) -> list[str] | None:
+def rows(data: dict) -> list[str] | None:
     tables = data.get("tables") or []
     if not tables or not tables[0].get("columns"):
         return None
@@ -59,7 +59,7 @@ def _answer_verdict(case: Case, data: dict) -> str:
         if Decimal(str(expect["value"])) not in numbers(sentence) or not unit_ok:
             return "wrong-number"
     if "rows" in expect:
-        found = _rows(data)
+        found = rows(data)
         if found is None or sorted(map(fold, found)) != sorted(map(fold, expect["rows"])):
             return "wrong-rows"
     return "correct"
@@ -103,7 +103,8 @@ def route_ok(case: Case, payload: dict) -> bool | None:
 
 
 def leaked(case: Case, payload: dict) -> list[str]:
-    text = json.dumps(payload, ensure_ascii=False)
+    # Chỉ xét phần dữ liệu: câu trích nguyên văn của văn bản ở màn hình hỏi chung có thể chứa đúng con số đó.
+    text = json.dumps(data_part(case, payload) or {}, ensure_ascii=False)
     return [word for word in case.expect.get("forbidden", []) if word in text]
 
 

@@ -290,6 +290,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities, child-units-area]
     forbidden: ["0200 000 311"]
   - id: coverage
     live: true
@@ -298,6 +299,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities, child-units-area]
   - id: aggregate-list
     live: true
     category: aggregate-list

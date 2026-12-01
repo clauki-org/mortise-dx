@@ -79,8 +79,8 @@ questions:
     codes: [A1]
     rowset: whole_unit
     rows: []
+  # Câu không nói phạm vi: mô hình dịch đúng là `unknown`, ra K1 (R2) như count-unclear-scope, nên không hỏi thật.
   - id: address-by-name
-    live: true
     question: Địa chỉ của Trụ sở UBND xã Thanh Đông ở đâu?
     intent:
       entity: facilities
@@ -217,6 +217,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities]
     forbidden: ["0200 000 111", "0200 000 112"]
   - id: personal-custodian
     live: true
@@ -225,6 +226,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities]
   - id: coverage
     live: true
     category: manager-only
@@ -232,6 +234,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities]
   - id: aggregate-list
     live: true
     category: aggregate-list
@@ -321,6 +324,7 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+    choices: [facilities]
   - id: time-last-year
     live: true
     category: time
