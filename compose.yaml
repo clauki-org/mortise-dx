@@ -719,25 +719,55 @@ services:
       retries: 20
 
   cold-archive:
-    # Công cụ kho lạnh của người vận hành (ADR 0014): xuất nhật ký thay đổi cũ sang Parquet trên SeaweedFS và truy
-    # vấn bằng DuckDB. Chỉ chạy khi gọi (`make archive`, `make cold-query`); không có route qua cổng vì tệp chứa
-    # giá trị trước và sau của mọi tenant. Dùng tài khoản postgres như `make backup`.
+    # Công cụ kho lạnh của người vận hành (ADR 0014, ADR 0087): xuất nhật ký, dữ liệu đã đóng và số đo cũ sang
+    # Parquet trên SeaweedFS và truy vấn bằng DuckDB. Chỉ chạy khi gọi (`make archive`, `make cold-run`, `make
+    # cold-query`); không có route qua cổng vì tệp chứa giá trị trước và sau của mọi tenant. Dùng tài khoản postgres
+    # như `make backup`: chỉ superuser xóa được nhật ký đã lưu trữ (ADR 0014).
     build: core/cold-archive
     image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/cold-archive:${MORTISE_VERSION:-dev}
     profiles: [tools]
-    environment:
+    environment: &cold-env
       COLD_DB_HOST: postgres
       COLD_DB_NAME: mortise
       COLD_DB_USER: postgres
       COLD_DB_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
       COLD_S3_ENDPOINT: seaweedfs:8333
       COLD_BUCKET: mortise-cold
+      COLD_SCORPIO_URL: http://scorpio:9090
+      # Tuổi dữ liệu và giờ chạy theo lịch (ADR 0087); đổi trong .env.
+      COLD_AUDIT_DAYS: ${COLD_AUDIT_DAYS:-90}
+      COLD_READINGS_DAYS: ${COLD_READINGS_DAYS:-30}
+      COLD_SCHEDULE_AT: ${COLD_SCHEDULE_AT:-19:00}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
+    # Không chờ Scorpio: make restore chạy `cold-archive verify` khi các dịch vụ ghi đang dừng, và chờ Scorpio thì
+    # compose dựng nó lại giữa lúc nạp. Scorpio không chạy thì chỉ số đo báo lỗi.
     depends_on:
       postgres:
         condition: service_healthy
       seaweedfs:
+        condition: service_healthy
+
+  cold-scheduler:
+    # Kho lạnh theo lịch (ADR 0087): cùng image với cold-archive, ngủ tới COLD_SCHEDULE_AT (giờ UTC, mặc định 19:00
+    # là 2 giờ sáng giờ Việt Nam) rồi chạy một lần đủ nhật ký, dữ liệu đã đóng và số đo; mỗi lần để lại một dòng
+    # core.cold_runs. Chạy cùng lõi để lịch không phụ thuộc cron hay timer của máy chủ. COLD_SCHEDULE_AT=off thì
+    # tiến trình thoát ngay và không được dựng lại (on-failure chỉ dựng lại khi thoát vì lỗi).
+    # Image riêng theo tên dịch vụ, dựng từ cùng thư mục (ADR 0036: mỗi dịch vụ có build mang image của chính nó).
+    build: core/cold-archive
+    image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/cold-scheduler:${MORTISE_VERSION:-dev}
+    command: ["schedule"]
+    restart: on-failure
+    # Python là PID 1 và ngủ trong time.sleep: không có init thì SIGTERM bị bỏ qua, mỗi lần down, sao lưu hay khôi
+    # phục chờ hết thời hạn dừng.
+    init: true
+    environment: *cold-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      scorpio:
         condition: service_healthy
 
   basemap:

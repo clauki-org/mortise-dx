@@ -5,9 +5,10 @@
 # Flowable, khai báo bước vào platform.workflow_steps, mục menu kèm nội dung tệp cấu hình vào
 # platform.menu_items, luật ngưỡng vào core.threshold_rules, văn bản cho trợ lý vào bảng knowledge của
 # platform (scripts/app_knowledge.py), bảng phân cấp mặc định vào core.step_authorities, tên, mô tả, gói cần
-# (`requires`) và lớp ngữ nghĩa của trợ lý (ADR 0084) vào platform.apps cho trang "Ứng dụng" (ADR 0065).
-# Sau mỗi lần nạp văn bản, tính véc-tơ còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080);
-# thiếu mô hình thì chỉ in cảnh báo.
+# (`requires`) và lớp ngữ nghĩa của trợ lý (ADR 0084) vào platform.apps cho trang "Ứng dụng" (ADR 0065),
+# nguồn kho lạnh (`archive`) vào core.cold_sources (scripts/app_archive.py, ADR 0087). Sau mỗi lần nạp văn
+# bản, tính véc-tơ còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080); thiếu mô hình thì
+# chỉ in cảnh báo.
 # Tám lệnh:
 #   install <thư mục gói>   đọc app.yaml (workflows, menu, blocks, rules, knowledge, authorities,
 #                           semantics) và <gói>/workflows/*.yaml; app.sh gọi khi cài
@@ -47,6 +48,7 @@ import urllib.request
 import uuid
 import xml.etree.ElementTree as ET
 
+import app_archive
 import app_embeddings
 import app_knowledge
 import yaml
@@ -566,6 +568,7 @@ def main() -> int:
             ],
         )
         check_requires(app)
+        app_archive.check(psql, app)
         # Bảng phân cấp nạp trước BPMN: quy trình mới đọc bảng ngay khi deploy xong, thiếu dòng thì hồ sơ lập
         # trong khoảng đó bị từ chối.
         load_authorities(
@@ -575,6 +578,7 @@ def main() -> int:
         load_steps(steps)
         load_menu(args.directory, app)
         load_app(app, args.directory)
+        app_archive.load(psql, app)
         load_rules(app["id"], [os.path.join(args.directory, path) for path in app.get("rules", [])])
         load_knowledge(app["id"], documents)
         return 0
@@ -588,13 +592,14 @@ def main() -> int:
         "DELETE FROM platform.knowledge_passages WHERE app = :'app';"
         "DELETE FROM platform.knowledge_documents WHERE app = :'app';"
         "DELETE FROM core.step_authorities WHERE app = :'app';"
+        "DELETE FROM core.cold_sources WHERE app = :'app';"
         "DELETE FROM platform.apps WHERE app = :'app';",
         processes=",".join(processes),
         app=app["id"],
     )
     print(
-        "postgres: xóa khai báo bước, menu, luật ngưỡng, văn bản, bảng phân cấp và trạng thái bật, tắt của "
-        + app["id"]
+        "postgres: xóa khai báo bước, menu, luật ngưỡng, văn bản, bảng phân cấp, nguồn kho lạnh và "
+        "trạng thái bật, tắt của " + app["id"]
     )
     return 0
 

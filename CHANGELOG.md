@@ -24,6 +24,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Thông báo qua email và thông báo đẩy của trình duyệt (Web Push): mỗi người bật, tắt ở trang "Cài đặt thông báo"
   (mở từ chuông); thư và tin đẩy chỉ có tên việc và liên kết. SMTP và khóa VAPID trong `.env` (`make env`), hộp thư
   demo Mailpit bằng `make mail-up` ([ADR 0085](docs/adr/0085-email-and-web-push-notifications.md)).
+- Kho lạnh chạy theo lịch mỗi đêm (dịch vụ `cold-scheduler`, giờ đặt bằng `COLD_SCHEDULE_AT`): nhật ký cũ, bản ghi đã
+  đóng mà gói khai trong mục `archive` của `app.yaml`, và số đo thiết bị sang Parquet có kiểm băm; mỗi lần ghi
+  `core.cold_runs`. `make cold-run` chạy tay, `make cold-query` có `closed_all` và `readings_all` (ADR 0087).
 
 ## [1.1.0] - 2026-11-30
 

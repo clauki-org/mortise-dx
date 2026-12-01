@@ -9,6 +9,7 @@
 import duckdb
 import pg8000.native
 
+from . import manifest
 from .archive import as_csv
 from .columns import AT, OBJECT_KEY, TEMP_TABLE
 
@@ -59,6 +60,35 @@ def check_segment(pg: pg8000.native.Connection, segment: tuple) -> list[str]:
     return problems
 
 
+def verify_exports(
+    pg: pg8000.native.Connection, duck: duckdb.DuckDBPyConnection, bucket: str
+) -> tuple[list[str], int]:
+    """Tệp dữ liệu đã đóng và số đo (ADR 0087): SHA-256 tệp, băm từng dòng, số dòng, băm danh sách dòng."""
+    problems: list[str] = []
+    total = 0
+    for export_id, key, count, file_sha, rows_sha in pg.run(
+        "SELECT id, object_key, rows, file_sha256, rows_sha256 FROM core.cold_exports ORDER BY id"
+    ):
+        label = f"tệp xuất {export_id} ({key})"
+        if not manifest.OBJECT_KEY.fullmatch(key):
+            problems.append(f"{label}: khóa tệp không đúng dạng")
+            continue
+        try:
+            digest, hashes = manifest.read_back(duck, f"s3://{bucket}/{key}")
+        except manifest.Mismatch as error:
+            problems.append(f"{label}: {error}")
+            continue
+        except duckdb.Error as error:
+            problems.append(f"{label}: không đọc được tệp ({str(error)[:200]})")
+            continue
+        if digest != bytes(file_sha):
+            problems.append(f"{label}: SHA-256 của tệp khác bản ghi; tệp đã bị thay")
+        if len(hashes) != count or manifest.rows_digest(hashes) != bytes(rows_sha):
+            problems.append(f"{label}: số dòng hay băm danh sách dòng khác bản ghi")
+        total += len(hashes)
+    return problems, total
+
+
 def verify(
     pg: pg8000.native.Connection,
     duck: duckdb.DuckDBPyConnection,
@@ -101,7 +131,12 @@ def verify(
         finally:
             pg.run("ROLLBACK")
         total += len(rows)
-    summary = f"kho lạnh: {total} dòng trong các đoạn, chuỗi băm khớp"
+    export_problems, exported = verify_exports(pg, duck, bucket)
+    problems += export_problems
+    summary = (
+        f"kho lạnh: {total} dòng trong các đoạn, chuỗi băm khớp; "
+        f"{exported} dòng dữ liệu đã đóng và số đo khớp băm"
+    )
     if anchor is None:
         return problems, summary
     if not covered:

@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Cấu hình đọc từ biến môi trường do compose.yaml truyền vào; thiếu biến thì dừng ngay.
+# Cấu hình đọc từ biến môi trường do compose.yaml truyền vào; thiếu biến bắt buộc thì dừng ngay. Tuổi dữ liệu
+# và giờ chạy theo lịch (ADR 0087) có mặc định trong compose.yaml, đổi trong .env.
 
 import os
 from dataclasses import dataclass
@@ -14,6 +15,13 @@ def _required(name: str) -> str:
     return value
 
 
+def _days(name: str) -> int:
+    value = _required(name)
+    if not value.isdigit():
+        raise SystemExit(f"{name} phải là số ngày (số nguyên không âm), nhận: {value}; sửa trong .env.")
+    return int(value)
+
+
 @dataclass(frozen=True)
 class Settings:
     db_host: str
@@ -24,6 +32,10 @@ class Settings:
     s3_access_key: str
     s3_secret_key: str
     bucket: str
+    scorpio_url: str
+    audit_days: int
+    readings_days: int
+    schedule_at: str
 
 
 def load() -> Settings:
@@ -36,4 +48,8 @@ def load() -> Settings:
         s3_access_key=_required("S3_ACCESS_KEY"),
         s3_secret_key=_required("S3_SECRET_KEY"),
         bucket=_required("COLD_BUCKET"),
+        scorpio_url=_required("COLD_SCORPIO_URL"),
+        audit_days=_days("COLD_AUDIT_DAYS"),
+        readings_days=_days("COLD_READINGS_DAYS"),
+        schedule_at=_required("COLD_SCHEDULE_AT"),
     )

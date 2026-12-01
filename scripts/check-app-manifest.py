@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Luật nhiều tệp của app.yaml mà contracts/app.schema.json không diễn đạt được: id trùng tên thư mục,
-# id menu không trùng, mọi tệp app.yaml trỏ tới có thật, và văn bản cho trợ lý (scripts/app_knowledge.py)
-# đúng mã. Chạy ngay sau schema của app.yaml trong `scripts/contracts.sh package <gói>`, trước các bước
-# khác: tệp thiếu làm check-jsonschema và các bộ kiểm khác dừng bằng traceback thay vì một dòng lỗi. Không
-# gọi CSDL hay mạng, nên bộ cài (scripts/app.sh) chạy được trước khi đụng CSDL. --configs đổi thư mục đọc
-# tệp cấu hình của mục menu, như ở scripts/contracts.sh.
+# Luật nhiều tệp của app.yaml mà contracts/app.schema.json không diễn đạt được: id trùng tên thư mục, id menu
+# và relation của archive không trùng, mọi tệp app.yaml trỏ tới có thật, và văn bản cho trợ lý
+# (scripts/app_knowledge.py) đúng mã. Chạy ngay sau schema của app.yaml trong `scripts/contracts.sh package
+# <gói>`, trước các bước khác: tệp thiếu làm check-jsonschema và các bộ kiểm khác dừng bằng traceback thay vì
+# một dòng lỗi. Không gọi CSDL hay mạng, nên bộ cài (scripts/app.sh) chạy được trước khi đụng CSDL. --configs
+# đổi thư mục đọc tệp cấu hình của mục menu, như ở scripts/contracts.sh.
 
 import argparse
 import os
@@ -52,6 +52,11 @@ def problems(path: str, configs: str | None) -> list[str]:
     ids = [entry["id"] for entry in app.get("menu", [])]
     if len(ids) != len(set(ids)):
         found.append(f"id trong menu bị trùng ({', '.join(sorted(ids))})")
+    # core.cold_sources có khóa (gói, relation): khai một relation hai lần thì bộ cài báo lỗi khóa trùng (ADR
+    # 0087).
+    relations = [entry["relation"] for entry in app.get("archive", [])]
+    if len(relations) != len(set(relations)):
+        found.append(f"archive: relation bị trùng ({', '.join(sorted(relations))})")
     # Bản nháp chưa soát (ADR 0082): bộ cài bỏ qua nó, nên liệt kê là tưởng đã nạp mà không có.
     for path in filter(app_knowledge.is_draft, app.get("knowledge", [])):
         found.append(f"knowledge: {path} là bản nháp chưa soát; soát rồi đổi tên bỏ .draft")

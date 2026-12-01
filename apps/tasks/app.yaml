@@ -19,6 +19,12 @@ database:
   schema: app_tasks
   migrations: schema/migrations
 hasura: hasura
+# Việc đã xong hay hủy quá một năm được chép sang kho lạnh mỗi đêm (ADR 0087); việc vẫn ở lại CSDL vì bảng điều hành
+# đếm số việc đã xong.
+archive:
+  - relation: closed_tasks
+    closed_at: updated_at
+    after_days: 365
 menu:
   - id: board
     label: Giao việc
