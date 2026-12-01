@@ -6,6 +6,19 @@
 
 import { defineConfig, devices } from "@playwright/test";
 
+// Ảnh màn hình của docs/guides và docs/demo.md (`make docs-screens`): cỡ máy tính 1280×800, và cỡ điện thoại cho các
+// bài có thẻ @phone. Hai dự án chỉ có khi biến bật, nên `make e2e` hay `npx playwright test` không chụp.
+const SCREENS = "screens.spec.ts";
+const screenProjects = [
+  {
+    name: "screens",
+    use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
+    testMatch: SCREENS,
+    grepInvert: /@phone/,
+  },
+  { name: "screens-phone", use: { ...devices["Pixel 7"] }, testMatch: SCREENS, grep: /@phone/ },
+];
+
 export default defineConfig({
   testDir: "e2e",
   // Các bài dùng chung tài khoản demo và quy trình của cùng tenant; chạy lần lượt để không giành việc của nhau.
@@ -27,9 +40,11 @@ export default defineConfig({
     serviceWorkers: "block",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // Bài chụp ảnh cho tài liệu không phải bài kiểm: chỉ chạy qua `make docs-screens`.
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: SCREENS },
     // Cỡ điện thoại chỉ cho bài chụp giao diện (#188), để các bài khác không chạy hai lần. Pixel 7 chạy trên Chromium
     // nên không cần cài thêm trình duyệt.
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: "visual.spec.ts" },
+    ...(process.env.MORTISE_DOCS_SCREENS === "1" ? screenProjects : []),
   ],
 });

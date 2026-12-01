@@ -24,9 +24,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Ảnh chụp màn hình trong hướng dẫn: chụp bằng Playwright trên bản cài demo, tệp PNG không chứa được chú thích.
+# Ảnh chụp màn hình trong hướng dẫn và kịch bản demo: `make docs-screens` chụp bằng Playwright trên bản cài demo
+# (platform/web/e2e/screens.spec.ts); tệp PNG không chứa được chú thích.
 [[annotations]]
-path = ["docs/guides/img/*.png"]
+path = ["docs/assets/screens/*.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
