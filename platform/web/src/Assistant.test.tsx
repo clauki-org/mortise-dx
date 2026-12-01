@@ -69,4 +69,19 @@ describe("Result", () => {
     expect(html).not.toContain("Trả lời bởi");
     expect(html).not.toContain("<blockquote");
   });
+
+  it("hiện câu đầy đủ đã hỏi thay cho câu hỏi tiếp, cả khi từ chối", () => {
+    const html = render({
+      outcome: "refused",
+      answer: null,
+      reason: "Ngoài phạm vi.",
+      citations: [],
+      model: null,
+      understood_as: "Phòng họp đặt trước được bao lâu?",
+    });
+    expect(html).toContain("Hiểu là: Phòng họp đặt trước được bao lâu?");
+    expect(render({ outcome: "refused", answer: null, reason: "x", citations: [], model: null })).not.toContain(
+      "Hiểu là",
+    );
+  });
 });

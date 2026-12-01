@@ -22,6 +22,10 @@ capabilities:
   - Mô hình chưa chạy, đang bận hay quá giờ thì hiện thông điệp của dịch vụ, gồm cách bật mô hình.
   - Cấu hình thiếu intro hay documents, hay quá giới hạn của hợp đồng (50 văn bản, mã văn bản 64 ký tự), thì báo lý
     do trên màn hình thay vì gửi câu hỏi.
+  - Mục hỏi văn bản giữ một cuộc hội thoại cho tới khi mở lại trang hay bấm "Cuộc hội thoại mới"; câu hỏi tiếp được
+    dịch vụ viết lại thành câu đầy đủ từ các câu hỏi trước của chính người hỏi, hiện "Hiểu là" kèm câu đó rồi xét như câu
+    mới (ADR 0101). "Xem lịch sử" liệt kê câu đã hỏi trong hạn giữ, "Xóa lịch sử" xóa trí nhớ hội thoại của người
+    hỏi.
   - Với mục có `data`, câu mẫu trong data.examples hiện thành nút; bấm là chạy câu GraphQL viết sẵn, không cần
     mô hình. Dịch vụ đọc bảng, cột được phép từ chính mục menu bằng token người hỏi, cho câu qua guard rồi chạy đúng
     câu đó qua Hasura với vai trò user.
@@ -36,7 +40,8 @@ capabilities:
     câu truy vấn. Màn hình nói rõ dữ liệu chỉ trong phạm vi
     quyền của tài khoản đang hỏi.
 limits:
-  - Mỗi lần một câu hỏi; không giữ lịch sử hỏi đáp trên màn hình, không hỏi tiếp theo câu trước.
+  - Mỗi lần một câu trả lời trên màn hình. Câu hỏi tiếp chỉ được hiểu theo câu hỏi trước, không theo câu trả lời, và
+    viết lại câu hỏi tiếp cần mô hình; không có mô hình thì câu hỏi tiếp được hỏi nguyên văn.
   - Chỉ hỏi văn bản của gói chứa mục menu (hay `core` cho mục mẫu của lõi); không hỏi văn bản của gói khác.
   - Không lọc văn bản theo vai trò; người hỏi thấy đoạn nào do quyền Hasura theo tenant quyết định.
   - Câu hỏi dữ liệu gõ tự do cần mô hình (Ollama hay API theo cấu hình); mô hình có thể viết câu qua guard mà vẫn hiểu

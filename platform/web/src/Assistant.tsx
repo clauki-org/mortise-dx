@@ -9,7 +9,9 @@
 import { Alert, Blockquote, Button, Group, Loader, Stack, Text, Textarea, Title } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { AssistantHistory } from "./AssistantHistory";
 import { type Answer, type AssistantConfig, ask, configProblems, modelLine } from "./assistant";
+import { conversationId } from "./assistantMemory";
 import { PageHeader } from "./PageHeader";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -19,7 +21,9 @@ type Props = { config: AssistantConfig; app: string };
 export function Assistant({ config, app }: Props) {
   const { getToken } = useSession();
   const [question, setQuestion] = useState("");
-  const asking = useMutation({ mutationFn: (text: string) => ask(getToken(), app, config, text) });
+  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); mở lại trang là cuộc mới.
+  const [conversation, setConversation] = useState(conversationId);
+  const asking = useMutation({ mutationFn: (text: string) => ask(getToken(), app, config, text, conversation) });
   const problems = configProblems(config);
   if (problems.length > 0) {
     return (
@@ -77,21 +81,32 @@ export function Assistant({ config, app }: Props) {
       )}
       {asking.isError && <ErrorNotice title="Chưa hỏi được" error={asking.error} />}
       {asking.data && <Result answer={asking.data} />}
+      <AssistantHistory app={app} onNewConversation={() => setConversation(conversationId())} />
     </Stack>
   );
 }
 
 /** Câu trả lời hay lời từ chối; tách ra để Assistant.test.tsx kiểm cách hiện câu trích. */
 export function Result({ answer }: { answer: Answer }) {
+  // Câu hỏi tiếp được hỏi bằng câu đầy đủ; hiện câu đó để người hỏi thấy trợ lý đã hiểu thế nào.
+  const understood = answer.understood_as && (
+    <Text size="sm" c="dimmed">
+      Hiểu là: {answer.understood_as}
+    </Text>
+  );
   if (answer.outcome === "refused") {
     return (
-      <Alert color="yellow" title="Trợ lý không trả lời">
-        {answer.reason}
-      </Alert>
+      <Stack>
+        {understood}
+        <Alert color="yellow" title="Trợ lý không trả lời">
+          {answer.reason}
+        </Alert>
+      </Stack>
     );
   }
   return (
     <Stack>
+      {understood}
       <Text>{answer.answer}</Text>
       {answer.model && (
         <Text size="sm" c="dimmed">
