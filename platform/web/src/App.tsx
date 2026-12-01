@@ -12,6 +12,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Provider } from "urql";
 import { AppsPage } from "./AppsPage";
+import { AuthoritiesPage } from "./AuthoritiesPage";
 import { ApiError } from "./api";
 import { CALLBACK_PATH, userManager } from "./auth";
 import { NotFound, RouteError } from "./Errors";
@@ -58,6 +59,8 @@ const createRouter = () =>
             { path: "packages", element: <AppsPage /> },
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
             { path: "login-policy", element: <LoginPolicyPage /> },
+            // Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086).
+            { path: "authorities", element: <AuthoritiesPage /> },
             // Soạn bản nháp cấu hình gói của quản trị đơn vị (ADR 0071), cũng ngoài apps/ vì không thuộc gói nào.
             { path: "package-drafts", element: <PackageDraftPage /> },
             // Mục menu của gói; phần đường dẫn sau mục do thành phần của mục tự đọc (ví dụ dòng chi tiết của danh mục).

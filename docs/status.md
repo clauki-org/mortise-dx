@@ -21,7 +21,7 @@ Mục "Bản chưa phát hành" ứng với mục `Unreleased` của [CHANGELOG]
 | Console quản trị không lộ qua cổng | Đã chạy | `make smoke` |
 | API dữ liệu tự sinh (Hasura CE), cách ly dữ liệu theo tenant | Đã chạy | `make smoke` |
 | Workflow BPMN (Flowable sau lớp workflow-api): cách ly tenant, phân quyền theo vai trò, quy tắc bốn mắt | Đã chạy | `make smoke`, `make test` |
-| Bảng phân cấp thẩm quyền theo tenant: vai trò của một bước chọn lúc lập hồ sơ theo ngưỡng; quản trị tenant cha sửa bảng của tenant con; bước đọc bảng cần OTP ([ADR 0028](adr/0028-step-authority-table.md)) | Đã chạy | `make smoke` (quy trình mẫu `core-authority`), `make test`, `make check-fast` |
+| Bảng phân cấp thẩm quyền theo tenant: vai trò của một bước chọn lúc lập hồ sơ theo ngưỡng; quản trị tenant cha sửa bảng của tenant con trên trang "Phân cấp thẩm quyền", trong các vai trò gói cho chọn; bước đọc bảng cần OTP ([ADR 0028](adr/0028-step-authority-table.md), [ADR 0086](adr/0086-authority-table-page.md)) | Đã chạy | `make smoke` (quy trình mẫu `core-authority`), `make test`, `make check-fast`, `make e2e` (`authorities.spec.ts`) |
 | Tệp qua cổng (`/v1/files`, SeaweedFS): tải lên, tải xuống theo tenant, giới hạn cỡ, quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR), `make test` |
 | OTP cho người có quyền duyệt; workflow-api từ chối duyệt khi token không có bước OTP | Đã chạy | `make smoke`, `make test`, `make e2e` |
 | Chính sách đăng nhập theo tenant: bắt mọi tài khoản của một tenant nhập OTP (`make tenant-login`), tenant khác không đổi ([ADR 0040](adr/0040-tenant-login-policy.md)) | Đã chạy | `make smoke` (tenant thử `tinh-khac`) |

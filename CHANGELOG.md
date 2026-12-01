@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 - Cài giao diện lên màn hình chính điện thoại: tên, màu, biểu tượng theo `branding.json`, mở thẳng "Việc của tôi",
   mất mạng thì hiện trang báo mất kết nối. Cần HTTPS hay `localhost` ([ADR 0090](docs/adr/0090-installable-web-app.md)).
+- Trang "Phân cấp thẩm quyền" cho quản trị tenant cha: chọn đơn vị con, đổi vai trò nhận từng bước trong các vai trò
+  gói cho chọn, "Về mặc định"; hồ sơ lập sau khi lưu theo vai trò mới, hồ sơ đã lập giữ vai trò cũ. Sau khi nâng cấp,
+  chạy lại `make app-install` để dòng đã nạp có mặc định và danh sách vai trò ([ADR 0086](docs/adr/0086-authority-table-page.md)).
 
 ## [1.1.0] - 2026-11-30
 

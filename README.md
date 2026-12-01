@@ -93,11 +93,12 @@ việc.
 | Trường tùy chỉnh (chữ, số, ngày, lựa chọn) trên bảng gói đã mở cho trường tùy chỉnh | Quyền dữ liệu Hasura (lọc theo tenant) | Tài khoản thiết bị: `make device-add` |
 | "Về mặc định" xóa phần đã chỉnh | **Migration SQL**: bảng, view tính số, ràng buộc | Tài khoản người dùng và vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ |
 | Cách đăng nhập của từng đơn vị: OTP cho mọi người hay chỉ người duyệt, Passkey (trang "Đăng nhập") | `protected_data` trong `app.yaml`: gói giữ dữ liệu cần bảo vệ | |
+| Vai trò nhận từng bước ở đơn vị con, trong các vai trò gói cho chọn (trang "Phân cấp thẩm quyền", quản trị tenant cha) | `choices` của bảng phân cấp: vai trò được chọn ở từng dòng | |
 
 Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile: `supplies-commune`, `field-ops`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu
-demo bằng Python nên không nằm trong danh sách đó. Bảng phân cấp thẩm quyền của từng xã sửa được qua API GraphQL bởi
-quản trị tenant cha; chưa có màn hình. Cách làm từng việc trên giao diện:
+demo bằng Python nên không nằm trong danh sách đó. Quản trị tenant cha đổi bảng phân cấp thẩm quyền của từng xã trên
+trang "Phân cấp thẩm quyền", trong các vai trò gói cho chọn. Cách làm từng việc trên giao diện:
 [docs/guides/quan-tri-org.md](docs/guides/quan-tri-org.md).
 
 ## Chạy từ mã nguồn
