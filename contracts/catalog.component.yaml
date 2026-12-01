@@ -33,6 +33,10 @@ capabilities:
     sau và hôm nay; chữ của dòng là calendar.title, là liên kết tới chi tiết. Dòng có ngày không đọc được hiện ở danh
     sách riêng. Tìm, lọc như danh sách.
   - Tìm theo chữ, không phân biệt hoa thường, trên các trường kiểu text khai trong list.search.
+  - Danh mục khai global_search hiện trong ô tìm chung trên thanh trên cùng (ADR 0093). Trang /search?q= có một nhóm
+    cho mỗi bảng, tối đa 10 dòng tìm bằng hàm <bảng>_search qua Hasura với vai trò user, không phân biệt dấu và hoa
+    thường, mỗi từ khớp tiền tố; dòng là liên kết tới chi tiết, kèm subtitle. Mã ở SearchBox.tsx, SearchPage.tsx,
+    search.ts.
   - Lọc theo một giá trị của mỗi trường có choices khai trong list.filters.
   - Sắp xếp tăng hoặc giảm theo một cột khi bấm tiêu đề cột; thứ tự lúc mới mở theo list.sort. Dòng chưa có giá
     trị ở cột sắp xếp đứng cuối.

@@ -21,7 +21,8 @@
     "detail": { "$ref": "#/$defs/detail" },
     "kanban": { "$ref": "#/$defs/kanban" },
     "calendar": { "$ref": "#/$defs/calendar" },
-    "presets": { "$ref": "#/$defs/presets" }
+    "presets": { "$ref": "#/$defs/presets" },
+    "global_search": { "$ref": "#/$defs/global_search" }
   },
   "allOf": [
     {
@@ -36,6 +37,23 @@
     }
   ],
   "$defs": {
+    "global_search": {
+      "description": "Cho ô tìm kiếm chung trên thanh trên cùng tìm toàn văn trong bảng của danh mục (ADR 0093): kết quả nhóm theo danh mục, mỗi dòng là liên kết tới màn hình chi tiết, tiêu đề là detail.title hay cột đầu của list.columns. Tìm không phân biệt dấu và hoa thường, mỗi từ gõ khớp phần đầu một từ trong các cột. Chỉ cho danh sách ngoài cùng, source là bảng thật của gói; migration của gói gọi platform.search_attach với đúng các cột này, hasura/ của gói đăng ký hàm <bảng>_search với session_argument. `make check-fast` đối chiếu cả hai và đòi mọi vai trò đọc được bảng đọc được mọi cột tìm, để không ai tìm ra dòng nhờ chữ trong cột mình không được xem.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["columns"],
+      "properties": {
+        "columns": {
+          "description": "Cột kiểu chữ của chính bảng, đã khai trong fields, được đánh chỉ mục toàn văn",
+          "$ref": "#/$defs/names",
+          "minItems": 1
+        },
+        "subtitle": {
+          "description": "Trường hiện mờ dưới tiêu đề của mỗi kết quả, là cột của chính bảng đã khai trong fields",
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
     "presets": {
       "description": "Điều kiện có tên của danh sách ngoài cùng (ADR 0072): mở bằng ?preset=<tên> trên đường dẫn, thường từ một con số của bảng điều hành (card.source), để thấy đúng các dòng tạo nên số đó. Điều kiện cộng thêm vào tìm, lọc bằng _and và hiện thành một nhãn bỏ được phía trên danh sách. Danh mục đặt trong khối của trang hay bảng đối tượng con không dùng điều kiện này.",
       "type": "object",

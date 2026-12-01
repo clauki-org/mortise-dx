@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
   trả lời ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)).
+- Ô "Tìm trong mọi ứng dụng" trên thanh trên cùng: gõ không dấu vẫn tìm được cơ sở nhà, đất và tin của bảng tin, kết
+  quả nhóm theo danh mục, bấm là mở chi tiết; chỉ hiện dòng bạn được xem. Gói đã cài chạy lại `make app-install`
+  ([ADR 0093](docs/adr/0093-full-text-search.md)).
 - Cài giao diện lên màn hình chính điện thoại: tên, màu, biểu tượng theo `branding.json`, mở thẳng "Việc của tôi",
   mất mạng thì hiện trang báo mất kết nối. Cần HTTPS hay `localhost` ([ADR 0090](docs/adr/0090-installable-web-app.md)).
 - Trang "Phân cấp thẩm quyền" cho quản trị tenant cha: chọn đơn vị con, đổi vai trò nhận từng bước trong các vai trò

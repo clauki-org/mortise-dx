@@ -127,6 +127,9 @@ for item in app.get("menu", []) + app.get("blocks", []):
   # Con số trỏ về bản ghi nguồn (ADR 0072): điều kiện có tên của danh mục nằm trong quyền đọc của vai trò của nó, thẻ
   # trỏ tới điều kiện có thật và vai trò thấy mọi dòng của đơn vị; một lần cho cả gói vì thẻ và danh mục là hai mục.
   "${yaml[@]}" scripts/check-drilldown.py --app "${app}app.yaml" --configs "$configs"
+  # Tìm toàn văn của danh mục (ADR 0093): cột khai khớp chỉ mục trong migration, hàm tìm đăng ký kèm phiên, và mọi vai
+  # trò đọc được bảng đọc được mọi cột tìm; một lần cho cả gói.
+  "${yaml[@]}" scripts/check-search.py --app "${app}app.yaml" --configs "$configs"
   # Nút tạo mới của danh sách, trang, theo dõi hồ sơ trỏ tới biểu mẫu có thật trong menu của chính gói (ADR 0078);
   # một lần cho cả gói vì nút và biểu mẫu là hai mục.
   "${yaml[@]}" scripts/check-create-actions.py --app "${app}app.yaml" --configs "$configs"

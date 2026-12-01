@@ -108,3 +108,8 @@
       permission: { columns: *count_columns, filter: *tenant }
     - role: tenant_admin
       permission: { columns: *count_columns, filter: *tenant }
+
+# Hàm tìm toàn văn trên tin (ADR 0093), do migration 20261206130200_post_search.sql sinh. Hàm trả kiểu dòng của bảng
+# posts nên Hasura áp quyền đọc của bảng ở trên; phiên của token để hàm lọc tenant trước khi Hasura giới hạn số dòng.
+- function: { schema: app_bulletin, name: posts_search }
+  configuration: { session_argument: hasura_session }

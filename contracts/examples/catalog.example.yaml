@@ -44,6 +44,11 @@ list:
     field: code
     direction: asc
   page_size: 20
+# Ô tìm kiếm chung (ADR 0093) tìm toàn văn trong mã và tên; migration của gói gọi platform.search_attach với đúng hai
+# cột này và hasura/ của gói đăng ký hàm items_search.
+global_search:
+  columns: [code, name]
+  subtitle: code
 # Điều kiện có tên (ADR 0072): con số "Ngừng dùng" của bảng điều hành mẫu (card.source) mở danh sách với ?preset=retired,
 # chỉ các dòng mà view của bảng điều hành đếm.
 presets:

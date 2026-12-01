@@ -39,6 +39,7 @@ Mục "Bản chưa phát hành" ứng với mục `Unreleased` của [CHANGELOG]
 | Tự phục hồi: tiến trình chính thoát thì Docker dựng lại container (`restart: unless-stopped`); container unhealthy hay bị dừng tay thì không | Đã chạy | CI: `make heal-check SERVICE=workflow-api` |
 | Giám sát cho người vận hành (profile `observability`, [ADR 0037](adr/0037-observability-profile.md)): Grafana chỉ ở 127.0.0.1, dashboard yêu cầu, lỗi 5xx, độ trễ p95 theo route, sức khỏe dịch vụ, log | Đã chạy | CI: `make obs-up`, `make obs-check` |
 | Truy vết phân tán, mặc định tắt (`MORTISE_TRACING=on`, [ADR 0038](adr/0038-distributed-tracing.md)): chặng cổng → dịch vụ tự viết → Flowable, Scorpio, CSDL trong Grafana; không lưu chuỗi truy vấn, header | Đã chạy | CI: `make obs-check` khi bật truy vết |
+| Tìm toàn văn chung trong quyền người hỏi: chỉ mục toàn văn của PostgreSQL (bỏ dấu tiếng Việt bằng `unaccent`) trên bảng gói khai ở `global_search`, hàm tìm đăng ký trong Hasura trả kiểu dòng của bảng nên quyền dòng, cột của bảng áp lên kết quả; ô tìm trên thanh trên cùng, trang kết quả nhóm theo danh mục; gói `facilities-commune`, `bulletin` ([ADR 0093](adr/0093-full-text-search.md)). Bản chưa phát hành | Viết xong | `make check-fast` (`check-search.py`, `test_check_search.py`), `make web-check`, `make e2e` (`search.spec.ts`) |
 
 ## Vận hành, phát hành, chuỗi cung ứng
 

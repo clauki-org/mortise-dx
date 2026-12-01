@@ -81,6 +81,16 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
 
 Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công.
 
+## Tìm kiếm chung
+
+Ô "Tìm trong mọi ứng dụng" trên thanh trên cùng tìm trong mọi danh mục mà gói mở cho tìm chung, ví dụ "Cơ sở nhà, đất"
+và "Bảng tin". Trên điện thoại, bấm nút kính lúp để mở trang tìm.
+
+- Gõ vài từ rồi nhấn Enter. Không cần gõ dấu: "truong mam non" tìm được "Trường mầm non". Mỗi từ khớp phần đầu một từ,
+  nên "mam" cũng khớp "mầm". Vì không xét dấu, "dong" khớp cả "đồng" lẫn "dòng".
+- Kết quả nhóm theo danh mục, mỗi nhóm tối đa 10 dòng; bấm một dòng để mở chi tiết. Nhiều dòng quá thì gõ thêm từ.
+- Bạn chỉ thấy dòng mình được xem ở danh mục đó: dữ liệu của đơn vị mình, và với cán bộ, cơ sở được phân công.
+
 ## Bảng điều hành
 
 Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào, câu truy vấn đã gửi) và "Nguồn dữ liệu": sơ đồ từ view tính
