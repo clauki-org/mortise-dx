@@ -169,6 +169,8 @@ def load_tenant(tenant: str, spec: dict) -> int:
         if facility_id is None:
             fields = {k: facility[k] for k in ("code", "name", "address", "status")}
             fields |= facility.get("location", {})
+            # Số liên hệ là dữ liệu cá nhân (ADR 0094); chỉ ghi khi thêm cơ sở mới, cơ sở đã có giữ nguyên.
+            fields |= {k: facility[k] for k in ("contact_phone",) if k in facility}
             facility_id, added = insert(access, "facilities", fields), added + 1
         elif "location" in facility and stored[facility["code"]] != point(facility["location"]):
             # Cơ sở nạp trước khi gói có cột tọa độ: ghi thêm vị trí, không đụng cột khác. Hasura và YAML

@@ -39,29 +39,42 @@
         manual_configuration:
           remote_table: { schema: app_facilities_commune, name: area_summary }
           column_mapping: { tenant_id: tenant_id }
+  # Số điện thoại người liên hệ là dữ liệu cá nhân (personal_data trong app.yaml, ADR 0094): chỉ manager và
+  # tenant_admin có cột contact_phone; mọi vai trò đọc bản đã che qua computed field, danh mục đọc nó bằng vai trò
+  # mặc định. make check-fast (scripts/check-personal-data.py) chặn cột lọt vào quyền đọc của vai trò khác.
+  computed_fields:
+    - name: contact_phone_masked
+      definition:
+        function: { schema: app_facilities_commune, name: facilities_contact_phone_masked }
   select_permissions:
     - role: user
       permission:
         columns: &facility_columns [id, tenant_id, code, name, address, status, latitude, longitude, created_at,
                                     updated_at, custom]
+        computed_fields: &facility_masked [contact_phone_masked]
         filter: &facility_assigned
           _and:
             - &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
             - { assignments: { user_id: { _eq: X-Hasura-User-Id } } }
     - role: manager
-      permission: { columns: *facility_columns, filter: *tenant }
+      permission:
+        columns: &facility_raw_columns [id, tenant_id, code, name, address, status, latitude, longitude, created_at,
+                                        updated_at, custom, contact_phone]
+        computed_fields: *facility_masked
+        filter: *tenant
     - role: tenant_admin
-      permission: { columns: *facility_columns, filter: *tenant }
+      permission: { columns: *facility_raw_columns, computed_fields: *facility_masked, filter: *tenant }
+  # Cán bộ phụ trách (user) không sửa số liên hệ: biểu mẫu sửa điền sẵn giá trị đã đọc, mà user chỉ đọc bản che.
   insert_permissions:
     - role: tenant_admin
       permission:
-        columns: &facility_input [code, name, address, status, latitude, longitude, custom]
+        columns: &facility_input [code, name, address, status, latitude, longitude, custom, contact_phone]
         check: *tenant
         set: &tenant_from_token { tenant_id: X-Hasura-Tenant-Id }
   update_permissions:
     - role: user
       permission:
-        columns: *facility_input
+        columns: [code, name, address, status, latitude, longitude, custom]
         filter: &facility_custodian
           _and:
             - *tenant

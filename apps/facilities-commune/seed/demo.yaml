@@ -13,6 +13,7 @@
 # Vị trí (WGS 84) cũng hư cấu: mỗi cơ sở nằm trong ranh giới tự vẽ của xã mình (map-layers/facilities.yaml), trên nền
 # bản đồ của một vùng nông thôn có thật, ven một đường liên thôn giữa đồng, xa ngõ xóm, ở chỗ mà dữ liệu OpenStreetMap
 # không có nhà, điểm quan tâm hay khu đất nào trong vòng 500 m (cách chọn ở ADR 0020). load.py cập nhật tọa độ cho cơ sở đã nạp từ trước khi gói có cột này.
+# Số điện thoại liên hệ (contact_phone, dữ liệu cá nhân, ADR 0094) cũng hư cấu.
 
 xa-a:
   admin: admin.a
@@ -23,6 +24,7 @@ xa-a:
     - code: TS-A1
       name: Trụ sở UBND xã Thanh Đông
       address: Thôn 1, xã Thanh Đông, Tỉnh Thanh Lam
+      contact_phone: "0200 000 111"
       status: in_use
       location: { latitude: 20.444500, longitude: 106.395000 }
       custodians: [user.a]
@@ -50,6 +52,7 @@ xa-a:
     - code: TS-A2
       name: Trụ sở xã cũ (tiếp nhận khi sắp xếp)
       address: Thôn 5, xã Thanh Đông, Tỉnh Thanh Lam
+      contact_phone: "0200 000 112"
       status: in_use
       location: { latitude: 20.453000, longitude: 106.394000 }
       custodians: [user.a]
@@ -72,6 +75,7 @@ xa-b:
     - code: TS-B1
       name: Trụ sở UBND xã Thanh Tây
       address: Thôn 2, xã Thanh Tây, Tỉnh Thanh Lam
+      contact_phone: "0200 000 211"
       status: in_use
       location: { latitude: 20.462000, longitude: 106.408000 }
       custodians: [user.b]
@@ -99,6 +103,7 @@ xa-c:
     - code: TS-C1
       name: Trụ sở UBND xã Thanh Nam
       address: Thôn 3, xã Thanh Nam, Tỉnh Thanh Lam
+      contact_phone: "0200 000 311"
       status: in_use
       location: { latitude: 20.415000, longitude: 106.437500 }
       custodians: [user.c]

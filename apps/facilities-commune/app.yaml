@@ -15,6 +15,14 @@ database:
   schema: app_facilities_commune
   migrations: schema/migrations
 hasura: hasura
+# Dữ liệu cá nhân (ADR 0094): số điện thoại người liên hệ tại cơ sở. Lãnh đạo và quản trị xã đọc bản gốc; cán bộ chỉ
+# đọc bản đã che, cả trên danh mục, tệp xuất và trợ lý. Che bằng hàm SQL của gói (computed field ở hasura/tables.yaml).
+personal_data:
+  - table: facilities
+    column: contact_phone
+    style: phone
+    masked: contact_phone_masked
+    raw_roles: [manager, tenant_admin]
 workflows:
   - bpmn/archive-inspection.bpmn20.xml
   - bpmn/facilities-review.bpmn20.xml
