@@ -57,6 +57,25 @@ check_tracing() {
   esac
 }
 
+# Trang điều khiển bộ giả lập (ADR 0104): SIMULATOR_CONTROL=on thêm profile simulator-control và bật route
+# /v1/simulator của cổng. Cổng đọc cấu hình tĩnh, không so được chuỗi on/off, nên trạng thái route (1 bật, 0 tắt) tính
+# ở đây; compose.yaml để 0 khi biến thiếu, nên gọi docker compose thẳng thì route luôn tắt.
+apply_simulator_control() {
+  local value
+  value=$(env_value SIMULATOR_CONTROL off)
+  case "$value" in
+    on)
+      export SIMULATOR_ROUTE_STATUS=1
+      export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}simulator-control"
+      ;;
+    off) export SIMULATOR_ROUTE_STATUS=0 ;;
+    *)
+      echo "SIMULATOR_CONTROL chỉ nhận on hoặc off, đang là '$value'; sửa trong .env." >&2
+      exit 1
+      ;;
+  esac
+}
+
 # Thư mục nền bản đồ mà web gắn vào (compose.yaml, ADR 0056). Thiếu thì Docker tự tạo, thuộc root, và `make basemap`
 # chạy bằng người dùng thường không ghi vào được; nên tạo trước, trống cũng được (bản đồ vẽ nền trơn).
 ensure_basemap_dir() {
@@ -105,6 +124,7 @@ main() {
   case "$action" in
     up)
       check_tracing
+      apply_simulator_control
       ensure_basemap_dir
       check_public_port
       ensure_login_brand

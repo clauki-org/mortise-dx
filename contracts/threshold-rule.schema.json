@@ -5,7 +5,7 @@
   "description": "Một luật: số đo của thiết bị vượt ngưỡng liên tục trong một khoảng thời gian thì core/iot-bridge mở một quy trình cho tenant của thiết bị, qua workflow-api bằng tài khoản dịch vụ (ADR 0017). Còn hồ sơ mở của cùng luật và thiết bị thì không mở thêm; đóng hồ sơ khi số đo vẫn vượt ngưỡng thì lần đo vượt kế tiếp mở hồ sơ mới. Gói khai tệp luật ở mục `rules` của app.yaml; bộ cài gói nạp luật cho mọi tenant.",
   "type": "object",
   "required": ["id", "title", "entityType", "measurement", "holdSeconds", "process"],
-  "oneOf": [{ "required": ["above"] }, { "required": ["below"] }],
+  "anyOf": [{ "required": ["above"] }, { "required": ["below"] }],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -30,15 +30,15 @@
       "pattern": "^[a-z][A-Za-z0-9]{0,63}$"
     },
     "above": {
-      "description": "Vượt ngưỡng khi số đo lớn hơn giá trị này",
+      "description": "Vượt ngưỡng khi số đo lớn hơn giá trị này. Khai cùng below thì số đo phải nằm giữa hai giá trị (luật dải, ADR 0104), ví dụ above 0 để công suất 0 ban đêm không mở hồ sơ",
       "type": "number"
     },
     "below": {
-      "description": "Vượt ngưỡng khi số đo nhỏ hơn giá trị này",
+      "description": "Vượt ngưỡng khi số đo nhỏ hơn giá trị này. Luật có cả above và below ghi giá trị này làm ngưỡng của hồ sơ",
       "type": "number"
     },
     "holdSeconds": {
-      "description": "Số giây số đo phải vượt ngưỡng liên tục, tính theo observedAt từ lần đo vượt đầu tiên tới lần đo mới nhất. Một lần đo vượt đơn lẻ giữa các lần đo bình thường không mở hồ sơ. iot-bridge chỉ xét RULE_HISTORY lần đo gần nhất (mặc định 200), nên khoảng giữ phải ngắn hơn thời gian thiết bị gửi chừng ấy lần đo.",
+      "description": "Số giây số đo phải vượt ngưỡng liên tục, tính theo observedAt từ lần đo vượt đầu tiên tới lần đo mới nhất. Một lần đo vượt đơn lẻ giữa các lần đo bình thường không mở hồ sơ. iot-bridge chỉ xét RULE_HISTORY lần đo gần nhất (mặc định 200), nên khoảng giữ phải ngắn hơn thời gian thiết bị gửi chừng ấy lần đo. Bản demo đặt IOT_HOLD_SECONDS_MAX thì iot-bridge dùng số nhỏ hơn giữa giá trị này và trần đó (ADR 0104).",
       "type": "integer",
       "minimum": 1,
       "maximum": 86400

@@ -1,70 +1,48 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Bộ giả lập thiết bị demo (ADR 0012): đóng vai từng thiết bị trong devices.yaml, đăng nhập Mosquitto bằng tài
-# khoản riêng của thiết bị đó (`<tenant>.<thiết bị>`, mật khẩu DEMO_DEVICE_PASSWORD do `make seed` cấp) và gửi
-# số đo vào chủ đề của nó theo contracts/device-message.schema.json, như thiết bị thật. Không đi tắt qua cầu
-# nối hay Scorpio, nên chạy giả lập là kiểm cả đường MQTT.
-#   --once                 gửi một lượt rồi thoát (make smoke)
+# Bộ giả lập thiết bị demo (ADR 0012, ADR 0104): đóng vai từng thiết bị trong devices.yaml, đăng nhập
+# Mosquitto bằng tài khoản riêng của thiết bị đó (`<tenant>.<thiết bị>`, mật khẩu DEMO_DEVICE_PASSWORD do
+# `make seed` cấp) và gửi số đo vào chủ đề của nó theo contracts/device-message.schema.json, như thiết bị
+# thật. Không đi tắt qua cầu nối hay Scorpio, nên chạy giả lập là kiểm cả đường MQTT. Số đo theo nhịp ngày đêm
+# (rhythm.py), thỉnh thoảng một thiết bị im lặng một lúc (state.py); SIMULATOR_CONTROL=on mở thêm API điều
+# khiển cho trang web (control.py).
+#   --once                 gửi một lượt rồi thoát, không mất tín hiệu ngẫu nhiên (make smoke)
 #   --interval GIÂY        gửi lặp lại (make simulate)
 #   --set T/D:SỐ_ĐO=GIÁ_TRỊ  ép một số đo, ví dụ xa-a/archive-01:humidity=78 để thử vượt ngưỡng
-#   --devices TỆP          danh sách thiết bị khác devices.yaml, ví dụ dien-mat-troi.yaml của tenant dmt
+#   --devices TỆP[,TỆP]    danh sách thiết bị khác devices.yaml, ví dụ dien-mat-troi.yaml của tenant dmt
 
 import argparse
 import json
 import os
-import random
 import sys
 import time
-from dataclasses import dataclass, field
+import uuid
 from datetime import UTC, datetime
 
 import paho.mqtt.client as mqtt
 import yaml
 
-
-@dataclass
-class Device:
-    tenant: str
-    device: str
-    measurements: list[str]
-    state: dict[str, float | bool] = field(default_factory=dict)
-
-    @property
-    def username(self) -> str:
-        return f"{self.tenant}.{self.device}"
-
-    @property
-    def topic(self) -> str:
-        return f"mortise/{self.tenant}/{self.device}"
+import rhythm
+from state import DEFAULT_DROPOUT, Device, Simulator
 
 
-# Mỗi loại số đo: giá trị đầu và cách đổi sau mỗi lượt. Số liệu chỉ để minh họa, không theo thiết bị thật nào.
-def _walk(value: float, step: float, low: float, high: float) -> float:
-    return round(min(high, max(low, value + random.uniform(-step, step))), 1)
-
-
-KINDS = {
-    "temperature": (24.0, lambda v: _walk(v, 0.4, 18, 32)),  # °C
-    "humidity": (65.0, lambda v: _walk(v, 1.5, 40, 90)),  # %
-    "occupied": (False, lambda v: random.random() < 0.3),  # có người trong phòng
-    "energy": (0.0, lambda v: round(v + random.uniform(0.01, 0.05), 3)),  # kWh cộng dồn
-    # kW phát tức thời; sàn 2,5 kW để số đo giả không bao giờ tự xuống dưới ngưỡng sản lượng thấp của gói
-    # apps/field-ops (1 kW), chỉ --set mới đưa xuống được.
-    "power": (4.0, lambda v: _walk(v, 0.3, 2.5, 6.0)),
-}
-
-
-def load(path: str) -> list[Device]:
-    with open(path, encoding="utf-8") as file:
-        devices = [Device(e["tenant"], e["device"], list(e["measurements"])) for e in yaml.safe_load(file)]
-    for device in devices:
-        unknown = set(device.measurements) - KINDS.keys()
-        if unknown:
-            raise SystemExit(
-                f"{path}: {device.topic} có số đo bộ giả lập không biết: {', '.join(sorted(unknown))}"
+def load(paths: str) -> list[Device]:
+    """Đọc một hay nhiều danh sách thiết bị, cách nhau bằng dấu phẩy."""
+    devices = []
+    for path in paths.split(","):
+        with open(path, encoding="utf-8") as file:
+            entries = yaml.safe_load(file)
+        for e in entries:
+            device = Device(
+                e["tenant"], e["device"], list(e["measurements"]), float(e.get("dropout", DEFAULT_DROPOUT))
             )
-        device.state = {name: KINDS[name][0] for name in device.measurements}
+            unknown = set(device.measurements) - rhythm.START.keys()
+            if unknown:
+                raise SystemExit(
+                    f"{path}: {device.topic} có số đo bộ giả lập không biết: {', '.join(sorted(unknown))}"
+                )
+            devices.append(device)
     return devices
 
 
@@ -83,18 +61,26 @@ def parse_override(text: str) -> tuple[str, str, float | bool]:
         raise SystemExit(f"--set: giá trị phải là số hay true/false, nhận: {raw}") from error
 
 
-def message(device: Device, overrides: dict[tuple[str, str], float | bool]) -> bytes:
-    for name in device.measurements:
-        device.state[name] = KINDS[name][1](device.state[name])
-        if (device.topic, name) in overrides:
-            device.state[name] = overrides[(device.topic, name)]
-    observed = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
-    return json.dumps({"observedAt": observed, "measurements": device.state}).encode()
+def apply_overrides(devices: list[Device], texts: list[str], source: str) -> None:
+    known = {(d.topic, name): d for d in devices for name in d.measurements}
+    for topic, name, value in map(parse_override, texts):
+        if (topic, name) not in known:
+            raise SystemExit(f"--set trỏ tới số đo không có trong {source}: {topic}:{name}")
+        known[(topic, name)].overrides[name] = value
+
+
+def message(device: Device, observed: str) -> bytes:
+    return json.dumps({"observedAt": observed, "measurements": device.values}).encode()
 
 
 def connect(device: Device, host: str, port: int, password: str) -> mqtt.Client:
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"sim-{device.username}")
+    # Mã client riêng cho mỗi tiến trình: bộ giả lập của make smoke và của trang điều khiển có thể chạy cùng
+    # lúc với cùng tài khoản thiết bị; trùng mã thì Mosquitto ngắt kết nối của bên kia.
+    client = mqtt.Client(
+        mqtt.CallbackAPIVersion.VERSION2, client_id=f"sim-{device.username}-{uuid.uuid4().hex[:8]}"
+    )
     client.username_pw_set(device.username, password)
+    client.reconnect_delay_set(min_delay=1, max_delay=30)
     try:
         client.connect(host, port, keepalive=30)
     except OSError as error:
@@ -105,19 +91,62 @@ def connect(device: Device, host: str, port: int, password: str) -> mqtt.Client:
     return client
 
 
+class SendError(Exception):
+    pass
+
+
 def send(client: mqtt.Client, device: Device, payload: bytes) -> None:
     # Chờ broker xác nhận (QoS 1): --once thoát ngay sau đó, không đợi thì tin chưa kịp đi.
     info = client.publish(device.topic, payload, qos=1)
     try:
         info.wait_for_publish(timeout=10)
     except RuntimeError as error:  # publish hỏng ngay (mất kết nối, tài khoản bị từ chối)
-        raise SystemExit(
+        raise SendError(
             f"Không gửi được tin của {device.topic} ({error}); đã chạy `make seed` chưa?"
         ) from error
     if not info.is_published():
-        raise SystemExit(
+        raise SendError(
             f"Mosquitto không xác nhận tin của {device.topic}; tài khoản đã được cấp chưa (make seed)?"
         )
+
+
+def start_control(simulator: Simulator) -> None:
+    """API điều khiển chỉ mở khi SIMULATOR_CONTROL=on; nạp ở đây để chế độ thường không cần mã đó."""
+    from control import jwt_verifier, serve
+
+    jwks, issuer = os.environ.get("KEYCLOAK_JWKS_URL"), os.environ.get("KEYCLOAK_ISSUER")
+    if not jwks or not issuer:
+        raise SystemExit("SIMULATOR_CONTROL=on cần KEYCLOAK_JWKS_URL và KEYCLOAK_ISSUER; xem compose.yaml.")
+    port = int(os.environ.get("SIMULATOR_CONTROL_PORT", "8000"))
+    serve(simulator, port, jwt_verifier(jwks, issuer))
+    print(f"API điều khiển nghe ở cổng {port}", flush=True)
+
+
+def run(args: argparse.Namespace, simulator: Simulator, clients: dict[str, mqtt.Client]) -> int:
+    offset = float(os.environ.get("SIMULATOR_UTC_OFFSET", "7"))
+    failing: set[str] = set()
+    while True:
+        moment = datetime.now(UTC)
+        observed = moment.isoformat(timespec="seconds").replace("+00:00", "Z")
+        sending = simulator.tick(rhythm.local_time(offset, moment), args.interval, time.monotonic())
+        for device in sending:
+            try:
+                send(clients[device.topic], device, message(device, observed))
+            except SendError as error:
+                if args.once:
+                    raise SystemExit(str(error)) from error
+                # Chạy lâu (trang điều khiển, make simulate): thiết bị chưa có tài khoản chỉ báo một lần, vẫn
+                # gửi các thiết bị khác; paho tự kết nối lại khi make seed cấp tài khoản.
+                if device.topic not in failing:
+                    print(error, file=sys.stderr, flush=True)
+                failing.add(device.topic)
+                continue
+            failing.discard(device.topic)
+            simulator.sent(device, observed)
+        print(f"đã gửi số đo của {len(sending)}/{len(simulator.devices)} thiết bị", flush=True)
+        if args.once:
+            return 0
+        time.sleep(args.interval)
 
 
 def main() -> int:
@@ -134,20 +163,13 @@ def main() -> int:
         raise SystemExit("Thiếu DEMO_DEVICE_PASSWORD; chạy qua `make simulate`, lệnh này đọc .env.")
 
     devices = load(args.devices)
-    overrides = {(topic, name): value for topic, name, value in map(parse_override, args.overrides)}
-    known = {(d.topic, name) for d in devices for name in d.measurements}
-    unused = sorted(f"{topic}:{name}" for topic, name in overrides.keys() - known)
-    if unused:
-        raise SystemExit(f"--set trỏ tới số đo không có trong {args.devices}: {', '.join(unused)}")
+    apply_overrides(devices, args.overrides, args.devices)
+    simulator = Simulator(devices, dropouts=not args.once)
+    if os.environ.get("SIMULATOR_CONTROL", "off") == "on" and not args.once:
+        start_control(simulator)
     clients = {device.topic: connect(device, args.host, args.port, password) for device in devices}
     try:
-        while True:
-            for device in devices:
-                send(clients[device.topic], device, message(device, overrides))
-            print(f"đã gửi số đo của {len(devices)} thiết bị", flush=True)
-            if args.once:
-                return 0
-            time.sleep(args.interval)
+        return run(args, simulator, clients)
     finally:
         for client in clients.values():
             client.disconnect()

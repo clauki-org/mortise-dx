@@ -12,7 +12,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /srv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
-COPY simulate.py ./
+COPY simulate.py rhythm.py state.py control.py ./
 
 FROM python:3.13.18-slim-trixie
 RUN useradd --system --uid 10001 mortise

@@ -23,13 +23,14 @@ env: ## Tạo .env với bí mật ngẫu nhiên (chỉ khi chưa có)
 up: env ## Dựng lõi, áp migration chưa chạy, chờ tới khi mọi dịch vụ sẵn sàng
 	scripts/compose.sh up -d --wait
 
-# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability`, `mail` và `ocr` để
-# dừng và xóa cả phần giám sát, hộp thư demo và dịch vụ nhận dạng chữ. Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
+# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability`, `mail`, `ocr` và
+# `simulator-control` để dừng và xóa cả phần giám sát, hộp thư demo, dịch vụ nhận dạng chữ và bộ giả lập chạy lâu.
+# Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
 down: ## Dừng lõi và giám sát, giữ dữ liệu
-	docker compose --profile observability --profile mail --profile ocr down
+	docker compose --profile observability --profile mail --profile ocr --profile simulator-control down
 
 reset: ## Dừng lõi và giám sát, XÓA toàn bộ dữ liệu (trừ mô hình của profile ai)
-	docker compose --profile observability --profile mail --profile ocr down -v
+	docker compose --profile observability --profile mail --profile ocr --profile simulator-control down -v
 
 ps: ## Trạng thái các dịch vụ
 	docker compose ps

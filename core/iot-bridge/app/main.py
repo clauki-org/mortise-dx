@@ -97,7 +97,13 @@ def main() -> None:
     lookup = database_lookup(settings.db_host, settings.db_name, settings.db_user, settings.db_password)
     scorpio = Scorpio(settings.scorpio_url)
     rules = RuleCache(
-        database_rules(settings.db_host, settings.db_name, settings.db_user, settings.db_password)
+        database_rules(
+            settings.db_host,
+            settings.db_name,
+            settings.db_user,
+            settings.db_password,
+            settings.hold_seconds_max,
+        )
     )
     cases = Cases(settings.token_url, settings.client_id, settings.client_secret, settings.workflow_url)
     bridge = Bridge(TenantCheck(lookup), scorpio, Watcher(rules, scorpio, cases, settings.rule_history))

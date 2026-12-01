@@ -42,7 +42,9 @@ class Rule:
 
     @property
     def threshold(self) -> float:
-        return self.above if self.above is not None else self.below  # type: ignore[return-value]
+        # Luật dải (có cả above và below, ADR 0104) báo khi số đo xuống dưới below; above chỉ loại giá trị như
+        # 0 ban đêm, nên ngưỡng ghi vào hồ sơ là below.
+        return self.below if self.below is not None else self.above  # type: ignore[return-value]
 
 
 @dataclass(frozen=True)
@@ -55,9 +57,13 @@ def breaches(rule: Rule, value: object) -> bool:
     # true/false không so với ngưỡng số: bool là con của int trong Python, nên phải loại riêng.
     if isinstance(value, bool) or not isinstance(value, int | float):
         return False
-    if rule.above is not None:
-        return value > rule.above
-    return rule.below is not None and value < rule.below
+    # Có cả hai thì số đo phải nằm giữa: luật sản lượng thấp đặt above 0 để công suất 0 ban đêm không mở hồ
+    # sơ.
+    if rule.above is not None and not value > rule.above:
+        return False
+    if rule.below is not None and not value < rule.below:
+        return False
+    return rule.above is not None or rule.below is not None
 
 
 def held(rule: Rule, samples: list[Sample]) -> bool:

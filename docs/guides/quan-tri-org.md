@@ -23,6 +23,7 @@ Ai thấy mục nào trong nhóm "Chung" của menu bên:
 | "Phân cấp thẩm quyền" | Quản trị của đơn vị có đơn vị con |
 | "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
 | "Kho dữ liệu" | Mọi người; quản trị đơn vị thấy thêm phần dữ liệu gốc đã lưu trữ |
+| "Giả lập thiết bị" | Mọi quản trị đơn vị, chỉ trên bản cài bật `SIMULATOR_CONTROL=on` (bản demo) |
 
 ## Bật, tắt một gói
 
@@ -334,6 +335,24 @@ cài bằng `make app-install`. Cần mô hình đang chạy hay khai API; chưa
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/package-draft.spec.ts`), `make test`.
 
+## Giả lập thiết bị (bản demo)
+
+Trên bản cài demo bật bộ giả lập, quản trị đơn vị thấy mục "Giả lập thiết bị" (nhóm "Chung"). Mỗi thiết bị giả lập của
+đơn vị là một thẻ: số đo hiện tại, tình trạng ("Đang gửi bình thường", "Đang gửi giá trị ép", "Mất tín hiệu") và lần
+gửi cuối. Trang tự đọc lại mỗi 5 giây.
+
+1. Bấm một nút bấm nhanh, ví dụ "Độ ẩm 78%" trên thẻ `archive-01`: thiết bị gửi giá trị đó mỗi 5 giây qua MQTT như thiết
+   bị thật. Giá trị khác thì gõ vào ô "... khác" rồi bấm "Gửi".
+2. Luật ngưỡng của gói mở hồ sơ sau thời gian giữ của bản cài, ví dụ hồ sơ "Kiểm tra kho lưu trữ" trên bảng việc của
+   người duyệt xã.
+3. "Mất tín hiệu" làm thiết bị ngừng gửi; "Bình thường" bỏ giá trị ép và gửi lại số đo theo nhịp ngày đêm.
+
+Chỉ thấy và điều khiển được thiết bị của đơn vị mình. Đây là công cụ demo: thiết bị trên trang là thiết bị giả, trạng
+thái mất khi bộ giả lập khởi động lại ([ADR 0104](../adr/0104-simulator-demo-controls.md)).
+
+Kiểm chứng: `make test` (`devices/simulator/tests/`), `make web-check` (`src/simulator.test.ts`,
+`src/SimulatorPage.test.tsx`).
+
 ## Xuất, nhập cấu hình giao diện
 
 Phần đã chỉnh của org (nhãn, cột, khối, ngưỡng; định nghĩa trường tùy chỉnh; gói bật, tắt) nằm trong một tệp YAML,
@@ -402,6 +421,11 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   ([ADR 0084](../adr/0084-data-assistant-intents.md), [docs/api.md](../api.md)).
 - Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
   theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
+
+- Trang "Giả lập thiết bị" cho bản demo: đặt `SIMULATOR_CONTROL=on` và `IOT_HOLD_SECONDS_MAX=30` trong `.env`, chạy
+  `make up` rồi `make seed` (cấp tài khoản MQTT cho thiết bị mới). Tắt bằng `SIMULATOR_CONTROL=off` rồi `make up`.
+  `IOT_HOLD_SECONDS_MAX` rút thời gian giữ của mọi luật thiết bị về tối đa 30 giây; để trống trên bản cài thật
+  ([ADR 0104](../adr/0104-simulator-demo-controls.md)).
 
 ## Văn bản cho trợ lý (người vận hành)
 

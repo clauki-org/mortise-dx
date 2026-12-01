@@ -5,6 +5,7 @@
 # nạp) và mở hồ sơ qua cases.py khi số đo vượt ngưỡng đủ lâu. Lịch sử lấy từ Scorpio, nên cầu nối khởi
 # động lại, hay dừng trong lúc sao lưu, vẫn xét đúng; chỉ vài lần đo vừa ghi được nhớ thêm (xem RECENT).
 
+import dataclasses
 import logging
 import time
 from collections import deque
@@ -134,7 +135,16 @@ class Watcher:
         return case
 
 
-def database_rules(host: str, database: str, user: str, password: str) -> Callable[[str], list[Rule]]:
+def capped(rule: Rule, hold_max: int | None) -> Rule:
+    """Thời gian giữ của luật, rút về trần của bản demo (IOT_HOLD_SECONDS_MAX, ADR 0104) nếu có."""
+    if hold_max is None or rule.hold_seconds <= hold_max:
+        return rule
+    return dataclasses.replace(rule, hold_seconds=hold_max)
+
+
+def database_rules(
+    host: str, database: str, user: str, password: str, hold_max: int | None = None
+) -> Callable[[str], list[Rule]]:
     def load(tenant: str) -> list[Rule]:
         connection = pg8000.native.Connection(
             user, host=host, database=database, password=password, timeout=5
@@ -146,6 +156,8 @@ def database_rules(host: str, database: str, user: str, password: str) -> Callab
             )
         finally:
             connection.close()
-        return [Rule.from_definition(app, definition) for app, definition in rows]
+        # Trần áp lúc đọc, không ghi vào core.threshold_rules: gói giữ số thật, tắt trần là về đúng số của
+        # gói.
+        return [capped(Rule.from_definition(app, definition), hold_max) for app, definition in rows]
 
     return load

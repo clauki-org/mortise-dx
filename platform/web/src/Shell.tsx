@@ -37,6 +37,7 @@ import { addPasskey, canAddPasskey } from "./passkey";
 import { unsubscribePush } from "./pushClient";
 import { SearchBox, SearchLink } from "./SearchBox";
 import { useSession } from "./session";
+import { useSimulatorEnabled } from "./simulator";
 import { TenantInfo } from "./TenantInfo";
 import { canManageUsers } from "./users";
 
@@ -66,6 +67,10 @@ const RUNS_LINK: MenuLink = { to: "/assistant-runs", label: "Giám sát trợ l�
 // Kho dữ liệu (ADR 0095) cho mọi người có tenant: lake-api chỉ trả số tổng hợp của đơn vị trong token, thêm đơn vị con
 // cho rollup_reader và dòng gốc đã lưu trữ cho quản trị đơn vị.
 const LAKE_LINK: MenuLink = { to: "/lake", label: "Kho dữ liệu", icon: "chart" };
+// Giả lập thiết bị (ADR 0104), chỉ cho quản trị đơn vị và chỉ khi bản cài bật SIMULATOR_CONTROL (API trả lời).
+const SIMULATOR_LINK: MenuLink = { to: "/device-simulator", label: "Giả lập thiết bị", icon: "settings" };
+const withSimulator = (group: MenuGroup, shown: boolean): MenuGroup =>
+  shown ? { ...group, links: [...group.links, SIMULATOR_LINK] } : group;
 
 const sharedGroup = (
   orgAdmin: boolean,
@@ -156,6 +161,7 @@ export function Shell() {
   const admin = useOrgAdmin();
   const orgAdmin = admin === true;
   const authorities = useAuthorityEditor() === true;
+  const simulator = useSimulatorEnabled(user.access_token) === true;
   const [described] = useQuery<AppDescriptionsData>({ query: APP_DESCRIPTIONS_QUERY });
   const descriptions = useMemo(
     () => new Map((described.data?.platform_apps_by_tenant ?? []).map((row) => [row.app, row.description ?? ""])),
@@ -172,13 +178,16 @@ export function Shell() {
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
   const groups = sidebarGroups(
-    sharedGroup(
-      orgAdmin,
-      canDraft(user.access_token),
-      authorities,
-      canReadAudit(user.access_token),
-      canMonitorAssistant(user.access_token),
-      canManageUsers(user.access_token),
+    withSimulator(
+      sharedGroup(
+        orgAdmin,
+        canDraft(user.access_token),
+        authorities,
+        canReadAudit(user.access_token),
+        canMonitorAssistant(user.access_token),
+        canManageUsers(user.access_token),
+      ),
+      simulator,
     ),
     packages.items,
     current,
