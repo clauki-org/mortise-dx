@@ -1388,6 +1388,122 @@
         "title": "Question",
         "type": "object"
       },
+      "RoutedAnswer": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phần hỏi dữ liệu; null khi đường không gồm dữ liệu"
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Answer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phần hỏi văn bản; null khi đường không gồm văn bản"
+          },
+          "route": {
+            "description": "Đường đã đi: văn bản, dữ liệu, cả hai, hay chưa rõ (phần dữ liệu là lời hỏi lại K1)",
+            "enum": [
+              "documents",
+              "data",
+              "both",
+              "unclear"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "routed_by": {
+            "description": "Cái đã chọn đường: `kind` của ý định (ASSISTANT_DATA_MODE=intents), cách chọn mặc định khi không dịch ý định (văn bản trước), nút người hỏi bấm, hay mục chỉ có một đường",
+            "enum": [
+              "intent",
+              "fallback",
+              "user",
+              "item"
+            ],
+            "title": "Routed By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route",
+          "routed_by",
+          "documents",
+          "data"
+        ],
+        "title": "RoutedAnswer",
+        "type": "object"
+      },
+      "RoutedQuestion": {
+        "additionalProperties": false,
+        "description": "Câu hỏi gõ ở màn hình hỏi chung. Văn bản được hỏi và bảng được phép đều đọc từ mục `item`, không từ\nthân yêu cầu.",
+        "properties": {
+          "app": {
+            "description": "Gói của mục menu, hay `core` cho mục mẫu",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "App",
+            "type": "string"
+          },
+          "item": {
+            "description": "Mục menu `component: assistant` có `documents` và `data`",
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Item",
+            "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntentPin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lựa chọn đã bấm ở lời hỏi lại K1 (ADR 0084); có `pin` thì đường là `data`"
+          },
+          "question": {
+            "description": "Câu hỏi người dùng gõ; độ dài tối đa: ASSISTANT_MAX_QUESTION_CHARS",
+            "title": "Question",
+            "type": "string"
+          },
+          "route": {
+            "anyOf": [
+              {
+                "enum": [
+                  "documents",
+                  "data",
+                  "both"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Đường người hỏi đã bấm (nút đổi đường); không gửi thì dịch vụ tự chọn. Mục không có đường đó là 400",
+            "title": "Route"
+          }
+        },
+        "required": [
+          "question",
+          "app",
+          "item"
+        ],
+        "title": "RoutedQuestion",
+        "type": "object"
+      },
       "SemanticsQuery": {
         "additionalProperties": false,
         "description": "Điều người hỏi được hỏi về dữ liệu (ADR 0084), theo lớp ngữ nghĩa của gói đang bật ở tenant.",
@@ -2148,6 +2264,143 @@
           }
         },
         "summary": "Questions"
+      }
+    },
+    "/v1/assistant/routed-questions": {
+      "post": {
+        "description": "Hỏi văn bản, dữ liệu hay cả hai ở một mục trợ lý; dịch vụ chọn đường, người hỏi đổi được bằng `route`.\n\nVới ASSISTANT_DATA_MODE=intents và gói có lớp ngữ nghĩa, đường theo `kind` của ý định mô hình dịch; không\nthì văn bản trước. Mỗi phần là đúng phản hồi của đường riêng (`Answer`, `DataAnswer`), kể cả lời từ chối\nK1, K2, K3 của bộ luật (ADR 0084).",
+        "operationId": "routed_questions_v1_assistant_routed_questions_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutedQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutedAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "summary": "Routed Questions"
       }
     },
     "/v1/assistant/semantics": {

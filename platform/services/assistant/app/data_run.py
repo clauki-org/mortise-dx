@@ -58,6 +58,16 @@ def _post(caller: Caller, body: dict) -> dict:
 
 def data_config(caller: Caller, app: str, item: str) -> dict:
     """Khối `data` của mục menu; mục không có trong tenant của token, hay không hỏi dữ liệu, là 404."""
+    config = item_config(caller, app, item) or {}
+    if not isinstance(config.get("data"), dict):
+        raise Denied(404, f"Đơn vị của bạn không có mục menu {app}/{item} hỏi dữ liệu.")
+    return config["data"]
+
+
+def item_config(caller: Caller, app: str, item: str) -> dict | None:
+    """Cấu hình của mục menu trợ lý; None khi mục không có trong tenant của token, không phải trợ lý hay dành
+    cho vai trò khác. Màn hình hỏi chung (ADR 0099) đọc cả `documents` lẫn `data` từ đây, không từ thân yêu
+    cầu."""
     try:
         data = _post(caller, {"query": ITEM_QUERY, "variables": {"app": app, "item": item}})
     except _HasuraRefused as error:
@@ -72,9 +82,7 @@ def data_config(caller: Caller, app: str, item: str) -> dict:
     allowed = row.get("roles") or []
     if allowed and not set(allowed) & set(caller.roles):
         config = None
-    if not isinstance(config, dict) or not isinstance(config.get("data"), dict):
-        raise Denied(404, f"Đơn vị của bạn không có mục menu {app}/{item} hỏi dữ liệu.")
-    return config["data"]
+    return config if isinstance(config, dict) else None
 
 
 def refuse(reason: str, query: str) -> DataAnswer:

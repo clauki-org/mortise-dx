@@ -20,6 +20,7 @@ from .intent_rules import Pin, Units, decide, differs
 from .model import Model, one_turn
 from .retrieval import Caller
 from .schemas import DataAnswer, DataQuestion
+from .semantic_layer import Package
 from .semantic_view import intent_schema
 
 NO_LAYER = "Gói {app} chưa khai lớp ngữ nghĩa cho trợ lý hỏi dữ liệu; báo người quản trị cài lại gói."
@@ -49,12 +50,26 @@ def _asked_label(package, intent: dict | None, pin: Pin | None) -> str:
     return asked.label if asked else "dòng"
 
 
-def ask(caller: Caller, request: DataQuestion, text: str, model: Model, progress: Progress) -> DataAnswer:
+@dataclass(frozen=True)
+class Translation:
+    """Ý định mô hình dịch và hạn chung của lượt hỏi; màn hình hỏi chung (ADR 0099) dịch một lần để chọn đường
+    rồi đưa cùng bản dịch vào `ask`, không gọi mô hình lần nữa."""
+
+    package: Package
+    first: dict | None
+    second: dict | None
+    deadline: float
+
+
+def translate(
+    caller: Caller, request: DataQuestion, text: str, model: Model, documents: bool = False
+) -> Translation:
+    """`documents`: mục trợ lý hỏi cả văn bản, nên `kind` của ý định có thêm `documents` và `both`."""
     data_run.data_config(caller, request.app, request.item)
     package = semantic_layer.load(caller).get(request.app)
     if package is None:
         raise Denied(404, NO_LAYER.format(app=request.app))
-    schema = intent_schema(package)
+    schema = intent_schema(package, documents)
     # Hai lần dịch (T1) chung một hạn như lượt viết và lượt sửa của data_question.py: mỗi lần một hạn đầy đủ
     # thì tổng vượt thời gian chờ của cổng.
     deadline = clock() + settings.timeout_seconds
@@ -63,7 +78,25 @@ def ask(caller: Caller, request: DataQuestion, text: str, model: Model, progress
         second = None
         if settings.intent_twice and first is not None and deadline - clock() > 0:
             second = intent_model.translate(model, package, text, schema, deadline - clock())
-    progress.intent = first
+    return Translation(package, first, second, deadline)
+
+
+def _as_data(intent: dict | None) -> dict | None:
+    # `both` chỉ chọn thêm đường văn bản; phần dữ liệu qua đúng các luật như `data`, không luật nào được nới.
+    return {**intent, "kind": "data"} if intent and intent["kind"] == "both" else intent
+
+
+def ask(
+    caller: Caller,
+    request: DataQuestion,
+    text: str,
+    model: Model,
+    progress: Progress,
+    translation: Translation | None = None,
+) -> DataAnswer:
+    done = translation or translate(caller, request, text, model)
+    package, first, second = done.package, _as_data(done.first), _as_data(done.second)
+    progress.intent = done.first
     units = Units(intent_query.unit_name(caller), cache(lambda: intent_query.unit_names(caller, package)))
     pin = Pin(**request.pin.model_dump()) if request.pin else None
     disagree = settings.intent_twice and first is not None and differs(first, second)

@@ -2,24 +2,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/clauki-org/mortise-dx/contracts/assistant.schema.json",
   "title": "Cấu hình thành phần trợ lý",
-  "description": "Tệp mà một mục menu `component: assistant` trong app.yaml trỏ tới (ADR 0013). Mục menu chọn một trong hai việc: hỏi văn bản (`documents`, ADR 0021) hay hỏi dữ liệu (`data`, ADR 0027). Hỏi văn bản: trợ lý chỉ tìm trong các văn bản liệt kê ở `documents`, là `id` của văn bản gói khai ở mục `knowledge` của app.yaml. Hỏi dữ liệu: trợ lý chỉ chạy câu GraphQL chỉ đọc trên các bảng và cột khai ở `data.sources`. Bộ cài gói kiểm văn bản có thật, bảng thuộc gói, cột nằm trong quyền đọc của vai trò `user` và câu mẫu qua guard trước khi ghi gì. Cấu hình không cấp quyền: người hỏi thấy dòng nào do quyền Hasura quyết định.",
+  "description": "Tệp mà một mục menu `component: assistant` trong app.yaml trỏ tới (ADR 0013). Mục menu hỏi văn bản (`documents`, ADR 0021), hỏi dữ liệu (`data`, ADR 0027), hay cả hai: khai cả `documents` lẫn `data` thì mục mở màn hình hỏi chung, trợ lý chọn đường cho từng câu hỏi (ADR 0099). Hỏi văn bản: trợ lý chỉ tìm trong các văn bản liệt kê ở `documents`, là `id` của văn bản gói khai ở mục `knowledge` của app.yaml. Hỏi dữ liệu: trợ lý chỉ chạy câu GraphQL chỉ đọc trên các bảng và cột khai ở `data.sources`. Bộ cài gói kiểm văn bản có thật, bảng thuộc gói, cột nằm trong quyền đọc của vai trò `user` và câu mẫu qua guard trước khi ghi gì. Cấu hình không cấp quyền: người hỏi thấy dòng nào do quyền Hasura quyết định.",
   "type": "object",
   "additionalProperties": false,
   "required": ["intro"],
-  "oneOf": [
-    { "required": ["documents"], "not": { "required": ["data"] } },
-    {
-      "required": ["data"],
-      "not": { "anyOf": [{ "required": ["documents"] }, { "required": ["examples"] }] }
-    }
-  ],
+  "anyOf": [{ "required": ["documents"] }, { "required": ["data"] }],
+  "dependentRequired": { "examples": ["documents"] },
   "properties": {
     "intro": {
       "description": "Lời giới thiệu hiện trên khung hỏi: hỏi được về những gì",
       "$ref": "#/$defs/text"
     },
     "examples": {
-      "description": "Câu hỏi mẫu về văn bản, người dùng bấm để hỏi ngay; chỉ dùng cùng `documents`",
+      "description": "Câu hỏi mẫu về văn bản, người dùng bấm để hỏi ngay trong văn bản; chỉ dùng cùng `documents`",
       "type": "array",
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/text" }
