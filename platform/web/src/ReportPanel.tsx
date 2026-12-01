@@ -102,7 +102,13 @@ function Preview({ report }: { report: FilledReport }) {
               {part.empty ? (
                 <Text fs="italic">{part.empty}</Text>
               ) : (
-                <Table.ScrollContainer minWidth={480}>
+                // Bảng rộng cuộn ngang trong khung nhận focus, để người dùng bàn phím cuộn được như bảng số liệu của bảng điều hành.
+                <Box
+                  tabIndex={0}
+                  role="group"
+                  aria-label={part.caption ?? "Bảng của báo cáo"}
+                  style={{ overflowX: "auto" }}
+                >
                   <Table withTableBorder withColumnBorders>
                     <Table.Thead>
                       <Table.Tr>
@@ -125,7 +131,7 @@ function Preview({ report }: { report: FilledReport }) {
                       ))}
                     </Table.Tbody>
                   </Table>
-                </Table.ScrollContainer>
+                </Box>
               )}
             </Box>
           ),

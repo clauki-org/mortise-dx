@@ -55,8 +55,8 @@ Các cách đã xét:
   phải 15 mm; nội dung cỡ 14, phần đầu cỡ 12 tới 13; tên đơn vị in hoa đậm bên trái, quốc hiệu và tiêu ngữ bên phải,
   nơi và ngày in nghiêng; chỗ ký bên phải, "Nơi nhận" bên trái.
 - **Phông Be Vietnam Pro** (OFL-1.1, đã đóng gói cùng giao diện, ADR 0048), không phải Times New Roman mà văn bản
-  hành chính thường dùng: Times New Roman không có giấy phép cho phép đóng gói, còn phông tương đương có giấy phép mở
-  thì phải thêm một gói phông mới. `@fontsource` chỉ có tệp theo từng tập chữ (Latin, Latin mở rộng, tiếng Việt) mà
+  hành chính thường dùng: Times New Roman không nằm trong các phông đã đóng gói, và thêm một phông mới cần một quyết
+  định riêng về giấy phép. `@fontsource` chỉ có tệp theo từng tập chữ (Latin, Latin mở rộng, tiếng Việt) mà
   pdfmake vẽ mỗi đoạn chữ bằng một phông, nên mỗi tập là một họ phông trong pdfmake và chữ được chia đoạn theo tập chứa
   nó (`reportFont.ts`), sau khi chuẩn hóa NFC. Tệp phông tải cùng origin khi bấm "Tải PDF" (CSP không cho `data:`).
 - **Kiểm trong `make check-fast`**: schema của mẫu; `scripts/check-report-config.py` kiểm nguồn đọc bảng trong quyền
