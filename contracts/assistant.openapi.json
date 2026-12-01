@@ -411,6 +411,17 @@
             ],
             "description": "Căn cứ của câu trả lời; null khi từ chối"
           },
+          "explanation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Explanation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lời giải thích của mô hình sau câu theo mẫu, chỉ có khi qua bước kiểm (ADR 0100); null khi tắt, khi gói giữ dữ liệu cần bảo vệ mà mô hình là API ngoài, hay khi không qua"
+          },
           "model": {
             "anyOf": [
               {
@@ -510,6 +521,7 @@
           "scope",
           "decision",
           "evidence",
+          "explanation",
           "understood_as"
         ],
         "title": "DataAnswer",
@@ -924,6 +936,39 @@
         "title": "ErrorBody",
         "type": "object"
       },
+      "Explanation": {
+        "description": "Lời giải thích của mô hình đã qua bước kiểm X1 tới X5 (ADR 0100).",
+        "properties": {
+          "names": {
+            "description": "Các tên riêng (cụm viết hoa) đoạn nhắc tới",
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "numbers": {
+            "description": "Các số đoạn nhắc tới, đúng chữ trong đoạn",
+            "items": {
+              "type": "string"
+            },
+            "title": "Numbers",
+            "type": "array"
+          },
+          "text": {
+            "description": "Một đoạn ngắn, chữ của mô hình; mọi số và tên trong đoạn có trong câu trả lời",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "numbers",
+          "names"
+        ],
+        "title": "Explanation",
+        "type": "object"
+      },
       "ForgetRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1008,7 +1053,7 @@
             "type": "array"
           },
           "codes": {
-            "description": "Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4",
+            "description": "Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4; với câu trả lời có dữ liệu thêm X khi lời giải thích qua bước kiểm, hay mã đã chặn nó (X0 tới X5, ADR 0100)",
             "items": {
               "type": "string"
             },
@@ -1716,7 +1761,7 @@
     },
     "/v1/assistant/data-questions": {
       "post": {
-        "description": "Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.\n\nVới ASSISTANT_DATA_MODE=intents (ADR 0084), mô hình chỉ dịch câu hỏi thành ý định; bộ luật trong mã trả\nlời kèm dòng phạm vi, hỏi lại (K1), từ chối vì ngoài phạm vi (K2) hay chưa hỗ trợ (K3), và mã dựng câu\ntruy vấn.\nMô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu. Guard từ chối thì\nmô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được, guard vẫn từ chối hay\nHasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa chạy hay đang bận là\n503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn, số lượt và số dòng,\nkhông kèm dòng.",
+        "description": "Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.\n\nVới ASSISTANT_DATA_MODE=intents (ADR 0084), mô hình chỉ dịch câu hỏi thành ý định; bộ luật trong mã trả\nlời kèm dòng phạm vi, hỏi lại (K1), từ chối vì ngoài phạm vi (K2) hay chưa hỗ trợ (K3), và mã dựng câu\ntruy vấn. Câu trả lời có dữ liệu có thể kèm `explanation`: đoạn mô hình viết từ những gì câu trả lời đã\nhiện, chỉ có khi qua bước kiểm X1 tới X5 (ADR 0100).\nỞ chế độ mặc định, mô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu.\nGuard từ chối thì mô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được,\nguard vẫn từ chối hay Hasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa\nchạy hay đang bận là 503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn,\nsố lượt và số dòng, không kèm dòng.",
         "operationId": "data_questions_v1_assistant_data_questions_post",
         "parameters": [
           {
