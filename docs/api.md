@@ -340,6 +340,27 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Auth
 | `422` | Thân sai định dạng hay có khóa lạ |
 | `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `LOGIN_POLICY_CLIENT_SECRET` (`make env`, `make seed`); không ghi được nhật ký (vai trò trên Keycloak đã được trả lại) |
 
+### Kiểm nhật ký và niêm phong: `/v1/workflow/audit/verify`, `/v1/workflow/cases/{id}/seal-check`
+
+Hai route của trang "Nhật ký thay đổi" và khung "Niêm phong" ([ADR 0089](adr/0089-audit-log-screen-and-verification.md)).
+`audit/verify` chỉ cho `tenant_admin`: kiểm chuỗi băm như `make audit-verify`, trả `intact`, `rows` (số dòng của đơn vị
+còn trong CSDL) và `first` (dòng hỏng đầu tiên; `id` rỗng khi dòng đó của đơn vị khác). `seal-check` cho người lập hồ
+sơ: dựng lại hồ sơ từ Flowable như `make seal-verify`, trả `intact`, `hash`, `problems`.
+
+```bash
+curl -fsS http://localhost:9080/v1/workflow/audit/verify -H "Authorization: Bearer $ADMIN"
+curl -fsS http://localhost:9080/v1/workflow/cases/$CASE/seal-check -H "Authorization: Bearer $USER"
+```
+
+| Mã trả về | Khi nào |
+|---|---|
+| `403` | `audit/verify`: người gọi không có `tenant_admin` |
+| `404` | `seal-check`: hồ sơ không có, của đơn vị khác hay không do người gọi lập (cùng một lời) |
+| `409` | `seal-check`: hồ sơ chưa được niêm phong |
+| `502` / `503` | Flowable lỗi; không đọc được CSDL, hay lần kiểm quá hạn chờ của kết nối |
+
+Dòng nhật ký đọc qua GraphQL với vai trò `tenant_admin`: `core_audit_entries`, chỉ dòng của đơn vị trong token.
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước
