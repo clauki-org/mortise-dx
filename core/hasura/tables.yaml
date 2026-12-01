@@ -7,7 +7,8 @@
 # (scripts/hasura-metadata.py). Đổi quyền thì sửa ở đây, không sửa trên trang quản trị Hasura.
 
 # parent_id cho người dùng biết tenant của mình thuộc tenant nào; không vai trò nào ghi được cột này vì nó quyết
-# định tenant nào đọc được tổng hợp của tenant nào (ADR 0016). rollup_reader không có quyền nào ở bảng của lõi.
+# định tenant nào đọc được tổng hợp của tenant nào (ADR 0016). Ở bảng của lõi, rollup_reader chỉ đọc danh bạ core.users
+# của chính đơn vị mình (ADR 0097).
 - table: { schema: core, name: tenants }
   select_permissions:
     - role: user
@@ -84,3 +85,30 @@
         columns: [id, at, tenant_id, table_name, op, row_key, before, after, values_hidden, actor, actor_role, hash]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
         allow_aggregations: true
+
+# Danh bạ người dùng của đơn vị (ADR 0097): mọi vai trò đọc tên và vai trò của người cùng đơn vị, để gói hiện tên người
+# và biết ai chưa làm gì (người cùng đơn vị cần thấy ai giữ việc, như tên người nhận việc trong gói đã đóng dấu từ
+# token). Bảng không có email hay số điện thoại. Không vai trò nào ghi: chỉ workflow-api ghi, sau mỗi lần sửa trên trang
+# "Người dùng" và khi `make users-sync`.
+- table: { schema: core, name: users }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &directory_columns [sub, tenant_id, username, display_name, roles, otp_required, enabled, updated_at]
+        filter: &own_tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+        allow_aggregations: true
+    - role: manager
+      permission: { columns: *directory_columns, filter: *own_tenant, allow_aggregations: true }
+    - role: tenant_admin
+      permission: { columns: *directory_columns, filter: *own_tenant, allow_aggregations: true }
+    - role: rollup_reader
+      permission: { columns: *directory_columns, filter: *own_tenant, allow_aggregations: true }
+
+# Nhật ký quản lý tài khoản (ADR 0097): quản trị đơn vị đọc các lần sửa tài khoản của đơn vị mình trên trang "Người
+# dùng". Chỉ thêm, chỉ workflow-api ghi.
+- table: { schema: core, name: user_admin_changes }
+  select_permissions:
+    - role: tenant_admin
+      permission:
+        columns: [id, tenant_id, actor_name, target, target_name, action, before, after, changed_at]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }

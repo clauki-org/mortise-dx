@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -55,6 +55,9 @@ otp: ## In mã OTP hiện tại của các tài khoản demo phải nhập OTP v
 
 tenant-login: ## Đặt chính sách đăng nhập của một tenant: make tenant-login TENANT=<tenant> POLICY=otp|default|passkey|no-passkey
 	@scripts/tenant-login.sh "$(TENANT)" "$(POLICY)"
+
+users-sync: ## Đồng bộ lại danh bạ core.users từ tài khoản trên Keycloak (make seed tự chạy; cần lõi đang chạy)
+	@docker compose exec -T workflow-api python -m app.users_sync
 
 smoke: ## Kiểm tra đầu-cuối qua cổng (cần lõi đang chạy và đã seed)
 	@scripts/smoke.sh
@@ -297,6 +300,8 @@ e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đ
 	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' ../../.env)" \
 	  FLOWABLE_ADMIN_PASSWORD="$$(sed -n 's/^FLOWABLE_ADMIN_PASSWORD=//p' ../../.env)" \
 	  FLOWABLE_PORT="$$(sed -n 's/^FLOWABLE_PORT=//p' ../../.env)" \
+	  KEYCLOAK_ADMIN_PASSWORD="$$(sed -n 's/^KEYCLOAK_ADMIN_PASSWORD=//p' ../../.env)" \
+	  KEYCLOAK_ADMIN_PORT="$$(sed -n 's/^KEYCLOAK_ADMIN_PORT=//p' ../../.env)" \
 	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" \
 	  SCORPIO_PORT="$$(sed -n 's/^SCORPIO_PORT=//p' ../../.env)" npx playwright test
 

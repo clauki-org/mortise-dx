@@ -1509,4 +1509,58 @@ check "Kho dữ liệu: đọc lại tệp đã lưu trữ khớp SHA-256 và b�
   "$(lake_get "$admin_lake" "archive/files/$(jq '.files[0].id' <<<"$raw")/check" | jq -r .ok)" true
 sql -c "DELETE FROM core.cold_sources WHERE app = 'cold-smoke'; DROP SCHEMA app_cold_smoke CASCADE" >/dev/null
 
+# Trang "Người dùng" (ADR 0097): admin.a tạo tài khoản ở xa-a, gán người duyệt, khóa; không sửa được tài khoản của xa-b
+# và vai trò của chính mình; danh bạ core.users đọc qua Hasura chỉ có người cùng đơn vị. Tài khoản thử xóa bằng API
+# quản trị của Keycloak ở cuối, rồi đồng bộ lại danh bạ để dòng của nó cũng mất.
+users_api() { # TOKEN PHƯƠNG_THỨC ĐƯỜNG [THÂN]: mã HTTP, tab, thân phản hồi
+  curl -s -w '\t%{http_code}' -X "$2" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+    ${4:+-d "$4"} "$base/v1/workflow/users$3" | awk -F'\t' '{print $NF "\t" $1}'
+}
+admin_a=$(token admin.a)
+# Token mới: các bài phía trên chạy lâu hơn thời hạn token lấy ở đầu smoke.
+user_a_fresh=$(token user.a)
+smoke_user="smoke.user.$(date +%s)"
+created=$(users_api "$admin_a" POST "" "{\"username\":\"$smoke_user\",\"display_name\":\"Smoke $smoke_user\"}")
+smoke_sub=$(cut -f2 <<<"$created" | jq -r '.user.sub // empty')
+check "Quản trị xã tạo tài khoản ở xã mình, nhận mật khẩu tạm một lần" \
+  "$(cut -f1 <<<"$created") $(cut -f2 <<<"$created" | jq -r '(.password | length) > 10')" "201 true"
+if [[ -n "$smoke_sub" ]]; then
+  check "Tài khoản mới phải đổi mật khẩu ở lần đăng nhập đầu" \
+    "$(kc get "users/$smoke_sub" -r mortise | jq -c .requiredActions)" '["UPDATE_PASSWORD"]'
+  check "Quản trị xã gán vai trò người duyệt" \
+    "$(users_api "$admin_a" PUT "/$smoke_sub/roles" '{"roles":["user","manager"],"otp_required":false}' |
+      cut -f2 | jq -r '.roles | index("manager") != null')" true
+  check "Quản trị xã khóa tài khoản" \
+    "$(users_api "$admin_a" PUT "/$smoke_sub/enabled" '{"enabled":false}' | cut -f2 | jq -r .enabled)" false
+  check "Danh bạ của xa-a có tài khoản vừa khóa, vai trò người duyệt" \
+    "$(curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $user_a_fresh" -H 'Content-Type: application/json' \
+      -d "{\"query\":\"{ core_users(where: {sub: {_eq: \\\"$smoke_sub\\\"}}) { enabled roles } }\"}" |
+      jq -c '.data.core_users[0] | [.enabled, (.roles | index("manager") != null)]')" '[false,true]'
+  check "Quản trị xã có một dòng nhật ký cho mỗi lần sửa" \
+    "$(sql -c "SELECT string_agg(action, ',' ORDER BY id) FROM core.user_admin_changes WHERE target = '$smoke_sub'")" \
+    "create,roles,disable"
+  check "Nhật ký quản lý tài khoản không chứa mật khẩu tạm" \
+    "$(sql -c "SELECT count(*) FROM core.user_admin_changes WHERE target = '$smoke_sub' \
+      AND (before::text ILIKE '%password%' OR after::text ILIKE '%password%')")" 0
+fi
+user_b_sub=$(kc get users -r mortise -q username=user.b -q exact=true --fields id --format csv --noquotes)
+admin_a_sub=$(kc get users -r mortise -q username=admin.a -q exact=true --fields id --format csv --noquotes)
+check "Quản trị xa-a không khóa được tài khoản của xa-b, không tự đổi vai trò của mình" \
+  "$(users_api "$admin_a" PUT "/$user_b_sub/enabled" '{"enabled":false}' | cut -f1) \
+$(users_api "$admin_a" PUT "/$admin_a_sub/roles" '{"roles":["user","tenant_admin","manager"],"otp_required":false}' |
+    cut -f1)" "404 403"
+check "Tài khoản của xa-b vẫn mở, admin.a vẫn không có vai trò người duyệt" \
+  "$(kc get "users/$user_b_sub" -r mortise | jq -r .enabled) \
+$(kc get "users/$admin_a_sub/role-mappings/realm" -r mortise | jq -r 'map(.name) | index("manager") == null')" "true true"
+check "Cán bộ không xem được danh sách tài khoản" "$(users_api "$user_a_fresh" GET "" | cut -f1)" 403
+check "Danh bạ qua Hasura của user.a chỉ có người của xa-a" \
+  "$(curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $user_a_fresh" -H 'Content-Type: application/json' \
+    -d '{"query":"{ core_users { tenant_id } }"}' | jq -c '[.data.core_users[].tenant_id] | unique')" '["xa-a"]'
+if [[ -n "$smoke_sub" ]]; then
+  kc delete "users/$smoke_sub" -r mortise
+  docker compose exec -T workflow-api python -m app.users_sync >/dev/null
+  check "Xóa tài khoản thử rồi đồng bộ thì danh bạ không còn dòng của nó" \
+    "$(sql -c "SELECT count(*) FROM core.users WHERE sub = '$smoke_sub'")" 0
+fi
+
 exit $fail

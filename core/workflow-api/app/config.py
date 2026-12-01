@@ -42,6 +42,11 @@ class Settings:
     # "Đăng nhập" báo chưa cấu hình thay vì đoán.
     login_client: str
     login_secret: str
+    # Quản lý tài khoản của đơn vị (ADR 0097): client riêng tạo người dùng, gán vai trò, khóa, đặt mật khẩu
+    # tạm. Để trống secret thì trang "Người dùng" báo chưa cấu hình, phần còn lại của workflow-api chạy như
+    # cũ.
+    user_admin_client: str
+    user_admin_secret: str
     # Giây giữa hai lần quét việc mới, hồ sơ kết thúc và việc sắp quá hạn; 0 là tắt hẳn thông báo.
     notify_interval: float
     # Việc còn hạn ít hơn chừng này giây thì báo sắp quá hạn.
@@ -108,6 +113,8 @@ settings = Settings(
     keycloak_secret=os.environ.get("WORKFLOW_CLIENT_SECRET", ""),
     login_client=os.environ.get("LOGIN_POLICY_CLIENT_ID", "mortise-login-policy"),
     login_secret=os.environ.get("LOGIN_POLICY_CLIENT_SECRET", ""),
+    user_admin_client=os.environ.get("USER_ADMIN_CLIENT_ID", "mortise-user-admin"),
+    user_admin_secret=os.environ.get("USER_ADMIN_CLIENT_SECRET", ""),
     notify_interval=_seconds("NOTIFY_INTERVAL_SECONDS", "10"),
     notify_due_within=_seconds("NOTIFY_DUE_WITHIN_SECONDS", "86400"),
     notify_lookback=_seconds("NOTIFY_LOOKBACK_SECONDS", "3600"),
