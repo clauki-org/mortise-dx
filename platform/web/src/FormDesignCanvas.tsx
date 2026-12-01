@@ -106,7 +106,11 @@ export function FormDesignCanvas({ design, selected, onDesign, onSelect, childre
       {sections.map((section, index) => (
         <DropZone key={sectionId(index)} id={sectionId(index)} label={section.title || "Không thuộc phần nào"}>
           {section.title !== "" && (
-            <SectionName title={section.title} onRename={(to) => onDesign(renameSection(design, section.title, to))} />
+            <SectionName
+              key={section.title}
+              title={section.title}
+              onRename={(to) => onDesign(renameSection(design, section.title, to))}
+            />
           )}
           <SortableContext id={sectionId(index)} items={section.targets}>
             {section.targets.length === 0 && (

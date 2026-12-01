@@ -158,8 +158,12 @@ $$;
 
 -- migrate:down
 -- Bản cũ không biết các loại mới hay đích custom.<mã>: xóa chúng trước (có nhật ký) rồi trả lại ràng buộc và trigger.
-DELETE FROM platform.config_overrides
-WHERE kind IN ('section', 'width', 'required', 'help', 'widget') OR target LIKE 'custom.%';
+-- Đích custom.<mã> chỉ xét ở mục biểu mẫu: khối hay trường qua quan hệ của thành phần khác có thể mang tên đó.
+DELETE FROM platform.config_overrides o
+WHERE o.kind IN ('section', 'width', 'required', 'help', 'widget')
+    OR (o.target LIKE 'custom.%' AND EXISTS (
+        SELECT FROM platform.menu_items m
+        WHERE m.tenant_id = o.root_tenant_id AND m.app = o.app AND m.item = o.item AND m.component = 'form'));
 
 ALTER TABLE platform.config_overrides
     DROP CONSTRAINT config_overrides_kind_check,

@@ -136,7 +136,8 @@ function SaveBar({ entry, saved, design, onReset }: SaveProps) {
   const wanted = designOverrides(design);
   const labelOf = (target: string) => design.fields[target]?.look.label ?? target;
   const changes = designChanges(entry, saved, wanted, labelOf);
-  // Kiểm như lúc biểu mẫu đọc: phần chỉnh qua được CSDL mà làm cấu hình hỏng thì biểu mẫu dùng bản gốc.
+  // Kiểm như lúc biểu mẫu đọc (formProblems): phần chỉnh qua được CSDL mà làm cấu hình hỏng thì biểu mẫu âm thầm dùng
+  // bản gốc, nên không cho lưu.
   const { problems } = checkedConfig("form", entry.config, wanted);
 
   const save = async () => {
@@ -157,8 +158,8 @@ function SaveBar({ entry, saved, design, onReset }: SaveProps) {
     <Paper withBorder radius="md" p="md" component="section" aria-label="Lưu thiết kế">
       <Stack gap="sm">
         {problems.length > 0 && (
-          <Alert color="yellow" title="Thiết kế này chưa dùng được">
-            {problems.join("; ")}. Lưu thì biểu mẫu vẫn hiện theo cấu hình của gói cho tới khi sửa lại.
+          <Alert color="red" title="Thiết kế này làm biểu mẫu sai hợp đồng, chưa lưu được">
+            {problems.join("; ")}. Sửa lại trên bản thiết kế rồi lưu.
           </Alert>
         )}
         <Text fw={700}>
@@ -181,7 +182,7 @@ function SaveBar({ entry, saved, design, onReset }: SaveProps) {
           </Alert>
         )}
         <Group gap="sm">
-          <Button onClick={save} loading={busy} disabled={changes.length === 0}>
+          <Button onClick={save} loading={busy} disabled={changes.length === 0 || problems.length > 0}>
             Lưu
           </Button>
           <Button variant="default" onClick={onReset} disabled={busy}>

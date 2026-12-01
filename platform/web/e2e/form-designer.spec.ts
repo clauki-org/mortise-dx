@@ -60,12 +60,17 @@ test("quản trị tỉnh thêm trường ngày vào một phần, đặt bắt 
 
     await page.getByRole("textbox", { name: "Tên phần mới" }).fill("Kiểm tra");
     await page.getByRole("button", { name: "Thêm phần" }).click();
-    await page.getByRole("button", { name: label, exact: true }).click();
+    await page
+      .getByRole("region", { name: "Không thuộc phần nào" })
+      .getByRole("button", { name: label, exact: true })
+      .click();
     const props = page.getByRole("region", { name: "Thuộc tính" });
     await props.getByRole("combobox", { name: "Phần" }).click();
     await page.getByRole("option", { name: "Kiểm tra" }).click();
     await props.getByRole("checkbox", { name: "Bắt buộc" }).check();
-    await expect(page.getByRole("region", { name: "Kiểm tra" }).getByRole("button", { name: label })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Kiểm tra" }).getByRole("button", { name: label, exact: true }),
+    ).toBeVisible();
 
     // Bản xem trước vẽ đúng biểu mẫu sẽ lưu: trường nằm trong khung "Kiểm tra".
     const preview = page.getByRole("region", { name: "Xem trước" });
