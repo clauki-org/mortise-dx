@@ -21,7 +21,17 @@ async function settle(page: Page) {
   await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
 }
 
-const shoot = (page: Page, name: string) => page.screenshot({ path: `${OUT}${name}.png`, fullPage: true });
+// Cả trang nhưng cắt ở 1600 px: trang có danh sách dài (dòng gốc của kho lạnh) thành ảnh dài hàng nghìn px, đọc không nổi.
+const MAX_HEIGHT = 1600;
+const shoot = async (page: Page, name: string) => {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const width = page.viewportSize()?.width ?? 1280;
+  await page.screenshot({
+    path: `${OUT}${name}.png`,
+    fullPage: true,
+    clip: { x: 0, y: 0, width, height: Math.min(height, MAX_HEIGHT) },
+  });
+};
 
 async function facilityPath(request: APIRequestContext, code: string): Promise<string> {
   const data = await graphql<{ rows: { id: string }[] }>(
@@ -69,7 +79,7 @@ const SHOTS: Shot[] = [
       await expect(area.getByRole("list", { name: /^Nguồn dữ liệu của / })).toBeVisible();
     },
   },
-  { name: "kho-du-lieu", user: "leader.tinh", path: "/lake" },
+  { name: "kho-du-lieu", user: "admin.a", path: "/lake" },
   { name: "theo-doi-ho-so", user: "user.a", path: "/apps/facilities-commune/reviews" },
   { name: "cai-dat-thong-bao", user: "user.a", path: "/notification-settings" },
   {

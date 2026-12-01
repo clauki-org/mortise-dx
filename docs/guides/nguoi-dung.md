@@ -134,7 +134,7 @@ Chọn bảng và khoảng ngày; trang vẽ biểu đồ cột và bảng số.
 chọn thêm "Phạm vi: Các đơn vị con" để thấy số của từng xã cạnh nhau. Số được dựng mỗi đêm, nên số của hôm nay có từ
 ngày mai ([ADR 0095](../adr/0095-lakehouse-aggregates-and-cold-reader.md)).
 
-![Trang "Kho dữ liệu" của `leader.tinh`](../assets/screens/kho-du-lieu.png)
+![Trang "Kho dữ liệu" của `admin.a`: số đo theo ngày và dòng đã lưu trữ kèm băm](../assets/screens/kho-du-lieu.png)
 
 ## Biểu mẫu
 
