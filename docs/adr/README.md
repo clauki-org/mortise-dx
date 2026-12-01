@@ -114,6 +114,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0091](0091-assistant-monitoring-screen.md) | Màn hình giám sát trợ lý: bảng lượt chạy không có câu hỏi hay câu trả lời, mã lý do là danh sách đóng | Đề xuất |
 | [0092](0092-ocr-for-scanned-uploads.md) | Nhận dạng chữ ảnh và PDF scan bằng Tesseract tiếng Việt tại chỗ (profile `ocr`), chữ theo tenant làm căn cứ cho trợ lý | Đề xuất |
 | [0093](0093-full-text-search.md) | Tìm toàn văn chung: chỉ mục PostgreSQL bỏ dấu trên bảng gói khai, hàm tìm qua Hasura theo quyền của bảng | Đề xuất |
+| [0094](0094-personal-data-masking.md) | Che dữ liệu cá nhân theo vai trò: computed field che trong Hasura, cột gốc chỉ cho vai trò gói khai | Đề xuất |
 
 ## Quyết định còn mở
 

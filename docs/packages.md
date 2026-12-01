@@ -30,6 +30,11 @@ Tóm tắt cách các tệp của một gói nối với nhau, cho người vi�
   gọi `platform.search_attach('<lược đồ>.<bảng>', ARRAY[<cùng các cột>])`, và `hasura/` đăng ký hàm `<bảng>_search`
   với `session_argument: hasura_session` ([ADR 0093](adr/0093-full-text-search.md)). Mọi vai trò đọc được bảng phải
   đọc được mọi cột tìm; `make check-fast` đối chiếu cả ba chỗ.
+- Cột dữ liệu cá nhân (số điện thoại, số giấy tờ, email, họ tên của người không có tài khoản) khai ở `personal_data`
+  với kiểu che và vai trò được đọc bản gốc ([ADR 0094](adr/0094-personal-data-masking.md)). Migration của gói viết hàm
+  nhận dòng của bảng gọi `platform.mask_<kiểu>`, `hasura/` đăng ký nó trong `computed_fields`; chỉ vai trò được phép có
+  cột gốc trong quyền đọc, mọi vai trò đọc bảng có computed field. Trường của danh mục khai `masked: { field, roles }`.
+  `make check-fast` chặn cột lộ qua quyền đọc, view, quan hệ, danh mục, tìm kiếm chung và lớp ngữ nghĩa.
 - Quy trình là tệp BPMN khai ở `workflows`. Biểu mẫu (`submit.process`) và nút trên chi tiết danh mục
   (`detail.actions[].process`) khởi tạo quy trình bằng khóa của nó trong tệp BPMN của chính gói.
 
