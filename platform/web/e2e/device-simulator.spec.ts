@@ -63,6 +63,8 @@ test("quản trị xã ép độ ẩm, ngắt rồi trả thiết bị về bìn
   try {
     await page.goto("/");
     await signIn(page, "admin.a");
+    // Mục menu chỉ có sau khi Shell hỏi bộ giả lập; cờ aria-busy của thanh bên không chờ câu hỏi đó.
+    await expect(sidebar(page).getByRole("link", { name: "Giả lập thiết bị" })).toBeVisible();
     await openMenuItem(page, "Giả lập thiết bị");
     await expect(page.getByRole("heading", { level: 1, name: "Giả lập thiết bị" })).toBeVisible();
     const card = page.locator(".mantine-Card-root").filter({ has: page.getByRole("heading", { name: "archive-01" }) });

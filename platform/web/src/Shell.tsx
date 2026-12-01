@@ -161,7 +161,7 @@ export function Shell() {
   const admin = useOrgAdmin();
   const orgAdmin = admin === true;
   const authorities = useAuthorityEditor() === true;
-  const simulator = useSimulatorEnabled(user.access_token) === true;
+  const simulator = useSimulatorEnabled(user.access_token);
   const [described] = useQuery<AppDescriptionsData>({ query: APP_DESCRIPTIONS_QUERY });
   const descriptions = useMemo(
     () => new Map((described.data?.platform_apps_by_tenant ?? []).map((row) => [row.app, row.description ?? ""])),

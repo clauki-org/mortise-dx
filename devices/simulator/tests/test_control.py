@@ -125,6 +125,14 @@ def test_bad_value_is_refused(simulator, value):
     assert call(simulator, "PUT", path, bearer(), {"value": value})[0] == 400
 
 
+def test_value_of_wrong_type_is_refused(simulator):
+    humidity = "/v1/simulator/devices/archive-01/overrides/humidity"
+    occupied = "/v1/simulator/devices/room-101/overrides/occupied"
+    assert call(simulator, "PUT", humidity, bearer(), {"value": True})[0] == 400
+    assert call(simulator, "PUT", occupied, bearer(), {"value": 1})[0] == 400
+    assert call(simulator, "PUT", occupied, bearer(), {"value": True})[0] == 200
+
+
 def test_unknown_measurement_or_path_is_refused(simulator):
     assert (
         call(simulator, "PUT", "/v1/simulator/devices/archive-01/overrides/power", bearer(), {"value": 1})[0]

@@ -7,7 +7,7 @@
 // SimulatorPage.tsx vẽ; Shell.tsx thêm mục menu khi API trả lời.
 
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, callApi } from "./api";
+import { callApi } from "./api";
 import { rolesOf } from "./menu";
 
 const ADMIN_ROLE = "tenant_admin";
@@ -47,10 +47,10 @@ export const resetDevice = (token: string | undefined, device: string) =>
 export const SIMULATOR_KEY = ["simulator"];
 
 /**
- * Bản cài có bật trang điều khiển không: true khi API trả lời, false khi cổng trả 404 (route tắt) hay người dùng không
- * phải quản trị đơn vị, undefined khi đang hỏi. Lỗi khác (bộ giả lập đang khởi động) coi như có bật, để trang tự báo lỗi.
+ * Mục menu chỉ hiện khi API trả lời được: 404 (route tắt), lỗi mạng hay lỗi khác đều ẩn, để một bản cài không bật không
+ * bao giờ có mục này. Người không phải quản trị đơn vị không hỏi. Trang tự báo lỗi khi mở thẳng đường dẫn.
  */
-export function useSimulatorEnabled(token: string | undefined): boolean | undefined {
+export function useSimulatorEnabled(token: string | undefined): boolean {
   const allowed = canControlSimulator(token);
   const probe = useQuery({
     queryKey: SIMULATOR_KEY,
@@ -58,10 +58,7 @@ export function useSimulatorEnabled(token: string | undefined): boolean | undefi
     enabled: allowed,
     retry: false,
   });
-  if (!allowed) return false;
-  if (probe.isSuccess) return true;
-  if (probe.error) return !(probe.error instanceof ApiError && probe.error.status === 404);
-  return undefined;
+  return allowed && probe.isSuccess;
 }
 
 const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });

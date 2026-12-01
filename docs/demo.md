@@ -155,8 +155,8 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
     - Bài kiểm: `make smoke`; CI.
     - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
 16. **Hội tụ IT/OT** (cửa sổ C rồi B). Ở C, đăng xuất rồi đăng nhập `admin.a` (quản trị xã Thanh Đông); mở "Giả lập
-    thiết bị", bấm "Độ ẩm 78%" trên thẻ `archive-01`; khoảng 30 giây sau, ở cửa sổ B (`manager.a`) mở "Việc của
-    tôi": có việc "Kiểm tra kho lưu trữ". Bấm "Bình thường" để thiết bị gửi lại số đo thường.
+    thiết bị", bấm "Độ ẩm 78%" trên thẻ `archive-01`. Sau thời gian giữ của bản demo (`IOT_HOLD_SECONDS_MAX`), ở cửa
+    sổ B (`manager.a`) mở "Việc của tôi": có việc "Kiểm tra kho lưu trữ". Bấm "Bình thường" để thiết bị gửi lại số đo thường.
     - Thấy: thẻ ghi "Đang gửi giá trị ép" và "78% (ép)"; số đo đi qua MQTT bằng tài khoản của thiết bị, luật của gói
       mở hồ sơ cho đúng xã ([ADR 0104](adr/0104-simulator-demo-controls.md)).
     - Bài kiểm: `device-simulator.spec.ts` (chỉ chạy khi bật), `make smoke` (bộ giả lập, luật mẫu).

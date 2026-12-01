@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 import rhythm
-from simulate import apply_overrides, load, message, parse_override
+from simulate import SendError, apply_overrides, load, message, parse_override, send
 from state import DROPOUT, NORMAL, Simulator
 
 DEVICES = str(Path(__file__).resolve().parent.parent / "devices.yaml")
@@ -139,3 +139,21 @@ def test_malformed_override_is_refused(text):
 def test_override_of_unknown_measurement_is_refused():
     with pytest.raises(SystemExit):
         apply_overrides(load(DEVICES), ["xa-a/archive-01:power=1"], DEVICES)
+
+
+class OfflineClient:
+    published = 0
+
+    def is_connected(self) -> bool:
+        return False
+
+    def publish(self, *_args, **_kwargs):
+        self.published += 1
+        raise AssertionError("không được xếp tin khi chưa kết nối")
+
+
+def test_long_run_skips_device_that_is_not_connected():
+    client, device = OfflineClient(), load(DEVICES)[0]
+    with pytest.raises(SendError):
+        send(client, device, b"{}", once=False)
+    assert client.published == 0

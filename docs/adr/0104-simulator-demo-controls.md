@@ -66,6 +66,8 @@ ban ngày (hỏng hẳn) cũng không mở hồ sơ; bản cài có thiết bị
 - Dịch vụ tự kiểm chữ ký token bằng JWKS của Keycloak như các dịch vụ khác của lõi, đòi vai trò `tenant_admin` và đúng
   một tenant. Tenant lấy từ token, không bao giờ từ đường dẫn hay thân yêu cầu. Thiết bị của tenant khác trả 404,
   không phải 403, để không lộ tên thiết bị.
+- API không có tệp trong `contracts/`: đây là công cụ demo của `devices/`, không phải API của lõi mà gói hay thành
+  phần gọi; dạng của nó ghi ở đây và trong `control.py`, kiểm thử ở `devices/simulator/tests/test_control.py`.
 
 **Dịch vụ và cổng**: `make simulate` dùng `docker compose run`, mà container chạy một lần không có tên dịch vụ trong
 mạng, cổng không gọi tới được. Nên thêm dịch vụ `simulator-control` (profile cùng tên, cùng image với `simulator`),
@@ -78,7 +80,7 @@ APISIX standalone đọc `apisix.yaml` tĩnh, không có route theo điều ki�
 `simulator-control` khi bật. `compose.yaml` để 0 khi biến thiếu, nên gọi `docker compose` thẳng thì route luôn tắt.
 
 **Trang "Giả lập thiết bị"** (`/device-simulator`) ở nhóm "Chung" của menu, chỉ cho `tenant_admin`. Shell hỏi
-`GET /v1/simulator/devices` một lần: trả lời được thì có mục menu, 404 thì không. Người không phải quản trị không hỏi.
+`GET /v1/simulator/devices` một lần: trả lời được thì có mục menu; 404 hay lỗi khác thì không. Người không phải quản trị không hỏi.
 Đây là cách web đã dùng để biết bản cài có máy chủ thư hay không: hỏi API, không có tệp cấu hình riêng cho giao diện.
 
 **Trần thời gian giữ** `IOT_HOLD_SECONDS_MAX` cho iot-bridge, trống theo mặc định. Có giá trị thì luật giữ lâu hơn bị
@@ -86,8 +88,8 @@ rút về trần lúc đọc luật; `core.threshold_rules` và tệp của gói
 
 ## Hệ quả
 
-- Trình diễn hội tụ IT/OT trên trình duyệt: bấm "Độ ẩm 78%", khoảng 30 giây sau hồ sơ kiểm tra kho mở trên bảng việc
-  của người duyệt xã. Lệnh `make simulate ARGS="--set ..."` vẫn còn làm đường dự phòng.
+- Trình diễn hội tụ IT/OT trên trình duyệt: bấm "Độ ẩm 78%", sau thời gian giữ của bản demo (`IOT_HOLD_SECONDS_MAX`)
+  hồ sơ kiểm tra kho mở trên bảng việc của người duyệt xã. Lệnh `make simulate ARGS="--set ..."` vẫn còn làm đường dự phòng.
 - Bản cài bật thì có thêm một dịch vụ chạy lâu gửi số đo giả cho mọi thiết bị demo. Không bật trên bản cài có thiết bị
   thật. Chạy cùng lúc với `make simulate` thì hai luồng số đo xen nhau.
 - Bản cài đang chạy cần `make seed` lại để thiết bị mới có tài khoản MQTT; trước đó `make smoke` báo bộ giả lập lỗi.

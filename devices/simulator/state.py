@@ -105,6 +105,11 @@ class Simulator:
                 return None
             if measurement not in device.measurements:
                 raise ValueError(f"Thiết bị {name} không có số đo {measurement}.")
+            # Số đo đúng sai chỉ nhận true/false, số đo số chỉ nhận số: tin sai kiểu vẫn qua cầu nối nhưng
+            # luật bỏ qua.
+            boolean = isinstance(rhythm.START[measurement], bool)
+            if isinstance(value, bool) != boolean:
+                raise ValueError(f"{measurement} của {name} cần {'true hay false' if boolean else 'một số'}.")
             device.overrides[measurement] = value
             device.values[measurement] = value
             device.silenced, device.quiet_until = False, 0.0

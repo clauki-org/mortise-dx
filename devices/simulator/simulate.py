@@ -95,7 +95,14 @@ class SendError(Exception):
     pass
 
 
-def send(client: mqtt.Client, device: Device, payload: bytes) -> None:
+def send(client: mqtt.Client, device: Device, payload: bytes, once: bool = True) -> None:
+    # Chạy lâu thì bỏ lượt khi chưa kết nối: paho giữ tin QoS 1 gửi lúc mất kết nối trong bộ nhớ và đẩy cả
+    # loạt cũ khi kết nối lại, nên thiết bị chưa có tài khoản sẽ làm bộ nhớ tăng mãi. --once vẫn đợi như
+    # trước.
+    if not once and not client.is_connected():
+        raise SendError(
+            f"{device.topic} chưa kết nối được Mosquitto; tài khoản đã được cấp chưa (make seed)?"
+        )
     # Chờ broker xác nhận (QoS 1): --once thoát ngay sau đó, không đợi thì tin chưa kịp đi.
     info = client.publish(device.topic, payload, qos=1)
     try:
@@ -131,7 +138,7 @@ def run(args: argparse.Namespace, simulator: Simulator, clients: dict[str, mqtt.
         sending = simulator.tick(rhythm.local_time(offset, moment), args.interval, time.monotonic())
         for device in sending:
             try:
-                send(clients[device.topic], device, message(device, observed))
+                send(clients[device.topic], device, message(device, observed), args.once)
             except SendError as error:
                 if args.once:
                     raise SystemExit(str(error)) from error

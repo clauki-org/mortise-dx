@@ -61,12 +61,14 @@ check_tracing() {
 # /v1/simulator của cổng. Cổng đọc cấu hình tĩnh, không so được chuỗi on/off, nên trạng thái route (1 bật, 0 tắt) tính
 # ở đây; compose.yaml để 0 khi biến thiếu, nên gọi docker compose thẳng thì route luôn tắt.
 apply_simulator_control() {
-  local value
+  local value profiles
   value=$(env_value SIMULATOR_CONTROL off)
   case "$value" in
     on)
       export SIMULATOR_ROUTE_STATUS=1
-      export COMPOSE_PROFILES="${COMPOSE_PROFILES:+$COMPOSE_PROFILES,}simulator-control"
+      # Giữ profile đã đặt ở môi trường hay .env (ví dụ mail-up): biến xuất ở đây thắng giá trị trong .env.
+      profiles=$(env_value COMPOSE_PROFILES "")
+      export COMPOSE_PROFILES="${profiles:+$profiles,}simulator-control"
       ;;
     off) export SIMULATOR_ROUTE_STATUS=0 ;;
     *)
