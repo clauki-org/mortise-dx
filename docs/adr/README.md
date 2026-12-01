@@ -123,6 +123,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0100](0100-verified-data-explanation.md) | Lời giải thích của mô hình sau câu trả lời dữ liệu theo ý định, chỉ hiện khi qua năm luật kiểm trong mã (X1 tới X5) | Đề xuất |
 | [0101](0101-assistant-conversation-memory.md) | Trí nhớ hội thoại của trợ lý: câu hỏi tiếp được mô hình viết lại thành câu đầy đủ từ các câu hỏi trước rồi xét như câu mới; chỉ lưu câu hỏi, theo người hỏi, có hạn giữ, xóa được | Đề xuất |
 | [0102](0102-process-designer.md) | Trình thiết kế quy trình: danh sách bước sinh BPMN trên máy chủ, sơ đồ chỉ xem bằng React Flow | Đề xuất |
+| [0103](0103-report-templates.md) | Mẫu văn bản báo cáo do gói khai (thành phần `report`): số đọc qua Hasura bằng token người xuất, thiếu số thì không ra PDF, PDF dựng bằng pdfmake với phông Be Vietnam Pro | Đề xuất |
 
 ## Quyết định còn mở
 

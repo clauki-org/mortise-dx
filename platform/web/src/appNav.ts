@@ -23,6 +23,7 @@ const KIND_GROUPS: { label: string; components: string[] }[] = [
   { label: "Danh mục", components: ["catalog"] },
   { label: "Theo dõi", components: ["cases"] },
   { label: "Bảng điều hành", components: ["dashboard"] },
+  { label: "Báo cáo", components: ["report"] },
   { label: "Bản đồ", components: ["map"] },
   { label: "Trợ lý", components: ["assistant"] },
   { label: "Biểu mẫu", components: ["form"] },

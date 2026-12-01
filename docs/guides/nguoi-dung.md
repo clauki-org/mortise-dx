@@ -131,6 +131,20 @@ như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
 
 ![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](../assets/screens/nguon-du-lieu.png)
 
+## Báo cáo theo mẫu
+
+Mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã lập văn bản báo cáo diện tích nhà làm việc của xã bạn. Số
+lấy theo quyền của bạn ngay lúc mở trang: diện tích được phép, đang dùng, phần vượt và phần dôi dư của cả xã, cùng
+bảng các cơ sở đang dùng mà bạn được xem.
+
+1. Gõ số văn bản (in thành "Số: 12/BC-UBND"), sửa nơi và ngày ban hành nếu cần. Để trống số hay nơi ban hành thì văn
+   bản in chỗ trống để điền tay.
+2. Đọc lại bản xem trước ngay dưới các ô.
+3. Bấm "Tải PDF". Tệp PDF khổ A4 có đúng chữ và số như bản xem trước.
+
+Nếu tài khoản không đọc được một số liệu (chưa có quyền, chưa có dữ liệu), trang báo nguồn nào bị thiếu, không có bản
+xem trước và không có nút tải: văn bản không bao giờ in ra với số trống. Chưa xuất được tệp Word.
+
 ## Kho dữ liệu
 
 Trang "Kho dữ liệu" (nhóm "Chung" trên menu) hiện số tổng hợp theo ngày, theo tháng của đơn vị, kể cả tháng đã chuyển

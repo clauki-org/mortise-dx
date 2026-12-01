@@ -313,7 +313,7 @@ check "Xóa cơ sở thì phân công của nó đi theo" "$(gql "$admin_a" "$le
 # false; biểu mẫu đăng tin cũng false vì nó mở bằng nút trên danh sách tin công khai (ADR 0078).
 menu='{ platform_menu_items(where: {app: {_eq: "facilities-commune"}}, order_by: {position: asc}) {
   tenant_id item component config on_menu } }'
-check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, hỏi dữ liệu, hỏi văn bản, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
+check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, hỏi dữ liệu, hỏi văn bản, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, báo cáo rà soát diện tích, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
   "$(gql "$token_a" "$menu" | jq -c '[.data.platform_menu_items[] | [.tenant_id, .item, .component, .config.title, .on_menu]]')" \
   '[["xa-a","overview","page","Tổng quan cơ sở vật chất",true],["xa-a","facilities","catalog","Cơ sở nhà, đất",true],'\
 '["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask","assistant",null,true],'\
@@ -321,6 +321,7 @@ check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ
 '["xa-a","ask-documents","assistant",null,true],["xa-a","notices","catalog","Tin công khai",true],'\
 '["xa-a","notice-new","form","Đăng tin công khai",false],["xa-a","reviews","cases","Hồ sơ rà soát đã lập",true],'\
 '["xa-a","dashboard","dashboard","Bảng điều hành cơ sở vật chất xã",true],'\
+'["xa-a","area-report","report","Báo cáo rà soát diện tích nhà làm việc",true],'\
 '["xa-a","summary","dashboard","Diện tích nhà làm việc",false],'\
 '["xa-a","location","map","Vị trí trên bản đồ",false]]'
 check "Menu của gói: user.b chỉ thấy mục của xã mình" \
@@ -406,6 +407,13 @@ if ((loaded > 0)); then
   gql "$token_a" 'mutation($id: uuid!) { delete_app_facilities_commune_specialized_allowances_by_pk(id: $id) { id } }' \
     "{\"id\":\"$extra\"}" >/dev/null
   check "Dữ liệu demo xã Thanh Đông: 1.000 m² thông thủy đang dùng" "$(totals "$admin_a")" "in_use=1000"
+  # Bảng của mẫu báo cáo (reports/area-review.yaml, ADR 0103) đọc diện tích từng cơ sở qua computed field, bằng vai
+  # trò user: cán bộ phụ trách hai trụ sở demo thấy đúng số của từng trụ sở, cộng lại bằng số đang dùng của xã.
+  check "Báo cáo: diện tích từng trụ sở đang dùng của xã Thanh Đông" \
+    "$(gql "$token_a" '{ app_facilities_commune_facilities(where: {code: {_like: "TS-%"}, status: {_eq: "in_use"}},
+      order_by: {code: asc}) { code clear_area_m2 } }' |
+      jq -r '[.data.app_facilities_commune_facilities[] | "\(.code)=\(.clear_area_m2 | tonumber + 0)"] | join(" ")')" \
+    "TS-A1=700 TS-A2=300"
   check "Dữ liệu demo xã Thanh Tây: 730 m² thông thủy đang dùng" "$(totals "$admin_b")" "in_use=730"
   check "Dữ liệu demo xã Thanh Nam: 460 m² đang dùng, 250 m² dôi dư" "$(totals "$admin_c")" "in_use=460 surplus=250"
   check "Dữ liệu demo: $user_a phụ trách mọi cơ sở demo của xã Thanh Đông" "$(gql "$token_a" "$demo_codes" |

@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Báo cáo theo mẫu của gói: mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã điền số của xã bằng quyền người
+  xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF.
+  Bản cài cũ chạy `make app-install APP=facilities-commune` ([ADR 0103](docs/adr/0103-report-templates.md)).
 - Nâng `yaml` lên 2.8.4: tệp YAML lồng sâu bất thường khi nhập cấu hình org không còn làm treo trang (GHSA-48c2-rrv3-qjmp).
 - Chữ nhận dạng của tệp chỉ đọc và tìm được qua dòng chứa tệp mà bạn thấy: người cùng đơn vị không còn đọc chữ của
   tệp trong thư mục riêng của người khác qua API. Bản cài cũ chạy `make up`, `make app-install` cho từng gói đã cài, rồi

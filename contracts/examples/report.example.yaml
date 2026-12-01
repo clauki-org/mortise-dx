@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ mẫu báo cáo hợp lệ theo contracts/report.schema.json (ADR 0103); `make check-fast` kiểm tệp này theo schema.
+# Nguồn summary trả đúng một dòng cho chỗ điền trong đoạn văn, nguồn items nhiều dòng cho bảng. Gói thật đặt tệp
+# trong thư mục của gói (reports/) và trỏ tới nó từ một mục menu có component: report.
+
+title: Báo cáo số lượng mặt hàng
+file_name: bao-cao-mat-hang
+issuer_above: Ủy ban nhân dân
+number_suffix: /BC-UBND
+kind: Báo cáo
+subject: Số lượng mặt hàng trong kho
+recipients: [Ủy ban nhân dân cấp trên]
+sources:
+  - id: summary
+    field: app_example_item_totals
+    rows: one
+    fields: [item_count, quantity]
+  - id: items
+    field: app_example_items
+    rows: many
+    fields: [code, name, quantity]
+    order_by: [{ column: code }]
+body:
+  - paragraph: Kho có {summary.item_count} mặt hàng, tổng số lượng {summary.quantity}.
+  - table:
+      source: items
+      caption: Danh sách mặt hàng
+      numbered: true
+      columns:
+        - { field: code, label: Mã }
+        - { field: name, label: Tên }
+        - { field: quantity, label: Số lượng }
+      empty: Kho chưa có mặt hàng nào.
+signature:
+  lines: [TM. Ủy ban nhân dân, Chủ tịch]
+copies: [Như trên, "Lưu: VT"]

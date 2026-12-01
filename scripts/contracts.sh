@@ -90,7 +90,7 @@ print(yaml.safe_load(open(sys.argv[1], encoding="utf-8")).get("hasura", ""))
   # Cấu hình của thành phần có schema nằm ở đường dẫn do app.yaml khai, không theo tên thư mục cố định, nên phải
   # đọc app.yaml để biết tệp nào cần kiểm; dò theo tên thư mục sẽ bỏ sót tệp đặt ở chỗ khác.
   # Khối (`blocks`, ADR 0061) qua cùng bước kiểm như mục menu: cùng dạng, cùng bảng menu_items.
-  for component in catalog map assistant form cases dashboard page; do
+  for component in catalog map assistant form cases dashboard page report; do
     mapfile -t found < <("${yaml[@]}" -c '
 import os, sys, yaml
 app = yaml.safe_load(open(sys.argv[1] + "app.yaml", encoding="utf-8"))
@@ -115,6 +115,9 @@ for item in app.get("menu", []) + app.get("blocks", []):
       dashboard) "${yaml[@]}" scripts/check-dashboard-config.py --app "${app}app.yaml" --configs "$configs" ;;
       # Khối của trang là mục của chính gói, không phải trang, kiểu có trong schema của thành phần (ADR 0061).
       page) "${yaml[@]}" scripts/check-page-config.py --app "${app}app.yaml" ;;
+      # Mẫu báo cáo chỉ đọc bảng của chính gói, trong quyền đọc của vai trò từng nguồn; chỗ điền trỏ tới nguồn và cột
+      # đã khai (ADR 0103).
+      report) "${yaml[@]}" scripts/check-report-config.py --app "${app}app.yaml" --configs "$configs" ;;
     esac
   done
   # Biểu mẫu chỉ gửi tới quy trình hay bảng của chính gói này (ADR 0030), kể cả biểu mẫu khai trong danh mục để sửa
@@ -255,6 +258,7 @@ esac
 "${checker[@]}" --schemafile contracts/cases.schema.json contracts/examples/cases.example.yaml
 "${checker[@]}" --schemafile contracts/dashboard.schema.json contracts/examples/dashboard.example.yaml
 "${checker[@]}" --schemafile contracts/page.schema.json contracts/examples/page.example.yaml
+"${checker[@]}" --schemafile contracts/report.schema.json contracts/examples/report.example.yaml
 # Trang mẫu trỏ tới mục và khối của gói mẫu: mục có thật, không phải trang, kiểu có trong schema của thành phần (ADR 0061).
 "${yaml[@]}" scripts/check-page-config.py --app contracts/examples/app.example.yaml --examples \
   --page contracts/examples/page.example.yaml
@@ -511,6 +515,7 @@ reject contracts/device-message.schema.json contracts/examples/invalid/device-me
 reject contracts/branding.schema.json contracts/examples/invalid/branding.*.json
 reject contracts/welcome-apps.schema.json contracts/examples/invalid/welcome-apps.*.json
 reject contracts/preset.schema.json contracts/examples/invalid/preset.*.yaml
+reject contracts/report.schema.json contracts/examples/invalid/report.*.yaml
 # Các mẫu tên ở trên quyết định tệp nào được kiểm. Tệp đặt sai tên sẽ nằm trong invalid/
 # mà chưa từng bị kiểm, nên phải báo lỗi thay vì bỏ qua.
 for file in contracts/examples/invalid/*; do
@@ -518,11 +523,11 @@ for file in contracts/examples/invalid/*; do
     token-claims.*.json | service-token-claims.*.json | device-message.*.json | app.*.yaml | workflow.*.yaml | catalog.*.yaml | \
     documents.*.yaml | component.*.yaml | branding.*.json | welcome-apps.*.json | \
     threshold-rule.*.yaml | semantics.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
-    cases.*.yaml | dashboard.*.yaml | page.*.yaml | preset.*.yaml) ;;
+    cases.*.yaml | dashboard.*.yaml | page.*.yaml | report.*.yaml | preset.*.yaml) ;;
     *)
       echo "$file không được kiểm: tên phải theo mẫu" \
         "<token-claims|service-token-claims|device-message|branding|welcome-apps>.<lỗi>.json hoặc" \
-        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|semantics|authority|assistant|knowledge|seed|preset>.<lỗi>.yaml." >&2
+        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|report|component|threshold-rule|semantics|authority|assistant|knowledge|seed|preset>.<lỗi>.yaml." >&2
       exit 1
       ;;
   esac

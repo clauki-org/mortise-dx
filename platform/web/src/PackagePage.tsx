@@ -32,6 +32,8 @@ import type { MapConfig } from "./mapConfig";
 import { findItem, itemPath, MENU_QUERY, type MenuData, OVERRIDES_QUERY, rolesOf, visibleItems } from "./menu";
 import { Page } from "./Page";
 import type { PageConfig } from "./page";
+import { ReportPanel } from "./ReportPanel";
+import type { ReportConfig } from "./report";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 
@@ -109,6 +111,7 @@ export const COMPONENTS = new Map<string, Render>([
       ),
   ],
   ["page", (config, _basePath, app) => <Page config={config as PageConfig} app={app} />],
+  ["report", (config, _basePath, app, item) => <ReportPanel config={config as ReportConfig} app={app} item={item} />],
 ]);
 
 export function PackagePage() {

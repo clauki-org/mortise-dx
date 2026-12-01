@@ -35,6 +35,12 @@ Tóm tắt cách các tệp của một gói nối với nhau, cho người vi�
   nhận dòng của bảng gọi `platform.mask_<kiểu>`, `hasura/` đăng ký nó trong `computed_fields`; chỉ vai trò được phép có
   cột gốc trong quyền đọc, mọi vai trò đọc bảng có computed field. Trường của danh mục khai `masked: { field, roles }`.
   `make check-fast` chặn cột lộ qua quyền đọc, view, quan hệ, danh mục, tìm kiếm chung và lớp ngữ nghĩa.
+- Báo cáo theo mẫu là một mục menu `component: report` trỏ tới một tệp mẫu (`contracts/report.schema.json`,
+  [ADR 0103](adr/0103-report-templates.md)): phần đầu, tên loại, trích yếu, "Kính gửi", đoạn văn có chỗ điền
+  `{nguồn.cột}`, bảng, chỗ ký, "Nơi nhận". Mỗi nguồn ở `sources` là một bảng hay view của gói, `rows: one` cho chỗ điền
+  (đúng một dòng) hay `rows: many` cho bảng; số phải là cột hay computed field gói tính sẵn. Tên đơn vị lấy từ đơn vị
+  của người xuất, không ghi trong mẫu. `make check-fast` kiểm mọi chỗ điền trỏ tới nguồn và cột đã khai, và vai trò của
+  nguồn đọc được mọi cột. Ví dụ: `apps/facilities-commune/reports/area-review.yaml`.
 - Quy trình là tệp BPMN khai ở `workflows`. Biểu mẫu (`submit.process`) và nút trên chi tiết danh mục
   (`detail.actions[].process`) khởi tạo quy trình bằng khóa của nó trong tệp BPMN của chính gói.
 

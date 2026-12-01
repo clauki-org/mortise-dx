@@ -17,7 +17,7 @@ app.path-escapes-package.yaml	$.menu[0].config	'../../core/keycloak/realm.yaml' 
 app.path-is-url.yaml	$.menu[0].config	'http://no-such-host.invalid/items.yaml' does not match '^(?!.*(^|/)\\\\.\\\\.?(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$'
 app.requires-not-slug.yaml	$.requires[0]	'Example Base' does not match '^[a-z0-9]+(-[a-z0-9]+)*$'
 app.settings-unsafe-value.yaml	$.settings.approval_limit	'1000 || true' is not valid under any of the given schemas
-app.unknown-component.yaml	$.menu[0].component	'no-such-component' is not one of ['catalog', 'form', 'map', 'tasks', 'dashboard', 'rules', 'assistant', 'cases', 'page']
+app.unknown-component.yaml	$.menu[0].component	'no-such-component' is not one of ['catalog', 'form', 'map', 'tasks', 'dashboard', 'rules', 'assistant', 'cases', 'page', 'report']
 app.unknown-field.yaml	$	Additional properties are not allowed ('no_such_key' was unexpected)
 app.unknown-icon.yaml	$.menu[0].icon	'no-such-icon' is not one of ['home', 'list', 'form', 'map', 'chart', 'chat', 'inbox', 'document', 'folder', 'settings']
 app.version-leading-zero.yaml	$.version	'01.0.0' does not match '^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)$'
@@ -162,6 +162,7 @@ preset.app-state-not-boolean.yaml	$.apps['vi-du']['field-ops']	'off-now' is not 
 preset.choices-on-text-field.yaml	$.custom_fields['vi-du'][0]	{'app': 'supplies-commune', 'source': 'app_supplies_commune_items', 'code': 'grade', 'label': 'Hạng', 'kind': 'text', 'choices': ['A']} should not be valid under {'required': ['choices']}
 preset.label-not-text.yaml	$.overrides['vi-du'][0].value	True is not of type 'string'
 preset.unknown-override-kind.yaml	$.overrides['vi-du'][0].kind	'color' is not one of ['label', 'hidden', 'order', 'variant', 'block', 'threshold', 'section', 'width', 'required', 'help', 'widget']
+report.unknown-rows.yaml	$.sources[0].rows	'some' is not one of ['one', 'many']
 semantics.aggregate-only-with-columns.yaml	$.entities[0]	{'id': 'groups', 'label': 'Nhóm', 'source': 'app_example_item_groups', 'scope_column': 'tenant_id', 'rowsets': {'user': 'whole_unit'}, 'aggregate_only': True, 'columns': [{'name': 'name', 'label': 'Tên'}], 'measures': [{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'column', 'column': 'item_count'}]} should not be valid under {'required': ['columns']}
 semantics.column-measure-without-column.yaml	$.entities[0].measures[0]	'column' is a required property
 semantics.rows-measure-with-combine.yaml	$.entities[0].measures[0]	{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'rows', 'combine': 'sum'} should not be valid under {'anyOf': [{'required': ['column']}, {'required': ['combine']}]}

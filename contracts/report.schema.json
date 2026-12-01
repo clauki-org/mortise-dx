@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clauki-org/mortise-dx/contracts/report.schema.json",
+  "title": "Mẫu văn bản báo cáo (component: report)",
+  "description": "Tệp mẫu mà gói viết cho thành phần báo cáo (ADR 0103): phần đầu theo thể thức văn bản hành chính (tên đơn vị, quốc hiệu, tiêu ngữ, số, nơi và ngày ban hành), tên loại và trích yếu, kính gửi, các đoạn văn có chỗ điền số, các bảng, chỗ ký và nơi nhận. Mỗi số đọc từ một nguồn khai ở sources: một bảng hay view mà gói đã đăng ký với Hasura, đọc bằng token của người xuất. Quyền đọc không khai ở đây: Hasura lọc theo đơn vị và vai trò trong token. make check-fast kiểm thêm điều schema không diễn đạt được (scripts/check-report-config.py): mọi chỗ điền trỏ tới nguồn một dòng đã khai và cột nguồn đó đọc, mọi bảng trỏ tới nguồn nhiều dòng, vai trò của nguồn đọc được bảng và mọi cột.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "file_name", "kind", "subject", "recipients", "sources", "body", "signature", "copies"],
+  "properties": {
+    "title": { "description": "Tên mẫu, là tiêu đề của trang trên màn hình", "$ref": "#/$defs/text" },
+    "description": { "description": "Đoạn giới thiệu dưới tiêu đề trang; không in ra PDF", "$ref": "#/$defs/text" },
+    "file_name": {
+      "description": "Phần đầu của tên tệp PDF tải về, chữ không dấu; giao diện thêm ngày ban hành và .pdf",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "issuer_above": {
+      "description": "Dòng trên tên đơn vị ở góc trái phần đầu (ví dụ cơ quan chủ quản hay loại cơ quan). Tên đơn vị luôn lấy từ đơn vị của người xuất, không khai ở đây, để một mẫu dùng được cho mọi đơn vị.",
+      "$ref": "#/$defs/text"
+    },
+    "number_suffix": {
+      "description": "Phần sau số văn bản mà người xuất gõ, ví dụ /BC-UBND; in thành \"Số: <số><phần sau>\"",
+      "type": "string",
+      "pattern": "^\\S{1,40}$"
+    },
+    "place": {
+      "description": "Địa danh điền sẵn trong ô nơi ban hành; người xuất sửa được trước khi tải PDF. Mẫu dùng chung cho nhiều đơn vị thì bỏ trống: người xuất gõ, hoặc để trống và PDF in hàng chấm để điền tay.",
+      "$ref": "#/$defs/text"
+    },
+    "kind": { "description": "Tên loại văn bản, in hoa ở giữa trang (ví dụ Báo cáo)", "$ref": "#/$defs/text" },
+    "subject": { "description": "Trích yếu nội dung, in ngay dưới tên loại", "$ref": "#/$defs/text" },
+    "recipients": {
+      "description": "Nơi gửi, in sau \"Kính gửi:\"; nhiều nơi thì mỗi nơi một dòng",
+      "$ref": "#/$defs/lines",
+      "minItems": 1
+    },
+    "sources": {
+      "description": "Nguồn số liệu theo tên; chỗ điền và bảng nhắc tới nguồn bằng id",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "body": {
+      "description": "Nội dung theo thứ tự in: đoạn văn và bảng",
+      "type": "array",
+      "minItems": 1,
+      "items": { "oneOf": [{ "$ref": "#/$defs/paragraph" }, { "$ref": "#/$defs/table" }] }
+    },
+    "signature": {
+      "description": "Chỗ ký ở góc phải cuối văn bản",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines"],
+      "properties": {
+        "lines": {
+          "description": "Quyền hạn và chức vụ của người ký, in hoa đậm, mỗi phần tử một dòng (ví dụ TM. Ủy ban nhân dân, Chủ tịch)",
+          "$ref": "#/$defs/lines",
+          "minItems": 1
+        }
+      }
+    },
+    "copies": { "description": "Danh sách \"Nơi nhận\" ở góc trái cuối văn bản", "$ref": "#/$defs/lines", "minItems": 1 }
+  },
+  "$defs": {
+    "text": {
+      "description": "Chữ cho người đọc: có ít nhất một ký tự không phải khoảng trắng",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "lines": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "identifier": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$", "maxLength": 63 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "field", "rows", "fields"],
+      "properties": {
+        "id": { "description": "Tên nguồn, dùng trong chỗ điền {id.cột} và table.source", "$ref": "#/$defs/identifier" },
+        "field": {
+          "description": "Trường gốc GraphQL của bảng hay view trong quyền Hasura của chính gói (<lược đồ>_<bảng>)",
+          "$ref": "#/$defs/identifier"
+        },
+        "rows": {
+          "description": "one: nguồn phải trả đúng một dòng, cho chỗ điền trong đoạn văn; không có dòng nào hay ô trống thì không tạo được PDF. many: nhiều dòng, cho bảng; không có dòng nào thì bảng ghi rõ là không có dòng.",
+          "enum": ["one", "many"]
+        },
+        "role": {
+          "description": "Vai trò gửi kèm header X-Hasura-Role; bỏ trống là user. Người xuất phải có vai trò này trong token.",
+          "$ref": "#/$defs/identifier"
+        },
+        "fields": {
+          "description": "Các cột đọc từ nguồn; chỉ cột ở đây được nhắc trong chỗ điền hay cột của bảng",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "where": {
+          "description": "Chỉ đọc dòng có cột field bằng giá trị equals (gửi dạng chữ); đơn vị của người xuất đã do quyền Hasura lọc",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "equals"],
+          "properties": { "field": { "$ref": "#/$defs/identifier" }, "equals": { "type": "string" } }
+        },
+        "order_by": {
+          "description": "Thứ tự dòng của nguồn nhiều dòng",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["column"],
+            "properties": {
+              "column": { "$ref": "#/$defs/identifier" },
+              "direction": { "enum": ["asc", "desc"] }
+            }
+          }
+        },
+        "limit": {
+          "description": "Số dòng tối đa của nguồn nhiều dòng (mặc định 200); nguồn có nhiều hơn thì không tạo được PDF, để bảng không thiếu dòng mà không ai biết",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      }
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paragraph"],
+      "properties": {
+        "paragraph": {
+          "description": "Một đoạn văn. Chỗ điền viết {nguồn.cột}; số in theo kiểu Việt Nam (1.000; 12,5). Ngoài chỗ điền, đoạn văn không có dấu { hay }.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table"],
+      "properties": {
+        "table": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "columns", "empty"],
+          "properties": {
+            "source": { "description": "id của một nguồn nhiều dòng", "$ref": "#/$defs/identifier" },
+            "caption": { "description": "Dòng in đậm ngay trên bảng", "$ref": "#/$defs/text" },
+            "numbered": { "description": "true: thêm cột STT ở đầu bảng", "type": "boolean" },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["field", "label"],
+                "properties": {
+                  "field": { "$ref": "#/$defs/identifier" },
+                  "label": { "$ref": "#/$defs/text" }
+                }
+              }
+            },
+            "empty": { "description": "Câu in thay bảng khi nguồn không có dòng nào", "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    }
+  }
+}
