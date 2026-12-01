@@ -134,6 +134,39 @@ Biểu mẫu khởi tạo quy trình không có trường tùy chỉnh. Biểu m
 Kiểm chứng: `make e2e` (`platform/web/e2e/form-designer.spec.ts`: quản trị tỉnh thêm trường ngày vào phần "Kiểm tra",
 đặt bắt buộc, lưu; cán bộ xã Thanh Đông thấy trường trong phần đó và không gửi được khi bỏ trống).
 
+## Thiết kế quy trình
+
+Trang "Thiết kế quy trình" sửa các bước của một quy trình cho mọi đơn vị trong org mà không sửa tệp BPMN của gói
+([ADR 0102](../adr/0102-process-designer.md)). Lưu là triển khai phiên bản mới: hồ sơ lập sau đó đi theo phiên bản mới,
+hồ sơ đang chạy giữ phiên bản cũ tới khi kết thúc.
+
+1. Trên menu bên, nhóm "Chung", bấm "Thiết kế quy trình", rồi chọn quy trình ở ô "Quy trình". Quy trình ghi "(chỉ xem)"
+   là quy trình viết tay ngoài phần trang sửa được, ví dụ "Rà soát diện tích trụ sở" (rẽ nhánh theo điều kiện tự viết,
+   có bước công khai); trang nêu lý do và liệt kê các bước. Muốn đổi nó thì sửa tệp của gói.
+2. Bên trái là danh sách bước, bên phải là sơ đồ vẽ từ danh sách. Sơ đồ chỉ để xem; mọi thay đổi làm ở danh sách.
+3. "Thêm bước người làm", "Thêm bước chờ" thêm vào cuối danh sách; nút "Lên", "Xuống" đổi chỗ, "Xóa" bỏ bước. Ví dụ
+   thêm "Phòng Tài chính xem xét" trước bước duyệt: thêm bước người làm, gõ tên, bấm "Lên".
+4. Mỗi bước người làm chọn:
+   - Người làm "Theo vai trò" (ví dụ `manager`) hay "Theo bảng phân cấp". Theo bảng phân cấp thì vai trò lấy từ trang
+     "Phân cấp thẩm quyền" của từng đơn vị; ô vai trò là vai trò mặc định cho đơn vị chưa có dòng nào.
+   - "Hạn xử lý" dạng `P3D` (3 ngày), `PT4H` (4 giờ); bỏ trống là không có hạn.
+   - "Nút Duyệt và Trả lại": trả lại thì hồ sơ kết thúc. Bước có nút này luôn bốn mắt. Bước đã có giữ nguyên nút của nó.
+   - "Bốn mắt": người lập hồ sơ không tự làm bước này.
+5. Bước chờ: hết "Thời gian chờ" thì hồ sơ tự sang bước sau.
+6. "Thêm nhánh rẽ" đặt một nhánh ở đầu danh sách: so một biến người lập gửi khi lập hồ sơ (ví dụ `amount` lớn hơn
+   `100`), đúng thì làm các bước trong nhánh, sai hay thiếu biến thì bỏ qua. Mỗi quy trình một nhánh, đứng trước mọi
+   bước người làm.
+7. Bấm "Lưu và triển khai". Trang báo phiên bản mới và các đơn vị đã nhận; lỗi thì báo lý do, ví dụ người khác vừa lưu
+   (tải lại trang). Bước mới có biểu mẫu mặc định: ô "Ý kiến" và nút "Hoàn thành" hay "Duyệt", "Trả lại".
+8. "Về bản của gói" triển khai lại đúng bản gói đã cài. "Lịch sử triển khai" ghi ai lưu, lúc nào, đơn vị nào đã nhận.
+
+Cài lại gói (`make app-install`) giữ bản của org khi tệp của gói không đổi. Gói lên bản mới với quy trình khác thì bản
+của gói thay bản của org; thiết kế lại trên bản mới.
+
+Kiểm chứng: `make test` (`test_design_bpmn.py`, `test_design_routes.py`), `make e2e`
+(`platform/web/e2e/process-designer.spec.ts`: quản trị tỉnh thêm bước vào "Đề nghị cấp vật tư", hồ sơ mới của xã Thanh
+Đông đi qua bước mới rồi tới bước duyệt, sau đó trả về bản của gói).
+
 ## Chọn cách đăng nhập của một đơn vị
 
 1. Trên menu bên, nhóm "Chung", bấm "Đăng nhập". Mỗi đơn vị của org là một thẻ: cách đăng nhập hiện tại ("OTP: mọi
@@ -352,7 +385,8 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Xóa tài khoản, xóa OTP hay Passkey của một người, gán vai trò ngoài người duyệt, quản trị đơn vị, đọc số tổng hợp:
   trang quản trị Keycloak, chỉ mở trong máy chủ.
-- Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
+- Thêm bảng mới, quy trình mới, đổi quyền dữ liệu, sửa quy trình ngoài phần "Thiết kế quy trình" sửa được: sửa tệp của
+  gói (gồm migration SQL), rồi cài lại gói.
 - Đổi cột nào là dữ liệu cá nhân hay vai trò nào thấy đủ số: sửa `personal_data` và quyền trong tệp của gói, rồi cài lại
   gói ([ADR 0094](../adr/0094-personal-data-masking.md)). Ở gói cơ sở vật chất xã, lãnh đạo và quản trị xã thấy đủ điện
   thoại liên hệ, cán bộ chỉ thấy dạng `09** *** 678`.

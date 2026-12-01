@@ -137,7 +137,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   nhánh theo kết quả.
 - **Trong dự án:** chỉ dùng engine và REST API, không dùng công cụ vẽ quy trình. Flowable không có đường vào từ bên
   ngoài; mọi lời gọi đi qua workflow-api ([ADR 0004](adr/0004-workflow-access-control.md)). Mỗi quy trình
-  được deploy riêng cho từng tenant.
+  được deploy riêng cho từng tenant. Ngoài bộ cài gói, workflow-api deploy bản do quản trị org lưu trên trang "Thiết
+  kế quy trình", sinh từ danh sách bước ([ADR 0102](adr/0102-process-designer.md)).
 - **Cấu hình:** lõi chỉ có quy trình mẫu để kiểm thử, ở `core/workflow/fixtures/`; quy trình nghiệp vụ nằm trong gói
   ở `apps/`. `make seed` deploy quy trình mẫu cho mọi tenant, chạy lại không tạo phiên bản mới nếu tệp không đổi.
   Các quy trình minh họa đi kèm ảnh `flowable-rest` được tắt trong `compose.yaml`. Hẹn giờ (timer) chạy với cấu

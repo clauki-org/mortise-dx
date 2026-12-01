@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 - Tài liệu: kịch bản demo 15 phút theo bốn không gian và bốn nguyên lý của đề, hướng dẫn người dùng và quản trị org
   khớp giao diện hiện tại, có ảnh màn hình; `make docs-screens` chụp lại ảnh vào `docs/assets/screens/`.
+- Trang "Thiết kế quy trình" cho quản trị org: thêm, bớt, sắp lại bước của quy trình trên danh sách kèm sơ đồ chỉ xem;
+  lưu là triển khai phiên bản mới cho các đơn vị, hồ sơ đang chạy giữ bản cũ; quy trình viết tay ngoài tập con chỉ xem.
+  Bản cài cũ chạy `make up` để áp migration ([ADR 0102](docs/adr/0102-process-designer.md)).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).

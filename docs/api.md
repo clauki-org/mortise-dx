@@ -374,6 +374,32 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Auth
 | `422` | Thân sai định dạng hay có khóa lạ |
 | `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `LOGIN_POLICY_CLIENT_SECRET` (`make env`, `make seed`); không ghi được nhật ký (vai trò trên Keycloak đã được trả lại) |
 
+### Thiết kế quy trình: `/v1/workflow/process-designs`
+
+Chỉ quản trị org (`tenant_admin` của tenant gốc) gọi được ([ADR 0102](adr/0102-process-designer.md)). Trang "Thiết
+kế quy trình" của giao diện gọi các route này. Thân là danh sách bước (`ProcessDesign` trong
+`contracts/workflow-api.openapi.json`), không phải XML: workflow-api sinh BPMN, kiểm rồi deploy.
+
+```bash
+curl -fsS http://localhost:9080/v1/workflow/process-designs -H "Authorization: Bearer $ADMIN"
+curl -fsS http://localhost:9080/v1/workflow/process-designs/supply-request -H "Authorization: Bearer $ADMIN" > view.json
+# Sửa danh sách bước trong view.json, rồi gửi kèm phiên bản đã đọc:
+jq '{version, design}' view.json | curl -fsS -X PUT http://localhost:9080/v1/workflow/process-designs/supply-request \
+  -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d @-
+curl -fsS -X POST http://localhost:9080/v1/workflow/process-designs/supply-request/restore \
+  -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' -d '{"version": 4}'
+```
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` | Đã deploy cho các đơn vị trong `tenants`, hay không có gì đổi (`changed: false`) |
+| `400` | Danh sách sai luật: vai trò ngoài danh sách, bước quyết định không bốn mắt, nhánh rẽ sau bước người làm, mã trùng, bước đã có đổi trường hay nút quyết định, bước theo bảng phân cấp thiếu vai trò mặc định, bước mới mang lại mã của một bước đã bỏ |
+| `403` | Người gọi không phải quản trị org |
+| `404` | Tenant gốc không có quy trình này |
+| `409` | Phiên bản đã đổi từ lúc mở; quy trình chỉ xem được; trả về bản của gói khi mọi đơn vị đang dùng bản đó |
+| `422` | Thân sai định dạng, có khóa lạ, hay chữ chứa biểu thức `${` |
+| `502` / `503` | Flowable từ chối hay không kết nối được (lỗi giữa chừng ghi rõ đơn vị đã nhận; gửi lại để deploy cho phần còn lại); không đọc, ghi được CSDL |
+
 ### Tài khoản của đơn vị: `/v1/workflow/users`
 
 Chỉ người có `tenant_admin` gọi được, và chỉ với tài khoản của đơn vị trong token của mình
