@@ -105,6 +105,32 @@ else
   echo "keycloak: .env chưa có LOGIN_POLICY_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để mở trang Đăng nhập" >&2
 fi
 
+# Tài khoản dịch vụ của trang "Người dùng" (ADR 0097): workflow-api tạo tài khoản trong group của tenant, gán, gỡ vai
+# trò, khóa, mở và đặt mật khẩu tạm thay cho quản trị đơn vị, rồi ghi danh bạ core.users. manage-users là quyền hẹp nhất
+# Keycloak có cho các việc đó; client tách khỏi hai client trên để sự kiện quản trị ghi rõ trang nào đã đổi.
+# view-clients, query-clients để tìm vai trò otp_required của mortise-web; query-groups, query-users để đọc group và
+# thành viên. .env cũ chưa có secret thì bỏ qua và báo: trang báo chưa cấu hình.
+if [[ -n "${USER_ADMIN_CLIENT_SECRET:-}" ]]; then
+  user_admin_spec=$(jq -n --arg secret "$USER_ADMIN_CLIENT_SECRET" '{
+      clientId: "mortise-user-admin", name: "Mortise DX trang Người dùng (dịch vụ, quản lý tài khoản của đơn vị)",
+      enabled: true, publicClient: false, secret: $secret, serviceAccountsEnabled: true, standardFlowEnabled: false,
+      implicitFlowEnabled: false, directAccessGrantsEnabled: false, redirectUris: [], webOrigins: []
+    }')
+  user_admin_client=$(kc get clients -r mortise -q clientId=mortise-user-admin --fields id --format csv --noquotes)
+  if [[ -z "$user_admin_client" ]]; then
+    kc create clients -r mortise -f - <<<"$user_admin_spec" >/dev/null
+  else
+    kc update "clients/$user_admin_client" -r mortise -f - <<<"$user_admin_spec" >/dev/null
+  fi
+  kc add-roles -r mortise --uusername service-account-mortise-user-admin --cclientid realm-management \
+    --rolename manage-users --rolename view-users --rolename query-users --rolename query-groups \
+    --rolename view-clients --rolename query-clients >/dev/null
+  kc remove-roles -r mortise --uusername service-account-mortise-user-admin --rolename default-roles-mortise
+  echo "keycloak: tài khoản dịch vụ mortise-user-admin (quản lý tài khoản của đơn vị)"
+else
+  echo "keycloak: .env chưa có USER_ADMIN_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để mở trang Người dùng" >&2
+fi
+
 # Địa chỉ đăng nhập của client giao diện theo URL công khai hiện tại: tệp realm chỉ được nạp khi Keycloak khởi động lần
 # đầu, nên bản cài đổi MORTISE_PUBLIC_URL sau đó (ví dụ sang tinh.localhost khi chạy hai bản cài, ADR 0058) mà không
 # đặt lại ở đây thì Keycloak từ chối redirect URI mới. Danh sách ghi đè chứ không cộng dồn, để URL cũ không còn đăng
@@ -342,6 +368,12 @@ for entry in yaml.safe_load(open(sys.argv[1], encoding="utf-8")):
     fi
   done
 done
+
+# Danh bạ người dùng (ADR 0097) sau khi đã có tài khoản và tenant demo. workflow-api dựng trước khi .env có
+# USER_ADMIN_CLIENT_SECRET thì chưa có secret: báo cách sửa thay vì dừng cả seed, phần còn lại vẫn chạy được.
+if ! docker compose exec -T workflow-api python -m app.users_sync; then
+  echo "users-sync: chưa đồng bộ được danh bạ; chạy \`make up\` để workflow-api nhận secret mới rồi \`make users-sync\`" >&2
+fi
 
 # Danh sách ứng dụng công khai của trang chào (ADR 0077) sinh lại sau khi có tenant: gói còn bật hay không xét theo
 # từng tenant gốc. Bật, tắt gói trên trang "Ứng dụng" không chạy bước này; make seed sinh lại.

@@ -87,3 +87,17 @@ detail:
         columns: [user_name, created_at]
         search: [user_name]
         sort: { field: created_at, direction: asc }
+    # Người chưa xác nhận (ADR 0097): tài khoản đang mở trong danh bạ của đơn vị trừ người đã xác nhận; chỉ có dòng với
+    # tin phải đọc.
+    - id: unread
+      label: Chưa xác nhận
+      via: post_id
+      key: user_id
+      source: app_bulletin_post_unread
+      fields:
+        - { name: display_name, label: Tên }
+        - { name: username, label: Tên đăng nhập }
+      list:
+        columns: [display_name, username]
+        search: [display_name, username]
+        sort: { field: username, direction: asc }

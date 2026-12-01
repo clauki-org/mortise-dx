@@ -255,6 +255,10 @@ services:
       # thì trang báo chưa cấu hình, phần còn lại của workflow-api chạy như cũ.
       LOGIN_POLICY_CLIENT_ID: mortise-login-policy
       LOGIN_POLICY_CLIENT_SECRET: ${LOGIN_POLICY_CLIENT_SECRET:-}
+      # Trang "Người dùng" của quản trị đơn vị (ADR 0097): client riêng tạo tài khoản, gán vai trò, khóa, đặt mật khẩu tạm.
+      # Để trống thì trang báo chưa cấu hình, phần còn lại của workflow-api chạy như cũ.
+      USER_ADMIN_CLIENT_ID: mortise-user-admin
+      USER_ADMIN_CLIENT_SECRET: ${USER_ADMIN_CLIENT_SECRET:-}
       NOTIFY_INTERVAL_SECONDS: ${NOTIFY_INTERVAL_SECONDS:-10}
       NOTIFY_DUE_WITHIN_SECONDS: ${NOTIFY_DUE_WITHIN_SECONDS:-86400}
       NOTIFY_LOOKBACK_SECONDS: ${NOTIFY_LOOKBACK_SECONDS:-3600}

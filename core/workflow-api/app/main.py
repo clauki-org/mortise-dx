@@ -38,6 +38,7 @@ from .policy import (
     delegated_to,
 )
 from .schemas import InstanceStatus, ProcessStarted, Task, VariablesBody, error_responses
+from .user_routes import router as user_router
 
 
 # Lần quét thông báo chạy nền (ADR 0073) bật cùng máy chủ, không lúc import: `make contracts` nhập ứng dụng mà
@@ -111,6 +112,7 @@ app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
 app.include_router(login_router)
+app.include_router(user_router)
 app.include_router(channel_router)
 
 

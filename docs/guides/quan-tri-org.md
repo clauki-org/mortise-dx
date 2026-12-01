@@ -11,7 +11,7 @@ quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `adm
 trang "Ứng dụng", trang "Đăng nhập" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được
 trang này".
 
-Mọi việc dưới đây, trừ cách đăng nhập và phân cấp thẩm quyền (chọn cho từng đơn vị), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, tài khoản là việc của
+Mọi việc dưới đây, trừ cách đăng nhập, phân cấp thẩm quyền (chọn cho từng đơn vị) và tài khoản (của đơn vị mình), áp cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, xóa tài khoản là việc của
 người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 
 ## Bật, tắt một gói
@@ -177,6 +177,29 @@ chạy lại `make app-install APP=<gói>`; vai trò, ngưỡng đã đổi gi�
 Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke`, `make web-check`
 (`src/authorities.test.ts`).
 
+## Quản lý tài khoản của đơn vị
+
+Mọi quản trị đơn vị (kể cả quản trị xã như `admin.a`) mở được trang này; mỗi người chỉ thấy và sửa tài khoản của đơn
+vị mình, không sửa được tài khoản của chính mình ([ADR 0097](../adr/0097-unit-user-admin.md)).
+
+1. Trên menu bên, nhóm "Chung", bấm "Người dùng". Bảng ghi tên đăng nhập, tên hiển thị, vai trò ("Cán bộ", "Người
+   duyệt", "Quản trị đơn vị", "Đọc số tổng hợp", "Bắt OTP riêng") và trạng thái ("Đang mở", "Đã khóa"). Ô "Tìm" tìm
+   theo tên; "Vai trò", "Trạng thái" lọc bảng.
+2. Tạo tài khoản: bấm "Tạo tài khoản", điền "Tên đăng nhập" (chữ thường không dấu, ví dụ `nguyen.an`), "Tên hiển
+   thị", email nếu có, chọn vai trò, bấm "Tạo". Hộp "Mật khẩu tạm" hiện mật khẩu một lần: bấm "Chép", đưa cho người
+   dùng bằng kênh an toàn, rồi "Đã chép, đóng". Lần đăng nhập đầu họ phải đặt mật khẩu mới.
+3. Đổi vai trò: bấm "Vai trò" trên dòng, chọn vai trò, bấm "Lưu vai trò". Người duyệt luôn nhập OTP. "Đọc số tổng hợp"
+   chỉ có ở đơn vị có đơn vị con. Vai trò mới có trong token từ lần đăng nhập sau của người đó.
+4. Người nghỉ việc: bấm "Khóa" rồi xác nhận; họ không đăng nhập được nữa, phiên đang mở bị đóng, dữ liệu giữ nguyên.
+   "Mở khóa" trả lại như cũ.
+5. Người quên mật khẩu: bấm "Đặt mật khẩu tạm" rồi xác nhận; mật khẩu mới hiện một lần như lúc tạo.
+6. "Nhật ký" dưới trang ghi 20 lần sửa gần nhất: lúc nào, ai sửa, việc gì, tài khoản nào.
+
+Trang báo chưa cấu hình thì người vận hành chạy `make env`, `make up` rồi `make seed`. Tài khoản sửa trên trang quản
+trị Keycloak chỉ vào danh sách sau khi người vận hành chạy `make users-sync`.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/users.spec.ts`), `make smoke`.
+
 ## Xem nhật ký thay đổi của đơn vị
 
 Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy dòng của đơn vị mình, quản trị tỉnh
@@ -285,7 +308,8 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 - Đổi tên, logo, màu của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`. Biểu tượng khi
   cài lên màn hình chính là `icon-192.png` và `icon-512.png` (PNG vuông) trong cùng thư mục; thiếu thì Chrome có thể
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
-- Tạo tài khoản, gán vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ.
+- Xóa tài khoản, xóa OTP hay Passkey của một người, gán vai trò ngoài người duyệt, quản trị đơn vị, đọc số tổng hợp:
+  trang quản trị Keycloak, chỉ mở trong máy chủ.
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
 - Đổi cột nào là dữ liệu cá nhân hay vai trò nào thấy đủ số: sửa `personal_data` và quyền trong tệp của gói, rồi cài lại
   gói ([ADR 0094](../adr/0094-personal-data-masking.md)). Ở gói cơ sở vật chất xã, lãnh đạo và quản trị xã thấy đủ điện

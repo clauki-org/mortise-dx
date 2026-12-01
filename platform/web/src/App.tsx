@@ -32,6 +32,7 @@ import { ErrorNotice } from "./States";
 import { type Session, SessionContext } from "./session";
 import { TaskList } from "./TaskList";
 import { TaskScreen } from "./TaskScreen";
+import { UsersPage } from "./UsersPage";
 import { useAuth } from "./useAuth";
 import { WelcomePage } from "./Welcome";
 
@@ -65,6 +66,7 @@ const createRouter = () =>
             { path: "packages", element: <AppsPage /> },
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
             { path: "login-policy", element: <LoginPolicyPage /> },
+            { path: "users", element: <UsersPage /> },
             // Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086).
             { path: "authorities", element: <AuthoritiesPage /> },
             // Soạn bản nháp cấu hình gói của quản trị đơn vị (ADR 0071), cũng ngoài apps/ vì không thuộc gói nào.
