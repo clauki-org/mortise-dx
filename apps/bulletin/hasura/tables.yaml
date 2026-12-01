@@ -109,6 +109,19 @@
     - role: tenant_admin
       permission: { columns: *count_columns, filter: *tenant }
 
+# Người chưa xác nhận một tin phải đọc (ADR 0097): danh bạ của lõi trừ người đã xác nhận. Ai đọc được lượt xác nhận thì
+# đọc được danh sách này, cùng tenant.
+- table: { schema: app_bulletin, name: post_unread }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &unread_columns [tenant_id, post_id, user_id, username, display_name]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *unread_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *unread_columns, filter: *tenant }
+
 # Hàm tìm toàn văn trên tin (ADR 0093), do migration 20261206130200_post_search.sql sinh. Hàm trả kiểu dòng của bảng
 # posts nên Hasura áp quyền đọc của bảng ở trên; phiên của token để hàm lọc tenant trước khi Hasura giới hạn số dòng.
 - function: { schema: app_bulletin, name: posts_search }

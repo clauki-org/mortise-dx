@@ -3,8 +3,8 @@
 #
 # Cấu hình thành phần bảng điều hành của gói bảng tin, theo contracts/dashboard.schema.json; app.yaml trỏ tới tệp này
 # ở mục menu `dashboard` và `make check-fast` kiểm. Số là cột của view do migration của gói tính (ADR 0033); số "Tin
-# phải đọc" mở danh mục Bảng tin với điều kiện must-ack cùng cách đếm (ADR 0072). Chỉ có số người đã xác nhận: gói
-# không có danh bạ người dùng nên không biết ai chưa đọc.
+# phải đọc" mở danh mục Bảng tin với điều kiện must-ack cùng cách đếm (ADR 0072). Tên người chưa xác nhận nằm ở chi
+# tiết từng tin (bảng con "Chưa xác nhận" của catalog/posts.yaml, ADR 0097).
 
 title: Bảng điều hành bảng tin
 description: >-
