@@ -5,9 +5,10 @@
 # Flowable, khai báo bước vào platform.workflow_steps, mục menu kèm nội dung tệp cấu hình vào
 # platform.menu_items, luật ngưỡng vào core.threshold_rules, văn bản cho trợ lý vào bảng knowledge của
 # platform (scripts/app_knowledge.py), bảng phân cấp mặc định vào core.step_authorities, tên, mô tả, gói cần
-# (`requires`) và lớp ngữ nghĩa của trợ lý (ADR 0084) vào platform.apps cho trang "Ứng dụng" (ADR 0065), nguồn kho
-# lạnh (`archive`) vào core.cold_sources (scripts/app_archive.py, ADR 0087). Sau mỗi lần nạp văn bản, tính véc-tơ còn
-# thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080); thiếu mô hình thì chỉ in cảnh báo.
+# (`requires`) và lớp ngữ nghĩa của trợ lý (ADR 0084) vào platform.apps cho trang "Ứng dụng" (ADR 0065),
+# nguồn kho lạnh (`archive`) vào core.cold_sources (scripts/app_archive.py, ADR 0087). Sau mỗi lần nạp văn
+# bản, tính véc-tơ còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080); thiếu mô hình thì
+# chỉ in cảnh báo.
 # Tám lệnh:
 #   install <thư mục gói>   đọc app.yaml (workflows, menu, blocks, rules, knowledge, authorities,
 #                           semantics) và <gói>/workflows/*.yaml; app.sh gọi khi cài
