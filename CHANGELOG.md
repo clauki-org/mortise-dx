@@ -27,6 +27,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
+- Vận hành: container giao diện (web) chạy nginx bằng người dùng thường thay vì root; bước quét Dockerfile không còn
+  ngoại lệ nào ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
 - Trang "Người dùng" cho quản trị đơn vị: tạo tài khoản với mật khẩu tạm hiện một lần, gán vai trò, khóa, đặt mật
   khẩu tạm, chỉ cho tài khoản của đơn vị mình; danh bạ người dùng theo đơn vị, bảng tin hiện tên người chưa xác nhận.
   Bản cài cũ chạy `make env`, `make up`, `make seed` ([ADR 0097](docs/adr/0097-unit-user-admin.md)).

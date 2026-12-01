@@ -431,7 +431,9 @@ mở cổng, và chỉ ở `127.0.0.1`.
   - REST tới `/v1/workflow` bằng TanStack Query (bộ nhớ đệm, tự tải lại khi quay lại tab); điều hướng giữa các màn
     hình bằng React Router, nginx trả `index.html` cho mọi đường nên tải lại trang vẫn đúng màn hình.
   - nginx 1.30.6 phục vụ tệp tĩnh sau cổng tại `/`, trả `index.html` cho đường không phải tệp, gắn
-    `Content-Security-Policy` và các header bảo mật (`platform/web/security-headers.conf`).
+    `Content-Security-Policy` và các header bảo mật (`platform/web/security-headers.conf`). Chạy bằng người dùng
+    `nginx` có sẵn trong image, không root, nghe cổng 8080 trong container
+    ([ADR 0098](adr/0098-secret-and-vulnerability-scanning.md)).
 - **Phát triển:** `cd platform/web && npm install && npm run dev`, mở `http://localhost:5173`. Máy chủ Vite chuyển
   `/v1` sang cổng; `make seed` cho địa chỉ này đăng nhập được khi bản cài chạy ở localhost (đổi địa chỉ bằng
   `WEB_DEV_URL`). Sửa xong chạy lại `docker compose build web` để
@@ -465,7 +467,7 @@ hưởng tới mã Apache-2.0 của dự án. Những công cụ chạy qua `uvx
 | license-checker-rseidelsohn | Kiểm giấy phép phụ thuộc của giao diện theo danh sách cho phép trong `Makefile` | `make web-check` | BSD-3-Clause |
 | `scripts/deps-check.py` (tự viết) | Kiểm image, thư viện Python, web, mô hình và công cụ chạy qua `uvx` được ghim phiên bản; giấy phép thư viện Python và image theo danh sách cho phép và bảng giấy phép của README (chính sách ở `scripts/deps-policy.toml`); báo bản mới qua registry, `uv pip list --outdated`, `npm outdated`, không tự nâng cấp ([ADR 0039](adr/0039-dependency-check-script.md)) | `make check-fast` (bỏ phần bản mới), `make deps-check` | Apache-2.0 |
 | gitleaks | Tìm khóa API, mật khẩu, khóa riêng lọt vào commit; pull request quét các commit của nó, gọi tay quét toàn bộ lịch sử, log che giá trị; ngoại lệ cho dương tính giả đã xác minh ở `.gitleaks.toml` ([ADR 0098](adr/0098-secret-and-vulnerability-scanning.md)). Bản ghim tải từ GitHub, so SHA-256 trong `scripts/security-tool.sh` | `make secrets-scan [RANGE=...]`, job "Secret scan" của `ci.yml` | MIT |
-| Trivy | Quét Dockerfile tìm cấu hình sai và image dựng từ repo tìm lỗ hổng HIGH, CRITICAL đã có bản sửa; chặn bản phát hành trước khi đẩy image. Cơ sở dữ liệu lỗ hổng tải mới mỗi lần, bộ luật cấu hình theo bản ghim; ngoại lệ ở `scripts/trivy-ignore.yaml`. Không đọc `compose.yaml` ([ADR 0098](adr/0098-secret-and-vulnerability-scanning.md)) | `make vuln-scan [IMAGES=...]`, `release.yml` | Apache-2.0 |
+| Trivy | Quét Dockerfile tìm cấu hình sai và image dựng từ repo tìm lỗ hổng HIGH, CRITICAL đã có bản sửa; chặn bản phát hành trước khi đẩy image. Cơ sở dữ liệu lỗ hổng tải mới mỗi lần, bộ luật cấu hình theo bản ghim; ngoại lệ, nếu có, ở `scripts/trivy-ignore.yaml`. Không đọc `compose.yaml` ([ADR 0098](adr/0098-secret-and-vulnerability-scanning.md)) | `make vuln-scan [IMAGES=...]`, `release.yml` | Apache-2.0 |
 | Poppler (`pdftotext`, `pdftoppm`), Tesseract và dữ liệu `vie` | Lấy chữ từ PDF có lớp chữ, dựng ảnh trang và OCR tiếng Việt cho bản quét khi tải văn bản cho trợ lý; công cụ của hệ thống, cài bằng gói của hệ điều hành, chạy thành tiến trình riêng ([ADR 0082](adr/0082-legal-documents-from-official-sources.md)) | `make knowledge-fetch` | GPL-2.0-or-later / Apache-2.0 |
 | Gemini API có Google Search | Gợi ý địa chỉ chính thức của văn bản và văn bản sửa đổi; chỉ câu tìm, tên và số hiệu văn bản rời máy chủ, địa chỉ lọc theo danh sách nguồn chính thức ([ADR 0082](adr/0082-legal-documents-from-official-sources.md)) | `make knowledge-find`, `make knowledge-check` | dịch vụ của Google |
 | curl, jq, openssl | Gọi API trong seed và smoke, đọc JSON, sinh bí mật ngẫu nhiên | `scripts/` | curl / MIT / Apache-2.0 |
