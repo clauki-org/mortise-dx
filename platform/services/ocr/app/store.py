@@ -18,7 +18,7 @@ from pg8000.exceptions import DatabaseError, InterfaceError
 
 from .config import Settings
 from .engine import CONTENT_TYPES
-from .worker import Job, Unavailable
+from .worker import Job, Rejected, Unavailable
 
 log = logging.getLogger("ocr.store")
 
@@ -41,16 +41,36 @@ RETURNING file_id::text, tenant_id
 # Kho tệp hay CSDL vừa lỗi thì chờ chừng này giây rồi mới nhận lại tệp; nhận lại ngay thì một lần mất kết nối
 # ngắn dùng hết số lần thử.
 RETRY_SECONDS = 60
-# Tệp cũ nhất trước. ON CONFLICT: hai tiến trình cùng chọn một tệp thì chỉ một bên nhận.
+# Tên tham số không được trùng đối số riêng của pg8000.native.Connection.run (`stream`, `types`): trùng thì
+# pg8000 nhận giá trị cho mình, `:tên` còn nguyên trong câu và CSDL báo lỗi cú pháp. tests/test_store.py kiểm
+# mọi câu. Tệp cũ nhất trước. ON CONFLICT: hai tiến trình cùng chọn một tệp thì chỉ một bên nhận.
 _CLAIM = """
 INSERT INTO platform.file_texts (file_id, tenant_id, name, status)
 SELECT f.id, f.tenant_id, f.name, 'working' FROM core.files f
-WHERE f.status = 'clean' AND f.content_type IN (SELECT jsonb_array_elements_text(CAST(:types AS jsonb)))
+WHERE f.status = 'clean'
+  AND f.content_type IN (SELECT jsonb_array_elements_text(CAST(:content_types AS jsonb)))
   AND NOT EXISTS (SELECT 1 FROM platform.file_texts t WHERE t.file_id = f.id)
 ORDER BY f.created_at LIMIT 1
 ON CONFLICT (file_id) DO NOTHING
 RETURNING file_id::text, tenant_id
 """
+_RELEASE = """
+UPDATE platform.file_texts
+SET updated_at = now() - make_interval(secs => :stale) + make_interval(secs => :retry)
+WHERE file_id = CAST(:id AS uuid) AND status = 'working'
+"""
+_DONE = """
+UPDATE platform.file_texts
+SET status = 'done', pages = CAST(:pages AS jsonb), engine = :engine, reason = :note, updated_at = now()
+WHERE file_id = CAST(:id AS uuid) AND status = 'working'
+"""
+_FINISH = """
+UPDATE platform.file_texts SET status = :status, reason = :reason, updated_at = now()
+WHERE file_id = CAST(:id AS uuid) AND status = 'working'
+"""
+# Mã SQLSTATE lớp 42: lỗi cú pháp, thiếu quyền, bảng hay cột không có. Lỗi của mã hay của bản cài, không tự
+# hết.
+_REJECTED_CLASS = "42"
 
 
 class Store:
@@ -85,8 +105,13 @@ class Store:
             raise Unavailable(f"không kết nối được CSDL: {error}") from error
         try:
             return connection.run(sql, **params)
-        except (InterfaceError, DatabaseError) as error:
+        except DatabaseError as error:
+            details = error.args[0] if error.args and isinstance(error.args[0], dict) else {}
+            if str(details.get("C", "")).startswith(_REJECTED_CLASS):
+                raise Rejected(f"CSDL từ chối câu lệnh ({details.get('C')}): {details.get('M')}") from error
             raise Unavailable(f"CSDL từ chối câu lệnh: {error}") from error
+        except InterfaceError as error:
+            raise Unavailable(f"mất kết nối CSDL: {error}") from error
         finally:
             connection.close()
 
@@ -99,7 +124,7 @@ class Store:
         """Tệp tiếp theo cần nhận dạng: tệp làm dở quá hạn trước, rồi tệp mới; None khi hàng chờ trống."""
         limits = {"stale": self._stale(), "attempts": self.settings.max_attempts}
         self._run(_GIVE_UP, **limits)
-        rows = self._run(_RETRY, **limits) or self._run(_CLAIM, types=json.dumps(CONTENT_TYPES))
+        rows = self._run(_RETRY, **limits) or self._run(_CLAIM, content_types=json.dumps(CONTENT_TYPES))
         return Job(rows[0][0], rows[0][1]) if rows else None
 
     def release(self, job: Job) -> None:
@@ -108,9 +133,7 @@ class Store:
         Tệp được nhận lại sau RETRY_SECONDS giây, không phải chờ hết hạn của tệp làm dở; mỗi lần nhận lại
         tính một lần thử."""
         self._run(
-            "UPDATE platform.file_texts "
-            "SET updated_at = now() - make_interval(secs => :stale) + make_interval(secs => :retry) "
-            "WHERE file_id = CAST(:id AS uuid) AND status = 'working'",
+            _RELEASE,
             stale=self._stale(),
             retry=RETRY_SECONDS,
             id=job.file_id,
@@ -130,9 +153,7 @@ class Store:
 
     def done(self, job: Job, pages: list[str], engine_name: str, note: str | None) -> None:
         self._run(
-            "UPDATE platform.file_texts SET status = 'done', pages = CAST(:pages AS jsonb), "
-            "engine = :engine, reason = :note, updated_at = now() "
-            "WHERE file_id = CAST(:id AS uuid) AND status = 'working'",
+            _DONE,
             pages=json.dumps(pages, ensure_ascii=False),
             engine=engine_name,
             note=note,
@@ -141,8 +162,7 @@ class Store:
 
     def finish(self, job: Job, status: str, reason: str) -> None:
         self._run(
-            "UPDATE platform.file_texts SET status = :status, reason = :reason, updated_at = now() "
-            "WHERE file_id = CAST(:id AS uuid) AND status = 'working'",
+            _FINISH,
             status=status,
             reason=reason,
             id=job.file_id,

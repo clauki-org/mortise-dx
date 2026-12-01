@@ -26,6 +26,10 @@ class Unavailable(Exception):
     """Kho tệp hay CSDL chưa dùng được; thử lại ở lượt sau."""
 
 
+class Rejected(Exception):
+    """CSDL từ chối chính câu lệnh (SQLSTATE lớp 42: cú pháp, quyền): thử lại ngay chỉ lặp lại cùng lỗi."""
+
+
 class Results(Protocol):
     def done(self, job: Job, pages: list[str], engine_name: str, note: str | None) -> None: ...
 
