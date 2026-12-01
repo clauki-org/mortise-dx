@@ -26,6 +26,7 @@ import { NoticeOpen } from "./NoticeOpen";
 import { NotificationSettingsPage } from "./NotificationSettingsPage";
 import { PackageDraftPage } from "./PackageDraftPage";
 import { PackagePage } from "./PackagePage";
+import { ProcessDesignerPage } from "./ProcessDesignerPage";
 import { SearchPage } from "./SearchPage";
 import { Shell } from "./Shell";
 import { ErrorNotice } from "./States";
@@ -67,6 +68,7 @@ const createRouter = () =>
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
             { path: "login-policy", element: <LoginPolicyPage /> },
             { path: "users", element: <UsersPage /> },
+            { path: "process-designer", element: <ProcessDesignerPage /> },
             // Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086).
             { path: "authorities", element: <AuthoritiesPage /> },
             // Soạn bản nháp cấu hình gói của quản trị đơn vị (ADR 0071), cũng ngoài apps/ vì không thuộc gói nào.
