@@ -58,7 +58,7 @@ test("quản trị xã tạo tài khoản, gán người duyệt và khóa trên
     await shown.getByRole("button", { name: "Đã chép, đóng" }).click();
     expect((await find(request, username))?.enabled, "tài khoản mới đang mở").toBe(true);
 
-    await page.getByLabel("Tìm").fill(username);
+    await page.getByLabel("Tìm", { exact: true }).fill(username);
     await page.getByRole("button", { name: `Vai trò của ${username}` }).click();
     const roles = page.getByRole("dialog", { name: `Vai trò của ${username}` });
     await roles.getByRole("checkbox", { name: "Người duyệt" }).check();
@@ -99,7 +99,7 @@ test("quản trị xã không thấy tài khoản của xã khác và không có
   await page.goto("/");
   await signIn(page, ADMIN);
   await page.goto("/users");
-  await page.getByLabel("Tìm").fill(ADMIN);
+  await page.getByLabel("Tìm", { exact: true }).fill(ADMIN);
   await expect(page.getByText("Tài khoản của bạn")).toBeVisible();
   await expect(page.getByRole("button", { name: `Vai trò của ${ADMIN}` })).toHaveCount(0);
 });

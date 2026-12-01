@@ -47,7 +47,7 @@ Ghi lên Keycloak bằng client riêng `mortise-user-admin` (`scripts/seed.sh`, 
 `make env` sinh) có `manage-users`, `view-users`, `query-users`, `query-groups`, `view-clients`, `query-clients` của
 `realm-management`. Keycloak không có quyền hẹp hơn `manage-users` cho tạo tài khoản, gán vai trò, đặt mật khẩu; client
 tách khỏi `mortise-workflow-api` (chỉ đọc) và `mortise-login-policy` để sự kiện quản trị của Keycloak ghi rõ trang nào
-đã đổi. Vai trò realm lấy id từ `role-mappings/realm/available` của chính tài khoản, nên không cần `view-realm`;
+đã đổi. Vai trò realm lấy id từ `role-mappings/realm/available` của chính tài khoản, để không phải xin thêm `view-realm`;
 `view-clients` để tìm `otp_required` của `mortise-web`. Thiếu secret thì route trả 503 kèm cách bật.
 
 **Kiểm quyền, trước mọi lời gọi ghi lên Keycloak** (`user_rules.py`, hàm thuần):

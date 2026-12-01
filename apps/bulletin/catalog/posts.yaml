@@ -76,6 +76,17 @@ detail:
       submit: { label: Lưu, update: app_bulletin_posts, version: updated_at }
       done: { message: Đã lưu tin. }
   children:
+    - id: acknowledgements
+      label: Đã xác nhận
+      via: post_id
+      source: app_bulletin_acknowledgements
+      fields:
+        - { name: user_name, label: Người xác nhận }
+        - { name: created_at, label: Lúc xác nhận, type: datetime }
+      list:
+        columns: [user_name, created_at]
+        search: [user_name]
+        sort: { field: created_at, direction: asc }
     # Người chưa xác nhận (ADR 0097): tài khoản đang mở trong danh bạ của đơn vị trừ người đã xác nhận; chỉ có dòng với
     # tin phải đọc.
     - id: unread
@@ -90,14 +101,3 @@ detail:
         columns: [display_name, username]
         search: [display_name, username]
         sort: { field: username, direction: asc }
-    - id: acknowledgements
-      label: Đã xác nhận
-      via: post_id
-      source: app_bulletin_acknowledgements
-      fields:
-        - { name: user_name, label: Người xác nhận }
-        - { name: created_at, label: Lúc xác nhận, type: datetime }
-      list:
-        columns: [user_name, created_at]
-        search: [user_name]
-        sort: { field: created_at, direction: asc }
