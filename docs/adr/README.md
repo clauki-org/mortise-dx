@@ -108,6 +108,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0086](0086-authority-table-page.md) | Trang "Phân cấp thẩm quyền": gói khai vai trò được chọn, CSDL giữ mặc định và từ chối vai trò ngoài danh sách | Đề xuất |
 | [0089](0089-audit-log-screen-and-verification.md) | Màn hình nhật ký thay đổi cho quản trị đơn vị, kiểm chuỗi băm và niêm phong qua workflow-api | Đề xuất |
 | [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
+| [0088](0088-declarative-data-model.md) | Mô hình dữ liệu khai báo: bộ sinh ghi tệp của gói, quyền từ mẫu đã review | Đề xuất |
 
 ## Quyết định còn mở
 

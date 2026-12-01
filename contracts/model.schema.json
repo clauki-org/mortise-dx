@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clauki-org/mortise-dx/contracts/model.schema.json",
+  "title": "Mô hình dữ liệu khai báo của gói (model.yaml)",
+  "description": "Tệp apps/<gói>/model.yaml. make model-gen sinh từ tệp này migration tạo bảng, quyền Hasura, danh mục, biểu mẫu và app.yaml của gói; người vận hành cài gói bằng make app-install như mọi gói (ADR 0088). Người viết mô hình chỉ chọn trong danh sách đóng: kiểu trường, loại quan hệ, mức quyền, cách tính số đo. Mã (id) là chữ ASCII và không đổi sau khi cài; nhãn tiếng Việt đổi tự do. Luật chéo giữa các phần (thực thể đích có thật, trường của số đo đúng kiểu, quyền ghi không rộng hơn quyền đọc) do bộ sinh kiểm.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "model_version", "entities"],
+  "properties": {
+    "id": {
+      "description": "Mã gói, trùng tên thư mục trong apps/. Lược đồ CSDL là app_<mã gói, gạch nối thành gạch dưới>.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 40
+    },
+    "name": { "description": "Tên gói hiện cho người dùng", "$ref": "#/$defs/text" },
+    "description": { "$ref": "#/$defs/text" },
+    "icon": {
+      "description": "Biểu tượng của gói trên trang chào, như icon trong contracts/app.schema.json",
+      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+    },
+    "model_version": {
+      "description": "Tăng một ở mỗi lần đổi mô hình. Bản đầu chỉ sinh lần tạo (phiên bản 1).",
+      "type": "integer",
+      "minimum": 1
+    },
+    "entities": {
+      "description": "Các loại đối tượng; mỗi loại thành một bảng. Thực thể cha đứng trước thực thể con.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entity" }
+    },
+    "measures": {
+      "description": "Số đo khai báo; mỗi số đo thành một view trong migration",
+      "type": "array",
+      "items": { "$ref": "#/$defs/measure" }
+    }
+  },
+  "$defs": {
+    "code": {
+      "description": "Mã ASCII: chữ thường không dấu, số, gạch dưới, bắt đầu bằng chữ. Thành tên bảng, cột hay giá trị lưu trong CSDL; không đổi sau khi cài.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 40
+    },
+    "text": {
+      "description": "Chữ hiển thị cho người dùng: có ít nhất một ký tự không phải khoảng trắng",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "fields"],
+      "properties": {
+        "id": { "$ref": "#/$defs/code" },
+        "label": { "description": "Tên một đối tượng, ví dụ Thiết bị", "$ref": "#/$defs/text" },
+        "title": {
+          "description": "Trường làm tên của một dòng (tiêu đề chi tiết, nhãn trong ô chọn). Bỏ trống là trường text hay code đầu tiên.",
+          "$ref": "#/$defs/code"
+        },
+        "access": { "$ref": "#/$defs/access" },
+        "relations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relation" }
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/field" }
+        }
+      },
+      "description": "Thực thể có quan hệ part_of lấy quyền của thực thể cha nên không khai access; thực thể khác phải khai.",
+      "if": {
+        "required": ["relations"],
+        "properties": { "relations": { "contains": { "properties": { "kind": { "const": "part_of" } } } } }
+      },
+      "then": { "not": { "required": ["access"] } },
+      "else": { "required": ["access"] }
+    },
+    "access": {
+      "description": "Quyền của từng vai trò. tenant_admin luôn đọc, ghi cả đơn vị và là vai trò duy nhất được xóa, nên không khai ở đây. Danh mục đọc bằng vai trò user, nên user phải đọc được (own hay unit).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user"],
+      "properties": {
+        "user": { "$ref": "#/$defs/level" },
+        "manager": { "$ref": "#/$defs/level" }
+      }
+    },
+    "level": {
+      "description": "none: không có quyền. own: chỉ dòng do chính mình tạo (cột created_by lấy từ token). unit: mọi dòng của đơn vị (tenant). Quyền ghi không rộng hơn quyền đọc.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["read", "write"],
+      "properties": {
+        "read": { "enum": ["none", "own", "unit"] },
+        "write": { "enum": ["none", "own", "unit"] }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind", "entity"],
+      "properties": {
+        "id": { "description": "Mã quan hệ; cột là <id>_id", "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/text" },
+        "kind": {
+          "description": "belongs_to: thuộc về một dòng của thực thể khác. part_of: là một phần của dòng cha, quyền đi theo dòng cha; mỗi thực thể tối đa một part_of và nó luôn bắt buộc.",
+          "enum": ["belongs_to", "part_of"]
+        },
+        "entity": { "description": "Mã thực thể đích, khai trước trong cùng mô hình", "$ref": "#/$defs/code" },
+        "required": { "type": "boolean" }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/text" },
+        "help": { "description": "Một dòng gợi ý dưới ô nhập", "$ref": "#/$defs/text" },
+        "type": {
+          "description": "text: chữ ngắn (tối đa 200 ký tự). long_text: chữ dài (4000). integer: số nguyên. decimal: số có hai chữ số lẻ. boolean: có hay không. date: ngày. choice: một lựa chọn trong danh sách. code: mã duy nhất trong đơn vị, luôn bắt buộc (50 ký tự).",
+          "enum": ["text", "long_text", "integer", "decimal", "boolean", "date", "choice", "code"]
+        },
+        "required": { "type": "boolean" },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "description": "Giá trị lưu trong CSDL", "$ref": "#/$defs/code" },
+              "label": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "default": { "description": "Mã lựa chọn mặc định (choice)", "$ref": "#/$defs/code" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "choice" } } },
+          "then": { "required": ["choices"] },
+          "else": { "properties": { "choices": false, "default": false } }
+        },
+        {
+          "description": "boolean luôn có giá trị (mặc định không); code luôn bắt buộc",
+          "if": { "properties": { "type": { "enum": ["boolean", "code"] } } },
+          "then": { "properties": { "required": false } }
+        }
+      ]
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "entity", "kind"],
+      "properties": {
+        "id": { "description": "Tên view trong lược đồ của gói", "$ref": "#/$defs/code" },
+        "label": { "$ref": "#/$defs/text" },
+        "entity": { "$ref": "#/$defs/code" },
+        "kind": {
+          "description": "count: đếm dòng. sum, avg: tổng, trung bình của một trường integer hay decimal.",
+          "enum": ["count", "sum", "avg"]
+        },
+        "field": { "$ref": "#/$defs/code" },
+        "group_by": {
+          "description": "Không có: mỗi đơn vị một dòng, kể cả đơn vị chưa có dữ liệu. field: theo một trường choice. month: theo tháng của một trường date.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "field": { "$ref": "#/$defs/code" },
+            "month": { "$ref": "#/$defs/code" }
+          }
+        }
+      },
+      "if": { "properties": { "kind": { "const": "count" } } },
+      "then": { "properties": { "field": false } },
+      "else": { "required": ["field"] }
+    }
+  }
+}
