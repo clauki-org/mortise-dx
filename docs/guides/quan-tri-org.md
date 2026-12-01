@@ -164,7 +164,9 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 
 ## Việc chưa làm được trên giao diện
 
-- Đổi tên, logo, màu của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`.
+- Đổi tên, logo, màu của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`. Biểu tượng khi
+  cài lên màn hình chính là `icon-192.png` và `icon-512.png` (PNG vuông) trong cùng thư mục; thiếu thì Chrome có thể
+  không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Tạo tài khoản, gán vai trò: trang quản trị Keycloak, chỉ mở trong máy chủ.
 - Thêm bảng mới, quy trình mới, đổi quyền dữ liệu: sửa tệp của gói (gồm migration SQL), rồi cài lại gói.
 - Sửa bảng phân cấp thẩm quyền: qua API GraphQL (`docs/api.md`), chưa có màn hình.

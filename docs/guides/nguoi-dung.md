@@ -28,6 +28,17 @@ thương hiệu và danh sách ứng dụng công khai, không có dữ liệu c
 Thanh trên luôn ghi đơn vị và tên người đăng nhập, có chuông thông báo và nút "Đăng xuất". Trên điện thoại, bấm nút
 menu ở góc trái để mở menu.
 
+## Cài lên màn hình chính điện thoại
+
+Giao diện cài được như một ứng dụng: biểu tượng và tên của org trên màn hình chính, mở toàn màn hình thẳng vào "Việc
+của tôi". Chỉ cài được khi bản cài mở bằng địa chỉ `https://` (hay `localhost` trên chính máy chủ); địa chỉ `http://`
+khác vẫn dùng được như trang web.
+
+- Android: mở địa chỉ của bản cài bằng Chrome, mở menu của Chrome, chọn mục cài ứng dụng hay thêm vào màn hình chính.
+- iOS: mở bằng Safari, bấm nút Chia sẻ, chọn mục thêm vào màn hình chính.
+
+Ứng dụng vẫn cần mạng: mất mạng thì hiện trang "Không có kết nối mạng" với nút "Thử lại", dữ liệu không lưu trên máy.
+
 ## Trang chủ
 
 Sau khi đăng nhập là "Trang chủ": một ô cho mỗi gói với lối tắt tới các trang của gói, bên dưới là "Việc đang chờ

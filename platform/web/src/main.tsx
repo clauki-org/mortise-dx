@@ -40,3 +40,12 @@ createRoot(root).render(
     </BrandingContext>
   </StrictMode>,
 );
+
+// Service worker chỉ để hiện trang mất kết nối (public/sw.js, ADR 0090). Trình duyệt chỉ có navigator.serviceWorker
+// trên HTTPS hay localhost; máy chủ phát triển của Vite không đăng ký để không giữ bản cũ giữa các lần sửa. Đăng ký
+// hỏng thì giao diện vẫn chạy như trang web thường, chỉ mất trang mất kết nối.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {
+    console.warn("Không đăng ký được service worker; mất mạng sẽ hiện lỗi của trình duyệt.", error);
+  });
+}
