@@ -129,6 +129,12 @@
 
 # Ảnh, biên bản đính kèm phiếu (ADR 0041). Không ai xóa được dòng nối: tệp đã gắn vào phiếu là chứng cứ của việc đã làm.
 - table: { schema: app_field_ops, name: work_order_documents }
+  object_relationships:
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
   select_permissions:
     - role: user
       permission:
@@ -169,3 +175,8 @@
       permission: { columns: *by_kind_columns, filter: *tenant }
     - role: tenant_admin
       permission: { columns: *by_kind_columns, filter: *tenant }
+
+# Chữ nhận dạng của tệp đính kèm (ADR 0092, 0093): quan hệ file_text ở trên là lối duy nhất tới platform.file_texts,
+# nên chữ đi theo quyền đọc dòng nối. Hàm tìm do migration 20261208*_document_file_texts.sql sinh, trả dòng nối.
+- function: { schema: app_field_ops, name: work_order_documents_file_search }
+  configuration: { session_argument: hasura_session }

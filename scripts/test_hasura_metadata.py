@@ -69,5 +69,69 @@ class PackageFunctionTest(unittest.TestCase):
         self.assertEqual(types, ["pg_untrack_function", "pg_untrack_table"])
 
 
+class FileTextsTest(unittest.TestCase):
+    """Chữ nhận dạng chỉ đọc qua dòng nối của gói (ADR 0092, 0093); Hasura thật không chạy ở đây, nên kiểm
+    khai báo."""
+
+    def platform_entry(self):
+        declared = metadata.load(metadata.declaration_files(("platform/schema/hasura",)))
+        return declared[("platform", "file_texts")]
+
+    def test_file_texts_has_no_root_fields_for_user(self):
+        allowed = metadata.permissions(self.platform_entry(), "select")["user"]
+        self.assertEqual(allowed["query_root_fields"], [])
+        self.assertEqual(allowed["subscription_root_fields"], [])
+
+    def test_empty_root_fields_survive_comparison(self):
+        # Hasura xuất `query_root_fields: []`; so khớp không được bỏ danh sách rỗng mà báo lệch giả, hay coi
+        # [] là không khai (null nghĩa là mọi trường gốc).
+        entry = self.platform_entry()
+        current = {("platform", "file_texts"): entry}
+        actions, drift = metadata.plan({("platform", "file_texts"): entry}, current)
+        self.assertEqual((actions, drift), ([], []))
+        changed = {
+            **entry,
+            "select_permissions": [
+                {
+                    "role": "user",
+                    "permission": {
+                        k: v
+                        for k, v in entry["select_permissions"][0]["permission"].items()
+                        if "root_fields" not in k
+                    },
+                }
+            ],
+        }
+        _, drift = metadata.plan({("platform", "file_texts"): entry}, {("platform", "file_texts"): changed})
+        self.assertTrue(drift)
+
+    def test_relationship_to_file_texts_must_match_file(self):
+        relation = {
+            "name": "file_text",
+            "using": {
+                "manual_configuration": {
+                    "remote_table": {"schema": "platform", "name": "file_texts"},
+                    "column_mapping": {"tenant_id": "tenant_id", "file_id": "file_id"},
+                }
+            },
+        }
+        entry = {"object_relationships": [relation]}
+        self.assertEqual(metadata.file_text_problems("app_x", "links", entry), [])
+        del relation["using"]["manual_configuration"]["column_mapping"]["file_id"]
+        self.assertEqual(len(metadata.file_text_problems("app_x", "links", entry)), 1)
+
+    def test_platform_search_function_is_not_declared(self):
+        functions = metadata.load_functions(metadata.declaration_files(metadata.DECLARATIONS))
+        self.assertNotIn(("platform", "file_texts_search"), functions)
+
+    def test_apply_untracks_retired_platform_function_only(self):
+        # Bản cài nâng cấp còn đăng ký hàm cũ trả mọi tệp của tenant; hàm của gói chưa khai thì chỉ báo.
+        tracked = {("platform", "file_texts_search"): {}, ("app_x", "items_search"): {}}
+        actions, drift = metadata.function_plan({}, tracked, metadata.OWNED_SCHEMAS)
+        untracked = [a["args"]["function"] for a in actions if a["type"] == "pg_untrack_function"]
+        self.assertEqual(untracked, [{"schema": "platform", "name": "file_texts_search"}])
+        self.assertEqual(len(drift), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

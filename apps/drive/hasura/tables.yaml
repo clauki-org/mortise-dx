@@ -116,6 +116,11 @@
         manual_configuration:
           remote_table: { schema: app_drive, name: documents }
           column_mapping: { tenant_id: tenant_id, document_id: id }
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
   select_permissions:
     - role: user
       permission:
@@ -144,3 +149,8 @@
       permission: { columns: *file_input, check: *file_visible, set: *stamp }
     - role: tenant_admin
       permission: { columns: *file_input, check: *file_visible, set: *stamp }
+
+# Chữ nhận dạng của tệp đính kèm (ADR 0092, 0093): quan hệ file_text ở trên là lối duy nhất tới platform.file_texts,
+# nên chữ đi theo quyền đọc dòng nối. Hàm tìm do migration 20261208*_document_file_texts.sql sinh, trả dòng nối.
+- function: { schema: app_drive, name: document_files_file_search }
+  configuration: { session_argument: hasura_session }

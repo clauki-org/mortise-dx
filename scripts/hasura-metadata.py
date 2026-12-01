@@ -31,6 +31,8 @@ import yaml
 
 KINDS = ("select", "insert", "update", "delete")
 DECLARATIONS = ("core/hasura", "platform/schema/hasura")
+# Lược đồ mà chỉ tệp trong DECLARATIONS khai; gói không khai được hàm ở đây (load_functions chặn).
+OWNED_SCHEMAS = ("core", "platform")
 PACKAGE_DECLARATIONS = ("apps/*/hasura",)
 TENANT = "X-Hasura-Tenant-Id"
 
@@ -163,9 +165,11 @@ def function_configuration(entry: dict | None) -> dict:
     return {key: value for key, value in found.items() if value not in ({}, [])}
 
 
-def function_plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]:
+def function_plan(declared: dict, current: dict, owned: tuple[str, ...] = ()) -> tuple[list[dict], list[str]]:
     """Lệnh đăng ký hàm và mô tả chỗ lệch. Cấu hình khác thì bỏ đăng ký rồi đăng ký lại: Hasura không sửa
-    cấu hình tại chỗ. Hàm đăng ký mà không khai chỉ được báo, như bảng."""
+    cấu hình tại chỗ. Hàm đăng ký mà không khai chỉ được báo, như bảng, trừ hàm trong lược đồ `owned`: lược đồ
+    của lõi chỉ do tệp của lõi khai, nên hàm lõi bỏ khai báo thì bỏ đăng ký. Thiếu bước này, bản cài nâng cấp
+    vẫn giữ hàm cũ trên API (platform.file_texts_search trả mọi tệp của tenant, ADR 0093)."""
     actions, drift = [], []
     for key, entry in declared.items():
         function = {"schema": key[0], "name": key[1]}
@@ -184,6 +188,11 @@ def function_plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]
         actions.append({"type": "pg_track_function", "args": args})
     for key in sorted(current.keys() - declared.keys()):
         drift.append(f"{key[0]}.{key[1]}: Hasura đăng ký hàm này nhưng không có trong khai báo")
+        if key[0] in owned:
+            function = {"schema": key[0], "name": key[1]}
+            actions.append(
+                {"type": "pg_untrack_function", "args": {"source": "default", "function": function}}
+            )
     return actions, drift
 
 
@@ -350,9 +359,32 @@ def lint_functions(functions: dict) -> list[str]:
     ]
 
 
+def file_text_problems(schema: str, name: str, entry: dict) -> list[str]:
+    """Quan hệ tới chữ nhận dạng phải ghép theo cả tenant lẫn mã tệp (ADR 0092): platform.file_texts không
+    có trường gốc cho người dùng, quan hệ là lối duy nhất, và ghép thiếu mã tệp thì một dòng mở chữ của mọi
+    tệp."""
+    problems = []
+    for part in RELATIONSHIPS:
+        for item in entry.get(part) or []:
+            manual = (item.get("using") or {}).get("manual_configuration") or {}
+            if manual.get("remote_table") != {"schema": "platform", "name": "file_texts"}:
+                continue
+            mapping = manual.get("column_mapping") or {}
+            if mapping.get("tenant_id") != "tenant_id" or sorted(mapping.values()) != [
+                "file_id",
+                "tenant_id",
+            ]:
+                problems.append(
+                    f"{schema}.{name}: quan hệ {item.get('name')} tới platform.file_texts phải ghép "
+                    "{tenant_id: tenant_id, <cột tệp>: file_id}"
+                )
+    return problems
+
+
 def lint(declared: dict) -> list[str]:
     problems = []
     for (schema, name), entry in declared.items():
+        problems += file_text_problems(schema, name, entry)
         for kind, fields in RULES.items():
             for role, permission in permissions(entry, kind).items():
                 for field in fields:
@@ -435,7 +467,8 @@ def main() -> int:
     functions, tracked = load_functions(paths), running_functions(source)
     if files:
         tracked = {key: value for key, value in tracked.items() if key in functions}
-    function_actions, function_drift = function_plan(functions, tracked)
+    owned = () if files else OWNED_SCHEMAS
+    function_actions, function_drift = function_plan(functions, tracked, owned)
     actions, drift = actions + function_actions, drift + function_drift
     if mode == "check":
         print("\n".join(drift), file=sys.stderr)
