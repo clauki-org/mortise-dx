@@ -299,7 +299,8 @@ trong repo: [ADR 0003](docs/adr/0003-three-tier-layout.md) và [AGENTS.md](AGENT
 | Nhận dạng chữ (OCR), tùy chọn: profile `ocr` ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)) | Tesseract (gói Debian `tesseract-ocr`) | 5.5.0-1+b1 | Apache-2.0 |
 | Dữ liệu nhận dạng tiếng Việt, profile `ocr` | `tessdata_fast` `vie` (gói Debian `tesseract-ocr-vie`) | 1:4.1.0-2 | Apache-2.0 |
 | Chuyển trang PDF thành ảnh cho OCR, profile `ocr` | Poppler (`pdftoppm`, `pdfinfo`, gói Debian `poppler-utils`) | 25.03.0-5+deb13u4 | GPL-2.0 / GPL-3.0 (chương trình riêng gọi bằng lệnh, không liên kết mã) |
-| Dịch vụ nhận dạng chữ (tự viết), profile `ocr` | Python 3.13, boto3, pg8000 | khóa trong `platform/services/ocr/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 |
+| Phông chữ vẽ ảnh mẫu cho bước smoke của OCR, profile `ocr` | Liberation Sans (gói Debian `fonts-liberation`) | 1:2.1.5-3 | OFL-1.1 |
+| Dịch vụ nhận dạng chữ (tự viết), profile `ocr` | Python 3.13, boto3, pg8000 | khóa trong `platform/services/ocr/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 |
 | Hộp thư giả cho demo, tùy chọn: profile `mail` ([ADR 0085](docs/adr/0085-email-and-web-push-notifications.md)) | Mailpit | 1.33.1 | MIT |
 | Phục vụ giao diện; dựng manifest bằng module njs có sẵn trong image ([ADR 0090](docs/adr/0090-installable-web-app.md)) | nginx | 1.30.6 | BSD-2-Clause |
 | Giao diện Tầng 2 (tự viết) | React, Mantine, oidc-client-ts, urql, React Router, TanStack Query, rjsf, Tabler Icons (`@tabler/icons-react`) ([ADR 0006](docs/adr/0006-frontend-stack.md)) | khóa trong `platform/web/package-lock.json` | MIT / Apache-2.0 |

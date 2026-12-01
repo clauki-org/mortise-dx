@@ -26,9 +26,25 @@ export const FILE_TEXTS_QUERY =
 export const FILES_OWNER = "files";
 
 // Dịch vụ ocr nhận tệp mỗi vài giây; tệp vừa tải lên chưa có dòng nào. Đọc lại mỗi 5 giây, tối đa 2 phút, để nhãn hiện
-// mà không phải tải lại trang; không có dịch vụ thì hết 2 phút là thôi gọi.
+// mà không phải tải lại trang. Tệp chưa có dòng chỉ được chờ khi là ảnh hay PDF tải lên trong 5 phút gần đây: chưa bật
+// dịch vụ (mặc định) hay tệp văn phòng thì không bao giờ có dòng, đọc lại chỉ tốn lượt gọi.
 export const POLL_MS = 5_000;
 export const POLL_LIMIT = 24;
+const RECENT_MS = 5 * 60_000;
+// Cùng danh sách với CONTENT_TYPES của platform/services/ocr/app/engine.py.
+const OCR_TYPES = new Set([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/tiff",
+  "image/bmp",
+  "image/gif",
+  "image/webp",
+]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** Mã tệp đưa vào câu truy vấn; mã sai dạng (cột tệp trống) làm hỏng cả câu vì biến có kiểu uuid. */
+export const textIds = (ids: string[]) => ids.filter((id) => UUID.test(id));
 
 /** Nhãn cạnh tệp; null khi không có gì để báo (chưa bật dịch vụ, hay tệp không phải ảnh, PDF). */
 export function textBadge(text: FileText | undefined): { label: string; tone: Tone; title?: string } | null {
@@ -44,10 +60,19 @@ export function textBadge(text: FileText | undefined): { label: string; tone: To
   }
 }
 
-/** Còn cần đọc lại: có tệp đang nhận dạng, hay tệp chưa có dòng nào (có thể vừa tải lên). */
-export function shouldPoll(ids: string[], texts: FileText[]): boolean {
+type Uploaded = { id: string; contentType: string; created?: string };
+
+/** Còn cần đọc lại: có tệp đang nhận dạng, hay ảnh, PDF vừa tải lên mà chưa có dòng nào. */
+export function shouldPoll(files: Uploaded[], texts: FileText[], now: number = Date.now()): boolean {
   const known = new Map(texts.map((text) => [text.file_id, text.status]));
-  return ids.some((id) => !known.has(id) || known.get(id) === "working");
+  if (texts.some((text) => text.status === "working")) return true;
+  return files.some(
+    (file) =>
+      !known.has(file.id) &&
+      OCR_TYPES.has(file.contentType) &&
+      file.created !== undefined &&
+      now - Date.parse(file.created) < RECENT_MS,
+  );
 }
 
 /** Cấu hình trợ lý hỏi riêng một tệp: tìm và trích trong chữ nhận dạng của tệp đó. */

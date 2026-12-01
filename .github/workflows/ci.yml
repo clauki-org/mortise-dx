@@ -36,7 +36,7 @@ jobs:
       - name: OCR engine for unit tests
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie poppler-utils fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie poppler-utils fonts-liberation
       - name: Unit tests
         run: make test
 

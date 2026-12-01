@@ -20,6 +20,7 @@ log = logging.getLogger("ocr")
 
 def cycle(store: Store, options: engine.Options, engine_name: str, limit: int) -> bool:
     """Xử lý một tệp; False khi hàng chờ trống hay hạ tầng chưa sẵn sàng."""
+    job = None
     try:
         job = store.claim()
         if job is None:
@@ -28,9 +29,19 @@ def cycle(store: Store, options: engine.Options, engine_name: str, limit: int) -
         status = worker.process(job, store.read, recognize, store, engine_name, limit)
     except worker.Unavailable as problem:
         log.error("Chưa xử lý được, thử lại sau: %s", problem)
+        if job is not None:
+            _release(store, job)
         return False
     log.info("Tệp %s/%s: %s", job.tenant, job.file_id, status)
     return True
+
+
+def _release(store: Store, job: worker.Job) -> None:
+    # CSDL cũng lỗi thì không trả được; tệp vẫn được nhận lại khi hết hạn của tệp làm dở.
+    try:
+        store.release(job)
+    except worker.Unavailable as problem:
+        log.error("Chưa trả được tệp %s về hàng chờ: %s", job.file_id, problem)
 
 
 def main() -> None:

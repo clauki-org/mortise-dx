@@ -3,8 +3,8 @@
 #
 # Chạy Tesseract thật trên ảnh chữ tiếng Việt vẽ ngay trong bài kiểm bằng `text2image` (đi kèm Tesseract), và
 # trên một PDF chỉ có ảnh dựng từ ảnh đó, để không phải commit tệp nhị phân. Máy thiếu Tesseract, dữ liệu
-# `vie`, Poppler hay phông DejaVu thì bỏ qua; image của dịch vụ có đủ (Dockerfile), CI cài các gói đó trước
-# `make test`.
+# `vie`, Poppler hay phông Liberation thì bỏ qua; image của dịch vụ có đủ (Dockerfile), CI cài các gói đó
+# trước `make test`.
 
 import shutil
 import subprocess
@@ -22,10 +22,12 @@ def _ready() -> bool:
     if not all(shutil.which(tool) for tool in ("tesseract", "text2image", "pdftoppm", "pdfinfo")):
         return False
     langs = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, check=False).stdout
-    return "vie" in langs.split() and any(FONTS.rglob("DejaVuSans.ttf"))
+    return "vie" in langs.split() and any(FONTS.rglob("LiberationSans-Regular.ttf"))
 
 
-pytestmark = pytest.mark.skipif(not _ready(), reason="thiếu tesseract, dữ liệu vie, poppler hay phông DejaVu")
+pytestmark = pytest.mark.skipif(
+    not _ready(), reason="thiếu tesseract, dữ liệu vie, poppler hay phông Liberation"
+)
 OPTIONS = engine.Options(lang="vie", timeout=60, max_pages=2, dpi=200)
 
 
@@ -37,7 +39,7 @@ def scan(tmp_path: Path) -> Path:
             "text2image",
             "--text=text.txt",
             "--outputbase=scan",
-            "--font=DejaVu Sans",
+            "--font=Liberation Sans",
             f"--fonts_dir={FONTS}",
             "--ptsize=14",
         ],

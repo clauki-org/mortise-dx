@@ -23,10 +23,11 @@ việc tải lên; chữ tách theo tenant như tệp.
   copyright của gói Debian `tesseract-ocr-vie` 1:4.1.0-2). Debian trixie, hệ của image Python mà các dịch vụ tự viết đã
   dùng, đóng gói cả hai. Thử ngày 2026-12-01 trên máy phát triển (Tesseract 5.5.0, `vie` 4.1.0): ảnh một câu tiếng
   Việt cỡ 14pt vẽ bằng `text2image` được đọc lại đúng từng dấu, kết quả đã ở dạng NFC. Chưa đo trên văn bản scan thật.
-- **PDF.** Tesseract không đọc PDF. Thư viện Python chuyển PDF thành ảnh (pypdfium2) phải đi qua bộ kiểm giấy phép thư
-  viện chạy chung tiến trình (ADR 0039), còn thư viện ảnh phổ biến (Pillow) mang MIT-CMU, không nằm trong danh sách cho
-  phép. Chọn `pdftoppm` và `pdfinfo` của Poppler (GPL-2.0 hay GPL-3.0), chạy thành chương trình riêng bằng lệnh, không
-  liên kết mã, như ClamAV.
+- **PDF.** Tesseract không đọc PDF. Thư viện Python chuyển PDF thành ảnh chạy chung tiến trình với mã của dự án nên phải
+  qua bộ kiểm giấy phép thư viện (ADR 0039); Pillow, thư viện ảnh thường đi kèm, ghi `License-Expression: MIT-CMU`
+  (đọc trong METADATA của Pillow 13.0.0 ngày 2026-12-01), mã mà danh sách SPDX không đánh dấu OSI. Chọn `pdftoppm` và
+  `pdfinfo` của Poppler (GPL-2.0 hay GPL-3.0), chạy thành chương trình riêng bằng lệnh, không liên kết mã, như ClamAV.
+  Pillow chỉ có trong nhóm dev của dịch vụ, để bài kiểm dựng PDF ảnh; image không cài nó.
 - **Chỗ chạy.** Trong files-api thì tải lên phải chờ nhận dạng, hay files-api phải tự giữ hàng chờ và tiến trình con;
   một dịch vụ riêng thì lõi không đổi. Chọn dịch vụ riêng ở `platform/services/ocr`, đúng chỗ AGENTS.md đã ghi là kế
   hoạch.
@@ -38,13 +39,16 @@ việc tải lên; chữ tách theo tenant như tệp.
 
 1. Dịch vụ `ocr` (Python, chỉ boto3 và pg8000) trong profile compose `ocr`, bật bằng `make ocr-up`. Profile riêng như
    `ai`: nhận dạng tốn CPU, lõi chạy đủ khi không có nó. Image dựng từ `python:3.13.18-slim-trixie`, cài `tesseract-ocr`
-   5.5.0-1+b1, `tesseract-ocr-vie` 1:4.1.0-2, `poppler-utils` 25.03.0-5+deb13u4 và `fonts-dejavu-core` 2.37-8 từ kho
-   Debian, ghim đúng bản. Phông DejaVu chỉ để `text2image` vẽ ảnh mẫu cho bước smoke. Dịch vụ không mở cổng nào.
+   5.5.0-1+b1, `tesseract-ocr-vie` 1:4.1.0-2, `poppler-utils` 25.03.0-5+deb13u4 và `fonts-liberation` 1:2.1.5-3
+   (OFL-1.1) từ kho Debian, ghim đúng bản. Phông Liberation chỉ để `text2image` vẽ ảnh mẫu cho bước smoke. Dịch vụ không
+   mở cổng nào.
 2. Hàng chờ là chính `core.files`: tệp trạng thái `clean` (chỉ có dòng sau khi quét sạch), kiểu khai là ảnh hay PDF,
    chưa có dòng trong `platform.file_texts`. Tải lên không biết tới dịch vụ này, nên dịch vụ chết hay chưa bật thì tệp
    vẫn lưu được; tệp tải lên lúc chưa bật được nhận dạng khi bật. Dịch vụ đọc nội dung từ SeaweedFS bằng khóa
    `<tenant>/<id>`, xác định loại tệp từ các byte đầu (kiểu khai do trình duyệt đặt) rồi gọi Tesseract, Poppler bằng
-   subprocess, không qua shell, có thời gian chờ, giới hạn số trang và số ký tự.
+   subprocess, không qua shell, có thời gian chờ, giới hạn số trang và số ký tự. Mọi PDF đều được nhận dạng, kể cả PDF
+   đã có lớp chữ: tách PDF scan khỏi PDF có chữ cần đọc lớp chữ và đặt ngưỡng chưa đo, còn nhận dạng lại một PDF có
+   chữ chỉ tốn CPU. Lỗi kho tệp hay CSDL thì tệp được trả về hàng chờ và nhận lại sau một phút.
 3. `platform.file_texts` (migration `20261206120000`): một dòng mỗi tệp, tenant và tên chép từ dòng của tệp, trạng
    thái `working`, `done`, `skipped` (không phải ảnh hay PDF, không thấy chữ), `failed` (kèm lý do), chữ từng trang
    (`pages`), động cơ đã dùng. Có nhật ký thay đổi (ADR 0009). Vai trò CSDL `ocr` chỉ đọc vài cột của `core.files` và

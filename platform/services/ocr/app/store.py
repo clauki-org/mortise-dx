@@ -38,6 +38,9 @@ WHERE file_id = (
 )
 RETURNING file_id::text, tenant_id
 """
+# Kho tệp hay CSDL vừa lỗi thì chờ chừng này giây rồi mới nhận lại tệp; nhận lại ngay thì một lần mất kết nối
+# ngắn dùng hết số lần thử.
+RETRY_SECONDS = 60
 # Tệp cũ nhất trước. ON CONFLICT: hai tiến trình cùng chọn một tệp thì chỉ một bên nhận.
 _CLAIM = """
 INSERT INTO platform.file_texts (file_id, tenant_id, name, status)
@@ -87,15 +90,31 @@ class Store:
         finally:
             connection.close()
 
+    def _stale(self) -> float:
+        # Quá hạn là gấp đôi thời gian chờ dài nhất của một tệp (mỗi trang một lần chạy động cơ), cộng một
+        # phút cho việc đọc tệp, ghi kết quả.
+        return 2 * self.settings.timeout * max(self.settings.max_pages, 1) + 60
+
     def claim(self) -> Job | None:
         """Tệp tiếp theo cần nhận dạng: tệp làm dở quá hạn trước, rồi tệp mới; None khi hàng chờ trống."""
-        # Quá hạn là gấp đôi thời gian chờ của một lần chạy động cơ cộng một phút cho việc đọc tệp, ghi kết
-        # quả.
-        stale = 2 * self.settings.timeout * max(self.settings.max_pages, 1) + 60
-        limits = {"stale": stale, "attempts": self.settings.max_attempts}
+        limits = {"stale": self._stale(), "attempts": self.settings.max_attempts}
         self._run(_GIVE_UP, **limits)
         rows = self._run(_RETRY, **limits) or self._run(_CLAIM, types=json.dumps(CONTENT_TYPES))
         return Job(rows[0][0], rows[0][1]) if rows else None
+
+    def release(self, job: Job) -> None:
+        """Trả tệp về hàng chờ sau lỗi hạ tầng đã bắt được.
+
+        Tệp được nhận lại sau RETRY_SECONDS giây, không phải chờ hết hạn của tệp làm dở; mỗi lần nhận lại
+        tính một lần thử."""
+        self._run(
+            "UPDATE platform.file_texts "
+            "SET updated_at = now() - make_interval(secs => :stale) + make_interval(secs => :retry) "
+            "WHERE file_id = CAST(:id AS uuid) AND status = 'working'",
+            stale=self._stale(),
+            retry=RETRY_SECONDS,
+            id=job.file_id,
+        )
 
     def read(self, job: Job) -> bytes:
         try:

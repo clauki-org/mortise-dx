@@ -943,7 +943,7 @@ if docker compose --profile ocr ps --status running --services 2>/dev/null | gre
   ocr_phrase="Quyết định phân cấp quản lý chợ cho xã Thanh Đông"
   # shellcheck disable=SC2016 # $1 là đối số của sh trong container, không phải biến của script này.
   response=$(docker compose exec -T ocr sh -c 'cd /tmp && printf "%s\n" "$1" > smoke.txt &&
-    text2image --text=smoke.txt --outputbase=smoke --font="DejaVu Sans" --fonts_dir=/usr/share/fonts \
+    text2image --text=smoke.txt --outputbase=smoke --font="Liberation Sans" --fonts_dir=/usr/share/fonts \
       --ptsize=14 >/dev/null 2>&1 && cat smoke.tif && rm -f smoke.txt smoke.tif smoke.box' _ "$ocr_phrase" |
     curl -s -X POST -H "Authorization: Bearer $user_a" -H 'Content-Type: image/tiff' --data-binary @- \
       "$files?name=ocr-smoke.tif")

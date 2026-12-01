@@ -27,7 +27,7 @@ import {
 } from "./documents";
 import { errorText, ReadableError } from "./errorText";
 import { FileTextView } from "./FileTextView";
-import { FILE_TEXTS_QUERY, type FileText, POLL_LIMIT, POLL_MS, shouldPoll } from "./fileTexts";
+import { FILE_TEXTS_QUERY, type FileText, POLL_LIMIT, POLL_MS, shouldPoll, textIds } from "./fileTexts";
 import { rolesOf } from "./menu";
 import { Empty, ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -151,7 +151,10 @@ export function CatalogDocuments({ config, recordKey }: Props) {
       staleTime: 5 * 60_000,
     })),
   });
-  const texts = useFileTexts(ids);
+  const texts = useFileTexts(
+    ids,
+    files.flatMap((file) => (file.data ? [file.data] : [])),
+  );
   const fields = config.fields ?? [];
 
   return (
@@ -217,10 +220,12 @@ export function CatalogDocuments({ config, recordKey }: Props) {
 }
 
 /**
- * Chữ nhận dạng của các tệp đang hiện, theo mã tệp. Đọc lại trong lúc có tệp đang nhận dạng hay chưa có dòng, tối đa
+ * Chữ nhận dạng của các tệp đang hiện, theo mã tệp. Đọc lại trong lúc có tệp đang nhận dạng hay ảnh, PDF vừa tải lên
+ * chưa có dòng (fileTexts.shouldPoll), tối đa
  * POLL_LIMIT lần cho mỗi danh sách tệp, để nhãn hiện ra khi dịch vụ ocr làm xong mà người dùng không phải tải lại trang.
  */
-function useFileTexts(ids: string[]): Map<string, FileText> {
+function useFileTexts(shownIds: string[], infos: FileInfo[]): Map<string, FileText> {
+  const ids = textIds(shownIds);
   const key = ids.join(",");
   const [{ data }, reload] = useQuery<{ rows: FileText[] }>({
     query: FILE_TEXTS_QUERY,
@@ -229,7 +234,7 @@ function useFileTexts(ids: string[]): Map<string, FileText> {
     requestPolicy: "cache-and-network",
   });
   const rows = data?.rows ?? [];
-  const pending = ids.length > 0 && shouldPoll(ids, rows);
+  const pending = ids.length > 0 && shouldPoll(infos, rows);
   const [polls, setPolls] = useState({ key, count: 0 });
   const count = polls.key === key ? polls.count : 0;
   useEffect(() => {

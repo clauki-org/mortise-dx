@@ -4,7 +4,8 @@
 # Dịch vụ nhận dạng chữ (ADR 0092). Tầng build cài phụ thuộc Python bằng uv từ uv.lock; tầng chạy thêm Tesseract, dữ
 # liệu tiếng Việt và Poppler (pdftoppm, pdfinfo) từ kho gói Debian của chính image gốc, ghim đúng bản. Kho Debian bỏ bản
 # cũ khi có bản vá bảo mật: bản ghim không còn thì dựng image lỗi ở bước apt-get, và phải nâng bản ghim ở đây (ADR 0092).
-# fonts-dejavu-core chỉ để `text2image` (đi kèm gói tesseract-ocr) vẽ ảnh chữ mẫu cho bước smoke.
+# fonts-liberation (OFL-1.1, có chữ tiếng Việt) chỉ để `text2image` (đi kèm gói tesseract-ocr) vẽ ảnh chữ mẫu cho
+# bước smoke.
 
 FROM ghcr.io/astral-sh/uv:0.11.21 AS uv
 
@@ -22,7 +23,7 @@ RUN apt-get update \
     tesseract-ocr=5.5.0-1+b1 \
     tesseract-ocr-vie=1:4.1.0-2 \
     poppler-utils=25.03.0-5+deb13u4 \
-    fonts-dejavu-core=2.37-8 \
+    fonts-liberation=1:2.1.5-3 \
   && rm -rf /var/lib/apt/lists/* \
   && useradd --system --uid 10001 mortise
 WORKDIR /srv

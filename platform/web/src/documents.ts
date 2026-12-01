@@ -26,7 +26,7 @@ export type DocumentsConfig = {
 };
 
 /** Thông tin tệp mà /v1/files/{id} trả (FileInfo trong contracts/files-api.openapi.json), phần giao diện dùng. */
-export type FileInfo = { id: string; name: string; contentType: string; size: number };
+export type FileInfo = { id: string; name: string; contentType: string; size: number; created?: string };
 
 export const limitOf = (config: DocumentsConfig) => config.limit ?? 20;
 export const uploadRole = (config: DocumentsConfig) => config.upload?.role ?? "user";
