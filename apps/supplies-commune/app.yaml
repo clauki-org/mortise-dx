@@ -17,6 +17,8 @@ database:
   schema: app_supplies_commune
   migrations: schema/migrations
 hasura: hasura
+# Lớp ngữ nghĩa cho trợ lý hỏi dữ liệu (ADR 0084): điều được hỏi và tập dòng của từng vai trò.
+semantics: assistant/semantics.yaml
 workflows:
   - bpmn/supply-request.bpmn20.xml
 menu:
