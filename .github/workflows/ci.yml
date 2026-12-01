@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Pull request và push lên main chỉ chạy kiểm nhanh (Fast checks, Web checks). Ba job dựng máy trắng (e2e, cài mẫu,
-# diễn tập khôi phục) mất tới 40 phút nên chỉ chạy khi gọi tay (workflow_dispatch, gom nhiều pull request rồi chạy một
-# lần) và khi phát hành: release.yml gọi lại workflow này (workflow_call) làm cổng kiểm cho mỗi tag, khi đó mọi job
-# chạy đủ. Các bước kiểm tra chỉ gọi Makefile, nên kết quả ở máy và trên CI giống nhau.
+# Pull request và push lên main chỉ chạy kiểm nhanh (Fast checks, Secret scan, Web checks). Ba job dựng máy trắng
+# (e2e, cài mẫu, diễn tập khôi phục) mất tới 40 phút nên chỉ chạy khi gọi tay (workflow_dispatch, gom nhiều pull request
+# rồi chạy một lần) và khi phát hành: release.yml gọi lại workflow này (workflow_call) làm cổng kiểm cho mỗi tag, khi đó
+# mọi job chạy đủ. Các bước kiểm tra chỉ gọi Makefile, nên kết quả ở máy và trên CI giống nhau.
 
 name: ci
 
@@ -39,6 +39,31 @@ jobs:
           sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie poppler-utils fonts-liberation
       - name: Unit tests
         run: make test
+
+  # Bí mật lọt vào commit (ADR 0098): pull request quét các commit của nó, push lên main quét các commit vừa đẩy. Gọi
+  # tay, hay khi phát hành (release.yml gọi lại workflow này), quét toàn bộ lịch sử. Giá trị bị che trong log.
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks on the new commits
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          range=""
+          if [ "$EVENT" = pull_request ]; then range="$PR_BASE..$PR_HEAD"; fi
+          # Chỉ push lên main mới có khoảng before..after; lượt phát hành đến với ref của tag, quét toàn bộ lịch sử.
+          if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ] && [ -n "$BEFORE" ] \
+            && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then range="$BEFORE..$AFTER"; fi
+          make secrets-scan RANGE="$range"
 
   web:
     name: Web checks

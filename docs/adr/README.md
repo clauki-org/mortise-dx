@@ -116,7 +116,12 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0093](0093-full-text-search.md) | Tìm toàn văn chung: chỉ mục PostgreSQL bỏ dấu trên bảng gói khai, hàm tìm qua Hasura theo quyền của bảng | Đề xuất |
 | [0094](0094-personal-data-masking.md) | Che dữ liệu cá nhân theo vai trò: computed field che trong Hasura, cột gốc chỉ cho vai trò gói khai | Đề xuất |
 | [0095](0095-lakehouse-aggregates-and-cold-reader.md) | Kho dữ liệu: bảng tổng hợp cố định trên kho lạnh, đường đọc lake-api theo tenant, dòng gốc đã lưu trữ cho quản trị đơn vị | Đề xuất |
+<<<<<<< HEAD
 | [0096](0096-form-designer.md) | Trình thiết kế biểu mẫu: lưu ở lớp ghi đè, năm loại phần chỉnh mới trên trường, trường tùy chỉnh là đích `custom.<mã>` | Đề xuất |
+| [0098](0098-secret-and-vulnerability-scanning.md) | Quét bí mật bằng gitleaks trên mọi pull request, quét lỗ hổng image và Dockerfile bằng Trivy trước khi phát hành; bản ghim kiểm SHA-256, không dùng CodeQL | Đề xuất |
+=======
+| [0098](0098-secret-and-vulnerability-scanning.md) | Quét bí mật bằng gitleaks trên mọi pull request, quét lỗ hổng image và Dockerfile bằng Trivy trước khi phát hành; bản ghim kiểm SHA-256, không dùng CodeQL | Đề xuất |
+>>>>>>> 13947a4 (ci: scan for leaked secrets and known vulnerabilities)
 
 ## Quyết định còn mở
 

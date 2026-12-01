@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -271,6 +271,14 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 # Bản đầy đủ thêm phần bản mới (cần mạng); workflow deps-check.yml chạy hằng tuần và đăng báo cáo vào issue theo dõi.
 deps-check: ## Ghim phiên bản, giấy phép và bản mới của image, thư viện, mô hình (bản mới chỉ báo, không tự nâng cấp); REPORT=<tệp> ghi báo cáo
 	@python3 scripts/deps-check.py $(if $(REPORT),--report "$(REPORT)")
+
+# Quét bảo mật (ADR 0098): gitleaks và Trivy tải bản ghim, kiểm SHA-256 (scripts/security-tool.sh); CI gọi cùng script.
+secrets-scan: ## Tìm bí mật lọt vào lịch sử git bằng gitleaks; RANGE=<đầu>..<cuối> chỉ quét các commit đó (mặc định toàn bộ lịch sử)
+	@RANGE="$(RANGE)" scripts/secrets-scan.sh
+
+vuln-scan: ## Quét Dockerfile tìm cấu hình sai và image đã dựng tìm lỗ hổng HIGH, CRITICAL có bản sửa (Trivy); IMAGES="<image> ..." thay danh sách mặc định
+	@scripts/vuln-scan.sh config
+	@scripts/vuln-scan.sh images $(IMAGES)
 
 # Giấy phép phụ thuộc của giao diện (ADR 0006). Thư viện đóng gói vào tệp giao diện gửi tới người dùng chỉ được mang
 # giấy phép dễ dãi; thêm OFL-1.1 (OSI) cho tệp phông Be Vietnam Pro (ADR 0048), đóng gói nguyên bản: điều kiện của nó

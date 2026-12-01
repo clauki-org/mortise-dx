@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ngoại lệ của bước quét cấu hình bằng Trivy (scripts/vuln-scan.sh config, ADR 0098). Mỗi mục: một mã luật, đúng tệp,
+# lý do. Không thêm mục cho cả repo hay cho cả một mức nghiêm trọng.
+misconfigurations:
+  # DS-0002, tiến trình chính của container web chạy bằng root: image nginx chính thức khởi động master bằng root rồi
+  # hạ quyền worker xuống người dùng nginx. Chạy hẳn bằng người dùng thường cần chuyển tệp pid, thư mục cache và tệp
+  # nginx.conf mà Dockerfile sửa sang chỗ người dùng đó ghi được, rồi kiểm lại trên lõi; việc đó ghi ở ADR 0098 là
+  # việc tiếp theo, không làm cùng thay đổi thêm bước quét.
+  - id: DS-0002
+    paths:
+      - platform/web/Dockerfile
+    statement: nginx master chạy bằng root, worker hạ quyền; chuyển sang người dùng thường là việc riêng (ADR 0098)

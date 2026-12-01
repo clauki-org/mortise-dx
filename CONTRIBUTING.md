@@ -26,6 +26,7 @@ make seed         # tài khoản demo và quyền dữ liệu
 make smoke        # kiểm tra đầu-cuối qua cổng
 make test         # kiểm thử đơn vị dịch vụ tự viết
 make check-fast   # giấy phép, cú pháp compose, shell, YAML, Python, hợp đồng API, ghim và giấy phép phụ thuộc; CI chạy đúng lệnh này
+make secrets-scan RANGE=origin/main..HEAD  # bí mật lọt vào commit của nhánh (gitleaks); CI chạy đúng lệnh này
 make contracts    # xuất lại OpenAPI sau khi đổi route hay model của workflow-api
 make help         # mọi lệnh
 ```
