@@ -22,6 +22,9 @@ function SearchGroup({ source, query }: { source: SearchSource; query: string })
   const [{ data, fetching, error }] = useQuery<{ rows: Row[] }>({
     query: searchQuery(source),
     variables: { q: query, limit: SEARCH_LIMIT },
+    // Bộ đệm của urql không tự làm mới kết quả rỗng khi bảng có dòng mới, nên tìm lại cùng chữ sẽ vẫn rỗng tới khi tải
+    // lại trang. Hiện bản đệm ngay rồi hỏi lại Hasura.
+    requestPolicy: "cache-and-network",
   });
   const rows = data?.rows ?? [];
   // Nhóm không có dòng nào thì không hiện, để trang chỉ còn chỗ có kết quả.
@@ -68,7 +71,13 @@ export function SearchPage() {
         title="Tìm kiếm"
         description="Tìm không cần gõ dấu trong các danh mục được bạn xem; mỗi từ khớp phần đầu một từ."
       />
-      <SearchBox key={query} initial={query} autoFocus={query === ""} width="100%" />
+      <SearchBox
+        key={query}
+        initial={query}
+        autoFocus={query === ""}
+        width="100%"
+        labels={{ region: "Tìm lại", input: "Từ cần tìm" }}
+      />
       {!packages.loaded && !packages.error && <Loading what="danh sách ứng dụng" />}
       {packages.error && <ErrorNotice title="Không đọc được menu của các gói" error={packages.error} />}
       {packages.loaded && sources.length === 0 && (

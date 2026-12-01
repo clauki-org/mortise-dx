@@ -37,6 +37,23 @@ class PackageFunctionTest(unittest.TestCase):
         self.assertIn(("app_facilities_commune", "facilities_search"), functions)
         self.assertEqual(metadata.lint_functions(functions), [])
 
+    def test_package_function_outside_its_schema_is_rejected(self):
+        # Hàm của lõi khai trong tệp gói thì gỡ gói sẽ bỏ đăng ký hàm của lõi.
+        source = "apps/facilities-commune/hasura/tables.yaml"
+        with open(source, encoding="utf-8") as file:
+            text = file.read()
+        own = "schema: app_facilities_commune, name: facilities_search"
+        bad = text.replace(own, "schema: platform, name: x")
+        path = "apps/facilities-commune/hasura/zz-test-outside.yaml"
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(bad)
+        try:
+            with self.assertRaises(SystemExit) as caught:
+                metadata.load_functions([path])
+            self.assertIn("nằm ngoài lược đồ của gói", str(caught.exception))
+        finally:
+            os.remove(path)
+
     def test_untrack_drops_functions_before_tables(self):
         # Hàm trả kiểu dòng của bảng: bỏ bảng trước thì Hasura từ chối cả lô, gói gỡ dở.
         sent = []

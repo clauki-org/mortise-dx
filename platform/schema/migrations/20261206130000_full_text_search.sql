@@ -14,13 +14,16 @@
 CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public;
 
 -- Chữ về dạng so khớp: NFC trước để chữ gõ kiểu tổ hợp (nguyên âm cộng dấu rời) thành cùng ký tự với chữ dựng sẵn, đ
--- thành d bằng translate cho chắc chắn, rồi bỏ dấu và về chữ thường. Khai IMMUTABLE để dùng được trong chỉ mục; mọi
--- tên đều kèm lược đồ vì khi khôi phục bản sao lưu và REINDEX, search_path rỗng và tên trần không tìm thấy.
+-- thành d bằng translate cho chắc chắn, bỏ dấu, về chữ thường, rồi mọi ký tự ngoài chữ và số thành khoảng trắng. Bước
+-- cuối để tài liệu và câu tìm tách cùng một cách: bộ tách từ của PostgreSQL giữ "1.5", "155/2025" hay địa chỉ email
+-- thành một từ, còn câu tìm tách theo ký tự ngoài chữ số, nên thiếu bước này thì "155/2025" không tìm ra chính nó.
+-- Khai IMMUTABLE để dùng được trong chỉ mục; mọi tên đều kèm lược đồ vì khi khôi phục bản sao lưu và REINDEX,
+-- search_path rỗng và tên trần không tìm thấy.
 CREATE FUNCTION platform.search_normalize(value text) RETURNS text
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
 AS $$
-    SELECT pg_catalog.lower(public.unaccent('public.unaccent'::regdictionary,
-        pg_catalog.translate(pg_catalog.normalize(value, 'NFC'), 'đĐ', 'dD')))
+    SELECT pg_catalog.regexp_replace(pg_catalog.lower(public.unaccent('public.unaccent'::regdictionary,
+        pg_catalog.translate(pg_catalog.normalize(value, 'NFC'), 'đĐ', 'dD'))), '[^[:alnum:]]+', ' ', 'g')
 $$;
 
 -- Câu tìm: mỗi từ đã chuẩn hóa là một tiền tố, mọi từ phải có ("mam non" khớp "Trường mầm non"). Tối đa 8 từ để một

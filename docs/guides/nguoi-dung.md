@@ -87,7 +87,7 @@ Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy c�
 và "Bảng tin". Trên điện thoại, bấm nút kính lúp để mở trang tìm.
 
 - Gõ vài từ rồi nhấn Enter. Không cần gõ dấu: "truong mam non" tìm được "Trường mầm non". Mỗi từ khớp phần đầu một từ,
-  nên "mam" cũng khớp "mầm".
+  nên "mam" cũng khớp "mầm". Vì không xét dấu, "dong" khớp cả "đồng" lẫn "dòng".
 - Kết quả nhóm theo danh mục, mỗi nhóm tối đa 10 dòng; bấm một dòng để mở chi tiết. Nhiều dòng quá thì gõ thêm từ.
 - Bạn chỉ thấy dòng mình được xem ở danh mục đó: dữ liệu của đơn vị mình, và với cán bộ, cơ sở được phân công.
 

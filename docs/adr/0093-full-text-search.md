@@ -74,6 +74,8 @@ là liên kết tới chi tiết của danh mục. Gói đã khai: `facilities-c
 
 - Tìm đi qua cùng cổng, cùng token và cùng quyền Hasura với danh mục; không thêm dịch vụ, không thêm quyền đọc.
 - Thêm bảng vào tìm chung là ba chỗ trong gói: migration, `hasura/`, cấu hình danh mục. `make check-fast` bắt chỗ lệch.
+- Bỏ dấu làm các từ khác nghĩa trùng nhau: "đồng" và "dòng" cùng là "dong", nên kết quả có thể dư; gõ thêm từ để thu
+  hẹp. Ký tự ngoài chữ và số tách từ ở cả tài liệu lẫn câu tìm, nên "155/2025/NĐ-CP" tìm được bằng "155 2025".
 - Tìm theo tiền tố từ, không theo chuỗi con: "non" khớp "mầm non" nhưng "amnon" không khớp. Không sửa lỗi chính tả,
   không gợi ý.
 - Chỉ danh mục ngoài cùng; bảng con, view tổng hợp, hồ sơ quy trình (ở Flowable) và tệp chưa tìm được.

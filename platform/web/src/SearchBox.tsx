@@ -11,9 +11,18 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { searchPath } from "./search";
 
-type Props = { initial?: string; autoFocus?: boolean; width?: number | string };
+// Ô ở thanh trên và ô ở trang kết quả cùng hiện trên màn hình rộng, nên mang nhãn khác nhau: trình đọc màn hình và e2e
+// phân biệt được hai ô.
+const HEADER_LABELS = { region: "Tìm kiếm chung", input: "Tìm trong mọi ứng dụng" };
 
-export function SearchBox({ initial = "", autoFocus = false, width = 260 }: Props) {
+type Props = {
+  initial?: string;
+  autoFocus?: boolean;
+  width?: number | string;
+  labels?: { region: string; input: string };
+};
+
+export function SearchBox({ initial = "", autoFocus = false, width = 260, labels = HEADER_LABELS }: Props) {
   const [text, setText] = useState(initial);
   const navigate = useNavigate();
   const submit = (event: FormEvent) => {
@@ -21,12 +30,12 @@ export function SearchBox({ initial = "", autoFocus = false, width = 260 }: Prop
     if (text.trim() !== "") navigate(searchPath(text));
   };
   return (
-    <search aria-label="Tìm kiếm chung" style={{ width, maxWidth: "100%" }}>
+    <search aria-label={labels.region} style={{ width, maxWidth: "100%" }}>
       <form onSubmit={submit}>
         <TextInput
           type="search"
-          aria-label="Tìm trong mọi ứng dụng"
-          placeholder="Tìm trong mọi ứng dụng"
+          aria-label={labels.input}
+          placeholder={HEADER_LABELS.input}
           value={text}
           onChange={(event) => setText(event.currentTarget.value)}
           leftSection={<IconSearch size={16} aria-hidden />}
