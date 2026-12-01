@@ -30,7 +30,15 @@ export type DataAnswer = {
   refused_by: "model" | "guard" | "hasura" | null;
 };
 
-export type Citation = { document_id: string; title: string; passage_id: string; label: string; sentence: string };
+export type Citation = {
+  document_id: string;
+  title: string;
+  passage_id: string;
+  label: string;
+  sentence: string;
+  /** Câu lấy từ chữ nhận dạng (OCR) của tệp tải lên, có thể sai so với bản gốc (ADR 0092). */
+  ocr: boolean;
+};
 
 export type ModelInfo = {
   name: string;

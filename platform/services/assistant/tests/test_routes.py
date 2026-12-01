@@ -84,6 +84,7 @@ def test_grounded_answer_cites_the_stored_sentence(use):
             "passage_id": "art-1",
             "label": "Điều 1",
             "sentence": "Phòng họp được đặt trước tối đa 14 ngày.",
+            "ocr": False,
         }
     ]
     assert result["model"] == FAKE_INFO.model_dump()

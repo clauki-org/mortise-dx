@@ -937,6 +937,35 @@ check "Tệp nén lồng quá giới hạn quét bị từ chối" \
 check "Tệp tải lên sau khi quét có trạng thái clean" \
   "$(curl -s -H "Authorization: Bearer $user_a" "$files/$file_id" | jq -r .status)" clean
 
+# Nhận dạng chữ (ADR 0092): chỉ kiểm khi dịch vụ ocr (profile ocr, `make ocr-up`) đang chạy. Ảnh chữ tiếng Việt vẽ bằng
+# text2image trong chính container ocr, tải lên như mọi tệp; chữ phải được tìm thấy, và tenant khác không đọc được.
+if docker compose --profile ocr ps --status running --services 2>/dev/null | grep -qx ocr; then
+  ocr_phrase="Quyết định phân cấp quản lý chợ cho xã Thanh Đông"
+  # shellcheck disable=SC2016 # $1 là đối số của sh trong container, không phải biến của script này.
+  response=$(docker compose exec -T ocr sh -c 'cd /tmp && printf "%s\n" "$1" > smoke.txt &&
+    text2image --text=smoke.txt --outputbase=smoke --font="Liberation Sans" --fonts_dir=/usr/share/fonts \
+      --ptsize=14 >/dev/null 2>&1 && cat smoke.tif && rm -f smoke.txt smoke.tif smoke.box' _ "$ocr_phrase" |
+    curl -s -X POST -H "Authorization: Bearer $user_a" -H 'Content-Type: image/tiff' --data-binary @- \
+      "$files?name=ocr-smoke.tif")
+  ocr_file=$(jq -r '.id // empty' <<<"$response")
+  ocr_status=""
+  for _ in $(seq 1 30); do
+    ocr_status=$(sql -c "SELECT status FROM platform.file_texts WHERE file_id = '${ocr_file:-00000000-0000-0000-0000-000000000000}'")
+    [[ -z "$ocr_status" || "$ocr_status" == working ]] || break
+    sleep 2
+  done
+  ocr_read() { # in: có chữ mẫu trong chữ đã nhận dạng mà token đọc được qua GraphQL
+    curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+      -d "$(jq -n --arg id "$ocr_file" '{query: "query($id: uuid!) { platform_file_texts(where: {file_id: {_eq: $id}}) { pages } }", variables: {id: $id}}')" |
+      jq --arg phrase "$ocr_phrase" '[.data.platform_file_texts[].pages[] | contains($phrase)] | any'
+  }
+  check "Ảnh chữ tiếng Việt được nhận dạng sau khi quét mã độc" "$ocr_status" "done"
+  check "Chữ nhận dạng đọc được qua GraphQL và có đúng câu mẫu" "$(ocr_read "$user_a")" true
+  check "Tenant khác không đọc được chữ nhận dạng" "$(ocr_read "$user_b")" false
+else
+  echo "SKIP  Nhận dạng chữ: chưa chạy \`make ocr-up\`"
+fi
+
 
 # Bảng phân cấp thẩm quyền (ADR 0028): quy trình mẫu core-authority lấy vai trò của bước `decide` từ
 # core.step_authorities lúc khởi tạo. Quản trị của tỉnh (tenant cha) đổi dòng của xã Thanh Đông qua GraphQL; hồ sơ lập

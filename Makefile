@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -23,13 +23,13 @@ env: ## Tạo .env với bí mật ngẫu nhiên (chỉ khi chưa có)
 up: env ## Dựng lõi, áp migration chưa chạy, chờ tới khi mọi dịch vụ sẵn sàng
 	scripts/compose.sh up -d --wait
 
-# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability` và `mail` để dừng
-# và xóa cả phần giám sát và hộp thư demo. Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
+# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability`, `mail` và `ocr` để
+# dừng và xóa cả phần giám sát, hộp thư demo và dịch vụ nhận dạng chữ. Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
 down: ## Dừng lõi và giám sát, giữ dữ liệu
-	docker compose --profile observability --profile mail down
+	docker compose --profile observability --profile mail --profile ocr down
 
 reset: ## Dừng lõi và giám sát, XÓA toàn bộ dữ liệu (trừ mô hình của profile ai)
-	docker compose --profile observability --profile mail down -v
+	docker compose --profile observability --profile mail --profile ocr down -v
 
 ps: ## Trạng thái các dịch vụ
 	docker compose ps
@@ -140,6 +140,10 @@ mail-up: env ## Chạy hộp thư demo Mailpit (profile mail) ở http://127.0.0
 	@grep -qx 'SMTP_HOST=mailpit' .env || echo "Lưu ý: .env chưa có SMTP_HOST=mailpit; thư sẽ không vào Mailpit." >&2
 	COMPOSE_PROFILES=mail scripts/compose.sh up -d --wait
 
+# Nhận dạng chữ của ảnh và PDF scan đã tải lên (ADR 0092); lõi chạy đủ khi không bật.
+ocr-up: env ## Chạy dịch vụ nhận dạng chữ (profile ocr, Tesseract tiếng Việt tại chỗ); tệp đã tải lên trước đó cũng được nhận dạng
+	COMPOSE_PROFILES=ocr scripts/compose.sh up -d --wait
+
 device-add: ## Cấp tài khoản MQTT cho thiết bị, in mật khẩu: make device-add TENANT=<tenant> DEVICE=<thiết bị>
 	@scripts/device.sh add "$(TENANT)" "$(DEVICE)"
 
@@ -211,7 +215,7 @@ lint: ## Kiểm tra giấy phép từng tệp (REUSE)
 
 test: ## Kiểm thử đơn vị các dịch vụ tự viết của lõi và bộ giả lập thiết bị
 	@for dir in core/workflow-api core/files-api core/context-api core/iot-bridge core/cold-archive \
-	  platform/services/assistant devices/simulator; do \
+	  platform/services/assistant platform/services/ocr devices/simulator; do \
 	  echo "== $$dir"; \
 	  (cd $$dir && UV_PROJECT_ENVIRONMENT=$(MORTISE_VENVS)/$$(basename $$dir)-venv PYTHONDONTWRITEBYTECODE=1 \
 	    uv run --frozen pytest -q -p no:cacheprovider) || exit 1; \
@@ -240,9 +244,9 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 	uvx yamllint==1.38.0 -d '{extends: relaxed, rules: {line-length: {max: 120}}}' compose.yaml core contracts apps presets deploy \
 	  .github
 	uvx ruff==0.17.6 check --no-cache core/workflow-api core/files-api core/context-api core/iot-bridge core/cold-archive \
-	  platform/services/assistant devices/simulator
+	  platform/services/assistant platform/services/ocr devices/simulator
 	uvx ruff==0.17.6 format --no-cache --check core/workflow-api core/files-api core/context-api core/iot-bridge \
-	  core/cold-archive platform/services/assistant devices/simulator
+	  core/cold-archive platform/services/assistant platform/services/ocr devices/simulator
 	uvx ruff==0.17.6 check --no-cache --config core/workflow-api/pyproject.toml scripts apps
 	uvx ruff==0.17.6 format --no-cache --check --config core/workflow-api/pyproject.toml scripts apps
 	@scripts/contracts.sh check

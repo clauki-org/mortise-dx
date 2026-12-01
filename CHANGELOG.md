@@ -16,6 +16,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Ô "Tìm trong mọi ứng dụng" trên thanh trên cùng: gõ không dấu vẫn tìm được cơ sở nhà, đất và tin của bảng tin, kết
   quả nhóm theo danh mục, bấm là mở chi tiết; chỉ hiện dòng bạn được xem. Gói đã cài chạy lại `make app-install`
   ([ADR 0093](docs/adr/0093-full-text-search.md)).
+- Nhận dạng chữ ảnh và PDF scan tải lên (Tesseract tiếng Việt, chạy tại chỗ, bật bằng `make ocr-up`): tệp đính kèm có
+  nhãn "Đã nhận dạng chữ", nút "Xem chữ" và ô hỏi trợ lý về tệp đó; câu trích ghi rõ lấy từ chữ nhận dạng
+  ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)).
 - Cài giao diện lên màn hình chính điện thoại: tên, màu, biểu tượng theo `branding.json`, mở thẳng "Việc của tôi",
   mất mạng thì hiện trang báo mất kết nối. Cần HTTPS hay `localhost` ([ADR 0090](docs/adr/0090-installable-web-app.md)).
 - Trang "Phân cấp thẩm quyền" cho quản trị tenant cha: chọn đơn vị con, đổi vai trò nhận từng bước trong các vai trò

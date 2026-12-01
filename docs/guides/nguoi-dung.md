@@ -135,6 +135,10 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   và có thể mất hàng chục giây.
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem.
+- **Hỏi về bản scan:** khi máy chủ bật nhận dạng chữ, ảnh chụp và PDF scan đính kèm có nhãn "Đã nhận dạng chữ" sau ít
+  giây (đang làm thì "Đang nhận dạng chữ", không đọc được thì "Chưa nhận dạng được chữ" kèm lý do). Bấm "Xem chữ" để
+  đọc chữ từng trang và hỏi trợ lý về riêng tệp đó; câu trích có ghi "chữ nhận dạng từ ảnh, có thể sai so với bản
+  gốc", nên đối chiếu với tệp trước khi dùng.
 
 ## Giao việc
 

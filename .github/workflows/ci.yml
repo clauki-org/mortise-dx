@@ -32,6 +32,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - name: Licenses, compose, shell, YAML, Python, dependency pins
         run: make check-fast
+      # Bài kiểm của dịch vụ ocr chạy Tesseract thật trên ảnh vẽ lúc kiểm; thiếu các gói này thì bài đó bị bỏ qua.
+      - name: OCR engine for unit tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie poppler-utils fonts-liberation
       - name: Unit tests
         run: make test
 

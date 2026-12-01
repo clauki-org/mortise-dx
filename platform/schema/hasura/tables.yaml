@@ -58,6 +58,16 @@
                   superseded_by_passage]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
+# Chữ nhận dạng của tệp tải lên (ADR 0092): mọi người dùng của tenant đọc được, như thông tin tệp ở /v1/files; giao diện
+# hiện nhãn và chữ trên phần tài liệu đính kèm, trợ lý tìm trong `pages` bằng token người hỏi. Không ai ghi qua GraphQL,
+# dịch vụ ocr ghi bằng vai trò CSDL riêng.
+- table: { schema: platform, name: file_texts }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [file_id, tenant_id, name, status, pages, engine, reason, updated_at]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+
 # Kết quả của hàm tìm theo nghĩa (ADR 0080). Bảng không bao giờ có dòng; nó chỉ là kiểu trả về của hàm, nên quyền ở đây
 # là lớp lọc tenant thứ hai trên kết quả, sau lớp lọc trong chính câu tìm. Nội dung đoạn đọc qua quan hệ `passage`,
 # tức qua quyền của knowledge_passages ở trên.

@@ -26,7 +26,9 @@ if [[ ! -f .env ]]; then
   echo "Không thấy .env: lõi chưa được dựng bằng 'make up' trong thư mục này." >&2
   exit 1
 fi
-running=$(docker compose ps --status running --services)
+# `--profile ocr`: dịch vụ ocr (scripts/writers.sh) ghi CSDL mà nằm ngoài profile mặc định; thiếu cờ này thì
+# compose không thấy nó để dừng.
+running=$(docker compose --profile ocr ps --status running --services)
 for service in postgres scorpio-db; do
   if ! grep -qx "$service" <<<"$running"; then
     echo "$service không chạy. Chạy 'make up' trước khi sao lưu." >&2
@@ -53,7 +55,7 @@ restart() {
 }
 trap restart EXIT
 echo "Dừng dịch vụ ghi dữ liệu trong lúc sao lưu: ${stopped[*]}"
-[[ ${#stopped[@]} -eq 0 ]] || docker compose stop "${stopped[@]}" >/dev/null
+[[ ${#stopped[@]} -eq 0 ]] || docker compose --profile ocr stop "${stopped[@]}" >/dev/null
 
 # Băm cuối của nhật ký thay đổi, đọc trước khi dump nên chắc chắn có trong bản dump; khôi phục xong
 # audit-verify đối chiếu với nó (ADR 0009). Dòng cuối đã chuyển sang kho lạnh và xóa khỏi CSDL thì lấy băm cuối

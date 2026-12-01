@@ -35,3 +35,10 @@ WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'workflow_api') \gexec
 ALTER ROLE workflow_api PASSWORD :'workflow_password';
 SQL
 echo "db-roles: vai trò workflow_api sẵn sàng"
+
+psql -v ON_ERROR_STOP=1 -v ocr_password="$OCR_DB_PASSWORD" --host postgres --username postgres --dbname mortise <<'SQL'
+SELECT 'CREATE ROLE ocr LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ocr') \gexec
+ALTER ROLE ocr PASSWORD :'ocr_password';
+SQL
+echo "db-roles: vai trò ocr sẵn sàng"

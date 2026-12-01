@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Phần tài liệu đính kèm trên màn hình chi tiết của danh mục (detail.documents, ADR 0041). Dòng nối đọc qua GraphQL
-// nên Hasura quyết định ai thấy tệp nào; tên, cỡ của tệp đọc từ /v1/files/{id}; tải xuống và tải lên qua api.ts.
+// nên Hasura quyết định ai thấy tệp nào; tên, cỡ của tệp đọc từ /v1/files/{id}; tải xuống và tải lên qua api.ts. Chữ
+// nhận dạng của ảnh và PDF scan (ADR 0092) đọc từ platform.file_texts, hiện bằng FileTextView.tsx.
 // CatalogRecord.tsx vẽ phần này dưới bảng trường của dòng đang xem, chỉ đưa cấu hình và khóa của dòng.
 
 import { Alert, Button, FileInput, Group, Paper, Stack, Table, Text, TextInput, Title } from "@mantine/core";
 import { useMutation, useQueries } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useClient, useQuery } from "urql";
 import { ApiError, callApi, downloadFile, uploadFile } from "./api";
 import { display, type Row } from "./catalog";
@@ -25,6 +26,8 @@ import {
   uploadRole,
 } from "./documents";
 import { errorText, ReadableError } from "./errorText";
+import { FileTextView } from "./FileTextView";
+import { FILE_TEXTS_QUERY, type FileText, POLL_LIMIT, POLL_MS, shouldPoll, textIds } from "./fileTexts";
 import { rolesOf } from "./menu";
 import { Empty, ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -32,7 +35,7 @@ import { useSession } from "./session";
 type Props = { config: DocumentsConfig; recordKey: unknown };
 
 /** Ô tải xuống của một dòng: tên tệp lấy từ /v1/files, tệp không đọc được (404) vẫn hiện thành một dòng báo. */
-function FileCell({ info, failed, id }: { info?: FileInfo; failed: boolean; id: string }) {
+function FileCell({ info, failed, id, text }: { info?: FileInfo; failed: boolean; id: string; text?: FileText }) {
   const { getToken } = useSession();
   const download = useMutation({
     mutationFn: (file: FileInfo) => downloadFile(getToken(), file.id, file.name),
@@ -49,6 +52,7 @@ function FileCell({ info, failed, id }: { info?: FileInfo; failed: boolean; id: 
           {formatSize(info.size)}, {info.contentType}
         </Text>
       </Group>
+      <FileTextView text={text} name={info.name} />
       {download.error && <ErrorNotice title="Không tải được tệp" error={download.error} />}
     </Stack>
   );
@@ -147,6 +151,10 @@ export function CatalogDocuments({ config, recordKey }: Props) {
       staleTime: 5 * 60_000,
     })),
   });
+  const texts = useFileTexts(
+    ids,
+    files.flatMap((file) => (file.data ? [file.data] : [])),
+  );
   const fields = config.fields ?? [];
 
   return (
@@ -181,7 +189,12 @@ export function CatalogDocuments({ config, recordKey }: Props) {
               {shown.map((row, index) => (
                 <Table.Tr key={ids[index]}>
                   <Table.Td>
-                    <FileCell info={files[index]?.data} failed={files[index]?.isError ?? false} id={ids[index] ?? ""} />
+                    <FileCell
+                      info={files[index]?.data}
+                      failed={files[index]?.isError ?? false}
+                      id={ids[index] ?? ""}
+                      text={texts.get(ids[index] ?? "")}
+                    />
                   </Table.Td>
                   {fields.map((field) => (
                     <Table.Td key={field.name}>{display(field, row[field.name])}</Table.Td>
@@ -204,4 +217,33 @@ export function CatalogDocuments({ config, recordKey }: Props) {
       )}
     </Stack>
   );
+}
+
+/**
+ * Chữ nhận dạng của các tệp đang hiện, theo mã tệp. Đọc lại trong lúc có tệp đang nhận dạng hay ảnh, PDF vừa tải lên
+ * chưa có dòng (fileTexts.shouldPoll), tối đa
+ * POLL_LIMIT lần cho mỗi danh sách tệp, để nhãn hiện ra khi dịch vụ ocr làm xong mà người dùng không phải tải lại trang.
+ */
+function useFileTexts(shownIds: string[], infos: FileInfo[]): Map<string, FileText> {
+  const ids = textIds(shownIds);
+  const key = ids.join(",");
+  const [{ data }, reload] = useQuery<{ rows: FileText[] }>({
+    query: FILE_TEXTS_QUERY,
+    variables: { ids },
+    pause: ids.length === 0,
+    requestPolicy: "cache-and-network",
+  });
+  const rows = data?.rows ?? [];
+  const pending = ids.length > 0 && shouldPoll(infos, rows);
+  const [polls, setPolls] = useState({ key, count: 0 });
+  const count = polls.key === key ? polls.count : 0;
+  useEffect(() => {
+    if (!pending || count >= POLL_LIMIT) return;
+    const timer = setTimeout(() => {
+      setPolls({ key, count: count + 1 });
+      reload({ requestPolicy: "network-only" });
+    }, POLL_MS);
+    return () => clearTimeout(timer);
+  }, [pending, count, key, reload]);
+  return new Map(rows.map((row) => [row.file_id, row]));
 }

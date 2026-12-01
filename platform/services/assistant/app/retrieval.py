@@ -50,6 +50,8 @@ class Passage:
     passage_id: str
     label: str
     text: str
+    # Đoạn lấy từ chữ nhận dạng của tệp tải lên (file_texts.py, ADR 0092), không phải văn bản gói đã soát.
+    ocr: bool = False
 
 
 @dataclass(frozen=True)

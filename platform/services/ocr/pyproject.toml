@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "mortise-ocr"
+version = "0.1.0"
+description = "Nhận dạng chữ (OCR) của ảnh và PDF scan đã qua quét mã độc, lưu theo tenant cho trợ lý hỏi văn bản"
+license = "Apache-2.0"
+requires-python = ">=3.13"
+dependencies = [
+  "boto3>=1.40",
+  "pg8000>=1.31",
+]
+
+[dependency-groups]
+# Pillow chỉ để bài kiểm dựng PDF ảnh từ ảnh chữ mẫu; image không cài nhóm dev.
+dev = ["pytest>=8.3", "pillow>=11"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+# Bài kiểm gọi tesseract, text2image theo tên trong PATH với đối số cố định.
+"tests/*" = ["S603", "S607"]

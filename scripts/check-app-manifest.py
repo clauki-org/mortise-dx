@@ -17,6 +17,9 @@ import yaml
 
 # Mục của app.yaml chứa danh sách đường dẫn tương đối tới thư mục gói.
 PATH_LISTS = ("workflows", "rules", "knowledge", "authorities")
+# Chủ văn bản của trợ lý không thuộc gói nào: `core` cho văn bản mẫu, `files` cho chữ nhận dạng của tệp tải
+# lên (ADR 0092). Gói mang một trong hai mã thì câu hỏi về văn bản của gói đi nhầm sang nguồn kia.
+RESERVED_IDS = ("core", "files")
 
 
 def read_yaml(path: str) -> dict:
@@ -48,6 +51,8 @@ def problems(path: str, configs: str | None) -> list[str]:
     name = os.path.basename(os.path.normpath(directory))
     if app.get("id") != name:
         found.append(f"id '{app.get('id')}' phải trùng tên thư mục '{name}'")
+    if app.get("id") in RESERVED_IDS:
+        found.append(f"id '{app.get('id')}' dành riêng cho lõi ({', '.join(RESERVED_IDS)}); đặt mã khác")
     # Trùng id làm câu INSERT của bộ cài báo lỗi khó hiểu sau khi quy trình đã deploy.
     ids = [entry["id"] for entry in app.get("menu", [])]
     if len(ids) != len(set(ids)):

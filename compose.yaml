@@ -112,6 +112,7 @@ services:
       IOT_BRIDGE_DB_PASSWORD: ${IOT_BRIDGE_DB_PASSWORD:?run make env}
       ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?run make env}
       WORKFLOW_DB_PASSWORD: ${WORKFLOW_DB_PASSWORD:?run make env}
+      OCR_DB_PASSWORD: ${OCR_DB_PASSWORD:?run make env}
     entrypoint: ["/roles.sh"]
     volumes:
       - ./core/postgres/roles.sh:/roles.sh:ro
@@ -717,6 +718,52 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+
+  ocr:
+    # Nhận dạng chữ (OCR) của ảnh và PDF scan đã tải lên (ADR 0092): Tesseract với dữ liệu tiếng Việt chạy trong
+    # container này, nội dung tệp không rời máy chủ. Tách profile `ocr` như `ai`: tốn CPU, lõi chạy đủ khi không có nó,
+    # tải lên không chờ nó. Bật bằng `make ocr-up`; tệp tải lên lúc chưa bật được nhận dạng khi bật. Không mở cổng nào.
+    build: platform/services/ocr
+    image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/ocr:${MORTISE_VERSION:-dev}
+    profiles: [ocr]
+    restart: unless-stopped
+    environment:
+      OCR_DB_HOST: postgres
+      OCR_DB_NAME: mortise
+      OCR_DB_USER: ocr
+      OCR_DB_PASSWORD: ${OCR_DB_PASSWORD:?run make env}
+      S3_URL: http://seaweedfs:8333
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
+      FILES_BUCKET: mortise-files
+      OCR_LANG: vie
+      # Giới hạn là điểm xuất phát, chưa đo trên máy chủ thật. Giây chờ mỗi lần chạy Tesseract hay Poppler; số trang
+      # PDF đầu tiên được nhận dạng; số ký tự tối đa lưu cho một tệp; độ phân giải khi chuyển trang PDF thành ảnh.
+      OCR_TIMEOUT_SECONDS: ${OCR_TIMEOUT_SECONDS:-120}
+      OCR_MAX_PAGES: ${OCR_MAX_PAGES:-20}
+      OCR_MAX_CHARS: "200000"
+      OCR_DPI: "300"
+      # Số lần nhận lại một tệp làm dở khi dịch vụ dừng giữa chừng, trước khi ghi lỗi.
+      OCR_MAX_ATTEMPTS: "3"
+      OCR_POLL_SECONDS: "5"
+      OCR_HEARTBEAT_FILE: /tmp/ocr-heartbeat
+    depends_on:
+      # Bảng kết quả do migration của Tầng 2 tạo.
+      migrate-platform:
+        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_started
+    healthcheck:
+      # Vòng lặp ghi thời điểm mỗi vòng; một vòng dài nhất là một PDF tối đa OCR_MAX_PAGES trang.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os, time, sys; sys.exit(time.time() - os.path.getmtime('/tmp/ocr-heartbeat') > 3600)"
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
 
   cold-archive:
     # Công cụ kho lạnh của người vận hành (ADR 0014, ADR 0087): xuất nhật ký, dữ liệu đã đóng và số đo cũ sang

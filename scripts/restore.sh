@@ -65,7 +65,9 @@ install -m 600 "$env_file" .env
 
 # Mọi dịch vụ ghi (scripts/writers.sh) phải dừng trong lúc nạp, nếu không chúng ghi xen vào dữ liệu đang bị ghi đè:
 # bảng và kho tệp lệch nhau, nhật ký thay đổi có dòng không khớp băm sao lưu.
-docker compose stop "${writers[@]}" >/dev/null 2>&1 || true
+# `--profile ocr`: writers có dịch vụ ocr ngoài profile mặc định; thiếu cờ thì compose báo không có dịch vụ đó và
+# không dừng dịch vụ nào. Nạp xong, ocr không tự bật lại; chạy `make ocr-up` nếu cần.
+docker compose --profile ocr stop "${writers[@]}" >/dev/null 2>&1 || true
 docker compose up -d --wait postgres scorpio-db >/dev/null
 
 # load_cluster DỊCH_VỤ TÀI_KHOẢN PHẦN [MẪU_LỖI_VÔ_HẠI...]: nạp bản pg_dumpall vào một cụm PostgreSQL.

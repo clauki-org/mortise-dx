@@ -305,6 +305,19 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   kiểm guard trên mục mẫu `/apps/core/ask-data-example`; `make assistant-eval` đo trích đúng, từ chối đúng và độ
   trễ trên bộ câu hỏi của gói ([docs/assistant-eval.md](assistant-eval.md)).
 
+### ocr: nhận dạng chữ của ảnh và PDF scan (tự viết, profile `ocr`)
+
+- **Làm gì:** nhận lần lượt tệp ảnh, PDF đã quét sạch trong `core.files`, đọc nội dung từ SeaweedFS, nhận dạng chữ
+  tiếng Việt bằng Tesseract (`vie`), PDF chuyển từng trang thành ảnh bằng `pdftoppm` của Poppler, rồi ghi chữ từng
+  trang vào `platform.file_texts` ([ADR 0092](adr/0092-ocr-for-scanned-uploads.md)).
+- **Trong dự án:** không mở cổng, tải lên không chờ nó; ghi bằng vai trò CSDL `ocr`. Giao diện hiện nhãn "Đã nhận
+  dạng chữ" trên tệp đính kèm; trợ lý hỏi văn bản tìm trong chữ này khi câu hỏi có `app` là `files`.
+- **Cấu hình:** dịch vụ `ocr` trong `compose.yaml`: `OCR_TIMEOUT_SECONDS`, `OCR_MAX_PAGES` (đặt được trong `.env`),
+  `OCR_MAX_CHARS`, `OCR_DPI`, `OCR_MAX_ATTEMPTS`. Bản Tesseract, dữ liệu `vie` và Poppler ghim trong
+  `platform/services/ocr/Dockerfile`. Bật bằng `make ocr-up`.
+- **Xem:** `docker compose logs ocr` (một dòng mỗi tệp: tenant, mã tệp, kết quả); `make test` (dọn chữ, xử lý tệp với
+  động cơ giả, Tesseract thật trên ảnh và PDF vẽ lúc kiểm khi máy có sẵn); `make smoke` khi dịch vụ đang chạy.
+
 ## Giám sát (profile `observability`, tùy chọn)
 
 Không chạy cùng `make up`. `make obs-up` dựng, `make obs-check` kiểm, `make obs-down` dừng mà giữ số liệu và log; lý

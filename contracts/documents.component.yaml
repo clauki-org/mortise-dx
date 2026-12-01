@@ -16,6 +16,7 @@ capabilities:
   - Có upload thì có ô chọn tệp, ô ghi chú (upload.note) và nút đính kèm; tệp tải lên /v1/files rồi thêm một dòng vào bảng nối với vai trò upload.role.
   - Tệp bị từ chối (chứa mã độc, vượt giới hạn quét, quá cỡ, dịch vụ quét chưa sẵn sàng) hiện lý do bằng tiếng Việt kèm cách xử lý, và không có dòng nối nào được thêm.
   - Hiện ở mọi cấp cha–con của danh mục; nơi gọi chỉ đưa cấu hình và khóa của dòng đang xem.
+  - Khi bật dịch vụ nhận dạng chữ (profile ocr, ADR 0092), ảnh và PDF scan có nhãn "Đã nhận dạng chữ" (hay đang nhận dạng, chưa nhận dạng được kèm lý do), nút "Xem chữ" mở chữ từng trang và ô hỏi trợ lý về riêng tệp đó; câu trích ghi rõ lấy từ chữ nhận dạng. Nhãn tự hiện khi dịch vụ làm xong, giao diện đọc lại tối đa 2 phút.
 limits:
   - Không có mục menu riêng (ADR 0041 chọn đặt tài liệu trong màn hình chi tiết danh mục), nên app.yaml không nhận
     component documents; chỉ dùng trong detail.documents của danh mục. Chưa gắn tệp trực tiếp vào hồ sơ quy trình.
