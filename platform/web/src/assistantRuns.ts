@@ -111,6 +111,10 @@ export function daysOf(filter: Pick<RunFilter, "from" | "to">): string[] {
   return days;
 }
 
+/** Khoảng lọc dài hơn MAX_DAYS: ô số và bảng theo ngày chỉ tính các ngày cuối, danh sách vẫn tính cả khoảng. */
+export const isTruncated = (filter: Pick<RunFilter, "from">, days: string[]) =>
+  days.length === MAX_DAYS && (days.at(-1) ?? "") > filter.from;
+
 const alias = (index: number, outcome: Outcome) => `d${index}_${outcome}`;
 
 /** Một yêu cầu đếm số lượt của từng ngày theo từng kết quả; Hasura không có GROUP BY nên mỗi ô một câu đếm. */

@@ -175,7 +175,7 @@ bảng nguồn không lưu chúng.
 
 1. Trên menu bên, nhóm "Chung", bấm "Giám sát trợ lý". Mặc định là bảy ngày gần nhất.
 2. Bốn ô trên đầu là tổng số lượt, số lượt trả lời, từ chối và lỗi của khoảng đã chọn; bảng "Theo ngày" chia số đó
-   theo từng ngày (tối đa 31 ngày cuối của khoảng).
+   theo từng ngày. Khoảng dài hơn 31 ngày thì ô số và bảng chỉ tính 31 ngày cuối, trang có ghi chú.
 3. Lọc theo "Loại trợ lý" (hỏi văn bản, hỏi dữ liệu, soạn ứng dụng), "Kết quả", "Từ ngày", "Đến ngày". Bộ lọc kết quả
    chỉ áp cho danh sách; bảng theo ngày luôn chia đủ ba kết quả.
 4. Mỗi dòng của "Các lượt" là một lượt: lúc nào, loại, kết quả, lý do (ví dụ "Không đủ căn cứ trong văn bản", "Câu

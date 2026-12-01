@@ -12,6 +12,7 @@ import {
   dailyVariables,
   daysOf,
   defaultFilter,
+  isTruncated,
   MAX_DAYS,
   reasonText,
   runsWhere,
@@ -60,6 +61,13 @@ describe("daysOf", () => {
     const days = daysOf({ from: "2026-01-01", to: "2026-12-01" });
     expect(days).toHaveLength(MAX_DAYS);
     expect(days[0]).toBe("2026-12-01");
+    expect(isTruncated({ from: "2026-01-01" }, days)).toBe(true);
+  });
+
+  it("khoảng đúng MAX_DAYS ngày không bị cắt", () => {
+    const days = daysOf({ from: "2026-11-01", to: "2026-12-01" });
+    expect(days).toHaveLength(MAX_DAYS);
+    expect(isTruncated({ from: "2026-11-01" }, days)).toBe(false);
   });
 });
 

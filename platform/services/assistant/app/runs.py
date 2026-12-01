@@ -99,16 +99,25 @@ def monitored(kind: Kind, uses_model: bool = True) -> Callable:
             try:
                 result = route(*args, **kwargs)
             except Denied as error:
-                if error.status >= 500:
-                    record(caller, kind, uses_model, _elapsed(started), "error", error_code(error.status))
+                status = error.status
+                if status >= 500:
+                    _safely(caller, kind, uses_model, started, lambda: ("error", error_code(status)))
                 raise
-            outcome, code = classify(result)
-            record(caller, kind, uses_model, _elapsed(started), outcome, code)
+            _safely(caller, kind, uses_model, started, lambda: classify(result))
             return result
 
         return run
 
     return wrap
+
+
+def _safely(caller: Caller, kind: Kind, uses_model: bool, started: float, outcome: Callable) -> None:
+    # Câu trả lời đã có và đã vào nhật ký câu hỏi: kết quả lạ (classify chưa biết) hay lỗi ghi bất kỳ chỉ vào
+    # log, không đổi phản hồi hay đè lên lỗi gốc của route.
+    try:
+        record(caller, kind, uses_model, _elapsed(started), *outcome())
+    except Exception:
+        log.exception("Không ghi được dòng giám sát trợ lý")
 
 
 def _elapsed(started: float) -> int:

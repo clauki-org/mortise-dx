@@ -57,7 +57,8 @@ Các lựa chọn:
 - **Đọc:** Hasura, chỉ `tenant_admin`, lọc `tenant_id` theo token, có aggregate. Như nhật ký thay đổi
   ([ADR 0089](0089-audit-log-screen-and-verification.md)), tenant cha không đọc lượt của tenant con.
 - **Đếm theo ngày:** trình duyệt tính ranh giới ngày theo giờ của mình và gửi một yêu cầu với một câu đếm cho mỗi ngày
-  và mỗi kết quả, tối đa 31 ngày. Không cần view hay múi giờ cứng.
+  và mỗi kết quả, tối đa 31 ngày cuối của khoảng lọc; khoảng dài hơn thì ô số và bảng chỉ tính 31 ngày đó, trang ghi
+  rõ, danh sách vẫn tính cả khoảng. Không cần view hay múi giờ cứng.
 - **Giao diện:** trang "Giám sát trợ lý" ở nhóm "Chung" cho mọi `tenant_admin`: bộ lọc loại, kết quả, khoảng ngày
   (mặc định bảy ngày gần nhất); bốn ô số của cả khoảng; bảng số lượt theo ngày; danh sách lượt (lúc, loại, kết quả, lý
   do, mô hình, thời gian, người hỏi), 50 dòng một trang.

@@ -17,6 +17,7 @@ import {
   dailyVariables,
   daysOf,
   defaultFilter,
+  isTruncated,
   KIND_LABEL,
   KINDS,
   type Kind,
@@ -85,12 +86,12 @@ function Daily({ filter }: { filter: RunFilter }) {
   const rows = dailyCounts(days, counted.data);
   return (
     <Stack gap="sm">
-      <Totals rows={rows} />
-      {days.length === MAX_DAYS && (
+      {isTruncated(filter, days) && (
         <Text size="sm" c="gray.7">
-          Bảng theo ngày chỉ có {MAX_DAYS} ngày cuối của khoảng lọc.
+          Ô số và bảng theo ngày chỉ tính {MAX_DAYS} ngày cuối của khoảng lọc; danh sách bên dưới tính cả khoảng.
         </Text>
       )}
+      <Totals rows={rows} />
       <Days rows={rows} />
     </Stack>
   );

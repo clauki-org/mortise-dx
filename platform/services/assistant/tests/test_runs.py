@@ -160,3 +160,14 @@ def test_failed_run_write_keeps_the_original_error(use, monkeypatch):
         },
     )
     assert (response.status_code, response.json()) == (504, {"error": "Mô hình quá giờ."})
+
+
+def test_unexpected_recorder_failure_keeps_answer_and_error(use, monkeypatch):
+    def broken(*args):
+        raise RuntimeError("lỗi lạ")
+
+    monkeypatch.setattr(runs, "record", broken)
+    use(Model({"answerable": False, "answer": "", "sentences": []}))
+    assert ask("Phòng họp được đặt trước tối đa bao nhiêu ngày?") == 200
+    use(Model(error=Denied(503, "Mô hình đang bận.")))
+    assert ask("Phòng họp được đặt trước tối đa bao nhiêu ngày?") == 503
