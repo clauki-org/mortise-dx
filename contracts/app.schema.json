@@ -157,8 +157,8 @@
           "id": { "$ref": "#/$defs/slug" },
           "label": { "$ref": "#/$defs/text" },
           "component": {
-            "description": "Thành phần Tầng 2 hiển thị mục này; page là trang gồm nhiều khối của chính gói (ADR 0061)",
-            "enum": ["catalog", "form", "map", "tasks", "dashboard", "rules", "assistant", "cases", "page"]
+            "description": "Thành phần Tầng 2 hiển thị mục này; page là trang gồm nhiều khối của chính gói (ADR 0061); report là mẫu văn bản báo cáo xuất PDF (ADR 0103)",
+            "enum": ["catalog", "form", "map", "tasks", "dashboard", "rules", "assistant", "cases", "page", "report"]
           },
           "config": { "description": "Tệp cấu hình của thành phần", "$ref": "#/$defs/path" },
           "icon": {

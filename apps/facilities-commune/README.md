@@ -22,6 +22,7 @@ forms/               biểu mẫu đăng tin công khai theo contracts/form.sche
 map-layers/          cấu hình thành phần bản đồ (trụ sở tô theo phần vượt) theo contracts/map.schema.json
 dashboards/          cấu hình bảng điều hành (diện tích, hồ sơ, độ ẩm của xã, tổng hợp cho tỉnh) theo
                       contracts/dashboard.schema.json
+reports/             mẫu văn bản báo cáo (rà soát diện tích nhà làm việc) theo contracts/report.schema.json
 assistant/           cấu hình trợ lý hỏi dữ liệu (diện tích của xã, cơ sở được phân công) và hỏi văn bản theo
                      contracts/assistant.schema.json
 knowledge/           văn bản pháp luật cho trợ lý hỏi văn bản theo contracts/knowledge.schema.json
@@ -139,6 +140,15 @@ Khối đọc qua API của lõi ([ADR 0035](../../docs/adr/0035-case-counts-and
 thấy số hồ sơ rà soát (tổng và theo bước) và số hồ sơ kiểm tra kho do luật ngưỡng mở, do workflow-api đếm; số đó là số
 hồ sơ, không phải số lần đo vượt ngưỡng. Mọi người thấy số việc rà soát đang chờ chính mình và độ ẩm mới nhất của từng
 thiết bị của xã.
+
+## Báo cáo rà soát diện tích
+
+Mục menu "Báo cáo rà soát diện tích" (`area-report`, `reports/area-review.yaml`,
+[ADR 0103](../../docs/adr/0103-report-templates.md)) điền số của cả xã từ `area_summary` (được phép, đang dùng, phần
+vượt, dôi dư) và bảng các cơ sở đang dùng từ `facilities` kèm computed field `clear_area_m2` (tổng diện tích thông thủy
+của cơ sở, hàm SQL trong migration `20261208120000_facility_clear_area.sql`), đều bằng vai trò `user` của người xuất.
+Cán bộ chỉ thấy cơ sở được phân công trong bảng, còn số ở đoạn văn tính cho cả xã. Tên xã ở phần đầu lấy từ đơn vị
+của người xuất.
 
 ## Diện tích được phép và phần vượt
 

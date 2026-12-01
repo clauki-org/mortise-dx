@@ -46,12 +46,16 @@
     - name: contact_phone_masked
       definition:
         function: { schema: app_facilities_commune, name: facilities_contact_phone_masked }
+    # Tổng diện tích thông thủy của cơ sở, cho bảng trong mẫu báo cáo (ADR 0103); dòng cơ sở vẫn theo quyền của bảng.
+    - name: clear_area_m2
+      definition:
+        function: { schema: app_facilities_commune, name: facilities_clear_area_m2 }
   select_permissions:
     - role: user
       permission:
         columns: &facility_columns [id, tenant_id, code, name, address, status, latitude, longitude, created_at,
                                     updated_at, custom]
-        computed_fields: &facility_masked [contact_phone_masked]
+        computed_fields: &facility_computed [contact_phone_masked, clear_area_m2]
         filter: &facility_assigned
           _and:
             - &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
@@ -60,10 +64,10 @@
       permission:
         columns: &facility_raw_columns [id, tenant_id, code, name, address, status, latitude, longitude, created_at,
                                         updated_at, custom, contact_phone]
-        computed_fields: *facility_masked
+        computed_fields: *facility_computed
         filter: *tenant
     - role: tenant_admin
-      permission: { columns: *facility_raw_columns, computed_fields: *facility_masked, filter: *tenant }
+      permission: { columns: *facility_raw_columns, computed_fields: *facility_computed, filter: *tenant }
   # Cán bộ phụ trách (user) không sửa số liên hệ: biểu mẫu sửa điền sẵn giá trị đã đọc, mà user chỉ đọc bản che.
   insert_permissions:
     - role: tenant_admin

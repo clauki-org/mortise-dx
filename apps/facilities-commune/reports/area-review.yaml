@@ -1,0 +1,56 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Mẫu "Báo cáo rà soát diện tích nhà làm việc" theo contracts/report.schema.json (ADR 0103); mục `area-report` của
+# app.yaml mở nó. Số của cả xã đọc từ view area_summary (như khối chính của bảng điều hành), bảng từng cơ sở đọc bảng
+# facilities kèm computed field clear_area_m2 (hasura/tables.yaml); cả hai bằng token và vai trò user của người xuất,
+# nên Hasura chỉ trả số của xã trong token. Tên xã ở phần đầu lấy từ đơn vị của người xuất, không ghi ở đây, để mọi
+# xã dùng chung một mẫu. `make check-fast` kiểm chỗ điền và quyền đọc (scripts/check-report-config.py).
+
+title: Báo cáo rà soát diện tích nhà làm việc
+description: >-
+  Số liệu lấy theo quyền của bạn ngay lúc mở trang. Gõ số văn bản, sửa nơi và ngày ban hành nếu cần, xem lại bản
+  dưới đây rồi tải PDF để trình ký.
+file_name: bao-cao-ra-soat-dien-tich
+issuer_above: Ủy ban nhân dân
+number_suffix: /BC-UBND
+kind: Báo cáo
+subject: Kết quả rà soát diện tích nhà làm việc
+recipients: [Ủy ban nhân dân tỉnh]
+sources:
+  - id: summary
+    field: app_facilities_commune_area_summary
+    rows: one
+    fields: [allowed_m2, in_use_m2, excess_m2, surplus_m2]
+  # Chỉ cơ sở đang dùng: phần vượt tính trên các cơ sở này; cơ sở dôi dư có số riêng ở đoạn 3.
+  - id: facilities
+    field: app_facilities_commune_facilities
+    rows: many
+    fields: [code, name, address, clear_area_m2]
+    where: { field: status, equals: in_use }
+    order_by: [{ column: code }]
+body:
+  - paragraph: >-
+      Thực hiện việc rà soát diện tích nhà làm việc so với tiêu chuẩn, định mức sử dụng trụ sở làm việc, đơn vị báo
+      cáo kết quả như sau:
+  - paragraph: >-
+      1. Diện tích nhà làm việc được sử dụng theo tiêu chuẩn, định mức của đơn vị là {summary.allowed_m2} m².
+  - paragraph: >-
+      2. Tổng diện tích đang sử dụng là {summary.in_use_m2} m², vượt định mức {summary.excess_m2} m².
+  - paragraph: >-
+      3. Diện tích của cơ sở dôi dư, tính riêng, không tính vào phần vượt: {summary.surplus_m2} m².
+  - paragraph: "4. Diện tích thông thủy của từng cơ sở đang sử dụng:"
+  - table:
+      source: facilities
+      numbered: true
+      columns:
+        - { field: code, label: Mã cơ sở }
+        - { field: name, label: Tên cơ sở }
+        - { field: address, label: Địa chỉ }
+        - { field: clear_area_m2, label: Diện tích (m²) }
+      empty: Không có cơ sở đang sử dụng nào trong phạm vi người lập báo cáo được xem.
+  - paragraph: >-
+      Bảng trên chỉ gồm cơ sở mà người lập báo cáo được xem; số ở mục 1, 2 và 3 tính cho mọi trụ sở của đơn vị.
+signature:
+  lines: [TM. Ủy ban nhân dân, Chủ tịch]
+copies: [Như trên, "Lưu: VT"]

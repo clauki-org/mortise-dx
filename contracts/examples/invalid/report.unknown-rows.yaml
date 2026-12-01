@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ SAI, phải bị contracts/report.schema.json từ chối: nguồn khai số dòng không phải one hay many, nên thành
+# phần không biết nguồn đó dùng cho chỗ điền hay cho bảng, và không biết khi nào phải chặn tạo PDF.
+
+title: Báo cáo
+file_name: bao-cao
+kind: Báo cáo
+subject: Thử
+recipients: [Cấp trên]
+sources:
+  - { id: summary, field: app_example_totals, rows: some, fields: [total] }
+body:
+  - paragraph: Tổng {summary.total}.
+signature: { lines: [Chủ tịch] }
+copies: ["Lưu: VT"]

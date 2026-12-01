@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bản mô tả thành phần báo cáo theo contracts/component.schema.json; `make check-fast` kiểm tệp này. Mã của thành phần
+# ở platform/web/src/ (ReportPanel.tsx, report.ts, reportPdf.ts, reportFont.ts); luật chỗ điền và quyền theo gói ở
+# scripts/check-report-config.py (ADR 0103). Đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
+
+component: report
+summary: Một mẫu văn bản báo cáo do gói khai, điền số đọc qua Hasura bằng token người xuất, xem trước trên màn hình rồi tải PDF khổ A4 theo thể thức gần với văn bản hành chính để trình ký.
+config_schema: report.schema.json
+example: examples/report.example.yaml
+capabilities:
+  - Phần đầu gồm dòng issuer_above và tên đơn vị của người xuất (đọc từ đơn vị trong token, không khai trong mẫu), quốc hiệu và tiêu ngữ, "Số:" với số người xuất gõ và number_suffix, nơi và ngày ban hành người xuất sửa được (nơi để trống thì in hàng chấm để điền tay); tiếp theo là tên loại (kind), trích yếu (subject) và "Kính gửi:" (recipients).
+  - Mỗi nguồn (sources) đọc một bảng hay view của gói qua GraphQL với vai trò role (bỏ trống là user), các cột fields, lọc một cột bằng một giá trị (where), xếp theo order_by; mọi nguồn luôn đọc lại từ máy chủ khi mở trang.
+  - Đoạn văn (paragraph) có chỗ điền {nguồn.cột} của nguồn một dòng (rows one); bảng (table) hiện cột đã khai của nguồn nhiều dòng (rows many), có thể thêm cột STT (numbered) và dòng tiêu đề (caption).
+  - Số có kiểu số trong phản hồi viết theo kiểu Việt Nam (dấu chấm ngăn nghìn, dấu phẩy thập phân, tối đa ba chữ số thập phân); chữ giữ nguyên.
+  - Không tạo PDF khi có nguồn lỗi (Hasura từ chối, mất mạng), nguồn một dòng không trả đúng một dòng, ô của chỗ điền trống, hay nguồn nhiều dòng vượt limit; trang nêu nguồn nào, vì sao, và bản xem trước không hiện.
+  - Nguồn nhiều dòng không có dòng nào thì bảng thay bằng câu empty của mẫu, vẫn tạo được PDF.
+  - Bản xem trước và tệp PDF dựng từ cùng một văn bản đã điền, nên số trên PDF đúng bằng số trên màn hình; nút "Tải PDF" không đọc lại nguồn.
+  - PDF khổ A4, lề trên 20 mm, dưới 20 mm, trái 30 mm, phải 15 mm, chữ nội dung cỡ 14, bằng phông Be Vietnam Pro đóng gói cùng giao diện; chỗ ký (signature) bên phải và "Nơi nhận" (copies) bên trái ở cuối văn bản.
+limits:
+  - Không xuất Word (.docx); không ký số; không lưu bản đã xuất hay cấp số văn bản trên máy chủ.
+  - Không cộng, đếm hay tính trên trình duyệt; mọi con số là một cột hay computed field do gói tính sẵn, như bảng điều hành.
+  - Phông là Be Vietnam Pro, không phải Times New Roman mà thể thức văn bản hành chính dùng; cỡ chữ, lề theo thể thức nhưng bố cục chỉ gần đúng.
+  - Số mà Hasura trả dạng chữ (numeric khi bật HASURA_GRAPHQL_STRINGIFY_NUMERIC_TYPES) in nguyên văn, không đổi sang kiểu Việt Nam.
+  - Một mẫu là một mục menu; không chọn kỳ, không lọc theo người xuất ngoài quyền Hasura, không có ảnh hay chữ ký ảnh.
+  - Cấu hình không cấp và không giới hạn quyền; người xuất thấy số nào do quyền Hasura của bảng và vai trò quyết định.

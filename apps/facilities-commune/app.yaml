@@ -112,6 +112,13 @@ menu:
     component: dashboard
     config: dashboards/overview.yaml
     icon: chart
+  # Mẫu văn bản báo cáo (ADR 0103): số lấy qua Hasura bằng token người xuất, xem trước rồi tải PDF để trình ký. Không
+  # khai roles: mọi tài khoản của xã có vai trò user, vai trò mà hai nguồn của mẫu đọc.
+  - id: area-report
+    label: Báo cáo rà soát diện tích
+    component: report
+    config: reports/area-review.yaml
+    icon: document
 blocks:
   - id: summary
     label: Diện tích nhà làm việc
