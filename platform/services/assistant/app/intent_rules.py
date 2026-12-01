@@ -91,10 +91,36 @@ def _stop(kind: str, code: str, choices: tuple[Pin, ...] = ()) -> Decision:
 
 
 def broadening(question: str, unit_noun: str | None) -> bool:
-    """Câu hỏi có từ mở rộng (luật W1): "tất cả", "toàn bộ", hay "toàn", "cả" đi liền từ gọi đơn vị."""
+    """Chữ có từ mở rộng: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền từ gọi đơn vị. Luật X3 dùng cho lời
+    giải thích của mô hình; luật W1 xét câu hỏi bằng `asks_whole_unit`, hẹp hơn."""
     text = fold(question)
     noun = re.escape(fold(unit_noun or "đơn vị"))
     return re.search(rf"\b(tat ca|toan bo|(toan|ca) {noun})\b", text) is not None
+
+
+# Người hỏi tự thu hẹp về phần của mình ("tôi phụ trách", "của tôi", "giao cho tôi", "mình được giao"), đã
+# bỏ dấu. "xã mình" không thuộc đây: "mình" đứng sau từ gọi đơn vị là cả đơn vị.
+_OWN_SHARE = r"(toi|minh) (phu trach|quan ly|duoc giao)|cua (toi|minh)|giao cho (toi|minh)"
+
+
+def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
+    """Câu hỏi đòi cả đơn vị (luật W1): từ mở rộng đi liền từ gọi đơn vị ("toàn xã", "cả xã", "tất cả
+    các xã"), hay "tất cả", "toàn bộ" cùng một cụm chỉ cả đơn vị ("của xã", "trong xã", "xã mình") khi câu
+    không tự thu hẹp về phần của người hỏi. "Liệt kê tất cả cơ sở tôi phụ trách" đã rõ là phần được
+    giao: hỏi lại câu đó là từ chối nhầm, còn câu trả lời vẫn mở đầu bằng dòng "không phải toàn xã" do mã
+    viết.
+
+    Lời giải thích của mô hình (luật X3, explain_check.py) vẫn xét bằng `broadening`, rộng hơn: ở đó thừa
+    một chữ "tất cả" là đủ để bỏ đoạn."""
+    text = fold(question)
+    noun = re.escape(fold(unit_noun or "đơn vị"))
+    if re.search(rf"\b(tat ca|toan bo|toan|ca) (cac )?{noun}\b", text):
+        return True
+    if re.search(rf"\b({_OWN_SHARE})\b", text):
+        return False
+    broad = re.search(r"\b(tat ca|toan bo)\b", text)
+    whole = re.search(rf"\b((cua|trong|thuoc) {noun}|{noun} (minh|nay|ta|nha))\b", text)
+    return broad is not None and whole is not None
 
 
 def sub_units(question: str, unit_noun: str | None, units: Units) -> bool:
@@ -208,7 +234,7 @@ def decide(
     if plan is None:
         return _stop("K1", "R1", tuple(Pin(rowset=r) for r in offered)) if offered else _stop("K2", "R1")
     pinned_rowset = pin is not None and pin.rowset is not None
-    if rowset == "assigned_to_me" and not pinned_rowset and broadening(question, package.unit_noun):
+    if rowset == "assigned_to_me" and not pinned_rowset and asks_whole_unit(question, package.unit_noun):
         return _stop("K1", "W1", tuple(Pin(rowset=r) for r in offered))
     # W2: hỏi các đơn vị cấp dưới mà tập dòng không phải của chúng; không bao giờ trả số của chính đơn vị
     # người hỏi thay cho số của các đơn vị con.

@@ -11,7 +11,7 @@ import itertools
 import pytest
 
 from app.intent_fit import fold
-from app.intent_rules import Pin, broadening, decide, differs
+from app.intent_rules import Pin, asks_whole_unit, broadening, decide, differs
 from app.semantic_view import ROWSETS, UNKNOWN_ROWSET
 from tests.intent_cases import EXAMPLE, FACILITIES, NO_TIME, PROVINCE, ROLES, UNITS, intent
 
@@ -118,19 +118,54 @@ def test_r2_unknown_rowset_is_k1_only_when_ambiguous():
     assert (single.kind, single.plan.rowset) == ("answer", "whole_unit")
 
 
-def test_w1_broadening_words_with_assigned_rows_is_k1():
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Cơ sở của cả xã",
+        "TOÀN XÃ có mấy cơ sở",
+        "Liệt kê tất cả cơ sở của xã",
+        "Cho tôi danh sách toàn bộ trụ sở của xã mình",
+        "Tất cả cơ sở trong xã",
+        # Từ mở rộng đi liền từ gọi đơn vị thắng cụm thu hẹp: câu tự mâu thuẫn thì hỏi lại.
+        "Tất cả cơ sở của toàn xã mà tôi phụ trách",
+    ],
+)
+def test_w1_whole_unit_question_with_assigned_rows_is_k1(question):
     mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
-    assert run(USER, mine, "Liệt kê tất cả cơ sở tôi phụ trách").codes == ("W1",)
-    assert run(USER, mine, "Cơ sở của cả xã").codes == ("W1",)
-    assert run(USER, mine, "Các cơ sở giao cho tôi").codes == ("A1",)
-    # Người hỏi đã bấm "chỉ các cơ sở giao cho bạn": không hỏi lại lần nữa.
-    pinned = run(USER, mine, "Liệt kê tất cả cơ sở", pin=Pin(rowset="assigned_to_me"))
+    assert run(USER, mine, question).codes == ("W1",)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        # Lượt soát bộ câu đo (#315): "tất cả" ở đây bổ nghĩa cho phần được giao, không cho cả xã.
+        "Liệt kê tất cả cơ sở tôi phụ trách",
+        "Toàn bộ cơ sở của tôi",
+        "Tất cả cơ sở của xã giao cho tôi",
+        "Các cơ sở giao cho tôi",
+        # "Tất cả" mà không có cụm chỉ cả đơn vị: trả lời, dòng phạm vi nói rõ "không phải toàn xã".
+        "Liệt kê tất cả cơ sở",
+    ],
+)
+def test_w1_question_narrowed_to_asker_is_answered(question):
+    mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
+    assert run(USER, mine, question).codes == ("A1",)
+
+
+def test_w1_skipped_after_rowset_pin():
+    # Người hỏi đã bấm "chỉ các cơ sở giao cho bạn": không hỏi lại lần nữa, dù câu vẫn nói cả xã.
+    mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
+    pinned = run(USER, mine, "Liệt kê tất cả cơ sở của xã", pin=Pin(rowset="assigned_to_me"))
     assert pinned.codes == ("A1", "A3")
 
 
 def test_broadening_folds_accents_and_unit_noun():
+    # Bộ từ của luật X3 vẫn rộng: lời giải thích có "tất cả cơ sở" khi chỉ đọc phần được giao là sai.
     assert broadening("TOÀN XÃ có mấy cơ sở", "xã")
     assert broadening("tat ca co so", "xã")
+    assert broadening("tất cả cơ sở tôi phụ trách", "xã")
+    assert asks_whole_unit("TOÀN ĐƠN VỊ có mấy cơ sở", None)
+    assert not asks_whole_unit("toàn văn quy định của xã", "xã")
     assert not broadening("cơ sở của tôi", "xã")
     assert not broadening("toàn văn quy định", "xã")
 

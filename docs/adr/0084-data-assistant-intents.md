@@ -145,8 +145,8 @@ Cách đọc các luật khi làm:
   khoảng thời gian sai.
 - R1 và R2 xét mọi thực thể ứng viên: thực thể mô hình chọn, cộng thực thể khác cùng mã số đo nhận đủ điều kiện lọc
   (ứng viên của A2). `rowset` là `unknown` mà các ứng viên chỉ phục vụ một tập dòng cho người hỏi thì dùng tập đó.
-- W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun`. Người hỏi đã bấm nút chọn tập
-  dòng (A3) thì không xét W1.
+- W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun` (thu hẹp ở bổ sung
+  2026-12-02). Người hỏi đã bấm nút chọn tập dòng (A3) thì không xét W1.
 - Vai trò chạy câu là vai trò đầu tiên theo thứ tự tên có thực thể phục vụ đúng tập dòng; dòng phạm vi ghi tập dòng của
   vai trò đó và số dòng thật, không ghi tập dòng mô hình dịch ra. Từ gọi đơn vị của người hỏi trong dòng phạm vi là
   `unit_noun` chỉ khi tên đơn vị bắt đầu bằng từ đó, không thì "đơn vị": người ở tỉnh không đọc "toàn xã".
@@ -232,3 +232,21 @@ Cho tới bước 5, mục menu có khối `data` chạy như ADR 0027, 0034.
 - Dạng schema ý định gửi hai nhà cung cấp mới kiểm bằng kiểm thử đơn vị (thân yêu cầu), chưa chạy với mô hình thật.
 - Mọi người đăng nhập đọc được lớp ngữ nghĩa của gói đang bật ở đơn vị mình qua GraphQL: đó là cấu trúc của gói, cùng
   loại với cấu hình mục menu.
+
+## Bổ sung 2026-12-02: W1 chỉ xét câu đòi cả đơn vị
+
+Lượt soát bộ câu đo theo vai trò (#315) thấy W1 hỏi lại "Liệt kê tất cả cơ sở tôi phụ trách": "tất cả" đứng ở bất cứ
+đâu là đủ, dù câu đã tự thu hẹp về phần được giao và ý định `assigned_to_me` là đúng ý. Đó là một lần từ chối nhầm.
+
+W1 nay xét câu hỏi bằng `asks_whole_unit` (`platform/services/assistant/app/intent_rules.py`), so trên chữ đã bỏ dấu:
+
+- Từ mở rộng đi liền từ gọi đơn vị ("toàn xã", "cả xã", "toàn bộ xã", "tất cả các xã") luôn là câu đòi cả đơn vị.
+- Không có cụm đó mà câu tự thu hẹp về phần của người hỏi ("tôi phụ trách", "mình quản lý", "của tôi", "giao cho
+  tôi") thì không xét W1.
+- Còn lại, "tất cả" hay "toàn bộ" chỉ tính khi câu có cụm chỉ cả đơn vị: "của xã", "trong xã", "thuộc xã", "xã mình",
+  "xã này". "Liệt kê tất cả cơ sở" không có cụm nào nên được trả lời; dòng phạm vi vẫn nói "không phải toàn xã".
+
+Hai bên cùng có mặt ("tất cả cơ sở của toàn xã mà tôi phụ trách") thì cụm đi liền từ gọi đơn vị thắng: câu tự mâu
+thuẫn thì hỏi lại, không đoán. Luật X3 của lời giải thích ([ADR 0100](0100-verified-data-explanation.md)) giữ bộ từ cũ,
+rộng hơn: ở đó một chữ "tất cả" khi chỉ đọc phần được giao đã đủ để bỏ đoạn, vì đoạn đó là chữ của mô hình chứ không
+phải câu người hỏi gõ.
