@@ -61,6 +61,7 @@ test("quản trị tỉnh đổi phân cấp của một xã: hồ sơ lập sau
     expect(await savedRole(request), "dòng gốc của xã Thanh Nam đang đúng mặc định").toBe("manager");
     instances.push(await review(request, uniqueTitle("Rà soát trước khi đổi")));
 
+    await page.goto("/");
     await signIn(page, ADMIN);
     // Mục hiện khi Hasura trả dòng cho quản trị tỉnh; chờ nó trước, không thì openMenuItem đi tìm ở ô chuyển app.
     await expect(sidebar(page).getByRole("link", { name: "Phân cấp thẩm quyền" })).toBeVisible();
