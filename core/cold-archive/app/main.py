@@ -4,10 +4,15 @@
 # Công cụ kho lạnh của người vận hành (dịch vụ cold-archive, profile tools trong compose.yaml; ADR 0014):
 #   archive --before <ngày hay thời điểm ISO>   xuất nhật ký cũ hơn mốc sang kho lạnh (make archive)
 #   query "<SQL>"                               truy vấn bảng ảo audit_all bằng DuckDB (make cold-query)
-#   verify [--anchor <id>:<băm>]                tính lại chuỗi băm của mọi đoạn từ tệp (make cold-verify)
+#   verify [--anchor <id>:<băm>]                kiểm băm mọi đoạn nhật ký và mọi tệp xuất (make cold-verify)
+#   run [--audit-days N] [--closed-days N] [--readings-days N]
+#                                               một lần chạy đủ ba nguồn, ghi core.cold_runs (make cold-run)
+#   schedule                                    chạy mỗi đêm lúc COLD_SCHEDULE_AT (dịch vụ cold-scheduler)
 # Không có route qua cổng: tệp kho lạnh chứa giá trị trước và sau của mọi tenant.
 
 import argparse
+import json
+import logging
 import re
 import sys
 from datetime import UTC, datetime
@@ -16,7 +21,7 @@ import duckdb
 import pg8000
 from botocore.exceptions import BotoCoreError, ClientError
 
-from . import config, query, stores
+from . import config, query, query_more, run, stores
 from .archive import Busy, Mismatch, archive
 from .verify import verify
 
@@ -42,21 +47,45 @@ def anchor_of(text: str) -> tuple[int, bytes]:
     return int(found[1]), bytes.fromhex(found[2])
 
 
+def scheduled(args: argparse.Namespace, settings: config.Settings) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    if args.command == "schedule":
+        return run.schedule(settings)
+    days = {name: getattr(args, name) for name in ("audit", "closed", "readings")}
+    if any(value is not None and value < 0 for value in days.values()):
+        raise SystemExit("Số ngày phải không âm.")
+    try:
+        ok, report = run.run_once(settings, "manual", days)
+    except Busy as error:
+        raise SystemExit(f"Không chạy: {error}.") from error
+    except (pg8000.exceptions.DatabaseError, pg8000.exceptions.InterfaceError) as error:
+        raise SystemExit(f"PostgreSQL báo lỗi ({error}); kiểm tra `make ps`.") from error
+    for entry in report:
+        print(json.dumps(entry, ensure_ascii=False))
+    return 0 if ok else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="cold-archive", description="Kho lạnh của nhật ký thay đổi")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("archive").add_argument("--before", required=True)
     commands.add_parser("query").add_argument("sql")
     commands.add_parser("verify").add_argument("--anchor")
+    once = commands.add_parser("run")
+    for name in ("audit", "closed", "readings"):
+        once.add_argument(f"--{name}-days", type=int, dest=name)
+    commands.add_parser("schedule")
     args = parser.parse_args()
 
     settings = config.load()
+    if args.command in ("run", "schedule"):
+        return scheduled(args, settings)
     pg = stores.postgres(settings)
     duck = stores.duck(settings)
     if args.command == "archive":
         stores.ensure_bucket(settings)
         try:
-            print(archive(pg, duck, settings.bucket, cutoff(args.before)))
+            print(archive(pg, duck, settings.bucket, cutoff(args.before))[1])
         except (Mismatch, Busy) as error:
             raise SystemExit(f"Không ghi nhận đoạn: {error}.") from error
         except duckdb.Error as error:
@@ -81,6 +110,7 @@ def main() -> int:
         print(summary)
         return 0
     query.define(pg, duck, settings.bucket)
+    query_more.define(pg, duck, settings, args.sql)
     print(query.run(duck, args.sql))
     return 0
 

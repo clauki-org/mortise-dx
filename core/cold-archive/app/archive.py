@@ -73,7 +73,8 @@ def check(pg: pg8000.native.Connection, first_prev: bytes, first_id: int, last_i
 
 def archive(
     pg: pg8000.native.Connection, duck: duckdb.DuckDBPyConnection, bucket: str, before: datetime
-) -> str:
+) -> tuple[int, str]:
+    """(số dòng đã lưu trữ và xóa, thông báo cho người vận hành)."""
     # Khóa advisory của phiên: hai lần archive cùng lúc sẽ ghi đè tệp của nhau rồi một lần chết vì ràng buộc
     # của bảng đoạn. Khóa riêng, cùng cách đặt tên với khóa ghi nhật ký của ADR 0009 nhưng khác khóa đó.
     if not pg.run("SELECT pg_try_advisory_lock(hashtext('core.audit_segments'))")[0][0]:
@@ -83,7 +84,7 @@ def archive(
         "SELECT min(id), max(id) FROM core.audit_log WHERE id > :a AND at < :b", a=after_id, b=before
     )[0]
     if span[1] is None:
-        return f"Không có dòng nhật ký nào cũ hơn {before.isoformat()} chưa lưu trữ."
+        return 0, f"Không có dòng nhật ký nào cũ hơn {before.isoformat()} chưa lưu trữ."
     first_id = pg.run("SELECT min(id) FROM core.audit_log WHERE id > :a", a=after_id)[0][0]
     last_id = span[1]
     path = f"s3://{bucket}/{object_key(first_id, last_id)}"
@@ -121,7 +122,7 @@ def archive(
     except Exception:
         pg.run("ROLLBACK")
         raise
-    return (
+    return count, (
         f"Đã lưu trữ {count} dòng nhật ký ({first_id}–{last_id}) vào {path}; băm từng dòng khớp; "
         f"đã xóa {purged} dòng khỏi CSDL."
     )
