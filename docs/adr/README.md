@@ -112,6 +112,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0089](0089-audit-log-screen-and-verification.md) | Màn hình nhật ký thay đổi cho quản trị đơn vị, kiểm chuỗi băm và niêm phong qua workflow-api | Đề xuất |
 | [0090](0090-installable-web-app.md) | Cài giao diện lên màn hình chính: manifest do nginx dựng từ `branding.json`, service worker chỉ cho trang mất kết nối | Đề xuất |
 | [0091](0091-assistant-monitoring-screen.md) | Màn hình giám sát trợ lý: bảng lượt chạy không có câu hỏi hay câu trả lời, mã lý do là danh sách đóng | Đề xuất |
+| [0093](0093-full-text-search.md) | Tìm toàn văn chung: chỉ mục PostgreSQL bỏ dấu trên bảng gói khai, hàm tìm qua Hasura theo quyền của bảng | Đề xuất |
 
 ## Quyết định còn mở
 

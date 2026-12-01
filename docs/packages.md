@@ -26,6 +26,10 @@ Tóm tắt cách các tệp của một gói nối với nhau, cho người vi�
 - Gói có trợ lý hỏi dữ liệu khai lớp ngữ nghĩa ở `semantics` (`contracts/semantics.schema.json`,
   [ADR 0084](adr/0084-data-assistant-intents.md)): thực thể, số đo, chiều lọc và tập dòng mỗi vai trò nhận. Vai trò chỉ
   được khai hỏi điều mà quyền đọc Hasura của nó cho; `make check-fast` đối chiếu.
+- Danh mục muốn hiện trong ô tìm chung khai `global_search` (cột kiểu chữ được tìm, `subtitle`), migration của gói
+  gọi `platform.search_attach('<lược đồ>.<bảng>', ARRAY[<cùng các cột>])`, và `hasura/` đăng ký hàm `<bảng>_search`
+  với `session_argument: hasura_session` ([ADR 0093](adr/0093-full-text-search.md)). Mọi vai trò đọc được bảng phải
+  đọc được mọi cột tìm; `make check-fast` đối chiếu cả ba chỗ.
 - Quy trình là tệp BPMN khai ở `workflows`. Biểu mẫu (`submit.process`) và nút trên chi tiết danh mục
   (`detail.actions[].process`) khởi tạo quy trình bằng khóa của nó trong tệp BPMN của chính gói.
 

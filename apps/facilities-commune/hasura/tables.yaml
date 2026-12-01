@@ -434,3 +434,9 @@
   select_permissions:
     - role: manager
       permission: { columns: [tenant_id, case_id, due_at, label], filter: *tenant }
+
+# Hàm tìm toàn văn trên cơ sở (ADR 0093), do migration 20261206130100_facility_search.sql sinh. Hàm trả kiểu dòng của
+# bảng facilities nên Hasura áp quyền đọc của bảng ở trên (user chỉ thấy cơ sở được phân công); phiên của token để
+# hàm lọc tenant trước khi Hasura đặt giới hạn số dòng.
+- function: { schema: app_facilities_commune, name: facilities_search }
+  configuration: { session_argument: hasura_session }

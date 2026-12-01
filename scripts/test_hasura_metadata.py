@@ -30,5 +30,27 @@ class InstalledTest(unittest.TestCase):
         self.assertEqual(metadata.installed_folders({("core", "tenants"): {}}), [])
 
 
+class PackageFunctionTest(unittest.TestCase):
+    def test_package_declares_its_search_function(self):
+        # Hàm tìm toàn văn của gói (ADR 0093) khai trong tệp của gói, cùng lược đồ với bảng.
+        functions = metadata.load_functions(metadata.declaration_files(("apps/facilities-commune/hasura",)))
+        self.assertIn(("app_facilities_commune", "facilities_search"), functions)
+        self.assertEqual(metadata.lint_functions(functions), [])
+
+    def test_untrack_drops_functions_before_tables(self):
+        # Hàm trả kiểu dòng của bảng: bỏ bảng trước thì Hasura từ chối cả lô, gói gỡ dở.
+        sent = []
+        original, metadata.call = metadata.call, sent.append
+        try:
+            key = ("app_x", "items")
+            metadata.untrack(
+                {key: {}}, {key: {}}, {("app_x", "items_search"): {}}, {("app_x", "items_search"): {}}
+            )
+        finally:
+            metadata.call = original
+        types = [action["type"] for action in sent[0]["args"]]
+        self.assertEqual(types, ["pg_untrack_function", "pg_untrack_table"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

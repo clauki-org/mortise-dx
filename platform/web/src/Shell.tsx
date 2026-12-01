@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, chuông thông báo, đơn vị và người dùng, thêm Passkey khi
-// đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
+// Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, ô tìm kiếm chung (ADR 0093), chuông thông báo, đơn vị và
+// người dùng, thêm Passkey khi đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
 // bề rộng. Thanh bên có ô chuyển app ở trên cùng rồi chỉ menu của app đang hiện, chia nhóm theo loại (ADR 0078). Dưới
 // cỡ `sm` thanh bên thu vào nút mở menu; các nút tài khoản (cài đặt thông báo, Passkey, đăng xuất) chuyển xuống cuối
 // thanh bên.
@@ -35,6 +35,7 @@ import { usePackageMenu } from "./PackagePage";
 import { canDraft } from "./packageDraft";
 import { addPasskey, canAddPasskey } from "./passkey";
 import { unsubscribePush } from "./pushClient";
+import { SearchBox, SearchLink } from "./SearchBox";
 import { useSession } from "./session";
 import { TenantInfo } from "./TenantInfo";
 
@@ -198,6 +199,12 @@ export function Shell() {
           </Group>
           {/* Đơn vị và người dùng hiện ở mọi bề rộng: cùng máy có thể đăng nhập nhiều đơn vị, nhìn nhầm là ghi nhầm. */}
           <Group wrap="nowrap" gap="xs" miw={0}>
+            <Group visibleFrom="md">
+              <SearchBox />
+            </Group>
+            <Group hiddenFrom="md">
+              <SearchLink />
+            </Group>
             {/* Chuông ở mọi bề rộng: việc mới phải thấy được cả trên điện thoại (ADR 0073). */}
             <NotificationBell items={packages.items} />
             <TenantInfo username={user.profile.preferred_username} />

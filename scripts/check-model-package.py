@@ -58,6 +58,9 @@ def hasura_entries(package: str) -> dict[str, dict]:
     entries = {}
     for path in sorted(glob.glob(os.path.join(package, "hasura", "*.yaml"))):
         for entry in read_yaml(path) or []:
+            # Hàm tìm toàn văn (ADR 0093) không phải bảng; quyền của nó là quyền đọc của bảng kết quả.
+            if "function" in entry:
+                continue
             entries[f"{entry['table']['schema']}.{entry['table']['name']}"] = entry
     return entries
 

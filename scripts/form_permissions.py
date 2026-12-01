@@ -61,6 +61,9 @@ def tables_of(paths: list[str]) -> dict[str, dict]:
         if not isinstance(entries, list):
             raise ValueError(f"{path}: cần một danh sách bảng (- table: ...)")
         for index, entry in enumerate(entries, 1):
+            # Hàm (ADR 0080, 0093) không phải bảng; scripts/hasura-metadata.py kiểm dạng của nó.
+            if isinstance(entry, dict) and "function" in entry:
+                continue
             problem = _entry_problem(entry)
             if problem:
                 raise ValueError(f"{path}: mục {index}: {problem}; sửa theo dạng của core/hasura/tables.yaml")

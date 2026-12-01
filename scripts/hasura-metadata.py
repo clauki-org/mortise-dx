@@ -15,7 +15,8 @@
 # gói chỉ được khai bảng trong lược đồ của gói (database.schema trong app.yaml).
 # Trước đây seed chỉ tạo quyền, nên quyền đã có mà sai thì giữ nguyên và không ai biết.
 # Hàm (mục `function`, ADR 0080) cũng được quản lý: apply đăng ký và sửa cấu hình, check báo lệch, lint đòi
-# hàm nhận phiên của token (session_argument) để tự lọc tenant. Chỉ tệp của lõi và Tầng 2 được khai hàm.
+# hàm nhận phiên của token (session_argument) để tự lọc tenant. Tệp của gói chỉ khai hàm trong lược đồ của gói
+# (hàm tìm toàn văn do platform.search_attach sinh, ADR 0093); untrack bỏ đăng ký hàm trước bảng.
 
 import glob
 import json
@@ -77,16 +78,19 @@ def load(files: list[str]) -> dict[tuple[str, str], dict]:
 
 
 def load_functions(files: list[str]) -> dict[tuple[str, str], dict]:
-    """Hàm khai trong tệp, theo (lược đồ, tên). Tệp của gói không được khai hàm."""
+    """Hàm khai trong tệp, theo (lược đồ, tên). Tệp của gói chỉ khai hàm trong lược đồ của gói."""
     functions: dict[tuple[str, str], dict] = {}
     for path in files:
+        schema = package_schema(path)
         with open(path, encoding="utf-8") as file:
             for entry in yaml.safe_load(file) or []:
                 if "function" not in entry:
                     continue
-                if package_schema(path) is not None:
+                # Như bảng: hàm của lõi khai trong tệp gói thì gỡ gói sẽ bỏ đăng ký hàm của lõi.
+                if schema is not None and entry["function"]["schema"] != schema:
                     raise SystemExit(
-                        f"{path}: gói chưa được khai hàm; chỉ core/hasura và platform/schema/hasura"
+                        f"{path}: hàm {entry['function']['schema']}.{entry['function']['name']} nằm ngoài"
+                        f" lược đồ của gói ({schema}, theo app.yaml)"
                     )
                 extra = entry.keys() - FUNCTION_KEYS
                 if extra:
@@ -331,10 +335,15 @@ def installed_packages(current: dict) -> list[str]:
     return [f for folder in installed_folders(current) for f in declaration_files((folder,))]
 
 
-def untrack(declared: dict, current: dict) -> int:
-    # cascade: quan hệ và quyền trên bảng đi theo, không cần liệt kê lại. Bảng chưa đăng ký thì bỏ qua, để gỡ
-    # lại một gói đã gỡ không lỗi.
+def untrack(declared: dict, current: dict, functions: dict, tracked: dict) -> int:
+    # Hàm trả kiểu dòng của bảng nên bỏ đăng ký trước bảng. cascade: quan hệ và quyền trên bảng đi theo, không
+    # cần liệt kê lại. Bảng, hàm chưa đăng ký thì bỏ qua, để gỡ lại một gói đã gỡ không lỗi.
     actions = [
+        {"type": "pg_untrack_function", "args": {"source": "default", "function": {"schema": s, "name": n}}}
+        for (s, n) in functions
+        if (s, n) in tracked
+    ]
+    actions += [
         {
             "type": "pg_untrack_table",
             "args": {"source": "default", "table": {"schema": s, "name": n}, "cascade": True},
@@ -344,7 +353,7 @@ def untrack(declared: dict, current: dict) -> int:
     ]
     if actions:
         call({"type": "bulk", "args": actions})
-    print(f"hasura: đã bỏ đăng ký {len(actions)} bảng")
+    print(f"hasura: đã bỏ đăng ký {len(actions)} bảng và hàm")
     return 0
 
 
@@ -372,15 +381,17 @@ def main() -> int:
         if not files:
             print("untrack cần tệp khai báo của gói, để không bỏ đăng ký bảng của lõi.", file=sys.stderr)
             return 2
-        return untrack(load(files), current)
+        return untrack(load(files), current, load_functions(files), running_functions(source))
     paths = files or declaration_files(DECLARATIONS) + installed_packages(current)
     declared = load(paths)
     actions, drift = plan(declared, current)
-    # Hàm đăng ký sau bảng: Hasura chỉ nhận hàm khi bảng kết quả đã đăng ký. Gọi với tệp của gói thì không xét
-    # hàm, để cài một gói không báo lệch hàm của lõi.
-    if not files:
-        function_actions, function_drift = function_plan(load_functions(paths), running_functions(source))
-        actions, drift = actions + function_actions, drift + function_drift
+    # Hàm đăng ký sau bảng: Hasura chỉ nhận hàm khi bảng kết quả đã đăng ký. Gọi với tệp của gói thì chỉ xét
+    # hàm của các tệp đó, để cài một gói không báo lệch hàm của lõi.
+    functions, tracked = load_functions(paths), running_functions(source)
+    if files:
+        tracked = {key: value for key, value in tracked.items() if key in functions}
+    function_actions, function_drift = function_plan(functions, tracked)
+    actions, drift = actions + function_actions, drift + function_drift
     if mode == "check":
         print("\n".join(drift), file=sys.stderr)
         return 1 if drift else 0

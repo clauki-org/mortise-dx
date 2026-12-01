@@ -25,6 +25,7 @@ import { NoticeOpen } from "./NoticeOpen";
 import { NotificationSettingsPage } from "./NotificationSettingsPage";
 import { PackageDraftPage } from "./PackageDraftPage";
 import { PackagePage } from "./PackagePage";
+import { SearchPage } from "./SearchPage";
 import { Shell } from "./Shell";
 import { ErrorNotice } from "./States";
 import { type Session, SessionContext } from "./session";
@@ -74,6 +75,8 @@ const createRouter = () =>
             // Email và thông báo đẩy (ADR 0085): trang cài đặt của từng người, và đích của liên kết trong thư và tin đẩy.
             { path: "notification-settings", element: <NotificationSettingsPage /> },
             { path: "notices/:noticeId", element: <NoticeOpen /> },
+            // Kết quả của ô tìm kiếm chung trên thanh trên cùng (ADR 0093), ngoài apps/ vì gom nhiều gói.
+            { path: "search", element: <SearchPage /> },
             // Mục menu của gói; phần đường dẫn sau mục do thành phần của mục tự đọc (ví dụ dòng chi tiết của danh mục).
             { path: "apps/:app/:item/*", element: <PackagePage /> },
             { path: "*", element: <NotFound /> },

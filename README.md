@@ -66,6 +66,7 @@ năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ
 | Định danh, đăng nhập một lần (Keycloak, OIDC), OTP cho người duyệt, Passkey theo tenant | Đã chạy | `make smoke`, `make e2e` (`passkey.spec.ts`) |
 | Cổng API duy nhất (APISIX): không token hay token giả bị chặn, giới hạn tần suất | Đã chạy | `make smoke` |
 | Dữ liệu có cấu trúc: PostgreSQL, API GraphQL tự sinh (Hasura CE), quyền theo dòng lọc theo tenant | Đã chạy | `make smoke`, `make check-fast` (mọi quyền lọc theo tenant) |
+| Cỗ máy đánh chỉ mục toàn văn: chỉ mục toàn văn của PostgreSQL trên bảng gói khai, gõ không dấu vẫn khớp; ô tìm chung trên thanh trên cùng chỉ trả dòng người hỏi được xem, theo quyền Hasura của chính bảng ([ADR 0093](docs/adr/0093-full-text-search.md)). Chưa tìm trong bảng con, hồ sơ quy trình và nội dung tệp | Một phần | `make check-fast` (cột tìm khớp chỉ mục và quyền đọc của mọi vai trò), `make e2e` (`search.spec.ts`) |
 | Dữ liệu phi cấu trúc: tệp qua `/v1/files` (SeaweedFS), quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR bị từ chối), `make e2e` (`documents.spec.ts`) |
 | Động cơ quy trình: BPMN (Flowable sau workflow-api), cách ly tenant, vai trò, bốn mắt, bảng phân cấp thẩm quyền | Đã chạy | `make smoke`, `make test`, `make e2e` (`tasks.spec.ts`) |
 | Ít nhất một ứng dụng có giao diện ở Tầng 2 | Đã chạy | `make e2e`, `make web-check` |

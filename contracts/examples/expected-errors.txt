@@ -44,6 +44,7 @@ catalog.documents-column-not-identifier.yaml	$.detail.documents.via	'item_id } x
 catalog.duplicate-column.yaml	$.list.columns	['name', 'name'] has non-unique elements
 catalog.empty-choices.yaml	$.fields[0].choices	[] should be non-empty
 catalog.field-path-too-deep.yaml	$.fields[1].name	'category.group.name' does not match '^[A-Za-z_][A-Za-z0-9_]*(\\\\.[A-Za-z_][A-Za-z0-9_]*)?$'
+catalog.global-search-no-columns.yaml	$.global_search.columns	[] should be non-empty
 catalog.missing-source.yaml	$	'source' is a required property
 catalog.no-columns.yaml	$.list.columns	[] should be non-empty
 catalog.no-fields.yaml	$.fields	[] should be non-empty

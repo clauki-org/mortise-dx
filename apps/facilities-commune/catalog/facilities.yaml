@@ -34,6 +34,11 @@ list:
   columns: [code, name, address, status]
   search: [code, name, address]
   filters: [status]
+# Ô tìm kiếm chung trên thanh trên cùng (ADR 0093): tìm không dấu trong mã, tên, địa chỉ; chỉ mục do migration
+# 20261206130100_facility_search.sql gắn với đúng ba cột này. Người xem chỉ thấy cơ sở mà quyền đọc của mình cho.
+global_search:
+  columns: [code, name, address]
+  subtitle: address
 # Kiểu mặc định của danh sách; khai ra để quản trị org đổi được kiểu ở chế độ Chỉnh sửa (ADR 0070), vì ghi đè chỉ đổi
 # khóa variant mà cấu hình của gói đã có.
 variant: table
