@@ -21,6 +21,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - **Mô hình dữ liệu khai báo:** `model.yaml` trong gói, `make model-gen` sinh migration, quyền Hasura theo mẫu đã review,
   danh mục và biểu mẫu; bộ kiểm độc lập chạy trong `make check-fast`; gói mẫu `equipment-register`
   ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
+- Thông báo qua email và thông báo đẩy của trình duyệt (Web Push): mỗi người bật, tắt ở trang "Cài đặt thông báo"
+  (mở từ chuông); thư và tin đẩy chỉ có tên việc và liên kết. SMTP và khóa VAPID trong `.env` (`make env`), hộp thư
+  demo Mailpit bằng `make mail-up` ([ADR 0085](docs/adr/0085-email-and-web-push-notifications.md)).
 
 ## [1.1.0] - 2026-11-30
 

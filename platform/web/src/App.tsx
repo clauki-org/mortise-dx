@@ -20,6 +20,8 @@ import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
 import { LoginPolicyPage } from "./LoginPolicyPage";
+import { NoticeOpen } from "./NoticeOpen";
+import { NotificationSettingsPage } from "./NotificationSettingsPage";
 import { PackageDraftPage } from "./PackageDraftPage";
 import { PackagePage } from "./PackagePage";
 import { Shell } from "./Shell";
@@ -66,6 +68,9 @@ const createRouter = () =>
             { path: "package-drafts", element: <PackageDraftPage /> },
             // Nhật ký thay đổi của đơn vị (ADR 0089).
             { path: "audit", element: <AuditPage /> },
+            // Email và thông báo đẩy (ADR 0085): trang cài đặt của từng người, và đích của liên kết trong thư và tin đẩy.
+            { path: "notification-settings", element: <NotificationSettingsPage /> },
+            { path: "notices/:noticeId", element: <NoticeOpen /> },
             // Mục menu của gói; phần đường dẫn sau mục do thành phần của mục tự đọc (ví dụ dòng chi tiết của danh mục).
             { path: "apps/:app/:item/*", element: <PackagePage /> },
             { path: "*", element: <NotFound /> },

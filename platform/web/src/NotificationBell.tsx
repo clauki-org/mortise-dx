@@ -157,6 +157,19 @@ export function NotificationBell({ items }: { items: MenuItem[] }) {
         <ScrollArea.Autosize mah={420}>
           <NoticeList notices={notices} items={items} connected={connected} onOpen={open} />
         </ScrollArea.Autosize>
+        {/* Email và thông báo đẩy (ADR 0085) chọn ở trang riêng; chuông luôn bật. */}
+        <Group p="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}>
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            onClick={() => {
+              setOpened(false);
+              navigate("/notification-settings");
+            }}
+          >
+            Cài đặt thông báo
+          </Button>
+        </Group>
       </Popover.Dropdown>
     </Popover>
   );

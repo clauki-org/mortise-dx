@@ -8,6 +8,7 @@
 // Mở rộng: một tính năng khác (ví dụ thông báo đẩy) thêm một dòng importScripts("/sw-<tên>.js") ngay dưới chú thích
 // này. Tệp đó tự gắn listener của mình (push, notificationclick) ở cấp cao nhất; importScripts chỉ chạy được lúc nạp
 // tệp, không gọi được trong listener.
+importScripts("/push-sw.js");
 
 // Đổi tên khi offline.html đổi để activate xóa bản cũ. Chỉ xóa cache của trang mất kết nối: mô-đun nạp thêm (thông
 // báo đẩy) có thể giữ cache riêng.

@@ -24,6 +24,14 @@
       "description": "Tên đăng nhập; chỉ để hiển thị, không dùng để phân quyền",
       "type": "string"
     },
+    "email": {
+      "description": "Địa chỉ email của tài khoản (scope email của Keycloak). Chỉ để gửi thông báo qua email khi email_verified là true (ADR 0085); không dùng để phân quyền",
+      "type": "string"
+    },
+    "email_verified": {
+      "description": "Keycloak đã xác minh địa chỉ email; khác true thì workflow-api không gửi email tới địa chỉ đó",
+      "type": "boolean"
+    },
     "tenant": {
       "description": "Tenant của người dùng, lấy từ group Keycloak. Đúng một phần tử; khác một thì workflow-api trả 403 và Hasura coi như không có tenant.",
       "type": "array",

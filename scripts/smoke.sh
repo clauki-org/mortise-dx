@@ -665,6 +665,37 @@ check "Thông báo đổi bước chỉ có tên bước" \
   "Hồ sơ của bạn đã sang bước: Xác nhận"
 drop_instance "$instance"
 
+# Thông báo qua email (ADR 0085): chỉ kiểm khi hộp thư demo Mailpit (profile mail, `make mail-up`) đang chạy và .env
+# trỏ SMTP_HOST tới nó. Đếm thư theo liên kết tới đúng thông báo, vì hộp thư còn thư của lần chạy trước.
+mailpit="http://127.0.0.1:${MAILPIT_PORT:-8025}"
+if [[ "${SMTP_HOST:-}" == mailpit ]] &&
+  docker compose --profile mail ps --status running --services 2>/dev/null | grep -qx mailpit; then
+  check "Người duyệt bật nhận email, địa chỉ lấy từ token" \
+    "$(api PUT "$manager_a" /notification-settings '{"email":true}' | cut -f1)" 204
+  IFS=$'\t' read -r _ body < <(api POST "$user_a" /processes/core-approval/instances \
+    '{"variables":{"title":"Kiểm thử email nội dung kín"}}')
+  instance=$(jq -r .id <<<"$body")
+  until_notice "$manager_a" "$instance" task >/dev/null
+  notice_id=$(notices "$manager_a" "$instance" | jq -r '.[] | select(.kind == "task") | .id')
+  mails_for_notice() { # in "số thư<TAB>tiêu đề<TAB>có chép tên hồ sơ"
+    curl -fsS "$mailpit/api/v1/search?query=to:manager.a@demo.invalid&limit=50" | jq -r '.messages[].ID' |
+      while read -r id; do curl -fsS "$mailpit/api/v1/message/$id"; done |
+      jq -rs --arg n "/notices/$notice_id" \
+        'map(select(.Text | contains($n))) | "\(length)\t\(.[0].Subject)\t\(any(.Text | contains("nội dung kín")))"'
+  }
+  mail=""
+  for _ in $(seq 60); do
+    mail=$(mails_for_notice)
+    [[ "$mail" == 0$'\t'* ]] || break
+    sleep 1
+  done
+  check "Việc mới cho manager.a sinh đúng một email trong Mailpit, chỉ có câu và liên kết" \
+    "$mail" $'1\tViệc mới: Duyệt yêu cầu\tfalse'
+  drop_instance "$instance"
+else
+  echo "SKIP  Email thông báo: chưa chạy \`make mail-up\` với SMTP_HOST=mailpit trong .env"
+fi
+
 # Bấm gửi hai lần gần như cùng lúc với cùng Idempotency-Key: chỉ một quy trình được tạo.
 idempotency_key=$(openssl rand -hex 16)
 start_once() {

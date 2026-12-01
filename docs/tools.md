@@ -54,7 +54,10 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   `core.case_seals`, gắn nhật ký này; `make seal-verify` dựng lại từ lịch sử Flowable và so
   ([ADR 0053](adr/0053-case-seals-and-timer-deadlines.md)).
 - **Thông báo trong ứng dụng:** `core.notifications` gắn nhật ký này; người nhận đánh dấu đã đọc thì có một dòng
-  nhật ký ([ADR 0073](adr/0073-in-app-notifications.md)).
+  nhật ký ([ADR 0073](adr/0073-in-app-notifications.md)). Lựa chọn kênh và đăng ký đẩy
+  (`core.notification_settings`, `core.push_subscriptions`) cũng gắn nhật ký; hàng đợi gửi `core.notification_outbox`
+  thì không ([ADR 0085](adr/0085-email-and-web-push-notifications.md)). Thư của bản demo xem ở Mailpit,
+  `http://127.0.0.1:8025` sau `make mail-up`.
 
 ### Keycloak: định danh và đăng nhập một lần
 

@@ -13,6 +13,8 @@ dependencies = [
   "httpx>=0.28",
   "pyjwt[crypto]>=2.10",
   "pg8000>=1.31",
+  # Mã hóa nội dung Web Push (RFC 8291, aes128gcm) cho kênh đẩy của thông báo (ADR 0085).
+  "http-ece==1.2.1",
   # Truy vết (ADR 0038): chỉ nạp khi MORTISE_TRACING=on, qua opentelemetry-instrument (Dockerfile). Gói
   # instrumentation còn là bản beta (0.x) nên ghim đúng bản, cùng đợt phát hành với SDK.
   "opentelemetry-api==1.45.2",

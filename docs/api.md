@@ -372,6 +372,18 @@ curl -fsS http://localhost:9080/v1/workflow/cases/$CASE/seal-check -H "Authoriza
 
 Dòng nhật ký đọc qua GraphQL với vai trò `tenant_admin`: `core_audit_entries`, chỉ dòng của đơn vị trong token.
 
+### Cài đặt thông báo: `/v1/workflow/notification-settings`, `/v1/workflow/push-subscriptions`
+
+Mỗi người dùng đọc, đổi kênh nhận thông báo của chính mình ([ADR 0085](adr/0085-email-and-web-push-notifications.md)).
+`GET` trả email (`available`: bản cài có SMTP, `address`: địa chỉ đã xác minh trong token, `enabled`) và đẩy (`key`:
+khóa công khai VAPID, `subscribed`: địa chỉ đẩy gửi ở `?endpoint=` đang nhận thông báo của người gọi). `PUT` với
+`{"email": false}` tắt email; bật khi tài khoản không có email đã xác minh nhận `409`. `PUT /push-subscriptions` nhận
+đúng `PushSubscription.toJSON()` của trình duyệt; địa chỉ đẩy không thuộc `PUSH_HOSTS` nhận `400`. `DELETE` với
+`{"endpoint": ...}` gỡ đăng ký.
+
+curl -fsS -X PUT http://localhost:9080/v1/workflow/notification-settings -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"email":false}'
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước

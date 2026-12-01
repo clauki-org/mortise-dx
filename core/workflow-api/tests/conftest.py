@@ -19,3 +19,4 @@ for name in (
     os.environ.setdefault(name, "unused")
 # Không chạy lần quét thông báo nền (ADR 0073) khi TestClient bật lifespan: nó sẽ gọi Flowable giả liên tục.
 os.environ.setdefault("NOTIFY_INTERVAL_SECONDS", "0")
+os.environ.setdefault("DELIVER_INTERVAL_SECONDS", "0")

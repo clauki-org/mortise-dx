@@ -170,7 +170,8 @@ routes:
   # API quy trình của lõi (workflow-api trước Flowable). Flowable không có route công khai.
   - id: workflow
     uri: /v1/workflow/*
-    methods: ["POST", "GET", "OPTIONS"]
+    # PUT, DELETE: cài đặt thông báo và đăng ký đẩy của người dùng (ADR 0085).
+    methods: ["POST", "GET", "PUT", "DELETE", "OPTIONS"]
     upstream_id: workflow-api
     plugin_config_id: bearer-token
     plugins:

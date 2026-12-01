@@ -13,11 +13,12 @@ from fastapi import Body, Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
-from . import db, delegation, flowable, sealing, sweep
+from . import db, delegation, deliver, flowable, sealing, sweep
 from .audit_routes import router as audit_router
 from .auth import caller_from_token
 from .authority import group, pick
 from .case_routes import router as case_router
+from .channels import router as channel_router
 from .counts import router as count_router
 from .login_routes import router as login_router
 from .policy import (
@@ -44,7 +45,10 @@ from .schemas import InstanceStatus, ProcessStarted, Task, VariablesBody, error_
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     sweep.start()
+    # Gửi email và thông báo đẩy là luồng riêng (ADR 0085): máy chủ thư chậm không làm chậm lần quét.
+    deliver.start()
     yield
+    deliver.stop()
     sweep.stop()
 
 
@@ -107,6 +111,7 @@ app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
 app.include_router(login_router)
+app.include_router(channel_router)
 
 
 # Healthcheck của Docker, không đi qua cổng nên không thuộc hợp đồng.
