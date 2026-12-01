@@ -205,6 +205,21 @@ curl -fsS -X POST http://localhost:9080/v1/assistant/conversations \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}'
 ```
 
+Mục trợ lý khai cả `documents` lẫn `data` hỏi qua `POST /v1/assistant/routed-questions`
+([ADR 0099](adr/0099-routed-assistant-screen.md)), thân `{"question": "...", "app": "<gói>", "item": "<mục>"}`, tùy
+chọn `route` (`documents`, `data`, `both`) và `pin` (nút hỏi lại K1). Văn bản được hỏi đọc từ mục menu, không từ thân
+yêu cầu. Không gửi `route` thì dịch vụ chọn: theo `kind` của ý định khi `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ
+nghĩa, không thì văn bản trước. Phản hồi có `route` (`documents`, `data`, `both`, `unclear`), `routed_by` (`intent`,
+`fallback`, `user`, `item`), `documents` (cùng dạng phản hồi của `/questions`) và `data` (cùng dạng của
+`/data-questions`), null khi đường không gồm phần đó. `route` mà mục không có là 400; mục không có hay không phải trợ
+lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở route riêng.
+
+```bash
+curl -fsS -X POST http://localhost:9080/v1/assistant/routed-questions \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"question":"Lương cơ sở hiện nay là bao nhiêu?","app":"core","item":"ask-routed-example"}'
+```
+
 Bản nháp cấu hình gói ([ADR 0071](adr/0071-package-config-drafts.md)) đi qua `POST /v1/assistant/package-drafts`
 với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi được, người khác nhận 403. Mô hình soạn `app.yaml`
 và tệp cấu hình của từng mục menu, khối từ [docs/packages.md](packages.md), bản mô tả và ví dụ trong `contracts/`;

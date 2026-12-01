@@ -172,6 +172,12 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
 
 ## Trợ lý
 
+- **Một ô hỏi cho cả văn bản và số liệu:** mục "Trợ lý" (nếu gói của đơn vị có) nhận mọi câu hỏi. Dưới câu trả lời
+  có dòng "Đã hỏi trong ..." nói trợ lý đã hỏi trong văn bản, dữ liệu hay cả hai, và vì sao; bấm "Hỏi trong văn bản"
+  hay "Hỏi trong dữ liệu" để hỏi lại đúng câu đó ở đường kia. Phần "Số liệu" mở đầu bằng dòng phạm vi, ví dụ "Phạm vi:
+  Xã Thanh Đông, toàn xã."; trợ lý chưa chắc bạn hỏi phạm vi nào thì hiện các nút lựa chọn, bấm một nút là hỏi lại.
+  "Cách quyết" (đóng sẵn) ghi các luật đã quyết định, nguồn, tập dòng và câu truy vấn đã chạy. Phần "Văn bản" đứng cạnh
+  số liệu có dòng "Đây là quy định chung, không phải số liệu của đơn vị bạn."
 - **Hỏi văn bản:** gõ câu vào ô "Câu hỏi", bấm "Hỏi", hay bấm một câu mẫu. Trợ lý trả lời bằng câu trích nguyên văn
   kèm căn cứ; không đủ căn cứ thì hiện "Trợ lý không trả lời" kèm lý do. Trả lời cần mô hình đang chạy trên máy chủ
   và có thể mất hàng chục giây.
