@@ -24,7 +24,9 @@ def _evidence(caller: Caller, question: Question, text: str) -> list[retrieval.S
     # Chữ nhận dạng của tệp tải lên (ADR 0092) không có véc-tơ, nên luôn tìm theo từ khóa; rẽ trước nhánh tìm
     # kết hợp, nếu không hàm tìm theo nghĩa chỉ tìm trong văn bản của gói và trả rỗng.
     if question.app == file_texts.FILES:
-        return retrieval.evidence(text, file_texts.fetch(caller, question.documents))
+        return retrieval.evidence(text, file_texts.fetch(caller, question.documents, question.source))
+    if question.source is not None:
+        raise Denied(400, "source chỉ dùng cho câu hỏi về tệp tải lên (app là files).")
     # Tìm kết hợp chỉ khi bật (ADR 0080); không dùng được thì semantic.ranked trả None và câu hỏi đi đúng
     # đường từ khóa của ADR 0021, nên mặc định và lúc thiếu mô hình cho cùng kết quả như trước.
     if settings.retrieval == "hybrid":
