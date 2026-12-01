@@ -5,6 +5,7 @@
 # check-jsonschema báo) và toàn văn thông điệp lỗi, viết như bộ lọc @tsv của jq in ra. scripts/contracts.sh so
 # đúng từng ký tự: thông điệp chứa giá trị của luật (mẫu, độ dài, danh sách cho phép), nên đổi luật mà ví dụ vẫn bị
 # từ chối, kể cả ở cùng vị trí, cũng làm lệnh báo lỗi. Các cột cách nhau bằng tab.
+app.archive-relation-unsafe.yaml	$.archive[0].relation	'closed; DROP TABLE x' does not match '^[a-z_][a-z0-9_]*$'
 app.blank-menu-label.yaml	$.menu[0].label	'   ' does not match '\\\\S'
 app.blank-name.yaml	$.name	'   ' does not match '\\\\S'
 app.database-schema-too-long.yaml	$.database.schema	'app_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' is too long

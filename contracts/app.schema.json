@@ -84,6 +84,30 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/path", "pattern": "\\.yaml$" }
     },
+    "archive": {
+      "description": "Bản ghi đã đóng mà kho lạnh chuyển sang Parquet theo lịch (ADR 0087). Mỗi mục là một bảng hay view trong lược đồ của gói chỉ chứa bản ghi đã đóng, có cột tenant_id, cột khóa duy nhất và cột mốc đóng. Bộ cài kiểm các cột đó rồi ghi vào core.cold_sources; gỡ gói thì xóa khai báo, tệp đã xuất vẫn ở kho lạnh. Mỗi lần chạy xuất các bản ghi đóng quá after_days mà kho lạnh chưa có với đúng nội dung đó; bản ghi sửa sau khi xuất thì được xuất lại bản mới.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["relation", "closed_at", "after_days"],
+        "properties": {
+          "relation": { "description": "Tên bảng hay view trong lược đồ của gói", "$ref": "#/$defs/identifier" },
+          "key": { "description": "Cột khóa, duy nhất trong mỗi tenant; bỏ trống là id", "$ref": "#/$defs/identifier" },
+          "closed_at": { "description": "Cột thời điểm (timestamptz) bản ghi đóng", "$ref": "#/$defs/identifier" },
+          "after_days": {
+            "description": "Bản ghi đóng lâu hơn số ngày này thì được xuất",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "delete_hot": {
+            "description": "true: sau khi tệp đọc lại khớp băm, xóa các bản ghi đó khỏi CSDL nóng trong cùng giao dịch ghi nhận tệp; relation phải là bảng hay view đơn giản (PostgreSQL cho xóa qua view). Bỏ trống là false: bản ghi ở lại CSDL nóng, kho lạnh chỉ giữ bản sao.",
+            "type": "boolean"
+          }
+        }
+      }
+    },
     "settings": {
       "description": "Giá trị cấu hình của quy trình (ngưỡng, thời hạn): BPMN của gói viết {{tên}}, bộ cài thay bằng giá trị lúc deploy, ghi đè được khi cài bằng SETTINGS (ADR 0019). Giá trị là số hoặc chuỗi như thời hạn ISO 8601, chỉ gồm chữ, số và . : + _ -",
       "type": "object",
@@ -140,6 +164,7 @@
   },
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "identifier": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$", "maxLength": 63 },
     "text": {
       "description": "Chữ hiển thị cho người dùng: có ít nhất một ký tự không phải khoảng trắng",
       "type": "string",

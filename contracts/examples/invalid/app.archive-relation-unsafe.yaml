@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ SAI, phải bị contracts/app.schema.json từ chối: tên bảng trong `archive` không phải định danh SQL đơn giản.
+# Nếu lọt, kho lạnh (ADR 0087) ghép tên này vào câu lệnh chạy bằng tài khoản postgres.
+
+id: example
+name: Example package
+version: 0.1.0
+database:
+  schema: app_example
+  migrations: schema/migrations
+archive:
+  - relation: closed; DROP TABLE x
+    closed_at: closed_at
+    after_days: 365
