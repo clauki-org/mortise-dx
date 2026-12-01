@@ -8,8 +8,8 @@
 
 import { AppShell, Burger, Button, Container, Group, ScrollArea, Stack, Text, useMatches } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useEffect, useMemo, useState } from "react";
-import { Outlet, useLocation } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, Outlet, useLocation } from "react-router";
 import { useQuery } from "urql";
 import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
@@ -28,6 +28,7 @@ import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
 import type { MenuGroup, MenuLink } from "./menu";
 import { NotificationBell } from "./NotificationBell";
+import { fetchChannelSettings } from "./notificationSettings";
 import { usePackageMenu } from "./PackagePage";
 import { canDraft } from "./packageDraft";
 import { addPasskey, canAddPasskey } from "./passkey";
@@ -90,6 +91,9 @@ function AccountActions({ returnTo }: { returnTo: string }) {
   const { user } = useSession();
   return (
     <>
+      <Button variant="subtle" component={Link} to="/notification-settings">
+        Cài đặt thông báo
+      </Button>
       {canAddPasskey(user.access_token) && (
         <Button variant="subtle" onClick={() => addPasskey(returnTo)}>
           Thêm Passkey
@@ -103,7 +107,15 @@ function AccountActions({ returnTo }: { returnTo: string }) {
 }
 
 export function Shell() {
-  const { user } = useSession();
+  const { user, getToken } = useSession();
+  // Báo workflow-api một lần sau khi đăng nhập để nó ghi địa chỉ email trong token: email thông báo mặc định bật cho
+  // người có địa chỉ, kể cả khi chưa mở trang cài đặt (ADR 0085). Lỗi thì chỉ là chưa ghi; lần đăng nhập sau thử lại.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (reported.current) return;
+    reported.current = true;
+    fetchChannelSettings(getToken()).catch(() => undefined);
+  }, [getToken]);
   const [opened, { toggle, close }] = useDisclosure();
   const { pathname, search } = useLocation();
   const packages = usePackageMenu();
