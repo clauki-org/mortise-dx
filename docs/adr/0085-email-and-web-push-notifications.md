@@ -52,8 +52,8 @@ không xếp lại; chỉ mục duy nhất (thông báo, kênh, trình duyệt) 
 không xếp hàng kênh đó.
 
 **Luồng gửi** là một luồng riêng trong workflow-api (lựa chọn 3), bật cùng lần quét. Cứ `DELIVER_INTERVAL_SECONDS`
-(mặc định 5) nhận tối đa 20 dòng đến hạn bằng `FOR UPDATE SKIP LOCKED` và hẹn sẵn lần thử sau hai phút, nên nhiều bản
-workflow-api không gửi trùng và bản chết giữa chừng không làm mất dòng. Lỗi tạm thì thử lại sau 30 giây, 2 phút, 10
+(mặc định 5) nhận tối đa 10 dòng đến hạn bằng `FOR UPDATE SKIP LOCKED` và hẹn sẵn lần thử sau hai mươi phút, lâu hơn thời
+gian chờ tối đa của cả lượt, nên nhiều bản workflow-api không gửi trùng và bản chết giữa chừng không làm mất dòng. Lỗi tạm thì thử lại sau 30 giây, 2 phút, 10
 phút, 30 phút, 1 giờ, 3 giờ, 3 giờ, rồi bỏ. Địa chỉ bị từ chối, người dùng đã tắt email, đăng ký đẩy trả 404 hay 410
 thì bỏ ngay; 404, 410 xóa luôn đăng ký. Mỗi lần gửi ghi một dòng log (kênh, mã hàng đợi, kết quả), không ghi địa chỉ
 hay câu. Mỗi lời gọi SMTP, dịch vụ đẩy chờ tối đa 15 giây.
@@ -86,8 +86,12 @@ hằng `WORKER_URL`. Một trang chỉ có một service worker cho mỗi phạm
   và kích thước (đẩy, nội dung đã mã hóa). Org dùng máy chủ thư của mình nếu không muốn bên ngoài thấy câu đó.
 - Người dùng chưa đăng nhập lại từ khi nâng cấp không nhận email: máy chủ chưa có địa chỉ đã xác minh của họ.
 - Gửi đẩy cần máy chủ ra được Internet tới dịch vụ đẩy; bản cài không ra được mạng thì chỉ dùng email nội bộ.
-- Tin đẩy thật không kiểm được trong CI: Chromium chạy không giao diện không đăng ký với dịch vụ đẩy. e2e kiểm công tắc
-  email trên giao diện và lưu, gỡ đăng ký đẩy qua API; smoke kiểm một việc mới sinh đúng một thư trong Mailpit khi
-  profile `mail` chạy.
+- Tin đẩy thật không kiểm được trong CI: cần dịch vụ đẩy của hãng và một trình duyệt thật cho phép hiện thông báo.
+  e2e kiểm công tắc email trên giao diện và lưu, gỡ đăng ký đẩy qua API; smoke kiểm một việc mới sinh đúng một thư
+  trong Mailpit khi profile `mail` chạy.
+- Lúc viết, mới chạy kiểm thử đơn vị và các câu SQL trên một Postgres tạm (không có trigger nhật ký); smoke, e2e,
+  container Mailpit và tin đẩy trên trình duyệt thật chưa chạy trên lõi dựng đủ.
+- Đăng xuất thì giao diện hủy đăng ký đẩy của trình duyệt đó, để người dùng sau trên cùng máy không thấy thông báo của
+  người trước; đăng nhập lại phải bật lại.
 - Hàng đợi lớn dần như `core.notifications`; dòng xóa theo thông báo.
 - Đổi `VAPID_PRIVATE_KEY` thì mọi trình duyệt đã bật phải bật lại.

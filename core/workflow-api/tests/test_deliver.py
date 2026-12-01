@@ -74,3 +74,8 @@ def test_push_retries_on_service_error(world):
     world["error"] = SendError("503")
     assert deliver.deliver_one(push()) == "retry"
     assert world["dropped"] == []
+
+
+def test_unexpected_error_counts_as_a_failed_attempt(world):
+    world["error"] = KeyError("x")
+    assert deliver.deliver_one(email()) == "retry"

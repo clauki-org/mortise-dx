@@ -25,7 +25,12 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       // Đã mở ứng dụng thì chuyển cửa sổ đó tới việc, không mở thêm tab.
       const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
-      return open ? open.navigate(target).then((client) => client?.focus()) : self.clients.openWindow(target);
+      if (!open) return self.clients.openWindow(target);
+      // navigate() từ chối với cửa sổ worker này chưa điều khiển (tab vừa bật đẩy); khi đó mở cửa sổ mới.
+      return open
+        .navigate(target)
+        .then((client) => client?.focus())
+        .catch(() => self.clients.openWindow(target));
     }),
   );
 });

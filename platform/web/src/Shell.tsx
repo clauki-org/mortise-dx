@@ -4,7 +4,8 @@
 // Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, chuông thông báo, đơn vị và người dùng, thêm Passkey khi
 // đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
 // bề rộng. Thanh bên có ô chuyển app ở trên cùng rồi chỉ menu của app đang hiện, chia nhóm theo loại (ADR 0078). Dưới
-// cỡ `sm` thanh bên thu vào nút mở menu; hai nút tài khoản chuyển xuống cuối thanh bên.
+// cỡ `sm` thanh bên thu vào nút mở menu; các nút tài khoản (cài đặt thông báo, Passkey, đăng xuất) chuyển xuống cuối
+// thanh bên.
 
 import { AppShell, Burger, Button, Container, Group, ScrollArea, Stack, Text, useMatches } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -28,10 +29,11 @@ import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
 import type { MenuGroup, MenuLink } from "./menu";
 import { NotificationBell } from "./NotificationBell";
-import { fetchChannelSettings } from "./notificationSettings";
+import { fetchChannelSettings, removePushSubscription } from "./notificationSettings";
 import { usePackageMenu } from "./PackagePage";
 import { canDraft } from "./packageDraft";
 import { addPasskey, canAddPasskey } from "./passkey";
+import { unsubscribePush } from "./pushClient";
 import { useSession } from "./session";
 import { TenantInfo } from "./TenantInfo";
 
@@ -84,11 +86,21 @@ const writeLastApp = (app: string) => {
   }
 };
 
-const signOut = () => userManager.signoutRedirect();
+// Đăng xuất thì hủy đăng ký đẩy của trình duyệt này (ADR 0085): người dùng sau trên cùng máy không thấy thông báo của
+// người trước. Hủy lỗi thì vẫn đăng xuất; máy chủ xóa đăng ký khi dịch vụ đẩy báo nó hết hiệu lực.
+const signOut = async (getToken: () => string | undefined) => {
+  try {
+    const endpoint = await unsubscribePush();
+    if (endpoint) await removePushSubscription(getToken(), endpoint);
+  } catch {
+    // Không chặn đăng xuất.
+  }
+  await userManager.signoutRedirect();
+};
 
 /** Thêm Passkey (khi đơn vị cho phép) và đăng xuất; Shell đặt ở thanh trên hay cuối thanh bên tùy bề rộng. */
 function AccountActions({ returnTo }: { returnTo: string }) {
-  const { user } = useSession();
+  const { user, getToken } = useSession();
   return (
     <>
       <Button variant="subtle" component={Link} to="/notification-settings">
@@ -99,7 +111,7 @@ function AccountActions({ returnTo }: { returnTo: string }) {
           Thêm Passkey
         </Button>
       )}
-      <Button variant="subtle" onClick={signOut}>
+      <Button variant="subtle" onClick={() => void signOut(getToken)}>
         Đăng xuất
       </Button>
     </>

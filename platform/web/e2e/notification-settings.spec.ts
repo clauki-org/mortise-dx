@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// "Cài đặt thông báo" (ADR 0085): mở từ chuông, tắt rồi bật lại email và lựa chọn còn sau khi tải lại trang; đăng ký đẩy
-// của một trình duyệt được lưu cho đúng người và gỡ được. Chromium chạy không giao diện không đăng ký được với dịch vụ
-// đẩy thật, nên phần đẩy gửi một đăng ký giả qua API (địa chỉ FCM không tồn tại, khóa P-256 thật); tin đẩy tới trình
-// duyệt thật không kiểm được trong CI.
+// "Cài đặt thông báo" (ADR 0085): mở từ chuông, tắt rồi bật lại email và lựa chọn còn sau khi tải lại trang; đăng ký
+// đẩy của một trình duyệt được lưu cho đúng người và gỡ được. Chromium chạy không giao diện có thể không đăng ký được
+// với dịch vụ đẩy thật, nên phần đẩy gửi một đăng ký giả qua API (địa chỉ FCM không tồn tại, khóa P-256 thật); tin đẩy
+// tới trình duyệt thật cần dịch vụ đẩy của hãng, không kiểm được trong CI.
 
 import { createECDH, randomBytes } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
@@ -12,6 +12,8 @@ import { signIn, token } from "./support.ts";
 
 const SETTINGS = "/v1/workflow/notification-settings";
 const emailSwitch = (page: Page) => page.getByRole("switch", { name: "Nhận email" });
+// Ô input của Mantine Switch không có kích thước; bấm vào nhãn bọc nó như người dùng bấm vào nút gạt.
+const flip = (page: Page) => emailSwitch(page).locator("xpath=ancestor::label[1]").click();
 
 test("mở cài đặt từ chuông, tắt rồi bật lại email", async ({ page }) => {
   await page.goto("/");
@@ -21,22 +23,19 @@ test("mở cài đặt từ chuông, tắt rồi bật lại email", async ({ pa
   await expect(page.getByRole("heading", { level: 1, name: "Cài đặt thông báo" })).toBeVisible();
   await expect(page.getByRole("switch", { name: "Thông báo đẩy trên trình duyệt này" })).toBeVisible();
 
+  // Tài khoản demo có email đã xác minh, nên email bật sẵn; bản cài chưa cấu hình SMTP vẫn lưu lựa chọn.
   const email = emailSwitch(page);
-  if (await email.isDisabled()) {
-    // Bản cài chưa cấu hình SMTP: công tắc khóa và nói lý do.
-    await expect(page.getByText("Bản cài chưa cấu hình máy chủ thư.")).toBeVisible();
-    return;
-  }
   await expect(page.getByText("Gửi tới user.a@demo.invalid", { exact: false })).toBeVisible();
+  await expect(email).toBeEnabled();
   await expect(email).toBeChecked();
   try {
-    await email.click({ force: true });
+    await flip(page);
     await expect(email).not.toBeChecked();
     await page.reload();
     await expect(emailSwitch(page)).not.toBeChecked();
   } finally {
-    // Trả về mặc định để lần chạy sau và smoke thấy cùng trạng thái.
-    await emailSwitch(page).click({ force: true });
+    // Trả về mặc định để lần chạy sau thấy cùng trạng thái.
+    if (!(await emailSwitch(page).isChecked())) await flip(page);
     await expect(emailSwitch(page)).toBeChecked();
   }
 });

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // API "Cài đặt thông báo" của workflow-api (ADR 0085, contracts/workflow-api.openapi.json): lựa chọn email của người
-// dùng, khóa VAPID và đăng ký đẩy của trình duyệt này. Địa chỉ email do máy chủ lấy từ token, trang chỉ gửi bật hay tắt.
+// dùng, khóa VAPID và đăng ký đẩy của trình duyệt này. Địa chỉ email do máy chủ lấy từ token, trang chỉ gửi bật hay
+// tắt.
 
 import { callApi } from "./api";
 import type { PushSupport } from "./pushClient";
@@ -33,9 +34,10 @@ export const removePushSubscription = (token: string | undefined, endpoint: stri
 
 /** Lời giải thích dưới công tắc email. */
 export function emailHint(email: ChannelSettings["email"]): string {
-  if (!email.available) return "Bản cài chưa cấu hình máy chủ thư.";
   if (!email.address) return "Tài khoản chưa có email đã xác minh; nhờ quản trị đơn vị thêm email.";
-  return `Gửi tới ${email.address}. Thư chỉ có tên việc và liên kết mở ứng dụng.`;
+  const target = `Gửi tới ${email.address}. Thư chỉ có tên việc và liên kết mở ứng dụng.`;
+  // Lựa chọn vẫn lưu được: có hiệu lực ngay khi người vận hành cấu hình máy chủ thư.
+  return email.available ? target : `${target} Bản cài chưa cấu hình máy chủ thư nên chưa gửi.`;
 }
 
 /** Lời giải thích dưới công tắc đẩy; null là bật được. */

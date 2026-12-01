@@ -11,6 +11,7 @@ import { keyBytes, pushSupport } from "./pushClient";
 describe("emailHint", () => {
   it("nói rõ vì sao chưa bật được email", () => {
     expect(emailHint({ available: false, address: "a@b.vn", enabled: true })).toMatch(/chưa cấu hình máy chủ thư/);
+    expect(emailHint({ available: false, address: null, enabled: false })).toMatch(/chưa có email/);
     expect(emailHint({ available: true, address: null, enabled: false })).toMatch(/chưa có email/);
     expect(emailHint({ available: true, address: "a@b.vn", enabled: true })).toMatch(/Gửi tới a@b.vn/);
   });

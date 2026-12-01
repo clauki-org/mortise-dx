@@ -77,8 +77,8 @@ export function NotificationSettingsPage() {
           <Switch
             label="Nhận email"
             description={emailHint(mail)}
-            checked={mail.enabled && mail.available}
-            disabled={!mail.available || !mail.address || email.isPending}
+            checked={mail.enabled}
+            disabled={!mail.address || email.isPending}
             onChange={(event) => email.mutate(event.currentTarget.checked)}
           />
           <Switch

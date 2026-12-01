@@ -17,9 +17,11 @@ from .policy import Denied
 
 log = logging.getLogger("workflow-api.deliver")
 
-BATCH = 20
-# Dòng đã nhận mà chưa xong sau chừng này giây (workflow-api chết giữa lúc gửi) thì đến hạn lại.
-LEASE = 120.0
+BATCH = 10
+# Dòng đã nhận mà chưa xong sau chừng này giây (workflow-api chết giữa lúc gửi) thì đến hạn lại. Phải dài hơn
+# cả lượt khi máy chủ thư treo (mỗi thao tác SMTP chờ tới mailer.TIMEOUT), không thì bản workflow-api khác
+# nhận lại dòng cuối lượt và gửi hai lần.
+LEASE = 1200.0
 # Chờ trước lần thử thứ 2, 3, ...; hết danh sách thì bỏ. Tổng khoảng chín giờ: máy chủ thư dừng qua đêm vẫn
 # kịp.
 BACKOFF = (30.0, 120.0, 600.0, 1800.0, 3600.0, 3 * 3600.0, 3 * 3600.0)
@@ -56,6 +58,13 @@ def deliver_one(row: tuple) -> str:
         if wait is None:
             return _finish(outbox_id, channel, "dropped", reason)
         return _finish(outbox_id, channel, "retry", reason, wait)
+    # Lỗi lạ (dữ liệu khác dạng, lỗi của thư viện) tính là một lần thử hỏng; không thì dòng bị nhận lại mãi
+    # sau mỗi LEASE và chặn cả lượt.
+    except Exception as error:
+        log.exception("Gửi thông báo %s #%s lỗi bất ngờ", channel, outbox_id)
+        wait = retry_after(attempts)
+        outcome = "retry" if wait is not None else "dropped"
+        return _finish(outbox_id, channel, outcome, f"lỗi bất ngờ: {type(error).__name__}", wait or 0)
     return _finish(outbox_id, channel, "sent")
 
 
