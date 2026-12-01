@@ -78,8 +78,52 @@ là liên kết tới chi tiết của danh mục. Gói đã khai: `facilities-c
   hẹp. Ký tự ngoài chữ và số tách từ ở cả tài liệu lẫn câu tìm, nên "155/2025/NĐ-CP" tìm được bằng "155 2025".
 - Tìm theo tiền tố từ, không theo chuỗi con: "non" khớp "mầm non" nhưng "amnon" không khớp. Không sửa lỗi chính tả,
   không gợi ý.
-- Chỉ danh mục ngoài cùng; bảng con, view tổng hợp, hồ sơ quy trình (ở Flowable) và tệp chưa tìm được.
+- Chỉ danh mục ngoài cùng; bảng con và view tổng hợp chưa tìm được. Hồ sơ quy trình và tệp tìm theo phần bổ sung dưới
+  đây.
 - Thứ tự theo `ts_rank` nằm trong hàm. Hasura không hứa giữ thứ tự của hàm khi bọc truy vấn, nên giao diện không ghi
   là "khớp nhất".
 - Gói cài từ bản cũ cần `make app-install` lại để chạy migration và đăng ký hàm; trước đó nhóm của gói báo lỗi riêng,
   các nhóm khác vẫn hiện.
+
+## Bổ sung 2026-12-02: hồ sơ quy trình và văn bản
+
+Trang kết quả thêm hai nhóm sau các danh mục: "Hồ sơ" và "Văn bản". Mỗi nhóm một truy vấn riêng, lỗi của nhóm này
+không làm mất nhóm khác.
+
+**Hồ sơ.** `GET /v1/workflow/cases` nhận thêm `q`, cần `process`. Luật thấy giữ nguyên của trang theo dõi (ADR
+0032): chỉ hồ sơ người gọi lập trong tenant của mình, lọc ở Flowable rồi lọc lại trên dòng trả về; không thêm lối
+đọc Flowable nào. Flowable không so được chữ bỏ dấu, nên workflow-api đọc lần lượt các trang hồ sơ của người gọi, mới
+nhất trước, tối đa 1000 hồ sơ mỗi lần tìm, rồi lọc trong `case_search.py`. Chuẩn hóa chữ giống
+`platform.search_normalize` (NFC, đ thành d, bỏ dấu, chữ thường, ký tự ngoài chữ số thành khoảng trắng), mỗi từ là
+tiền tố, mọi từ phải có, tối đa 8 từ. Chỉ so với biến khai ở `title` và `details` của khai báo bước
+(`platform.workflow_steps` của tenant người gọi), trong số biến người lập được xem (`visible_variables`): so với biến
+khác thì kết quả tìm cho đoán được ý kiến của người duyệt mà trang hồ sơ giấu. Còn hồ sơ chưa xét thì kết quả có
+`partial: true` và trang kết quả nói rõ. Giao diện chỉ hỏi quy trình của mục theo dõi hồ sơ mà người xem thấy trên menu,
+mỗi kết quả mở màn hình hồ sơ ở mục đó. Hồ sơ người xem đang xử lý mà không lập không có trong nhóm này; chúng ở bảng
+việc.
+
+**Văn bản.** Migration `platform/schema/migrations/20261208100000_file_text_search.sql` thêm chỉ mục GIN trên tên tệp
+cùng chữ mọi trang của `platform.file_texts` (ADR 0092), hàm `platform.file_texts_search(hasura_session, q)` trả
+`SETOF platform.file_texts` (lọc tenant trong phiên, rồi Hasura áp quyền đọc của bảng), và computed field `snippet(q)`:
+chữ gốc quanh từ khớp đầu tiên trên trang khớp nhiều từ nhất. Không dùng `ts_headline`, vì trên chữ đã bỏ dấu nó trả
+chữ không dấu, còn trên chữ gốc thì câu không dấu không khớp. Trang kết quả không đọc `pages`, và chỉ hỏi đoạn trích
+cho các tệp nó hiện.
+
+Quyền đọc `file_texts` chỉ lọc theo tenant, như `/v1/files`, trong khi gói có thể giấu dòng gắn tệp với người khác
+(thư mục riêng của gói `drive`). Tìm theo từ khóa sẽ làm tệp đó dễ lộ hơn hẳn đọc theo mã tệp. Vì vậy trang kết quả chỉ
+hiện tệp khi tìm được chỗ của nó. Chỗ là các danh mục người xem thấy trên menu có phần tài liệu đính kèm
+(`detail.documents`, ADR 0041), ở mọi tầng con. Với mỗi chỗ, trang đọc dòng nối có các tệp khớp, rồi đọc dòng chứa tệp và
+mọi dòng cha tới dòng ngoài cùng bằng token người xem; dòng nào Hasura không trả thì tệp không có chỗ đó. Liên kết mở chi tiết của dòng gắn tệp, nơi
+có nút tải và "Xem chữ". Trang xin 50 tệp khớp rồi giữ 10 tệp đầu có chỗ, vì tệp bị bỏ sẽ chiếm chỗ của tệp mở được.
+Đây là lớp lọc của giao diện trên quyền đã có, không phải bảo đảm mới ở API: ai gọi thẳng hàm tìm vẫn nhận mọi tệp của
+tenant, như khi đọc thẳng `file_texts` hay `/v1/files` hôm nay. Đoạn trích kèm câu nhắc chữ máy nhận dạng có thể sai so
+với bản gốc.
+
+Hệ quả của phần bổ sung:
+
+- Chỉ tệp có dòng trong `file_texts` tìm được, tức ảnh và PDF đã qua dịch vụ `ocr` (profile `ocr`). Chưa bật dịch vụ
+  hay tệp văn phòng thì nhóm "Văn bản" không có gì. Không đăng ký `core.files` trong Hasura để tìm tên mọi tệp: đó là
+  một danh sách mọi tệp của tenant mà hôm nay chưa có.
+- Tệp không gắn vào dòng danh mục nào người xem thấy (tệp đính kèm trong biến của hồ sơ chẳng hạn) không hiện.
+- Hồ sơ cũ hơn 1000 hồ sơ mới nhất của người lập không được xét; số này là giới hạn chọn trước, chưa đo thời gian tìm.
+- Nhóm "Hồ sơ" cần CSDL (đọc khai báo bước) ngoài Flowable; CSDL lỗi thì nhóm báo lỗi, danh sách theo dõi vẫn chạy.

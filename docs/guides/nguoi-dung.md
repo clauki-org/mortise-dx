@@ -109,6 +109,11 @@ và "Bảng tin". Trên điện thoại, bấm nút kính lúp để mở trang 
   nên "mam" cũng khớp "mầm". Vì không xét dấu, "dong" khớp cả "đồng" lẫn "dòng".
 - Kết quả nhóm theo danh mục, mỗi nhóm tối đa 10 dòng; bấm một dòng để mở chi tiết. Nhiều dòng quá thì gõ thêm từ.
 - Bạn chỉ thấy dòng mình được xem ở danh mục đó: dữ liệu của đơn vị mình, và với cán bộ, cơ sở được phân công.
+- Nhóm "Hồ sơ" gồm hồ sơ bạn đã lập, khớp theo tên hồ sơ và các dòng thông tin hiện trên trang theo dõi; bấm để mở hồ
+  sơ. Hồ sơ của người khác, kể cả hồ sơ bạn đang xử lý trên bảng việc, không có ở đây.
+- Nhóm "Văn bản" gồm tệp khớp theo tên hay theo chữ nhận dạng (OCR) của ảnh, PDF scan, khi đơn vị bật nhận dạng chữ.
+  Tệp chỉ hiện khi bạn mở được dòng có tệp đó (ví dụ tài liệu trong thư mục bạn thấy); bấm để mở dòng đó, rồi tải tệp
+  hay bấm "Xem chữ". Đoạn trích lấy từ chữ máy nhận dạng nên có thể sai so với bản gốc; đối chiếu với tệp.
 
 ![Kết quả tìm "tru so": các dòng khớp, nhóm theo danh mục](../assets/screens/tim-kiem.png)
 

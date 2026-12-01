@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from pydantic import StringConstraints
 
-from . import flowable, history, sealing
+from . import case_search, flowable, history, sealing
 from .auth import caller_from_token
 from .cases import STATES, current_of, summary, timeline
 from .policy import Caller, Denied, check_person, visible_variables
@@ -48,13 +48,25 @@ def my_cases(
         Query(description="Chỉ hồ sơ có biến này bằng variable_value; cần process (ADR 0068)"),
     ] = None,
     variable_value: Annotated[str | None, Query(min_length=1, max_length=200)] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            min_length=2,
+            max_length=200,
+            description="Chỉ hồ sơ có tên hay dòng thông tin khớp chữ này, không cần dấu; cần process",
+        ),
+    ] = None,
 ) -> dict:
     """Hồ sơ do người gọi lập trong tenant của mình, mới nhất trước, kèm bước đang chờ."""
     check_person(caller)
     variable = _variable_filter(caller, process or [], variable_name, variable_value)
-    total, raws = history.cases(
-        caller.tenant, caller.sub, process or [], STATES[state], offset, limit, variable
-    )
+    partial = False
+    if q is None:
+        total, raws = history.cases(
+            caller.tenant, caller.sub, process or [], STATES[state], offset, limit, variable
+        )
+    else:
+        total, raws, partial = _search(caller, process or [], STATES[state], offset, limit, variable, q)
     definitions = {raw["id"]: flowable.definition_of(raw["processDefinitionId"]) for raw in raws}
     current = _current(caller, raws, definitions)
     items = [
@@ -66,7 +78,46 @@ def my_cases(
         )
         for raw in raws
     ]
-    return {"total": total, "items": items}
+    return {"total": total, "items": items, "partial": partial}
+
+
+def _search(
+    caller: Caller,
+    processes: list[str],
+    finished: bool | None,
+    offset: int,
+    limit: int,
+    variable: tuple[str, str] | None,
+    q: str,
+) -> tuple[int, list[dict], bool]:
+    """Hồ sơ của người gọi khớp `q`: đọc lần lượt các trang mới nhất trước rồi lọc ở đây (case_search.py).
+
+    Trả (số hồ sơ khớp, trang, có hồ sơ chưa xét vì quá case_search.SCAN_LIMIT hay không).
+    """
+    if not processes:
+        raise Denied(400, "Tham số không hợp lệ: q cần ít nhất một process.")
+    words = case_search.query_words(q)
+    if not words:
+        return 0, [], False
+    shown = case_search.shown_by_process(caller.tenant, processes)
+    found: list[dict] = []
+    scanned, total = 0, 0
+    while scanned < case_search.SCAN_LIMIT:
+        total, raws = history.cases(
+            caller.tenant, caller.sub, processes, finished, scanned, case_search.SCAN_PAGE, variable
+        )
+        found += [raw for raw in raws if _hit(raw, shown, words)]
+        scanned += case_search.SCAN_PAGE
+        if scanned >= total:
+            break
+    return len(found), found[offset : offset + limit], total > scanned
+
+
+def _hit(raw: dict, shown: dict[str, frozenset[str]], words: list[str]) -> bool:
+    """Hồ sơ khớp khi chữ của biến được hiện (đã qua visible_variables như trên trang) chứa mọi từ."""
+    process = flowable.process_key(raw["processDefinitionId"])
+    visible = summary(raw, process, flowable.definition_of(raw["processDefinitionId"]), [])["variables"]
+    return case_search.matches(words, case_search.searchable(visible, shown.get(process, frozenset())))
 
 
 def _variable_filter(

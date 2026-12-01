@@ -10,6 +10,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Tìm chung thêm nhóm "Hồ sơ" (hồ sơ bạn đã lập, theo tên và dòng thông tin) và "Văn bản" (tên tệp và chữ nhận dạng,
+  kèm đoạn trích); chỉ hiện hồ sơ, tệp bạn mở được ([ADR 0093](docs/adr/0093-full-text-search.md)).
 - Tài liệu: kịch bản demo 15 phút theo bốn không gian và bốn nguyên lý của đề, hướng dẫn người dùng và quản trị org
   khớp giao diện hiện tại, có ảnh màn hình; `make docs-screens` chụp lại ảnh vào `docs/assets/screens/`.
 - Trang "Thiết kế quy trình" cho quản trị org: thêm, bớt, sắp lại bước của quy trình trên danh sách kèm sơ đồ chỉ xem;
