@@ -17,6 +17,8 @@
 # Hàm (mục `function`, ADR 0080) cũng được quản lý: apply đăng ký và sửa cấu hình, check báo lệch, lint đòi
 # hàm nhận phiên của token (session_argument) để tự lọc tenant. Tệp của gói chỉ khai hàm trong lược đồ của gói
 # (hàm tìm toàn văn do platform.search_attach sinh, ADR 0093); untrack bỏ đăng ký hàm trước bảng.
+# Computed field (mục `computed_fields` của bảng, ADR 0094) cũng được quản lý: cột che dữ liệu cá nhân là
+# một hàm SQL nhận dòng của bảng; tệp của gói chỉ trỏ tới hàm trong lược đồ của gói.
 
 import glob
 import json
@@ -34,11 +36,11 @@ TENANT = "X-Hasura-Tenant-Id"
 
 
 # Phần metadata của một bảng mà script quản lý. Quan hệ được quản lý vì quyền cần đi qua quan hệ (ví dụ chỉ
-# thấy phòng của cơ sở mình được phân công). Computed field chưa quản lý: khai trong tệp thì báo lỗi thay vì
-# lặng lẽ không áp, có trong Hasura thì check báo lệch để không ai tạo tay.
+# thấy phòng của cơ sở mình được phân công). Computed field được quản lý vì vai trò không được đọc cột dữ liệu
+# cá nhân chỉ đọc bản đã che qua computed field (ADR 0094), và quyền đọc nhắc tên nó.
 RELATIONSHIPS = {"object_relationships": "object", "array_relationships": "array"}
-MANAGED = {"table"} | {f"{kind}_permissions" for kind in KINDS} | RELATIONSHIPS.keys()
-UNMANAGED = ("computed_fields",)
+COMPUTED = "computed_fields"
+MANAGED = {"table", COMPUTED} | {f"{kind}_permissions" for kind in KINDS} | RELATIONSHIPS.keys()
 FUNCTION_KEYS = {"function", "configuration"}
 
 
@@ -73,6 +75,14 @@ def load(files: list[str]) -> dict[tuple[str, str], dict]:
                     )
                 if key in tables:
                     raise SystemExit(f"{path}: bảng {key[0]}.{key[1]} đã khai ở tệp khác")
+                # Như hàm: computed field trỏ tới hàm của lõi thì gói phụ thuộc vào tên nội bộ của lõi.
+                for field in entry.get(COMPUTED) or []:
+                    target = ((field.get("definition") or {}).get("function") or {}).get("schema")
+                    if schema is not None and target != schema:
+                        raise SystemExit(
+                            f"{path}: computed field {field.get('name')} của {key[0]}.{key[1]} trỏ tới hàm"
+                            f" ngoài lược đồ của gói ({schema})"
+                        )
                 tables[key] = entry
     return tables
 
@@ -181,6 +191,11 @@ def permissions(entry: dict | None, kind: str) -> dict[str, dict]:
         permission = {key: value for key, value in item["permission"].items() if value is not None}
         if isinstance(permission.get("columns"), list):
             permission["columns"] = sorted(permission["columns"])
+        # Hasura có thể xuất computed_fields rỗng ở quyền không khai nó; rỗng và không khai là một.
+        if COMPUTED in permission:
+            fields = sorted(permission.pop(COMPUTED) or [])
+            if fields:
+                permission[COMPUTED] = fields
         found[item["role"]] = permission
     return found
 
@@ -197,6 +212,32 @@ def without_nulls(value: object) -> object:
 
 def relationships(entry: dict | None, part: str) -> dict[str, dict]:
     return {item["name"]: without_nulls(item["using"]) for item in (entry or {}).get(part, [])}
+
+
+def computed_fields(entry: dict | None) -> dict[str, dict]:
+    return {item["name"]: without_nulls(item) for item in (entry or {}).get(COMPUTED) or []}
+
+
+def computed_actions(key: tuple[str, str], entry: dict, current: dict) -> tuple[list, list, list]:
+    """Lệnh bỏ và thêm computed field của một bảng để khớp khai báo, kèm mô tả chỗ lệch. Hasura không sửa
+    computed field tại chỗ: khác thì bỏ rồi thêm lại."""
+    table = {"schema": key[0], "name": key[1]}
+    drops, adds, drift = [], [], []
+    want, have = computed_fields(entry), computed_fields(current.get(key))
+    for name in sorted(want.keys() | have.keys()):
+        if want.get(name) == have.get(name):
+            continue
+        drift.append(f"{key[0]}.{key[1]}: computed field {name} khác khai báo")
+        args = {"source": "default", "table": table, "name": name}
+        if name in have:
+            drops.append({"type": "pg_drop_computed_field", "args": args | {"cascade": True}})
+        if name in want:
+            field = want[name]
+            add = args | {"definition": field["definition"]}
+            if field.get("comment"):
+                add["comment"] = field["comment"]
+            adds.append({"type": "pg_add_computed_field", "args": add})
+    return drops, adds, drift
 
 
 def relationship_actions(key: tuple[str, str], entry: dict, current: dict) -> tuple[list, list, list]:
@@ -224,10 +265,12 @@ def relationship_actions(key: tuple[str, str], entry: dict, current: dict) -> tu
 def plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]:
     """Các lệnh metadata đưa Hasura về đúng khai báo, và mô tả từng chỗ lệch.
 
-    Thứ tự trong lô: đăng ký bảng, bỏ quyền, bỏ quan hệ, tạo quan hệ, tạo quyền. Quan hệ trỏ tới bảng khác nên
-    cần mọi bảng đã đăng ký; quyền có thể đi qua quan hệ nên tạo sau quan hệ và bỏ trước quan hệ.
+    Thứ tự trong lô: đăng ký bảng, bỏ quyền, bỏ computed field, bỏ quan hệ, tạo quan hệ, thêm computed
+    field, tạo quyền. Quan hệ trỏ tới bảng khác nên cần mọi bảng đã đăng ký; quyền có thể đi qua quan hệ và
+    nhắc tên computed field nên tạo sau chúng và bỏ trước chúng.
     """
     tracks, rel_drops, rel_creates, drift = [], [], [], []
+    field_drops, field_adds = [], []
     for key, entry in declared.items():
         if key not in current:
             table = {"schema": key[0], "name": key[1]}
@@ -235,9 +278,12 @@ def plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]:
             drift.append(f"{key[0]}.{key[1]}: chưa đăng ký")
         drops, creates, changed = relationship_actions(key, entry, current)
         rel_drops, rel_creates, drift = rel_drops + drops, rel_creates + creates, drift + changed
+        drops, adds, changed = computed_actions(key, entry, current)
+        field_drops, field_adds, drift = field_drops + drops, field_adds + adds, drift + changed
     # Quyền ở bất kỳ bảng nào cũng có thể đi qua quan hệ sắp bỏ, và Hasura từ chối bỏ quan hệ khi còn quyền
-    # như vậy; dựng lại toàn bộ quyền thì không phải dò quyền nào phụ thuộc quan hệ nào.
-    rebuild = bool(rel_drops)
+    # như vậy; dựng lại toàn bộ quyền thì không phải dò quyền nào phụ thuộc quan hệ nào. Bỏ computed field với
+    # cascade cũng xóa quyền nhắc tên nó, nên cũng dựng lại.
+    rebuild = bool(rel_drops or field_drops)
     perm_drops, perm_creates = [], []
     for key, entry in declared.items():
         table = {"schema": key[0], "name": key[1]}
@@ -257,12 +303,7 @@ def plan(declared: dict, current: dict) -> tuple[list[dict], list[str]]:
                     perm_creates.append(
                         {"type": f"pg_create_{kind}_permission", "args": args | {"permission": want[role]}}
                     )
-    actions = tracks + perm_drops + rel_drops + rel_creates + perm_creates
-    for key in declared:
-        name = f"{key[0]}.{key[1]}"
-        for part in UNMANAGED:
-            if current.get(key, {}).get(part):
-                drift.append(f"{name}: có {part} tạo ngoài khai báo; gỡ trên trang quản trị Hasura")
+    actions = tracks + perm_drops + field_drops + rel_drops + rel_creates + field_adds + perm_creates
     # Không tự gỡ đăng ký: bảng của gói (khai báo riêng, do bộ cài gói áp) cũng nằm ở đây.
     for key in sorted(current.keys() - declared.keys()):
         drift.append(
