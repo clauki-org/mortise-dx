@@ -35,7 +35,8 @@ export function casePath(entries: MenuItem[], item: CaseSummary): string | undef
 
 export function searchCases(token: string | undefined, processes: string[], q: string, limit: number) {
   const query = new URLSearchParams(processes.map((process) => ["process", process]));
-  query.set("q", q);
+  // workflow-api nhận tối đa 200 ký tự; cắt ở đây để câu dán dài không làm riêng nhóm này báo lỗi.
+  query.set("q", q.slice(0, 200));
   query.set("state", "all");
   query.set("limit", String(limit));
   return callApi<CaseHits>(`/v1/workflow/cases?${query}`, token);

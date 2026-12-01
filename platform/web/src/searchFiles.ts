@@ -11,7 +11,7 @@ import type { DocumentsConfig } from "./documents";
 import { itemPath, type MenuItem } from "./menu";
 
 /** Một dòng kết quả của hàm tìm, kèm đoạn trích quanh chỗ khớp (null khi chỉ khớp tên hay chưa có chữ). */
-export type FileHit = { file_id: string; name: string; status: string; snippet: string | null };
+export type FileHit = { file_id: string; name: string; status: string; snippet?: string | null };
 
 /**
  * Xin thừa so với số dòng hiện: tệp không gắn vào dòng nào người xem thấy bị bỏ sau khi tìm, nên lấy đúng 10 thì có
@@ -21,7 +21,15 @@ export const FILE_FETCH = 50;
 
 export const FILE_SEARCH_QUERY =
   "query($q: String!, $limit: Int!) { rows: platform_file_texts_search(args: { q: $q }, limit: $limit) " +
-  "{ file_id name status snippet(args: { q: $q }) } }";
+  "{ file_id name status } }";
+
+/**
+ * Đoạn trích chỉ hỏi cho các tệp được hiện: mỗi đoạn tách mọi trang chữ của tệp, nên hỏi trong câu tìm thì CSDL làm
+ * việc đó cho cả FILE_FETCH dòng.
+ */
+export const SNIPPET_QUERY =
+  "query($ids: [uuid!]!, $q: String!) { rows: platform_file_texts(where: { file_id: { _in: $ids } }) " +
+  "{ file_id snippet(args: { q: $q }) } }";
 
 /** Chỗ có phần tài liệu đính kèm: một mục danh mục và các loại đối tượng từ ngoài cùng vào tới loại có `documents`. */
 export type FilePlace = { entry: MenuItem; chain: CatalogNode[]; documents: DocumentsConfig };
@@ -47,11 +55,12 @@ export function linkQuery(documents: DocumentsConfig): string {
 }
 
 /**
- * Câu đọc khóa của dòng cha của các dòng thuộc loại con `child`. Điều kiện đi qua biến kiểu bool_exp của bảng như
- * phần tài liệu đính kèm, để khóa kiểu uuid hay số không phải khai kiểu trong câu.
+ * Câu đọc các dòng của một loại đối tượng theo khóa, kèm khóa của dòng cha nếu là loại con. Điều kiện đi qua biến kiểu
+ * bool_exp của bảng như phần tài liệu đính kèm, để khóa kiểu uuid hay số không phải khai kiểu trong câu.
  */
-export function parentQuery(child: Child): string {
-  return `query($where: ${child.source}_bool_exp!) { rows: ${child.source}(where: $where) { ${keyOf(child)} ${child.via} } }`;
+export function rowQuery(node: CatalogNode, via?: string): string {
+  const columns = [keyOf(node), ...(via ? [via] : [])].join(" ");
+  return `query($where: ${node.source}_bool_exp!) { rows: ${node.source}(where: $where) { ${columns} } }`;
 }
 
 export type Row = Record<string, unknown>;
@@ -75,15 +84,17 @@ export async function placePaths(place: FilePlace, ids: string[], fetch: Fetch):
     const id = text(row[file]);
     if (!trails.has(id) && row[via] != null) trails.set(id, [row[via]]);
   }
-  for (let level = place.chain.length - 1; level > 0 && trails.size > 0; level -= 1) {
-    const child = place.chain[level] as Child;
+  // Đọc cả dòng ngoài cùng: quyền của bảng nối có thể rộng hơn quyền của dòng chứa tệp.
+  for (let level = place.chain.length - 1; level >= 0 && trails.size > 0; level -= 1) {
+    const node = place.chain[level] as CatalogNode;
+    const via = level > 0 ? (node as Child).via : undefined;
     const keys = [...new Map([...trails.values()].map((trail) => [text(last(trail)), last(trail)])).values()];
-    const rows = await fetch(parentQuery(child), { where: { [keyOf(child)]: { _in: keys } } });
-    const parents = new Map(rows.map((row) => [text(row[keyOf(child)]), row[child.via]]));
+    const rows = await fetch(rowQuery(node, via), { where: { [keyOf(node)]: { _in: keys } } });
+    const found = new Map(rows.map((row) => [text(row[keyOf(node)]), row]));
     for (const [id, trail] of trails) {
-      const parent = parents.get(text(last(trail)));
-      if (parent == null) trails.delete(id);
-      else trail.push(parent);
+      const row = found.get(text(last(trail)));
+      if (!row || (via && row[via] == null)) trails.delete(id);
+      else if (via) trail.push(row[via]);
     }
   }
   const paths = new Map<string, string>();
@@ -129,4 +140,26 @@ export async function placedFiles(
     return at ? [{ ...hit, ...at }] : [];
   });
   return { files: files.slice(0, limit), failed: [...new Set(failed)] };
+}
+
+/** Thêm đoạn trích cho các tệp sẽ hiện; đọc lỗi thì tệp vẫn hiện, không có đoạn trích, và `failed` để giao diện báo. */
+export async function withSnippets(
+  files: FileResult[],
+  q: string,
+  fetch: Fetch,
+): Promise<{ files: FileResult[]; failed: boolean }> {
+  if (files.length === 0) return { files, failed: false };
+  try {
+    const rows = await fetch(SNIPPET_QUERY, { ids: files.map((file) => file.file_id), q });
+    const snippets = new Map(rows.map((row) => [text(row.file_id), row.snippet]));
+    return {
+      files: files.map((file) => {
+        const snippet = snippets.get(file.file_id);
+        return { ...file, snippet: typeof snippet === "string" ? snippet : null };
+      }),
+      failed: false,
+    };
+  } catch {
+    return { files, failed: true };
+  }
 }

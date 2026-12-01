@@ -43,7 +43,8 @@ $$;
 -- Đoạn trích quanh chỗ khớp trong chữ nhận dạng: chọn trang khớp nhiều từ của câu tìm nhất (trang đầu khi bằng nhau),
 -- lấy chữ gốc quanh từ khớp đầu tiên trên trang đó. Không dùng ts_headline: trên chữ đã bỏ dấu nó trả chữ không dấu,
 -- trên chữ gốc thì câu không dấu không khớp. So từng từ gốc sau khi chuẩn hóa, nên "truong" vẫn đánh dấu được "Trường".
--- NULL khi tệp chưa có chữ hay chỉ khớp theo tên.
+-- NULL khi tệp chưa có chữ hay chỉ khớp theo tên. Mỗi lần gọi chuẩn hóa chữ mọi trang, nên trang kết quả chỉ hỏi đoạn
+-- trích cho các tệp nó hiện, không cho mọi dòng hàm tìm trả.
 CREATE FUNCTION platform.file_texts_snippet(file_text platform.file_texts, q text) RETURNS text
 LANGUAGE sql STABLE
 AS $$
@@ -53,30 +54,39 @@ AS $$
         WHERE word <> ''
         LIMIT 8
     ),
-    tokens AS (
-        SELECT p.n AS page, t.n, t.token
+    -- Chọn trang bằng tsvector của cả trang, rồi mới tách từ trên đúng trang đó: tách mọi trang của một tệp dài tốn
+    -- gấp nhiều lần.
+    best AS (
+        SELECT p.body
         FROM pg_catalog.jsonb_array_elements_text(file_text.pages) WITH ORDINALITY AS p(body, n),
-            pg_catalog.regexp_split_to_table(p.body, '\s+') WITH ORDINALITY AS t(token, n)
-        WHERE file_text.status = 'done' AND t.token <> ''
+            LATERAL (
+                SELECT count(*) AS matched FROM words
+                WHERE pg_catalog.to_tsvector('pg_catalog.simple'::regconfig, platform.search_normalize(p.body))
+                    @@ pg_catalog.to_tsquery('pg_catalog.simple', pg_catalog.quote_literal(words.word) || ':*')
+            ) AS m
+        WHERE file_text.status = 'done' AND m.matched > 0
+        ORDER BY m.matched DESC, p.n
+        LIMIT 1
     ),
-    hits AS (
-        SELECT tokens.page, tokens.n, words.word
-        FROM tokens, words
+    tokens AS (
+        SELECT t.n, t.token
+        FROM best, pg_catalog.regexp_split_to_table(best.body, '\s+') WITH ORDINALITY AS t(token, n)
+        WHERE t.token <> ''
+    ),
+    hit AS (
+        SELECT min(tokens.n) AS at
+        FROM tokens
         WHERE EXISTS (
-            SELECT 1 FROM pg_catalog.regexp_split_to_table(platform.search_normalize(tokens.token), '\s+') AS part
+            SELECT 1
+            FROM words, pg_catalog.regexp_split_to_table(platform.search_normalize(tokens.token), '\s+') AS part
             WHERE part <> '' AND pg_catalog.starts_with(part, words.word)
         )
-    ),
-    best AS (
-        SELECT page, min(n) AS at FROM hits GROUP BY page
-        ORDER BY count(DISTINCT word) DESC, page
-        LIMIT 1
     )
     SELECT CASE WHEN min(tokens.n) > 1 THEN '… ' ELSE '' END
         || pg_catalog.string_agg(tokens.token, ' ' ORDER BY tokens.n)
-        || CASE WHEN max(tokens.n) < (SELECT max(n) FROM tokens t2 WHERE t2.page = best.page) THEN ' …' ELSE '' END
-    FROM tokens JOIN best ON tokens.page = best.page AND tokens.n BETWEEN best.at - 12 AND best.at + 20
-    GROUP BY best.page
+        || CASE WHEN max(tokens.n) < (SELECT max(n) FROM tokens) THEN ' …' ELSE '' END
+    FROM tokens, hit
+    WHERE tokens.n BETWEEN hit.at - 12 AND hit.at + 20
 $$;
 
 -- migrate:down

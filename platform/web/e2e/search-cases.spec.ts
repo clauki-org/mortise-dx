@@ -60,7 +60,7 @@ test("user.a tìm không dấu thấy đề nghị mình lập, không thấy đ
     const box = page.getByRole("searchbox", { name: "Tìm trong mọi ứng dụng" });
     await box.fill(typed);
     await box.press("Enter");
-    const group = page.getByRole("region", { name: "Hồ sơ" });
+    const group = page.getByRole("region", { name: "Hồ sơ", exact: true });
     await expect(group.getByRole("link", { name: title })).toHaveCount(1);
     await group.getByRole("link", { name: title }).click();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();

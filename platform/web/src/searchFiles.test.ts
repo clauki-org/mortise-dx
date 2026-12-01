@@ -9,7 +9,16 @@ import type { CaseSummary } from "./cases";
 import type { CatalogNode } from "./catalog";
 import type { MenuItem } from "./menu";
 import { caseEntries, casePath, caseProcesses } from "./searchCases";
-import { type Fetch, type FileHit, filePlaces, placedFiles, placePaths, type Row } from "./searchFiles";
+import {
+  type Fetch,
+  type FileHit,
+  type FileResult,
+  filePlaces,
+  placedFiles,
+  placePaths,
+  type Row,
+  withSnippets,
+} from "./searchFiles";
 
 const documents = { title: "Bản tệp", source: "app_x_document_files", via: "document_id", file: "file_id" };
 const folders: CatalogNode = {
@@ -55,7 +64,7 @@ function hasura(tables: Record<string, Row[]>): Fetch {
   };
 }
 
-const hit = (id: string): FileHit => ({ file_id: id, name: `${id}.pdf`, status: "done", snippet: null });
+const hit = (id: string): FileHit => ({ file_id: id, name: `${id}.pdf`, status: "done" });
 
 describe("filePlaces", () => {
   it("finds documents nested in children and skips hidden items and other components", () => {
@@ -70,6 +79,7 @@ describe("placePaths", () => {
     const read = hasura({
       app_x_document_files: [{ file_id: "f1", document_id: 7 }],
       app_x_documents: [{ id: 7, folder_code: "chung/a" }],
+      app_x_folders: [{ code: "chung/a" }],
     });
     const [place] = filePlaces([entry({})]);
     const paths = await placePaths(place as never, ["f1"], read);
@@ -84,6 +94,51 @@ describe("placePaths", () => {
   });
 });
 
+describe("placePaths at the outer level", () => {
+  const register = entry({
+    item: "register",
+    config: { source: "app_x_documents", fields: [], list: { columns: ["title"] }, detail: { documents } },
+  });
+
+  it("checks the record itself even when the link row is visible", async () => {
+    // Bảng nối cho đọc rộng hơn bảng của dòng: dòng nối có, dòng chứa tệp thì người xem không đọc được.
+    const read = hasura({ app_x_document_files: [{ file_id: "f1", document_id: 7 }], app_x_documents: [] });
+    const [place] = filePlaces([register]);
+    expect((await placePaths(place as never, ["f1"], read)).size).toBe(0);
+  });
+
+  it("links to the record when both rows are visible", async () => {
+    const read = hasura({
+      app_x_document_files: [{ file_id: "f1", document_id: 7 }],
+      app_x_documents: [{ id: 7 }],
+    });
+    const [place] = filePlaces([register]);
+    expect((await placePaths(place as never, ["f1"], read)).get("f1")).toBe("/apps/x/register/7");
+  });
+});
+
+describe("withSnippets", () => {
+  const file: FileResult = { file_id: "f1", name: "a.pdf", status: "done", path: "/p", place: "Ổ đĩa" };
+
+  it("asks snippets only for the shown files", async () => {
+    let asked: unknown;
+    const read: Fetch = async (_query, variables) => {
+      asked = variables.ids;
+      return [{ file_id: "f1", snippet: "… Trường mầm non …" }];
+    };
+    const result = await withSnippets([file], "truong", read);
+    expect(asked).toEqual(["f1"]);
+    expect(result).toEqual({ files: [{ ...file, snippet: "… Trường mầm non …" }], failed: false });
+  });
+
+  it("keeps the files and reports when snippets cannot be read", async () => {
+    const read: Fetch = async () => {
+      throw new Error("lỗi mạng");
+    };
+    expect(await withSnippets([file], "truong", read)).toEqual({ files: [file], failed: true });
+  });
+});
+
 describe("placedFiles", () => {
   it("keeps search order, drops files without a place and cuts to the limit", async () => {
     const read = hasura({
@@ -93,6 +148,7 @@ describe("placedFiles", () => {
         { file_id: "f4", document_id: 1 },
       ],
       app_x_documents: [{ id: 1, folder_code: "mo" }],
+      app_x_folders: [{ code: "mo" }],
     });
     const result = await placedFiles([hit("f1"), hit("f4"), hit("f2"), hit("f3")], filePlaces([entry({})]), read, 2);
     expect(result.files.map((file) => file.file_id)).toEqual(["f4", "f2"]);
@@ -105,6 +161,7 @@ describe("placedFiles", () => {
     const ok = hasura({
       app_x_document_files: [{ file_id: "f1", document_id: 1 }],
       app_x_documents: [{ id: 1, folder_code: "mo" }],
+      app_x_folders: [{ code: "mo" }],
     });
     let calls = 0;
     const read: Fetch = async (query, variables) => {

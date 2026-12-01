@@ -106,13 +106,14 @@ việc.
 cùng chữ mọi trang của `platform.file_texts` (ADR 0092), hàm `platform.file_texts_search(hasura_session, q)` trả
 `SETOF platform.file_texts` (lọc tenant trong phiên, rồi Hasura áp quyền đọc của bảng), và computed field `snippet(q)`:
 chữ gốc quanh từ khớp đầu tiên trên trang khớp nhiều từ nhất. Không dùng `ts_headline`, vì trên chữ đã bỏ dấu nó trả
-chữ không dấu, còn trên chữ gốc thì câu không dấu không khớp. Trang kết quả không đọc `pages`.
+chữ không dấu, còn trên chữ gốc thì câu không dấu không khớp. Trang kết quả không đọc `pages`, và chỉ hỏi đoạn trích
+cho các tệp nó hiện.
 
 Quyền đọc `file_texts` chỉ lọc theo tenant, như `/v1/files`, trong khi gói có thể giấu dòng gắn tệp với người khác
 (thư mục riêng của gói `drive`). Tìm theo từ khóa sẽ làm tệp đó dễ lộ hơn hẳn đọc theo mã tệp. Vì vậy trang kết quả chỉ
 hiện tệp khi tìm được chỗ của nó. Chỗ là các danh mục người xem thấy trên menu có phần tài liệu đính kèm
-(`detail.documents`, ADR 0041), ở mọi tầng con. Với mỗi chỗ, trang đọc dòng nối có các tệp khớp, rồi đi lên từng dòng
-cha bằng token người xem; dòng nào Hasura không trả thì tệp không có chỗ đó. Liên kết mở chi tiết của dòng gắn tệp, nơi
+(`detail.documents`, ADR 0041), ở mọi tầng con. Với mỗi chỗ, trang đọc dòng nối có các tệp khớp, rồi đọc dòng chứa tệp và
+mọi dòng cha tới dòng ngoài cùng bằng token người xem; dòng nào Hasura không trả thì tệp không có chỗ đó. Liên kết mở chi tiết của dòng gắn tệp, nơi
 có nút tải và "Xem chữ". Trang xin 50 tệp khớp rồi giữ 10 tệp đầu có chỗ, vì tệp bị bỏ sẽ chiếm chỗ của tệp mở được.
 Đây là lớp lọc của giao diện trên quyền đã có, không phải bảo đảm mới ở API: ai gọi thẳng hàm tìm vẫn nhận mọi tệp của
 tenant, như khi đọc thẳng `file_texts` hay `/v1/files` hôm nay. Đoạn trích kèm câu nhắc chữ máy nhận dạng có thể sai so
