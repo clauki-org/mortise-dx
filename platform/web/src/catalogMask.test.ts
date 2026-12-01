@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from "vitest";
-import type { CatalogNode } from "./catalog";
+import { type CatalogNode, configProblems } from "./catalog";
 import { mergeRaw, rawPlan, rawQuery, rawVariables, selectName, sortColumn } from "./catalogMask";
 import { listVariables, rowsQuery } from "./catalogQuery";
 
@@ -52,5 +52,18 @@ describe("trường dữ liệu cá nhân của danh mục", () => {
       { id: "b", code: "B", phone: "02** *** 101" },
     ]);
     expect(mergeRaw(node, rows, undefined, undefined)).toBe(rows);
+  });
+
+  it("báo tên computed field hay vai trò sai vì chúng vào câu truy vấn và header", () => {
+    expect(configProblems(node)).toEqual([]);
+    const bad: CatalogNode = {
+      ...node,
+      fields: [{ name: "phone", label: "SĐT", masked: { field: "phone masked", roles: ["Manager"] } }],
+      list: { columns: ["phone"] },
+    };
+    expect(configProblems(bad)).toEqual([
+      'trường che "phone" cần tên cột và masked.field hợp lệ',
+      'masked.roles của "phone" có vai trò "Manager" không hợp lệ',
+    ]);
   });
 });

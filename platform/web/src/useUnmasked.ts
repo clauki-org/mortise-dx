@@ -22,6 +22,8 @@ export function useUnmasked(node: CatalogNode, rows: Row[], names: string[]): Ro
     query: plan ? rawQuery(node, plan) : "query { __typename }",
     variables: rawVariables(node, rows),
     context,
+    // Như câu đọc của danh sách: bản gốc đọc lại từ máy chủ, không hiện mãi bản cũ đã lưu.
+    requestPolicy: "cache-and-network",
     pause: !plan || rows.length === 0,
   });
   return mergeRaw(node, rows, plan, data?.rows);
