@@ -1116,9 +1116,25 @@ trap 'rm -f "$claims_file"; set_note "Ghi chú gốc"' EXIT
 set_note "Sửa lén"
 check "Sửa lén ghi chú của bước trong lịch sử Flowable: make seal-verify báo đúng hồ sơ đó và thoát lỗi" \
   "$(seal_reports) $(scripts/seal-verify.sh >/dev/null 2>&1 && echo khớp || echo lệch)" "1 lệch"
+check "Sửa lén ghi chú: nút Kiểm lại trên trang hồ sơ báo lệch" \
+  "$(api GET "$user_a" "/cases/$sealed/seal-check" | cut -f2 | jq -r .intact)" false
 set_note "Ghi chú gốc"
 trap 'rm -f "$claims_file"' EXIT
 check "Đặt lại ghi chú: make seal-verify không báo hồ sơ đó nữa" "$(seal_reports)" 0
+
+# Kiểm trên giao diện (ADR 0089): người lập kiểm lại niêm phong, quản trị đơn vị kiểm chuỗi băm qua workflow-api;
+# phần CSDL (sửa lén trong giao dịch rồi ROLLBACK) ở core/postgres/tests/audit_reader.sql.
+check "Kiểm lại niêm phong qua API: khớp" \
+  "$(api GET "$user_a" "/cases/$sealed/seal-check" | cut -f2 | jq -r '"\(.intact) \(.hash)"')" "true $seal_hash"
+check "Kiểm lại niêm phong: hồ sơ của người khác trả 404" \
+  "$(api GET "$manager_a" "/cases/$sealed/seal-check" | cut -f1)" 404
+check "Kiểm chuỗi băm qua API: quản trị đơn vị thấy nguyên vẹn" \
+  "$(api GET "$admin_a" /audit/verify | cut -f2 | jq -r .intact)" true
+check "Kiểm chuỗi băm qua API: người không phải quản trị đơn vị bị từ chối" \
+  "$(api GET "$user_a" /audit/verify | cut -f1)" 403
+result=$(sql -f - <core/postgres/tests/audit_reader.sql 2>&1 >/dev/null) && status=qua || status=lỗi
+check "Nhật ký trên giao diện: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
+[[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
 
 # Số hồ sơ của một quy trình (ADR 0035): manager.a (vai trò của bước duyệt) thấy số của xã Thanh Đông; lập hồ sơ thì số
 # còn mở tăng một, duyệt xong thì trở lại và số đã kết thúc tăng một; manager.b thấy số của xã Thanh Tây, không đổi theo

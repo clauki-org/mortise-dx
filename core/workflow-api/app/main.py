@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
 from . import db, delegation, flowable, sealing, sweep
+from .audit_routes import router as audit_router
 from .auth import caller_from_token
 from .authority import group, pick
 from .case_routes import router as case_router
@@ -102,6 +103,7 @@ QUERY_HINT = (
     "trình, tối đa 20 khóa."
 )
 
+app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
 app.include_router(login_router)

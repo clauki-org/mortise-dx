@@ -22,6 +22,7 @@ import {
   shownApp,
   sidebarGroups,
 } from "./appNav";
+import { canReadAudit } from "./audit";
 import { userManager } from "./auth";
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
@@ -48,8 +49,10 @@ const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon
 const AUTHORITY_LINK: MenuLink = { to: "/authorities", label: "Phân cấp thẩm quyền", icon: "settings" };
 // Soạn bản nháp cấu hình gói dành cho mọi quản trị đơn vị, kể cả đơn vị con (ADR 0071), không chỉ quản trị org.
 const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng bằng trợ lý", icon: "form" };
+// Nhật ký thay đổi của đơn vị (ADR 0089), cho mọi quản trị đơn vị; Hasura chỉ trả dòng của đơn vị trong token.
+const AUDIT_LINK: MenuLink = { to: "/audit", label: "Nhật ký thay đổi", icon: "list" };
 
-const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean): MenuGroup => ({
+const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean, auditor: boolean): MenuGroup => ({
   id: "",
   label: "Chung",
   links: [
@@ -57,6 +60,7 @@ const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean):
     ...(drafter ? [DRAFT_LINK] : []),
     ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),
+    ...(auditor ? [AUDIT_LINK] : []),
   ],
   collapsible: false,
 });
@@ -122,7 +126,7 @@ export function Shell() {
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
   const groups = sidebarGroups(
-    sharedGroup(orgAdmin, canDraft(user.access_token), authorities),
+    sharedGroup(orgAdmin, canDraft(user.access_token), authorities, canReadAudit(user.access_token)),
     packages.items,
     current,
   );

@@ -2,14 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Màn hình một hồ sơ của thành phần theo dõi hồ sơ (ADR 0032), ở /apps/<gói>/<mục>/<mã hồ sơ>: thông tin theo
-// `details` của các bước, các bước đã qua và đang chờ theo thời gian, kết quả. workflow-api trả 404 như nhau cho hồ sơ
-// không có, của đơn vị khác hay của người khác, nên màn hình cũng chỉ có một câu không tìm thấy.
+// `details` của các bước, các bước đã qua và đang chờ theo thời gian, kết quả, niêm phong nếu có (CaseSeal.tsx).
+// workflow-api trả 404 như nhau cho hồ sơ không có, của đơn vị khác hay của người khác, nên màn hình cũng chỉ có một
+// câu không tìm thấy.
 
 import { Alert, Anchor, Group, Paper, Stack, Table, Text, Timeline, Title } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ApiError } from "./api";
+import { CaseSeal } from "./CaseSeal";
 import {
   type CaseDetail,
   type CaseStep,
@@ -114,6 +116,7 @@ function Body({ found, back }: { found: CaseDetail; back: ReactNode }) {
           )}
         </Timeline>
       </Paper>
+      {found.seal && <CaseSeal id={found.id} seal={found.seal} />}
     </>
   );
 }

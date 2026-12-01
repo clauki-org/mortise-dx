@@ -142,6 +142,30 @@ class ProcessCounts(BaseModel):
     counted_at: str = Field(description="Thời điểm đếm, ISO 8601 UTC; hạn so với thời điểm này")
 
 
+class AuditProblem(BaseModel):
+    id: int | None = Field(description="Mã dòng hỏng đầu tiên; null khi dòng đó thuộc đơn vị khác")
+    problem: str = Field(description="Lý do, như `make audit-verify` in")
+    own: bool = Field(description="Dòng hỏng thuộc đơn vị của người gọi")
+
+
+class AuditCheck(BaseModel):
+    intact: bool = Field(description="Chuỗi băm của cả bản cài khớp (ADR 0009, 0089)")
+    rows: int = Field(
+        description="Số dòng nhật ký của đơn vị người gọi còn trong CSDL, không tính phần đã lưu trữ"
+    )
+    first: AuditProblem | None = Field(description="Chỗ hỏng đầu tiên; null khi chuỗi khớp")
+    checked_at: str = Field(description="Thời điểm kiểm, ISO 8601 UTC")
+
+
+class SealCheck(BaseModel):
+    intact: bool = Field(
+        description="Lịch sử trong Flowable và dòng nhật ký lúc niêm phong khớp băm (ADR 0053)"
+    )
+    hash: str = Field(description="Băm đã niêm phong, SHA-256 hex")
+    problems: list[str] = Field(description="Lý do không khớp, như `make seal-verify` in; rỗng khi khớp")
+    checked_at: str = Field(description="Thời điểm kiểm, ISO 8601 UTC")
+
+
 class ErrorBody(BaseModel):
     error: str = Field(description="Lý do bằng tiếng Việt, hiển thị được cho người dùng")
 

@@ -15,6 +15,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Phân cấp thẩm quyền" cho quản trị tenant cha: chọn đơn vị con, đổi vai trò nhận từng bước trong các vai trò
   gói cho chọn, "Về mặc định"; hồ sơ lập sau khi lưu theo vai trò mới, hồ sơ đã lập giữ vai trò cũ. Sau khi nâng cấp,
   chạy lại `make app-install` để dòng đã nạp có mặc định và danh sách vai trò ([ADR 0086](docs/adr/0086-authority-table-page.md)).
+- Trang "Nhật ký thay đổi" cho quản trị đơn vị: dòng của đơn vị mình, lọc theo bảng, ngày, người sửa, trước và sau, nút
+  "Kiểm chuỗi băm"; màn hình hồ sơ đã niêm phong hiện mã băm và nút "Kiểm lại"
+  ([ADR 0089](docs/adr/0089-audit-log-screen-and-verification.md)).
 
 ## [1.1.0] - 2026-11-30
 
