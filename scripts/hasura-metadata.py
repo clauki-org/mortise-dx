@@ -127,8 +127,12 @@ def call(body: dict) -> dict:
             "X-Hasura-Admin-Secret": os.environ["HASURA_ADMIN_SECRET"],
         },
     )
+    # Một lô có đăng ký hàm và trường tính toán làm Hasura dựng lại toàn bộ schema cache; trên bản cài
+    # đang chạy e2e hay vừa gỡ gói, việc đó đã vượt 30 giây (2026-12-01). Hết giờ chờ không có nghĩa lô
+    # bị bỏ: chạy lại là đủ, vì mọi lệnh đều so với trạng thái hiện tại trước khi gửi.
+    timeout = float(os.environ.get("HASURA_METADATA_TIMEOUT", "120"))
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             return json.load(response)
     except urllib.error.HTTPError as error:
         raise SystemExit(f"Hasura từ chối {body['type']}: {error.read().decode()}") from error
