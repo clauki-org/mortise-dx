@@ -12,75 +12,14 @@ import datetime
 import hashlib
 import json
 import os
-import platform
 import re
-import subprocess
 import sys
 import time
 import urllib.error
-import urllib.parse
-import urllib.request
 
 import assistant_eval_score as score
 import assistant_eval_set as qset
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Trợ lý chờ mô hình tối đa ASSISTANT_TIMEOUT_SECONDS (150 s trong compose.yaml); chờ lâu hơn thế để lỗi
-# quá giờ là của trợ lý, có lý do trong phản hồi, chứ không phải của lệnh đo.
-REQUEST_TIMEOUT = 200
-
-
-def env_value(name: str) -> str:
-    """Biến môi trường trước, rồi tới .env; không in giá trị, vì có thể là mật khẩu."""
-    if os.environ.get(name):
-        return os.environ[name]
-    try:
-        with open(os.path.join(ROOT, ".env"), encoding="utf-8") as file:
-            for line in file:
-                if line.startswith(f"{name}="):
-                    return line.split("=", 1)[1].strip()
-    except OSError:
-        pass
-    return ""
-
-
-def post(url: str, body: bytes, headers: dict) -> tuple[int, dict]:
-    # S310: địa chỉ chỉ là MORTISE_PUBLIC_URL, run() đã kiểm nó bắt đầu bằng http(s)://.
-    request = urllib.request.Request(url, data=body, headers=headers, method="POST")  # noqa: S310
-    try:
-        with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT) as response:  # noqa: S310
-            return response.status, json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        try:
-            return error.code, json.loads(error.read())
-        except ValueError:
-            return error.code, {}
-
-
-class TokenError(Exception):
-    """Không lấy được token; câu đó ghi là lỗi của lượt đo, các câu sau vẫn chạy."""
-
-
-def token(base: str, user: str, password: str) -> str:
-    # Lấy token mới cho mỗi câu: cả lượt đo dài hơn hạn của access token, và cổng giới hạn tần suất theo
-    # token.
-    form = urllib.parse.urlencode(
-        {"grant_type": "password", "client_id": "mortise-test", "username": user, "password": password}
-    ).encode()
-    try:
-        status, body = post(
-            f"{base}/auth/realms/mortise/protocol/openid-connect/token",
-            form,
-            {"Content-Type": "application/x-www-form-urlencoded"},
-        )
-    except (urllib.error.URLError, TimeoutError, ValueError) as error:
-        raise TokenError(f"Không gọi được {base}/auth ({error}); kiểm lõi đang chạy (make ps).") from error
-    if status != 200 or "access_token" not in body:
-        raise TokenError(
-            f"Không lấy được token cho {user} (HTTP {status}); kiểm lõi đang chạy, đã `make seed`, "
-            "và DEMO_USER_PASSWORD đúng với .env của bản đang chạy."
-        )
-    return body["access_token"]
+from assistant_eval_common import ROOT, TokenError, commit, env_value, machine, post, read_text, token
 
 
 def ask(base: str, access: str, question_set: qset.QuestionSet, text: str) -> tuple[int, dict, float]:
@@ -119,28 +58,8 @@ def result(question: qset.Question, status: int, payload: dict, seconds: float) 
     }
 
 
-def _read_text(path: str) -> str:
-    try:
-        with open(path, encoding="utf-8") as file:
-            return file.read()
-    except OSError:
-        return ""
-
-
-def machine() -> dict:
-    # Chỉ loại máy, không tên máy hay địa chỉ: tệp kết quả được commit công khai.
-    cpu = re.search(r"^model name\s*:\s*(.+)$", _read_text("/proc/cpuinfo"), re.M)
-    ram = re.search(r"^MemTotal:\s*(\d+) kB", _read_text("/proc/meminfo"), re.M)
-    return {
-        "cpu": cpu.group(1).strip() if cpu else platform.processor() or platform.machine(),
-        "cpus": os.cpu_count(),
-        "ram_gib": round(int(ram.group(1)) / 1024**2, 1) if ram else None,
-        "os": f"{platform.system()} {platform.release()}",
-    }
-
-
 def pinned_model(names: set[str]) -> str | None:
-    for line in _read_text(os.path.join(ROOT, "core/ollama/models.txt")).splitlines():
+    for line in read_text(os.path.join(ROOT, "core/ollama/models.txt")).splitlines():
         parts = line.split()
         if len(parts) == 2 and not line.startswith("#") and parts[0] in names:
             return f"{parts[0]} {parts[1]}"
@@ -165,24 +84,10 @@ def service_settings() -> str:
     found = re.findall(
         r"(ASSISTANT_(?:MIN_SCORE|TOP_PASSAGES|NUM_PREDICT|TIMEOUT_SECONDS|EMBED_MODEL|VECTOR_CANDIDATES)):"
         r' "?([^"\s]+)',
-        _read_text(os.path.join(ROOT, "compose.yaml")),
+        read_text(os.path.join(ROOT, "compose.yaml")),
     )
     found += list(retrieval().items())
     return ", ".join(f"{name}={value}" for name, value in found)
-
-
-def _git(*args: str) -> str:
-    # git lấy theo PATH như mọi lệnh khác của Makefile; không có git thì commit ghi là không đọc được.
-    command = ["git", *args]
-    return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
-
-
-def commit() -> str:
-    try:
-        head, dirty = _git("rev-parse", "--short", "HEAD"), _git("status", "--porcelain")
-    except (OSError, subprocess.CalledProcessError):
-        return "không đọc được"
-    return f"{head}{' (có thay đổi chưa commit)' if dirty else ''}"
 
 
 def meta(question_set: qset.QuestionSet, results: list[dict], complete: bool) -> dict:
