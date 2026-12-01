@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+title: Thêm thiết bị
+role: manager
+fields:
+- name: phong_id
+  label: Phòng
+  type: choice
+  source:
+    table: app_equipment_register_phong
+    value: id
+    label: ten
+  required: true
+- name: ma
+  label: Mã thiết bị
+  type: string
+  max_length: 50
+  required: true
+- name: ten
+  label: Tên thiết bị
+  type: string
+  max_length: 200
+  required: true
+- name: ngay_mua
+  label: Ngày mua
+  type: date
+- name: gia_tri
+  label: Giá trị (đồng)
+  type: number
+- name: con_bao_hanh
+  label: Còn bảo hành
+  type: boolean
+- name: tinh_trang
+  label: Tình trạng
+  type: choice
+  required: true
+  choices:
+  - value: dang_dung
+    label: Đang dùng
+  - value: hong
+    label: Hỏng
+  - value: thanh_ly
+    label: Đã thanh lý
+submit:
+  label: Thêm
+  insert: app_equipment_register_thiet_bi
+done:
+  message: Đã thêm thiết bị.
+  menu: thiet-bi

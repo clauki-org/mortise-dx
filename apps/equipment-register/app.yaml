@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+id: equipment-register
+name: Sổ thiết bị
+icon: box
+version: 0.1.0
+description: Phòng, thiết bị trong phòng, phiếu báo hỏng và lần sửa chữa; gói mẫu sinh từ mô hình dữ liệu khai báo.
+database:
+  schema: app_equipment_register
+  migrations: schema/migrations
+hasura: hasura
+menu:
+- id: phong
+  label: Phòng
+  component: catalog
+  config: catalog/phong.yaml
+  icon: list
+- id: thiet-bi
+  label: Thiết bị
+  component: catalog
+  config: catalog/thiet_bi.yaml
+  icon: list
+- id: bao-hong
+  label: Phiếu báo hỏng
+  component: catalog
+  config: catalog/bao_hong.yaml
+  icon: list
+- id: sua-chua
+  label: Lần sửa chữa
+  component: catalog
+  config: catalog/sua_chua.yaml
+  icon: list
+- id: phong-new
+  label: Thêm phòng
+  component: form
+  config: forms/phong.yaml
+  icon: form
+  roles:
+  - manager
+  on_menu: false
+- id: thiet-bi-new
+  label: Thêm thiết bị
+  component: form
+  config: forms/thiet_bi.yaml
+  icon: form
+  roles:
+  - manager
+  on_menu: false
+- id: bao-hong-new
+  label: Thêm phiếu báo hỏng
+  component: form
+  config: forms/bao_hong.yaml
+  icon: form
+  on_menu: false
+- id: sua-chua-new
+  label: Thêm lần sửa chữa
+  component: form
+  config: forms/sua_chua.yaml
+  icon: form
+  on_menu: false

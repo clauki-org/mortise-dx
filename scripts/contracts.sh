@@ -64,6 +64,10 @@ package_check() { # THƯ_MỤC_GÓI/ THƯ_MỤC_CẤU_HÌNH/
   local -a declarations found files hasura
   shopt -s nullglob globstar
   schema_check contracts/app.schema.json "${app}app.yaml"
+  # Gói sinh từ mô hình (ADR 0088): model.yaml theo hợp đồng của nó; tệp sinh ra qua các bước dưới như mọi gói.
+  if [[ -f "${app}model.yaml" ]]; then
+    schema_check contracts/model.schema.json "${app}model.yaml"
+  fi
   # Luật nhiều tệp của app.yaml, trước các bước dưới: tệp thiếu làm chúng dừng bằng traceback.
   "${yaml[@]}" scripts/check-app-manifest.py --app "${app}app.yaml" --configs "$configs"
   declarations=("$app"workflows/*.yaml)
