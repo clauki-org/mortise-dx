@@ -132,6 +132,12 @@ class IntentPin(BaseModel):
     entity: str | None = Field(default=None, pattern=_SLUG, max_length=64)
     rowset: Rowset | None = None
     own_unit: bool = Field(default=False, description="true: hỏi về đơn vị của chính người hỏi")
+    unit: str | None = Field(
+        default=None,
+        max_length=200,
+        description="Tên đơn vị người hỏi đọc được, chọn ở lời hỏi lại của luật U2: thành điều kiện lọc theo "
+        "đơn vị; bộ luật vẫn xét tên đó như U1",
+    )
 
 
 class DataQuestion(BaseModel):

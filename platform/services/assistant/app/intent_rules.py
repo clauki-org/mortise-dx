@@ -2,21 +2,23 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Bộ luật của trợ lý hỏi dữ liệu theo ý định (ADR 0084): quyết định trả lời, hỏi lại (K1), từ chối vì ngoài
-# phạm vi (K2) hay chưa hỗ trợ (K3), theo thứ tự V1, V2, V3, U1, R1, R2, W1, W2, T1 rồi A1, A2, A3; dừng ở
+# phạm vi (K2) hay chưa hỗ trợ (K3), theo thứ tự V1, V2, V3, U1, U2, R1, R2, W1, W2, T1 rồi A1, A2, A3; dừng ở
 # luật đầu tiên khớp. Hàm thuần: chỉ đọc lớp ngữ nghĩa, vai trò trong token, câu hỏi và tên đơn vị người hỏi
 # đọc được, không đọc dòng dữ liệu, nên lời từ chối không phụ thuộc dòng bị che.
 #
 # Danh sách nghi ngờ, mỗi điều một mã, điều nào cũng dẫn tới từ chối hay hỏi lại, không bao giờ tới một câu
 # trả lời "gần đúng": ý định sai schema (V1); số đo, chiều, giá trị, thời gian không thuộc thực thể (V2);
-# không rõ hỏi gì (V3); tên riêng của đơn vị khác (U1); tập dòng không phục vụ được (R1) hay không rõ (R2); từ
-# mở rộng đi với tập dòng hẹp (W1); hỏi các đơn vị cấp dưới trên tập dòng khác (W2); hai bản dịch lệch nhau
-# (T1). Mô hình chỉ thêm được lý do để từ chối: không trường nào của ý định cho trả lời khi mã không cho, vì
-# vai trò, thực thể và tập dòng chạy đều do mã chọn.
+# không rõ hỏi gì (V3); tên riêng của đơn vị khác (U1); đơn vị hay phạm vi rộng hơn nêu trong câu mà ý định bỏ
+# sót (U2); tập dòng không phục vụ được (R1) hay không rõ (R2); từ mở rộng đi với tập dòng hẹp (W1); hỏi các
+# đơn vị cấp dưới trên tập dòng khác (W2); hai bản dịch lệch nhau (T1). Mô hình chỉ thêm được lý do để từ
+# chối: không trường nào của ý định cho trả lời khi mã không cho, vì vai trò, thực thể và tập dòng chạy đều do
+# mã chọn.
 
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from . import intent_scope
 from .intent_fit import Fitted, Misfit, UnitDoubt, fit, fold
 from .semantic_layer import Entity, Package
 from .semantic_view import UNKNOWN_ROWSET
@@ -29,6 +31,8 @@ class Pin:
     entity: str | None = None
     rowset: str | None = None
     own_unit: bool = False
+    # Tên đơn vị người hỏi đọc được, chọn ở lời hỏi lại của U2: thành điều kiện lọc của chiều tên đơn vị.
+    unit: str | None = None
 
 
 # Từ đi kèm cách gọi chung một đơn vị, đã bỏ dấu: "mình", "này", "ta", "nhà", "tôi", "của", "chúng", "bên",
@@ -144,7 +148,7 @@ def differs(first: dict, second: dict | None) -> bool:
     return any(first.get(k) != second.get(k) for k in keys) or units[0] != units[1]
 
 
-def _pinned(intent: dict, pin: Pin | None) -> dict:
+def _pinned(package: Package, intent: dict, pin: Pin | None) -> dict:
     if pin is None:
         return intent
     changed = dict(intent)
@@ -154,7 +158,32 @@ def _pinned(intent: dict, pin: Pin | None) -> dict:
         changed["rowset"] = pin.rowset
     if pin.own_unit:
         changed["units"] = []
+    if pin.unit:
+        changed["units"] = [pin.unit]
+        changed["filters"] = intent_scope.with_unit(
+            package.entities.get(changed.get("entity") or ""), changed["filters"], pin.unit
+        )
+        # Tập dòng mô hình dịch là của câu thiếu tên đơn vị; để mã chọn lại từ thực thể (R2).
+        changed["rowset"] = pin.rowset or UNKNOWN_ROWSET
     return changed
+
+
+def _scope(
+    package: Package, roles: tuple[str, ...], intent: dict, question: str, units: Units, fitted: Fitted, pin
+) -> Decision | None:
+    # U2 (intent_scope.py); người hỏi đã bấm nút chọn đơn vị thì không xét lại.
+    if pin is not None and (pin.unit or pin.own_unit):
+        return None
+
+    def fits(entity: Entity, name: str) -> bool:
+        asked = {**intent, "filters": intent_scope.with_unit(entity, intent["filters"], name)}
+        return _fits(entity, asked, units)
+
+    found = intent_scope.check(package, roles, intent, question, units, fitted, fits)
+    if found is None:
+        return None
+    kind, offer = found
+    return _stop(kind, "U2", tuple(Pin(entity=e, unit=n) for e, n in offer))
 
 
 def _alternatives(package: Package, fitted: Fitted, intent: dict, units: Units) -> list[Fitted]:
@@ -204,7 +233,7 @@ def decide(
 ) -> Decision:
     if intent is None:
         return _stop("K3", "V1")
-    intent = _pinned(intent, pin)
+    intent = _pinned(package, intent, pin)
     entity: Entity | None = package.entities.get(intent.get("entity") or "")
     if intent["kind"] != "data" or entity is None:
         return _stop(
@@ -222,6 +251,9 @@ def decide(
     named = [n for n in intent["units"] if not units.generic(n, package.unit_noun)]
     if any(units.canonical(name) is None for name in named):
         return _stop("K2", "U1")
+    scoped = _scope(package, roles, intent, question, units, fitted, pin)
+    if scoped is not None:
+        return scoped
     candidates = [fitted, *_alternatives(package, fitted, intent, units)]
     offered = sorted({r for c in candidates for r in c.entity.rowsets_for(roles)})
     rowset = intent["rowset"]

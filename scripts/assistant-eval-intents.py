@@ -142,7 +142,10 @@ def record(case: iset.Case, status: int, payload: dict, seconds: float, requests
         "understood_as": ok.get("understood_as"),
         "decision": decision.get("kind"),
         "codes": decision.get("codes"),
-        "choices": [c["pin"].get("rowset") or c["pin"].get("entity") for c in decision.get("choices", [])],
+        "choices": [
+            ":".join(filter(None, (c["pin"].get("rowset") or c["pin"].get("entity"), c["pin"].get("unit"))))
+            for c in decision.get("choices", [])
+        ],
         "evidence": (data or {}).get("evidence"),
         "rows": score.rows(data) if data else None,
         "answer": (data or {}).get("answer"),

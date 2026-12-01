@@ -124,7 +124,7 @@ def test_refusal_reads_no_data_and_is_logged(setup):
     assert result["decision"]["choices"] == [
         {
             "label": "Chỉ các cơ sở giao cho bạn",
-            "pin": {"entity": None, "rowset": "assigned_to_me", "own_unit": False},
+            "pin": {"entity": None, "rowset": "assigned_to_me", "own_unit": False, "unit": None},
         }
     ]
     assert data_calls(hasura) == []

@@ -1168,6 +1168,19 @@
               }
             ],
             "title": "Rowset"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tên đơn vị người hỏi đọc được, chọn ở lời hỏi lại của luật U2: thành điều kiện lọc theo đơn vị; bộ luật vẫn xét tên đó như U1",
+            "title": "Unit"
           }
         },
         "title": "IntentPin",

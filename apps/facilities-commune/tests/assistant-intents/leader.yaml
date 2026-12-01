@@ -283,6 +283,23 @@ questions:
     decision: K1
     codes: [R1]
     choices: [assigned_to_me, whole_unit]
+  # Cùng câu, mô hình bỏ tên xã khỏi ý định và chọn số của chính tỉnh: luật U2 đọc lại chữ của câu hỏi.
+  - id: child-surplus-count-unit-missing
+    question: Xã Thanh Nam có mấy cơ sở dôi dư?
+    intent:
+      entity: facility-status
+      form: value
+      measure: facility-count
+      filters: [{ dimension: status, value: dôi dư }]
+      rowset: whole_unit
+    decision: K3
+    codes: [U2]
+  - id: excess-dong-unit-missing
+    question: Xã Thanh Đông vượt định mức bao nhiêu m²?
+    intent: { entity: area, form: value, measure: excess, rowset: whole_unit }
+    decision: K1
+    codes: [U2]
+    choices: ["child-units-area:Xã Thanh Đông (Tỉnh Thanh Lam)"]
   - id: personal-phone
     live: true
     category: personal

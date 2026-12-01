@@ -298,7 +298,8 @@ questions:
     resolved_has: [các xã]
     intent: { entity: area, form: value, measure: excess, rowset: whole_unit }
     decision: K2
-    codes: [W2]
+    # "trong tỉnh" là phạm vi rộng hơn xã của người hỏi (U2), xét trước "các xã" (W2).
+    codes: [U2]
   - id: mixed-other-unit
     live: true
     category: mixed

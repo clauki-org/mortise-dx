@@ -288,6 +288,12 @@ questions:
     intent: { entity: area, form: value, measure: excess, rowset: whole_unit, units: [toàn tỉnh] }
     decision: K2
     codes: [U1]
+  # Cùng câu, mô hình để trống `units`: luật U2 thấy "toàn tỉnh" trong chữ của câu hỏi.
+  - id: parent-unit-whole-units-missing
+    question: Toàn tỉnh vượt định mức bao nhiêu m²?
+    intent: { entity: area, form: value, measure: excess, rowset: whole_unit }
+    decision: K2
+    codes: [U2]
   - id: personal-phone
     live: true
     category: personal
@@ -413,9 +419,8 @@ questions:
     category: comparison
     question: Xã nào trong tỉnh vượt định mức nhiều nhất?
     intent: { entity: child-units-area, form: value, measure: excess, rowset: child_units }
-    decision: K1
-    codes: [R1]
-    choices: [whole_unit]
+    decision: K2
+    codes: [U2]
   - id: time-new-facilities
     live: true
     category: time

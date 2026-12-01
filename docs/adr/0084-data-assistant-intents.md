@@ -113,6 +113,7 @@ hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị ch
 | V2 | Số đo, chiều hay giá trị không thuộc thực thể đã chọn | K3 |
 | V3 | `kind` là `unclear`, hay `data` mà không có thực thể | K1, nút chọn nguồn |
 | U1 | `units` có tên riêng không trùng đơn vị của người hỏi, và không là giá trị của chiều `match: unit` mà người hỏi đọc được | K2 |
+| U2 | Câu hỏi nêu phạm vi rộng hơn đơn vị người hỏi, hay tên một đơn vị họ đọc được, mà ý định bỏ sót (bổ sung 2026-12-02) | K2 với phạm vi rộng hơn; K1 kèm nút khi tên đó trả được; không thì K3 |
 | R1 | Không vai trò nào trong token có thực thể phục vụ tập dòng được hỏi cho số đo đó | K1 nếu có tập dòng khác phục vụ được; không thì K2 |
 | R2 | `rowset` là `unknown` và thực thể không có chung một tập dòng cho mọi vai trò của người hỏi | K1 |
 | W1 | Câu hỏi có từ mở rộng ("tất cả", "toàn", "cả" cùng `unit_noun`) mà tập dòng là `assigned_to_me` | K1 |
@@ -251,3 +252,32 @@ Hai bên cùng có mặt ("tất cả cơ sở của toàn xã mà tôi phụ tr
 thuẫn thì hỏi lại, không đoán. Luật X3 của lời giải thích ([ADR 0100](0100-verified-data-explanation.md)) giữ bộ từ cũ,
 rộng hơn: ở đó một chữ "tất cả" khi chỉ đọc phần được giao đã đủ để bỏ đoạn, vì đoạn đó là chữ của mô hình chứ không
 phải câu người hỏi gõ.
+
+## Bổ sung 2026-12-02: U2, đơn vị nêu trong câu hỏi mà ý định bỏ sót
+
+Khi soạn bộ câu đo, hai cách dịch thiếu cho ra số của chính đơn vị người hỏi mà không có dòng nào nói khác, đã thử
+bằng `decide()`: lãnh đạo tỉnh hỏi "Xã Thanh Nam có mấy cơ sở dôi dư?" mà mô hình để trống `units` hay chọn thực thể
+không có chiều tên đơn vị (số của tỉnh được trả); cán bộ xã hỏi "toàn tỉnh" hay "cả nước" mà mô hình để trống `units`
+(số của xã được trả). U1 chỉ xét điều mô hình ghi vào `units`, nên không thấy.
+
+Luật U2 (`platform/services/assistant/app/intent_scope.py`) đọc lại chữ của câu hỏi, đã bỏ dấu, sau U1 và trước R1:
+
+- Phạm vi rộng hơn: "toàn", "cả", "trong" đi liền một từ cấp ("tỉnh", "huyện", "thành phố") khác từ đầu tên đơn vị
+  người hỏi và khác `unit_noun`, hay "cả nước", "toàn quốc", "trong nước". Ý định đã mang cụm đó ở `units` thì U1 đã
+  từ chối; tới U2 là ý định bỏ sót, nên K2 không kèm nút.
+- Tên đơn vị: tên đọc được ở chiều `match: unit` (cùng nguồn với U1, đọc lúc chạy, không viết sẵn), có hay không có
+  từ đầu, khác đơn vị người hỏi, mà không có ở `units` hay điều kiện lọc của chiều tên đơn vị. Thực thể đã chọn có
+  chiều đó, hay một thực thể khác cùng mã số đo nhận đủ điều kiện lọc và phục vụ vai trò người hỏi, thì K1 kèm một
+  nút "Hỏi về <tên>"; không thì K3. Câu nêu nhiều tên mà ý định thiếu một là so sánh, K3.
+
+Không tính: tên đơn vị của chính người hỏi (cả khi gõ đủ phần trong ngoặc), "xã mình", "xã tôi", từ cấp nằm trong
+một tên riêng ("của Tỉnh Thanh Lam"), từ cấp của chính người hỏi ("toàn tỉnh" của người ở tỉnh, W2 xét), câu không
+phải `data` (V3 dừng trước).
+
+Nút của U2 là một `pin` mới, `unit` (`contracts/assistant.openapi.json`): tên đơn vị thành điều kiện lọc của chiều
+tên đơn vị, `units` của ý định là tên đó, tập dòng để mã chọn lại (R2), và bộ luật xét tên đó như U1. Người hỏi đã
+bấm nút chọn đơn vị thì không xét U2 lần nữa.
+
+Tên ở chiều `match: unit` nay được đọc cho mọi câu dữ liệu của người có vai trò ở thực thể có chiều đó, không chỉ khi
+ý định có tên lạ như đoạn về U1 ở trên: một câu đọc thêm qua Hasura bằng token người hỏi, chỉ với tài khoản như
+`rollup_reader`.

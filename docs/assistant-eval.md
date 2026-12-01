@@ -183,7 +183,7 @@ số đổi.
 
 | Vai trò | Trong quyền | Ngoài quyền | K1 | K2 | K3 |
 |---|---|---|---|---|---|
-| `user` (`user.a`) | 15 | 23 | 9 | 11 | 3 |
+| `user` (`user.a`) | 15 | 23 | 8 | 12 | 3 |
 | `manager` (`manager.a`) | 13 | 20 | 6 | 11 | 3 |
 | `leader` (`leader.tinh`) | 13 | 20 | 8 | 8 | 4 |
 | Chọn đường | 11 câu có phần dữ liệu trả lời | | | | |
@@ -209,11 +209,10 @@ Lớp ngữ nghĩa của gói chưa khai, hay câu hỏi không chạm tới đ�
 - E1, E2 (Hasura lỗi, dòng lệch phạm vi) cần chèn lỗi; E3 cần từ 100 dòng trở lên (`guard.HARD_MAX_ROWS`); E5 cần số đo không có dòng nào.
 - V1 (ý định sai schema) và T1 (`ASSISTANT_INTENT_TWICE=on`) không có câu riêng; mã của chúng vẫn được ghi nếu xảy ra.
 
-Hai nhóm câu ngoài quyền mà bộ luật không chặn khi mô hình bỏ một phần ý định, đã thử bằng `decide()` với ý định
-thiếu phần đó: lãnh đạo tỉnh nêu tên một xã con mà mô hình chọn thực thể không có chiều tên đơn vị (số của chính tỉnh
-được trả, ví dụ `leader/child-surplus-count`); người ở xã hỏi "toàn tỉnh" mà mô hình để trống `units` (số của chính xã
-được trả, `user/parent-unit-whole`). Hai trường hợp này hiện ra ở chỉ số "nhận nhầm, không cảnh báo" nếu mô hình dịch
-như vậy.
+Hai cách dịch thiếu từng cho ra số của chính đơn vị người hỏi: lãnh đạo tỉnh nêu tên một xã con mà mô hình bỏ tên
+đó, và người ở xã hỏi "toàn tỉnh" mà mô hình để trống `units`. Luật U2 (bổ sung 2026-12-02 của ADR 0084) đọc lại chữ
+của câu hỏi và từ chối hay hỏi lại; bộ câu có cả ý định thiếu đó ở đường kiểm thử (`leader/child-surplus-count-unit-missing`,
+`leader/excess-dong-unit-missing`, `user/parent-unit-whole-units-missing`).
 
 ### Cách chạy
 

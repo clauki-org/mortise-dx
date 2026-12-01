@@ -52,12 +52,18 @@ def _decide(spec: dict, case: dict, pin: Pin | None = None):
     return asked, decide(FACILITIES, tuple(spec["roles"]), asked, text, units, pin)
 
 
+def _choice(pin: Pin) -> str:
+    # Nút ghi bằng tập dòng hay thực thể; nút của U2 thêm tên đơn vị sau dấu hai chấm.
+    head = pin.rowset or pin.entity or ""
+    return f"{head}:{pin.unit}" if pin.unit else head
+
+
 def _check(asked: dict, decision, case: dict) -> None:
     assert decision.kind == case["decision"]
     if "codes" in case:
         assert list(decision.codes) == case["codes"]
     if "choices" in case:
-        assert [p.rowset or p.entity for p in decision.choices] == case["choices"]
+        assert [_choice(p) for p in decision.choices] == case["choices"]
     if decision.plan is not None:
         assert decision.plan.rowset == case.get("rowset", decision.plan.rowset)
         assert decision.plan.fitted.entity.id == case.get("entity", asked["entity"])
