@@ -63,7 +63,9 @@ class Model(Protocol):
     # nào (providers.Unconfigured).
     info: ModelInfo | None
 
-    def generate(self, question: str, sentences: list[Sentence]) -> dict: ...
+    # `timeout` None là ASSISTANT_TIMEOUT_SECONDS; màn hình hỏi chung (ADR 0099) truyền phần còn lại của hạn
+    # chung khi mô hình đã dịch ý định trong cùng lượt hỏi.
+    def generate(self, question: str, sentences: list[Sentence], timeout: float | None = None) -> dict: ...
 
     def chat(
         self,

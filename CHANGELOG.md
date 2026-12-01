@@ -18,6 +18,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trợ lý hỏi tiếp được: câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu hỏi trước, hiện "Hiểu là: ..." và xét
   quyền như câu mới; chỉ nhớ câu hỏi của chính người hỏi, 7 ngày, có nút xem và xóa lịch sử
   ([ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
+- Trợ lý hỏi chung: một ô hỏi cho cả văn bản và dữ liệu ở mục khai cả hai (gói cơ sở vật chất xã: "Hỏi chung"); ghi
+  đã hỏi ở đâu, đổi đường hay hỏi lại bằng một lần bấm. Mặc định hỏi văn bản trước; chọn đường theo ý định khi bật
+  `ASSISTANT_DATA_MODE=intents` ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).

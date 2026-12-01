@@ -25,9 +25,9 @@ class Ollama:
         self._client = client or httpx.Client(base_url=settings.ollama_url)
         self.info = ModelInfo(name=settings.model, provider="ollama", location="local", host=None)
 
-    def generate(self, question: str, sentences: list[Sentence]) -> dict:
+    def generate(self, question: str, sentences: list[Sentence], timeout: float | None = None) -> dict:
         content = self.chat(
-            answer_messages(question, sentences), ANSWER_SCHEMA, "answer", settings.timeout_seconds
+            answer_messages(question, sentences), ANSWER_SCHEMA, "answer", timeout or settings.timeout_seconds
         )
         return parse_reply(content, "Ollama")
 

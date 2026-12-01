@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ cấu hình trợ lý hỏi chung văn bản và dữ liệu (ADR 0099) hợp lệ theo contracts/assistant.schema.json: khai cả
+# `documents` lẫn `data` thì mục mở màn hình hỏi chung, trợ lý chọn đường cho từng câu hỏi. `make check-fast` kiểm tệp
+# này theo schema và chạy câu mẫu qua guard; `make seed` dùng nó cho mục menu mẫu của lõi (/apps/core/ask-routed-example).
+# Văn bản là hai văn bản mẫu hư cấu như assistant.example.yaml, dữ liệu là bảng văn bản của Tầng 2 như
+# assistant-data.example.yaml.
+
+intro: Hỏi về quy chế mẫu đặt phòng họp (hư cấu) và các văn bản mẫu đã nạp cho đơn vị của bạn.
+examples:
+  - Phòng họp được đặt trước tối đa bao nhiêu ngày?
+documents: [example-rules, example-rules-amendment]
+data:
+  max_rows: 20
+  sources:
+    - field: platform_knowledge_documents
+      label: Văn bản
+      description: Mỗi văn bản đã nạp cho trợ lý một dòng, gồm mã, tên và ngày tải bản gốc.
+      columns:
+        - { name: app, label: Gói, description: "Gói sở hữu văn bản; core là văn bản mẫu của lõi" }
+        - { name: document_id, label: Mã văn bản, description: Mã văn bản do gói đặt }
+        - { name: title, label: Tên văn bản, description: Tên đầy đủ của văn bản }
+        - { name: retrieved, label: Ngày tải, description: Ngày tải bản gốc }
+  examples:
+    - id: documents
+      question: Đơn vị mình có những văn bản mẫu nào?
+      query: |
+        {
+          platform_knowledge_documents(where: {app: {_eq: "core"}}, order_by: {document_id: asc}, limit: 20) {
+            document_id
+            title
+            retrieved
+          }
+        }

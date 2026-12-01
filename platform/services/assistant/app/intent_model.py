@@ -38,6 +38,15 @@ SYSTEM = "\n".join(
     ]
 )
 
+# Chỉ ở màn hình hỏi chung (ADR 0099), nơi schema có thêm `documents` và `both`: không nói nghĩa hai giá trị
+# này thì mô hình theo dòng `kind` của SYSTEM, gọi câu hỏi về quy định là `unclear`, và người hỏi nhận lời hỏi
+# lại thay cho câu trích. Đường hỏi dữ liệu riêng giữ nguyên prompt.
+DOCUMENTS = (
+    "Ngoài dữ liệu, mục này còn hỏi được các văn bản quy định. kind: documents khi câu hỏi hỏi về quy định, "
+    "điều khoản, thời hạn, tiêu chuẩn trong văn bản mà không hỏi dữ liệu được mô tả; both khi câu hỏi hỏi cả "
+    "dữ liệu được mô tả lẫn quy định. Với documents, các trường khác null hay rỗng, rowset unknown."
+)
+
 
 def _words(label: str, synonyms: tuple[str, ...]) -> str:
     return f"{label} (còn gọi: {', '.join(synonyms)})" if synonyms else label
@@ -57,18 +66,21 @@ def _entity(entity: Entity) -> list[str]:
     return lines
 
 
-def messages(package: Package, question: str) -> list[dict]:
+def messages(package: Package, question: str, documents: bool = False) -> list[dict]:
     parts = [f"Đơn vị của người hỏi gọi là: {package.unit_noun or 'đơn vị'}.", "Dữ liệu được mô tả:"]
     for entity in package.entities.values():
         parts += _entity(entity)
     parts += [BEGIN, question_block(question), END]
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n".join(parts)}]
+    system = f"{SYSTEM}\n{DOCUMENTS}" if documents else SYSTEM
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(parts)}]
 
 
-def translate(model: Model, package: Package, question: str, schema: dict, timeout: float) -> dict | None:
+def translate(
+    model: Model, package: Package, question: str, schema: dict, timeout: float, documents: bool = False
+) -> dict | None:
     """Ý định đúng schema, hay None khi mô hình trả sai dạng (luật V1). Lỗi của mô hình (chưa chạy, quá giờ)
-    vẫn là Denied như mọi đường khác: đó không phải câu hỏi chưa hỗ trợ."""
-    content = model.chat(messages(package, question), schema, "intent", timeout)
+    vẫn là Denied như mọi đường khác: đó không phải câu hỏi chưa hỗ trợ. `documents`: mục hỏi cả văn bản."""
+    content = model.chat(messages(package, question, documents), schema, "intent", timeout)
     return checked(content, schema)
 
 

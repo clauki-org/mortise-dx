@@ -17,6 +17,7 @@ import {
   type DataAnswer,
   type DataTable,
   isDataConfig,
+  isRoutedConfig,
   MAX_DOCUMENT_ID,
   MAX_DOCUMENTS,
   type ModelInfo,
@@ -90,9 +91,17 @@ describe("configProblems với mục hỏi dữ liệu", () => {
     expect(isDataConfig({ intro: "Hỏi", documents: ["a"] })).toBe(false);
   });
 
-  it("báo khai cả data lẫn documents và câu mẫu thiếu trường", () => {
-    expect(configProblems({ intro: "Hỏi", documents: ["a"], data: { examples: [example] } })).toEqual([
-      "mục hỏi dữ liệu (data) không khai thêm documents hay examples",
+  it("khai cả data lẫn documents là mục hỏi chung, kiểm cả hai phần", () => {
+    const routed = { intro: "Hỏi", documents: ["a"], examples: ["Câu?"], data: { examples: [example] } };
+    expect(configProblems(routed)).toEqual([]);
+    expect(isRoutedConfig(routed)).toBe(true);
+    expect(isRoutedConfig({ intro: "Hỏi", data: { examples: [example] } })).toBe(false);
+    expect(configProblems({ ...routed, documents: [] })).toEqual(["thiếu danh sách văn bản được hỏi (documents)"]);
+  });
+
+  it("báo câu mẫu văn bản ở mục chỉ hỏi dữ liệu và câu mẫu thiếu trường", () => {
+    expect(configProblems({ intro: "Hỏi", examples: ["Câu?"], data: { examples: [example] } })).toEqual([
+      "câu hỏi mẫu về văn bản (examples) chỉ dùng cùng documents",
     ]);
     expect(configProblems({ intro: "Hỏi", data: { examples: [{ id: "a", question: " " }] } })).toEqual([
       "mỗi câu mẫu trong data.examples cần id, question và query",

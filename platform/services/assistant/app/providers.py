@@ -46,9 +46,9 @@ class OpenAICompatible:
             "mạng ngoài của máy chủ."
         )
 
-    def generate(self, question: str, sentences: list[Sentence]) -> dict:
+    def generate(self, question: str, sentences: list[Sentence], timeout: float | None = None) -> dict:
         content = self.chat(
-            answer_messages(question, sentences), ANSWER_SCHEMA, "answer", settings.timeout_seconds
+            answer_messages(question, sentences), ANSWER_SCHEMA, "answer", timeout or settings.timeout_seconds
         )
         return parse_reply(content, "API mô hình")
 
@@ -153,7 +153,7 @@ class Unconfigured:
     def __init__(self, problem: str):
         self.problem = problem
 
-    def generate(self, question: str, sentences: list[Sentence]) -> dict:
+    def generate(self, question: str, sentences: list[Sentence], timeout: float | None = None) -> dict:
         raise Denied(503, self.problem)
 
     def chat(

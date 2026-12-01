@@ -35,7 +35,7 @@ def _evidence(caller: Caller, question: Question, text: str) -> list[retrieval.S
     return retrieval.evidence(text, retrieval.fetch(caller, question.app, question.documents))
 
 
-def ask(caller: Caller, question: Question, model: Model) -> Answer:
+def ask(caller: Caller, question: Question, model: Model, timeout: float | None = None) -> Answer:
     text = question.question.strip()
     if not text:
         raise Denied(400, "Câu hỏi trống.")
@@ -45,7 +45,10 @@ def ask(caller: Caller, question: Question, model: Model) -> Answer:
     if not sentences:
         return refuse(NO_EVIDENCE)
     with one_turn():
-        reply = model.generate(text, sentences)
+        # Hạn riêng chỉ khi màn hình hỏi chung (ADR 0099) đã dùng một phần hạn để dịch ý định.
+        reply = (
+            model.generate(text, sentences) if timeout is None else model.generate(text, sentences, timeout)
+        )
     if not reply["answerable"]:
         return refuse(DECLINED, model.info)
     try:

@@ -313,10 +313,11 @@ check "Xóa cơ sở thì phân công của nó đi theo" "$(gql "$admin_a" "$le
 # false; biểu mẫu đăng tin cũng false vì nó mở bằng nút trên danh sách tin công khai (ADR 0078).
 menu='{ platform_menu_items(where: {app: {_eq: "facilities-commune"}}, order_by: {position: asc}) {
   tenant_id item component config on_menu } }'
-check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, hỏi dữ liệu, hỏi văn bản, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
+check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, hỏi dữ liệu, hỏi văn bản, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
   "$(gql "$token_a" "$menu" | jq -c '[.data.platform_menu_items[] | [.tenant_id, .item, .component, .config.title, .on_menu]]')" \
   '[["xa-a","overview","page","Tổng quan cơ sở vật chất",true],["xa-a","facilities","catalog","Cơ sở nhà, đất",true],'\
-'["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask-data","assistant",null,true],'\
+'["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask","assistant",null,true],'\
+'["xa-a","ask-data","assistant",null,true],'\
 '["xa-a","ask-documents","assistant",null,true],["xa-a","notices","catalog","Tin công khai",true],'\
 '["xa-a","notice-new","form","Đăng tin công khai",false],["xa-a","reviews","cases","Hồ sơ rà soát đã lập",true],'\
 '["xa-a","dashboard","dashboard","Bảng điều hành cơ sở vật chất xã",true],'\

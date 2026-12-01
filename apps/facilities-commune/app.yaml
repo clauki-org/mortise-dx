@@ -63,6 +63,13 @@ menu:
     component: map
     config: map-layers/facilities.yaml
     icon: map
+  # Trợ lý hỏi chung (ADR 0099): một ô hỏi cho cả số liệu của xã và văn bản; trợ lý chọn đường, người hỏi đổi được
+  # bằng một lần bấm. Hai mục riêng bên dưới vẫn chạy như trước.
+  - id: ask
+    label: Hỏi chung
+    component: assistant
+    config: assistant/ask.yaml
+    icon: chat
   # Trợ lý hỏi dữ liệu (ADR 0027): câu mẫu chạy câu GraphQL chỉ đọc trên diện tích của xã và cơ sở được phân công,
   # bằng token người hỏi; kết quả là bảng kèm câu truy vấn đã chạy.
   - id: ask-data

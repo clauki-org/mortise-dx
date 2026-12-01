@@ -11,8 +11,9 @@ import { useParams } from "react-router";
 import { useQuery } from "urql";
 import { Assistant } from "./Assistant";
 import { AssistantData } from "./AssistantData";
+import { AssistantRouted } from "./AssistantRouted";
 import { PACKAGE_STATE_TYPENAME } from "./apps";
-import { type AssistantConfig, isDataConfig } from "./assistant";
+import { type AssistantConfig, isDataConfig, isRoutedConfig } from "./assistant";
 import { Cases } from "./CasesPanel";
 import { Catalog } from "./Catalog";
 import type { CasesConfig } from "./cases";
@@ -96,8 +97,12 @@ export const COMPONENTS = new Map<string, Render>([
   ["dashboard", (config, _basePath, app) => <DashboardPanel config={config as DashboardConfig} app={app} />],
   [
     "assistant",
+    // Khai cả văn bản lẫn dữ liệu là màn hình hỏi chung (ADR 0099); kiểm trước isDataConfig vì cấu hình đó cũng có
+    // `data`.
     (config, _basePath, app, item) =>
-      isDataConfig(config) ? (
+      isRoutedConfig(config) ? (
+        <AssistantRouted config={config} app={app} item={item} />
+      ) : isDataConfig(config) ? (
         <AssistantData config={config} app={app} item={item} />
       ) : (
         <Assistant config={config as AssistantConfig} app={app} />
