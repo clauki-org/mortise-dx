@@ -72,6 +72,14 @@ def _retrieval(name: str) -> str:
     return value
 
 
+def _choice(name: str, allowed: tuple[str, ...]) -> str:
+    # Rỗng là mặc định (giá trị đầu): compose.yaml truyền chuỗi rỗng cho biến không có trong .env.
+    value = (os.environ.get(name) or allowed[0]).lower()
+    if value not in allowed:
+        raise RuntimeError(f"Biến môi trường {name} chỉ nhận {', '.join(allowed)}; nhận: {value}.")
+    return value
+
+
 def _log_level(name: str) -> str:
     # Không bắt buộc: mặc định INFO (một dòng mỗi lời gọi mô hình, không kèm nội dung). DEBUG thêm lý do mô
     # hình tự ghi khi viết câu truy vấn, chỉ để người vận hành gỡ lỗi.
@@ -146,6 +154,11 @@ class Settings:
     # của cổng; quá giờ thì tìm theo từ khóa. Đoạn văn bản (embed_cli.py) chờ theo
     # ASSISTANT_TIMEOUT_SECONDS.
     embed_query_timeout: float
+    # Hỏi dữ liệu gõ tự do: `graphql` (mặc định) như ADR 0034, mô hình viết câu GraphQL; `intents` theo ADR
+    # 0084, mô hình chỉ dịch câu hỏi thành ý định, mã quyết định và dựng câu truy vấn (intent_flow.py).
+    data_mode: str
+    # Luật T1 của ADR 0084: dịch câu hỏi hai lần, lệch nhau thì hỏi lại. Tắt mặc định (`off`).
+    intent_twice: bool
     # Thư mục contracts/ gắn chỉ đọc (compose.yaml): bản mô tả, ví dụ và schema để soạn và kiểm bản nháp.
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
@@ -188,6 +201,8 @@ settings = Settings(
     hybrid_min_score=_optional_number("ASSISTANT_HYBRID_MIN_SCORE", 0.5),
     vector_candidates=int(_optional_number("ASSISTANT_VECTOR_CANDIDATES", 20)),
     embed_query_timeout=_optional_number("ASSISTANT_EMBED_TIMEOUT_SECONDS", 10),
+    data_mode=_choice("ASSISTANT_DATA_MODE", ("graphql", "intents")),
+    intent_twice=_choice("ASSISTANT_INTENT_TWICE", ("off", "on")) == "on",
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
 )

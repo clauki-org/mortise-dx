@@ -53,6 +53,12 @@ def classify(result: Answer | DataAnswer | PackageDraft) -> tuple[str, str | Non
         return "refused", "model_declined" if result.reason == pipeline.DECLINED else "unverified"
     if result.outcome == "data":
         return "answered", None
+    if result.refused_by == "rules":
+        # Bộ luật của ADR 0084: một mã cho mỗi loại lời từ chối, vì ba loại cần ba việc khác nhau: K1 là câu
+        # hỏi chưa rõ (người hỏi bấm nút), K2 là ngoài quyền (đúng như mong đợi hay quyền khai thiếu), K3 là
+        # câu chưa hỗ trợ (người viết gói bổ sung lớp ngữ nghĩa). Mã luật chi tiết nằm ở nhật ký câu hỏi.
+        kind = result.decision.kind if result.decision else ""
+        return "refused", f"rules_{kind.lower()}" if kind in ("K1", "K2", "K3") else "rules_k3"
     if result.refused_by is not None:
         return "refused", "model_declined" if result.refused_by == "model" else result.refused_by
     # Câu mẫu (data_run.answer) không có refused_by: Hasura từ chối có lý do chung, còn lại là guard.

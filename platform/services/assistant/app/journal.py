@@ -4,11 +4,13 @@
 # Nhật ký câu hỏi (ADR 0021, bước 6): mỗi câu hỏi đã qua bước kiểm đầu vào một dòng trong
 # platform.assistant_questions, ghi bằng vai trò CSDL `assistant` chỉ được thêm dòng. Không ghi được thì
 # main.py không trả câu trả lời: câu hỏi nào cũng phải có dấu vết. Câu hỏi dữ liệu (ADR 0027, ADR 0034) ghi
-# câu truy vấn và số dòng, không ghi dòng kết quả; câu do mô hình viết ghi thêm mô hình và số lượt. Bản nháp
-# cấu hình gói (ADR 0071) ghi qua draft_journal.py, bằng cùng hàm `write`.
+# câu truy vấn và số dòng, không ghi dòng kết quả; câu do mô hình viết ghi thêm mô hình và số lượt; câu hỏi
+# theo ý định (ADR 0084) ghi thêm ý định, mã luật và loại quyết định. Bản nháp cấu hình gói (ADR 0071) ghi qua
+# draft_journal.py, bằng cùng hàm `write`.
 
 import json
 import logging
+from typing import TYPE_CHECKING
 
 import pg8000.native
 from opentelemetry import trace
@@ -19,6 +21,9 @@ from .errors import Denied
 from .retrieval import Caller
 from .schemas import Answer, DataAnswer, DataQuery, DataQuestion, Question
 
+if TYPE_CHECKING:
+    from .intent_flow import Progress as IntentProgress
+
 log = logging.getLogger("assistant.journal")
 # pg8000.native không có instrumentation của OpenTelemetry: span tự viết quanh lần ghi nhật ký (ADR 0038),
 # không ghi câu SQL hay tham số (câu hỏi, người hỏi). Tắt truy vết thì span không làm gì.
@@ -27,11 +32,13 @@ _tracer = trace.get_tracer(__name__)
 INSERT = """
 INSERT INTO platform.assistant_questions
     (tenant_id, asked_by, app, documents, question, outcome, answer, reason, citations, model, model_provider,
-    model_host, duration_ms, item, query, row_count, attempts)
+    model_host, duration_ms, item, query, row_count, attempts, intent, rule_codes, decision)
 VALUES (:tenant, :sub, :app, CAST(:documents AS text[]), :question, :outcome, :answer, :reason,
     CAST(:citations AS jsonb), :model, :model_provider, :model_host, :duration_ms, :item, :query, :row_count,
-    :attempts)
+    :attempts, CAST(:intent AS jsonb), CAST(:rule_codes AS text[]), :decision)
 """
+# Cột của hỏi dữ liệu theo ý định (ADR 0084); trống ở mọi đường khác.
+NO_INTENT = {"intent": None, "rule_codes": None, "decision": None}
 
 
 def _connect() -> pg8000.native.Connection:
@@ -71,6 +78,7 @@ def record(
         "query": None,
         "row_count": None,
         "attempts": None,
+        **NO_INTENT,
     }
     write(caller, params)
 
@@ -102,6 +110,7 @@ def record_data(
         "query": answer.query if answer else request.query,
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": None,
+        **NO_INTENT,
     }
     write(caller, params)
 
@@ -144,6 +153,47 @@ def record_data_question(
         "query": query or None,
         "row_count": sum(len(table.rows) for table in answer.tables) if outcome == "answered" else None,
         "attempts": attempts,
+        **NO_INTENT,
+    }
+    write(caller, params)
+
+
+def record_intent_question(
+    caller: Caller,
+    request: DataQuestion,
+    duration_ms: int,
+    answer: DataAnswer | None,
+    progress: "IntentProgress",
+    failure: str = "",
+) -> None:
+    """Ghi một câu hỏi theo ý định (ADR 0084): như record_data_question, kèm ý định mô hình dịch, mã luật
+    và loại quyết định. Lời từ chối vì quyền (K2) cũng là một dòng; câu trả lời theo mẫu không vào nhật ký
+    vì nó chứa số của dòng kết quả."""
+    outcome = "failed"
+    if answer:
+        outcome = "answered" if answer.outcome == "data" else "refused"
+    params = {
+        "tenant": caller.tenant,
+        "sub": caller.sub,
+        "app": request.app,
+        "documents": [],
+        "question": request.question.strip(),
+        "outcome": outcome,
+        "answer": None,
+        "reason": answer.reason if answer else failure,
+        "citations": "[]",
+        "model": settings.model,
+        "model_provider": settings.llm_provider,
+        "model_host": settings.llm_host,
+        "duration_ms": duration_ms,
+        "item": request.item,
+        # Câu đã dựng, kể cả khi Hasura từ chối nó; NULL khi luật từ chối trước khi dựng câu.
+        "query": (answer.query if answer else None) or progress.query,
+        "row_count": progress.rows if outcome == "answered" else None,
+        "attempts": 1 if progress.intent is not None or answer else None,
+        "intent": json.dumps(progress.intent, ensure_ascii=False) if progress.intent is not None else None,
+        "rule_codes": list(progress.codes),
+        "decision": progress.decision,
     }
     write(caller, params)
 

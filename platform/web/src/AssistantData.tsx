@@ -101,7 +101,7 @@ export function AssistantData({ config, app, item }: Props) {
 }
 
 // Lời từ chối theo bước đã từ chối câu hỏi gõ tự do: chữ cố định của giao diện, không phải chữ của mô hình.
-const REFUSED: Record<NonNullable<DataAnswer["refused_by"]>, string> = {
+const REFUSED: Record<Exclude<NonNullable<DataAnswer["refused_by"]>, "rules">, string> = {
   model:
     "Mô hình không viết câu truy vấn cho câu hỏi này: câu hỏi nằm ngoài các bảng của mục, hỏi dữ liệu của đơn vị " +
     "khác hay đòi sửa dữ liệu. Không câu nào được chạy.",
@@ -113,6 +113,8 @@ const REFUSED: Record<NonNullable<DataAnswer["refused_by"]>, string> = {
 export function DataResult({ answer }: { answer: DataAnswer }) {
   return (
     <Stack>
+      {/* Câu theo mẫu của ADR 0084, dòng phạm vi đứng đầu; chữ của dịch vụ, không của mô hình. */}
+      {answer.answer && <Text style={{ whiteSpace: "pre-line" }}>{answer.answer}</Text>}
       {answer.outcome === "refused" ? (
         <Refusal answer={answer} />
       ) : (
@@ -122,7 +124,8 @@ export function DataResult({ answer }: { answer: DataAnswer }) {
           <ResultTable key={`${index}/${table.title}`} table={table} />
         ))
       )}
-      {answer.model && <WrittenBy model={answer.model} answer={answer} />}
+      {/* Theo ý định (ADR 0084) mô hình chỉ dịch câu hỏi, mã dựng câu: không ghi "câu do mô hình viết". */}
+      {answer.model && !answer.decision && <WrittenBy model={answer.model} answer={answer} />}
       {answer.query !== "" && <QueryDisclosure answer={answer} />}
     </Stack>
   );
@@ -152,8 +155,9 @@ function QueryDisclosure({ answer }: { answer: DataAnswer }) {
 }
 
 function Refusal({ answer }: { answer: DataAnswer }) {
-  // Câu mẫu không có refused_by: lý do của guard hay của dịch vụ hiện nguyên như trước.
-  if (answer.refused_by === null) {
+  // Câu mẫu không có refused_by: lý do của guard hay của dịch vụ hiện nguyên như trước. Bộ luật của ADR 0084 (`rules`)
+  // trả một trong ba lời cố định của dịch vụ, cũng hiện nguyên.
+  if (answer.refused_by === null || answer.refused_by === "rules") {
     return (
       <Alert color="yellow" title="Trợ lý không chạy câu này">
         {answer.reason}

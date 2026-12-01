@@ -4,7 +4,7 @@
 # Lớp ngữ nghĩa của các gói cho trợ lý hỏi dữ liệu (ADR 0084): đọc platform_semantic_layers bằng token người
 # hỏi (Hasura chỉ trả gói đang bật ở tenant của token), dựng thành các đối tượng chỉ đọc, đánh chỉ mục theo
 # gói và mã thực thể. Tệp đã qua schema và đối chiếu với quyền Hasura lúc cài (scripts/check-semantics.py); ở
-# đây chỉ đọc. Chưa trả lời câu hỏi nào: bước dịch ý định và bộ luật (#320) dùng các hàm dưới đây. Không đệm
+# đây chỉ đọc. Bước dịch ý định và bộ luật (intent_flow.py) dùng các hàm dưới đây. Không đệm
 # giữa các lời gọi: mỗi tenant thấy một tập gói khác nhau, và gói bật, tắt có hiệu lực ngay.
 
 import logging

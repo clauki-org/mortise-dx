@@ -67,7 +67,7 @@ class OpenAICompatible:
             "messages": messages,
             "response_format": {
                 "type": "json_schema",
-                "json_schema": {"name": name, "strict": True, "schema": schema},
+                "json_schema": {"name": name, "strict": True, "schema": strict_schema(schema)},
             },
             "temperature": 0,
             # `max_tokens` thay vì `max_completion_tokens`: tên cũ được nhiều máy chủ tương thích nhận
@@ -132,6 +132,17 @@ class OpenAICompatible:
 
     def _scrub(self, text: str) -> str:
         return text.replace(self._key, "***") if self._key else text
+
+
+def strict_schema(schema: object) -> object:
+    """Schema bỏ `minLength`, `maxLength`: chế độ strict của API tương thích OpenAI không liệt kê hai khóa này
+    trong phần được hỗ trợ, và máy chủ nào kiểm chặt thì trả 400 cho cả lời gọi. Độ dài vẫn được kiểm bằng mã
+    trên schema đầy đủ (luật V1 của ADR 0084); Ollama nhận schema đầy đủ."""
+    if isinstance(schema, dict):
+        return {k: strict_schema(v) for k, v in schema.items() if k not in ("minLength", "maxLength")}
+    if isinstance(schema, list):
+        return [strict_schema(item) for item in schema]
+    return schema
 
 
 class Unconfigured:

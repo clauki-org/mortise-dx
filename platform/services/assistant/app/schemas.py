@@ -94,6 +94,20 @@ class DataQuery(BaseModel):
     )
 
 
+Rowset = Literal["assigned_to_me", "whole_unit", "child_units", "shared_with_unit"]
+
+
+class IntentPin(BaseModel):
+    """Lựa chọn người hỏi bấm ở lời hỏi lại K1 (ADR 0084, luật A3). Chỉ thay thực thể, tập dòng hay đơn vị
+    mà mô hình dịch ra; bộ luật vẫn xét quyền như mọi câu hỏi."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    entity: str | None = Field(default=None, pattern=_SLUG, max_length=64)
+    rowset: Rowset | None = None
+    own_unit: bool = Field(default=False, description="true: hỏi về đơn vị của chính người hỏi")
+
+
 class DataQuestion(BaseModel):
     """Câu hỏi dữ liệu gõ tự do (ADR 0034): mô hình viết câu truy vấn, câu qua cùng guard như `DataQuery`."""
 
@@ -106,6 +120,11 @@ class DataQuestion(BaseModel):
     app: str = Field(pattern=_SLUG, max_length=64, description="Gói của mục menu, hay `core` cho mục mẫu")
     item: str = Field(
         pattern=_SLUG, max_length=64, description="Mục menu `component: assistant` có khối `data`"
+    )
+    pin: IntentPin | None = Field(
+        default=None,
+        description="Chỉ khi ASSISTANT_DATA_MODE=intents: lựa chọn đã bấm ở lời hỏi lại; bỏ qua ở chế độ "
+        "graphql",
     )
 
 
@@ -125,6 +144,27 @@ class DataTable(BaseModel):
     )
 
 
+class IntentChoice(BaseModel):
+    label: str = Field(description="Chữ của nút hỏi lại, do dịch vụ viết")
+    pin: IntentPin
+
+
+class IntentDecision(BaseModel):
+    kind: Literal["answer", "K1", "K2", "K3"] = Field(
+        description="answer: trả lời; K1: hỏi lại kèm nút; K2: ngoài phạm vi tài khoản; K3: chưa hỗ trợ"
+    )
+    codes: list[str] = Field(description="Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4")
+    choices: list[IntentChoice] = Field(description="Nút hỏi lại của K1; rỗng với loại khác")
+    askable: list[str] = Field(description="Điều hỏi được, sinh từ lớp ngữ nghĩa; chỉ có ở K3")
+
+
+class IntentEvidence(BaseModel):
+    entity: str = Field(description="Nhãn thực thể đã đọc")
+    rowset: Rowset = Field(description="Tập dòng đã đọc, theo vai trò mà luật chọn, không theo mô hình")
+    measure: str | None = Field(description="Nhãn số đo; null khi trả danh sách")
+    filters: list[str] = Field(description="Điều kiện lọc đã áp, dạng `nhãn: giá trị`")
+
+
 class DataAnswer(BaseModel):
     """Kết quả của cả câu mẫu (`/data-queries`) và câu hỏi gõ tự do (`/data-questions`)."""
 
@@ -140,17 +180,29 @@ class DataAnswer(BaseModel):
     )
     tables: list[DataTable] = Field(description="Bảng kết quả; rỗng khi từ chối")
     model: ModelInfo | None = Field(
-        default=None, description="Mô hình đã viết câu truy vấn; null với câu mẫu (không qua mô hình)"
+        default=None,
+        description="Mô hình đã viết câu truy vấn, hay đã dịch câu hỏi thành ý định ở chế độ intents (câu do "
+        "mã dựng); null với câu mẫu (không qua mô hình)",
     )
     attempts: int | None = Field(
         default=None,
-        description="Số lượt mô hình viết câu: 1, hay 2 khi guard từ chối câu đầu và mô hình viết lại; null "
-        "với câu mẫu",
+        description="Số lượt mô hình viết câu: 1, hay 2 khi guard từ chối câu đầu và mô hình viết lại; 1 ở "
+        "chế độ intents (một lượt dịch); null với câu mẫu",
     )
-    refused_by: Literal["model", "guard", "hasura"] | None = Field(
+    refused_by: Literal["model", "guard", "hasura", "rules"] | None = Field(
         default=None,
         description="Bước đã từ chối câu hỏi gõ tự do: mô hình nói không trả lời được, guard chặn câu mô "
-        "hình viết, hay Hasura từ chối câu đã qua guard; null khi có dữ liệu và với câu mẫu",
+        "hình viết, Hasura từ chối câu đã qua guard, hay bộ luật của ADR 0084 (chế độ intents); null khi có "
+        "dữ liệu và với câu mẫu",
+    )
+    # Bốn trường dưới chỉ có giá trị ở chế độ ASSISTANT_DATA_MODE=intents (ADR 0084).
+    answer: str | None = Field(
+        default=None, description="Câu trả lời theo mẫu, dòng phạm vi đứng đầu; null khi từ chối"
+    )
+    scope: str | None = Field(default=None, description="Dòng phạm vi do mã viết; null khi từ chối")
+    decision: IntentDecision | None = Field(default=None, description="Loại quyết định và mã luật")
+    evidence: IntentEvidence | None = Field(
+        default=None, description="Căn cứ của câu trả lời; null khi từ chối"
     )
 
 

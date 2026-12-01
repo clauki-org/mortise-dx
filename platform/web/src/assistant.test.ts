@@ -142,9 +142,13 @@ describe("hợp đồng", () => {
       model: null,
       attempts: null,
       refused_by: null,
+      answer: null,
+      scope: null,
+      decision: null,
+      evidence: null,
     };
     const dataOutcomes = { data: true, refused: true } satisfies Record<DataAnswer["outcome"], true>;
-    const refusers = { model: true, guard: true, hasura: true } satisfies Record<
+    const refusers = { model: true, guard: true, hasura: true, rules: true } satisfies Record<
       NonNullable<DataAnswer["refused_by"]>,
       true
     >;

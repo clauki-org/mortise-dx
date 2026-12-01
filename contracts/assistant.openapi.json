@@ -265,6 +265,18 @@
       "DataAnswer": {
         "description": "Kết quả của cả câu mẫu (`/data-queries`) và câu hỏi gõ tự do (`/data-questions`).",
         "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Câu trả lời theo mẫu, dòng phạm vi đứng đầu; null khi từ chối",
+            "title": "Answer"
+          },
           "attempts": {
             "anyOf": [
               {
@@ -274,8 +286,30 @@
                 "type": "null"
               }
             ],
-            "description": "Số lượt mô hình viết câu: 1, hay 2 khi guard từ chối câu đầu và mô hình viết lại; null với câu mẫu",
+            "description": "Số lượt mô hình viết câu: 1, hay 2 khi guard từ chối câu đầu và mô hình viết lại; 1 ở chế độ intents (một lượt dịch); null với câu mẫu",
             "title": "Attempts"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntentDecision"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Loại quyết định và mã luật"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntentEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Căn cứ của câu trả lời; null khi từ chối"
           },
           "model": {
             "anyOf": [
@@ -286,7 +320,7 @@
                 "type": "null"
               }
             ],
-            "description": "Mô hình đã viết câu truy vấn; null với câu mẫu (không qua mô hình)"
+            "description": "Mô hình đã viết câu truy vấn, hay đã dịch câu hỏi thành ý định ở chế độ intents (câu do mã dựng); null với câu mẫu (không qua mô hình)"
           },
           "outcome": {
             "enum": [
@@ -319,7 +353,8 @@
                 "enum": [
                   "model",
                   "guard",
-                  "hasura"
+                  "hasura",
+                  "rules"
                 ],
                 "type": "string"
               },
@@ -327,8 +362,20 @@
                 "type": "null"
               }
             ],
-            "description": "Bước đã từ chối câu hỏi gõ tự do: mô hình nói không trả lời được, guard chặn câu mô hình viết, hay Hasura từ chối câu đã qua guard; null khi có dữ liệu và với câu mẫu",
+            "description": "Bước đã từ chối câu hỏi gõ tự do: mô hình nói không trả lời được, guard chặn câu mô hình viết, Hasura từ chối câu đã qua guard, hay bộ luật của ADR 0084 (chế độ intents); null khi có dữ liệu và với câu mẫu",
             "title": "Refused By"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dòng phạm vi do mã viết; null khi từ chối",
+            "title": "Scope"
           },
           "tables": {
             "description": "Bảng kết quả; rỗng khi từ chối",
@@ -346,7 +393,11 @@
           "tables",
           "model",
           "attempts",
-          "refused_by"
+          "refused_by",
+          "answer",
+          "scope",
+          "decision",
+          "evidence"
         ],
         "title": "DataAnswer",
         "type": "object"
@@ -427,6 +478,17 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "title": "Item",
             "type": "string"
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntentPin"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chỉ khi ASSISTANT_DATA_MODE=intents: lựa chọn đã bấm ở lời hỏi lại; bỏ qua ở chế độ graphql"
           },
           "question": {
             "description": "Câu hỏi người dùng gõ; độ dài tối đa: ASSISTANT_MAX_QUESTION_CHARS. Không gửi bảng hay câu truy vấn: dịch vụ đọc bảng, cột được phép từ mục `item` và mô hình viết câu.",
@@ -747,6 +809,163 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IntentChoice": {
+        "properties": {
+          "label": {
+            "description": "Chữ của nút hỏi lại, do dịch vụ viết",
+            "title": "Label",
+            "type": "string"
+          },
+          "pin": {
+            "$ref": "#/components/schemas/IntentPin"
+          }
+        },
+        "required": [
+          "label",
+          "pin"
+        ],
+        "title": "IntentChoice",
+        "type": "object"
+      },
+      "IntentDecision": {
+        "properties": {
+          "askable": {
+            "description": "Điều hỏi được, sinh từ lớp ngữ nghĩa; chỉ có ở K3",
+            "items": {
+              "type": "string"
+            },
+            "title": "Askable",
+            "type": "array"
+          },
+          "choices": {
+            "description": "Nút hỏi lại của K1; rỗng với loại khác",
+            "items": {
+              "$ref": "#/components/schemas/IntentChoice"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "codes": {
+            "description": "Mã luật đã quyết định (ADR 0084), ví dụ A1, R1, E4",
+            "items": {
+              "type": "string"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "kind": {
+            "description": "answer: trả lời; K1: hỏi lại kèm nút; K2: ngoài phạm vi tài khoản; K3: chưa hỗ trợ",
+            "enum": [
+              "answer",
+              "K1",
+              "K2",
+              "K3"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "codes",
+          "choices",
+          "askable"
+        ],
+        "title": "IntentDecision",
+        "type": "object"
+      },
+      "IntentEvidence": {
+        "properties": {
+          "entity": {
+            "description": "Nhãn thực thể đã đọc",
+            "title": "Entity",
+            "type": "string"
+          },
+          "filters": {
+            "description": "Điều kiện lọc đã áp, dạng `nhãn: giá trị`",
+            "items": {
+              "type": "string"
+            },
+            "title": "Filters",
+            "type": "array"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nhãn số đo; null khi trả danh sách",
+            "title": "Measure"
+          },
+          "rowset": {
+            "description": "Tập dòng đã đọc, theo vai trò mà luật chọn, không theo mô hình",
+            "enum": [
+              "assigned_to_me",
+              "whole_unit",
+              "child_units",
+              "shared_with_unit"
+            ],
+            "title": "Rowset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity",
+          "rowset",
+          "measure",
+          "filters"
+        ],
+        "title": "IntentEvidence",
+        "type": "object"
+      },
+      "IntentPin": {
+        "additionalProperties": false,
+        "description": "Lựa chọn người hỏi bấm ở lời hỏi lại K1 (ADR 0084, luật A3). Chỉ thay thực thể, tập dòng hay đơn vị\nmà mô hình dịch ra; bộ luật vẫn xét quyền như mọi câu hỏi.",
+        "properties": {
+          "entity": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "own_unit": {
+            "default": false,
+            "description": "true: hỏi về đơn vị của chính người hỏi",
+            "title": "Own Unit",
+            "type": "boolean"
+          },
+          "rowset": {
+            "anyOf": [
+              {
+                "enum": [
+                  "assigned_to_me",
+                  "whole_unit",
+                  "child_units",
+                  "shared_with_unit"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rowset"
+          }
+        },
+        "title": "IntentPin",
         "type": "object"
       },
       "ModelInfo": {
@@ -1150,7 +1369,7 @@
     },
     "/v1/assistant/data-questions": {
       "post": {
-        "description": "Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.\n\nMô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu. Guard từ chối thì\nmô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được, guard vẫn từ chối hay\nHasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa chạy hay đang bận là\n503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn, số lượt và số dòng,\nkhông kèm dòng.",
+        "description": "Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.\n\nVới ASSISTANT_DATA_MODE=intents (ADR 0084), mô hình chỉ dịch câu hỏi thành ý định; bộ luật trong mã trả\nlời kèm dòng phạm vi, hỏi lại (K1), từ chối vì ngoài phạm vi (K2) hay chưa hỗ trợ (K3), và mã dựng câu\ntruy vấn.\nMô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu. Guard từ chối thì\nmô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được, guard vẫn từ chối hay\nHasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa chạy hay đang bận là\n503, quá giờ ở lượt đầu là 504. Mỗi câu được ghi nhật ký kèm mô hình, câu truy vấn, số lượt và số dòng,\nkhông kèm dòng.",
         "operationId": "data_questions_v1_assistant_data_questions_post",
         "parameters": [
           {

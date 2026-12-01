@@ -89,14 +89,14 @@
 - function: { schema: platform, name: search_passages }
   configuration: { session_argument: hasura_session }
 
-# Nhật ký câu hỏi của trợ lý (ADR 0021, câu hỏi dữ liệu ADR 0027): chỉ quản trị của tenant đọc, chỉ dòng của tenant
+# Nhật ký câu hỏi của trợ lý (ADR 0021, câu hỏi dữ liệu ADR 0027, ý định và mã luật ADR 0084): chỉ quản trị của tenant đọc, chỉ dòng của tenant
 # mình; không ai ghi qua GraphQL, dịch vụ trợ lý ghi bằng vai trò CSDL riêng.
 - table: { schema: platform, name: assistant_questions }
   select_permissions:
     - role: tenant_admin
       permission:
         columns: [id, tenant_id, asked_at, asked_by, app, documents, question, outcome, answer, reason, citations, model,
-                  model_provider, model_host, duration_ms, item, query, row_count, attempts]
+                  model_provider, model_host, duration_ms, item, query, row_count, attempts, intent, rule_codes, decision]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
 # Nhật ký bản nháp cấu hình gói (ADR 0071): như nhật ký câu hỏi, chỉ quản trị của tenant đọc dòng của tenant mình;
