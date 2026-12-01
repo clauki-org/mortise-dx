@@ -12,7 +12,16 @@ description = "Khóa auth giả của đăng ký Web Push trong test: base64 c�
 condition = "AND"
 targetRules = ["generic-api-key"]
 paths = ['''^core/workflow-api/tests/test_channels\.py$''']
-regexes = ['''MDEyMzQ1Njc4OWFiY2RlZg''']
+# gitleaks giải base64 rồi mới khớp luật, nên "bí mật" nó thấy là chuỗi đã giải; khớp theo cả dòng mã nguồn.
+regexTarget = "line"
+regexes = ['''AUTH = "MDEyMzQ1Njc4OWFiY2RlZg"''']
+
+[[allowlists]]
+description = "Cùng khóa auth giả ở trên, sau khi gitleaks giải base64: chuỗi 0123456789abcdef"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^core/workflow-api/tests/test_channels\.py$''']
+regexes = ['''^0123456789abcdef$''']
 
 [[allowlists]]
 description = "Smoke gọi GraphQL không token để kiểm cổng chặn; dòng chỉ có header Content-Type, không có khóa"
