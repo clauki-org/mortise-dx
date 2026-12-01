@@ -20,7 +20,7 @@ def node_names(bpmn: bytes, key: str) -> dict[str, tuple[str, str]]:
     Nút không đặt tên thì tên là id. Ném ValueError nếu tệp không đọc được hoặc không có quy trình `key`.
     """
     try:
-        # BPMN chỉ vào được Flowable qua bộ cài bằng tài khoản quản trị, như decisions.py.
+        # BPMN không do người dùng gửi, như decisions.py.
         root = ET.fromstring(bpmn)  # noqa: S314
     except ET.ParseError as error:
         raise ValueError(f"BPMN sai cú pháp: {error}") from error

@@ -40,7 +40,7 @@ def seal_of(bpmn: bytes, key: str) -> bool:
     """Cờ niêm phong của quy trình `key` trong BPMN đã deploy. Ném ValueError như seal_flag, hay khi không đọc
     được tệp."""
     try:
-        # BPMN chỉ vào được Flowable qua bộ cài bằng tài khoản quản trị, như decisions.py.
+        # BPMN không do người dùng gửi, như decisions.py.
         root = ET.fromstring(bpmn)  # noqa: S314
     except ET.ParseError as error:
         raise ValueError(f"BPMN sai cú pháp: {error}") from error

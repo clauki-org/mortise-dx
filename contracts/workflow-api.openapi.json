@@ -72,6 +72,88 @@
         "title": "AuditProblem",
         "type": "object"
       },
+      "BranchStep": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "branch",
+            "default": "branch",
+            "title": "Kind",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "==",
+              "!=",
+              ">",
+              ">=",
+              "<",
+              "<="
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Các bước chỉ chạy khi điều kiện đúng",
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "task": "#/components/schemas/TaskStep",
+                  "wait": "#/components/schemas/WaitStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskStep"
+                },
+                {
+                  "$ref": "#/components/schemas/WaitStep"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "maxLength": 50,
+                "minLength": 1,
+                "pattern": "^[\\w ]+\\Z",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          },
+          "variable": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "variable",
+          "op",
+          "value",
+          "steps"
+        ],
+        "title": "BranchStep",
+        "type": "object"
+      },
       "CaseDetail": {
         "properties": {
           "current": {
@@ -441,6 +523,204 @@
         "title": "CurrentStep",
         "type": "object"
       },
+      "Decision": {
+        "additionalProperties": false,
+        "properties": {
+          "end_id": {
+            "description": "Mã điểm kết thúc khi trả lại",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "End Id",
+            "type": "string"
+          },
+          "end_name": {
+            "default": "Trả lại",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+            "title": "End Name",
+            "type": "string"
+          },
+          "end_notify": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Notify"
+          },
+          "variable": {
+            "description": "Biến nút Duyệt đặt true, nút Trả lại đặt false",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "Variable",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable",
+          "end_id"
+        ],
+        "title": "Decision",
+        "type": "object"
+      },
+      "DesignDeployed": {
+        "properties": {
+          "changed": {
+            "description": "false khi bản gửi lên giống hệt bản đang dùng, không deploy gì",
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "tenants": {
+            "description": "Đơn vị đã nhận phiên bản mới",
+            "items": {
+              "type": "string"
+            },
+            "title": "Tenants",
+            "type": "array"
+          },
+          "version": {
+            "description": "Phiên bản mới ở tenant gốc",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "tenants",
+          "changed"
+        ],
+        "title": "DesignDeployed",
+        "type": "object"
+      },
+      "DesignHistory": {
+        "properties": {
+          "action": {
+            "enum": [
+              "deploy",
+              "restore"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "at": {
+            "title": "At",
+            "type": "string"
+          },
+          "deployment": {
+            "title": "Deployment",
+            "type": "string"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lỗi giữa chừng; tenants là các đơn vị đã nhận bản mới",
+            "title": "Failed"
+          },
+          "from_version": {
+            "title": "From Version",
+            "type": "integer"
+          },
+          "tenants": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tenants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "action",
+          "actor",
+          "from_version",
+          "deployment",
+          "tenants",
+          "at"
+        ],
+        "title": "DesignHistory",
+        "type": "object"
+      },
+      "DesignRestore": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "description": "Phiên bản người thiết kế đã mở",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "DesignRestore",
+        "type": "object"
+      },
+      "DesignSave": {
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/ProcessDesign"
+          },
+          "version": {
+            "description": "Phiên bản người thiết kế đã mở; khác bản mới nhất thì bị từ chối (409)",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "design"
+        ],
+        "title": "DesignSave",
+        "type": "object"
+      },
+      "DiagramNode": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "task",
+              "wait",
+              "end"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ],
+        "title": "DiagramNode",
+        "type": "object"
+      },
       "EmailChannel": {
         "properties": {
           "address": {
@@ -789,6 +1069,196 @@
         "title": "ProcessCounts",
         "type": "object"
       },
+      "ProcessDesign": {
+        "additionalProperties": false,
+        "properties": {
+          "end_id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "End Id",
+            "type": "string"
+          },
+          "end_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+            "title": "End Name",
+            "type": "string"
+          },
+          "end_notify": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Notify"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+            "title": "Name",
+            "type": "string"
+          },
+          "seal": {
+            "default": false,
+            "description": "Niêm phong hồ sơ khi kết thúc (ADR 0053); giữ như bản đang chạy",
+            "title": "Seal",
+            "type": "boolean"
+          },
+          "steps": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "branch": "#/components/schemas/BranchStep",
+                  "task": "#/components/schemas/TaskStep",
+                  "wait": "#/components/schemas/WaitStep"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TaskStep"
+                },
+                {
+                  "$ref": "#/components/schemas/WaitStep"
+                },
+                {
+                  "$ref": "#/components/schemas/BranchStep"
+                }
+              ]
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "steps",
+          "end_id",
+          "end_name"
+        ],
+        "title": "ProcessDesign",
+        "type": "object"
+      },
+      "ProcessDesignView": {
+        "properties": {
+          "design": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProcessDesign"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Danh sách bước; trống khi chỉ xem được"
+          },
+          "designed": {
+            "description": "Phiên bản đang dùng do trình thiết kế deploy, không phải bản của gói",
+            "title": "Designed",
+            "type": "boolean"
+          },
+          "editable": {
+            "description": "Quy trình nằm trong tập con trình thiết kế sửa được",
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/DesignHistory"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "key": {
+            "description": "Khóa quy trình (id của <process>)",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nodes": {
+            "description": "Bước người làm, bước chờ, kết thúc của bản đang dùng",
+            "items": {
+              "$ref": "#/components/schemas/DiagramNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vì sao chỉ xem được, khi editable là false",
+            "title": "Reason"
+          },
+          "roles": {
+            "description": "Vai trò chọn được cho bước người làm",
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "taken": {
+            "description": "Mã bước đã có khai báo, kể cả bước đã bỏ; bước mới không dùng lại",
+            "items": {
+              "type": "string"
+            },
+            "title": "Taken",
+            "type": "array"
+          },
+          "version": {
+            "description": "Phiên bản mới nhất ở tenant gốc của org",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "version",
+          "editable",
+          "designed",
+          "nodes",
+          "roles",
+          "history",
+          "taken"
+        ],
+        "title": "ProcessDesignView",
+        "type": "object"
+      },
+      "ProcessDesigns": {
+        "properties": {
+          "processes": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessSummary"
+            },
+            "title": "Processes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "processes"
+        ],
+        "title": "ProcessDesigns",
+        "type": "object"
+      },
       "ProcessStarted": {
         "properties": {
           "id": {
@@ -807,6 +1277,55 @@
           "process"
         ],
         "title": "ProcessStarted",
+        "type": "object"
+      },
+      "ProcessSummary": {
+        "properties": {
+          "designed": {
+            "description": "Phiên bản đang dùng do trình thiết kế deploy, không phải bản của gói",
+            "title": "Designed",
+            "type": "boolean"
+          },
+          "editable": {
+            "description": "Quy trình nằm trong tập con trình thiết kế sửa được",
+            "title": "Editable",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "Khóa quy trình (id của <process>)",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vì sao chỉ xem được, khi editable là false",
+            "title": "Reason"
+          },
+          "version": {
+            "description": "Phiên bản mới nhất ở tenant gốc của org",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "version",
+          "editable",
+          "designed"
+        ],
+        "title": "ProcessSummary",
         "type": "object"
       },
       "PushChannel": {
@@ -1101,6 +1620,120 @@
         "title": "Task",
         "type": "object"
       },
+      "TaskStep": {
+        "additionalProperties": false,
+        "properties": {
+          "authority": {
+            "default": false,
+            "description": "Vai trò lấy từ bảng phân cấp thẩm quyền (ADR 0028)",
+            "title": "Authority",
+            "type": "boolean"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due": {
+            "anyOf": [
+              {
+                "pattern": "^P(?=\\d|T\\d)(\\d{1,3}D)?(T(?=\\d)(\\d{1,3}H)?(\\d{1,3}M)?(\\d{1,3}S)?)?\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "fields": {
+            "default": [],
+            "description": "Trường bước này ghi (ADR 0031)",
+            "items": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "four_eyes": {
+            "default": false,
+            "description": "Người lập hồ sơ không tự làm bước này",
+            "title": "Four Eyes",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "task",
+            "default": "task",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+            "title": "Name",
+            "type": "string"
+          },
+          "notify": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify"
+          },
+          "notify_initiator": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notify Initiator"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z][a-z0-9_]*\\Z",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vai trò làm bước; bước theo bảng phân cấp: vai trò của dòng gốc thêm cho đơn vị chưa có",
+            "title": "Role"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TaskStep",
+        "type": "object"
+      },
       "TemporaryPassword": {
         "properties": {
           "password": {
@@ -1288,6 +1921,41 @@
           }
         },
         "title": "VariablesBody",
+        "type": "object"
+      },
+      "WaitStep": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": {
+            "pattern": "^P(?=\\d|T\\d)(\\d{1,3}D)?(T(?=\\d)(\\d{1,3}H)?(\\d{1,3}M)?(\\d{1,3}S)?)?\\Z",
+            "title": "Duration",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}\\Z",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "wait",
+            "default": "wait",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^(?![\\s\\S]*[$#]\\{)[^\\x00-\\x1f]+\\Z",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "duration"
+        ],
+        "title": "WaitStep",
         "type": "object"
       }
     }
@@ -2526,6 +3194,561 @@
           }
         },
         "summary": "Choose"
+      }
+    },
+    "/v1/workflow/process-designs": {
+      "get": {
+        "description": "Quy trình của tenant gốc, kèm sửa được hay chỉ xem. Chỉ quản trị org.",
+        "operationId": "list_designs_v1_workflow_process_designs_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessDesigns"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Designs"
+      }
+    },
+    "/v1/workflow/process-designs/{key}": {
+      "get": {
+        "description": "Một quy trình: danh sách bước nếu sửa được, các nút để vẽ sơ đồ, lịch sử deploy. Chỉ quản trị org.",
+        "operationId": "get_design_v1_workflow_process_designs__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessDesignView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Design"
+      },
+      "put": {
+        "description": "Kiểm, sinh BPMN và deploy phiên bản mới cho mọi đơn vị của org đang có quy trình. Chỉ quản trị org.",
+        "operationId": "save_design_v1_workflow_process_designs__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignDeployed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Save Design"
+      }
+    },
+    "/v1/workflow/process-designs/{key}/restore": {
+      "post": {
+        "description": "Deploy lại bản của gói (đúng tệp bộ cài đã deploy) cho mọi đơn vị của org. Chỉ quản trị org.",
+        "operationId": "restore_design_v1_workflow_process_designs__key__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignRestore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignDeployed"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Restore Design"
       }
     },
     "/v1/workflow/processes/{key}/counts": {

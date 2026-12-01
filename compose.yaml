@@ -240,7 +240,7 @@ services:
       FLOWABLE_PASSWORD: ${FLOWABLE_ADMIN_PASSWORD}
       # Client Keycloak của dịch vụ được mở quy trình thay cho tenant ghi ở header (ADR 0017), cách nhau dấu phẩy.
       WORKFLOW_SERVICE_CLIENTS: mortise-iot-bridge
-      # Chỉ đọc bảng phân cấp thẩm quyền và bảng tenant (ADR 0028).
+      # Đọc bảng phân cấp thẩm quyền và bảng tenant (ADR 0028); thiết kế quy trình thêm dòng gốc còn thiếu (ADR 0102).
       WORKFLOW_DB_HOST: postgres
       WORKFLOW_DB_NAME: mortise
       WORKFLOW_DB_USER: workflow_api

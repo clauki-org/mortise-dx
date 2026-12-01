@@ -26,7 +26,7 @@
 # con tự sửa được thì xã tự đổi ai duyệt hồ sơ mà tỉnh đã phân cấp. Tenant không có cha thì không ai sửa qua GraphQL,
 # chỉ người vận hành trong CSDL. Chỉ sửa được vai trò và ngưỡng: đổi tenant, quy trình, bước hay mã dòng là chuyển
 # dòng sang chỗ khác; đổi biến so sánh thì dòng ngưỡng so một biến khác hẳn. Thêm và xóa dòng chưa mở; dòng mới đến từ
-# gói. Quan hệ tenant vừa để lọc vừa cho tên của tenant con. Mặc định và vai trò được chọn (default_*, choices) do bộ
+# gói, hay từ trình thiết kế quy trình cho bước mới (ADR 0102). Quan hệ tenant vừa để lọc vừa cho tên của tenant con. Mặc định và vai trò được chọn (default_*, choices) do bộ
 # cài ghi, chỉ đọc; CSDL từ chối role ngoài choices (ADR 0086).
 - table: { schema: core, name: step_authorities }
   object_relationships:

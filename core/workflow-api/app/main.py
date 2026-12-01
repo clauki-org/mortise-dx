@@ -20,6 +20,7 @@ from .authority import group, pick
 from .case_routes import router as case_router
 from .channels import router as channel_router
 from .counts import router as count_router
+from .design_routes import router as design_router
 from .login_routes import router as login_router
 from .policy import (
     IDEMPOTENCY_VARIABLE,
@@ -111,6 +112,7 @@ QUERY_HINT = (
 app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
+app.include_router(design_router)
 app.include_router(login_router)
 app.include_router(user_router)
 app.include_router(channel_router)
