@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ngoại lệ của gitleaks (ADR 0098), chỉ cho dương tính giả đã xem tận mắt. Mỗi mục khớp đúng luật, đúng tệp và đúng
+# chuỗi hay commit (condition AND), để một bí mật thật ở chỗ khác vẫn bị bắt.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Khóa auth giả của đăng ký Web Push trong test: base64 của chuỗi 0123456789abcdef, không phải bí mật"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^core/workflow-api/tests/test_channels\.py$''']
+regexes = ['''MDEyMzQ1Njc4OWFiY2RlZg''']
+
+[[allowlists]]
+description = "Smoke gọi GraphQL không token để kiểm cổng chặn; dòng chỉ có header Content-Type, không có khóa"
+condition = "AND"
+targetRules = ["curl-auth-header"]
+paths = ['''^scripts/smoke\.sh$''']
+commits = ["6ff786e882e43b9e9caf8cc1f2e86ceeee4cd359"]
