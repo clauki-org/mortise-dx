@@ -9,7 +9,13 @@
 
 import { callApi } from "./api";
 
-export type AssistantConfig = { intro: string; examples?: string[]; documents: string[] };
+export type AssistantConfig = {
+  intro: string;
+  examples?: string[];
+  documents: string[];
+  /** Chỉ khi hỏi chữ nhận dạng của tệp (fileTexts.askFileConfig): bảng nối chứa tệp, không có trong cấu hình gói. */
+  source?: string;
+};
 
 /** Câu mẫu của mục hỏi dữ liệu: bấm là chạy câu truy vấn viết sẵn, không qua mô hình. */
 export type DataExample = { id: string; question: string; query: string };
@@ -233,6 +239,12 @@ export function ask(
 ) {
   return callApi<Answer>("/v1/assistant/questions", token, {
     method: "POST",
-    body: JSON.stringify({ question, app, documents: config.documents, conversation_id: conversationId }),
+    body: JSON.stringify({
+      question,
+      app,
+      documents: config.documents,
+      source: config.source,
+      conversation_id: conversationId,
+    }),
   });
 }

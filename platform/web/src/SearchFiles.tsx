@@ -12,16 +12,7 @@ import { useClient } from "urql";
 import type { MenuItem } from "./menu";
 import { ErrorNotice, Loading } from "./States";
 import { SEARCH_LIMIT } from "./search";
-import {
-  type Fetch,
-  FILE_FETCH,
-  FILE_SEARCH_QUERY,
-  type FileHit,
-  filePlaces,
-  placedFiles,
-  type Row,
-  withSnippets,
-} from "./searchFiles";
+import { type Fetch, filePlaces, placedFiles, type Row, withSnippets } from "./searchFiles";
 
 export function SearchFiles({ items, query }: { items: MenuItem[]; query: string }) {
   const client = useClient();
@@ -34,8 +25,7 @@ export function SearchFiles({ items, query }: { items: MenuItem[]; query: string
   const found = useQuery({
     queryKey: ["search-files", places.map((place) => `${place.entry.app}/${place.entry.item}`), query],
     queryFn: async () => {
-      const hits = (await read(FILE_SEARCH_QUERY, { q: query, limit: FILE_FETCH })) as FileHit[];
-      const placed = await placedFiles(hits, places, read, SEARCH_LIMIT);
+      const placed = await placedFiles(places, query, read, SEARCH_LIMIT);
       const snippets = await withSnippets(placed.files, query, read);
       return { ...placed, files: snippets.files, snippetsFailed: snippets.failed };
     },

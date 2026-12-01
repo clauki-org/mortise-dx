@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần không có React của chữ nhận dạng (OCR) trên tệp đính kèm (ADR 0092): câu GraphQL đọc platform.file_texts theo
-// mã tệp, nhãn hiện cạnh tệp, và khi nào đọc lại. Dịch vụ ocr (profile `ocr`) ghi bảng đó sau khi tệp đã qua quét mã
-// độc; chưa bật dịch vụ thì bảng không có dòng nào và giao diện không hiện gì. FileTextView.tsx vẽ phần này;
-// CatalogDocuments.tsx gọi nó cho từng tệp.
+// Phần không có React của chữ nhận dạng (OCR) trên tệp đính kèm (ADR 0092): câu GraphQL đọc chữ qua quan hệ
+// `file_text` của dòng nối (platform.file_texts không có trường gốc cho người dùng, nên chữ theo đúng quyền của dòng
+// nối), nhãn hiện cạnh tệp, và khi nào đọc lại. Dịch vụ ocr (profile `ocr`) ghi chữ sau khi tệp đã qua quét mã độc;
+// chưa bật dịch vụ thì không có chữ và giao diện không hiện gì. FileTextView.tsx vẽ phần này; CatalogDocuments.tsx gọi
+// nó cho từng tệp.
 
 import type { AssistantConfig } from "./assistant";
+import type { DocumentsConfig } from "./documents";
 import type { Tone } from "./tones";
 
 export type FileText = {
@@ -18,9 +20,23 @@ export type FileText = {
   reason: string | null;
 };
 
-export const FILE_TEXTS_QUERY =
-  "query($ids: [uuid!]!) { rows: platform_file_texts(where: {file_id: {_in: $ids}}) " +
-  "{ file_id status pages engine reason } }";
+/** Dòng nối có các tệp đang hiện, kèm chữ qua quan hệ; điều kiện đi qua biến kiểu bool_exp như danh sách tệp. */
+export const fileTextsQuery = (config: DocumentsConfig) =>
+  `query($where: ${config.source}_bool_exp!) { rows: ${config.source}(where: $where) ` +
+  "{ file_text { file_id status pages engine reason } } }";
+
+export const fileTextsVariables = (config: DocumentsConfig, ids: string[]) => ({
+  where: { [config.file]: { _in: ids } },
+});
+
+/** Chữ của từng tệp; dòng nối không có chữ (chưa nhận dạng) bị bỏ, tệp nối hai lần chỉ tính một. */
+export function textsOf(rows: { file_text: FileText | null }[]): FileText[] {
+  const found = new Map<string, FileText>();
+  for (const { file_text: text } of rows) {
+    if (text && !found.has(text.file_id)) found.set(text.file_id, text);
+  }
+  return [...found.values()];
+}
 
 /** Chủ văn bản của trợ lý cho chữ nhận dạng (FILES trong platform/services/assistant/app/file_texts.py). */
 export const FILES_OWNER = "files";
@@ -75,8 +91,12 @@ export function shouldPoll(files: Uploaded[], texts: FileText[], now: number = D
   );
 }
 
-/** Cấu hình trợ lý hỏi riêng một tệp: tìm và trích trong chữ nhận dạng của tệp đó. */
-export const askFileConfig = (fileId: string): AssistantConfig => ({
+/**
+ * Cấu hình trợ lý hỏi riêng một tệp: tìm và trích trong chữ nhận dạng của tệp đó, đọc qua bảng nối `source` mà người
+ * xem vừa mở tệp từ đó.
+ */
+export const askFileConfig = (fileId: string, source: string): AssistantConfig => ({
   intro: "Hỏi về nội dung tệp này. Câu trả lời trích nguyên văn từ chữ đã nhận dạng; đối chiếu với tệp gốc.",
   documents: [fileId],
+  source,
 });

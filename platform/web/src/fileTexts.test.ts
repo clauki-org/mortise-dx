@@ -5,7 +5,16 @@
 
 import { describe, expect, it } from "vitest";
 import { configProblems } from "./assistant";
-import { askFileConfig, type FileText, shouldPoll, textBadge, textIds } from "./fileTexts";
+import {
+  askFileConfig,
+  type FileText,
+  fileTextsQuery,
+  fileTextsVariables,
+  shouldPoll,
+  textBadge,
+  textIds,
+  textsOf,
+} from "./fileTexts";
 
 const FILE = "6f1c2b0e-1111-4000-8000-000000000001";
 const row = (status: FileText["status"], reason: string | null = null): FileText => ({
@@ -56,6 +65,26 @@ it("bỏ mã tệp sai dạng trước khi đưa vào câu truy vấn", () => {
 });
 
 it("cấu hình hỏi riêng một tệp qua được bước kiểm cấu hình trợ lý", () => {
-  expect(configProblems(askFileConfig(FILE))).toEqual([]);
-  expect(askFileConfig(FILE).documents).toEqual([FILE]);
+  expect(configProblems(askFileConfig(FILE, "app_x_item_documents"))).toEqual([]);
+  expect(askFileConfig(FILE, "app_x_item_documents")).toMatchObject({
+    documents: [FILE],
+    source: "app_x_item_documents",
+  });
+});
+
+describe("chữ đọc qua dòng nối", () => {
+  const config = { title: "Giấy tờ", source: "app_x_item_documents", via: "item_id", file: "file_id" };
+
+  it("không đọc platform_file_texts ở gốc, chỉ qua quan hệ file_text của bảng nối", () => {
+    const query = fileTextsQuery(config);
+    expect(query).toContain("rows: app_x_item_documents(where: $where) { file_text {");
+    expect(query).not.toContain("platform_file_texts");
+    expect(fileTextsVariables(config, [FILE])).toEqual({ where: { file_id: { _in: [FILE] } } });
+  });
+
+  it("bỏ dòng nối chưa có chữ, tệp nối hai lần chỉ tính một", () => {
+    expect(textsOf([{ file_text: row("done") }, { file_text: null }, { file_text: row("working") }])).toEqual([
+      row("done"),
+    ]);
+  });
 });
