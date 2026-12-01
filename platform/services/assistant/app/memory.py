@@ -28,14 +28,16 @@ Kind = Literal["documents", "data"]
 # Hai câu đọc cùng điều kiện đầu: đúng tenant, đúng người, chưa quá hạn giữ.
 RECENT = """
 SELECT question, resolved FROM platform.assistant_conversation_turns
-WHERE tenant_id = :tenant AND asked_by = :sub AND asked_at > now() - make_interval(days => :days)
+WHERE tenant_id = :tenant AND asked_by = :sub
+    AND asked_at > now() - make_interval(days => CAST(:days AS integer))
     AND conversation_id = CAST(:conversation AS uuid) AND kind = :kind AND app = :app
 ORDER BY asked_at DESC LIMIT :limit
 """
 LIST = """
 SELECT conversation_id::text, kind, app, question, resolved, asked_at
 FROM platform.assistant_conversation_turns
-WHERE tenant_id = :tenant AND asked_by = :sub AND asked_at > now() - make_interval(days => :days)
+WHERE tenant_id = :tenant AND asked_by = :sub
+    AND asked_at > now() - make_interval(days => CAST(:days AS integer))
 ORDER BY asked_at
 """
 INSERT = """
@@ -44,7 +46,8 @@ INSERT INTO platform.assistant_conversation_turns
 VALUES (:tenant, :sub, CAST(:conversation AS uuid), :kind, :app, :question, :resolved)
 """
 PURGE = """
-DELETE FROM platform.assistant_conversation_turns WHERE asked_at <= now() - make_interval(days => :days)
+DELETE FROM platform.assistant_conversation_turns
+WHERE asked_at <= now() - make_interval(days => CAST(:days AS integer))
 """
 # Xóa không xét hạn giữ: dòng quá hạn của chính người hỏi cũng đi.
 FORGET_ALL = "DELETE FROM platform.assistant_conversation_turns WHERE tenant_id = :tenant AND asked_by = :sub"

@@ -36,12 +36,13 @@ Các lựa chọn:
 ## Quyết định
 
 **Viết lại rồi hỏi như câu mới.** Yêu cầu `questions` và `data-questions` nhận thêm `conversation_id` (UUID do giao diện
-sinh). Có mã đó và cuộc hội thoại đã có câu trước thì `platform/services/assistant/app/followup.py` gọi mô hình một lượt:
-đầu vào là các câu hỏi trước (tối đa `ASSISTANT_MEMORY_TURNS`, mặc định 4) và câu vừa gõ, đầu ra là một câu đầy đủ
+sinh). Có mã đó và cuộc hội thoại đã có câu trước thì `platform/services/assistant/app/followup.py` gọi mô hình một
+lượt: đầu vào là các câu hỏi trước (tối đa `ASSISTANT_MEMORY_TURNS`, mặc định 4) và câu vừa gõ, đầu ra là một câu đầy đủ
 theo schema `{"question": "..."}`. Câu đầy đủ thay chữ của yêu cầu; phần còn lại của yêu cầu (token, gói, mục menu, văn
 bản, `pin` của lượt này) giữ nguyên, rồi yêu cầu đi đúng đường của một câu mới: tìm đoạn, dịch ý định, bộ luật, Hasura
 bằng token người hỏi, nhật ký câu hỏi. Phản hồi có `understood_as` (câu đầy đủ, null khi hỏi nguyên văn); giao diện hiện
-"Hiểu là: ...". Câu đầu tiên của cuộc hội thoại không gọi mô hình thêm.
+"Hiểu là: ...". Câu đầu tiên của cuộc hội thoại không gọi mô hình thêm; mọi câu sau đó đều gọi, kể cả câu đã đầy đủ (mô
+hình chép nguyên thì câu được hỏi nguyên văn).
 
 **Mô hình chỉ thấy câu hỏi.** Các câu trước nằm giữa `===== CÂU HỎI TRƯỚC =====` và `===== HẾT CÂU HỎI TRƯỚC =====`,
 câu mới giữa hai dấu của ADR 0034; prompt dặn mọi chữ giữa các dấu là dữ liệu, không phải chỉ dẫn, và mã bỏ các dấu đó
@@ -72,9 +73,11 @@ không có. Bảng không đăng ký với Hasura: không ai đọc lịch sử 
 lần đầu dịch vụ đọc bảng bằng quyền CSDL riêng; chấp nhận vì bảng chỉ chứa câu hỏi của chính người gọi, và đọc qua
 Hasura cần thêm một quyền theo người dùng chỉ để phục vụ dịch vụ.
 
-**Hạn giữ.** `ASSISTANT_MEMORY_DAYS`, mặc định 7 ngày; 0 tắt trí nhớ (không đọc, không ghi, `conversation_id` bị bỏ
-qua, danh sách rỗng). Câu đọc luôn loại câu quá hạn; mỗi lần ghi xóa mọi câu quá hạn của mọi người, nên không cần lịch
-chạy riêng. Bảng không gắn nhật ký thay đổi (ADR 0009): nhật ký giữ ảnh dòng, câu đã xóa hay quá hạn sẽ còn ở đó.
+**Hạn giữ.** `ASSISTANT_MEMORY_DAYS`, mặc định 7 ngày; 0 tắt trí nhớ (không đọc, không ghi, `conversation_id` bị bỏ qua,
+danh sách rỗng). Câu đọc luôn loại câu quá hạn; mỗi lần ghi xóa mọi câu quá hạn của mọi người, nên không cần lịch chạy
+riêng; vì thế câu quá hạn nằm trong bảng tới lần ghi kế tiếp của bất kỳ ai. Đổi sang 0 thì không còn lần ghi nào: câu đã
+lưu không được đọc nữa nhưng vẫn nằm trong bảng tới khi người hỏi xóa hay người vận hành xóa bảng. Bảng không gắn nhật
+ký thay đổi (ADR 0009): nhật ký giữ ảnh dòng, câu đã xóa hay quá hạn sẽ còn ở đó.
 
 **Xem và xóa.** `POST /v1/assistant/conversations` trả các cuộc hội thoại còn hạn của người hỏi, mỗi cuộc gồm câu đã gõ
 và câu đầy đủ. `POST /v1/assistant/conversations/forget` xóa một cuộc (`conversation_id`) hay mọi cuộc (thân `{}`).
@@ -95,9 +98,10 @@ câu đầy đủ đúng qua được bước kiểm câu viết lại.
 
 ## Hệ quả
 
-- Câu hỏi tiếp tốn thêm một lượt mô hình, tới `ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS`, cộng vào thời gian chờ của lượt trả
-  lời; chưa đo thời gian thêm vào. Lượt viết lại và lượt trả lời giữ lượt sinh riêng, nên câu của người khác có thể chen
-  giữa và câu này nhận 503 "đang bận" như mọi câu khác.
+- Mọi câu sau câu đầu của một cuộc hội thoại tốn thêm một lượt mô hình, tới `ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS`, cộng
+  vào thời gian chờ của lượt trả lời; chưa đo thời gian thêm vào. Trường hợp xấu nhất (lượt viết lại hết hạn rồi lượt
+  trả lời hết `ASSISTANT_TIMEOUT_SECONDS`) có thể vượt thời gian chờ đọc của cổng. Lượt viết lại và lượt trả lời giữ
+  lượt sinh riêng, nên câu của người khác có thể chen giữa và câu này nhận 503 "đang bận" như mọi câu khác.
 - Mô hình viết lại chưa chạy với mô hình thật; bộ câu hỏi tiếp mới kiểm phần do mã quyết định.
 - Bước kiểm tên riêng dựa vào chữ hoa: người hỏi gõ tên đơn vị toàn chữ thường thì tên đó không được giữ bằng mã, chỉ
   bằng lời dặn trong prompt; câu đầy đủ vẫn đi qua U1.

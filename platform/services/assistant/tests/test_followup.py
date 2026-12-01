@@ -6,6 +6,7 @@
 # hỏi trước, đặt giữa dấu ranh, không thấy câu trả lời hay dòng; câu viết lại làm mất tên riêng thì dùng
 # nguyên câu đã gõ; không gửi mã hội thoại thì không đọc, không ghi trí nhớ và không thêm lượt gọi mô hình.
 
+import json
 from uuid import uuid4
 
 import pytest
@@ -139,3 +140,45 @@ def test_resolve_skips_memory_when_disabled(monkeypatch, remembered):
     request = DataQuestion(**{**REQUEST, "conversation_id": CONVERSATION})
     assert conversations.resolve(None, request, "x", None) == (request, None)
     assert remembered["read_by"] == []
+
+
+class DocumentModel:
+    """Mô hình giả của hỏi văn bản: viết lại qua `chat`, trả lời qua `generate` ghi câu hỏi nhận được."""
+
+    info = None
+
+    def __init__(self, rewritten: str):
+        self.rewritten, self.asked = rewritten, []
+
+    def chat(self, messages, schema, name, timeout):
+        return json.dumps({"question": self.rewritten})
+
+    def generate(self, question, sentences):
+        self.asked.append(question)
+        return {"answerable": False, "answer": "", "sentences": []}
+
+
+def test_document_follow_up_is_searched_answered_and_logged_as_resolved(monkeypatch, remembered):
+    from fastapi.testclient import TestClient
+
+    from app import journal, retrieval
+    from app.auth import caller_from_token
+    from app.deps import model
+    from app.main import app
+    from tests.passages import PASSAGES, USER_A
+
+    earlier, resolved = "Phòng họp được đặt trước tối đa bao nhiêu ngày?", "Phòng họp được hủy trước bao lâu?"
+    remembered["previous"] = [earlier]
+    searched, logged = [], []
+    monkeypatch.setattr(retrieval, "evidence", lambda text, passages: searched.append(text) or [])
+    monkeypatch.setattr(retrieval, "fetch", lambda caller, app_id, documents: PASSAGES)
+    monkeypatch.setattr(journal, "record", lambda caller, question, *rest: logged.append(question.question))
+    fake = DocumentModel(resolved)
+    monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
+    monkeypatch.setitem(app.dependency_overrides, model, lambda: fake)
+    body = {"question": "còn hủy thì sao?", "app": "core", "documents": ["x"]}
+    body["conversation_id"] = CONVERSATION
+    result = TestClient(app).post("/v1/assistant/questions", json=body).json()
+    assert result["understood_as"] == resolved and result["outcome"] == "refused"
+    assert searched == [resolved] and logged == [resolved]
+    assert remembered["written"] == [("u-a", CONVERSATION, "documents", "core", "còn hủy thì sao?", resolved)]

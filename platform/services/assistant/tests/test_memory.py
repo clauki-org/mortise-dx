@@ -63,7 +63,7 @@ def test_previous_reads_only_own_unexpired_turns(connection):
     earlier = memory.previous(USER_A, CONVERSATION, "data", "facilities-commune")
     assert earlier == ["Có mấy cơ sở?", "Có mấy cơ sở tháng trước?"]
     ((sql, params),) = fake.runs
-    assert "tenant_id = :tenant AND asked_by = :sub" in sql and "make_interval(days => :days)" in sql
+    assert "tenant_id = :tenant AND asked_by = :sub AND" in sql and "make_interval(days => CAST(:days" in sql
     assert owner_of(params) == ("xa-a", "u-a") and params["days"] == memory.settings.memory_days
     assert params["conversation"] == str(CONVERSATION) and params["limit"] == memory.settings.memory_turns
 

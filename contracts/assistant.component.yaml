@@ -23,8 +23,8 @@ capabilities:
   - Cấu hình thiếu intro hay documents, hay quá giới hạn của hợp đồng (50 văn bản, mã văn bản 64 ký tự), thì báo lý
     do trên màn hình thay vì gửi câu hỏi.
   - Mục hỏi văn bản giữ một cuộc hội thoại cho tới khi mở lại trang hay bấm "Cuộc hội thoại mới"; câu hỏi tiếp được
-    dịch vụ viết lại thành câu đầy đủ từ các câu hỏi trước của chính người hỏi, hiện "Hiểu là" kèm câu đó rồi xét như câu
-    mới (ADR 0101). "Xem lịch sử" liệt kê câu đã hỏi trong hạn giữ, "Xóa lịch sử" xóa trí nhớ hội thoại của người
+    dịch vụ viết lại thành câu đầy đủ từ các câu hỏi trước của chính người hỏi, hiện "Hiểu là" kèm câu đó rồi xét như
+    câu mới (ADR 0101). "Xem lịch sử" liệt kê câu đã hỏi trong hạn giữ, "Xóa lịch sử" xóa trí nhớ hội thoại của người
     hỏi.
   - Với mục có `data`, câu mẫu trong data.examples hiện thành nút; bấm là chạy câu GraphQL viết sẵn, không cần
     mô hình. Dịch vụ đọc bảng, cột được phép từ chính mục menu bằng token người hỏi, cho câu qua guard rồi chạy đúng

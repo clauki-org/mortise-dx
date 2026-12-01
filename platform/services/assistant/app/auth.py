@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Kiểm access token lần nữa sau APISIX và giữ nguyên token để đọc văn bản qua GraphQL thay cho người hỏi (ADR
-# 0021): Hasura lọc đoạn theo tenant của chính token đó, dịch vụ không có quyền đọc dữ liệu nào của riêng nó.
-# Cùng cách kiểm với các dịch vụ của lõi; không dùng chung mã vì mỗi dịch vụ đóng gói và triển khai riêng.
+# 0021): Hasura lọc đoạn theo tenant của chính token đó, dịch vụ không có quyền đọc dữ liệu nghiệp vụ nào của
+# riêng nó. Ngoại lệ duy nhất là trí nhớ hội thoại (ADR 0101), đọc bằng quyền CSDL riêng và lọc theo tenant,
+# `sub` ở đây. Cùng cách kiểm với các dịch vụ của lõi; không dùng chung mã vì mỗi dịch vụ đóng gói và triển
+# khai riêng.
 
 import re
 

@@ -706,8 +706,8 @@ services:
       # `intents`. `off` chỉ trả câu theo mẫu.
       ASSISTANT_EXPLAIN: ${ASSISTANT_EXPLAIN:-on}
       # Trí nhớ hội thoại (ADR 0101): số ngày giữ câu hỏi của mỗi người, 0 tắt; số câu trước đưa vào lượt viết lại
-      # câu hỏi tiếp; thời gian chờ của lượt viết lại, giây, cộng thêm vào ASSISTANT_TIMEOUT_SECONDS ở trên, nên
-      # tổng vẫn phải dưới thời gian chờ đọc của cổng.
+      # câu hỏi tiếp; thời gian chờ của lượt viết lại, giây. Số này cộng thêm vào ASSISTANT_TIMEOUT_SECONDS ở trên,
+      # nên trong trường hợp xấu nhất tổng có thể vượt 200 giây chờ đọc của cổng và người hỏi nhận lỗi của cổng.
       ASSISTANT_MEMORY_DAYS: ${ASSISTANT_MEMORY_DAYS:-7}
       ASSISTANT_MEMORY_TURNS: "4"
       ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS: "20"
