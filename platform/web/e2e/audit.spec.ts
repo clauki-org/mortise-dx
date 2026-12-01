@@ -23,10 +23,12 @@ test("quản trị xã chỉ đọc nhật ký của xã mình", async ({ reques
   expect(other.core_audit_entries, "không có dòng nào của xa-b").toEqual([]);
   const all = await graphql<Rows>(request, ADMIN, ALL, {}, "tenant_admin");
   expect(new Set(all.core_audit_entries.map((row) => row.tenant_id))).toEqual(new Set(["xa-a"]));
-  // Đối chứng: xa-b có dòng thật, nên danh sách rỗng ở trên là do quyền, không do xa-b không có gì.
-  const control = await graphql<Rows>(request, "admin.b", ALL, {}, "tenant_admin");
-  expect(control.core_audit_entries.length, "xa-b có dòng nhật ký sau seed").toBeGreaterThan(0);
-  expect(new Set(control.core_audit_entries.map((row) => row.tenant_id))).toEqual(new Set(["xa-b"]));
+  // Đối chứng theo chiều ngược: dòng của xa-a có thật (admin.a vừa đọc được), nhưng admin.b hỏi thẳng thì rỗng, nên
+  // danh sách rỗng là do quyền. Không dựa vào dòng của xa-b: sau seed xã Thanh Tây có thể chưa có dòng nhật ký nào.
+  const control = await graphql<Rows>(request, "admin.b", ROWS, { tenant: "xa-a" }, "tenant_admin");
+  expect(control.core_audit_entries, "admin.b không đọc được dòng của xa-a").toEqual([]);
+  const mine = await graphql<Rows>(request, "admin.b", ALL, {}, "tenant_admin");
+  for (const row of mine.core_audit_entries) expect(row.tenant_id).toBe("xa-b");
 });
 
 test("người không phải quản trị không kiểm được chuỗi băm", async ({ request }) => {
