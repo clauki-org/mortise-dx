@@ -321,7 +321,7 @@ trong repo: [ADR 0003](docs/adr/0003-three-tier-layout.md) và [AGENTS.md](AGENT
 | Đọc tệp Excel khi nạp dòng con từ tệp ([ADR 0064](docs/adr/0064-import-child-rows-from-file.md)) | read-excel-file | 9.3.14 | MIT (fflate, saxen, unzipper-esm, worker-f: MIT; graceful-fs: BlueOak-1.0.0, chỉ ở bản Node) |
 | Kéo thả trong trình thiết kế biểu mẫu, bằng chuột, cảm ứng và bàn phím ([ADR 0096](docs/adr/0096-form-designer.md)) | `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` | 6.3.1, 10.0.0, 3.2.2 | MIT (`@dnd-kit/accessibility`: MIT) |
 | Vẽ sơ đồ chỉ xem trong trình thiết kế quy trình ([ADR 0102](docs/adr/0102-process-designer.md)) | `@xyflow/react` | 12.12.1 | MIT (`@xyflow/system`, `classcat`, `zustand`: MIT; `d3-*`: ISC, riêng `d3-ease`: BSD-3-Clause) |
-| Đọc, ghi tệp YAML khi xuất, nhập cấu hình giao diện của org ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)) | yaml | 2.8.1 | ISC |
+| Đọc, ghi tệp YAML khi xuất, nhập cấu hình giao diện của org ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)) | yaml | 2.8.4 | ISC |
 | Dựng tệp PDF khi xuất danh sách, kèm font Roboto ([ADR 0052](docs/adr/0052-catalog-export.md)) | pdfmake | 0.3.14 | MIT (font Roboto: Apache-2.0; sax: BlueOak-1.0.0) |
 
 Từng thành phần và công cụ phát triển làm gì, cấu hình ở đâu, xem thế nào: [docs/tools.md](docs/tools.md).
