@@ -14,6 +14,7 @@ from . import draft_journal, drafts
 from .deps import UNEXPECTED, CallerDep, ModelDep, elapsed_ms
 from .draft_schemas import DraftRequest, PackageDraft
 from .errors import Denied
+from .runs import monitored
 from .schemas import ErrorBody
 
 router = APIRouter()
@@ -25,6 +26,7 @@ log = logging.getLogger("assistant")
     response_model=PackageDraft,
     responses={code: {"model": ErrorBody} for code in (400, 401, 403, 500, 502, 503, 504)},
 )
+@monitored("drafts")
 def package_drafts(request: DraftRequest, caller: CallerDep, chosen: ModelDep) -> PackageDraft:
     """Soạn bản nháp app.yaml và cấu hình các mục menu cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).
 

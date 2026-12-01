@@ -128,7 +128,7 @@ SETTINGS=publication_period=PT20S`; kịch bản này không đi tới bước �
    ([restore-drill.md](restore-drill.md)), `make heal-check`, phát hành theo tag kèm `SHA256SUMS`.
 2. Định hướng, lấy từ các ý "Chưa có" của bảng "Đề yêu cầu và bằng chứng" và các dòng "Một phần" trong
    [status.md](status.md):
-   kho lạnh chạy theo lịch, màn hình giám sát trợ lý, lịch sử bản ghi trên giao diện, cài máy chủ
+   kho lạnh chạy theo lịch, lịch sử bản ghi trên giao diện, cài máy chủ
    tự kéo bản mới.
 
 - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.

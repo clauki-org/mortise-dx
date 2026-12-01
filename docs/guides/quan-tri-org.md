@@ -167,6 +167,27 @@ seal-verify` cho riêng hồ sơ đó.
 Kiểm chứng: `make e2e` (`platform/web/e2e/audit.spec.ts`), `make smoke` (`core/postgres/tests/audit_reader.sql`, kiểm
 lại niêm phong của hồ sơ `core-sealed`).
 
+## Giám sát trợ lý của đơn vị
+
+Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy lượt của đơn vị mình, quản trị tỉnh không
+thấy lượt của xã ([ADR 0091](../adr/0091-assistant-monitoring-screen.md)). Trang không có câu hỏi hay câu trả lời:
+bảng nguồn không lưu chúng.
+
+1. Trên menu bên, nhóm "Chung", bấm "Giám sát trợ lý". Mặc định là bảy ngày gần nhất.
+2. Bốn ô trên đầu là tổng số lượt, số lượt trả lời, từ chối và lỗi của khoảng đã chọn; bảng "Theo ngày" chia số đó
+   theo từng ngày. Khoảng dài hơn 31 ngày thì ô số và bảng chỉ tính 31 ngày cuối, trang có ghi chú.
+3. Lọc theo "Loại trợ lý" (hỏi văn bản, hỏi dữ liệu, soạn ứng dụng), "Kết quả", "Từ ngày", "Đến ngày". Bộ lọc kết quả
+   chỉ áp cho danh sách; bảng theo ngày luôn chia đủ ba kết quả.
+4. Mỗi dòng của "Các lượt" là một lượt: lúc nào, loại, kết quả, lý do (ví dụ "Không đủ căn cứ trong văn bản", "Câu
+   truy vấn bị chặn", "Mô hình chưa sẵn sàng hay đang bận"), mô hình theo cấu hình, thời gian xử lý và mã người hỏi.
+   Mã của chính mình có chữ "(bạn)".
+
+Lỗi đầu vào (câu hỏi trống, quá dài, mục menu không có) không thành lượt. Nhiều lượt "Mô hình chưa sẵn sàng hay đang
+bận" thì báo người vận hành kiểm tra `make ai-up` hay khóa API.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/assistant-runs.spec.ts`), `make test` (`tests/test_runs.py` của
+assistant), `make web-check` (`src/assistantRuns.test.ts`).
+
 ## Xuất, nhập cấu hình giao diện
 
 Phần đã chỉnh của org (nhãn, cột, khối, ngưỡng; định nghĩa trường tùy chỉnh; gói bật, tắt) nằm trong một tệp YAML,

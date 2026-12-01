@@ -23,6 +23,7 @@ import {
   shownApp,
   sidebarGroups,
 } from "./appNav";
+import { canMonitorAssistant } from "./assistantRuns";
 import { canReadAudit } from "./audit";
 import { userManager } from "./auth";
 import { Brand } from "./Brand";
@@ -54,8 +55,16 @@ const AUTHORITY_LINK: MenuLink = { to: "/authorities", label: "Phân cấp thẩ
 const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng bằng trợ lý", icon: "form" };
 // Nhật ký thay đổi của đơn vị (ADR 0089), cho mọi quản trị đơn vị; Hasura chỉ trả dòng của đơn vị trong token.
 const AUDIT_LINK: MenuLink = { to: "/audit", label: "Nhật ký thay đổi", icon: "list" };
+// Giám sát trợ lý của đơn vị (ADR 0091), cũng cho mọi quản trị đơn vị; Hasura chỉ trả lượt của đơn vị trong token.
+const RUNS_LINK: MenuLink = { to: "/assistant-runs", label: "Giám sát trợ lý", icon: "chart" };
 
-const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean, auditor: boolean): MenuGroup => ({
+const sharedGroup = (
+  orgAdmin: boolean,
+  drafter: boolean,
+  authorities: boolean,
+  auditor: boolean,
+  monitor: boolean,
+): MenuGroup => ({
   id: "",
   label: "Chung",
   links: [
@@ -64,6 +73,7 @@ const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean, 
     ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),
     ...(auditor ? [AUDIT_LINK] : []),
+    ...(monitor ? [RUNS_LINK] : []),
   ],
   collapsible: false,
 });
@@ -150,7 +160,13 @@ export function Shell() {
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
   const groups = sidebarGroups(
-    sharedGroup(orgAdmin, canDraft(user.access_token), authorities, canReadAudit(user.access_token)),
+    sharedGroup(
+      orgAdmin,
+      canDraft(user.access_token),
+      authorities,
+      canReadAudit(user.access_token),
+      canMonitorAssistant(user.access_token),
+    ),
     packages.items,
     current,
   );
