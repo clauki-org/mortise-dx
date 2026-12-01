@@ -18,7 +18,12 @@ from app.policy import Caller, Denied
 from app.user_keycloak import Account
 from app.user_rules import Target
 
-ADMIN = Caller(sub="s-admin", username="admin.a", tenant="xa-a", roles=frozenset({"user", "tenant_admin"}))
+ME = "00000000-0000-4000-8000-00000000000a"
+USER = "00000000-0000-4000-8000-000000000001"
+OTHER = "00000000-0000-4000-8000-00000000000b"
+MISSING = "00000000-0000-4000-8000-0000000000ff"
+NEW = "00000000-0000-4000-8000-000000000002"
+ADMIN = Caller(sub=ME, username="admin.a", tenant="xa-a", roles=frozenset({"user", "tenant_admin"}))
 WRITES = ("create", "delete", "set_password", "change_roles", "set_otp", "set_enabled", "logout")
 
 
@@ -27,15 +32,15 @@ def kc(monkeypatch) -> dict:
     state: dict = {
         "caller": ADMIN,
         "users": {
-            "s-admin": {
+            ME: {
                 "tenant": "xa-a",
                 "name": "admin.a",
                 "roles": {"tenant_admin"},
                 "otp": False,
                 "on": True,
             },
-            "s-user": {"tenant": "xa-a", "name": "user.a", "roles": set(), "otp": False, "on": True},
-            "s-b": {"tenant": "xa-b", "name": "user.b", "roles": set(), "otp": False, "on": True},
+            USER: {"tenant": "xa-a", "name": "user.a", "roles": set(), "otp": False, "on": True},
+            OTHER: {"tenant": "xa-b", "name": "user.b", "roles": set(), "otp": False, "on": True},
         },
         "children": {"tinh-mau": {"xa-a", "xa-b"}},
         "calls": [],
@@ -58,8 +63,8 @@ def kc(monkeypatch) -> dict:
         return call
 
     def create(username, name, email, tenant):
-        users["s-new"] = {"tenant": tenant, "name": username, "roles": set(), "otp": False, "on": True}
-        return "s-new"
+        users[NEW] = {"tenant": tenant, "name": username, "roles": set(), "otp": False, "on": True}
+        return NEW
 
     def change_roles(sub, add, remove):
         users[sub]["roles"] = (users[sub]["roles"] | add) - remove
@@ -114,36 +119,38 @@ def test_non_admins_get_403_before_any_keycloak_call(kc, caller):
     assert client.get("/v1/workflow/users").status_code == 403
     assert client.post("/v1/workflow/users", json={"username": "abc", "display_name": "A"}).status_code == 403
     assert (
-        client.put("/v1/workflow/users/s-user/roles", json={"roles": [], "otp_required": False}).status_code
+        client.put(f"/v1/workflow/users/{USER}/roles", json={"roles": [], "otp_required": False}).status_code
         == 403
     )
-    assert client.put("/v1/workflow/users/s-user/enabled", json={"enabled": False}).status_code == 403
-    assert client.post("/v1/workflow/users/s-user/password").status_code == 403
+    assert client.put(f"/v1/workflow/users/{USER}/enabled", json={"enabled": False}).status_code == 403
+    assert client.post(f"/v1/workflow/users/{USER}/password").status_code == 403
     assert kc["calls"] == []
 
 
 def test_other_unit_user_cannot_be_touched(kc):
     for response in (
-        client.put("/v1/workflow/users/s-b/roles", json={"roles": ["manager"], "otp_required": False}),
-        client.put("/v1/workflow/users/s-b/enabled", json={"enabled": False}),
-        client.post("/v1/workflow/users/s-b/password"),
-        client.put("/v1/workflow/users/s-nope/enabled", json={"enabled": False}),
+        client.put(f"/v1/workflow/users/{OTHER}/roles", json={"roles": ["manager"], "otp_required": False}),
+        client.put(f"/v1/workflow/users/{OTHER}/enabled", json={"enabled": False}),
+        client.post(f"/v1/workflow/users/{OTHER}/password"),
+        client.put(f"/v1/workflow/users/{MISSING}/enabled", json={"enabled": False}),
     ):
         assert response.status_code == 404
         assert response.json()["error"] == "Không tìm thấy tài khoản này trong đơn vị của bạn."
-    assert writes(kc) == [] and kc["users"]["s-b"]["on"]
+    assert writes(kc) == [] and kc["users"][OTHER]["on"]
 
 
 def test_cannot_change_own_roles_or_lock_self(kc):
     body = {"roles": ["manager", "tenant_admin"], "otp_required": False}
-    assert client.put("/v1/workflow/users/s-admin/roles", json=body).status_code == 403
-    assert client.put("/v1/workflow/users/s-admin/enabled", json={"enabled": False}).status_code == 403
+    assert client.put(f"/v1/workflow/users/{ME}/roles", json=body).status_code == 403
+    assert client.put(f"/v1/workflow/users/{ME}/enabled", json={"enabled": False}).status_code == 403
     assert writes(kc) == []
 
 
 def test_roles_outside_allow_list_are_refused(kc):
     for roles in (["realm-admin"], ["rollup_reader"]):
-        response = client.put("/v1/workflow/users/s-user/roles", json={"roles": roles, "otp_required": False})
+        response = client.put(
+            f"/v1/workflow/users/{USER}/roles", json={"roles": roles, "otp_required": False}
+        )
         assert response.status_code == 403
     assert writes(kc) == []
 
@@ -163,7 +170,7 @@ def test_create_returns_password_once_and_logs_without_it(kc):
     assert response.json()["user"]["roles"] == ["manager", "user"]
     assert ("create", "user.a2", "Cán bộ A2", None, "xa-a") in kc["calls"]
     [(sub, actor, action, before, after)] = kc["records"]
-    assert (sub, actor, action, before) == ("s-new", "admin.a", "create", None)
+    assert (sub, actor, action, before) == (NEW, "admin.a", "create", None)
     assert password not in json.dumps(kc["records"])
 
 
@@ -171,26 +178,26 @@ def test_create_is_undone_when_the_log_fails(kc):
     kc["fail_record"] = True
     response = client.post("/v1/workflow/users", json={"username": "user.a2", "display_name": "A2"})
     assert response.status_code == 503 and "password" not in response.json()
-    assert "s-new" not in kc["users"] and ("delete", "s-new") in kc["calls"]
+    assert NEW not in kc["users"] and ("delete", NEW) in kc["calls"]
 
 
 def test_set_manager_then_disable(kc):
     response = client.put(
-        "/v1/workflow/users/s-user/roles", json={"roles": ["user", "manager"], "otp_required": True}
+        f"/v1/workflow/users/{USER}/roles", json={"roles": ["user", "manager"], "otp_required": True}
     )
     assert response.status_code == 200 and response.json()["roles"] == ["manager", "user"]
-    assert kc["users"]["s-user"]["otp"]
-    response = client.put("/v1/workflow/users/s-user/enabled", json={"enabled": False})
+    assert kc["users"][USER]["otp"]
+    response = client.put(f"/v1/workflow/users/{USER}/enabled", json={"enabled": False})
     assert response.status_code == 200 and response.json()["enabled"] is False
-    assert ("logout", "s-user") in kc["calls"]
+    assert ("logout", USER) in kc["calls"]
     assert [r[2] for r in kc["records"]] == ["roles", "disable"]
     assert kc["records"][0][3]["roles"] == ["user"] and kc["records"][0][4]["roles"] == ["manager", "user"]
 
 
 def test_same_state_writes_nothing(kc):
-    assert client.put("/v1/workflow/users/s-user/enabled", json={"enabled": True}).status_code == 200
+    assert client.put(f"/v1/workflow/users/{USER}/enabled", json={"enabled": True}).status_code == 200
     assert (
-        client.put("/v1/workflow/users/s-user/roles", json={"roles": [], "otp_required": False}).status_code
+        client.put(f"/v1/workflow/users/{USER}/roles", json={"roles": [], "otp_required": False}).status_code
         == 200
     )
     assert writes(kc) == [] and kc["records"] == []
@@ -199,18 +206,18 @@ def test_same_state_writes_nothing(kc):
 def test_role_change_is_reverted_when_the_log_fails(kc):
     kc["fail_record"] = True
     response = client.put(
-        "/v1/workflow/users/s-user/roles", json={"roles": ["manager"], "otp_required": False}
+        f"/v1/workflow/users/{USER}/roles", json={"roles": ["manager"], "otp_required": False}
     )
     assert response.status_code == 503
-    assert kc["users"]["s-user"]["roles"] == set()
+    assert kc["users"][USER]["roles"] == set()
 
 
 def test_reset_returns_a_new_password_and_closes_sessions(kc):
-    response = client.post("/v1/workflow/users/s-user/password")
+    response = client.post(f"/v1/workflow/users/{USER}/password")
     assert response.status_code == 200
     first = response.json()["password"]
-    assert client.post("/v1/workflow/users/s-user/password").json()["password"] != first
-    assert ("logout", "s-user") in kc["calls"]
+    assert client.post(f"/v1/workflow/users/{USER}/password").json()["password"] != first
+    assert ("logout", USER) in kc["calls"]
     assert [r[2] for r in kc["records"]] == ["reset_password", "reset_password"]
     assert first not in json.dumps(kc["records"])
 

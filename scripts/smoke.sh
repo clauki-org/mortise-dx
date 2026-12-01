@@ -1521,7 +1521,7 @@ admin_a=$(token admin.a)
 user_a_fresh=$(token user.a)
 smoke_user="smoke.user.$(date +%s)"
 created=$(users_api "$admin_a" POST "" "{\"username\":\"$smoke_user\",\"display_name\":\"Smoke $smoke_user\"}")
-smoke_sub=$(cut -f2 <<<"$created" | jq -r '.user.sub // empty')
+smoke_sub=$(cut -f2 <<<"$created" | jq -r '.user.sub // empty' 2>/dev/null || true)
 check "Quản trị xã tạo tài khoản ở xã mình, nhận mật khẩu tạm một lần" \
   "$(cut -f1 <<<"$created") $(cut -f2 <<<"$created" | jq -r '(.password | length) > 10')" "201 true"
 if [[ -n "$smoke_sub" ]]; then

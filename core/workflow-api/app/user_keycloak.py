@@ -80,7 +80,7 @@ def create(username: str, name: str, email: str | None, tenant: str) -> str:
         "emailVerified": False,
         "groups": [f"/{tenant}"],
     }
-    response = _send("POST", f"{_BASE}/users", body)
+    response = _send("POST", f"{_BASE}/users", body, None)
     if response.status_code == 409:
         raise Denied(
             409, f"Tên đăng nhập {username} hay email này đã có (có thể ở đơn vị khác); chọn tên khác."
@@ -108,8 +108,8 @@ def direct_roles(sub: str) -> frozenset[str]:
 
 
 def change_roles(sub: str, add: frozenset[str], remove: frozenset[str]) -> None:
-    # Lấy id của vai trò từ danh sách gán được và đang gán của chính tài khoản: đọc vai trò theo tên ở /roles
-    # cần thêm quyền view-realm, mà tài khoản dịch vụ này không có.
+    # Lấy id của vai trò từ danh sách gán được và đang gán của chính tài khoản, các đường thuộc quyền quản lý
+    # người dùng, để tài khoản dịch vụ không phải có thêm quyền đọc cấu hình realm.
     if add:
         found = _call("GET", f"{_BASE}/users/{sub}/role-mappings/realm/available")
         _call("POST", f"{_BASE}/users/{sub}/role-mappings/realm", [r for r in found if r["name"] in add])
@@ -128,7 +128,7 @@ def set_otp(sub: str, on: bool) -> None:
 
 
 def set_enabled(sub: str, on: bool) -> None:
-    # Gửi lại cả bản ghi: Keycloak 26 coi trường thiếu trong PUT là bỏ thuộc tính hồ sơ của người dùng.
+    # Gửi lại cả bản ghi vừa đọc thay vì chỉ một trường, để PUT không đổi trường nào khác của tài khoản.
     user = _call("GET", f"{_BASE}/users/{sub}")
     _call("PUT", f"{_BASE}/users/{sub}", {**user, "enabled": on})
 

@@ -34,6 +34,10 @@ def accounts() -> list[user_keycloak.Account]:
 def main() -> int:
     try:
         found = accounts()
+        # Không đọc được tài khoản nào thường là tài khoản dịch vụ thiếu quyền; ghi vào thì xóa sạch danh bạ.
+        if not found:
+            print("users-sync: Keycloak không trả tài khoản nào; không đổi danh bạ.", file=sys.stderr)
+            return 1
         user_store.sync(found)
     except Denied as error:
         print(f"users-sync: {error.reason}", file=sys.stderr)

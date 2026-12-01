@@ -3656,10 +3656,13 @@
         "operationId": "set_enabled_v1_workflow_users__sub__enabled_put",
         "parameters": [
           {
+            "description": "id của tài khoản trên Keycloak",
             "in": "path",
             "name": "sub",
             "required": true,
             "schema": {
+              "description": "id của tài khoản trên Keycloak",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "title": "Sub",
               "type": "string"
             }
@@ -3800,10 +3803,13 @@
         "operationId": "reset_password_v1_workflow_users__sub__password_post",
         "parameters": [
           {
+            "description": "id của tài khoản trên Keycloak",
             "in": "path",
             "name": "sub",
             "required": true,
             "schema": {
+              "description": "id của tài khoản trên Keycloak",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "title": "Sub",
               "type": "string"
             }
@@ -3934,10 +3940,13 @@
         "operationId": "set_roles_v1_workflow_users__sub__roles_put",
         "parameters": [
           {
+            "description": "id của tài khoản trên Keycloak",
             "in": "path",
             "name": "sub",
             "required": true,
             "schema": {
+              "description": "id của tài khoản trên Keycloak",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "title": "Sub",
               "type": "string"
             }

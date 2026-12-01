@@ -14,7 +14,7 @@ import threading
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, Query
+from fastapi import APIRouter, Body, Depends, Path, Query
 
 from . import db, user_keycloak, user_store
 from .auth import caller_from_token
@@ -27,6 +27,10 @@ from .user_schemas import EnabledChange, NewUser, RolesChange, TemporaryPassword
 log = logging.getLogger("workflow-api.users")
 router = APIRouter()
 CallerDep = Annotated[Caller, Depends(caller_from_token)]
+# id của tài khoản trên Keycloak là UUID. Giá trị khác ghép vào đường của API quản trị Keycloak thành đường
+# khác (ví dụ users/count), nên bị từ chối trước.
+UUID = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+Sub = Annotated[str, Path(pattern=UUID, description="id của tài khoản trên Keycloak")]
 # Hai lần sửa cùng một tài khoản phải lần lượt, để dòng nhật ký có đúng trạng thái trước. Khóa trong tiến
 # trình chỉ đủ khi chạy một bản workflow-api, như khóa của trang "Đăng nhập".
 _lock = threading.Lock()
@@ -112,7 +116,7 @@ def create_user(new: Annotated[NewUser, Body()], caller: CallerDep) -> dict:
 @router.put(
     "/v1/workflow/users/{sub}/roles", response_model=User, responses=error_responses(403, 404, 502, 503)
 )
-def set_roles(sub: str, change: Annotated[RolesChange, Body()], caller: CallerDep) -> dict:
+def set_roles(sub: Sub, change: Annotated[RolesChange, Body()], caller: CallerDep) -> dict:
     """Đặt vai trò và cờ OTP riêng của một tài khoản trong đơn vị. Không đổi được vai trò của chính mình."""
     check_admin(caller)
     check_target(caller, user_keycloak.target(sub))
@@ -140,7 +144,7 @@ def set_roles(sub: str, change: Annotated[RolesChange, Body()], caller: CallerDe
 @router.put(
     "/v1/workflow/users/{sub}/enabled", response_model=User, responses=error_responses(403, 404, 502, 503)
 )
-def set_enabled(sub: str, change: Annotated[EnabledChange, Body()], caller: CallerDep) -> dict:
+def set_enabled(sub: Sub, change: Annotated[EnabledChange, Body()], caller: CallerDep) -> dict:
     """Khóa (đóng luôn mọi phiên đang mở) hay mở lại một tài khoản trong đơn vị. Không tự khóa mình."""
     check_admin(caller)
     check_target(caller, user_keycloak.target(sub))
@@ -164,7 +168,7 @@ def set_enabled(sub: str, change: Annotated[EnabledChange, Body()], caller: Call
     response_model=TemporaryPassword,
     responses=error_responses(403, 404, 502, 503),
 )
-def reset_password(sub: str, caller: CallerDep) -> dict:
+def reset_password(sub: Sub, caller: CallerDep) -> dict:
     """Đặt mật khẩu tạm mới, đóng mọi phiên đang mở và bắt đổi ở lần đăng nhập sau; trả mật khẩu một lần."""
     check_admin(caller)
     check_target(caller, user_keycloak.target(sub))
