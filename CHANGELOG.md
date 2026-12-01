@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Cài giao diện lên màn hình chính điện thoại: tên, màu, biểu tượng theo `branding.json`, mở thẳng "Việc của tôi",
+  mất mạng thì hiện trang báo mất kết nối. Cần HTTPS hay `localhost` ([ADR 0090](docs/adr/0090-installable-web-app.md)).
+
 ## [1.1.0] - 2026-11-30
 
 Bản 1.1: mỗi org một bộ mặt và một bộ app, cấu hình mang đi được, an toàn hơn khi chạy thật. Trang chào và trang
