@@ -259,8 +259,9 @@ esac
 "${yaml[@]}" scripts/check-page-config.py --app contracts/examples/app.example.yaml --examples \
   --page contracts/examples/page.example.yaml
 "${checker[@]}" --schemafile contracts/assistant.schema.json contracts/examples/assistant.example.yaml \
-  contracts/examples/assistant-data.example.yaml
+  contracts/examples/assistant-data.example.yaml contracts/examples/assistant-routed.example.yaml
 "${data_check[@]}" --owner core contracts/examples/assistant-data.example.yaml
+"${data_check[@]}" --owner core contracts/examples/assistant-routed.example.yaml
 "${checker[@]}" --schemafile contracts/knowledge.schema.json contracts/examples/knowledge.example.yaml \
   contracts/examples/knowledge-amendment.example.yaml
 "${checker[@]}" --schemafile contracts/threshold-rule.schema.json contracts/examples/threshold-rule.example.yaml

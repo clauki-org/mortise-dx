@@ -22,3 +22,10 @@ menu:
     component: assistant
     config: contracts/examples/assistant-data.example.yaml
     icon: chat
+  # Hỏi chung văn bản mẫu và bảng văn bản ở một màn hình (/apps/core/ask-routed-example, ADR 0099); `make e2e` hỏi
+  # một câu dữ liệu và một câu văn bản ở đây mà không cần mô hình.
+  - id: ask-routed-example
+    label: Trợ lý mẫu
+    component: assistant
+    config: contracts/examples/assistant-routed.example.yaml
+    icon: chat
