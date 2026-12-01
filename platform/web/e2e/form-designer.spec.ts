@@ -8,7 +8,7 @@
 // chặn mọi người trong tỉnh tạo thư mục. Cần gói drive đã cài.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { graphql, signIn } from "./support.ts";
+import { graphql, sidebar, signIn } from "./support.ts";
 
 const ADMIN = "admin.tinh";
 const SOURCE = "app_drive_folders";
@@ -44,6 +44,8 @@ test("quản trị tỉnh thêm trường ngày vào một phần, đặt bắt 
   try {
     await page.goto("/");
     await signIn(page, ADMIN);
+    // Chờ về lại ứng dụng sau đăng nhập; đi tiếp ngay thì lệnh goto cắt ngang bước nhận token và trang về màn chào.
+    await expect(sidebar(page)).toBeVisible();
     await page.goto(FORM_PATH);
     await page.getByRole("link", { name: "Thiết kế biểu mẫu" }).click();
     await expect(page.getByRole("heading", { level: 1, name: /^Thiết kế biểu mẫu/ })).toBeVisible();
@@ -86,6 +88,7 @@ test("quản trị tỉnh thêm trường ngày vào một phần, đặt bắt 
       const officer = await context.newPage();
       await officer.goto("/");
       await signIn(officer, "user.a");
+      await expect(sidebar(officer)).toBeVisible();
       await officer.goto(FORM_PATH);
       const section = officer.getByRole("group", { name: "Kiểm tra" });
       await expect(section).toContainText(label);
