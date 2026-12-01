@@ -366,6 +366,41 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Auth
 | `422` | Thân sai định dạng hay có khóa lạ |
 | `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `LOGIN_POLICY_CLIENT_SECRET` (`make env`, `make seed`); không ghi được nhật ký (vai trò trên Keycloak đã được trả lại) |
 
+### Tài khoản của đơn vị: `/v1/workflow/users`
+
+Chỉ người có `tenant_admin` gọi được, và chỉ với tài khoản của đơn vị trong token của mình
+([ADR 0097](adr/0097-unit-user-admin.md)). Trang "Người dùng" của giao diện gọi các route này.
+
+```bash
+ADMIN=$(curl -fsS http://localhost:9080/auth/realms/mortise/protocol/openid-connect/token \
+  -d grant_type=password -d client_id=mortise-test -d username=admin.a \
+  -d "password=$DEMO_USER_PASSWORD" | jq -r .access_token)
+curl -fsS "http://localhost:9080/v1/workflow/users?q=user&role=manager&enabled=true&first=0&max=50" \
+  -H "Authorization: Bearer $ADMIN"
+curl -fsS -X POST http://localhost:9080/v1/workflow/users -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"username":"user.a2","display_name":"Cán bộ A2","roles":["manager"]}'
+curl -fsS -X PUT "http://localhost:9080/v1/workflow/users/$SUB/roles" -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"roles":["user","manager"],"otp_required":false}'
+curl -fsS -X PUT "http://localhost:9080/v1/workflow/users/$SUB/enabled" -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"enabled":false}'
+curl -fsS -X POST "http://localhost:9080/v1/workflow/users/$SUB/password" -H "Authorization: Bearer $ADMIN"
+```
+
+`POST /users` và `POST /users/{sub}/password` trả `password`: mật khẩu tạm, chỉ một lần, phải đổi ở lần đăng nhập
+đầu. `roles` chỉ nhận `manager`, `tenant_admin` và `rollup_reader` (đơn vị có đơn vị con); `user` luôn có. Khóa và
+đặt mật khẩu tạm đóng mọi phiên đang mở của tài khoản. Danh bạ đọc được qua GraphQL bằng mọi vai trò, trong đơn vị của
+token: `core_users` (không có email); nhật ký `core_user_admin_changes` cho `tenant_admin`.
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` / `201` | Đã sửa (hay đã đúng như yêu cầu, không ghi nhật ký) / đã tạo |
+| `400` | Tên đăng nhập, tên hiển thị hay email sai dạng |
+| `403` | Người gọi không có `tenant_admin`; sửa chính mình; vai trò ngoài danh sách cho phép |
+| `404` | Tài khoản không có hay không thuộc đơn vị của người gọi (cùng một lời) |
+| `409` | Tên đăng nhập hay email đã có |
+| `422` | Thân sai định dạng hay có khóa lạ (ví dụ `tenant`) |
+| `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `USER_ADMIN_CLIENT_SECRET` (`make env`, `make up`, `make seed`); không ghi được nhật ký (thay đổi trên Keycloak đã được trả lại) |
+
 ### Kiểm nhật ký và niêm phong: `/v1/workflow/audit/verify`, `/v1/workflow/cases/{id}/seal-check`
 
 Hai route của trang "Nhật ký thay đổi" và khung "Niêm phong" ([ADR 0089](adr/0089-audit-log-screen-and-verification.md)).
