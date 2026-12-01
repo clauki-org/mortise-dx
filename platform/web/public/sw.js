@@ -9,8 +9,10 @@
 // này. Tệp đó tự gắn listener của mình (push, notificationclick) ở cấp cao nhất; importScripts chỉ chạy được lúc nạp
 // tệp, không gọi được trong listener.
 
-// Đổi tên khi offline.html đổi để activate xóa bản cũ.
-const CACHE = "mortise-offline-v1";
+// Đổi tên khi offline.html đổi để activate xóa bản cũ. Chỉ xóa cache của trang mất kết nối: mô-đun nạp thêm (thông
+// báo đẩy) có thể giữ cache riêng.
+const CACHE_PREFIX = "mortise-offline-";
+const CACHE = `${CACHE_PREFIX}v1`;
 const OFFLINE_PAGE = "/offline.html";
 
 // Keycloak (/auth) và API (/v1) đứng cùng origin sau cổng. Không đụng tới chúng để chuyển hướng đăng nhập OIDC và
@@ -22,6 +24,10 @@ function passesThrough(url) {
     url.origin !== self.location.origin ||
     PASS_THROUGH.some((p) => url.pathname === p || url.pathname.startsWith(`${p}/`))
   );
+}
+
+function isOldOfflineCache(key) {
+  return key.startsWith(CACHE_PREFIX) && key !== CACHE;
 }
 
 self.addEventListener("install", (event) => {
@@ -37,7 +43,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter(isOldOfflineCache).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });

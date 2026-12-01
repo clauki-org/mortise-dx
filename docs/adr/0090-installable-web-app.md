@@ -19,13 +19,13 @@ thương hiệu đó mà không dựng lại image.
 
 - Sinh manifest lúc container khởi động bằng script shell: cần `jq` cài thêm vào image, và đổi `branding.json` phải
   khởi động lại container.
-- Sinh trong trình duyệt (blob hay data URL): CSP `default-src 'self'` không cho, và trình duyệt không cài từ manifest
-  đó.
+- Sinh trong trình duyệt (blob hay data URL): `manifest-src` theo CSP `default-src 'self'`, không cho blob: hay data:.
 - njs, module JavaScript của nginx có sẵn trong image `nginx:*-alpine` chính thức: đọc `branding.json` ở mỗi lần xin,
   không thêm gói.
 
 Theo tiêu chí cài của Chrome (web.dev, "What does it take to be installable?"), manifest phải có biểu tượng 192px và
-512px. iOS lấy biểu tượng màn hình chính từ `apple-touch-icon` và không dùng SVG. Logo của bản cài thường là SVG.
+512px. iOS lấy biểu tượng màn hình chính từ `apple-touch-icon`. Logo của bản cài thường là SVG; chưa kiểm trình duyệt
+nào nhận SVG thay cho hai cỡ PNG đó, nên dùng PNG.
 
 ## Quyết định
 
@@ -39,8 +39,8 @@ mặc định chép trong image ở `/etc/nginx/njs/`, luôn trả 200. Dockerfi
 **Biểu tượng theo tên tệp, không thêm trường vào `branding.json`.** Có `brand/icon-192.png` và `brand/icon-512.png` thì
 manifest ghi chúng; logo SVG ghi thêm với cỡ `any`. `/brand/touch-icon` trả `icon-192.png` cho iOS, như `/brand/favicon`
 trả logo. Hai mẫu cài có sẵn hai tệp PNG dựng từ logo. Thêm trường vào `branding.json` là đổi hợp đồng, và giao diện bỏ
-cả tệp khi gặp khóa lạ. Bản cài không có PNG vẫn chạy như trước; Chrome không đề nghị cài, iOS tự chụp trang làm biểu
-tượng. Thương hiệu mặc định trong image không có logo nên không có biểu tượng.
+cả tệp khi gặp khóa lạ. Bản cài không có PNG vẫn chạy như trước nhưng thiếu điều kiện cài của Chrome, nên có thể không được đề nghị
+cài (chưa kiểm). Thương hiệu mặc định trong image không có logo nên không có biểu tượng.
 
 **Service worker chỉ cho trang mất kết nối.** `public/sw.js` lưu đúng một tệp, `offline.html`. Nó chỉ xử lý yêu cầu
 mở trang (`navigate`, GET, cùng origin), đi mạng trước, mạng hỏng mới trả trang đó. Không lưu phản hồi API, dữ liệu

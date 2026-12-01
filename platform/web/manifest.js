@@ -48,8 +48,8 @@ function themeColor(color) {
   return NAMED_SHADES.blue;
 }
 
-// Chrome chỉ cho cài khi có biểu tượng PNG 192px và 512px; iOS không dùng SVG làm biểu tượng màn hình chính. Bản cài
-// đặt icon-192.png, icon-512.png cạnh logo; logo SVG đi kèm với cỡ "any" cho trình duyệt nào dùng được.
+// Tiêu chí cài của Chrome đòi biểu tượng 192px và 512px; dùng PNG vì chưa kiểm mọi trình duyệt nhận SVG. Bản cài đặt
+// icon-192.png, icon-512.png cạnh logo; logo SVG đi kèm với cỡ "any" cho trình duyệt nào dùng được.
 function icons(logo, exists) {
   const list = [];
   const sizes = [192, 512];
