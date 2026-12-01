@@ -30,6 +30,8 @@ def missing_files(directory: str, configs: str, app: dict) -> list[str]:
         for index, path in enumerate(app.get(name, [])):
             if not os.path.isfile(os.path.join(directory, path)):
                 found.append(f"{name}[{index}]: tệp {path} không có trong {directory}")
+    if "semantics" in app and not os.path.isfile(os.path.join(directory, app["semantics"])):
+        found.append(f"semantics: tệp {app['semantics']} không có trong {directory}")
     for index, entry in enumerate(app.get("menu", [])):
         if not os.path.isfile(os.path.join(configs, entry["config"])):
             found.append(f"menu[{index}].config: tệp {entry['config']} không có trong {configs}")

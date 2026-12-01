@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/clauki-org/mortise-dx/contracts/semantics.schema.json",
+  "title": "Lớp ngữ nghĩa của gói cho trợ lý hỏi dữ liệu",
+  "description": "Điều trợ lý được hỏi về dữ liệu của gói (ADR 0084): thực thể, số đo, chiều lọc, trường thời gian, quan hệ được ghép, và với mỗi vai trò thì thực thể trả tập dòng nào. Gói trỏ tới tệp này bằng khóa `semantics` trong app.yaml. `make check-fast` và bộ cài gói đối chiếu với quyền Hasura của gói (scripts/check-semantics.py): vai trò không được khai hỏi được điều mà quyền đọc của nó không cho.",
+  "type": "object",
+  "required": ["entities"],
+  "additionalProperties": false,
+  "properties": {
+    "unit_noun": {
+      "description": "Từ gọi đơn vị của người hỏi trong câu trả lời, ví dụ \"xã\", \"đơn vị\"",
+      "$ref": "#/$defs/text"
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entity" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
+    "column": { "type": "string", "pattern": "^[a-z_][a-z0-9_]*$", "maxLength": 63 },
+    "text": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
+    "synonyms": {
+      "description": "Cách gọi khác mà người hỏi hay dùng; chỉ để dịch câu hỏi, không hiện trong câu trả lời",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "rowset": {
+      "description": "Tập dòng mà nguồn trả cho một vai trò. assigned_to_me: dòng giao cho người hỏi trong đơn vị của họ; whole_unit: mọi dòng của đơn vị; child_units: dòng của các đơn vị cấp dưới; shared_with_unit: dòng đơn vị khác chia sẻ cho đơn vị của người hỏi. Mỗi tập dòng đòi một cột phạm vi và một dạng quyền Hasura (scripts/check-semantics.py).",
+      "enum": ["assigned_to_me", "whole_unit", "child_units", "shared_with_unit"]
+    },
+    "entity": {
+      "type": "object",
+      "required": ["id", "label", "source", "scope_column", "rowsets", "measures"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Mã thực thể, duy nhất trong tệp", "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "source": {
+          "description": "Trường gốc GraphQL của bảng hay view của chính gói (<lược đồ>_<bảng>)",
+          "type": "string",
+          "pattern": "^app_[a-z0-9_]+$"
+        },
+        "scope_column": {
+          "description": "Cột so với tenant trong token ở quyền Hasura: tenant_id cho assigned_to_me và whole_unit, parent_tenant_id cho child_units, reader_tenant_id cho shared_with_unit",
+          "$ref": "#/$defs/column"
+        },
+        "rowsets": {
+          "description": "Vai trò được hỏi về thực thể này và tập dòng nó nhận. Vai trò không có ở đây không hỏi được thực thể, dù quyền Hasura cho đọc.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[a-z][a-z_]*$" },
+          "additionalProperties": { "$ref": "#/$defs/rowset" }
+        },
+        "aggregate_only": {
+          "description": "true: chỉ trả số đo, không bao giờ liệt kê dòng; khi đó không khai columns",
+          "type": "boolean",
+          "default": false
+        },
+        "min_group_size": {
+          "description": "Số đo có count_column dưới ngưỡng này thì không trả (ADR 0084, luật E4)",
+          "type": "integer",
+          "minimum": 2
+        },
+        "columns": {
+          "description": "Cột hiện khi trả danh sách dòng, theo thứ tự",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name", "label"],
+            "additionalProperties": false,
+            "properties": { "name": { "$ref": "#/$defs/column" }, "label": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "dimensions": {
+          "description": "Cột được lọc theo. Chiều có `via` lọc theo cột của nguồn đích của một quan hệ khai ở joins.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/dimension" }
+        },
+        "time_fields": {
+          "description": "Cột ngày, giờ được lọc theo khoảng thời gian",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "column"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "label": { "$ref": "#/$defs/text" },
+              "synonyms": { "$ref": "#/$defs/synonyms" },
+              "column": { "$ref": "#/$defs/column" }
+            }
+          }
+        },
+        "measures": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/measure" }
+        },
+        "joins": {
+          "description": "Quan hệ Hasura của nguồn được đi qua, tới thực thể khác trong tệp",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["relation", "entity"],
+            "additionalProperties": false,
+            "properties": {
+              "relation": { "description": "Tên quan hệ trong quyền Hasura của gói", "$ref": "#/$defs/column" },
+              "entity": { "description": "Mã thực thể có source là bảng đích của quan hệ", "$ref": "#/$defs/id" }
+            }
+          }
+        }
+      },
+      "if": { "required": ["aggregate_only"], "properties": { "aggregate_only": { "const": true } } },
+      "then": { "not": { "required": ["columns"] } }
+    },
+    "dimension": {
+      "type": "object",
+      "required": ["id", "label", "column"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "column": { "$ref": "#/$defs/column" },
+        "via": { "description": "relation của một mục trong joins", "$ref": "#/$defs/column" },
+        "match": {
+          "description": "exact: so bằng; contains: chứa chuỗi; unit: cột là tên đơn vị, dùng để nhận tên đơn vị trong câu hỏi",
+          "enum": ["exact", "contains", "unit"],
+          "default": "exact"
+        },
+        "values": {
+          "description": "Giá trị được lọc, kèm nhãn và cách gọi khác; có danh sách này thì chỉ lọc theo các giá trị đó",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["value", "label"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "string", "minLength": 1 },
+              "label": { "$ref": "#/$defs/text" },
+              "synonyms": { "$ref": "#/$defs/synonyms" }
+            }
+          }
+        }
+      }
+    },
+    "measure": {
+      "description": "Một con số. rows: số dòng mà trợ lý đọc được, mã đếm, không dùng _aggregate. column: giá trị một cột do view của gói tính (ADR 0033). Cùng mã số đo ở hai thực thể là cùng một con số trên hai tập dòng, nên phải cùng nhãn và đơn vị.",
+      "type": "object",
+      "required": ["id", "label", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/text" },
+        "synonyms": { "$ref": "#/$defs/synonyms" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "kind": { "enum": ["rows", "column"] },
+        "column": { "$ref": "#/$defs/column" },
+        "combine": {
+          "description": "Gộp giá trị của nhiều dòng thành một số; không khai thì mỗi dòng một giá trị",
+          "enum": ["sum"]
+        },
+        "count_column": {
+          "description": "Cột đếm số đối tượng góp vào con số, so với min_group_size",
+          "$ref": "#/$defs/column"
+        }
+      },
+      "if": { "properties": { "kind": { "const": "column" } } },
+      "then": { "required": ["column"] },
+      "else": { "not": { "anyOf": [{ "required": ["column"] }, { "required": ["combine"] }] } }
+    }
+  }
+}

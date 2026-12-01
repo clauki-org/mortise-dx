@@ -28,6 +28,8 @@ authorities:
 knowledge:
   - knowledge/nd-155-2025.yaml
   - knowledge/nd-369-2026.yaml
+# Lớp ngữ nghĩa cho trợ lý hỏi dữ liệu (ADR 0084): điều được hỏi và tập dòng của từng vai trò.
+semantics: assistant/semantics.yaml
 # Giá trị theo luật cho quy trình rà soát (#58): phần vượt trên 300 m² phải công khai 30 ngày (Điều 3a khoản 2, 3 NĐ 155/2025/NĐ-CP, bổ sung bởi Điều 3 NĐ 369/2026/NĐ-CP).
 # Demo và CI ghi đè thời hạn khi cài: make app-install APP=facilities-commune SETTINGS=publication_period=PT20S
 # (ADR 0019).

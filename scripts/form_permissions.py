@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Đọc quyền Hasura của gói (hasura/*.yaml, cùng định dạng core/hasura/tables.yaml) cho
-# scripts/check-form-config.py và scripts/check-dashboard-config.py: bảng theo trường gốc GraphQL, quyền
-# đọc, thêm, sửa của một vai trò, và cột mà quyền gắn với tenant của token. Tách khỏi tệp kiểm để luật
-# của biểu mẫu, bảng điều hành không lẫn với việc kiểm dạng tệp quyền.
+# các bước kiểm của gói (scripts/check-*.py): bảng theo trường gốc GraphQL, quyền đọc, thêm, sửa của một
+# vai trò, cột mà quyền gắn với tenant của token, quyền chỉ lọc theo tenant và bảng đích của quan hệ. Tách
+# khỏi tệp kiểm để luật của từng thành phần không lẫn với việc đọc tệp quyền.
 
 import yaml
 
@@ -92,3 +92,27 @@ def tenant_columns(allowed: dict) -> set[str]:
             elif not key.startswith("_") and isinstance(value, dict) and _is_tenant(value.get("_eq")):
                 columns.add(key)
     return columns
+
+
+def tenant_only(rule: object) -> bool:
+    """Quyền chỉ lọc theo tenant của token: một cột so _eq với biến tenant, hay _and của các điều kiện đó."""
+    if not isinstance(rule, dict) or len(rule) != 1:
+        return False
+    ((key, value),) = rule.items()
+    if key == "_and":
+        return isinstance(value, list) and bool(value) and all(tenant_only(item) for item in value)
+    eq = value.get("_eq") if isinstance(value, dict) else None
+    return not key.startswith("_") and len(value) == 1 and _is_tenant(eq)
+
+
+def relationship_target(table: dict, name: str) -> str | None:
+    """Trường gốc GraphQL của bảng đích của quan hệ `name`; None khi không có quan hệ hay không rõ đích."""
+    for kind in ("object_relationships", "array_relationships"):
+        for relation in table.get(kind) or []:
+            if relation.get("name") != name:
+                continue
+            manual = (relation.get("using") or {}).get("manual_configuration") or {}
+            remote = manual.get("remote_table") or {}
+            if isinstance(remote.get("schema"), str) and isinstance(remote.get("name"), str):
+                return f"{remote['schema']}_{remote['name']}"
+    return None

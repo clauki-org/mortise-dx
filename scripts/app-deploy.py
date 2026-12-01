@@ -4,12 +4,13 @@
 # Nạp phần chạy lúc dùng của một gói vào lõi, cho mọi tenant đang có trong core.tenants: deploy BPMN lên
 # Flowable, khai báo bước vào platform.workflow_steps, mục menu kèm nội dung tệp cấu hình vào
 # platform.menu_items, luật ngưỡng vào core.threshold_rules, văn bản cho trợ lý vào bảng knowledge của
-# platform (scripts/app_knowledge.py), bảng phân cấp mặc định vào core.step_authorities, tên, mô tả và gói cần
-# (`requires`) vào platform.apps cho trang "Ứng dụng" (ADR 0065). Sau mỗi lần nạp văn bản, tính véc-tơ
-# còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080); thiếu mô hình thì chỉ in cảnh báo.
+# platform (scripts/app_knowledge.py), bảng phân cấp mặc định vào core.step_authorities, tên, mô tả, gói cần
+# (`requires`) và lớp ngữ nghĩa của trợ lý (ADR 0084) vào platform.apps cho trang "Ứng dụng" (ADR 0065).
+# Sau mỗi lần nạp văn bản, tính véc-tơ còn thiếu cho tìm theo nghĩa (scripts/app_embeddings.py, ADR 0080);
+# thiếu mô hình thì chỉ in cảnh báo.
 # Tám lệnh:
-#   install <thư mục gói>   đọc app.yaml (workflows, menu, blocks, rules, knowledge, authorities) và
-#                           <gói>/workflows/*.yaml; app.sh gọi khi cài
+#   install <thư mục gói>   đọc app.yaml (workflows, menu, blocks, rules, knowledge, authorities,
+#                           semantics) và <gói>/workflows/*.yaml; app.sh gọi khi cài
 #   remove <thư mục gói>    xóa deployment (kèm hồ sơ đang chạy), khai báo bước, menu, luật, văn bản, bảng
 #                           phân cấp của gói; gọi khi gỡ
 #   workflows --bpmn ... --steps ...   chỉ deploy và nạp khai báo bước; make seed gọi cho quy trình mẫu
@@ -235,14 +236,14 @@ def load_menu(directory: str, app: dict, shown: bool = True) -> None:
 # Chỉ sửa dòng đã có, không xóa rồi ghi lại: platform.app_states trỏ về đây với ON DELETE CASCADE,
 # xóa thì cài lại gói làm mất lựa chọn tắt của mọi org.
 APP_SQL = """
-INSERT INTO platform.apps (app, name, description, requires, icon, protected_data, db_schema)
+INSERT INTO platform.apps (app, name, description, requires, icon, protected_data, db_schema, semantics)
 VALUES (:'app', :'app_name', nullif(:'description', ''),
         coalesce(string_to_array(nullif(:'requires', ''), ','), '{}'), nullif(:'icon', ''),
-        :'protected'::boolean, :'db_schema')
+        :'protected'::boolean, :'db_schema', nullif(:'semantics', '')::jsonb)
 ON CONFLICT (app) DO UPDATE
     SET name = EXCLUDED.name, description = EXCLUDED.description, requires = EXCLUDED.requires,
     icon = EXCLUDED.icon, protected_data = EXCLUDED.protected_data, db_schema = EXCLUDED.db_schema,
-    updated_at = now();
+    semantics = EXCLUDED.semantics, updated_at = now();
 """
 
 
@@ -261,7 +262,7 @@ def check_requires(app: dict) -> None:
         )
 
 
-def load_app(app: dict) -> None:
+def load_app(app: dict, directory: str) -> None:
     requires = app.get("requires") or []
     # Dấu phẩy không có trong mã gói (schema: chữ thường, số, gạch ngang), nên ghép bằng dấu phẩy không nhầm.
     description = app.get("description") or ""
@@ -275,6 +276,10 @@ def load_app(app: dict) -> None:
         protected="true" if app.get("protected_data") else "false",
         # Lược đồ của gói giới hạn nguồn dữ liệu của con số (platform.relation_lineage, ADR 0081).
         db_schema=app["database"]["schema"],
+        # Lớp ngữ nghĩa cho trợ lý hỏi dữ liệu (ADR 0084), đã đối chiếu với quyền Hasura ở bước kiểm gói.
+        semantics=json.dumps(load_yaml(os.path.join(directory, app["semantics"])), ensure_ascii=False)
+        if app.get("semantics")
+        else "",
     )
     needs = f", cần {', '.join(requires)}" if requires else ""
     print(f"postgres: gói {app['id']} vào platform.apps{needs}")
@@ -569,7 +574,7 @@ def main() -> int:
         deploy(bpmn, every, package_settings(app))
         load_steps(steps)
         load_menu(args.directory, app)
-        load_app(app)
+        load_app(app, args.directory)
         load_rules(app["id"], [os.path.join(args.directory, path) for path in app.get("rules", [])])
         load_knowledge(app["id"], documents)
         return 0

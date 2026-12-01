@@ -159,3 +159,7 @@ preset.app-state-not-boolean.yaml	$.apps['vi-du']['field-ops']	'off-now' is not 
 preset.choices-on-text-field.yaml	$.custom_fields['vi-du'][0]	{'app': 'supplies-commune', 'source': 'app_supplies_commune_items', 'code': 'grade', 'label': 'Hạng', 'kind': 'text', 'choices': ['A']} should not be valid under {'required': ['choices']}
 preset.label-not-text.yaml	$.overrides['vi-du'][0].value	True is not of type 'string'
 preset.unknown-override-kind.yaml	$.overrides['vi-du'][0].kind	'color' is not one of ['label', 'hidden', 'order', 'variant', 'block', 'threshold']
+semantics.aggregate-only-with-columns.yaml	$.entities[0]	{'id': 'groups', 'label': 'Nhóm', 'source': 'app_example_item_groups', 'scope_column': 'tenant_id', 'rowsets': {'user': 'whole_unit'}, 'aggregate_only': True, 'columns': [{'name': 'name', 'label': 'Tên'}], 'measures': [{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'column', 'column': 'item_count'}]} should not be valid under {'required': ['columns']}
+semantics.column-measure-without-column.yaml	$.entities[0].measures[0]	'column' is a required property
+semantics.rows-measure-with-combine.yaml	$.entities[0].measures[0]	{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'rows', 'combine': 'sum'} should not be valid under {'anyOf': [{'required': ['column']}, {'required': ['combine']}]}
+semantics.unknown-rowset.yaml	$.entities[0].rowsets.user	'all' is not one of ['assigned_to_me', 'whole_unit', 'child_units', 'shared_with_unit']

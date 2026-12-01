@@ -60,7 +60,7 @@ schema_check() { # SCHEMA TỆP...
 # trong gói. app.yaml, BPMN, khai báo bước, quyền Hasura, luật, văn bản, dữ liệu demo vẫn đọc từ gói; riêng đối chiếu
 # nút danh mục với trường của bước trong check-workflow-steps.py vẫn đọc danh mục của gói.
 package_check() { # THƯ_MỤC_GÓI/ THƯ_MỤC_CẤU_HÌNH/
-  local app="$1" configs="$2" component entry hasura_dir
+  local app="$1" configs="$2" component entry hasura_dir semantics
   local -a declarations found files hasura
   shopt -s nullglob globstar
   schema_check contracts/app.schema.json "${app}app.yaml"
@@ -139,6 +139,16 @@ for path in app.get(sys.argv[2], []):
       schema_check "contracts/${entry#*:}.schema.json" "${files[@]}"
     fi
   done
+  # Lớp ngữ nghĩa cho trợ lý hỏi dữ liệu (ADR 0084): đúng schema rồi đối chiếu với quyền Hasura của gói, để không vai
+  # trò nào được khai hỏi được điều mà quyền đọc của nó không cho.
+  semantics=$("${yaml[@]}" -c '
+import sys, yaml
+print(yaml.safe_load(open(sys.argv[1], encoding="utf-8")).get("semantics", ""))
+' "${app}app.yaml")
+  if [[ -n "$semantics" ]]; then
+    schema_check contracts/semantics.schema.json "$app$semantics"
+    "${yaml[@]}" scripts/check-semantics.py --app "${app}app.yaml"
+  fi
   # Dữ liệu demo khai báo: chỉ gói không có bộ nạp riêng (seed/load.py) mới dùng định dạng chung, vì make seed-demo
   # chạy bộ nạp riêng nếu có và bỏ qua demo.yaml của gói đó. Mọi tệp seed/*.yaml đều kiểm, kể cả tệp cho tenant của
   # một mẫu cài (ví dụ seed/dien-mat-troi.yaml), vì bộ nạp chung đọc chúng cùng định dạng; gói chỉ có tệp của mẫu cài,
@@ -244,6 +254,7 @@ esac
 "${checker[@]}" --schemafile contracts/knowledge.schema.json contracts/examples/knowledge.example.yaml \
   contracts/examples/knowledge-amendment.example.yaml
 "${checker[@]}" --schemafile contracts/threshold-rule.schema.json contracts/examples/threshold-rule.example.yaml
+"${checker[@]}" --schemafile contracts/semantics.schema.json contracts/examples/semantics.example.yaml
 "${checker[@]}" --schemafile contracts/seed.schema.json contracts/examples/seed.example.yaml
 # Bản mô tả của từng thành phần Tầng 2. Tên tệp, tên thành phần và hai đường dẫn trong tệp phải khớp nhau: bản mô tả
 # trỏ tới schema hay ví dụ đã đổi tên là thứ người đọc và công cụ không tự phát hiện được.
@@ -481,6 +492,7 @@ reject contracts/page.schema.json contracts/examples/invalid/page.*.yaml
 reject contracts/assistant.schema.json contracts/examples/invalid/assistant.*.yaml
 reject contracts/knowledge.schema.json contracts/examples/invalid/knowledge.*.yaml
 reject contracts/threshold-rule.schema.json contracts/examples/invalid/threshold-rule.*.yaml
+reject contracts/semantics.schema.json contracts/examples/invalid/semantics.*.yaml
 reject contracts/authority.schema.json contracts/examples/invalid/authority.*.yaml
 reject contracts/seed.schema.json contracts/examples/invalid/seed.*.yaml
 reject contracts/component.schema.json contracts/examples/invalid/component.*.yaml
@@ -494,12 +506,12 @@ for file in contracts/examples/invalid/*; do
   case "${file##*/}" in
     token-claims.*.json | service-token-claims.*.json | device-message.*.json | app.*.yaml | workflow.*.yaml | catalog.*.yaml | \
     documents.*.yaml | component.*.yaml | branding.*.json | welcome-apps.*.json | \
-    threshold-rule.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
+    threshold-rule.*.yaml | semantics.*.yaml | authority.*.yaml | assistant.*.yaml | knowledge.*.yaml | seed.*.yaml | map.*.yaml | form.*.yaml | \
     cases.*.yaml | dashboard.*.yaml | page.*.yaml | preset.*.yaml) ;;
     *)
       echo "$file không được kiểm: tên phải theo mẫu" \
         "<token-claims|service-token-claims|device-message|branding|welcome-apps>.<lỗi>.json hoặc" \
-        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|authority|assistant|knowledge|seed|preset>.<lỗi>.yaml." >&2
+        "<app|workflow|catalog|documents|map|form|cases|dashboard|page|component|threshold-rule|semantics|authority|assistant|knowledge|seed|preset>.<lỗi>.yaml." >&2
       exit 1
       ;;
   esac

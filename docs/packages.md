@@ -23,6 +23,9 @@ Tóm tắt cách các tệp của một gói nối với nhau, cho người vi�
   `database.migrations`. Cấu hình thành phần đọc bảng qua GraphQL bằng tên `<lược đồ>_<bảng>`, ví dụ bảng `stores`
   của lược đồ `app_supplies_commune` là `app_supplies_commune_stores`.
 - Quyền đọc, ghi từng bảng khai trong thư mục `hasura`; mọi quyền lọc theo tenant trong token.
+- Gói có trợ lý hỏi dữ liệu khai lớp ngữ nghĩa ở `semantics` (`contracts/semantics.schema.json`,
+  [ADR 0084](adr/0084-data-assistant-intents.md)): thực thể, số đo, chiều lọc và tập dòng mỗi vai trò nhận. Vai trò chỉ
+  được khai hỏi điều mà quyền đọc Hasura của nó cho; `make check-fast` đối chiếu.
 - Quy trình là tệp BPMN khai ở `workflows`. Biểu mẫu (`submit.process`) và nút trên chi tiết danh mục
   (`detail.actions[].process`) khởi tạo quy trình bằng khóa của nó trong tệp BPMN của chính gói.
 

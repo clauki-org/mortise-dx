@@ -1,0 +1,109 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lớp ngữ nghĩa của gói cho trợ lý hỏi dữ liệu (contracts/semantics.schema.json, ADR 0084): điều được hỏi về cơ sở
+# và diện tích của xã, và với mỗi vai trò thì nguồn trả tập dòng nào. `make check-fast` đối chiếu với quyền đọc ở
+# hasura/tables.yaml: user chỉ đọc cơ sở được giao nên "Cơ sở" là assigned_to_me với user; số của cả xã là cột của
+# view, user đọc được mọi dòng của xã ở đó. Chưa dùng để trả lời: mục `ask-data` vẫn chạy theo ADR 0027.
+
+unit_noun: xã
+entities:
+  - id: facilities
+    label: Cơ sở
+    synonyms: [trụ sở, nhà đất, cơ sở nhà đất]
+    source: app_facilities_commune_facilities
+    scope_column: tenant_id
+    rowsets: { user: assigned_to_me, manager: whole_unit, tenant_admin: whole_unit }
+    columns:
+      - { name: code, label: Mã }
+      - { name: name, label: Tên }
+      - { name: address, label: Địa chỉ }
+      - { name: status, label: Tình trạng }
+    dimensions:
+      - id: status
+        label: Tình trạng
+        column: status
+        values:
+          - { value: in_use, label: Đang sử dụng, synonyms: [đang dùng] }
+          - { value: surplus, label: Dôi dư, synonyms: [bỏ không, không dùng tới, để trống] }
+      - { id: name, label: Tên, column: name, match: contains }
+    measures:
+      - { id: facility-count, label: Số cơ sở, kind: rows }
+    # Cơ sở ghép với số diện tích của xã ("cơ sở dôi dư và diện tích dôi dư của xã"); mọi vai trò ở trên thấy dòng
+    # của cả xã ở view đó.
+    joins:
+      - { relation: summary, entity: area }
+
+  - id: facility-status
+    label: Số cơ sở của xã theo tình trạng
+    source: app_facilities_commune_facility_status_counts
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit, tenant_admin: whole_unit }
+    aggregate_only: true
+    dimensions:
+      - id: status
+        label: Tình trạng
+        column: status
+        values:
+          - { value: in_use, label: Đang sử dụng, synonyms: [đang dùng] }
+          - { value: surplus, label: Dôi dư, synonyms: [bỏ không, không dùng tới, để trống] }
+    measures:
+      - { id: facility-count, label: Số cơ sở, kind: column, column: facility_count, combine: sum }
+      - id: clear-area
+        label: Diện tích thông thủy
+        unit: m²
+        kind: column
+        column: clear_area_m2
+        combine: sum
+
+  - id: area
+    label: Diện tích nhà làm việc của xã
+    synonyms: [diện tích trụ sở, tiêu chuẩn định mức]
+    source: app_facilities_commune_area_summary
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit, tenant_admin: whole_unit }
+    aggregate_only: true
+    measures:
+      - { id: allowed, label: Diện tích được phép, unit: m², kind: column, column: allowed_m2 }
+      - { id: working-allowed, label: Diện tích làm việc được phép, unit: m², kind: column, column: working_allowed_m2 }
+      - id: shared-allowed
+        label: Diện tích sử dụng chung được phép
+        unit: m²
+        kind: column
+        column: shared_allowed_m2
+      - id: specialized-allowed
+        label: Diện tích chuyên dùng được phép
+        unit: m²
+        kind: column
+        column: specialized_allowed_m2
+      - { id: in-use, label: Diện tích đang dùng, unit: m², kind: column, column: in_use_m2 }
+      - { id: surplus-area, label: Diện tích dôi dư, unit: m², kind: column, column: surplus_m2 }
+      - id: excess
+        label: Phần vượt tiêu chuẩn, định mức
+        synonyms: [vượt, vượt định mức, vượt bao nhiêu]
+        unit: m²
+        kind: column
+        column: excess_m2
+
+  - id: child-units-area
+    label: Diện tích nhà làm việc của các xã cấp dưới
+    source: app_facilities_commune_area_rollup
+    scope_column: parent_tenant_id
+    rowsets: { rollup_reader: child_units }
+    columns:
+      - { name: tenant_name, label: Xã }
+      - { name: allowed_m2, label: Được phép (m²) }
+      - { name: in_use_m2, label: Đang dùng (m²) }
+      - { name: excess_m2, label: Phần vượt (m²) }
+    dimensions:
+      - { id: unit, label: Xã, column: tenant_name, match: unit }
+    measures:
+      - { id: allowed, label: Diện tích được phép, unit: m², kind: column, column: allowed_m2, combine: sum }
+      - { id: in-use, label: Diện tích đang dùng, unit: m², kind: column, column: in_use_m2, combine: sum }
+      - id: excess
+        label: Phần vượt tiêu chuẩn, định mức
+        synonyms: [vượt, vượt định mức, vượt bao nhiêu]
+        unit: m²
+        kind: column
+        column: excess_m2
+        combine: sum

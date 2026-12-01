@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lớp ngữ nghĩa của gói Kho cho trợ lý hỏi dữ liệu (contracts/semantics.schema.json, ADR 0084): tồn kho, phiếu
+# nhập, phiếu xuất. Mọi vai trò đọc mọi dòng của đơn vị ở các nguồn này (hasura/tables.yaml), nên tập dòng là
+# whole_unit; `make check-fast` đối chiếu. Gói dùng chung, không gắn ngành, nên đơn vị gọi là "đơn vị".
+
+unit_noun: đơn vị
+entities:
+  - id: stock
+    label: Tồn kho
+    synonyms: [hàng tồn, mặt hàng, vật tư]
+    source: app_supplies_commune_stock
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit, tenant_admin: whole_unit }
+    columns:
+      - { name: store_code, label: Mã kho }
+      - { name: item_code, label: Mã }
+      - { name: name, label: Tên mặt hàng }
+      - { name: on_hand, label: Tồn }
+      - { name: unit, label: Đơn vị tính }
+    dimensions:
+      - id: kind
+        label: Loại
+        column: kind
+        values:
+          - { value: consumable, label: Hàng tiêu hao, synonyms: [hàng dùng hết, vật tư tiêu hao] }
+          - { value: equipment, label: Thiết bị, synonyms: [máy móc, đồ dùng lâu] }
+      - { id: store, label: Kho, column: store_code }
+      - { id: name, label: Tên mặt hàng, column: name, match: contains }
+    measures:
+      - { id: item-count, label: Số mặt hàng, kind: rows }
+      # Mỗi mặt hàng một đơn vị tính, nên tồn không cộng qua các dòng.
+      - { id: on-hand, label: Số tồn, synonyms: [còn bao nhiêu, còn lại], kind: column, column: on_hand }
+
+  - id: receipts
+    label: Phiếu nhập
+    synonyms: [nhập kho, phiếu nhập kho]
+    source: app_supplies_commune_receipts
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit, tenant_admin: whole_unit }
+    columns:
+      - { name: code, label: Số phiếu }
+      - { name: received_on, label: Ngày nhập }
+      - { name: partner, label: Nhận từ }
+    dimensions:
+      - { id: partner, label: Nhận từ, synonyms: [nhà cung cấp], column: partner, match: contains }
+    time_fields:
+      - { id: received-on, label: Ngày nhập, column: received_on }
+    measures:
+      - { id: receipt-count, label: Số phiếu nhập, kind: rows }
+
+  - id: issues
+    label: Phiếu xuất
+    synonyms: [xuất kho, phiếu xuất kho, cấp phát]
+    source: app_supplies_commune_issues
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit, tenant_admin: whole_unit }
+    columns:
+      - { name: code, label: Số phiếu }
+      - { name: issued_on, label: Ngày xuất }
+      - { name: partner, label: Giao cho }
+    dimensions:
+      - { id: partner, label: Giao cho, synonyms: [người nhận, bộ phận nhận], column: partner, match: contains }
+    time_fields:
+      - { id: issued-on, label: Ngày xuất, column: issued_on }
+    measures:
+      - { id: issue-count, label: Số phiếu xuất, kind: rows }
