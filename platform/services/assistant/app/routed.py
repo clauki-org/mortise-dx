@@ -13,7 +13,17 @@ from collections.abc import Callable
 
 from fastapi import APIRouter
 
-from . import data_question, data_run, intent_flow, journal, pipeline, routing, runs, semantic_layer
+from . import (
+    conversations,
+    data_question,
+    data_run,
+    intent_flow,
+    journal,
+    pipeline,
+    routing,
+    runs,
+    semantic_layer,
+)
 from .config import settings
 from .deps import UNEXPECTED, CallerDep, ModelDep, elapsed_ms
 from .errors import Denied
@@ -44,7 +54,7 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     thì văn bản trước. Mỗi phần là đúng phản hồi của đường riêng (`Answer`, `DataAnswer`), kể cả lời từ chối
     K1, K2, K3 của bộ luật (ADR 0084).
     """
-    text = _text(request.question)
+    typed = _text(request.question)
     # Một hạn chung cho mọi lượt mô hình của câu hỏi (bản dịch, câu dữ liệu, câu văn bản): mỗi lượt một hạn
     # đầy đủ thì tổng vượt thời gian chờ của cổng.
     deadline = clock() + settings.timeout_seconds
@@ -52,9 +62,23 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     offer = routing.Offer(documents=bool(config.get("documents")), data=isinstance(config.get("data"), dict))
     if not (offer.documents or offer.data):
         raise Denied(404, NO_ITEM.format(app=request.app, item=request.item))
-    data_request = DataQuestion(
-        question=request.question, app=request.app, item=request.item, pin=request.pin
+    asked = DataQuestion(
+        question=typed,
+        app=request.app,
+        item=request.item,
+        pin=request.pin,
+        conversation_id=request.conversation_id,
     )
+    # Câu hỏi tiếp (ADR 0101) được viết lại trước khi chọn đường, nên đường, bộ luật, mô hình và nhật ký đều
+    # thấy câu đầy đủ. Hội thoại của màn hình này nằm ở loại `data` của gói: bảng trí nhớ chỉ có hai loại, và
+    # mã cuộc hội thoại riêng của màn hình giữ câu trước của nó tách khỏi màn hình khác. Câu kèm `pin` là câu
+    # đầy đủ của lượt trước, giao diện gửi lại sau nút hỏi lại K1: viết lại lần nữa có thể đổi nghĩa, nhớ thêm
+    # thì lặp câu.
+    resolved = None
+    if request.pin is None:
+        asked, resolved = conversations.resolve(caller, asked, typed, chosen)
+    text = resolved or typed
+    data_request = asked.model_copy(update={"question": text, "conversation_id": None})
     translation = None
     if request.pin is not None:
         route, by = routing.chosen(offer, "data"), "user"
@@ -71,11 +95,13 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     data = _data(caller, data_request, text, chosen, translation) if route != "documents" else None
     documents = None
     if route in ("documents", "both"):
-        question = Question(question=request.question, app=request.app, documents=config["documents"])
+        question = Question(question=text, app=request.app, documents=config["documents"])
         # Chưa lượt mô hình nào chạy thì phần văn bản nhận hạn đầy đủ như route riêng.
         shared = deadline if translation is not None or data is not None else None
         documents = _documents(caller, question, chosen, shared)
-    return RoutedAnswer(route=route, routed_by=by, documents=documents, data=data)
+    if request.pin is None:
+        conversations.remember(caller, asked, typed, resolved)
+    return RoutedAnswer(route=route, routed_by=by, documents=documents, data=data, understood_as=resolved)
 
 
 def _text(question: str) -> str:

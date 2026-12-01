@@ -10,6 +10,7 @@
 import { Alert, Button, Group, Loader, Stack, Text, Textarea } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import { AssistantHistory } from "./AssistantHistory";
 import { RoutedResult } from "./AssistantRoutedParts";
 import {
   askRouted,
@@ -21,6 +22,7 @@ import {
   type RoutedConfig,
   runDataQuery,
 } from "./assistant";
+import { conversationId } from "./assistantMemory";
 import { PageHeader } from "./PageHeader";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -33,13 +35,15 @@ const OFFERED: Route[] = ["documents", "data", "both"];
 export function AssistantRouted({ config, app, item }: Props) {
   const { getToken } = useSession();
   const [question, setQuestion] = useState("");
+  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); mở lại trang là cuộc mới.
+  const [conversation, setConversation] = useState(conversationId);
   const asking = useMutation({
     mutationFn: async (asked: Asked): Promise<RoutedAnswer> => {
-      if (!("example" in asked)) return askRouted(getToken(), app, item, asked);
+      if (!("example" in asked)) return askRouted(getToken(), app, item, asked, conversation);
       // Câu mẫu dữ liệu là câu truy vấn viết sẵn: không qua bước chọn đường, hiện như một câu trả lời của đường dữ
       // liệu.
       const data = await runDataQuery(getToken(), app, item, asked.example);
-      return { route: "data", routed_by: "user", documents: null, data };
+      return { route: "data", routed_by: "user", documents: null, data, understood_as: null };
     },
   });
   const problems = configProblems(config);
@@ -124,6 +128,7 @@ export function AssistantRouted({ config, app, item }: Props) {
           busy={asking.isPending}
         />
       )}
+      <AssistantHistory app={app} kind="data" onNewConversation={() => setConversation(conversationId())} />
     </Stack>
   );
 }

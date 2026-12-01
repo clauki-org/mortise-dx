@@ -32,6 +32,14 @@ const SWITCH: Record<Route, string> = {
   both: "Hỏi cả hai",
 };
 
+/**
+ * Lượt hỏi lại của nút đổi đường hay nút K1. Hỏi bằng câu đầy đủ dịch vụ đã hiểu (ADR 0101), không bằng câu hỏi tiếp
+ * đã gõ: câu kèm `pin` không được viết lại lần nữa, và đổi đường thì vẫn hỏi đúng câu đã hiểu.
+ */
+export function reask(answer: RoutedAnswer, question: string, choice: Pick<RoutedAsk, "route" | "pin">): RoutedAsk {
+  return { question: answer.understood_as ?? question, ...choice };
+}
+
 export const GENERAL_RULE = "Đây là quy định chung, không phải số liệu của đơn vị bạn.";
 
 type Props = {
@@ -44,8 +52,8 @@ type Props = {
 };
 
 export function RoutedResult({ answer, question, offered, onAsk, busy }: Props) {
-  const resend = (route: Route) => onAsk({ question, route });
-  const pin = (chosen: IntentPin) => onAsk({ question, pin: chosen });
+  const resend = (route: Route) => onAsk(reask(answer, question, { route }));
+  const pin = (chosen: IntentPin) => onAsk(reask(answer, question, { pin: chosen }));
   const both = answer.documents !== null && answer.data !== null;
   const dataRefused = answer.data?.outcome === "refused";
   const documentsRefused = answer.documents?.outcome === "refused";
@@ -54,6 +62,11 @@ export function RoutedResult({ answer, question, offered, onAsk, busy }: Props) 
   const foldDocuments = both && documentsRefused && !dataRefused;
   return (
     <Stack>
+      {answer.understood_as && (
+        <Text size="sm" c="dimmed">
+          Hiểu là: {answer.understood_as}
+        </Text>
+      )}
       <Group gap="xs">
         <Text size="sm" c="dimmed">
           Đã hỏi trong {WHERE[answer.route]}: {WHY[answer.routed_by]}.

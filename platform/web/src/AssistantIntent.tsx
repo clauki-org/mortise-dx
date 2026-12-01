@@ -83,6 +83,7 @@ export function DataPart({ answer, onPin, busy }: Props) {
   return (
     <Stack gap="xs">
       {answer.scope && <Text fw={600}>{answer.scope}</Text>}
+      {/* DataResult hiện câu theo mẫu rồi lời giải thích đã kiểm của mô hình (ExplanationNote, ADR 0100). */}
       <DataResult answer={{ ...answer, answer: withoutScope(answer), query: "" }} />
       <HowDecided answer={answer} />
     </Stack>

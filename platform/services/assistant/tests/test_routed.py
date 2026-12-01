@@ -13,7 +13,18 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import data_run, intent_flow, intent_model, intent_query, retrieval, routed, routing, semantic_layer
+from app import (
+    conversations,
+    data_run,
+    explain,
+    intent_flow,
+    intent_model,
+    intent_query,
+    retrieval,
+    routed,
+    routing,
+    semantic_layer,
+)
 from app import journal as journal_module
 from app.auth import caller_from_token
 from app.deps import model
@@ -80,6 +91,8 @@ def setup(monkeypatch):
     monkeypatch.setattr(journal_module, "record_intent_question", data)
     monkeypatch.setattr(retrieval, "fetch", fetch)
     monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
+    # Lời giải thích (ADR 0100) gọi mô hình thêm một lượt; bài riêng bên dưới bật nó.
+    monkeypatch.setattr(explain, "settings", replace(explain.settings, explain=False))
 
     def install(config=BOTH, *replies, intents=True, rows=None, answer=GROUNDED):
         mode = "intents" if intents else "graphql"
@@ -269,3 +282,57 @@ def test_routing_rules():
         "data",
         "unclear",
     ]
+
+
+def test_explanation_of_the_data_half_comes_back_as_on_data_questions(setup, monkeypatch):
+    monkeypatch.setattr(explain, "settings", replace(explain.settings, explain=True))
+    good = "Con số 2 đếm mọi cơ sở dôi dư của Xã Thanh Đông."
+    fake, *_ = setup(BOTH, SURPLUS, {"text": good}, rows=[{"tenant_id": "xa-a", "facility_count": 2}])
+    result = ask()
+    assert (result["route"], result["documents"]) == ("data", None)
+    assert result["data"]["explanation"] == {"text": good, "numbers": ["2"], "names": ["Xã Thanh Đông"]}
+    assert result["data"]["decision"]["codes"] == ["A2", "X"]
+
+
+CONVERSATION = "7f0c6a8e-3d2b-4c1a-9e5f-0a1b2c3d4e5f"
+FULL = "Phòng họp được đặt trước tối đa bao nhiêu ngày?"
+
+
+@pytest.fixture
+def memory(monkeypatch):
+    calls: dict[str, list] = {"resolve": [], "remember": []}
+
+    def resolve(caller, request, text, model):
+        calls["resolve"].append((str(request.conversation_id), text))
+        return request.model_copy(update={"question": FULL}), FULL
+
+    def remember(caller, request, typed, resolved):
+        calls["remember"].append((str(request.conversation_id), request.app, typed, resolved))
+
+    monkeypatch.setattr(conversations, "resolve", resolve)
+    monkeypatch.setattr(conversations, "remember", remember)
+    return calls
+
+
+def test_follow_up_is_rewritten_before_routing_and_remembered(setup, memory):
+    fake, _, logged, _ = setup(intents=False)
+    result = ask({**REQUEST, "question": "Còn đặt trước?", "conversation_id": CONVERSATION})
+    assert result["understood_as"] == FULL
+    # Phần văn bản hỏi bằng câu đầy đủ, nên tìm được đoạn và mô hình trả lời.
+    assert result["documents"]["outcome"] == "answered"
+    assert memory == {
+        "resolve": [(CONVERSATION, "Còn đặt trước?")],
+        "remember": [(CONVERSATION, "facilities-commune", "Còn đặt trước?", FULL)],
+    }
+
+
+def test_pinned_re_ask_is_neither_rewritten_nor_remembered_again(setup, memory):
+    asked = intent(entity="facilities", form="list", rowset="whole_unit")
+    fake, hasura, *_ = setup(BOTH, asked, rows=[])
+    hasura.post = _rows_for(
+        "app_facilities_commune_facilities", hasura.post, [{"tenant_id": "xa-a", "code": "CS-1"}]
+    )
+    body = {**REQUEST, "pin": {"rowset": "assigned_to_me"}, "conversation_id": CONVERSATION}
+    result = ask(body)
+    assert result["status"] == 200 and result["understood_as"] is None
+    assert memory == {"resolve": [], "remember": []}

@@ -10,7 +10,7 @@ import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { withoutScope } from "./AssistantIntent";
-import { GENERAL_RULE, RoutedResult } from "./AssistantRoutedParts";
+import { GENERAL_RULE, RoutedResult, reask } from "./AssistantRoutedParts";
 import type { Answer, DataAnswer, IntentDecision, RoutedAnswer } from "./assistant";
 
 const SCOPE = "Phạm vi: Đơn vị A, toàn đơn vị.";
@@ -41,11 +41,13 @@ function refused(decision: IntentDecision, reason: string): DataAnswer {
   return { ...DATA, outcome: "refused", reason, query: "", answer: null, scope: null, evidence: null, decision };
 }
 
-function render(answer: RoutedAnswer): string {
+type Shown = Omit<RoutedAnswer, "understood_as"> & Partial<Pick<RoutedAnswer, "understood_as">>;
+
+function render(shown: Shown): string {
   return renderToStaticMarkup(
     <MantineProvider>
       <RoutedResult
-        answer={answer}
+        answer={{ understood_as: null, ...shown }}
         question="Hỏi gì?"
         offered={["documents", "data", "both"]}
         onAsk={() => undefined}
@@ -120,6 +122,38 @@ describe("RoutedResult", () => {
     const html = render({ route: "documents", routed_by: "fallback", data: null, documents: DOCUMENTS });
     expect(html).toContain("câu hỏi về số liệu thì bấm hỏi trong dữ liệu");
     expect(html).toContain("Hỏi trong dữ liệu</span>");
+  });
+});
+
+describe("hội thoại và lời giải thích", () => {
+  it("hiện câu đã hiểu và lời giải thích đã kiểm của phần dữ liệu", () => {
+    const explanation = { text: "Con số 2 là mọi bản ghi của Đơn vị A.", numbers: ["2"], names: ["Đơn vị A"] };
+    const html = render({
+      route: "data",
+      routed_by: "intent",
+      data: { ...DATA, explanation },
+      documents: null,
+      understood_as: "Đơn vị A có bao nhiêu bản ghi?",
+    });
+    expect(html).toContain("Hiểu là: Đơn vị A có bao nhiêu bản ghi?");
+    expect(html).toContain("Giải thích của mô hình (đã kiểm số và tên với câu trả lời): Con số 2 là mọi bản ghi");
+    expect(html.indexOf("Số bản ghi: 2.")).toBeLessThan(html.indexOf("Giải thích của mô hình"));
+  });
+
+  it("nút hỏi lại gửi câu đã hiểu, không gửi câu hỏi tiếp đã gõ", () => {
+    const pin = { entity: null, rowset: "assigned_to_me" as const, own_unit: false };
+    const answer: RoutedAnswer = {
+      route: "data",
+      routed_by: "intent",
+      data: DATA,
+      documents: null,
+      understood_as: "Câu đầy đủ?",
+    };
+    expect(reask(answer, "Còn thì sao?", { pin })).toEqual({ question: "Câu đầy đủ?", pin });
+    expect(reask({ ...answer, understood_as: null }, "Câu gõ?", { route: "documents" })).toEqual({
+      question: "Câu gõ?",
+      route: "documents",
+    });
   });
 });
 

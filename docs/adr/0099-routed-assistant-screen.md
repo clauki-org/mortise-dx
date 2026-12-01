@@ -68,6 +68,14 @@ liệu), null khi đường không gồm phần đó. Mỗi phần ghi nhật k�
 lỗi như route riêng; bản dịch lỗi (mô hình chưa chạy, quá giờ) ghi như một câu hỏi dữ liệu lỗi. Không có bảng hay cột
 mới.
 
+**Hội thoại và lời giải thích.** Route nhận `conversation_id` ([ADR 0101](0101-assistant-conversation-memory.md)):
+câu hỏi tiếp được viết lại thành câu đầy đủ trước khi chọn đường, nên bản dịch ý định, cả hai phần và nhật ký đều thấy
+câu đó; phản hồi có `understood_as`, màn hình hiện "Hiểu là: ...". Bảng trí nhớ chỉ có hai loại `documents`, `data`,
+nên hội thoại của màn hình hỏi chung nằm ở loại `data` của gói; mã cuộc hội thoại riêng của màn hình giữ câu trước của
+nó tách khỏi màn hình khác. Nút hỏi lại K1 và nút đổi đường gửi lại câu đầy đủ đó; câu kèm `pin` không được viết lại
+hay nhớ thêm lần nữa. Phần dữ liệu theo ý định mang lời giải thích đã kiểm
+([ADR 0100](0100-verified-data-explanation.md)) như ở `/data-questions`, dùng nốt hạn bắt đầu từ lượt dịch.
+
 **Màn hình.** Ô hỏi, câu mẫu văn bản (hỏi thẳng đường văn bản) và câu mẫu dữ liệu (chạy câu viết sẵn qua
 `/v1/assistant/data-queries`, không cần mô hình). Kết quả:
 
@@ -91,3 +99,5 @@ mới.
 - Khối `data` của mục hỏi chung chép từ mục hỏi dữ liệu của gói; sửa một bên phải sửa bên kia.
 - Câu trả lời một con số chưa có nút mở dòng nguồn; "Cách quyết" ghi nguồn, tập dòng và câu truy vấn.
 - Theo ý định, câu hỏi văn bản chịu thêm một lượt dịch trước khi tìm đoạn.
+- Lịch sử của màn hình hỏi chung lẫn với hội thoại hỏi dữ liệu gõ qua API của cùng gói trong danh sách "Xem lịch sử";
+  một loại riêng cần đổi ràng buộc của bảng trí nhớ.

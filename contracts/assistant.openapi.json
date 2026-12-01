@@ -1433,13 +1433,26 @@
             ],
             "title": "Routed By",
             "type": "string"
+          },
+          "understood_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101), cho cả hai phần; null khi hỏi nguyên văn",
+            "title": "Understood As"
           }
         },
         "required": [
           "route",
           "routed_by",
           "documents",
-          "data"
+          "data",
+          "understood_as"
         ],
         "title": "RoutedAnswer",
         "type": "object"
@@ -1454,6 +1467,19 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "title": "App",
             "type": "string"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuộc hội thoại do giao diện sinh (ADR 0101): câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu trước của chính người hỏi trước khi chọn đường; không gửi thì không nhớ gì",
+            "title": "Conversation Id"
           },
           "item": {
             "description": "Mục menu `component: assistant` có `documents` và `data`",
@@ -1471,7 +1497,7 @@
                 "type": "null"
               }
             ],
-            "description": "Lựa chọn đã bấm ở lời hỏi lại K1 (ADR 0084); có `pin` thì đường là `data`"
+            "description": "Lựa chọn đã bấm ở lời hỏi lại K1 (ADR 0084); có `pin` thì đường là `data`. Gửi kèm câu đầy đủ (`understood_as`) của lượt trước: câu hỏi kèm `pin` không được viết lại hay nhớ thêm lần nữa"
           },
           "question": {
             "description": "Câu hỏi người dùng gõ; độ dài tối đa: ASSISTANT_MAX_QUESTION_CHARS",

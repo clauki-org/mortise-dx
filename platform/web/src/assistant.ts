@@ -167,6 +167,8 @@ export type RoutedAnswer = {
   routed_by: "intent" | "fallback" | "user" | "item";
   documents: Answer | null;
   data: DataAnswer | null;
+  /** Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101), cho cả hai phần; null khi hỏi nguyên văn. */
+  understood_as: string | null;
 };
 
 /** Một lần hỏi ở màn hình hỏi chung: câu hỏi, đường đã bấm (nếu có) và lựa chọn đã bấm ở lời hỏi lại K1 (nếu có). */
@@ -176,10 +178,23 @@ export type RoutedAsk = { question: string; route?: Route; pin?: IntentPin };
  * Hỏi ở màn hình hỏi chung. Chỉ gửi gói và mục menu: văn bản được hỏi và bảng được phép do dịch vụ đọc từ mục menu, nên
  * giao diện không đổi được danh sách văn bản (khác `ask`, nơi mục hỏi văn bản gửi `documents`).
  */
-export function askRouted(token: string | undefined, app: string, item: string, asked: RoutedAsk) {
+export function askRouted(
+  token: string | undefined,
+  app: string,
+  item: string,
+  asked: RoutedAsk,
+  conversationId?: string,
+) {
   return callApi<RoutedAnswer>("/v1/assistant/routed-questions", token, {
     method: "POST",
-    body: JSON.stringify({ question: asked.question, app, item, route: asked.route ?? null, pin: asked.pin ?? null }),
+    body: JSON.stringify({
+      question: asked.question,
+      app,
+      item,
+      route: asked.route ?? null,
+      pin: asked.pin ?? null,
+      conversation_id: conversationId,
+    }),
   });
 }
 

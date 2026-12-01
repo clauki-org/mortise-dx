@@ -8,9 +8,9 @@
 # (data_question.py); soạn bản nháp cấu hình gói cho quản trị đơn vị, kiểm theo contracts/ (draft_routes.py
 # gắn vào đây, ADR 0071); liệt kê điều người hỏi được hỏi về dữ liệu theo lớp ngữ nghĩa của gói
 # (semantic_view.py, ADR 0084); xem, xóa lịch sử hội thoại, và viết lại câu hỏi tiếp thành câu đầy đủ trước
-# khi hỏi văn bản hay hỏi dữ liệu (conversations.py, ADR 0101); hỏi chung văn bản và dữ liệu ở một màn hình, dịch
-# vụ chọn đường (routed.py gắn vào đây, ADR 0099). Mô hình là Ollama ở profile `ai` hay một API tương thích
-# OpenAI theo cấu hình (providers.py).
+# khi hỏi văn bản hay hỏi dữ liệu (conversations.py, ADR 0101); hỏi chung văn bản và dữ liệu ở một màn hình,
+# dịch vụ chọn đường (routed.py gắn vào đây, ADR 0099). Mô hình là Ollama ở profile `ai` hay một API tương
+# thích OpenAI theo cấu hình (providers.py).
 
 import logging
 import time

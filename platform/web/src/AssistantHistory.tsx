@@ -8,13 +8,14 @@
 import { Button, Group, List, Stack, Text } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { forgetConversations, listConversations } from "./assistantMemory";
+import { type Conversation, forgetConversations, listConversations } from "./assistantMemory";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
 
-type Props = { app: string; onNewConversation: () => void };
+// `kind`: loại hội thoại của màn hình; màn hình hỏi chung (ADR 0099) nhớ ở loại `data` của gói.
+type Props = { app: string; onNewConversation: () => void; kind?: Conversation["kind"] };
 
-export function AssistantHistory({ app, onNewConversation }: Props) {
+export function AssistantHistory({ app, onNewConversation, kind = "documents" }: Props) {
   const { getToken } = useSession();
   const [open, setOpen] = useState(false);
   const history = useQuery({
@@ -29,9 +30,9 @@ export function AssistantHistory({ app, onNewConversation }: Props) {
       void history.refetch();
     },
   });
-  // Chỉ cuộc hội thoại của trợ lý hỏi văn bản ở gói này: mục khác có lịch sử riêng.
+  // Chỉ cuộc hội thoại cùng loại ở gói này: mục khác có lịch sử riêng.
   const turns = (history.data ?? [])
-    .filter((conversation) => conversation.kind === "documents" && conversation.app === app)
+    .filter((conversation) => conversation.kind === kind && conversation.app === app)
     .flatMap((conversation) => conversation.turns);
   return (
     <Stack gap="xs">
