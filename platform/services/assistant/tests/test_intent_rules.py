@@ -64,13 +64,22 @@ def test_v3_unclear_is_k1_with_askable_entities(asked):
     assert [p.entity for p in counted.choices] == ["facilities", "facility-status"]
 
 
-def test_u1_other_unit_name_is_k1_but_own_name_passes():
+def test_u1_other_unit_name_is_k2_without_switch_button():
     asked = intent(entity="area", form="value", measure="excess", rowset="whole_unit")
     decision = run(USER, {**asked, "units": ["Xã Thanh Tây"]})
-    assert (decision.kind, decision.codes, decision.choices) == ("K1", ("U1",), (Pin(own_unit=True),))
-    # Bỏ dấu, chữ thường, bỏ phần trong ngoặc: "xa thanh dong" khớp tên đơn vị có tên tỉnh.
-    assert run(USER, {**asked, "units": ["xa THANH dong"]}).kind == "answer"
-    assert run(USER, {**asked, "units": ["Thanh Đông"]}).codes == ("U1",)
+    assert (decision.kind, decision.codes, decision.choices) == ("K2", ("U1",), ())
+    assert run(USER, {**asked, "units": ["Thanh Tây"]}).codes == ("U1",)
+    # Bỏ dấu, chữ thường, bỏ phần trong ngoặc, có hay không từ đầu: đều là đơn vị của người hỏi.
+    for own in ("xa THANH dong", "Thanh Đông", "Xã Thanh Đông (Tỉnh Thanh Lam)"):
+        assert run(USER, {**asked, "units": [own]}).kind == "answer"
+
+
+@pytest.mark.parametrize("generic", ["xã", "Xã mình", "của xã", "các xã", "đơn vị này", "toàn xã", ""])
+def test_u1_generic_unit_words_never_refuse(generic):
+    # Token có đúng một đơn vị: cách gọi chung không phải đơn vị khác, dù mô hình có điền vào `units`.
+    asked = intent(entity="area", form="value", measure="excess", rowset="whole_unit", units=[generic])
+    assert run(USER, asked).kind == "answer"
+    assert run(LEADER, {**asked, "units": ["tỉnh"]}, units=PROVINCE).kind == "answer"
 
 
 def test_u1_unit_dimension_accepts_only_readable_units():
@@ -79,7 +88,10 @@ def test_u1_unit_dimension_accepts_only_readable_units():
     plan = run(LEADER, known, units=PROVINCE).plan
     assert plan.fitted.filters[0].value == "Xã Thanh Tây (Tỉnh Thanh Lam)"
     unknown = {**asked, "filters": [{"dimension": "unit", "value": "Xã Thanh Bắc"}]}
-    assert run(LEADER, unknown, units=PROVINCE).codes == ("U1",)
+    assert (run(LEADER, unknown, units=PROVINCE).kind, run(LEADER, unknown, units=PROVINCE).codes) == (
+        "K2",
+        ("U1",),
+    )
 
 
 def test_r1_rowset_not_served_is_k1_when_another_is_k2_when_none():
@@ -121,6 +133,26 @@ def test_broadening_folds_accents_and_unit_noun():
     assert broadening("tat ca co so", "xã")
     assert not broadening("cơ sở của tôi", "xã")
     assert not broadening("toàn văn quy định", "xã")
+
+
+def test_w2_sub_units_question_never_answers_with_own_unit():
+    # Lượt chạy thật: leader.tinh hỏi "các xã", mô hình chọn số của chính tỉnh (whole_unit).
+    asked = intent(entity="area", form="value", measure="excess", rowset="whole_unit")
+    for question in (
+        "Tổng diện tích vượt của các xã là bao nhiêu?",
+        "Diện tích vượt toàn tỉnh?",
+        "Xã trực thuộc",
+    ):
+        decision = run(LEADER, asked, question, units=PROVINCE)
+        assert (decision.kind, decision.codes) == ("K1", ("W2",)), question
+        assert {p.rowset for p in decision.choices} == {"child_units", "whole_unit"}
+    # Người không có tập dòng của đơn vị con: ngoài phạm vi, không trả số của chính đơn vị.
+    assert run(MANAGER, asked, "Các xã cấp dưới vượt bao nhiêu?").codes == ("W2",)
+    assert run(MANAGER, asked, "Các xã cấp dưới vượt bao nhiêu?").kind == "K2"
+    # Câu không nói tới đơn vị con, hay người hỏi đã bấm chọn: trả lời.
+    assert run(LEADER, asked, "Tỉnh mình vượt bao nhiêu?", units=PROVINCE).codes == ("A1",)
+    pinned = run(LEADER, asked, "các xã", units=PROVINCE, pin=Pin(rowset="whole_unit"))
+    assert pinned.codes == ("A1", "A3")
 
 
 def test_t1_disagreement_is_k1_only_when_on():

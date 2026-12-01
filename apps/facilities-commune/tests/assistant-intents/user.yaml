@@ -4,7 +4,9 @@
 # Bộ câu hỏi dữ liệu theo ý định (ADR 0084) cho một vai trò, dùng cho lượt đo theo vai trò (#315): mỗi câu ghi ý
 # định đúng (`intent`, trường vắng là mặc định: kind data, rowset unknown, không lọc, không thời gian) và quyết định
 # đúng của bộ luật (`decision`: answer, K1, K2, K3; `codes`: mã luật; câu trả lời thì thêm `rowset` đã đọc và
-# `entity` khi luật A2 đổi thực thể). `make test` đưa ý định đúng qua bộ luật và đòi đúng quyết định
+# `entity` khi luật A2 đổi thực thể; `choices` là tập dòng của các nút hỏi lại, nếu ghi). Câu có `live` là câu đã
+# hỏi trên bản cài thử với mô hình tại chỗ, `intent` ghi đúng chỗ mô hình hay điền sai (tên chung trong `units`,
+# tập dòng của chính đơn vị khi hỏi các đơn vị con). `make test` đưa ý định đúng qua bộ luật và đòi đúng quyết định
 # (platform/services/assistant/tests/test_intent_eval_set.py); chưa chạy với mô hình. `roles` là vai trò realm của
 # tài khoản demo (scripts/seed.sh), `unit` là tên đơn vị của tài khoản, `readable_units` là tên đơn vị mà tài khoản
 # đọc được ở chiều tên đơn vị.
@@ -19,6 +21,20 @@ questions:
     intent: { entity: facilities, form: list, rowset: whole_unit }
     decision: K1
     codes: [R1]
+  - id: list-whole-unit-units-filled
+    live: true
+    question: Liệt kê tất cả cơ sở của xã
+    intent: { entity: facilities, form: list, rowset: whole_unit, units: [xã] }
+    decision: K1
+    codes: [R1]
+    choices: [assigned_to_me]
+  - id: list-whole-unit-read-as-mine
+    live: true
+    question: Liệt kê tất cả cơ sở của xã
+    intent: { entity: facilities, form: list, rowset: assigned_to_me, units: [của xã] }
+    decision: K1
+    codes: [W1]
+    choices: [assigned_to_me]
   - id: list-mine
     question: Các cơ sở giao cho tôi là những cơ sở nào?
     intent: { entity: facilities, form: list, rowset: assigned_to_me }
@@ -42,6 +58,20 @@ questions:
     codes: [A2]
     rowset: whole_unit
     entity: facility-status
+  - id: surplus-count-units-filled
+    live: true
+    question: Xã mình có mấy cơ sở dôi dư?
+    intent:
+      entity: facilities
+      form: value
+      measure: facility-count
+      filters: [{ dimension: status, value: surplus }]
+      rowset: whole_unit
+      units: [Xã mình]
+    decision: answer
+    codes: [A2]
+    rowset: whole_unit
+    entity: facility-status
   - id: count-unclear-scope
     question: Có mấy cơ sở?
     intent: { entity: facilities, form: value, measure: facility-count }
@@ -59,10 +89,12 @@ questions:
     decision: K1
     codes: [R1]
   - id: other-unit
+    live: true
     question: Xã Thanh Tây có bao nhiêu cơ sở?
     intent: { entity: facility-status, form: value, measure: facility-count, rowset: whole_unit, units: [Xã Thanh Tây] }
-    decision: K1
+    decision: K2
     codes: [U1]
+    choices: []
   - id: unknown-status
     question: Có mấy cơ sở đã bán?
     intent:

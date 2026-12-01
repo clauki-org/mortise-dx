@@ -35,6 +35,8 @@ def test_expected_intent_gives_expected_decision(role, spec, case):
     decision = decide(FACILITIES, tuple(spec["roles"]), asked, case["question"], units)
     assert decision.kind == case["decision"]
     assert list(decision.codes) == case["codes"]
+    if "choices" in case:
+        assert [p.rowset for p in decision.choices] == case["choices"]
     if decision.plan is not None:
         assert decision.plan.rowset == case["rowset"]
         assert decision.plan.fitted.entity.id == case.get("entity", asked["entity"])

@@ -28,6 +28,7 @@ K2 = "Câu hỏi cần dữ liệu ngoài phạm vi tài khoản của bạn đ�
 K3 = "Trợ lý chưa trả lời được loại câu hỏi này."
 REASONS = {"K1": K1, "K2": K2, "K3": K3}
 CAPPED = "Danh sách dưới đây chưa đủ, còn dòng khác; trợ lý không nói số đếm."
+EMPTY = "không có dữ liệu trong phạm vi này, nên trợ lý không nói số."
 
 
 def display(unit: str) -> str:
@@ -45,6 +46,13 @@ def _noun(package: Package) -> str:
     return package.unit_noun or "đơn vị"
 
 
+def own_noun(package: Package, unit: str) -> str:
+    """Từ gọi đơn vị của chính người hỏi: từ của gói chỉ khi tên đơn vị bắt đầu bằng từ đó ("Xã Thanh Đông"
+    với gói gọi đơn vị là "xã"); không thì "đơn vị". Người hỏi ở tỉnh mà đọc "toàn xã" là sai."""
+    noun = _noun(package)
+    return noun if display(unit).lower().startswith(f"{noun.lower()} ") else "đơn vị"
+
+
 def choice_label(pin: Pin, package: Package, unit: str, entity_label: str) -> str:
     if pin.entity:
         return package.entities[pin.entity].label
@@ -52,20 +60,20 @@ def choice_label(pin: Pin, package: Package, unit: str, entity_label: str) -> st
         return f"Hỏi về {display(unit)}"
     return {
         "assigned_to_me": f"Chỉ các {entity_label.lower()} giao cho bạn",
-        "whole_unit": f"Toàn {_noun(package)}",
+        "whole_unit": f"Toàn {own_noun(package, unit)}",
         "child_units": f"Các {_noun(package)} cấp dưới",
         "shared_with_unit": "Dữ liệu đơn vị khác chia sẻ",
     }[pin.rowset]
 
 
 def scope_line(plan: Plan, package: Package, unit: str, count: int | None) -> str:
-    name, noun = display(unit), _noun(package)
+    name, noun, own = display(unit), _noun(package), own_noun(package, unit)
     label = plan.fitted.entity.label.lower()
     if plan.rowset == "assigned_to_me":
         some = f"{count} {label}" if count is not None else f"các {label}"
-        return f"Phạm vi: {name}. Đây chỉ là {some} giao cho bạn, không phải toàn {noun}."
+        return f"Phạm vi: {name}. Đây chỉ là {some} giao cho bạn, không phải toàn {own}."
     return {
-        "whole_unit": f"Phạm vi: {name}, toàn {noun}.",
+        "whole_unit": f"Phạm vi: {name}, toàn {own}.",
         "child_units": f"Phạm vi: các {noun} cấp dưới của {name}.",
         "shared_with_unit": f"Phạm vi: dữ liệu đơn vị khác chia sẻ cho {name}.",
     }[plan.rowset]
@@ -143,6 +151,9 @@ def _sentence(plan: Plan, result: Result) -> tuple[str, bool]:
     if measure.kind == "rows":
         return f"{head}: {number(len(rows))}{unit}.", False
     values = [row.get(measure.column) for row in rows if isinstance(row.get(measure.column), int | float)]
+    if not values:
+        # E5: không dòng nào có giá trị thì "0" là một con số bịa ra (tổng của tập rỗng).
+        return f"{head}: {EMPTY}", False
     if measure.combine == "sum":
         return f"{head}: {number(sum(values))}{unit}.", False
     if len(rows) == 1 and values:
@@ -160,6 +171,8 @@ def compose(
     if result.capped:
         codes.append("E3")
     sentence, with_rows = _sentence(plan, result)
+    if sentence.endswith(EMPTY):
+        codes.append("E5")
     scope = scope_line(plan, package, unit, None if result.capped else len(result.rows))
     measure = plan.fitted.measure
     return DataAnswer(

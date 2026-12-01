@@ -112,10 +112,11 @@ hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị ch
 | V1 | Ý định sai schema, hay mô hình trả sai dạng | K3 |
 | V2 | Số đo, chiều hay giá trị không thuộc thực thể đã chọn | K3 |
 | V3 | `kind` là `unclear`, hay `data` mà không có thực thể | K1, nút chọn nguồn |
-| U1 | `units` có tên không trùng đơn vị của người hỏi, và không là giá trị của chiều `match: unit` mà người hỏi đọc được | K1, nút "Hỏi về [đơn vị của bạn]" |
+| U1 | `units` có tên riêng không trùng đơn vị của người hỏi, và không là giá trị của chiều `match: unit` mà người hỏi đọc được | K2 |
 | R1 | Không vai trò nào trong token có thực thể phục vụ tập dòng được hỏi cho số đo đó | K1 nếu có tập dòng khác phục vụ được; không thì K2 |
 | R2 | `rowset` là `unknown` và thực thể không có chung một tập dòng cho mọi vai trò của người hỏi | K1 |
 | W1 | Câu hỏi có từ mở rộng ("tất cả", "toàn", "cả" cùng `unit_noun`) mà tập dòng là `assigned_to_me` | K1 |
+| W2 | Câu hỏi nói tới đơn vị cấp dưới ("các" cùng `unit_noun`, "cấp dưới", "đơn vị con", "trực thuộc", "toàn" cùng từ đầu tên đơn vị người hỏi khi từ đó khác `unit_noun`) mà tập dòng không là `child_units` | K1 nếu người hỏi có `child_units`; không thì K2 |
 | T1 | Hai bản dịch lệch nhau ở `kind`, thực thể, số đo, tập dòng hay `units` (chỉ khi bật) | K1 |
 | A1 | Vai trò trong token phục vụ đúng tập dòng được hỏi | Trả lời |
 | A2 | Thực thể khác cùng mã số đo, đủ chiều lọc, phục vụ tập dòng đó | Trả lời, đổi thực thể |
@@ -124,11 +125,17 @@ hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị ch
 | E2 | Có dòng mà cột phạm vi khác tenant trong token | Lỗi hệ thống, báo động, không hiện gì |
 | E3 | Số đo `rows` mà danh sách chạm trần số dòng | Không hiện số đếm; hiện danh sách kèm "còn dòng khác" |
 | E4 | Số đo có `count_column` dưới `min_group_size` | K2 |
+| E5 | Số đo `column` mà không dòng nào có giá trị | Không nói số; câu "không có dữ liệu trong phạm vi này" |
 
-So tên ở U1: bỏ dấu (cả "đ"), chữ thường, bỏ phần trong ngoặc của tên đơn vị; trùng cả cụm mới tính là trùng. Tên
-đơn vị của người hỏi đọc từ `core_tenants` bằng token của họ với vai trò `user`; tên ở chiều `match: unit` đọc từ nguồn
-của thực thể bằng vai trò của người hỏi có ở `rowsets`, chỉ khi ý định có tên không trùng đơn vị của người hỏi. Giá trị
-của chiều `match: unit` phải trùng một tên đọc được như vậy, không thì cũng là U1.
+So tên ở U1: bỏ dấu (cả "đ"), chữ thường, bỏ phần trong ngoặc của tên đơn vị; trùng cả cụm mới tính là trùng. Tên đơn
+vị trong dữ liệu mẫu có cả tên tỉnh ("Xã Thanh Đông (Tỉnh Thanh Lam)"); so theo cách này thì tên người hỏi gõ vẫn khớp.
+Tên đơn vị của người hỏi đọc từ `core_tenants` bằng token của họ với vai trò `user`; tên ở chiều `match: unit` đọc từ
+nguồn của thực thể bằng vai trò của người hỏi có ở `rowsets`, chỉ khi ý định có tên không trùng đơn vị của người hỏi. Giá trị
+của chiều `match: unit` phải trùng một tên đọc được như vậy, không thì cũng là U1. Tên có hay không có từ đầu ("Xã
+Thanh Đông", "Thanh Đông") là một. Cách gọi chung ("xã mình", "của xã", "các xã", "đơn vị này", từ đầu tên đơn vị
+người hỏi) không phải tên riêng: token chỉ có một đơn vị nên mã tự hiểu đó là đơn vị của người hỏi hay các đơn vị con,
+không chờ mô hình để trống `units`; W1, W2 xét tập dòng nó nói tới. U1 là K2 không kèm nút: nút "Hỏi về đơn vị của
+bạn" trả lời một câu khác câu đã hỏi.
 
 Cách đọc các luật khi làm:
 
@@ -141,7 +148,9 @@ Cách đọc các luật khi làm:
 - W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun`. Người hỏi đã bấm nút chọn tập
   dòng (A3) thì không xét W1.
 - Vai trò chạy câu là vai trò đầu tiên theo thứ tự tên có thực thể phục vụ đúng tập dòng; dòng phạm vi ghi tập dòng của
-  vai trò đó và số dòng thật, không ghi tập dòng mô hình dịch ra.
+  vai trò đó và số dòng thật, không ghi tập dòng mô hình dịch ra. Từ gọi đơn vị của người hỏi trong dòng phạm vi là
+  `unit_noun` chỉ khi tên đơn vị bắt đầu bằng từ đó, không thì "đơn vị": người ở tỉnh không đọc "toàn xã".
+- W2 bỏ qua khi người hỏi đã bấm nút chọn tập dòng (A3), như W1.
 - E3 cũng áp cho số đo `combine: sum`: cộng trên phần dòng đã đọc là sai số, nên không nói số. E4 so tổng cột đếm khi
   có `combine: sum`, so từng dòng khi không có.
 - Mã chọn vai trò, thực thể và tập dòng; không trường nào của ý định cho trả lời khi luật không cho, nên mô hình chỉ
@@ -149,8 +158,7 @@ Cách đọc các luật khi làm:
 
 Bước 2 chạy sau biến `ASSISTANT_DATA_MODE=intents`, mặc định `graphql` giữ đường của ADR 0034 tới bước 5; T1 bật bằng
 `ASSISTANT_INTENT_TWICE=on`. Nhật ký câu hỏi có thêm ba cột: `intent` (ý định mô hình dịch), `rule_codes` (các mã đã
-quyết định, gồm cả E1 tới E4) và `decision` (`answer`, `K1`, `K2`, `K3`). Tên đơn vị trong
-dữ liệu mẫu có cả tên tỉnh ("Xã Thanh Đông (Tỉnh Thanh Lam)"), nên U1 là hỏi lại một lần bấm, không phải từ chối.
+quyết định, gồm cả E1 tới E5) và `decision` (`answer`, `K1`, `K2`, `K3`).
 
 Người hỏi chỉ thấy ba loại lời, đều là chữ của dịch vụ:
 

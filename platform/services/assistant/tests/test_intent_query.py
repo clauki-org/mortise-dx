@@ -184,3 +184,23 @@ def test_unit_names_are_read_with_caller_token_and_role_serving_entity(monkeypat
     assert headers == {"Authorization": "Bearer token-of-leader", "X-Hasura-Role": "rollup_reader"}
     # Người không có vai trò ở thực thể có chiều tên đơn vị thì không đọc gì.
     assert intent_query.unit_names(USER_A, FACILITIES) == () and len(calls) == 1
+
+
+def test_zero_rows_give_no_number_e5_and_province_scope_is_not_package_noun():
+    # Lượt chạy thật: leader.tinh nhận "Phạm vi: Tỉnh Thanh Lam, toàn xã. ...: 0 m²" từ view không có dòng
+    # nào.
+    asked = intent(entity="area", form="value", measure="excess", rowset="whole_unit")
+    plan = plan_of(asked, ROLES["leader"], units=PROVINCE, question="Tỉnh mình vượt bao nhiêu?")
+    codes = ["A1"]
+    result = Result("query { x }", [], False)
+    answer = intent_answer.compose(plan, result, FACILITIES, PROVINCE.own, None, codes)
+    assert answer.scope == "Phạm vi: Tỉnh Thanh Lam, toàn đơn vị."
+    assert answer.answer.endswith(intent_answer.EMPTY) and "0" not in answer.answer
+    assert codes == ["A1", "E5"] and answer.decision.codes == ["A1", "E5"]
+    # Hàng có mà ô trống cũng vậy; đếm dòng (kind: rows) thì 0 vẫn là số thật.
+    nulls = Result("query { x }", [{"tenant_id": "tinh-mau", "excess_m2": None}], False)
+    assert intent_answer.compose(plan, nulls, FACILITIES, PROVINCE.own, None, ["A1"]).answer.endswith(
+        intent_answer.EMPTY
+    )
+    rows = plan_of(intent(entity="facilities", form="value", measure="facility-count", rowset="whole_unit"))
+    assert compose(rows, []).answer.endswith("Số cơ sở: 0.")
