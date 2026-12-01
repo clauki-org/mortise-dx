@@ -20,7 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Theo cả loại sự kiện: một lần push lên main không hủy lượt chạy tay (workflow_dispatch) đang chạy job dài.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
