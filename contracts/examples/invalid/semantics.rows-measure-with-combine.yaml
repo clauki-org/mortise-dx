@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sai: số đo kind rows là số dòng mã đếm, không có cột hay phép gộp.
+
+entities:
+  - id: items
+    label: Đối tượng
+    source: app_example_items
+    scope_column: tenant_id
+    rowsets: { user: whole_unit }
+    measures:
+      - { id: item-count, label: Số đối tượng, kind: rows, combine: sum }

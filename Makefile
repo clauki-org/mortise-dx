@@ -232,6 +232,7 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 	  echo "Bản nháp văn bản chưa soát bị commit (ADR 0082): $$drafts. Soát rồi đổi tên bỏ .draft." >&2; exit 1; }
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/test_knowledge.py
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/test_hasura_metadata.py
+	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/test_check_semantics.py
 	@# Ghim phiên bản và giấy phép phụ thuộc, không hỏi registry (ADR 0039); để cuối để các bước trên vẫn báo kết quả.
 	@python3 scripts/deps-check.py --offline
 

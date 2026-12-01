@@ -67,6 +67,11 @@
       "uniqueItems": true,
       "items": { "$ref": "#/$defs/path", "pattern": "\\.yaml$" }
     },
+    "semantics": {
+      "description": "Tệp lớp ngữ nghĩa cho trợ lý hỏi dữ liệu theo contracts/semantics.schema.json (ADR 0084): thực thể, số đo, chiều lọc và tập dòng của từng vai trò; `make check-fast` đối chiếu với quyền Hasura của gói. Bộ cài gói nạp vào platform.apps, gỡ gói thì xóa.",
+      "$ref": "#/$defs/path",
+      "pattern": "\\.yaml$"
+    },
     "workflows": {
       "description": "Tệp BPMN, deploy cho từng tenant khi cài gói; mỗi tệp khai một lần",
       "type": "array",

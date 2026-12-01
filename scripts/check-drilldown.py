@@ -19,40 +19,15 @@ import sys
 
 import yaml
 from app_entries import entries
-from form_permissions import permission, tables_of
+from form_permissions import permission, relationship_target, tables_of, tenant_only
 
 # Cùng bộ phép với mô tả where trong contracts/catalog.schema.json.
 OPERATORS = {"_eq", "_neq", "_gt", "_gte", "_lt", "_lte", "_in", "_nin", "_is_null", "_regex"}
-TENANT = "x-hasura-tenant-id"
 
 
 def read_yaml(path: str):
     with open(path, encoding="utf-8") as file:
         return yaml.safe_load(file)
-
-
-def tenant_only(rule: object) -> bool:
-    """Quyền chỉ lọc theo tenant của token: một cột so _eq với biến tenant, hay _and của các điều kiện đó."""
-    if not isinstance(rule, dict) or len(rule) != 1:
-        return False
-    ((key, value),) = rule.items()
-    if key == "_and":
-        return isinstance(value, list) and bool(value) and all(tenant_only(item) for item in value)
-    eq = value.get("_eq") if isinstance(value, dict) else None
-    return not key.startswith("_") and len(value) == 1 and isinstance(eq, str) and eq.lower() == TENANT
-
-
-def relationship_target(table: dict, name: str) -> str | None:
-    """Trường gốc GraphQL của bảng đích của quan hệ `name`; None khi không có quan hệ hay không rõ đích."""
-    for kind in ("object_relationships", "array_relationships"):
-        for relation in table.get(kind) or []:
-            if relation.get("name") != name:
-                continue
-            manual = (relation.get("using") or {}).get("manual_configuration") or {}
-            remote = manual.get("remote_table") or {}
-            if isinstance(remote.get("schema"), str) and isinstance(remote.get("name"), str):
-                return f"{remote['schema']}_{remote['name']}"
-    return None
 
 
 def where_problems(where: object, source: str, role: str, tables: dict, at: str) -> list[str]:

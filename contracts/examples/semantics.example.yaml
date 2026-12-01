@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Ví dụ lớp ngữ nghĩa hợp lệ theo contracts/semantics.schema.json (ADR 0084); `make check-fast` kiểm tệp này. Gói ví
+# dụ có danh mục đối tượng giao cho người dùng và một view tổng hợp của cả đơn vị. Đối chiếu với quyền Hasura chạy
+# trên tệp của gói thật (scripts/check-semantics.py), vì gói ví dụ không có tệp quyền.
+
+unit_noun: đơn vị
+entities:
+  - id: items
+    label: Đối tượng
+    synonyms: [mục]
+    source: app_example_items
+    scope_column: tenant_id
+    rowsets: { user: assigned_to_me, manager: whole_unit }
+    columns:
+      - { name: code, label: Mã }
+      - { name: name, label: Tên }
+    dimensions:
+      - id: status
+        label: Trạng thái
+        column: status
+        values:
+          - { value: open, label: Đang mở, synonyms: [chưa xong] }
+          - { value: closed, label: Đã đóng }
+      - { id: name, label: Tên, column: name, match: contains }
+      - { id: group, label: Nhóm, column: name, via: group }
+    time_fields:
+      - { id: created-on, label: Ngày tạo, column: created_at }
+    measures:
+      - { id: item-count, label: Số đối tượng, kind: rows }
+    joins:
+      - { relation: group, entity: groups }
+  - id: groups
+    label: Nhóm đối tượng của đơn vị
+    source: app_example_item_groups
+    scope_column: tenant_id
+    rowsets: { user: whole_unit, manager: whole_unit }
+    aggregate_only: true
+    min_group_size: 3
+    measures:
+      - id: item-count
+        label: Số đối tượng
+        kind: column
+        column: item_count
+        combine: sum
+        count_column: item_count

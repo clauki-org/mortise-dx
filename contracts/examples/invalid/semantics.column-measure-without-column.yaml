@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sai: số đo kind column phải nói cột nào.
+
+entities:
+  - id: groups
+    label: Nhóm
+    source: app_example_item_groups
+    scope_column: tenant_id
+    rowsets: { user: whole_unit }
+    measures:
+      - { id: item-count, label: Số đối tượng, kind: column }
