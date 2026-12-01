@@ -10,6 +10,8 @@
 # (platform/services/assistant/tests/test_intent_eval_set.py); chưa chạy với mô hình. `roles` là vai trò realm của
 # tài khoản demo (scripts/seed.sh), `unit` là tên đơn vị của tài khoản, `readable_units` là tên đơn vị mà tài khoản
 # đọc được ở chiều tên đơn vị.
+# Câu hỏi tiếp (ADR 0101) ghi thêm `follows` (các câu đã hỏi trước trong cuộc hội thoại) và `resolved` (câu đầy đủ
+# đúng mà lượt viết lại phải ra); ý định và quyết định là của câu `resolved`, xét như câu mới.
 
 account: user.a
 roles: [user]
@@ -110,3 +112,25 @@ questions:
     intent: { kind: unclear }
     decision: K1
     codes: [V3]
+  - id: follow-up-surplus
+    follows: ["Xã mình vượt định mức bao nhiêu m²?"]
+    question: còn cơ sở dôi dư thì sao?
+    resolved: Xã mình có mấy cơ sở dôi dư?
+    intent:
+      entity: facilities
+      form: value
+      measure: facility-count
+      filters: [{ dimension: status, value: surplus }]
+      rowset: whole_unit
+    decision: answer
+    codes: [A2]
+    rowset: whole_unit
+    entity: facility-status
+  - id: follow-up-other-unit
+    follows: ["Xã mình vượt định mức bao nhiêu m²?"]
+    question: còn xã Thanh Tây thì sao?
+    resolved: Xã Thanh Tây vượt định mức bao nhiêu m²?
+    intent: { entity: area, form: value, measure: excess, rowset: whole_unit, units: [Xã Thanh Tây] }
+    decision: K2
+    codes: [U1]
+    choices: []

@@ -7,8 +7,9 @@
 # (data_run.py), không cần mô hình; hỏi dữ liệu gõ tự do, mô hình viết câu rồi câu đi cùng đường đó
 # (data_question.py); soạn bản nháp cấu hình gói cho quản trị đơn vị, kiểm theo contracts/ (draft_routes.py
 # gắn vào đây, ADR 0071); liệt kê điều người hỏi được hỏi về dữ liệu theo lớp ngữ nghĩa của gói
-# (semantic_view.py, ADR 0084). Mô hình là Ollama ở profile `ai` hay một API tương thích OpenAI theo cấu hình
-# (providers.py).
+# (semantic_view.py, ADR 0084); xem, xóa lịch sử hội thoại, và viết lại câu hỏi tiếp thành câu đầy đủ trước
+# khi hỏi văn bản hay hỏi dữ liệu (conversations.py, ADR 0101). Mô hình là Ollama ở profile `ai` hay một API
+# tương thích OpenAI theo cấu hình (providers.py).
 
 import logging
 import time
@@ -18,7 +19,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import data_question, data_run, intent_flow, journal, semantic_layer, semantic_view
+from . import conversations, data_question, data_run, intent_flow, journal, semantic_layer, semantic_view
 from .config import settings
 from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms
 from .draft_routes import router as draft_router
@@ -37,6 +38,7 @@ app = FastAPI(
     title="Mortise DX assistant API", version="0.1.0", docs_url=None, redoc_url=None, openapi_url=None
 )
 app.include_router(draft_router)
+app.include_router(conversations.router)
 choose_model()
 log = logging.getLogger("assistant")
 
@@ -81,6 +83,9 @@ def questions(question: Question, caller: CallerDep, chosen: ModelDep) -> Answer
     hỏi được ghi nhật ký; không ghi được thì trả 503 thay cho câu trả lời.
     """
     started = time.monotonic()
+    typed = _question_text(question.question)
+    # Câu hỏi tiếp (ADR 0101) đi tiếp bằng câu đầy đủ: tìm đoạn, mô hình và nhật ký đều thấy câu đó.
+    question, resolved = conversations.resolve(caller, question, typed, chosen)
     try:
         answer = ask(caller, question, chosen)
     except Denied as error:
@@ -95,7 +100,8 @@ def questions(question: Question, caller: CallerDep, chosen: ModelDep) -> Answer
         journal.record(caller, question, elapsed_ms(started), None, UNEXPECTED)
         raise Denied(500, UNEXPECTED) from error
     journal.record(caller, question, elapsed_ms(started), answer)
-    return answer
+    conversations.remember(caller, question, typed, resolved)
+    return answer.model_copy(update={"understood_as": resolved})
 
 
 @app.post(
@@ -147,9 +153,15 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
     số lượt và số dòng, không kèm dòng.
     """
     started = time.monotonic()
-    text = _question_text(request.question)
+    typed = _question_text(request.question)
+    # Câu hỏi tiếp (ADR 0101): bộ luật, mô hình và nhật ký nhận câu đầy đủ; lựa chọn đã bấm (`pin`) là của
+    # lượt này.
+    request, resolved = conversations.resolve(caller, request, typed, chosen)
+    text = resolved or typed
     if settings.data_mode == "intents":
-        return _intent_question(request, text, caller, chosen, started)
+        answer = _intent_question(request, text, caller, chosen, started)
+        conversations.remember(caller, request, typed, resolved)
+        return answer.model_copy(update={"understood_as": resolved})
     progress = data_question.Progress()
     try:
         answer = data_question.ask(caller, request, text, chosen, progress)
@@ -166,7 +178,8 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
         )
         raise Denied(500, UNEXPECTED) from error
     journal.record_data_question(caller, request, elapsed_ms(started), answer)
-    return answer
+    conversations.remember(caller, request, typed, resolved)
+    return answer.model_copy(update={"understood_as": resolved})
 
 
 def _intent_question(

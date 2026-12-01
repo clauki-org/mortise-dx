@@ -162,6 +162,12 @@ class Settings:
     # Lời giải thích của mô hình sau câu trả lời theo ý định (ADR 0100); chỉ chạy ở chế độ `intents`. Bật mặc
     # định (`on`); `off` chỉ trả câu theo mẫu và không gọi mô hình lần thứ hai.
     explain: bool
+    # Trí nhớ hội thoại (ADR 0101): số ngày giữ câu hỏi của một cuộc hội thoại, 0 là tắt; số câu trước gần
+    # nhất đưa vào lượt viết lại câu hỏi tiếp; thời gian chờ của lượt viết lại, giây, ngắn vì cộng với lượt
+    # trả lời vẫn phải dưới thời gian chờ đọc của cổng.
+    memory_days: int
+    memory_turns: int
+    followup_timeout: float
     # Thư mục contracts/ gắn chỉ đọc (compose.yaml): bản mô tả, ví dụ và schema để soạn và kiểm bản nháp.
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
@@ -207,6 +213,9 @@ settings = Settings(
     data_mode=_choice("ASSISTANT_DATA_MODE", ("graphql", "intents")),
     intent_twice=_choice("ASSISTANT_INTENT_TWICE", ("off", "on")) == "on",
     explain=_choice("ASSISTANT_EXPLAIN", ("on", "off")) == "on",
+    memory_days=int(_optional_number("ASSISTANT_MEMORY_DAYS", 7)),
+    memory_turns=int(_optional_number("ASSISTANT_MEMORY_TURNS", 4)),
+    followup_timeout=_optional_number("ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS", 20),
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
 )
