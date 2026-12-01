@@ -52,8 +52,7 @@ const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng
 // Nhật ký thay đổi của đơn vị (ADR 0089), cho mọi quản trị đơn vị; Hasura chỉ trả dòng của đơn vị trong token.
 const AUDIT_LINK: MenuLink = { to: "/audit", label: "Nhật ký thay đổi", icon: "list" };
 
-const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean): MenuGroup => ({
-const sharedGroup = (orgAdmin: boolean, drafter: boolean, auditor: boolean): MenuGroup => ({
+const sharedGroup = (orgAdmin: boolean, drafter: boolean, authorities: boolean, auditor: boolean): MenuGroup => ({
   id: "",
   label: "Chung",
   links: [
@@ -127,8 +126,7 @@ export function Shell() {
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
   const groups = sidebarGroups(
-    sharedGroup(orgAdmin, canDraft(user.access_token), authorities),
-    sharedGroup(orgAdmin, canDraft(user.access_token), canReadAudit(user.access_token)),
+    sharedGroup(orgAdmin, canDraft(user.access_token), authorities, canReadAudit(user.access_token)),
     packages.items,
     current,
   );

@@ -145,9 +145,12 @@ chạy lại `make app-install APP=<gói>`; vai trò, ngưỡng đã đổi gi�
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke`, `make web-check`
 (`src/authorities.test.ts`).
+
 ## Xem nhật ký thay đổi của đơn vị
+
 Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy dòng của đơn vị mình, quản trị tỉnh
 không thấy dòng của xã ([ADR 0089](../adr/0089-audit-log-screen-and-verification.md)).
+
 1. Trên menu bên, nhóm "Chung", bấm "Nhật ký thay đổi". Mỗi dòng là một lần thêm, sửa hay xóa: lúc nào, bảng nào, dòng
    nào, ai sửa (mã người dùng trong token, hay tên tài khoản CSDL với việc của máy chủ như `make seed`).
 2. Lọc theo "Bảng", "Người sửa", "Từ ngày", "Đến ngày". Mã của chính mình có chữ "(bạn)".
@@ -156,9 +159,11 @@ không thấy dòng của xã ([ADR 0089](../adr/0089-audit-log-screen-and-verif
 4. Bấm "Kiểm chuỗi băm". Trang báo "Nguyên vẹn, N dòng" (N là số dòng của đơn vị còn trong CSDL), hay dòng đầu tiên bị
    sửa lén. Chỗ hỏng ở dòng của đơn vị khác thì trang chỉ báo là có. Khi đó báo người vận hành chạy `make audit-verify`
    và đối chiếu với bản sao lưu.
+
 Hồ sơ đã kết thúc của quy trình có niêm phong hiện khung "Niêm phong" trên màn hình hồ sơ (người lập mở): "Đã niêm
 phong", lúc niêm phong, mã băm và nút "Kiểm lại". Nút dựng lại hồ sơ từ lịch sử quy trình và so với mã băm, như `make
 seal-verify` cho riêng hồ sơ đó.
+
 Kiểm chứng: `make e2e` (`platform/web/e2e/audit.spec.ts`), `make smoke` (`core/postgres/tests/audit_reader.sql`, kiểm
 lại niêm phong của hồ sơ `core-sealed`).
 
