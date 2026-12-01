@@ -19,6 +19,7 @@ import { type CalendarConfig, type KanbanConfig, viewOf } from "./catalogViews";
 import { withCustomColumn } from "./customFields";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useCustomFields } from "./useCustomFields";
+import { useUnmasked } from "./useUnmasked";
 
 type Props = {
   config: CatalogNode;
@@ -67,7 +68,8 @@ export function CatalogTable(props: Props) {
     // Chờ định nghĩa để biết có đọc cột `custom` không; đọc trước rồi đọc lại là hai yêu cầu cho mỗi lần mở.
     pause: own || !custom.settled,
   });
-  const rows = data?.rows.slice(0, size) ?? [];
+  // Trường dữ liệu cá nhân: bản gốc cho người xem được đọc nó, chỉ các dòng của trang này (ADR 0094).
+  const rows = useUnmasked(config, data?.rows.slice(0, size) ?? [], config.list.columns);
   const hasNext = (data?.rows.length ?? 0) > size;
   const cards = view === "cards";
   const filtering = state.search.trim() !== "" || Object.keys(state.filters).length > 0;

@@ -21,6 +21,8 @@ export type Field = {
   label: string;
   type?: "text" | "number" | "date" | "datetime";
   choices?: Choice[];
+  /** Cột dữ liệu cá nhân (ADR 0094): computed field đã che, và vai trò được đọc bản gốc; cách đọc ở catalogMask.ts */
+  masked?: { field: string; roles: string[] };
 };
 
 /** Một giá trị cố định của trường: giá trị lưu, chữ hiện ra, và nghĩa màu của nhãn nếu gói khai (ADR 0050). */

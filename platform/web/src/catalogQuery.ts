@@ -7,6 +7,7 @@
 // nhận chúng là dữ liệu chứ không phải một phần của câu truy vấn.
 
 import { type CatalogNode, firstColumn, keyOf, pageSize, type Sort, type Step, titleField } from "./catalog";
+import { selectName, sortColumn } from "./catalogMask";
 
 /** Kiểu trình bày của danh sách, cùng thứ tự với `variant` của schema; chữ trên nút ở catalogViews.ts. */
 export const VIEWS = ["table", "cards", "kanban", "calendar"] as const;
@@ -33,7 +34,8 @@ export const emptyState: ListState = { search: "", filters: {}, page: 0 };
 /** Câu truy vấn danh sách: các cột cần hiện, luôn kèm khóa để nối tới màn hình chi tiết. */
 export function rowsQuery(config: CatalogNode, names: string[]): string {
   const source = config.source;
-  const selection = [...new Set([keyOf(config), ...names])].join(" ");
+  // Trường dữ liệu cá nhân đọc bản đã che dưới tên trường (ADR 0094).
+  const selection = [...new Set([keyOf(config), ...names])].map((name) => selectName(config, name)).join(" ");
   return (
     `query($where: ${source}_bool_exp!, $order_by: [${source}_order_by!], $limit: Int!, $offset: Int!) ` +
     `{ rows: ${source}(where: $where, order_by: $order_by, limit: $limit, offset: $offset) { ${selection} } }`
@@ -52,7 +54,8 @@ export function chainQuery(steps: Step[], extra: string[] = []): string {
   const parts = steps.map((step, index) => {
     // `extra` là cột chỉ dòng đang xem cần, ví dụ `custom` của trường tùy chỉnh (ADR 0059).
     const names = index === last ? [...step.node.fields.map((field) => field.name), ...extra] : [titleField(step.node)];
-    return `s${index}: ${step.node.source}(where: $w${index}, limit: 1) { ${selection([keyOf(step.node), ...names])} }`;
+    const chosen = selection([keyOf(step.node), ...names].map((name) => selectName(step.node, name)));
+    return `s${index}: ${step.node.source}(where: $w${index}, limit: 1) { ${chosen} }`;
   });
   return `query(${parameters}) { ${parts.join(" ")} }`;
 }
@@ -115,7 +118,7 @@ export function listVariables(config: CatalogNode, state: ListState, fixed?: Whe
     // Dòng chưa có giá trị ở cột sắp xếp luôn đứng cuối: mặc định của CSDL đưa chúng lên đầu khi xếp giảm dần, và
     // người dùng thấy một loạt ô trống trước giá trị lớn nhất. Khóa đứng sau làm thứ tự phụ: hai dòng cùng giá trị
     // vẫn có thứ tự cố định, nên một dòng không hiện ở cả hai trang hay biến mất giữa hai trang.
-    order_by: [{ [sort.field]: `${sort.direction}_nulls_last` }, { [keyOf(config)]: "asc" }],
+    order_by: [{ [sortColumn(config, sort.field)]: `${sort.direction}_nulls_last` }, { [keyOf(config)]: "asc" }],
     limit: size + 1,
     offset: state.page * size,
   };
