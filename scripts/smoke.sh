@@ -1395,4 +1395,56 @@ check "user.a thấy đủ thiết bị demo của xa-a" \
   "$(curl -s -H "Authorization: Bearer $user_a" "$context?type=Device&limit=100" |
     jq --argjson demo "$demo" '[.[].id] | contains($demo)')" true
 
+# Kho lạnh theo lịch (ADR 0087): một lần `cold-archive run` như lịch đêm, trên dữ liệu vừa có. Nguồn dữ liệu đã đóng là
+# bảng thử app_cold_smoke.closed_rows (dựng ở đây, xóa ở cuối) khai delete_hot: hai dòng đóng quá hạn chuyển sang kho
+# lạnh và bị xóa khỏi CSDL, dòng vừa đóng ở lại; truy vấn gộp vẫn đếm đủ. Số đo: một lần đo cũ hai phút của thiết bị
+# riêng, phải nằm trong tệp của xa-a và readings_all đếm bằng Scorpio. Lần chạy thứ hai ngay sau đó không xuất lại dòng
+# đã đóng nào. Chạy lại smoke vẫn qua: bảng thử dựng lại với khóa mới, tệp của lần trước nằm yên trong kho lạnh.
+sql -c "DROP SCHEMA IF EXISTS app_cold_smoke CASCADE; DELETE FROM core.cold_sources WHERE app = 'cold-smoke';
+  CREATE SCHEMA app_cold_smoke;
+  CREATE TABLE app_cold_smoke.closed_rows (id text PRIMARY KEY, tenant_id text NOT NULL, closed_at timestamptz NOT NULL,
+    note text);
+  INSERT INTO app_cold_smoke.closed_rows SELECT gen_random_uuid()::text || '-' || n, 'xa-a',
+    now() - (CASE WHEN n < 3 THEN 400 ELSE 0 END) * interval '1 day', 'dòng ' || n FROM generate_series(1, 3) n;
+  INSERT INTO core.cold_sources (app, db_schema, relation, key_column, closed_at_column, after_days, delete_hot)
+    VALUES ('cold-smoke', 'app_cold_smoke', 'closed_rows', 'id', 'closed_at', 365, true)" >/dev/null
+cold_device=urn:ngsi-ld:Device:smoke-cold
+scorpio_count() {
+  curl -s -H 'NGSILD-Tenant: xa-a' -H 'Accept: application/json' \
+    "http://127.0.0.1:${SCORPIO_PORT:-9090}/ngsi-ld/v1/temporal/entities/$cold_device?attrs=humidity&lastN=1000" |
+    jq '[.humidity] | flatten | map(select(. != null)) | length'
+}
+cold_before=$(scorpio_count)
+curl -s -o /dev/null -X POST "http://127.0.0.1:${SCORPIO_PORT:-9090}/ngsi-ld/v1/entityOperations/upsert" \
+  -H 'Content-Type: application/json' -H 'NGSILD-Tenant: xa-a' \
+  -d "[{\"id\":\"$cold_device\",\"type\":\"Device\",\"humidity\":{\"type\":\"Property\",\"value\":$((RANDOM % 40 + 41)),
+\"observedAt\":\"$(date -u -d '-2 minutes' +%Y-%m-%dT%H:%M:%SZ)\"}}]"
+# Lịch sử của Scorpio có sau lệnh ghi khoảng 2,5 giây (ADR 0018): chờ lần đo vừa rồi vào lịch sử, tối đa 15 giây.
+for _ in $(seq 1 30); do
+  [[ "$(scorpio_count)" -gt "${cold_before:-0}" ]] 2>/dev/null && break
+  sleep 0.5
+done
+cold_count() { cold query "SELECT count(*) AS n FROM $1" | grep -oE '│ +[0-9]+ +│' | tr -dc '0-9'; }
+closed_before=$(cold_count "closed_all WHERE app = 'cold-smoke'")
+report=$(cold run --audit-days 0 --readings-days 0 || true)
+entry() { jq -sc --arg s "$1" '.[] | select(.source == $s)' <<<"$report"; }
+check "Kho lạnh theo lịch: lần chạy ghi core.cold_runs, mọi nguồn kiểm băm qua" \
+  "$(sql -c "SELECT ok AND finished_at IS NOT NULL FROM core.cold_runs ORDER BY id DESC LIMIT 1")" t
+check "Dữ liệu đã đóng: hai dòng quá hạn xuất, kiểm băm, xóa khỏi CSDL" \
+  "$(entry cold-smoke/closed_rows | jq -c '[.rows, .deleted, .verified]')" "[2,2,true]"
+check "Dòng vừa đóng ở lại CSDL nóng" "$(sql -c "SELECT count(*) FROM app_cold_smoke.closed_rows")" 1
+check "Truy vấn gộp dữ liệu đã đóng vẫn đếm đủ sau khi xóa khỏi CSDL" \
+  "$(cold_count "closed_all WHERE app = 'cold-smoke'")" "$closed_before"
+check "Số đo của xa-a xuất sang kho lạnh và kiểm băm" \
+  "$(entry readings/xa-a | jq -r '.verified == true and .rows >= 1')" true
+check "Truy vấn gộp số đo đếm bằng lịch sử của Scorpio" \
+  "$(cold_count "readings_all WHERE entity_id = '$cold_device'")" "$(scorpio_count)"
+check "Kho lạnh: mọi tệp xuất đọc lại khớp băm (cold verify)" \
+  "$(cold verify >/dev/null && echo khớp || echo lệch)" khớp
+again=$(cold run --audit-days 0 --readings-days 0 || true)
+check "Lần chạy thứ hai không xuất lại dòng đã đóng nào" \
+  "$(jq -s '[.[] | select(.source | contains("/")) | select(.source | startswith("readings/") | not) | .rows] | add // 0' \
+    <<<"$again")" 0
+sql -c "DELETE FROM core.cold_sources WHERE app = 'cold-smoke'; DROP SCHEMA app_cold_smoke CASCADE" >/dev/null
+
 exit $fail
