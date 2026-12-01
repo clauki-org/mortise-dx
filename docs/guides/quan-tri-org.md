@@ -167,6 +167,23 @@ seal-verify` cho riêng hồ sơ đó.
 Kiểm chứng: `make e2e` (`platform/web/e2e/audit.spec.ts`), `make smoke` (`core/postgres/tests/audit_reader.sql`, kiểm
 lại niêm phong của hồ sơ `core-sealed`).
 
+## Xem dữ liệu gốc đã lưu trữ của đơn vị
+
+Quản trị đơn vị thấy thêm phần "Dữ liệu gốc đã lưu trữ" trên trang "Kho dữ liệu" (nhóm "Chung"): dòng đã chuyển sang
+kho lạnh của đơn vị mình, chỉ đọc ([ADR 0095](../adr/0095-lakehouse-aggregates-and-cold-reader.md)). Quản trị tỉnh
+không thấy dòng gốc của xã, chỉ thấy số tổng hợp của xã khi tài khoản có vai trò `rollup_reader`.
+
+1. Chọn "Nguồn": "Số đo thiết bị", hay "Bản ghi đã đóng: <gói>/<bảng>" của gói khai `archive` trong `app.yaml`.
+2. Mỗi trang 50 dòng, mới nhất trước: khóa, lúc đóng hay lúc đo, nội dung dòng như trong tệp, băm dòng và cột "Tính lại
+   băm" ("Khớp" hay "Không khớp"). Bảng có dòng riêng của từng người chỉ hiện băm, không hiện nội dung.
+3. Dưới bảng là các tệp của nguồn với SHA-256 ghi lúc lưu trữ. Bấm "Kiểm tệp" để đọc lại tệp như `make cold-verify`:
+   "Khớp", hay lý do (tệp bị thay, có dòng bị sửa, thêm hay xóa). "Không khớp" thì báo người vận hành.
+
+Bảng tổng hợp được dựng mỗi đêm sau lần chạy kho lạnh; người vận hành dựng lại ngay bằng `make lake-build`. Kho lạnh
+chưa có gì (bản cài mới) thì trang báo chưa có dòng.
+
+Kiểm chứng: `make test` (`tests/test_api.py` của cold-archive).
+
 ## Giám sát trợ lý của đơn vị
 
 Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy lượt của đơn vị mình, quản trị tỉnh không

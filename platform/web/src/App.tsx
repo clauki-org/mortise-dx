@@ -20,6 +20,7 @@ import { CALLBACK_PATH, userManager } from "./auth";
 import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
 import { Home } from "./Home";
+import { LakePage } from "./LakePage";
 import { LoginPolicyPage } from "./LoginPolicyPage";
 import { NoticeOpen } from "./NoticeOpen";
 import { NotificationSettingsPage } from "./NotificationSettingsPage";
@@ -72,6 +73,8 @@ const createRouter = () =>
             { path: "audit", element: <AuditPage /> },
             // Giám sát trợ lý của đơn vị (ADR 0091).
             { path: "assistant-runs", element: <AssistantRunsPage /> },
+            // Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ (ADR 0095).
+            { path: "lake", element: <LakePage /> },
             // Email và thông báo đẩy (ADR 0085): trang cài đặt của từng người, và đích của liên kết trong thư và tin đẩy.
             { path: "notification-settings", element: <NotificationSettingsPage /> },
             { path: "notices/:noticeId", element: <NoticeOpen /> },

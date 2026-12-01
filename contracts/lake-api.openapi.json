@@ -1,0 +1,897 @@
+{
+  "components": {
+    "schemas": {
+      "AggregateInfo": {
+        "properties": {
+          "columns": {
+            "description": "Cột số liệu, ngoài tenant_id và cột thời gian",
+            "items": {
+              "$ref": "#/components/schemas/Column"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "description": "readings_daily, closed_monthly hay audit_daily",
+            "title": "Name",
+            "type": "string"
+          },
+          "period": {
+            "description": "Cột thời gian của bảng: day hay month",
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "period",
+          "columns"
+        ],
+        "title": "AggregateInfo",
+        "type": "object"
+      },
+      "AggregateRows": {
+        "properties": {
+          "files": {
+            "description": "Tệp tổng hợp đã đọc, mỗi đơn vị một tệp mới nhất",
+            "items": {
+              "$ref": "#/components/schemas/LakeFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rows": {
+            "description": "Mỗi dòng có tenant_id, cột thời gian và các cột của bảng",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Đúng khi có hơn 5000 dòng; thu hẹp khoảng thời gian để xem đủ",
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "rows",
+          "truncated",
+          "files"
+        ],
+        "title": "AggregateRows",
+        "type": "object"
+      },
+      "ArchiveFile": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "object_key": {
+            "title": "Object Key",
+            "type": "string"
+          },
+          "sha256": {
+            "description": "SHA-256 của tệp ghi lúc lưu trữ (hex)",
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "object_key",
+          "sha256",
+          "created_at"
+        ],
+        "title": "ArchiveFile",
+        "type": "object"
+      },
+      "ArchiveRow": {
+        "properties": {
+          "at": {
+            "description": "Mốc đóng hay lúc đo (ISO 8601, UTC)",
+            "title": "At",
+            "type": "string"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "key": {
+            "description": "Khóa bản ghi, hay thiết bị và số đo",
+            "title": "Key",
+            "type": "string"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bản JSON của dòng như trong tệp; null khi nguồn bị giấu",
+            "title": "Row"
+          },
+          "row_hash": {
+            "title": "Row Hash",
+            "type": "string"
+          },
+          "row_ok": {
+            "description": "SHA-256 tính lại từ bản JSON khớp row_hash",
+            "title": "Row Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "at",
+          "row",
+          "row_hash",
+          "row_ok",
+          "file"
+        ],
+        "title": "ArchiveRow",
+        "type": "object"
+      },
+      "ArchiveRows": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "more": {
+            "title": "More",
+            "type": "boolean"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "page",
+          "more",
+          "rows",
+          "files"
+        ],
+        "title": "ArchiveRows",
+        "type": "object"
+      },
+      "ArchiveSource": {
+        "properties": {
+          "files": {
+            "title": "Files",
+            "type": "integer"
+          },
+          "hidden": {
+            "description": "Bảng có dòng riêng (core.audit_concealed): không trả nội dung dòng",
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "readings hay closed:<gói>/<bảng>; truyền lại cho /v1/lake/archive/rows",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "files",
+          "hidden"
+        ],
+        "title": "ArchiveSource",
+        "type": "object"
+      },
+      "Catalog": {
+        "properties": {
+          "aggregates": {
+            "description": "Bảng tổng hợp người gọi đọc được",
+            "items": {
+              "$ref": "#/components/schemas/AggregateInfo"
+            },
+            "title": "Aggregates",
+            "type": "array"
+          },
+          "archive": {
+            "description": "Người gọi đọc được dòng gốc đã lưu trữ của đơn vị mình (tenant_admin)",
+            "title": "Archive",
+            "type": "boolean"
+          },
+          "children": {
+            "description": "Đơn vị con đọc được tổng hợp; rỗng nếu không có vai trò rollup_reader",
+            "items": {
+              "type": "string"
+            },
+            "title": "Children",
+            "type": "array"
+          },
+          "tenant": {
+            "description": "Đơn vị của người gọi, từ token",
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "children",
+          "aggregates",
+          "archive"
+        ],
+        "title": "Catalog",
+        "type": "object"
+      },
+      "Column": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ],
+        "title": "Column",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "properties": {
+          "error": {
+            "description": "Lý do, viết cho người dùng",
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "FileCheck": {
+        "properties": {
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "object_key": {
+            "title": "Object Key",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "object_key",
+          "sha256",
+          "ok",
+          "problem",
+          "checked_at"
+        ],
+        "title": "FileCheck",
+        "type": "object"
+      },
+      "LakeFile": {
+        "properties": {
+          "built_at": {
+            "format": "date-time",
+            "title": "Built At",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "tenant": {
+            "title": "Tenant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "built_at",
+          "sha256"
+        ],
+        "title": "LakeFile",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Mortise DX lake API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/lake/aggregates/{name}": {
+      "get": {
+        "description": "Dòng của một bảng tổng hợp; tenant lấy từ token, không nhận tenant từ yêu cầu.",
+        "operationId": "aggregate_v1_lake_aggregates__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "own: đơn vị mình; children: các đơn vị con (rollup_reader)",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "own",
+              "description": "own: đơn vị mình; children: các đơn vị con (rollup_reader)",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ngày đầu, mặc định 365 ngày trước to",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ngày đầu, mặc định 365 ngày trước to",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Ngày cuối, mặc định hôm nay",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ngày cuối, mặc định hôm nay",
+              "title": "To"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AggregateRows"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Aggregate"
+      }
+    },
+    "/v1/lake/archive/files/{file_id}/check": {
+      "get": {
+        "description": "Đọc lại một tệp đã lưu trữ có dòng của đơn vị mình; tệp không có dòng của đơn vị thì 404.",
+        "operationId": "check_file_v1_lake_archive_files__file_id__check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "title": "File Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Check File"
+      }
+    },
+    "/v1/lake/archive/rows": {
+      "get": {
+        "description": "Dòng gốc đã lưu trữ của đơn vị mình, mới nhất trước, mỗi dòng kèm kết quả tính lại băm.",
+        "operationId": "archive_rows_v1_lake_archive_rows_get",
+        "parameters": [
+          {
+            "description": "readings hay closed:<gói>/<bảng>",
+            "in": "query",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "description": "readings hay closed:<gói>/<bảng>",
+              "title": "Source",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveRows"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Archive Rows"
+      }
+    },
+    "/v1/lake/archive/sources": {
+      "get": {
+        "operationId": "archive_sources_v1_lake_archive_sources_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArchiveSource"
+                  },
+                  "title": "Response Archive Sources V1 Lake Archive Sources Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Archive Sources"
+      }
+    },
+    "/v1/lake/catalog": {
+      "get": {
+        "operationId": "catalog_v1_lake_catalog_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Catalog"
+      }
+    }
+  }
+}

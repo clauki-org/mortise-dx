@@ -25,17 +25,27 @@ def postgres(settings: Settings) -> pg8000.native.Connection:
         raise SystemExit(f"Không kết nối được PostgreSQL ({error}); kiểm tra `make ps`.") from error
 
 
-def duck(settings: Settings, extension_directory: str = EXTENSIONS) -> duckdb.DuckDBPyConnection:
+def s3_duck(
+    endpoint: str, access_key: str, secret_key: str, extension_directory: str = EXTENSIONS
+) -> duckdb.DuckDBPyConnection:
+    """DuckDB đọc, ghi được bucket kho lạnh; lake-api chỉ dùng phần này, không gắn PostgreSQL."""
     connection = duckdb.connect(
         config={"extension_directory": extension_directory, "autoinstall_known_extensions": False}
     )
     connection.execute("LOAD httpfs")
-    connection.execute("LOAD postgres")
     connection.execute(
         "CREATE SECRET cold (TYPE s3, KEY_ID ?, SECRET ?, ENDPOINT ?, URL_STYLE 'path', USE_SSL false, "
         "REGION 'us-east-1')",
-        [settings.s3_access_key, settings.s3_secret_key, settings.s3_endpoint],
+        [access_key, secret_key, endpoint],
     )
+    return connection
+
+
+def duck(settings: Settings, extension_directory: str = EXTENSIONS) -> duckdb.DuckDBPyConnection:
+    connection = s3_duck(
+        settings.s3_endpoint, settings.s3_access_key, settings.s3_secret_key, extension_directory
+    )
+    connection.execute("LOAD postgres")
     dsn = (
         f"host={settings.db_host} dbname={settings.db_name} user={settings.db_user} "
         f"password={settings.db_password}"

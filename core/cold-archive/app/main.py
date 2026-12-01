@@ -7,8 +7,10 @@
 #   verify [--anchor <id>:<băm>]                kiểm băm mọi đoạn nhật ký và mọi tệp xuất (make cold-verify)
 #   run [--audit-days N] [--closed-days N] [--readings-days N]
 #                                               một lần chạy đủ ba nguồn, ghi core.cold_runs (make cold-run)
+#   lake                                        chỉ dựng lại bảng tổng hợp (make lake-build, ADR 0095)
 #   schedule                                    chạy mỗi đêm lúc COLD_SCHEDULE_AT (dịch vụ cold-scheduler)
-# Không có route qua cổng: tệp kho lạnh chứa giá trị trước và sau của mọi tenant.
+# Công cụ này không có route qua cổng: nó chạy bằng tài khoản postgres và tệp kho lạnh chứa giá trị của mọi
+# tenant. Đường đọc qua cổng là lake-api (app/api.py), một dịch vụ riêng với vai trò CSDL chỉ đọc.
 
 import argparse
 import json
@@ -51,11 +53,11 @@ def scheduled(args: argparse.Namespace, settings: config.Settings) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     if args.command == "schedule":
         return run.schedule(settings)
-    days = {name: getattr(args, name) for name in ("audit", "closed", "readings")}
+    days = {name: getattr(args, name, None) for name in ("audit", "closed", "readings")}
     if any(value is not None and value < 0 for value in days.values()):
         raise SystemExit("Số ngày phải không âm.")
     try:
-        ok, report = run.run_once(settings, "manual", days)
+        ok, report = run.run_once(settings, "manual", days, only_lake=args.command == "lake")
     except Busy as error:
         raise SystemExit(f"Không chạy: {error}.") from error
     except (pg8000.exceptions.DatabaseError, pg8000.exceptions.InterfaceError) as error:
@@ -74,11 +76,12 @@ def main() -> int:
     once = commands.add_parser("run")
     for name in ("audit", "closed", "readings"):
         once.add_argument(f"--{name}-days", type=int, dest=name)
+    commands.add_parser("lake")
     commands.add_parser("schedule")
     args = parser.parse_args()
 
     settings = config.load()
-    if args.command in ("run", "schedule"):
+    if args.command in ("run", "lake", "schedule"):
         return scheduled(args, settings)
     pg = stores.postgres(settings)
     duck = stores.duck(settings)

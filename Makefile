@@ -13,6 +13,8 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run \
   model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -156,6 +158,8 @@ cold-verify: ## Tính lại chuỗi băm của mọi đoạn nhật ký trong kh
 	@scripts/compose.sh run tools cold-archive verify $(if $(ANCHOR),--anchor "$(ANCHOR)")
 cold-run: ## Chạy kho lạnh một lần như lịch đêm (nhật ký, dữ liệu đã đóng, số đo); thêm ARGS="--readings-days 7"
 	@scripts/compose.sh run tools cold-archive run $(ARGS)
+lake-build: ## Chỉ dựng lại bảng tổng hợp của kho dữ liệu (ADR 0095), không xuất hay xóa gì; lịch đêm tự dựng sau mỗi lần chạy
+	@scripts/compose.sh run tools cold-archive lake
 cold-query: ## Truy vấn gộp kho lạnh và CSDL bằng DuckDB (audit_all, closed_all, readings_all): make cold-query SQL="SELECT count(*) FROM audit_all"
 	@test -n "$(SQL)" || { echo 'Cách dùng: make cold-query SQL="SELECT count(*) FROM audit_all"' >&2; exit 1; }
 	@scripts/compose.sh run tools cold-archive query "$(SQL)"
@@ -221,7 +225,7 @@ test: ## Kiểm thử đơn vị các dịch vụ tự viết của lõi và b�
 	    uv run --frozen pytest -q -p no:cacheprovider) || exit 1; \
 	done
 
-contracts: ## Xuất lại OpenAPI của workflow-api, files-api, context-api và assistant vào contracts/ sau khi đổi route hay model
+contracts: ## Xuất lại OpenAPI của workflow-api, files-api, context-api, lake-api và assistant vào contracts/ sau khi đổi route hay model
 	@scripts/contracts.sh write
 
 # Gói chỉ được chứa tệp khai báo, không có mã chạy (ADR 0022); scripts/check-declarative.sh kiểm trong check-fast.
@@ -287,7 +291,8 @@ e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đ
 	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' ../../.env)" \
 	  FLOWABLE_ADMIN_PASSWORD="$$(sed -n 's/^FLOWABLE_ADMIN_PASSWORD=//p' ../../.env)" \
 	  FLOWABLE_PORT="$$(sed -n 's/^FLOWABLE_PORT=//p' ../../.env)" \
-	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" npx playwright test
+	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" \
+	  SCORPIO_PORT="$$(sed -n 's/^SCORPIO_PORT=//p' ../../.env)" npx playwright test
 
 web-check: ## Giao diện: cài theo package-lock, Biome, kiểm thử đơn vị, kiểu TypeScript, build, giấy phép phụ thuộc (cần Node)
 	cd platform/web && npm ci --no-audit --no-fund

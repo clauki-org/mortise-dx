@@ -42,3 +42,8 @@ WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ocr') \gexec
 ALTER ROLE ocr PASSWORD :'ocr_password';
 SQL
 echo "db-roles: vai trò ocr sẵn sàng"
+psql -v ON_ERROR_STOP=1 -v lake_password="$LAKE_DB_PASSWORD" --host postgres --username postgres --dbname mortise <<'SQL'
+SELECT 'CREATE ROLE lake_api LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'lake_api') \gexec
+ALTER ROLE lake_api PASSWORD :'lake_password';
+echo "db-roles: vai trò lake_api sẵn sàng"

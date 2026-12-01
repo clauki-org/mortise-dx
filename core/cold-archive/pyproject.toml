@@ -4,17 +4,21 @@
 [project]
 name = "mortise-cold-archive"
 version = "0.1.0"
-description = "Xuất nhật ký thay đổi cũ sang kho lạnh (Parquet trên SeaweedFS) và truy vấn bằng DuckDB"
+description = "Kho lạnh (Parquet trên SeaweedFS, DuckDB): xuất theo lịch, bảng tổng hợp và API đọc lake-api"
 license = "Apache-2.0"
 requires-python = ">=3.13"
 dependencies = [
   "duckdb==2.0.0",
   "pg8000>=1.31",
   "boto3>=1.40",
+  # API đọc kho dữ liệu (lake-api, ADR 0095), cùng thư viện và cách kiểm token với context-api.
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "pyjwt[crypto]>=2.10",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.3"]
+dev = ["pytest>=8.3", "httpx>=0.28"]
 
 [tool.uv]
 package = false

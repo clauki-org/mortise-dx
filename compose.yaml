@@ -113,6 +113,7 @@ services:
       ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD:?run make env}
       WORKFLOW_DB_PASSWORD: ${WORKFLOW_DB_PASSWORD:?run make env}
       OCR_DB_PASSWORD: ${OCR_DB_PASSWORD:?run make env}
+      LAKE_DB_PASSWORD: ${LAKE_DB_PASSWORD:?run make env}
     entrypoint: ["/roles.sh"]
     volumes:
       - ./core/postgres/roles.sh:/roles.sh:ro
@@ -378,6 +379,8 @@ services:
       files-api:
         condition: service_healthy
       context-api:
+        condition: service_healthy
+      lake-api:
         condition: service_healthy
       assistant:
         condition: service_healthy
@@ -774,7 +777,7 @@ services:
     # Công cụ kho lạnh của người vận hành (ADR 0014, ADR 0087): xuất nhật ký, dữ liệu đã đóng và số đo cũ sang
     # Parquet trên SeaweedFS và truy vấn bằng DuckDB. Chỉ chạy khi gọi (`make archive`, `make cold-run`, `make
     # cold-query`); không có route qua cổng vì tệp chứa giá trị trước và sau của mọi tenant. Dùng tài khoản postgres
-    # như `make backup`: chỉ superuser xóa được nhật ký đã lưu trữ (ADR 0014).
+    # như `make backup`: chỉ superuser xóa được nhật ký đã lưu trữ (ADR 0014). Đường đọc qua cổng là lake-api.
     build: core/cold-archive
     image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/cold-archive:${MORTISE_VERSION:-dev}
     profiles: [tools]
@@ -790,6 +793,8 @@ services:
       COLD_AUDIT_DAYS: ${COLD_AUDIT_DAYS:-90}
       COLD_READINGS_DAYS: ${COLD_READINGS_DAYS:-30}
       COLD_SCHEDULE_AT: ${COLD_SCHEDULE_AT:-19:00}
+      # Giờ lệch so với UTC của ngày, tháng trong bảng tổng hợp (ADR 0095); 7 là giờ Việt Nam.
+      COLD_LAKE_UTC_OFFSET: ${COLD_LAKE_UTC_OFFSET:-7}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
     # Không chờ Scorpio: make restore chạy `cold-archive verify` khi các dịch vụ ghi đang dừng, và chờ Scorpio thì
@@ -821,6 +826,43 @@ services:
         condition: service_healthy
       scorpio:
         condition: service_healthy
+
+  lake-api:
+    # Đường đọc kho dữ liệu qua cổng (/v1/lake, ADR 0095): bảng tổng hợp theo tenant trong token, đơn vị con cho
+    # rollup_reader, dòng gốc đã lưu trữ của đơn vị cho tenant_admin. Cùng mã với cold-archive nhưng image và môi
+    # trường riêng: vai trò CSDL lake_api chỉ đọc danh mục tệp, không có mật khẩu postgres. Khóa S3 là khóa chung của
+    # SeaweedFS (đọc được mọi tệp kho lạnh), nên mọi câu đọc dòng lọc theo tenant trong token.
+    build: core/cold-archive
+    image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/lake-api:${MORTISE_VERSION:-dev}
+    restart: unless-stopped
+    entrypoint: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment:
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/auth/realms/mortise/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: ${MORTISE_PUBLIC_URL:-http://localhost:9080}/auth/realms/mortise
+      LAKE_DB_HOST: postgres
+      LAKE_DB_NAME: mortise
+      LAKE_DB_USER: lake_api
+      LAKE_DB_PASSWORD: ${LAKE_DB_PASSWORD:?run make env}
+      COLD_S3_ENDPOINT: seaweedfs:8333
+      COLD_BUCKET: mortise-cold
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      seaweedfs:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   basemap:
     # Công cụ cắt nền bản đồ lúc cài (ADR 0056): `make basemap` gọi `pmtiles extract` để đọc đúng phần của vùng từ

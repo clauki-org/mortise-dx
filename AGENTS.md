@@ -36,7 +36,8 @@ core/                 TẦNG 1: lõi không giao diện, không chứa nghiệp 
   iot-bridge/         dịch vụ tự viết: nhận số đo qua MQTT, ghi vào Scorpio theo tenant của chủ đề, xét luật
                       ngưỡng (Python, uv)
   mosquitto/          cấu hình Mosquitto (MQTT) trong mạng thiết bị riêng
-  cold-archive/       công cụ tự viết: xuất nhật ký cũ sang kho lạnh (Parquet), truy vấn bằng DuckDB (Python, uv)
+  cold-archive/       công cụ tự viết: xuất dữ liệu cũ sang kho lạnh (Parquet), bảng tổng hợp, truy vấn bằng DuckDB;
+                      dịch vụ lake-api đọc kho lạnh theo tenant qua cổng (Python, uv)
   workflow/fixtures/  quy trình mẫu chỉ dùng để kiểm thử lõi
   ollama/             mô hình Ollama (profile `ai`) ghim theo digest trọng số
   observability/      cấu hình giám sát (profile `observability`): Prometheus, Loki, Alloy, blackbox, nguồn dữ
