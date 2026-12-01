@@ -17,11 +17,12 @@ capabilities:
   - Tệp bị từ chối (chứa mã độc, vượt giới hạn quét, quá cỡ, dịch vụ quét chưa sẵn sàng) hiện lý do bằng tiếng Việt kèm cách xử lý, và không có dòng nối nào được thêm.
   - Hiện ở mọi cấp cha–con của danh mục; nơi gọi chỉ đưa cấu hình và khóa của dòng đang xem.
   - Khi bật dịch vụ nhận dạng chữ (profile ocr, ADR 0092), ảnh và PDF scan có nhãn "Đã nhận dạng chữ" (hay đang nhận dạng, chưa nhận dạng được kèm lý do), nút "Xem chữ" mở chữ từng trang và ô hỏi trợ lý về riêng tệp đó; câu trích ghi rõ lấy từ chữ nhận dạng. Nhãn tự hiện khi dịch vụ làm xong, giao diện đọc lại tối đa 2 phút.
+  - Chữ nhận dạng đọc qua quan hệ file_text của bảng nối, tìm qua hàm <bảng nối>_file_search, nên ai thấy dòng nối mới đọc và tìm được chữ của tệp. Gói khai cả hai cho mọi bảng nối (platform.file_text_attach trong migration, quan hệ và hàm trong hasura/); scripts/check-documents-config.py đòi điều đó.
 limits:
   - Không có mục menu riêng (ADR 0041 chọn đặt tài liệu trong màn hình chi tiết danh mục), nên app.yaml không nhận
     component documents; chỉ dùng trong detail.documents của danh mục. Chưa gắn tệp trực tiếp vào hồ sơ quy trình.
   - Không xóa, không sửa, không thay tệp đã đính kèm, không xem trước trong trang; chỉ tải xuống.
-  - Ai thấy dòng nối do quyền đọc của bảng nối quyết định; ai có mã tệp và cùng đơn vị thì tải được tệp đó qua /v1/files, vì API tệp không biết tệp thuộc dòng nào của gói.
+  - Ai thấy dòng nối do quyền đọc của bảng nối quyết định; ai có mã tệp và cùng đơn vị thì tải được tệp đó qua /v1/files, vì API tệp không biết tệp thuộc dòng nào của gói. Cũng vậy, người biết mã tệp và được thêm dòng nối ở đâu đó (thư mục riêng của mình) thì nối tệp vào đó và đọc được chữ.
   - Ô đính kèm hiện cho mọi người đọc được dòng có vai trò upload.role; người không được thêm dòng nối thì tệp đã lưu ở /v1/files nhưng không gắn vào đâu, và lời báo nói rõ điều đó.
   - Thêm dòng nối hỏng sau khi tệp đã lưu (mất mạng, quyền) cũng để lại tệp không gắn vào đâu; API tệp không có lệnh xóa.
   - Mỗi tệp tốn một lần gọi /v1/files/{id} khi mở dòng; cổng giới hạn số lần gọi mỗi phút theo token.

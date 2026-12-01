@@ -127,3 +127,20 @@ Hệ quả của phần bổ sung:
 - Tệp không gắn vào dòng danh mục nào người xem thấy (tệp đính kèm trong biến của hồ sơ chẳng hạn) không hiện.
 - Hồ sơ cũ hơn 1000 hồ sơ mới nhất của người lập không được xét; số này là giới hạn chọn trước, chưa đo thời gian tìm.
 - Nhóm "Hồ sơ" cần CSDL (đọc khai báo bước) ngoài Flowable; CSDL lỗi thì nhóm báo lỗi, danh sách theo dõi vẫn chạy.
+
+## Bổ sung 2026-12-02: tìm trong tệp qua dòng nối
+
+Phần "Văn bản" ở trên ghi rằng chỉ giao diện lọc tệp theo chỗ, còn ai gọi thẳng `platform_file_texts_search` vẫn nhận
+mọi tệp của tenant. Phần này thay đoạn đó: lọc nay ở API, theo quyền của bảng nối (ADR 0092, bổ sung cùng ngày).
+
+- `platform.file_texts_search` không còn đăng ký trong Hasura; `scripts/hasura-metadata.py apply` bỏ đăng ký hàm của
+  lược đồ `core`, `platform` mà tệp khai báo của lõi không khai, nên bản cài nâng cấp không giữ hàm cũ trên API.
+- Migration `platform/schema/migrations/20261208110000_file_text_links.sql` thêm `platform.file_text_attach(<bảng
+  nối>, <cột tệp>)`, như `search_attach`: hàm sinh `<lược đồ>.<bảng nối>_file_search(hasura_session, q)` trả
+  `SETOF <bảng nối>`, gồm dòng nối có tệp khớp, giữ thứ tự xếp hạng của `platform.file_texts_search` (chỉ mục, cách
+  chuẩn hóa không đổi). Hasura áp quyền đọc của bảng nối lên kết quả. Gói đăng ký hàm với `session_argument`.
+- Trang kết quả gọi hàm này một lần cho mỗi bảng nối của các chỗ có tài liệu đính kèm, rồi vẫn đọc dòng chứa tệp và
+  mọi dòng cha để có đường mở tệp (bảng nối có thể cho đọc rộng hơn dòng chứa tệp). Đoạn trích đọc qua quan hệ
+  `file_text` của cùng bảng nối, chỉ cho các tệp được hiện.
+- Thứ tự giữa các bảng nối theo thứ tự chỗ trên menu, trong một bảng nối theo hàm tìm; `FILE_FETCH` (50) tính cho
+  từng bảng nối.

@@ -104,9 +104,12 @@ mà không gọi mô hình. Trợ lý cấu hình gọi API mà thiếu biến h
 hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút.
 
 Câu hỏi về ảnh hay PDF scan đã tải lên ([ADR 0092](adr/0092-ocr-for-scanned-uploads.md)) gửi `app` là `files` và
-`documents` là mã tệp của `/v1/files`; trợ lý tìm trong chữ đã nhận dạng của các tệp đó (cần bật profile `ocr`). Câu
-trích lấy từ chữ nhận dạng có `ocr: true`; mã khác UUID thì 400. Chữ nhận dạng đọc qua GraphQL ở
-`platform_file_texts` (`status`, `pages`, `reason`), chỉ tệp của tenant trong token.
+`documents` là mã tệp của `/v1/files`, kèm `source` là bảng nối của gói chứa tệp (`source` của phần tài liệu đính kèm,
+ví dụ `app_drive_document_files`); trợ lý tìm trong chữ đã nhận dạng của các tệp đó (cần bật profile `ocr`). Câu trích
+lấy từ chữ nhận dạng có `ocr: true`; mã khác UUID, thiếu `source` hay bảng không có chữ nhận dạng thì 400. Chữ nhận
+dạng không đọc thẳng được ở `platform_file_texts`: chỉ qua quan hệ `file_text` của dòng nối (`status`, `pages`,
+`reason`, `snippet(args: {q})`) và hàm tìm `<bảng nối>_file_search(args: {q})` trả dòng nối, nên ai đọc được dòng
+nối mới đọc được chữ ([ADR 0092](adr/0092-ocr-for-scanned-uploads.md), bổ sung).
 
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/questions \

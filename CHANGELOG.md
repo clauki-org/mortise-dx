@@ -11,6 +11,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Unreleased]
 
 - Nâng `yaml` lên 2.8.4: tệp YAML lồng sâu bất thường khi nhập cấu hình org không còn làm treo trang (GHSA-48c2-rrv3-qjmp).
+- Chữ nhận dạng của tệp chỉ đọc và tìm được qua dòng chứa tệp mà bạn thấy: người cùng đơn vị không còn đọc chữ của
+  tệp trong thư mục riêng của người khác qua API. Bản cài cũ chạy `make up`, `make app-install` cho từng gói đã cài, rồi
+  `make seed` ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md), [ADR 0093](docs/adr/0093-full-text-search.md)).
 - Tìm chung thêm nhóm "Hồ sơ" (hồ sơ bạn đã lập, theo tên và dòng thông tin) và "Văn bản" (tên tệp và chữ nhận dạng,
   kèm đoạn trích); chỉ hiện hồ sơ, tệp bạn mở được ([ADR 0093](docs/adr/0093-full-text-search.md)).
 - Tài liệu: kịch bản demo 15 phút theo bốn không gian và bốn nguyên lý của đề, hướng dẫn người dùng và quản trị org
