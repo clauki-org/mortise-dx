@@ -8,6 +8,7 @@
 // thuần.
 
 import type { RJSFSchema, UiSchema } from "@rjsf/utils";
+import { widgetsFor } from "./configOverrides";
 
 export type Source = {
   table: string;
@@ -32,6 +33,25 @@ export type FormField = {
   source?: Source;
   /** Dòng gợi ý dưới nhãn của trường (ADR 0050) */
   help?: string;
+  /** Tên phần chứa trường; các trường liền nhau cùng tên vào một khung có tiêu đề (ADR 0096) */
+  section?: string;
+  /** Nửa dòng: hai trường nửa dòng liền nhau đứng chung một dòng trên màn hình rộng */
+  width?: "full" | "half";
+  /** Kiểu ô: text, textarea (string), select, radio (choice có choices) */
+  widget?: string;
+};
+
+/** Cách hiện một trường tùy chỉnh trên biểu mẫu này; lớp ghi đè của org đặt (ADR 0096). */
+export type CustomLook = {
+  label?: string;
+  help?: string;
+  section?: string;
+  width?: "full" | "half";
+  widget?: string;
+  required?: boolean;
+  hidden?: boolean;
+  /** Chỉ số trong danh sách trường chung (trường gói và trường tùy chỉnh) */
+  position?: number;
 };
 
 export type FormConfig = {
@@ -42,6 +62,8 @@ export type FormConfig = {
   /** Đúng một đích: process, insert, hay update kèm version (sửa một dòng mở từ danh mục, ADR 0054) */
   submit: { label: string; process?: string; insert?: string; update?: string; version?: string };
   done: { message: string; menu?: string };
+  /** Theo mã trường tùy chỉnh của bảng submit.insert */
+  custom_fields?: Record<string, CustomLook>;
 };
 
 export type Values = Record<string, unknown>;
@@ -80,6 +102,15 @@ function fieldProblems(field: FormField, earlier: string[]): string[] {
   // Gợi ý hiện dạng chữ dưới nhãn; giá trị không phải chữ thì React vẽ thành gì không đoán trước được.
   if (field.help !== undefined && (typeof field.help !== "string" || !/\S/.test(field.help))) {
     problems.push(`${at}: help phải là một dòng chữ`);
+  }
+  if (field.section !== undefined && (typeof field.section !== "string" || !/\S/.test(field.section))) {
+    problems.push(`${at}: section phải là một dòng chữ`);
+  }
+  if (field.width !== undefined && field.width !== "full" && field.width !== "half") {
+    problems.push(`${at}: width phải là full hay half`);
+  }
+  if (field.widget !== undefined && !widgetsFor(field.type, field.source !== undefined).includes(field.widget)) {
+    problems.push(`${at}: kiểu ô "${field.widget}" không hợp với kiểu trường`);
   }
   const source = field.source;
   if (!source) return problems;
@@ -158,7 +189,9 @@ function propertyOf(field: FormField): RJSFSchema {
 const helpOf = (field: FormField): UiSchema => (field.help ? { "ui:description": field.help } : {});
 
 function uiOf(field: FormField, config: FormConfig): UiSchema {
-  if (field.multiline) return { "ui:widget": "textarea", ...helpOf(field) };
+  // Kiểu ô của phần chỉnh thắng multiline của gói; select là ô mặc định của trường chọn.
+  const widget = field.widget ?? (field.multiline ? "textarea" : undefined);
+  if (widget === "textarea" || widget === "radio") return { "ui:widget": widget, ...helpOf(field) };
   if (!field.source) return helpOf(field);
   const parent = config.fields.find((candidate) => candidate.name === field.source?.where?.field);
   return {
@@ -180,8 +213,37 @@ export function formSchema(config: FormConfig): { schema: RJSFSchema; uiSchema: 
       required,
       properties: Object.fromEntries(config.fields.map((field) => [field.name, compact(propertyOf(field))])),
     },
-    uiSchema: Object.fromEntries(config.fields.map((field) => [field.name, uiOf(field, config)])),
+    uiSchema: {
+      ...Object.fromEntries(config.fields.map((field) => [field.name, uiOf(field, config)])),
+      ...(hasLayout(config) ? { "ui:options": { layout: formLayout(config) } } : {}),
+    },
   };
+}
+
+export type LayoutSection = { title?: string; rows: string[][] };
+
+/** Có phần hay nửa dòng nào không; không có thì biểu mẫu vẽ một cột như trước (ADR 0050). */
+export const hasLayout = (config: FormConfig) =>
+  config.fields.some((field) => field.section !== undefined || field.width === "half");
+
+/**
+ * Bố cục vẽ: các trường liền nhau cùng tên phần vào một phần, trong phần thì hai trường nửa dòng liền nhau chung một
+ * dòng. Hai đoạn cùng tên mà không liền nhau là hai phần: thứ tự trường là thứ tự người điền, không xếp lại.
+ */
+export function formLayout(config: FormConfig): LayoutSection[] {
+  const sections: LayoutSection[] = [];
+  for (const field of config.fields) {
+    let section = sections.at(-1);
+    if (!section || section.title !== field.section) {
+      section = { ...(field.section !== undefined ? { title: field.section } : {}), rows: [] };
+      sections.push(section);
+    }
+    const row = section.rows.at(-1);
+    const previous = row?.length === 1 ? config.fields.find((f) => f.name === row[0]) : undefined;
+    if (row && field.width === "half" && previous?.width === "half") row.push(field.name);
+    else section.rows.push([field.name]);
+  }
+  return sections;
 }
 
 const empty = (value: unknown) => value === undefined || value === null || value === "";

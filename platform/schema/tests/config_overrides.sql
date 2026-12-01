@@ -80,6 +80,65 @@ SELECT pg_temp.rejects('mục chưa cài', pg_temp.put('missing', 'label', '', '
 SELECT pg_temp.accepts('ẩn trường không bắt buộc của biểu mẫu', pg_temp.put('entry', 'hidden', 'note', 'true'));
 SELECT pg_temp.rejects('ẩn trường bắt buộc', pg_temp.put('entry', 'hidden', 'code', 'true'), 'bắt buộc');
 
+-- Trình thiết kế biểu mẫu (ADR 0096): phần, độ rộng, bắt buộc, gợi ý, kiểu ô; đích custom.<mã> là trường tùy chỉnh
+-- của bảng mà biểu mẫu thêm dòng.
+INSERT INTO platform.custom_field_tables (source, app) VALUES ('co_rows', 'co-app');
+INSERT INTO platform.custom_fields (root_tenant_id, app, source, code, label, kind, choices, required) VALUES
+    ('co-root', 'co-app', 'co_rows', 'checked_on', 'Ngày kiểm', 'date', NULL, false),
+    ('co-root', 'co-app', 'co_rows', 'grade', 'Hạng', 'choice', '["A", "B"]', true);
+INSERT INTO platform.menu_items (tenant_id, app, item, position, label, component, config) VALUES
+    ('co-root', 'co-app', 'add', 4, 'Thêm', 'form', '{"title": "F", "submit": {"label": "Thêm", "insert": "co_rows"},
+        "fields": [{"name": "code", "label": "Mã", "type": "string", "required": true},
+                   {"name": "kind", "label": "Loại", "type": "choice", "choices": [{"value": "a", "label": "A"}]},
+                   {"name": "owner", "label": "Chủ", "type": "choice",
+                    "source": {"table": "t", "value": "id", "label": "name"}},
+                   {"name": "agreed", "label": "Đồng ý", "type": "boolean"},
+                   {"name": "note", "label": "Ghi chú", "type": "string"}]}');
+SELECT pg_temp.accepts('tên phần của trường', pg_temp.put('add', 'section', 'code', '"Thông tin chung"'));
+SELECT pg_temp.accepts('nửa dòng', pg_temp.put('add', 'width', 'code', '"half"'));
+SELECT pg_temp.accepts('gợi ý', pg_temp.put('add', 'help', 'note', '"Ghi ngắn"'));
+SELECT pg_temp.accepts('kiểu ô của trường chữ', pg_temp.put('add', 'widget', 'note', '"textarea"'));
+SELECT pg_temp.accepts('kiểu ô của trường chọn cố định', pg_temp.put('add', 'widget', 'kind', '"radio"'));
+SELECT pg_temp.accepts('thêm bắt buộc', pg_temp.put('add', 'required', 'note', 'true'));
+SELECT pg_temp.accepts('trường tùy chỉnh vào phần', pg_temp.put('add', 'section', 'custom.checked_on', '"Kiểm tra"'));
+SELECT pg_temp.accepts('trường tùy chỉnh bắt buộc', pg_temp.put('add', 'required', 'custom.checked_on', 'true'));
+SELECT pg_temp.accepts('thứ tự của trường tùy chỉnh', pg_temp.put('add', 'order', 'custom.checked_on', '0'));
+SELECT pg_temp.rejects('bỏ bắt buộc', pg_temp.put('add', 'required', 'kind', 'false'), 'chỉ thêm được bắt buộc');
+SELECT pg_temp.rejects('ẩn trường vừa đặt bắt buộc', pg_temp.put('add', 'hidden', 'note', 'true'), 'bắt buộc');
+SELECT pg_temp.rejects('ẩn trường tùy chỉnh bắt buộc', pg_temp.put('add', 'hidden', 'custom.grade', 'true'),
+    'bắt buộc');
+SELECT pg_temp.rejects('bắt buộc ô đánh dấu', pg_temp.put('add', 'required', 'agreed', 'true'), 'ô đánh dấu');
+SELECT pg_temp.rejects('kiểu ô sai kiểu trường', pg_temp.put('add', 'widget', 'code', '"radio"'), 'chỉ nhận kiểu ô');
+SELECT pg_temp.rejects('kiểu ô của danh sách đọc từ bảng', pg_temp.put('add', 'widget', 'owner', '"radio"'),
+    'chỉ nhận kiểu ô mặc định');
+SELECT pg_temp.rejects('kiểu ô của ngày tùy chỉnh', pg_temp.put('add', 'widget', 'custom.checked_on', '"text"'),
+    'chỉ nhận kiểu ô mặc định');
+SELECT pg_temp.rejects('độ rộng lạ', pg_temp.put('add', 'width', 'code', '"third"'), 'full');
+SELECT pg_temp.rejects('tên phần rỗng', pg_temp.put('add', 'section', 'code', '" "'), 'tên phần');
+SELECT pg_temp.rejects('trường tùy chỉnh không có', pg_temp.put('add', 'label', 'custom.nothing', '"X"'),
+    'không phải trường tùy chỉnh');
+SELECT pg_temp.rejects('trường tùy chỉnh trên biểu mẫu khởi tạo quy trình',
+    pg_temp.put('entry', 'section', 'custom.checked_on', '"X"'), 'không phải trường tùy chỉnh');
+SELECT pg_temp.rejects('loại của biểu mẫu trên danh mục', pg_temp.put('list', 'section', 'name', '"X"'),
+    'chỉ áp cho trường của biểu mẫu');
+SELECT pg_temp.rejects('loại không áp cho trường biểu mẫu', pg_temp.put('add', 'threshold', 'code',
+    '{"warn_when": {"gt": 1}}'), 'không áp cho trường của biểu mẫu');
+DO $$
+BEGIN
+    BEGIN
+        INSERT INTO platform.config_overrides (root_tenant_id, app, item, kind, target, value)
+        VALUES ('co-root', 'co-app', 'add', 'hidden', 'kind', 'true');
+        INSERT INTO platform.config_overrides (root_tenant_id, app, item, kind, target, value)
+        VALUES ('co-root', 'co-app', 'add', 'required', 'kind', 'true');
+    EXCEPTION WHEN check_violation THEN
+        IF SQLERRM !~ 'đang ẩn' THEN RAISE EXCEPTION 'FAIL bắt buộc trường đang ẩn: %', SQLERRM; END IF;
+        RAISE NOTICE 'PASS bắt buộc trường đang ẩn bị từ chối';
+        RETURN;
+    END;
+    RAISE EXCEPTION 'FAIL bắt buộc trường đang ẩn: được nhận';
+END
+$$;
+
 SELECT pg_temp.accepts('nhãn khối bảng điều hành', pg_temp.put('numbers', 'label', 'side', '"Phụ mới"'));
 SELECT pg_temp.accepts('nhãn thẻ số', pg_temp.put('numbers', 'label', 'main.used', '"Đã dùng"'));
 SELECT pg_temp.accepts('ngưỡng của mức đã khai', pg_temp.put('numbers', 'threshold', 'main.used',

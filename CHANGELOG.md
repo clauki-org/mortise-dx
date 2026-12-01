@@ -19,6 +19,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Kho dữ liệu": số tổng hợp theo ngày, tháng (số đo thiết bị, bản ghi đã đóng, thay đổi dữ liệu) dựng mỗi đêm từ
   kho lạnh và CSDL; tỉnh xem số của các xã, quản trị đơn vị đọc dòng gốc đã lưu trữ kèm kiểm băm. API mới `/v1/lake`
   ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)).
+- Trình thiết kế biểu mẫu cho quản trị org (nút "Thiết kế biểu mẫu" trên trang biểu mẫu): kéo thả trường, chia phần,
+  hai trường chung một dòng, thêm bắt buộc, gợi ý, kiểu ô, đặt trường tùy chỉnh vào biểu mẫu, xem trước rồi lưu vào lớp
+  ghi đè. Gói đã cài chạy lại `make app-install APP=drive` ([ADR 0096](docs/adr/0096-form-designer.md)).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
   trả lời ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)).

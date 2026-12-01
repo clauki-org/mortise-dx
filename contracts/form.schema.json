@@ -30,9 +30,29 @@
         "message": { "$ref": "#/$defs/text" },
         "menu": { "description": "Mục menu của cùng gói hiện thành đường dẫn sau khi gửi", "$ref": "#/$defs/slug" }
       }
+    },
+    "custom_fields": {
+      "description": "Cách hiện trường tùy chỉnh (ADR 0059) của bảng submit.insert trên biểu mẫu này, theo mã trường. Lớp ghi đè của org đặt từ đích custom.<mã> (ADR 0096); gói thường không khai. Mã không còn định nghĩa thì bị bỏ qua.",
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]{0,39}$" },
+      "additionalProperties": { "$ref": "#/$defs/custom_look" }
     }
   },
   "$defs": {
+    "custom_look": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "help": { "$ref": "#/$defs/text" },
+        "section": { "$ref": "#/$defs/text" },
+        "width": { "enum": ["full", "half"] },
+        "widget": { "description": "text, textarea với trường chữ; select, radio với trường lựa chọn", "enum": ["text", "textarea", "select", "radio"] },
+        "required": { "description": "Chỉ thêm bắt buộc trên biểu mẫu này; bắt buộc mà CSDL kiểm là của định nghĩa", "const": true },
+        "hidden": { "description": "Ẩn khỏi biểu mẫu; trường bắt buộc theo định nghĩa vẫn hiện", "const": true },
+        "position": { "description": "Chỉ số trong danh sách trường chung của biểu mẫu", "type": "integer", "minimum": 0 }
+      }
+    },
     "field": {
       "type": "object",
       "additionalProperties": false,
@@ -74,9 +94,38 @@
             }
           }
         },
-        "source": { "$ref": "#/$defs/source" }
+        "source": { "$ref": "#/$defs/source" },
+        "section": {
+          "description": "Tên phần chứa trường: các trường liền nhau cùng tên vào một khung có tiêu đề (ADR 0096)",
+          "$ref": "#/$defs/text"
+        },
+        "width": {
+          "description": "half: hai trường nửa dòng liền nhau đứng chung một dòng trên màn hình rộng; bỏ trống là cả dòng",
+          "enum": ["full", "half"]
+        },
+        "widget": {
+          "description": "Kiểu ô: text, textarea với string (thắng multiline); select, radio với choice có choices",
+          "enum": ["text", "textarea", "select", "radio"]
+        }
       },
       "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "string" } } },
+          "then": { "properties": { "widget": { "enum": ["text", "textarea"] } } }
+        },
+        {
+          "if": { "required": ["type", "choices"], "properties": { "type": { "const": "choice" } } },
+          "then": { "properties": { "widget": { "enum": ["select", "radio"] } } }
+        },
+        {
+          "if": {
+            "anyOf": [
+              { "required": ["source"] },
+              { "required": ["type"], "properties": { "type": { "enum": ["number", "integer", "boolean", "date"] } } }
+            ]
+          },
+          "then": { "properties": { "widget": false } }
+        },
         {
           "if": { "required": ["type"], "properties": { "type": { "const": "choice" } } },
           "then": { "oneOf": [{ "required": ["choices"] }, { "required": ["source"] }] },

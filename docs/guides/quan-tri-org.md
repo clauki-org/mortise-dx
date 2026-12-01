@@ -71,7 +71,7 @@ mặc định" xóa.
 ## Thêm trường tùy chỉnh
 
 Trường tùy chỉnh thêm một cột cho bảng mà gói đã mở cho trường tùy chỉnh. Ở các gói hiện có, đó là bảng cơ sở và bảng
-phòng của gói cơ sở vật chất xã, và bảng mặt hàng của gói Kho.
+phòng của gói cơ sở vật chất xã, bảng mặt hàng của gói Kho, và bảng thư mục của gói Ổ đĩa đơn vị.
 
 1. Mở danh mục, ví dụ "Cơ sở nhà, đất", bấm "Chỉnh sửa".
 2. Kéo xuống nhóm "Trường tùy chỉnh". Thêm, sửa, xóa ở nhóm này được lưu ngay, không qua "Lưu" và "Hoàn tác" ở trên.
@@ -88,6 +88,37 @@ Giới hạn hiện tại: chưa tìm, lọc hay sắp xếp theo trường tùy
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/custom-fields.spec.ts`), smoke gói
 (`apps/facilities-commune/tests/custom-fields.sh`).
+
+## Thiết kế biểu mẫu
+
+Trình thiết kế sắp lại biểu mẫu của gói cho mọi đơn vị trong org: chia phần, đặt hai trường chung một dòng, thêm bắt
+buộc, gợi ý, đổi kiểu ô, đưa trường tùy chỉnh vào biểu mẫu. Không sửa tệp của gói; phần thiết kế lưu ở lớp ghi đè như
+chế độ "Chỉnh sửa" ([ADR 0096](../adr/0096-form-designer.md)).
+
+1. Mở biểu mẫu, ví dụ "Tạo thư mục của tôi" của ứng dụng "Ổ đĩa đơn vị", bấm "Thiết kế biểu mẫu" ở góc phải phía trên.
+2. Màn hình có ba ô: "Trường có thể thêm" (trường đang ẩn), khung biểu mẫu chia theo phần, và "Thuộc tính" của trường
+   đang chọn. Bên dưới là "Xem trước", vẽ đúng như biểu mẫu sau khi lưu; bấm nút gửi ở đó chỉ kiểm, không gửi đi.
+3. Kéo trường bằng tay nắm bên trái thẻ: vào khung để thêm, sang phần khác, lên xuống, hay về "Trường có thể thêm" để
+   ẩn. Không dùng chuột: Tab tới tay nắm, phím cách để nhấc, phím mũi tên để di chuyển, phím cách để thả; hoặc dùng nút
+   "Thêm", nút lên, xuống trên thẻ và ô "Phần", nút "Bỏ khỏi biểu mẫu" ở ô "Thuộc tính".
+4. Thêm phần: gõ "Tên phần mới", bấm "Thêm phần", rồi kéo trường vào hay chọn phần đó ở ô "Phần" của trường. Đổi tên
+   phần ở ô "Đổi tên phần".
+5. Bấm tên một trường để chọn, rồi đổi ở ô "Thuộc tính": "Nhãn", "Gợi ý", "Bắt buộc", "Kiểu ô" (một dòng hay nhiều dòng
+   với trường chữ; danh sách thả xuống hay nút chọn với trường lựa chọn), "Nửa dòng" (hai trường nửa dòng liền nhau
+   đứng chung một dòng). Bắt buộc mà gói đặt không bỏ được; trường bắt buộc không ẩn được.
+6. Biểu mẫu thêm dòng vào bảng đã mở cho trường tùy chỉnh có nút "+ Trường tùy chỉnh": thêm trường như ở mục trên,
+   trường mới đứng cuối biểu mẫu. Định nghĩa trường lưu ngay khi bấm "Thêm trường". "Bắt buộc" ở ô "Thuộc tính" chỉ
+   áp trên biểu mẫu này; muốn CSDL đòi giá trị ở mọi nơi, đánh dấu "Bắt buộc" trong định nghĩa trường.
+7. Bấm "Lưu". Danh sách "… thay đổi chờ lưu" kể từng điều sẽ ghi; vùng trạng thái báo "Đã lưu N thay đổi.", dòng bị
+   CSDL từ chối hiện kèm lý do.
+8. "Về mặc định" đưa bản thiết kế về như gói khai; bấm "Lưu" để xóa phần đã thiết kế. Nhãn, ẩn, thứ tự của mục trên
+   menu và định nghĩa trường tùy chỉnh giữ nguyên.
+
+Biểu mẫu khởi tạo quy trình không có trường tùy chỉnh. Biểu mẫu mở từ danh mục ("Sửa", thêm dòng con) chưa thiết kế
+được.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/form-designer.spec.ts`: quản trị tỉnh thêm trường ngày vào phần "Kiểm tra",
+đặt bắt buộc, lưu; cán bộ xã Thanh Đông thấy trường trong phần đó và không gửi được khi bỏ trống).
 
 ## Chọn cách đăng nhập của một đơn vị
 

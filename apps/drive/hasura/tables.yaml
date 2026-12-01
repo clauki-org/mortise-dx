@@ -18,7 +18,7 @@
   select_permissions:
     - role: user
       permission:
-        columns: &folder_columns [id, tenant_id, code, name, kind, created_by, created_by_name, created_at]
+        columns: &folder_columns [id, tenant_id, code, name, kind, created_by, created_by_name, created_at, custom]
         filter: &folder_visible
           _and:
             - &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
@@ -32,7 +32,7 @@
   insert_permissions:
     - role: user
       permission:
-        columns: [code, name]
+        columns: [code, name, custom]
         check: *tenant
         set:
           tenant_id: X-Hasura-Tenant-Id
@@ -41,7 +41,7 @@
           created_by_name: X-Hasura-User-Name
     - role: tenant_admin
       permission:
-        columns: [code, name, kind]
+        columns: [code, name, kind, custom]
         check: *tenant
         set: &stamp { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id, created_by_name: X-Hasura-User-Name }
   # Thư mục còn tài liệu không xóa được: khóa ngoại RESTRICT của documents.

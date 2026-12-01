@@ -5,16 +5,61 @@
 // danh mục (CatalogForm.tsx): rjsf với bộ kiểm formValidator, ô danh sách chọn SourceChoice, lỗi tiếng Việt. Nơi gọi
 // giữ giá trị và quyết định gửi đi đâu; phần nút gửi đến qua children.
 
+import { Box, Fieldset, SimpleGrid, Stack } from "@mantine/core";
 import { Form as MantineForm } from "@rjsf/mantine";
-import type { RJSFValidationError } from "@rjsf/utils";
+import type { ObjectFieldTemplateProps, RJSFValidationError } from "@rjsf/utils";
 import { type ReactNode, useMemo } from "react";
-import { clearDependents, type FormConfig, formRole, formSchema, type Values } from "./formConfig";
+import {
+  clearDependents,
+  type FormConfig,
+  formRole,
+  formSchema,
+  hasLayout,
+  type LayoutSection,
+  type Values,
+} from "./formConfig";
 import { formValidator } from "./formValidator";
 import { type FormContext, SourceChoice } from "./SourceChoice";
 
 // Ô nhập của Mantine đã tự hiện lỗi dưới ô; danh sách lỗi riêng của rjsf dưới mỗi trường sẽ lặp lại cùng lỗi đó.
 const NoFieldErrorList = () => null;
 const TEMPLATES = { FieldErrorTemplate: NoFieldErrorList };
+
+/**
+ * Phần và dòng của biểu mẫu (formLayout trong formConfig.ts): phần có tên là một khung có tiêu đề, dòng hai trường
+ * chia đôi trên màn hình rộng và xếp chồng trên điện thoại. Chỉ dùng khi cấu hình có phần hay nửa dòng; biểu mẫu khác
+ * giữ đúng cách vẽ một cột của rjsf.
+ */
+function LayoutTemplate({ properties, uiSchema }: ObjectFieldTemplateProps) {
+  const layout = (uiSchema?.["ui:options"]?.layout ?? []) as LayoutSection[];
+  const content = new Map(properties.filter((p) => !p.hidden).map((p) => [p.name, p.content]));
+  const rows = (section: LayoutSection) =>
+    section.rows.map((row) => (
+      <SimpleGrid key={row.join(" ")} cols={{ base: 1, sm: row.length }}>
+        {row.map((name) => (
+          <Box key={name}>{content.get(name)}</Box>
+        ))}
+      </SimpleGrid>
+    ));
+  return (
+    <Stack gap="sm" mb="sm">
+      {layout.map((section, index) =>
+        section.title === undefined ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: phần không tên không có khóa nào khác; thứ tự là khóa.
+          <Stack key={index} gap="sm">
+            {rows(section)}
+          </Stack>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: hai phần có thể cùng tên; thứ tự là khóa.
+          <Fieldset key={index} legend={section.title}>
+            <Stack gap="sm">{rows(section)}</Stack>
+          </Fieldset>
+        ),
+      )}
+    </Stack>
+  );
+}
+const LAYOUT_TEMPLATES = { ...TEMPLATES, ObjectFieldTemplate: LayoutTemplate };
 const WIDGETS = { sourceChoice: SourceChoice };
 
 // Ô đánh dấu bắt buộc mang luật const: true; thông điệp chung "Giá trị không đúng" không nói phải làm gì.
@@ -40,7 +85,7 @@ export function FormFields({ config, values, onValues, onSubmit, children }: Pro
       formContext={context}
       validator={formValidator}
       widgets={WIDGETS}
-      templates={TEMPLATES}
+      templates={hasLayout(config) ? LAYOUT_TEMPLATES : TEMPLATES}
       transformErrors={transformErrors}
       onChange={(event) => onValues((previous) => clearDependents(config, previous, event.formData ?? {}))}
       onSubmit={(event) => onSubmit(event.formData ?? {})}

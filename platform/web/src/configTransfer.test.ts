@@ -159,6 +159,31 @@ describe("nhập cấu hình", () => {
     expect(dependencyOrder(["field-ops", "supplies-commune"], installed)).toEqual(["supplies-commune", "field-ops"]);
   });
 
+  it("phần chỉnh của trình thiết kế biểu mẫu xuất rồi nhập lại không đổi; trường tùy chỉnh ghi trước đích custom.<mã>", () => {
+    const designed = `overrides:
+  dmt:
+    - { app: tasks, item: task, kind: section, target: custom.due, value: Kiểm tra }
+    - { app: tasks, item: task, kind: required, target: custom.due, value: true }
+    - { app: tasks, item: task, kind: widget, target: description, value: text }
+custom_fields:
+  dmt:
+    - { app: tasks, source: app_tasks_items, code: due, label: Hạn, kind: date }
+`;
+    const rows = rowsFrom(designed, "dmt");
+    const text = exportText(sectionsOf(rows, "dmt", installed));
+    const again = planImport(readConfigFile(text, "dmt"), rows, installed);
+    expect(again.steps).toEqual([]);
+    const empty: ConfigRows = { overrides: [], custom_fields: [], apps: {} };
+    const plan = planImport(readConfigFile(text, "dmt"), empty, installed);
+    expect(plan.steps.map((step) => step.table)).toEqual([
+      "custom_fields",
+      "config_overrides",
+      "config_overrides",
+      "config_overrides",
+    ]);
+    expect(plan.steps.map((step) => step.text)).toContain("Giao việc, mục task: đặt custom.due là bắt buộc");
+  });
+
   it("dòng đã có với giá trị khác được giữ nguyên, kèm giá trị đang dùng", () => {
     const rows = rowsFrom(file, "dmt");
     const first = rows.overrides[0];

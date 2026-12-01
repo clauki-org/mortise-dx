@@ -22,6 +22,11 @@ const KIND_TEXT: Record<string, string> = {
   variant: "kiểu",
   block: "khối",
   threshold: "ngưỡng",
+  section: "phần",
+  width: "độ rộng",
+  required: "bắt buộc",
+  help: "gợi ý",
+  widget: "kiểu ô",
 };
 
 const equal = (a: unknown, b: unknown): boolean => {
@@ -40,6 +45,7 @@ export function overrideText(row: OverrideRow, installed: Installed[]): string {
   const place = `${nameOf(installed, row.app)}, mục ${row.item}`;
   const what = row.target ? `${KIND_TEXT[row.kind] ?? row.kind} của ${row.target}` : (KIND_TEXT[row.kind] ?? row.kind);
   if (row.kind === "block") return `${place}: ${row.value ? "thêm" : "gỡ"} khối ${row.target}`;
+  if (row.kind === "required") return `${place}: đặt ${row.target} là bắt buộc`;
   if (row.kind === "hidden") return `${place}: ${row.value ? "ẩn" : "hiện"} ${row.target || "mục trên menu"}`;
   return `${place}: ${what} thành ${value(row.value)}`;
 }
