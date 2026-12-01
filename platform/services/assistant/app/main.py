@@ -24,6 +24,7 @@ from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms
 from .draft_routes import router as draft_router
 from .errors import Denied
 from .pipeline import ask
+from .runs import monitored
 from .schemas import Answer, Askable, DataAnswer, DataQuery, DataQuestion, ErrorBody, Question, SemanticsQuery
 
 # Chỉ logger của dịch vụ ở mức cấu hình; gốc để WARNING, vì httpx ghi mỗi yêu cầu ở mức INFO. Không cấu hình
@@ -72,6 +73,7 @@ def healthz() -> dict:
     response_model=Answer,
     responses={code: {"model": ErrorBody} for code in (400, 401, 403, 500, 502, 503, 504)},
 )
+@monitored("documents")
 def questions(question: Question, caller: CallerDep, chosen: ModelDep) -> Answer:
     """Trả lời từ các văn bản được hỏi, chỉ trong các đoạn mà token người hỏi đọc được.
 
@@ -101,6 +103,7 @@ def questions(question: Question, caller: CallerDep, chosen: ModelDep) -> Answer
     response_model=DataAnswer,
     responses={code: {"model": ErrorBody} for code in (400, 401, 403, 404, 500, 502, 503)},
 )
+@monitored("data", uses_model=False)
 def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
     """Chạy một câu GraphQL chỉ đọc trên các bảng mà mục menu `item` của gói `app` khai, bằng token người hỏi.
 
@@ -129,6 +132,7 @@ def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
     response_model=DataAnswer,
     responses={code: {"model": ErrorBody} for code in (400, 401, 403, 404, 500, 502, 503, 504)},
 )
+@monitored("data")
 def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -> DataAnswer:
     """Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.
 

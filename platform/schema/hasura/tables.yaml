@@ -99,6 +99,16 @@
                   model_host, attempts, duration_ms]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
+# Giám sát trợ lý (ADR 0091): chỉ quản trị của tenant đọc dòng của tenant mình; không có câu hỏi hay câu trả lời. Đếm
+# (aggregate) cho số theo ngày, theo kết quả và số trang. Không vai trò nào ghi qua GraphQL.
+- table: { schema: platform, name: assistant_runs }
+  select_permissions:
+    - role: tenant_admin
+      permission:
+        columns: [id, tenant_id, ran_at, asked_by, kind, outcome, reason_code, model, model_provider, duration_ms]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+        allow_aggregations: true
+
 # Tenant gốc của mỗi tenant (view). Đăng ký chỉ để quyền của bảng khác đi qua quan hệ tới nó; không vai trò nào đọc
 # thẳng.
 - table: { schema: platform, name: tenant_roots }
