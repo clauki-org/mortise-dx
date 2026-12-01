@@ -65,14 +65,21 @@ theo trường che là xếp theo bản che. Trường che không dùng để t�
 - tìm cột qua tìm kiếm chung: `global_search` và `platform.search_attach` không được nhắc cột, vì chỉ mục giữ bản gốc;
 - hỏi cột qua lớp ngữ nghĩa của trợ lý (thực thể có tập dòng cho vai trò đó) hay cấu hình thành phần khác đọc bảng.
 
-**Gói `facilities-commune`.** Rà dữ liệu demo của các gói ngày 2026-12-01: gói xã không có cột cá nhân nào (phân
-công chỉ lưu `sub` của Keycloak, ADR 0015). Gói thêm `contact_phone` (điện thoại người liên hệ tại cơ sở), dữ liệu demo
-hư cấu; `manager` và `tenant_admin` đọc bản gốc, `user` đọc bản che. Cột `phone` của khách hàng trong `field-ops` là số
-của tổ chức (công ty, trường học trong dữ liệu demo), không khai.
+**Rà soát dữ liệu demo (2026-12-01).** Đọc cột kiểu chữ trong migration và dữ liệu demo của bảy gói, migration của
+lõi và Tầng 2, tìm số điện thoại, số giấy tờ, email, họ tên, người liên hệ:
+
+| Nơi | Cột | Kết luận |
+|---|---|---|
+| `facilities-commune` | không có cột cá nhân; phân công chỉ lưu `sub` của Keycloak (ADR 0015) | thêm `contact_phone` (điện thoại người liên hệ tại cơ sở, số hư cấu), khai `personal_data`: `manager`, `tenant_admin` đọc bản gốc, `user` đọc bản che |
+| `field-ops` | `customers.phone` | không khai: khách hàng trong dữ liệu demo là công ty, trường học, số là của tổ chức. Gói có khách hàng là hộ gia đình thì phải khai |
+| `tasks`, `drive`, `equipment-register`, `bulletin` | `created_by_name`, `assignee_name`, `author_name`, `user_name` | không khai: tên đăng nhập của tài khoản, do token đóng dấu, người cùng đơn vị cần thấy ai làm |
+| `supplies-commune` | không có cột tên người hay liên hệ | không có gì để khai |
+| lõi | `core.notification_settings.email_address` | Hasura không đăng ký bảng; chỉ workflow-api đọc để gửi thư cho chính người đó (ADR 0085) |
 
 ## Hệ quả
 
-- Mọi đường đọc qua Hasura nhận bản che, kể cả trợ lý hỏi dữ liệu (chạy bằng token người hỏi) và gọi thẳng API.
+- Mọi đường đọc qua Hasura nhận bản che, kể cả gọi thẳng API. Trợ lý hỏi dữ liệu chạy bằng token người hỏi nên không
+  đọc được cột gốc; cấu hình trợ lý và lớp ngữ nghĩa của gói xã không nhắc cột, `make check-fast` giữ như vậy.
 - Người được đọc bản gốc tốn thêm một yêu cầu cho mỗi trang danh sách, chi tiết hay lần xuất; yêu cầu đó lỗi thì
   màn hình giữ bản che, tệp xuất dừng và báo.
 - Nhật ký thay đổi (ADR 0009) và kho lạnh giữ bản gốc như mọi cột khác; chỉ `tenant_admin` đọc nhật ký, vai trò đó đọc

@@ -14,7 +14,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   trả lời kèm dòng phạm vi đứng đầu, hỏi lại hay từ chối; nhật ký ghi ý định và mã luật. Mặc định chưa đổi
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md)).
 - Che dữ liệu cá nhân theo vai trò: danh mục cơ sở có điện thoại liên hệ, lãnh đạo và quản trị xã thấy đủ số, cán bộ
-  thấy `09** *** 678` trên danh sách, chi tiết, tệp xuất và khi hỏi trợ lý. Gói đã cài chạy lại `make app-install`
+  thấy `09** *** 678` trên danh sách, chi tiết và tệp xuất; trợ lý và API không trả bản gốc cho cán bộ. Gói đã cài chạy lại `make app-install`
   ([ADR 0094](docs/adr/0094-personal-data-masking.md)).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
