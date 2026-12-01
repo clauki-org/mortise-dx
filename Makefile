@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check \
-  obs-up obs-down obs-check tenant-login
+  model-gen model-check obs-up obs-down obs-check tenant-login
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -169,6 +169,20 @@ app-install: ## Cài một gói Tầng 3 lên lõi đang chạy, kiểm gói tr�
 app-check: ## Kiểm một gói như bước đầu của app-install, không đụng CSDL: make app-check APP=<gói>
 	@scripts/app.sh "$(APP)" check
 
+# Mô hình dữ liệu khai báo (ADR 0088): bộ sinh chỉ ghi tệp của gói; cài vẫn là make app-install.
+MODEL_PY := uv run --quiet --no-project --with pyyaml==6.0.3 python
+
+model-gen: ## Sinh migration, quyền, danh mục, biểu mẫu của gói từ apps/<gói>/model.yaml: make model-gen APP=<gói> [TIMESTAMP=YYYYMMDDHHMMSS]
+	@test -f "apps/$(APP)/model.yaml" || { echo "Cách dùng: make model-gen APP=<gói có apps/<gói>/model.yaml>" >&2; exit 2; }
+	@# Hợp đồng trước: bộ sinh chỉ kiểm luật chéo, coi dạng tệp đã đúng schema.
+	@scripts/contracts.sh config model "apps/$(APP)/model.yaml" >/dev/null
+	@$(MODEL_PY) scripts/model_gen.py write "apps/$(APP)" $(if $(TIMESTAMP),--timestamp "$(TIMESTAMP)")
+
+model-check: ## Sinh lại mọi gói có model.yaml và so từng byte, chạy bộ kiểm độc lập và kiểm thử ngược
+	@$(MODEL_PY) scripts/model_gen.py check
+	@$(MODEL_PY) scripts/check-model-package.py
+	@$(MODEL_PY) scripts/test_model_check.py
+
 app-uninstall: ## Gỡ gói, XÓA dữ liệu của gói ở mọi tenant: make app-uninstall APP=<gói> CONFIRM=yes
 	@CONFIRM="$(CONFIRM)" scripts/app.sh "$(APP)" uninstall
 
@@ -202,6 +216,8 @@ contracts: ## Xuất lại OpenAPI của workflow-api, files-api, context-api v�
 # Gói chỉ được chứa tệp khai báo, không có mã chạy (ADR 0022); scripts/check-declarative.sh kiểm trong check-fast.
 # Gói có mã riêng (ví dụ bộ nạp seed/load.py) không nằm trong danh sách này.
 DECLARATIVE_APPS := supplies-commune field-ops tasks bulletin drive
+# Gói sinh từ model.yaml luôn bị kiểm như gói khai báo, không cần ghi tên vào danh sách trên (ADR 0088).
+MODEL_APPS := $(patsubst apps/%/model.yaml,%,$(wildcard apps/*/model.yaml))
 
 # shellcheck, yamllint và ruff chạy qua uvx để không phải cài sẵn, chỉ cần uv; phiên bản ghim để kết quả không đổi
 # khi công cụ ra bản mới (make deps-check kiểm).
@@ -226,7 +242,8 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 	@scripts/check-make-env.sh
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/hasura-metadata.py lint
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval.py --check apps/*/tests/assistant-questions.yaml
-	$(if $(DECLARATIVE_APPS),@scripts/check-declarative.sh $(DECLARATIVE_APPS))
+	@scripts/check-declarative.sh $(sort $(DECLARATIVE_APPS) $(MODEL_APPS))
+	@$(MAKE) --no-print-directory model-check
 	@# Bản nháp văn bản chưa soát không được commit (ADR 0082); tệp nháp chưa add ở máy thì không tính.
 	@drafts="$$(git ls-files '*.draft.yaml')"; test -z "$$drafts" || { \
 	  echo "Bản nháp văn bản chưa soát bị commit (ADR 0082): $$drafts. Soát rồi đổi tên bỏ .draft." >&2; exit 1; }

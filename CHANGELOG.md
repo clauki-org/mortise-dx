@@ -18,6 +18,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Nhật ký thay đổi" cho quản trị đơn vị: dòng của đơn vị mình, lọc theo bảng, ngày, người sửa, trước và sau, nút
   "Kiểm chuỗi băm"; màn hình hồ sơ đã niêm phong hiện mã băm và nút "Kiểm lại"
   ([ADR 0089](docs/adr/0089-audit-log-screen-and-verification.md)).
+- **Mô hình dữ liệu khai báo:** `model.yaml` trong gói, `make model-gen` sinh migration, quyền Hasura theo mẫu đã review,
+  danh mục và biểu mẫu; bộ kiểm độc lập chạy trong `make check-fast`; gói mẫu `equipment-register`
+  ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
 
 ## [1.1.0] - 2026-11-30
 

@@ -44,3 +44,17 @@ Tóm tắt cách các tệp của một gói nối với nhau, cho người vi�
 - `make check-fast` kiểm mọi gói: schema của từng tệp, luật nhiều tệp của `app.yaml` (tệp được khai có thật, `id` không
   trùng), cấu hình thành phần với BPMN và quyền Hasura của gói.
 - `make app-install APP=<id>` kiểm lại như trên, chạy migration, nạp quyền Hasura, quy trình và menu.
+
+## Gói sinh từ mô hình dữ liệu
+
+Gói có `model.yaml` (`contracts/model.schema.json`, [ADR 0088](adr/0088-declarative-data-model.md)) không viết tay
+migration, quyền, danh mục và biểu mẫu:
+
+- `model.yaml` khai thực thể, trường (tám kiểu), quan hệ `belongs_to` hay `part_of`, quyền đọc và ghi của `user`,
+  `manager` (`none`, `own`, `unit`) và số đo (`count`, `sum`, `avg`, theo một trường lựa chọn hay theo tháng).
+- `make model-gen APP=<id>` ghi `app.yaml`, migration, `hasura/tables.yaml`, `catalog/`, `forms/`. Lần đầu thêm
+  `TIMESTAMP=YYYYMMDDHHMMSS` để chọn tên migration; lần sau dùng lại tên đã có. Không sửa tay tệp sinh ra.
+- Mã (`id`) không đổi sau khi cài; nhãn đổi tự do. Bản đầu chỉ sinh lần tạo, chưa đổi mô hình khi đã có dữ liệu.
+- `make check-fast` sinh lại và so từng byte, chạy bộ kiểm độc lập (`scripts/check-model-package.py`), rồi kiểm gói như
+  mọi gói. Cài vẫn bằng `make app-install APP=<id>`.
+- Ví dụ: `apps/equipment-register/model.yaml`.
