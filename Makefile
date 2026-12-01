@@ -11,10 +11,8 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'

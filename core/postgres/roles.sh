@@ -46,4 +46,5 @@ psql -v ON_ERROR_STOP=1 -v lake_password="$LAKE_DB_PASSWORD" --host postgres --u
 SELECT 'CREATE ROLE lake_api LOGIN'
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'lake_api') \gexec
 ALTER ROLE lake_api PASSWORD :'lake_password';
+SQL
 echo "db-roles: vai trò lake_api sẵn sàng"
