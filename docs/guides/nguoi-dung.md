@@ -108,8 +108,15 @@ bước đã qua và kết quả. Ý kiến, quyết định và danh tính ngư
 
 Chuông trên thanh trên hiện số thông báo chưa đọc, không cần tải lại trang. Thông báo tới khi có việc mới cho vai trò
 của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mới hoặc kết thúc. Bấm chuông để xem danh sách; bấm một dòng
-để mở đúng việc hay hồ sơ, dòng đó thành đã đọc. "Đánh dấu đã đọc hết" xóa số trên chuông. Email và thông báo đẩy lên
-điện thoại chưa có.
+để mở đúng việc hay hồ sơ, dòng đó thành đã đọc. "Đánh dấu đã đọc hết" xóa số trên chuông.
+
+Để nhận thông báo cả khi không mở ứng dụng, bấm "Cài đặt thông báo" ở cuối danh sách của chuông hay trên thanh trên:
+
+- "Nhận email": bật sẵn khi tài khoản có email đã xác minh. Thư chỉ có tên việc và liên kết mở ứng dụng; nội dung hồ
+  sơ chỉ xem trong ứng dụng. Công tắc khóa khi bản cài chưa cấu hình máy chủ thư hay tài khoản chưa có email.
+- "Thông báo đẩy trên trình duyệt này": tắt sẵn. Bật thì trình duyệt hỏi quyền hiện thông báo; cho phép thì thông báo
+  hiện trên máy cả khi đã đóng trang. Mỗi trình duyệt, mỗi máy bật riêng. Trình duyệt chỉ cho bật khi trang mở qua
+  HTTPS (hay `localhost` trên máy cài thử). Bấm thông báo mở đúng việc hay hồ sơ.
 
 ## Trợ lý
 
