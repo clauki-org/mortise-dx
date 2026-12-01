@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Trợ lý hỏi dữ liệu theo ý định, bật bằng `ASSISTANT_DATA_MODE=intents`: mô hình chỉ dịch câu hỏi, bộ luật trong mã
+  trả lời kèm dòng phạm vi đứng đầu, hỏi lại hay từ chối; nhật ký ghi ý định và mã luật. Mặc định chưa đổi
+  ([ADR 0084](docs/adr/0084-data-assistant-intents.md)).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
   trả lời ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)).

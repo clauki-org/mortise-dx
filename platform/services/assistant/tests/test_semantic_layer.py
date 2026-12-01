@@ -136,6 +136,7 @@ def test_intent_schema_accepts_declared_intent_only():
         "form": "list",
         "measure": "item-count",
         "filters": [{"dimension": "status", "value": "chưa xong"}],
+        "time": {"field": "created-on", "from": "2026-01-01", "to": None},
         "rowset": "unknown",
         "units": [],
     }
@@ -143,5 +144,6 @@ def test_intent_schema_accepts_declared_intent_only():
     for field, wrong in (("entity", "app_example_items"), ("kind", "documents"), ("rowset", "all")):
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate({**intent, field: wrong}, schema)
-    assert schema["properties"]["entity"]["enum"] == ["items", "groups", None]
+    assert schema["properties"]["entity"] == {"type": ["string", "null"], "enum": ["items", "groups", None]}
+    assert schema["properties"]["time"]["properties"]["field"]["enum"] == ["created-on", None]
     assert "documents" in intent_schema(package, documents=True)["properties"]["kind"]["enum"]

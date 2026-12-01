@@ -149,4 +149,30 @@ describe("DataResult", () => {
     expect(html).toContain("API dữ liệu từ chối câu truy vấn đã qua bước kiểm");
     expect(html).not.toContain("lý do của dịch vụ");
   });
+
+  it("bộ luật của ADR 0084: câu theo mẫu có dòng phạm vi đứng đầu, lời từ chối của dịch vụ hiện nguyên", () => {
+    const answered = render({
+      outcome: "data",
+      reason: null,
+      query: QUERY,
+      tables: [],
+      model: API_MODEL,
+      attempts: 1,
+      refused_by: null,
+      answer: "Phạm vi: Xã Thanh Đông, toàn xã.\nSố cơ sở: 2.",
+      decision: { kind: "answer", codes: ["A1"], choices: [], askable: [] },
+    });
+    expect(answered).toContain("Phạm vi: Xã Thanh Đông, toàn xã.");
+    expect(answered).not.toContain("Câu truy vấn do model-x viết");
+    const refused = render({
+      outcome: "refused",
+      reason: "Trợ lý chưa chắc bạn hỏi trong phạm vi nào.",
+      query: "",
+      tables: [],
+      model: API_MODEL,
+      attempts: 1,
+      refused_by: "rules",
+    });
+    expect(refused).toContain("Trợ lý chưa chắc bạn hỏi trong phạm vi nào.");
+  });
 });

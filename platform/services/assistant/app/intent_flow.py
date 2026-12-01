@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Đường hỏi dữ liệu theo ý định (ADR 0084), chạy khi ASSISTANT_DATA_MODE=intents thay cho data_question.py:
+# kiểm mục menu như ADR 0027, đọc lớp ngữ nghĩa và tên đơn vị bằng token người hỏi, mô hình dịch câu hỏi thành
+# ý định (intent_model.py), bộ luật quyết định (intent_rules.py), mã dựng và chạy câu (intent_query.py), rồi
+# câu trả lời theo mẫu (intent_answer.py). Mọi lời gọi mô hình xong và nhả lượt trước khi đọc dữ liệu, nên mô
+# hình không thấy dòng nào. Tiến độ (ý định, mã luật, câu đã dựng) ghi vào `Progress` để main.py ghi nhật ký
+# cả khi lỗi giữa chừng.
+
+import time
+from dataclasses import dataclass, field
+from functools import cache
+
+from . import data_run, intent_answer, intent_model, intent_query, semantic_layer
+from .config import settings
+from .errors import Denied
+from .intent_rules import Pin, Units, decide, differs
+from .model import Model, one_turn
+from .retrieval import Caller
+from .schemas import DataAnswer, DataQuestion
+from .semantic_view import intent_schema
+
+NO_LAYER = "Gói {app} chưa khai lớp ngữ nghĩa cho trợ lý hỏi dữ liệu; báo người quản trị cài lại gói."
+FAILED = "Câu truy vấn trợ lý dựng không chạy được; báo người vận hành xem log của assistant."
+BREACH = "Dữ liệu trả về lệch phạm vi tài khoản nên không có dữ liệu nào được hiện; báo người vận hành."
+
+
+# Đồng hồ đặt tên riêng để kiểm thử hạn chung mà không phải chờ thật.
+clock = time.monotonic
+
+
+@dataclass
+class Progress:
+    intent: dict | None = None
+    codes: list[str] = field(default_factory=list)
+    decision: str | None = None
+    query: str | None = None
+    # Số dòng đã đọc: câu trả lời một con số không có bảng, nên không đếm được từ phản hồi.
+    rows: int | None = None
+
+
+def _asked_label(package, intent: dict | None, pin: Pin | None) -> str:
+    # Nhãn cho nút "Chỉ các ... giao cho bạn": thực thể đã ghim nếu có, không thì thực thể mô hình chọn.
+    asked = package.entities.get(
+        (pin.entity if pin and pin.entity else None) or (intent or {}).get("entity") or ""
+    )
+    return asked.label if asked else "dòng"
+
+
+def ask(caller: Caller, request: DataQuestion, text: str, model: Model, progress: Progress) -> DataAnswer:
+    data_run.data_config(caller, request.app, request.item)
+    package = semantic_layer.load(caller).get(request.app)
+    if package is None:
+        raise Denied(404, NO_LAYER.format(app=request.app))
+    schema = intent_schema(package)
+    # Hai lần dịch (T1) chung một hạn như lượt viết và lượt sửa của data_question.py: mỗi lần một hạn đầy đủ
+    # thì tổng vượt thời gian chờ của cổng.
+    deadline = clock() + settings.timeout_seconds
+    with one_turn():
+        first = intent_model.translate(model, package, text, schema, settings.timeout_seconds)
+        second = None
+        if settings.intent_twice and first is not None and deadline - clock() > 0:
+            second = intent_model.translate(model, package, text, schema, deadline - clock())
+    progress.intent = first
+    units = Units(intent_query.unit_name(caller), cache(lambda: intent_query.unit_names(caller, package)))
+    pin = Pin(**request.pin.model_dump()) if request.pin else None
+    disagree = settings.intent_twice and first is not None and differs(first, second)
+    decision = decide(package, caller.roles, first, text, units, pin, disagree)
+    progress.codes, progress.decision = list(decision.codes), decision.kind
+    if decision.plan is None:
+        label = _asked_label(package, first, pin)
+        return intent_answer.refusal(decision, package, units.own, label, model.info, caller.roles)
+    progress.query = intent_query.build(decision.plan)
+    try:
+        result = intent_query.run(caller, package, decision.plan)
+    except intent_query.QueryFailed as error:
+        progress.codes.append("E1")
+        raise Denied(502, FAILED) from error
+    except intent_query.ScopeBreach as error:
+        progress.codes.append("E2")
+        raise Denied(502, BREACH) from error
+    progress.rows = len(result.rows)
+    answer = intent_answer.compose(decision.plan, result, package, units.own, model.info, progress.codes)
+    progress.decision = answer.decision.kind
+    return answer

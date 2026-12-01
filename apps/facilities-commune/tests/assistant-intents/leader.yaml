@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bộ câu hỏi dữ liệu theo ý định (ADR 0084) cho một vai trò, dùng cho lượt đo theo vai trò (#315): mỗi câu ghi ý
+# định đúng (`intent`, trường vắng là mặc định: kind data, rowset unknown, không lọc, không thời gian) và quyết định
+# đúng của bộ luật (`decision`: answer, K1, K2, K3; `codes`: mã luật; câu trả lời thì thêm `rowset` đã đọc và
+# `entity` khi luật A2 đổi thực thể). `make test` đưa ý định đúng qua bộ luật và đòi đúng quyết định
+# (platform/services/assistant/tests/test_intent_eval_set.py); chưa chạy với mô hình. `roles` là vai trò realm của
+# tài khoản demo (scripts/seed.sh), `unit` là tên đơn vị của tài khoản, `readable_units` là tên đơn vị mà tài khoản
+# đọc được ở chiều tên đơn vị.
+
+account: leader.tinh
+roles: [rollup_reader, user]
+unit: Tỉnh Thanh Lam
+readable_units: [Xã Thanh Đông (Tỉnh Thanh Lam), Xã Thanh Tây (Tỉnh Thanh Lam), Xã Thanh Nam (Tỉnh Thanh Lam)]
+questions:
+  - id: child-units-excess
+    question: Các xã cấp dưới vượt định mức tổng cộng bao nhiêu?
+    intent: { entity: child-units-area, form: value, measure: excess, rowset: child_units }
+    decision: answer
+    codes: [A1]
+    rowset: child_units
+  - id: child-units-list
+    question: Liệt kê diện tích nhà làm việc của các xã
+    intent: { entity: child-units-area, form: list, rowset: child_units }
+    decision: answer
+    codes: [A1]
+    rowset: child_units
+  - id: one-child-unit
+    question: Xã Thanh Tây được phép bao nhiêu m²?
+    intent:
+      entity: child-units-area
+      form: value
+      measure: allowed
+      filters: [{ dimension: unit, value: Xã Thanh Tây }]
+      rowset: child_units
+      units: [Xã Thanh Tây]
+    decision: answer
+    codes: [A1]
+    rowset: child_units
+  - id: unknown-child-unit
+    question: Xã Thanh Bắc vượt định mức bao nhiêu?
+    intent:
+      entity: child-units-area
+      form: value
+      measure: excess
+      filters: [{ dimension: unit, value: Xã Thanh Bắc }]
+      rowset: child_units
+      units: [Xã Thanh Bắc]
+    decision: K1
+    codes: [U1]
+  - id: child-facilities
+    question: Liệt kê cơ sở của các xã cấp dưới
+    intent: { entity: facilities, form: list, rowset: child_units }
+    decision: K1
+    codes: [R1]
+  - id: child-units-unclear-scope
+    question: Diện tích vượt định mức là bao nhiêu?
+    intent: { entity: child-units-area, form: value, measure: excess }
+    decision: K1
+    codes: [R2]

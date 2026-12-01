@@ -18,7 +18,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import data_question, data_run, journal, semantic_layer, semantic_view
+from . import data_question, data_run, intent_flow, journal, semantic_layer, semantic_view
 from .config import settings
 from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms
 from .draft_routes import router as draft_router
@@ -136,6 +136,9 @@ def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
 def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -> DataAnswer:
     """Trả lời câu hỏi dữ liệu gõ tự do: mô hình viết một câu GraphQL chỉ đọc, câu qua guard rồi chạy.
 
+    Với ASSISTANT_DATA_MODE=intents (ADR 0084), mô hình chỉ dịch câu hỏi thành ý định; bộ luật trong mã trả
+    lời kèm dòng phạm vi, hỏi lại (K1), từ chối vì ngoài phạm vi (K2) hay chưa hỗ trợ (K3), và mã dựng câu
+    truy vấn.
     Mô hình chỉ nhận câu hỏi và mô tả bảng, cột của mục `item`, không nhận dòng dữ liệu. Guard từ chối thì
     mô hình được viết lại một lần theo lý do của guard. Mô hình nói không trả lời được, guard vẫn từ chối hay
     Hasura từ chối thì `outcome` là `refused` kèm `refused_by` (mã 200). Mô hình chưa chạy hay đang bận là
@@ -144,6 +147,8 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
     """
     started = time.monotonic()
     text = _question_text(request.question)
+    if settings.data_mode == "intents":
+        return _intent_question(request, text, caller, chosen, started)
     progress = data_question.Progress()
     try:
         answer = data_question.ask(caller, request, text, chosen, progress)
@@ -160,6 +165,26 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
         )
         raise Denied(500, UNEXPECTED) from error
     journal.record_data_question(caller, request, elapsed_ms(started), answer)
+    return answer
+
+
+def _intent_question(
+    request: DataQuestion, text: str, caller: CallerDep, chosen: ModelDep, started: float
+) -> DataAnswer:
+    # ADR 0084: mô hình chỉ dịch câu hỏi thành ý định, bộ luật trong mã quyết định, mã dựng câu. Nhật ký ghi ý
+    # định và mã luật cả khi lỗi giữa chừng, như đường GraphQL ghi câu đã viết.
+    progress = intent_flow.Progress()
+    try:
+        answer = intent_flow.ask(caller, request, text, chosen, progress)
+    except Denied as error:
+        if error.status >= 500:
+            journal.record_intent_question(caller, request, elapsed_ms(started), None, progress, error.reason)
+        raise
+    except Exception as error:
+        log.exception("Lỗi không lường trước khi trả lời câu hỏi dữ liệu theo ý định")
+        journal.record_intent_question(caller, request, elapsed_ms(started), None, progress, UNEXPECTED)
+        raise Denied(500, UNEXPECTED) from error
+    journal.record_intent_question(caller, request, elapsed_ms(started), answer, progress)
     return answer
 
 

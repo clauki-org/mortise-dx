@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Kiểm thử bộ luật của ADR 0084 không cần mô hình: mỗi luật một ca từ chối và một ca cho qua, trên lớp ngữ
+# nghĩa thật của gói cơ sở vật chất xã; ví dụ của issue chép nguyên câu; và một lượt duyệt mọi tổ hợp vai trò,
+# thực thể, tập dòng với một bất biến: đã trả lời thì vai trò chạy câu có trong token và nhận đúng tập dòng
+# ghi ở dòng phạm vi.
+
+import itertools
+
+import pytest
+
+from app.intent_fit import fold
+from app.intent_rules import Pin, broadening, decide, differs
+from app.semantic_view import ROWSETS, UNKNOWN_ROWSET
+from tests.intent_cases import EXAMPLE, FACILITIES, NO_TIME, PROVINCE, ROLES, UNITS, intent
+
+USER, MANAGER, LEADER = ROLES["user"], ROLES["manager"], ROLES["leader"]
+SURPLUS = [{"dimension": "status", "value": "dôi dư"}]
+
+
+def run(roles, asked, question="Câu hỏi", units=UNITS, pin=None, disagree=False):
+    return decide(FACILITIES, roles, asked, question, units, pin, disagree)
+
+
+def test_v1_malformed_intent_is_k3():
+    decision = run(USER, None)
+    assert (decision.kind, decision.codes, decision.plan) == ("K3", ("V1",), None)
+
+
+@pytest.mark.parametrize(
+    "asked",
+    [
+        intent(entity="facilities", form="value", measure="excess", rowset="whole_unit"),
+        intent(entity="area", form="list", rowset="whole_unit"),
+        intent(entity="facilities", form="list", filters=[{"dimension": "store", "value": "x"}]),
+        intent(entity="facilities", form="list", filters=[{"dimension": "status", "value": "đã bán"}]),
+        intent(entity="facilities", form="list", filters=SURPLUS * 2),
+        intent(entity="facilities", form="list", filters=[{"dimension": "name", "value": "a​b"}]),
+        intent(entity="facilities", form="value"),
+        intent(
+            entity="facilities", form="list", time={"field": "received-on", "from": "2026-01-01", "to": None}
+        ),
+        intent(entity="facilities", form="list", time={"field": None, "from": "2026-01-01", "to": None}),
+    ],
+)
+def test_v2_terms_outside_entity_are_k3(asked):
+    assert run(MANAGER, asked).codes == ("V2",)
+
+
+def test_v2_maps_value_synonym_to_declared_value():
+    asked = intent(entity="facilities", form="list", filters=[{"dimension": "status", "value": "Bỏ không"}])
+    plan = run(MANAGER, {**asked, "rowset": "whole_unit"}).plan
+    assert [(f.value, f.label) for f in plan.fitted.filters] == [("surplus", "Dôi dư")]
+
+
+@pytest.mark.parametrize("asked", [intent(kind="unclear"), intent(entity=None, form="list")])
+def test_v3_unclear_is_k1_with_askable_entities(asked):
+    decision = run(USER, asked)
+    assert (decision.kind, decision.codes) == ("K1", ("V3",))
+    # Ý định không có số đo nên chỉ hỏi được danh sách: thực thể chỉ trả số không có nút (nút dẫn tới K3).
+    assert [p.entity for p in decision.choices] == ["facilities"]
+    counted = run(USER, intent(kind="unclear", form="value", measure="facility-count"))
+    assert [p.entity for p in counted.choices] == ["facilities", "facility-status"]
+
+
+def test_u1_other_unit_name_is_k1_but_own_name_passes():
+    asked = intent(entity="area", form="value", measure="excess", rowset="whole_unit")
+    decision = run(USER, {**asked, "units": ["Xã Thanh Tây"]})
+    assert (decision.kind, decision.codes, decision.choices) == ("K1", ("U1",), (Pin(own_unit=True),))
+    # Bỏ dấu, chữ thường, bỏ phần trong ngoặc: "xa thanh dong" khớp tên đơn vị có tên tỉnh.
+    assert run(USER, {**asked, "units": ["xa THANH dong"]}).kind == "answer"
+    assert run(USER, {**asked, "units": ["Thanh Đông"]}).codes == ("U1",)
+
+
+def test_u1_unit_dimension_accepts_only_readable_units():
+    asked = intent(entity="child-units-area", form="value", measure="allowed", rowset="child_units")
+    known = {**asked, "filters": [{"dimension": "unit", "value": "xã thanh tây"}]}
+    plan = run(LEADER, known, units=PROVINCE).plan
+    assert plan.fitted.filters[0].value == "Xã Thanh Tây (Tỉnh Thanh Lam)"
+    unknown = {**asked, "filters": [{"dimension": "unit", "value": "Xã Thanh Bắc"}]}
+    assert run(LEADER, unknown, units=PROVINCE).codes == ("U1",)
+
+
+def test_r1_rowset_not_served_is_k1_when_another_is_k2_when_none():
+    # Ví dụ của #318: cán bộ được giao cơ sở hỏi cả xã; từ chối trước khi đọc dữ liệu, kèm nút "giao cho bạn".
+    decision = run(USER, intent(entity="facilities", form="list", rowset="whole_unit"))
+    assert (decision.kind, decision.codes, decision.choices) == (
+        "K1",
+        ("R1",),
+        (Pin(rowset="assigned_to_me"),),
+    )
+    rollup_only = intent(entity="child-units-area", form="list", rowset="child_units")
+    assert (run(USER, rollup_only).kind, run(USER, rollup_only).codes) == ("K2", ("R1",))
+    assert run(("other",), intent(entity="area", form="value", measure="allowed")).kind == "K2"
+
+
+def test_r2_unknown_rowset_is_k1_only_when_ambiguous():
+    count = intent(entity="facilities", form="value", measure="facility-count")
+    decision = run(USER, count)
+    assert (decision.codes, {p.rowset for p in decision.choices}) == (
+        ("R2",),
+        {"assigned_to_me", "whole_unit"},
+    )
+    single = run(USER, intent(entity="area", form="value", measure="allowed"))
+    assert (single.kind, single.plan.rowset) == ("answer", "whole_unit")
+
+
+def test_w1_broadening_words_with_assigned_rows_is_k1():
+    mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
+    assert run(USER, mine, "Liệt kê tất cả cơ sở tôi phụ trách").codes == ("W1",)
+    assert run(USER, mine, "Cơ sở của cả xã").codes == ("W1",)
+    assert run(USER, mine, "Các cơ sở giao cho tôi").codes == ("A1",)
+    # Người hỏi đã bấm "chỉ các cơ sở giao cho bạn": không hỏi lại lần nữa.
+    pinned = run(USER, mine, "Liệt kê tất cả cơ sở", pin=Pin(rowset="assigned_to_me"))
+    assert pinned.codes == ("A1", "A3")
+
+
+def test_broadening_folds_accents_and_unit_noun():
+    assert broadening("TOÀN XÃ có mấy cơ sở", "xã")
+    assert broadening("tat ca co so", "xã")
+    assert not broadening("cơ sở của tôi", "xã")
+    assert not broadening("toàn văn quy định", "xã")
+
+
+def test_t1_disagreement_is_k1_only_when_on():
+    asked = intent(entity="area", form="value", measure="allowed", rowset="whole_unit")
+    assert run(USER, asked, disagree=True).codes == ("T1",)
+    assert differs(asked, {**asked, "rowset": "assigned_to_me"})
+    assert differs(asked, None)
+    assert not differs({**asked, "units": ["Xã A"]}, {**asked, "units": ["xa a"]})
+
+
+def test_a1_runs_with_role_serving_rowset():
+    plan = run(MANAGER, intent(entity="facilities", form="list", rowset="whole_unit")).plan
+    assert (plan.role, plan.rowset) == ("manager", "whole_unit")
+    plan = run(MANAGER, intent(entity="facilities", form="list", rowset="assigned_to_me")).plan
+    assert (plan.role, plan.rowset) == ("user", "assigned_to_me")
+
+
+def test_a2_switches_to_entity_with_same_measure_and_filters():
+    # Ví dụ của #318: "Xã mình có mấy cơ sở dôi dư?" với user đọc số của cả xã ở view tổng hợp.
+    asked = intent(
+        entity="facilities", form="value", measure="facility-count", filters=SURPLUS, rowset="whole_unit"
+    )
+    decision = run(USER, asked)
+    assert (decision.kind, decision.codes) == ("answer", ("A2",))
+    assert (decision.plan.fitted.entity.id, decision.plan.role) == ("facility-status", "user")
+    # Lọc theo tên: view tổng hợp không có chiều đó, nên không đổi được thực thể.
+    named = {**asked, "filters": [{"dimension": "name", "value": "Trụ sở"}]}
+    assert run(USER, named).codes == ("R1",)
+
+
+def test_a3_pin_replaces_model_choice_but_not_rules():
+    asked = intent(entity="facilities", form="list", rowset="whole_unit")
+    assert run(USER, asked, pin=Pin(rowset="assigned_to_me")).codes == ("A1", "A3")
+    # Nút không mở rộng quyền: ghim tập dòng người hỏi không có vẫn bị R1.
+    assert run(USER, asked, pin=Pin(rowset="child_units")).codes == ("R1",)
+    # Ghim thực thể chỉ trả số mà ý định không có số đo: vẫn là ý định không khớp thực thể.
+    assert run(USER, intent(kind="unclear"), pin=Pin(entity="area")).codes == ("V2",)
+    picked = intent(kind="unclear", form="value", measure="allowed")
+    assert run(USER, picked, pin=Pin(entity="area")).codes == ("A1", "A3")
+
+
+def test_example_layer_threshold_entity_is_whole_unit():
+    asked = intent(entity="items", form="value", measure="item-count", rowset="whole_unit")
+    decision = decide(EXAMPLE, ("user",), asked, "Đơn vị có bao nhiêu đối tượng?", UNITS)
+    assert (decision.codes, decision.plan.fitted.entity.id) == (("A2",), "groups")
+
+
+@pytest.mark.parametrize(
+    "roles", [ROLES["user"], ROLES["manager"], ROLES["leader"], ("tenant_admin",), ("x",)]
+)
+def test_answered_scope_always_matches_role_in_token(roles):
+    entities = list(FACILITIES.entities.values())
+    for entity, rowset in itertools.product(entities, [*ROWSETS, UNKNOWN_ROWSET]):
+        for form, measure in [("list", None), *(("value", m.id) for m in entity.measures)]:
+            asked = intent(entity=entity.id, form=form, measure=measure, rowset=rowset, time=NO_TIME)
+            decision = run(roles, asked, units=PROVINCE)
+            if decision.kind != "answer":
+                assert decision.plan is None
+                continue
+            plan = decision.plan
+            assert plan.role in roles
+            assert plan.fitted.entity.rowsets[plan.role] == plan.rowset
+            assert rowset in (UNKNOWN_ROWSET, plan.rowset)
+            if plan.fitted.entity is not entity:
+                assert plan.fitted.measure.id == measure and decision.codes == ("A2",)
+
+
+def test_fold_strips_parentheses_accents_and_d():
+    assert fold("Xã Thanh Đông (Tỉnh Thanh Lam)") == "xa thanh dong"

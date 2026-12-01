@@ -163,7 +163,17 @@ Câu hỏi dữ liệu cũng có một dòng ở `platform_assistant_questions`:
 `POST /v1/assistant/semantics`, thân `{}` hay `{"app": "<gói>"}`, không cần mô hình. Kết quả lấy từ lớp ngữ nghĩa của
 các gói đang bật ở đơn vị của token, chỉ gồm thực thể mà vai trò trong token được khai hỏi, kèm tập dòng nó nhận
 (`assigned_to_me`, `whole_unit`, `child_units`, `shared_with_unit`) và nhãn của số đo, chiều lọc; không có tên bảng,
-cột hay vai trò. Chưa có đường nào trả lời câu hỏi theo lớp này.
+cột hay vai trò.
+
+Đặt `ASSISTANT_DATA_MODE=intents` trong `.env` rồi `make up` thì `/data-questions` trả lời theo lớp này: mô hình chỉ dịch
+câu hỏi thành ý định, bộ luật trong mã quyết định và mã dựng câu truy vấn, chạy bằng token người hỏi với vai trò luật
+đã chọn. Mặc định (`graphql`) vẫn như trên. Ở chế độ này phản hồi thêm `answer` (câu theo mẫu, dòng phạm vi đứng đầu),
+`scope`, `decision` (`kind`: `answer`, `K1` hỏi lại, `K2` ngoài phạm vi tài khoản, `K3` chưa hỗ trợ; `codes`: mã luật
+của ADR 0084; `choices`: nút hỏi lại, mỗi nút một `pin`; `askable` với K3) và `evidence` (thực thể, tập dòng, số đo,
+điều kiện lọc). Từ chối của bộ luật có `refused_by` là `rules` và `reason` là một trong ba lời cố định. Gửi lại câu hỏi
+kèm `pin` của nút đã bấm là hỏi lại với lựa chọn đó; bộ luật vẫn xét quyền. Mô hình trả sai dạng là K3, không phải 502.
+Dòng trả về lệch tenant của token, hay Hasura từ chối câu đã dựng, là 502 và không hiện dòng nào. Dòng nhật ký ghi
+thêm `intent`, `rule_codes` và `decision`, kể cả khi từ chối vì quyền.
 
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/semantics \

@@ -14,6 +14,7 @@ from pg8000.exceptions import DatabaseError, InterfaceError
 from app import draft_journal, journal
 from app.draft_schemas import DraftFile, DraftProblem, PackageDraft
 from app.errors import Denied
+from app.intent_flow import Progress as IntentProgress
 from app.schemas import (
     Answer,
     Citation,
@@ -299,4 +300,29 @@ def test_failed_package_draft_keeps_the_turns_so_far(monkeypatch):
         "Mô hình trả sai dạng.",
         [],
         1,
+    )
+
+
+def test_intent_question_stores_intent_codes_and_decision_not_rows(monkeypatch):
+    connection = FakeConnection()
+    monkeypatch.setattr(journal, "_connect", lambda: connection)
+    request = DataQuestion(question="Liệt kê tất cả cơ sở", app="facilities-commune", item="ask-data")
+    refused = DataAnswer(outcome="refused", reason="K2", query="", tables=[], refused_by="rules")
+    progress = IntentProgress(
+        intent={"entity": "facilities", "rowset": "whole_unit"}, codes=["R1"], decision="K2"
+    )
+    journal.record_intent_question(USER_A, request, 9, refused, progress)
+    params = connection.runs[2][1]
+    assert json.loads(params["intent"]) == progress.intent
+    assert (params["rule_codes"], params["decision"], params["outcome"]) == (["R1"], "K2", "refused")
+    # Luật từ chối trước khi dựng câu: không có câu truy vấn, cột vẫn hợp ràng buộc "có mô hình hay có câu".
+    assert (params["query"], params["row_count"], params["model"]) == (None, None, journal.settings.model)
+    failed = IntentProgress(intent=None, codes=["A1", "E1"], decision="answer", query="query { x }")
+    journal.record_intent_question(USER_A, request, 9, None, failed, "lỗi")
+    params = connection.runs[-2][1]
+    assert (params["outcome"], params["query"], params["intent"], params["attempts"]) == (
+        "failed",
+        "query { x }",
+        None,
+        None,
     )

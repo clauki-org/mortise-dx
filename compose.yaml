@@ -690,6 +690,11 @@ services:
       # Mức log của dịch vụ: INFO ghi một dòng mỗi lời gọi mô hình (nhà cung cấp, số token, lý do dừng, thời gian),
       # không kèm nội dung; DEBUG thêm lý do mô hình tự ghi khi viết câu truy vấn, chỉ để gỡ lỗi.
       ASSISTANT_LOG_LEVEL: ${ASSISTANT_LOG_LEVEL:-INFO}
+      # Hỏi dữ liệu gõ tự do: `graphql` (mặc định) cho mô hình viết câu GraphQL (ADR 0034); `intents` cho mô hình chỉ
+      # dịch câu hỏi thành ý định, mã xét luật và dựng câu (ADR 0084). ASSISTANT_INTENT_TWICE=on bật luật T1: dịch
+      # hai lần, lệch nhau thì hỏi lại.
+      ASSISTANT_DATA_MODE: ${ASSISTANT_DATA_MODE:-graphql}
+      ASSISTANT_INTENT_TWICE: ${ASSISTANT_INTENT_TWICE:-off}
       # Bản mô tả, ví dụ và schema của thành phần để soạn và kiểm bản nháp cấu hình gói (ADR 0071); gắn chỉ đọc để
       # dịch vụ đọc đúng hợp đồng của bản đang chạy, không giữ bản chép riêng trong image.
       ASSISTANT_CONTRACTS_DIR: /srv/contracts

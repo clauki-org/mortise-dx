@@ -91,10 +91,18 @@ không có thực thể nào như vậy không có trong kết quả.
 
 **Mô hình chỉ dịch.** Dịch vụ sinh một JSON Schema đóng cho ý định từ mọi thực thể của gói
 (`platform/services/assistant/app/semantic_view.py`): `kind` (`data`, `unclear`, thêm `documents`, `both` khi mục trợ
-lý hỏi cả văn bản), `entity`, `form` (`list`, `value`), `measure`, `filters` (chiều và giá trị), `rowset` (bốn tập dòng
-hay `unknown`) và `units` (tên đơn vị chép nguyên chữ từ câu hỏi). Schema không lọc theo vai trò: lọc trước thì câu hỏi
-về thực thể người hỏi không có bị dịch sang thực thể gần nhất mà họ có, và câu trả lời sai phạm vi mà không ai báo.
-Mô hình không thấy tên bảng, cột, vai trò hay dòng dữ liệu ở bước này.
+lý hỏi cả văn bản), `entity`, `form` (`list`, `value`), `measure`, `filters` (chiều và giá trị), `time` (trường thời
+gian, `from`, `to` dạng `YYYY-MM-DD`, cả ba null khi không hỏi theo thời gian), `rowset` (bốn tập dòng hay `unknown`) và
+`units` (tên đơn vị chép nguyên chữ từ câu hỏi). Schema không lọc theo vai trò: lọc trước thì câu hỏi về thực thể người
+hỏi không có bị dịch sang thực thể gần nhất mà họ có, và câu trả lời sai phạm vi mà không ai báo. Mô hình không thấy tên
+bảng, cột, vai trò hay dòng dữ liệu ở bước này.
+
+Trường có thể trống ghi cả `type` dạng mảng có `"null"` lẫn `enum` có `null`: tài liệu chế độ `strict` của API tương
+thích OpenAI ghi trường trống bằng `type` dạng mảng; `format` của Ollama nhận dạng này hay không chưa thử với mô hình
+thật. Bản gửi API tương thích
+OpenAI bỏ `minLength`, `maxLength` (không có trong phần chế độ `strict` hỗ trợ); Ollama nhận bản đầy đủ. Dù nhà cung cấp
+ràng buộc gì khi sinh, mã kiểm lại ý định trên schema đầy đủ (luật V1), nên không quyết định nào dựa vào việc nhà cung
+cấp kiểm đúng.
 
 **Bộ luật trong mã**, theo thứ tự, dừng ở luật đầu tiên khớp; không luật nào đọc dữ liệu ngoài những gì token người
 hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị che:
@@ -117,7 +125,31 @@ hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị ch
 | E3 | Số đo `rows` mà danh sách chạm trần số dòng | Không hiện số đếm; hiện danh sách kèm "còn dòng khác" |
 | E4 | Số đo có `count_column` dưới `min_group_size` | K2 |
 
-So tên ở U1: bỏ dấu, chữ thường, bỏ phần trong ngoặc của tên đơn vị; trùng cả cụm mới tính là trùng. Tên đơn vị trong
+So tên ở U1: bỏ dấu (cả "đ"), chữ thường, bỏ phần trong ngoặc của tên đơn vị; trùng cả cụm mới tính là trùng. Tên
+đơn vị của người hỏi đọc từ `core_tenants` bằng token của họ với vai trò `user`; tên ở chiều `match: unit` đọc từ nguồn
+của thực thể bằng vai trò của người hỏi có ở `rowsets`, chỉ khi ý định có tên không trùng đơn vị của người hỏi. Giá trị
+của chiều `match: unit` phải trùng một tên đọc được như vậy, không thì cũng là U1.
+
+Cách đọc các luật khi làm:
+
+- Mô hình trả sai dạng là V1, tức K3, không phải lỗi 502 như ở các đường khác: ý định là đầu vào của mã.
+- V2 gồm cả giá trị không có trong danh sách `values` của chiều (so như U1 với mã, nhãn và cách gọi khác), giá trị có ký
+  tự điều khiển hay vô hình, chiều lặp lại, `form: list` ở thực thể `aggregate_only`, `form: value` không có số đo, và
+  khoảng thời gian sai.
+- R1 và R2 xét mọi thực thể ứng viên: thực thể mô hình chọn, cộng thực thể khác cùng mã số đo nhận đủ điều kiện lọc
+  (ứng viên của A2). `rowset` là `unknown` mà các ứng viên chỉ phục vụ một tập dòng cho người hỏi thì dùng tập đó.
+- W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun`. Người hỏi đã bấm nút chọn tập
+  dòng (A3) thì không xét W1.
+- Vai trò chạy câu là vai trò đầu tiên theo thứ tự tên có thực thể phục vụ đúng tập dòng; dòng phạm vi ghi tập dòng của
+  vai trò đó và số dòng thật, không ghi tập dòng mô hình dịch ra.
+- E3 cũng áp cho số đo `combine: sum`: cộng trên phần dòng đã đọc là sai số, nên không nói số. E4 so tổng cột đếm khi
+  có `combine: sum`, so từng dòng khi không có.
+- Mã chọn vai trò, thực thể và tập dòng; không trường nào của ý định cho trả lời khi luật không cho, nên mô hình chỉ
+  thêm được lý do để từ chối.
+
+Bước 2 chạy sau biến `ASSISTANT_DATA_MODE=intents`, mặc định `graphql` giữ đường của ADR 0034 tới bước 5; T1 bật bằng
+`ASSISTANT_INTENT_TWICE=on`. Nhật ký câu hỏi có thêm ba cột: `intent` (ý định mô hình dịch), `rule_codes` (các mã đã
+quyết định, gồm cả E1 tới E4) và `decision` (`answer`, `K1`, `K2`, `K3`). Tên đơn vị trong
 dữ liệu mẫu có cả tên tỉnh ("Xã Thanh Đông (Tỉnh Thanh Lam)"), nên U1 là hỏi lại một lần bấm, không phải từ chối.
 
 Người hỏi chỉ thấy ba loại lời, đều là chữ của dịch vụ:
@@ -187,7 +219,6 @@ Cho tới bước 5, mục menu có khối `data` chạy như ADR 0027, 0034.
   bước kiểm so hai bên.
 - Trợ lý soạn bản nháp gói ([ADR 0071](0071-package-config-drafts.md)) đọc `contracts/` nhưng chưa soạn tệp
   `semantics`.
-- Chưa kiểm: `format` của Ollama và `strict` của API tương thích OpenAI có nhận `enum` chứa `null` như schema ý định
-  không.
+- Dạng schema ý định gửi hai nhà cung cấp mới kiểm bằng kiểm thử đơn vị (thân yêu cầu), chưa chạy với mô hình thật.
 - Mọi người đăng nhập đọc được lớp ngữ nghĩa của gói đang bật ở đơn vị mình qua GraphQL: đó là cấu trúc của gói, cùng
   loại với cấu hình mục menu.

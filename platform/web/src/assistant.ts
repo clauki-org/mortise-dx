@@ -27,8 +27,25 @@ export type DataAnswer = {
   // Ba trường dưới null với câu mẫu (không qua mô hình); có giá trị với câu hỏi gõ tự do.
   model: ModelInfo | null;
   attempts: number | null;
-  refused_by: "model" | "guard" | "hasura" | null;
+  refused_by: "model" | "guard" | "hasura" | "rules" | null;
+  // Bốn trường dưới chỉ có giá trị khi dịch vụ chạy ASSISTANT_DATA_MODE=intents (ADR 0084). Dịch vụ luôn gửi
+  // (null ở chế độ khác); để tùy chọn ở đây cho dữ liệu kiểm thử của câu mẫu khỏi phải ghi lại. Giao diện chỉ hiện câu
+  // theo mẫu và lời từ chối; nút hỏi lại và căn cứ là việc của #321.
+  answer?: string | null;
+  scope?: string | null;
+  decision?: IntentDecision | null;
+  evidence?: IntentEvidence | null;
 };
+
+export type Rowset = "assigned_to_me" | "whole_unit" | "child_units" | "shared_with_unit";
+export type IntentPin = { entity: string | null; rowset: Rowset | null; own_unit: boolean };
+export type IntentDecision = {
+  kind: "answer" | "K1" | "K2" | "K3";
+  codes: string[];
+  choices: { label: string; pin: IntentPin }[];
+  askable: string[];
+};
+export type IntentEvidence = { entity: string; rowset: Rowset; measure: string | null; filters: string[] };
 
 export type Citation = {
   document_id: string;
