@@ -38,7 +38,7 @@ def process_texts(process: ET.Element) -> dict[str, dict[str, str]]:
 def texts_of(bpmn: bytes, key: str) -> dict[str, dict[str, str]]:
     """Câu đã khai của quy trình `key` trong BPMN đã deploy; ném ValueError như process_texts."""
     try:
-        # BPMN chỉ vào được Flowable qua bộ cài bằng tài khoản quản trị, như decisions.py.
+        # BPMN không do người dùng gửi, như decisions.py.
         root = ET.fromstring(bpmn)  # noqa: S314
     except ET.ParseError as error:
         raise ValueError(f"BPMN sai cú pháp: {error}") from error

@@ -23,7 +23,8 @@
 #                                      --off-menu nạp mục mà không đưa lên thanh bên, trang chủ
 #   embed                              chỉ tính véc-tơ còn thiếu của mọi đoạn; make assistant-embed gọi, thiếu
 #                                      mô hình thì báo lỗi
-# Chạy lại không tạo bản trùng: tên deployment mang băm của tệp, nên tệp không đổi thì không deploy lại.
+# Chạy lại không tạo bản trùng: tên deployment mang băm của tệp, nên tệp không đổi thì không deploy lại; bản
+# quản trị org lưu bằng trình thiết kế quy trình dựa trên đúng tệp đó cũng được giữ (ADR 0102).
 # BPMN của gói có thể chứa {{tên}}: được thay bằng giá trị trong `settings` của app.yaml, ghi đè lúc cài
 # bằng biến môi trường APP_SETTINGS (make app-install SETTINGS=tên=giá trị), trước khi băm và deploy
 # (ADR 0019).
@@ -116,7 +117,11 @@ def is_latest(name: str, keys: list[str], tenant: str) -> bool:
         latest = flowable("GET", f"/repository/process-definitions?{query}")["data"]
         if not latest:
             return False
-        if flowable("GET", f"/repository/deployments/{latest[0]['deploymentId']}")["name"] != name:
+        current = flowable("GET", f"/repository/deployments/{latest[0]['deploymentId']}")["name"]
+        # Bản quản trị org lưu trên trang "Thiết kế quy trình" mang tên bản của gói nó dựa vào, thêm hậu tố
+        # -org- (ADR 0102): tệp của gói không đổi thì giữ bản của org. Tệp của gói đổi thì tên khác, bộ cài
+        # deploy bản của gói và bản của org không còn là bản mới nhất.
+        if current != name and not re.fullmatch(re.escape(name) + r"-org-[0-9a-f]{12}", current):
             return False
     return True
 
@@ -169,7 +174,7 @@ STEPS_SQL = """
 BEGIN;
 CREATE TEMP TABLE declaration ON COMMIT DROP AS SELECT :'declaration'::jsonb AS d;
 DELETE FROM platform.workflow_steps w USING declaration
-WHERE w.process = d->>'process' AND NOT (d->'steps' ? w.step);
+WHERE w.process = d->>'process' AND NOT (d->'steps' ? w.step) AND NOT w.designed;
 INSERT INTO platform.workflow_steps (tenant_id, process, step, config)
 SELECT t.id, d->>'process', s.key, s.value
 FROM core.tenants t, declaration, jsonb_each(d->'steps') s
@@ -180,7 +185,8 @@ COMMIT;
 
 
 def load_steps(files: list[str]) -> None:
-    # Bước không còn trong tệp bị xóa, để chạy lại sau khi sửa tệp cho kết quả như trên dữ liệu trắng.
+    # Bước không còn trong tệp bị xóa, để chạy lại sau khi sửa tệp cho kết quả như trên dữ liệu trắng; trừ
+    # bước do trình thiết kế quy trình thêm (cột designed, ADR 0102), bản của org hay hồ sơ đang chạy cần nó.
     for path in files:
         declaration = load_yaml(path)
         psql(STEPS_SQL, declaration=json.dumps(declaration))
@@ -591,7 +597,8 @@ def main() -> int:
         "DELETE FROM core.threshold_rules WHERE app = :'app';"
         "DELETE FROM platform.knowledge_passages WHERE app = :'app';"
         "DELETE FROM platform.knowledge_documents WHERE app = :'app';"
-        "DELETE FROM core.step_authorities WHERE app = :'app';"
+        "DELETE FROM core.step_authorities WHERE app = :'app'"
+        " OR process = ANY(string_to_array(:'processes', ','));"
         "DELETE FROM core.cold_sources WHERE app = :'app';"
         "DELETE FROM platform.apps WHERE app = :'app';",
         processes=",".join(processes),

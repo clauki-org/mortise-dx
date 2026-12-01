@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Đọc bảng phân cấp thẩm quyền (core.step_authorities) và quan hệ cha–con (core.tenants) bằng vai trò CSDL
-# workflow_api, chỉ có quyền SELECT trên hai bảng đó (ADR 0028); thêm dòng niêm phong (core.case_seals) và hạn
-# của bước chờ (core.case_deadlines), hai bảng chỉ thêm (ADR 0053); thêm thông báo (core.notifications, ADR
-# 0073). Kết nối mở theo từng lần dùng và chỉ khi cần: lúc khởi tạo quy trình có bước đọc bảng, khi xem số hồ
-# sơ của quy trình đó (ADR 0035), khi người gọi có bước của tenant khác giao cho tenant mình (ADR 0029), với
-# quy trình khai niêm phong hay có bước chờ, và trong lần quét thông báo chạy nền (sweep.py). Nhờ vậy quy
-# trình khác vẫn chạy khi CSDL lỗi, và việc nhập module (make contracts, pytest) không cần CSDL.
+# workflow_api, chỉ đọc hai bảng đó ở đây (ADR 0028; trình thiết kế quy trình thêm dòng gốc qua
+# design_store.py, ADR 0102); thêm dòng niêm phong (core.case_seals) và hạn của bước chờ
+# (core.case_deadlines), hai bảng chỉ thêm (ADR 0053); thêm thông báo (core.notifications, ADR 0073). Kết nối
+# mở theo từng lần dùng và chỉ khi cần: lúc khởi tạo quy trình có bước đọc bảng, khi xem số hồ sơ của quy
+# trình đó (ADR 0035), khi người gọi có bước của tenant khác giao cho tenant mình (ADR 0029), với quy trình
+# khai niêm phong hay có bước chờ, và trong lần quét thông báo chạy nền (sweep.py). Nhờ vậy quy trình khác
+# vẫn chạy khi CSDL lỗi, và việc nhập module (make contracts, pytest) không cần CSDL.
 
 import logging
 from collections.abc import Callable

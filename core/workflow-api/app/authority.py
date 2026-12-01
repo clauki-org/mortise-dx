@@ -69,7 +69,7 @@ def static_groups(bpmn: bytes, key: str) -> frozenset[str]:
 
 def _process(bpmn: bytes, key: str) -> ET.Element:
     try:
-        # BPMN chỉ vào được Flowable qua bộ cài bằng tài khoản quản trị, như decisions.py.
+        # BPMN không do người dùng gửi, như decisions.py.
         root = ET.fromstring(bpmn)  # noqa: S314
     except ET.ParseError as error:
         raise ValueError(f"BPMN sai cú pháp: {error}") from error

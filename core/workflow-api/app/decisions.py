@@ -28,8 +28,9 @@ def decision_variables(bpmn: bytes, key: str) -> frozenset[str]:
     Ném ValueError nếu tệp không đọc được hoặc không có quy trình `key`.
     """
     try:
-        # BPMN chỉ vào được Flowable qua bộ cài bằng tài khoản quản trị (scripts/app-deploy.py), không do
-        # người dùng gửi.
+        # BPMN vào Flowable qua bộ cài bằng tài khoản quản trị (scripts/app-deploy.py) hay do trình thiết kế
+        # quy trình sinh trên máy chủ từ danh sách bước đã kiểm (design_bpmn.py, ADR 0102); không có đường
+        # nào để người dùng gửi XML.
         root = ET.fromstring(bpmn)  # noqa: S314
     except ET.ParseError as error:
         raise ValueError(f"BPMN sai cú pháp: {error}") from error
