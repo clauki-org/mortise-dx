@@ -3,10 +3,11 @@
 //
 // Bật, tắt thông báo đẩy cho trình duyệt đang dùng (ADR 0085): xin quyền hiện thông báo, đăng ký service worker, đăng
 // ký với dịch vụ đẩy của trình duyệt bằng khóa công khai VAPID của bản cài. Mọi lần đăng ký service worker của giao
-// diện đi qua registerWorker(): khi có service worker của PWA, worker đó importScripts("/push-sw.js") và WORKER_URL
-// đổi sang worker đó, phần còn lại giữ nguyên. Trình duyệt chỉ cho dùng Web Push trên HTTPS hay localhost.
+// diện đi qua registerWorker() và dùng chung worker của PWA (public/sw.js, ADR 0090), worker đó nạp phần đẩy bằng
+// importScripts("/push-sw.js"): mỗi phạm vi chỉ có một worker, đăng ký tệp khác ở "/" sẽ thay mất trang mất kết nối.
+// Trình duyệt chỉ cho dùng Web Push trên HTTPS hay localhost.
 
-export const WORKER_URL = "/push-sw.js";
+export const WORKER_URL = "/sw.js";
 
 export type PushSupport = "ok" | "insecure" | "unsupported";
 

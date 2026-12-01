@@ -45,8 +45,8 @@ cài (chưa kiểm). Thương hiệu mặc định trong image không có logo n
 **Service worker chỉ cho trang mất kết nối.** `public/sw.js` lưu đúng một tệp, `offline.html`. Nó chỉ xử lý yêu cầu
 mở trang (`navigate`, GET, cùng origin), đi mạng trước, mạng hỏng mới trả trang đó. Không lưu phản hồi API, dữ liệu
 nghiệp vụ hay tệp tĩnh. `/auth` (Keycloak, cùng origin sau cổng) và `/v1` không đi qua listener, nên chuyển hướng OIDC
-và lỗi của máy chủ tới trình duyệt nguyên vẹn. Tính năng sau cần service worker (ví dụ thông báo đẩy) thêm một dòng
-`importScripts("/sw-<tên>.js")` ở đầu `sw.js`; tệp đó tự gắn listener của mình.
+và lỗi của máy chủ tới trình duyệt nguyên vẹn. Tính năng khác cần service worker thêm một dòng `importScripts(...)` ở
+đầu `sw.js`; tệp đó tự gắn listener của mình. Thông báo đẩy (ADR 0085) nạp `/push-sw.js` theo cách này.
 
 **CSP không đổi.** `manifest-src` theo `default-src 'self'`, `worker-src 'self'` đã cho service worker cùng origin,
 trang mất kết nối chỉ có style trong trang (`style-src 'unsafe-inline'` đã có).

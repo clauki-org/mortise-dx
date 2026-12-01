@@ -75,8 +75,8 @@ thuộc `PUSH_HOSTS` (mặc định FCM, Mozilla, Apple, WNS); không theo chuy�
 
 **Service worker.** `platform/web/public/push-sw.js` chỉ gắn bộ nghe `push` và `notificationclick`, không chiếm
 install, activate hay fetch. Mọi lần đăng ký service worker đi qua `registerWorker()` trong `src/pushClient.ts` với một
-hằng `WORKER_URL`. Một trang chỉ có một service worker cho mỗi phạm vi; khi có worker khác (PWA), worker đó
-`importScripts("/push-sw.js")` và `WORKER_URL` trỏ sang nó.
+hằng `WORKER_URL`, trỏ tới worker của giao diện `/sw.js` (ADR 0090). Một trang chỉ có một service worker cho mỗi
+phạm vi, nên `sw.js` nạp phần đẩy bằng `importScripts("/push-sw.js")` thay vì đăng ký `push-sw.js` riêng.
 
 ## Hệ quả
 

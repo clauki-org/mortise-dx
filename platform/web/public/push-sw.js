@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Phần đẩy của service worker (ADR 0085): hiện thông báo khi dịch vụ đẩy chuyển tin của workflow-api tới, bấm vào thì
-// mở trang /notices/<mã> của ứng dụng. Tệp chỉ gắn hai bộ nghe sự kiện, không chiếm install, activate hay fetch, nên
-// một service worker khác của cùng trang (ví dụ worker của PWA) nạp được bằng importScripts("/push-sw.js") rồi đăng ký
-// worker đó thay cho tệp này (src/pushClient.ts, WORKER_URL). Nội dung tin chỉ có câu và đường dẫn.
+// mở trang /notices/<mã> của ứng dụng. Tệp chỉ gắn hai bộ nghe sự kiện, không chiếm install, activate hay fetch; worker
+// của giao diện (public/sw.js, ADR 0090) nạp nó bằng importScripts, không đăng ký riêng. Nội dung tin chỉ có câu và
+// đường dẫn.
 
 self.addEventListener("push", (event) => {
   let data = {};
