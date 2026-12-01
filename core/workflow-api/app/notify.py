@@ -10,7 +10,7 @@
 
 import logging
 
-from . import db, flowable, history, keycloak
+from . import db, flowable, history, keycloak, mailer, webpush
 from .notice import due_title, ended_title, step_title, task_title
 from .policy import FOUR_EYES, RESERVED_PREFIX
 
@@ -143,4 +143,4 @@ def ended_case(raw: dict) -> list[dict]:
 
 def save(rows: list[dict]) -> None:
     if rows:
-        db.insert_notifications(rows)
+        db.insert_notifications(rows, email=mailer.configured(), push=webpush.configured())

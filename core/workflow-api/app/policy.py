@@ -43,6 +43,9 @@ class Caller:
     methods: frozenset[str] = frozenset()
     # Tài khoản dịch vụ mở quy trình thay cho tenant ghi ở header (ADR 0017), không phải một người.
     service: bool = False
+    # Địa chỉ email từ claim `email` khi claim `email_verified` là true; None nếu không có. Chỉ để gửi thông
+    # báo (ADR 0085), không dùng để phân quyền.
+    email: str | None = None
 
 
 @dataclass(frozen=True)

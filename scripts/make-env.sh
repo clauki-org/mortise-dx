@@ -11,10 +11,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Khóa riêng VAPID cho Web Push (ADR 0085): P-256, PKCS#8 DER, base64url một dòng; workflow-api tự suy ra khóa công khai.
+vapid_key() {
+  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | openssl base64 -A | tr '+/' '-_' |
+    tr -d '='
+}
+
 # value_for TÊN GIÁ_TRỊ_MẪU
 value_for() {
   if [[ "$2" == "change-me" ]]; then
     openssl rand -hex 16
+  elif [[ "$2" == "generate-vapid" ]]; then
+    vapid_key
   elif [[ -n "${!1+set}" ]]; then
     printf '%s' "${!1}"
   else

@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check \
-  model-gen model-check obs-up obs-down obs-check tenant-login
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -23,13 +23,13 @@ env: ## Tạo .env với bí mật ngẫu nhiên (chỉ khi chưa có)
 up: env ## Dựng lõi, áp migration chưa chạy, chờ tới khi mọi dịch vụ sẵn sàng
 	scripts/compose.sh up -d --wait
 
-# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability` để dừng và xóa
-# cả phần giám sát. Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
+# `down` không có profile bỏ sót container và volume của profile chưa bật, nên nêu `observability` và `mail` để dừng
+# và xóa cả phần giám sát và hộp thư demo. Không nêu `ai`: xóa volume `ollama` thì lần sau phải tải lại mô hình.
 down: ## Dừng lõi và giám sát, giữ dữ liệu
-	docker compose --profile observability down
+	docker compose --profile observability --profile mail down
 
 reset: ## Dừng lõi và giám sát, XÓA toàn bộ dữ liệu (trừ mô hình của profile ai)
-	docker compose --profile observability down -v
+	docker compose --profile observability --profile mail down -v
 
 ps: ## Trạng thái các dịch vụ
 	docker compose ps
@@ -134,6 +134,11 @@ obs-check: ## Kiểm giám sát: Grafana, dashboard, đích của Prometheus, s�
 
 obs-down: ## Dừng giám sát, giữ số liệu và log; lõi vẫn chạy
 	docker compose --profile observability rm --stop --force $(OBS_SERVICES)
+
+# Hộp thư giả cho demo (ADR 0085): workflow-api chỉ gửi vào đó khi .env trỏ SMTP_HOST tới mailpit.
+mail-up: env ## Chạy hộp thư demo Mailpit (profile mail) ở http://127.0.0.1:8025; cần SMTP_HOST=mailpit, SMTP_PORT=1025, SMTP_TLS=off trong .env
+	@grep -qx 'SMTP_HOST=mailpit' .env || echo "Lưu ý: .env chưa có SMTP_HOST=mailpit; thư sẽ không vào Mailpit." >&2
+	COMPOSE_PROFILES=mail scripts/compose.sh up -d --wait
 
 device-add: ## Cấp tài khoản MQTT cho thiết bị, in mật khẩu: make device-add TENANT=<tenant> DEVICE=<thiết bị>
 	@scripts/device.sh add "$(TENANT)" "$(DEVICE)"

@@ -67,7 +67,16 @@ def caller_from_claims(claims: dict, tenant: str | None, service_clients: Collec
         tenant=tenants[0],
         roles=frozenset(claims.get("realm_access", {}).get("roles", [])),
         methods=frozenset(claims.get("amr") or []),
+        email=_verified_email(claims),
     )
+
+
+def _verified_email(claims: dict) -> str | None:
+    # Địa chỉ chưa xác minh có thể là của người khác: gửi thông báo tới đó là gửi việc của mình cho người lạ.
+    email = claims.get("email")
+    if claims.get("email_verified") is not True or not isinstance(email, str) or "@" not in email:
+        return None
+    return email
 
 
 def _service(claims: dict, tenant: str | None) -> Caller:

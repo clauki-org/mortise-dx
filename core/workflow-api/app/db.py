@@ -114,16 +114,32 @@ def insert_deadlines(rows: list[dict[str, str]]) -> None:
     _write([(INSERT_DEADLINE, row) for row in rows], None, "hạn của bước chờ")
 
 
+# Thêm thông báo và xếp hàng gửi qua email, Web Push trong một câu (ADR 0085): chỉ dòng thật sự được thêm mới
+# được xếp hàng, nên quét lại (khởi động lại, nhiều bản workflow-api) không gửi thư hai lần. Email đi khi
+# người nhận có địa chỉ đã xác minh và chưa tắt; đẩy đi tới mọi trình duyệt người nhận đã bật.
 INSERT_NOTIFICATION = """
-INSERT INTO core.notifications (tenant_id, recipient, kind, process, case_id, task_id, title, event_key)
-VALUES (:tenant, :recipient, :kind, :process, :case, :task, :title, :key)
-ON CONFLICT (event_key) DO NOTHING
+WITH added AS (
+    INSERT INTO core.notifications (tenant_id, recipient, kind, process, case_id, task_id, title, event_key)
+    VALUES (:tenant, :recipient, :kind, :process, :case, :task, :title, :key)
+    ON CONFLICT (event_key) DO NOTHING
+    RETURNING id, tenant_id, recipient
+)
+INSERT INTO core.notification_outbox (notification_id, channel, subscription_id)
+SELECT added.id, 'email', NULL FROM added
+JOIN core.notification_settings s ON s.tenant_id = added.tenant_id AND s.recipient = added.recipient
+WHERE CAST(:email AS boolean) AND s.email_address IS NOT NULL AND coalesce(s.email_enabled, true)
+UNION ALL
+SELECT added.id, 'push', p.id FROM added
+JOIN core.push_subscriptions p ON p.tenant_id = added.tenant_id AND p.recipient = added.recipient
+WHERE CAST(:push AS boolean)
 """
 
 
-def insert_notifications(rows: list[dict[str, str | None]]) -> None:
-    """Thêm thông báo (ADR 0073); dòng có event_key đã ghi thì bỏ qua, nên quét lại không gửi trùng."""
-    _write([(INSERT_NOTIFICATION, row) for row in rows], None, "thông báo")
+def insert_notifications(rows: list[dict[str, str | None]], email: bool = False, push: bool = False) -> None:
+    """Thêm thông báo (ADR 0073); dòng có event_key đã ghi thì bỏ qua, nên quét lại không gửi trùng. `email`,
+    `push`: kênh nào đang cấu hình trên bản cài; kênh tắt thì không xếp hàng."""
+    statements = [(INSERT_NOTIFICATION, {**row, "email": email, "push": push}) for row in rows]
+    _write(statements, None, "thông báo")
 
 
 @_tracer.start_as_current_span(

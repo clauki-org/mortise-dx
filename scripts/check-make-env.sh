@@ -25,6 +25,9 @@ while IFS='=' read -r key value; do
   got=$(sed -n "s/^$key=//p" "$work/.env")
   if [[ "$value" == change-me ]]; then
     [[ "$got" =~ ^[0-9a-f]{32}$ ]] || { echo "make-env: bí mật $key không được sinh mới ('$got')" >&2; fail=1; }
+  elif [[ "$value" == generate-vapid ]]; then
+    # Khóa P-256 PKCS#8 DER 121 hay 138 byte tùy bản OpenSSL có kèm khóa công khai hay không.
+    [[ "$got" =~ ^[A-Za-z0-9_-]{160,190}$ ]] || { echo "make-env: khóa VAPID $key không được sinh mới" >&2; fail=1; }
   elif [[ "$got" != "from-env-$key" ]]; then
     echo "make-env: $key không nhận giá trị từ môi trường ('$got')" >&2
     fail=1
