@@ -9,6 +9,7 @@
 
 import { Alert, Button, Group, List, Paper, Stack, Text } from "@mantine/core";
 import { useState } from "react";
+import { Link } from "react-router";
 import { useClient } from "urql";
 import { useOrgAdmin } from "./AppsPage";
 import { refusalText } from "./apps";
@@ -24,7 +25,7 @@ import {
 } from "./EditSections";
 import { addChanges, type Change, changeKey, draftOverrides, EDIT_CONTEXT, mutationOf, saveOrder } from "./editDraft";
 import { ownOverrides } from "./editModel";
-import { findItem, type MenuItem } from "./menu";
+import { findItem, itemPath, type MenuItem } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 
 type Draft = { changes: Change[]; history: Change[][] };
@@ -186,6 +187,11 @@ export function EditMode({ app, item }: { app: string; item: string }) {
   return (
     <>
       <Group justify="flex-end" mb="sm">
+        {entry.component === "form" && (
+          <Button component={Link} to={`${itemPath(entry)}/design`} variant="default">
+            Thiết kế biểu mẫu
+          </Button>
+        )}
         <Button variant={editing ? "filled" : "default"} aria-pressed={editing} onClick={toggle}>
           {editing && draft.changes.length > 0 ? "Bỏ thay đổi và thoát chỉnh sửa" : "Chỉnh sửa"}
         </Button>

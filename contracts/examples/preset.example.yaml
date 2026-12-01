@@ -16,6 +16,11 @@ overrides:
     - { app: supplies-commune, item: stores, kind: variant, value: cards }
     - { app: supplies-commune, item: stores, kind: block, target: receipts, value: true }
     - { app: supplies-commune, item: dashboard, kind: threshold, target: stock.low, value: { warn_when: { lt: 10 } } }
+    - { app: supplies-commune, item: item, kind: section, target: code, value: Thông tin chung }
+    - { app: supplies-commune, item: item, kind: width, target: unit, value: half }
+    - { app: supplies-commune, item: item, kind: widget, target: kind, value: radio }
+    - { app: supplies-commune, item: item, kind: help, target: custom.supplier, value: Tên in trên hóa đơn. }
+    - { app: supplies-commune, item: item, kind: required, target: custom.supplier, value: true }
 custom_fields:
   vi-du:
     - { app: supplies-commune, source: app_supplies_commune_items, code: supplier, label: Nhà cung cấp, kind: text }

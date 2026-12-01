@@ -3,7 +3,7 @@
 #
 # Bản mô tả thành phần biểu mẫu nhập liệu theo contracts/component.schema.json; `make check-fast` kiểm tệp này.
 # Mã của thành phần ở platform/web/src/ (FormPanel.tsx, FormFields.tsx, SourceChoice.tsx, formConfig.ts, formInsert.ts,
-# formUpdate.ts; hộp thoại mở từ danh mục ở CatalogForm.tsx); luật cấu hình theo gói ở scripts/check-form-config.py. Đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
+# formUpdate.ts; hộp thoại mở từ danh mục ở CatalogForm.tsx; trình thiết kế ở FormDesigner.tsx); luật cấu hình theo gói ở scripts/check-form-config.py. Đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
 
 component: form
 summary: Biểu mẫu nhập liệu theo cấu hình của gói; gửi thì khởi tạo một quy trình của gói, thêm một dòng vào một bảng của gói, hoặc sửa một dòng mở từ danh mục, bằng token của người dùng.
@@ -18,7 +18,12 @@ capabilities:
     danh sách trống thì hiện chữ empty của gói (ADR 0069).
   - Danh sách source dài hơn limit (mặc định 200, trần 500) thì chỉ hiện limit mục đầu và báo ra.
   - help của trường hiện thành một dòng gợi ý dưới nhãn, gắn vào ô nhập bằng aria-describedby, ở mọi kiểu trường (ADR 0050).
-  - Các trường xếp một cột, rộng tối đa 640px.
+  - Các trường xếp một cột, rộng tối đa 640px. Trường có section liền nhau cùng tên vào một khung có tiêu đề; hai trường
+    width half liền nhau đứng chung một dòng trên màn hình rộng, xếp chồng trên điện thoại (ADR 0096).
+  - widget đổi kiểu ô, text hay textarea với string (thắng multiline), select hay radio với choice có choices.
+  - custom_fields đổi nhãn, gợi ý, phần, độ rộng, kiểu ô, thêm bắt buộc, ẩn và vị trí của ô trường tùy chỉnh trên biểu
+    mẫu thêm dòng; trường bắt buộc theo định nghĩa không ẩn được. Quản trị org đặt các khóa này và các khóa trên bằng
+    trình thiết kế biểu mẫu, lưu ở lớp ghi đè (ADR 0060, ADR 0096).
   - Kiểm dữ liệu ở trình duyệt theo các luật trên, lỗi hiện cạnh từng ô bằng tiếng Việt; máy chủ vẫn là nơi quyết định.
   - submit.process khởi tạo quy trình của gói với biến là các trường đã điền (trường trống không gửi) kèm Idempotency-Key; bấm đúp hay gửi lại cùng dữ liệu chỉ tạo một hồ sơ, đổi dữ liệu rồi gửi là hồ sơ mới.
   - submit.insert thêm một dòng vào bảng của gói, tên trường là tên cột; tenant_id do quyền Hasura của gói đặt từ token, không gửi từ trình duyệt, và không cột nào gắn với tenant được làm trường; lỗi ràng buộc và quyền của Hasura được báo bằng tiếng Việt kèm cách sửa; thiếu cột bắt buộc mà biểu mẫu không có ô thì lời báo nêu tên cột và báo người quản trị thêm trường, vì người gửi không tự sửa được.

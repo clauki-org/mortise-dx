@@ -35,7 +35,7 @@ Chọn cách thứ ba.
   - Gói khai báo không tự viết được trigger (ADR 0022), nên nền tảng cung cấp hàm này, như `core.audit_attach`.
   - Phần down gọi `platform.custom_fields_detach(...)`: xóa định nghĩa của bảng (có nhật ký), trigger và cột.
   - Gói thêm `custom` vào cột select, insert, update ở `hasura/tables.yaml`.
-  - Đã bật: cơ sở và phòng của `facilities-commune`, vật tư của `supplies-commune`.
+  - Đã bật: cơ sở và phòng của `facilities-commune`, vật tư của `supplies-commune`, thư mục của `drive` (ADR 0096).
 - **Định nghĩa ở `platform.custom_fields`**, một bộ cho mỗi tenant gốc, áp cho mọi tenant con.
   - Cột: tenant gốc, gói, bảng, mã, nhãn, kiểu (`text`, `number`, `date`, `choice`), danh sách lựa chọn (mảng chuỗi,
     chỉ với `choice`), bắt buộc.

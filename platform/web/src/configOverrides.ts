@@ -7,7 +7,19 @@
 // configEffective.ts. Đích nào nhận loại nào phải khớp platform.config_override_target_problem() trong migration
 // 20261127233000_config_overrides.sql: CSDL chặn khi ghi, hàm này bỏ qua khi đọc (gói lên bản mới có thể bỏ một trường).
 
-export const OVERRIDE_KINDS = ["label", "hidden", "order", "variant", "block", "threshold"] as const;
+export const OVERRIDE_KINDS = [
+  "label",
+  "hidden",
+  "order",
+  "variant",
+  "block",
+  "threshold",
+  "section",
+  "width",
+  "required",
+  "help",
+  "widget",
+] as const;
 export type OverrideKind = (typeof OVERRIDE_KINDS)[number];
 
 /** Đích "chính mục menu": nhãn, ẩn, thứ tự trên menu, và kiểu của mục khi cấu hình gốc có khóa variant. */
@@ -16,6 +28,24 @@ export const ITEM_TARGET = "";
 export type Override = { kind: OverrideKind; target: string; value: unknown };
 /** Một dòng của view platform_config_overrides_by_tenant. */
 export type ItemOverride = Override & { app: string; item: string };
+
+/** Loại chỉ áp cho trường của biểu mẫu (trình thiết kế biểu mẫu, ADR 0096). */
+export const FORM_KINDS = ["section", "width", "required", "help", "widget"] as const;
+const FORM_FIELD_KINDS: OverrideKind[] = ["label", "hidden", "order", ...FORM_KINDS];
+
+/** Đích của trường tùy chỉnh (ADR 0059) trên biểu mẫu: `custom.<mã>`, không trùng được tên cột nào của gói. */
+export const CUSTOM_TARGET = "custom.";
+const CUSTOM_CODE = /^[a-z][a-z0-9_]{0,39}$/;
+
+/**
+ * Kiểu ô chọn được cho một kiểu trường; danh sách rỗng là chỉ có ô mặc định. Khớp nhánh widget của
+ * platform.config_override_form_problem() trong migration 20261206160000_form_designer_overrides.sql.
+ */
+export function widgetsFor(type: unknown, hasSource: boolean): string[] {
+  if (type === "string") return ["text", "textarea"];
+  if (type === "choice" && !hasSource) return ["select", "radio"];
+  return [];
+}
 
 export type Merged = { config: unknown; ignored: string[] };
 
@@ -63,6 +93,13 @@ export function overrideTargets(component: string, config: unknown, kind: Overri
       targets.push(name);
     }
   }
+  if (component === "form" && (FORM_KINDS as readonly string[]).includes(kind)) {
+    for (const field of fields) {
+      if (kind === "required" && (field.required === true || field.type === "boolean")) continue;
+      if (kind === "widget" && widgetsFor(field.type, isObject(field.source)).length === 0) continue;
+      targets.push(String(field.name));
+    }
+  }
   if (component === "dashboard") {
     const panels = list(base.panels);
     if (kind === "label" || kind === "hidden" || kind === "order") targets.push(...panels.map((p) => String(p.id)));
@@ -85,6 +122,11 @@ export function valueFits(kind: OverrideKind, value: unknown): boolean {
   if (kind === "hidden" || kind === "block") return typeof value === "boolean";
   if (kind === "order") return Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 9999;
   if (kind === "variant") return typeof value === "string" && VARIANT.test(value);
+  if (kind === "section" || kind === "help")
+    return typeof value === "string" && value.trim() !== "" && value.length <= 200;
+  if (kind === "width") return value === "full" || value === "half";
+  if (kind === "required") return value === true;
+  if (kind === "widget") return value === "text" || value === "textarea" || value === "select" || value === "radio";
   return (
     isObject(value) &&
     Object.keys(value).length > 0 &&
@@ -155,19 +197,67 @@ function mergeCatalog(config: Json, overrides: Override[], ignore: (o: Override,
   return merged;
 }
 
+/** Phần chỉnh đổi một thuộc tính của trường gói: nhãn, gợi ý, phần, độ rộng, bắt buộc, kiểu ô. */
+function applyFieldLook(field: Json, override: Override, ignore: (o: Override, why: string) => void) {
+  const { kind, value } = override;
+  if (kind === "required" && field.type === "boolean") ignore(override, "ô đánh dấu không đặt bắt buộc được");
+  else if (kind === "required") field.required = true;
+  else if (kind === "widget" && !widgetsFor(field.type, isObject(field.source)).includes(value as string))
+    ignore(override, "kiểu ô không hợp với kiểu trường");
+  else field[kind] = value;
+}
+
+/**
+ * Phần chỉnh trên trường tùy chỉnh gom vào `custom_fields` của cấu hình (contracts/form.schema.json): định nghĩa chỉ
+ * đến lúc vẽ (withInputs() trong customFields.ts), nên ở đây chưa biết trường có còn không.
+ */
+function applyCustomLook(custom: Record<string, Json>, override: Override, ignore: (o: Override, why: string) => void) {
+  const code = override.target.slice(CUSTOM_TARGET.length);
+  if (!CUSTOM_CODE.test(code)) return ignore(override, "mã trường tùy chỉnh sai dạng");
+  // Thứ tự đi qua orderForm(); hiện (hidden false) là mặc định của trường tùy chỉnh.
+  const plain = override.kind === "order" || (override.kind === "hidden" && override.value === false);
+  custom[code] = plain ? { ...custom[code] } : { ...custom[code], [override.kind]: override.value };
+}
+
+/**
+ * Thứ tự chung của trường gói và trường tùy chỉnh có phần chỉnh order. Trường tùy chỉnh nhận `position`: chỉ số của nó
+ * trong danh sách chung, để withInputs() chèn đúng chỗ khi đã có định nghĩa.
+ */
+function orderForm(fields: Json[], custom: Record<string, Json>, keys: Map<string, number>): Json[] {
+  const placed = Object.entries(custom)
+    .filter(([code, look]) => keys.has(`${CUSTOM_TARGET}${code}`) && look.hidden !== true)
+    .map(([code]) => `${CUSTOM_TARGET}${code}`);
+  const names = ordered([...fields.map((field) => String(field.name)), ...placed], (name) => name, keys);
+  names.forEach((name, position) => {
+    const look = name.startsWith(CUSTOM_TARGET) ? custom[name.slice(CUSTOM_TARGET.length)] : undefined;
+    if (look) look.position = position;
+  });
+  return names.flatMap((name) => fields.filter((field) => field.name === name));
+}
+
 function mergeForm(config: Json, overrides: Override[], ignore: (o: Override, why: string) => void): Json {
   let fields = list(config.fields).map((field) => ({ ...field }));
+  const declared = isObject(config.custom_fields) ? config.custom_fields : {};
+  const custom: Record<string, Json> = Object.fromEntries(
+    Object.entries(declared).map(([code, look]) => [code, isObject(look) ? { ...look } : {}]),
+  );
   const keys = new Map<string, number>();
-  for (const override of overrides) {
+  // Bắt buộc trước ẩn: trường vừa thành bắt buộc thì không ẩn được, như trigger của CSDL.
+  const rank = (o: Override) => (o.kind === "required" ? 0 : o.kind === "hidden" ? 2 : 1);
+  for (const override of [...overrides].sort((a, b) => rank(a) - rank(b))) {
     const field = named(fields, "name", override.target);
-    if (!field) ignore(override, "không có trường này");
-    else if (override.kind === "label") field.label = override.value;
-    else if (override.kind === "order") keys.set(override.target, override.value as number);
+    if (override.kind === "order") keys.set(override.target, override.value as number);
+    if (override.target.startsWith(CUSTOM_TARGET)) applyCustomLook(custom, override, ignore);
+    else if (!field) ignore(override, "không có trường này");
+    else if (override.kind === "order") continue;
+    else if (override.kind !== "hidden") applyFieldLook(field, override, ignore);
     // Ẩn trường bắt buộc thì biểu mẫu không bao giờ gửi được.
     else if (override.value === true && field.required === true) ignore(override, "trường bắt buộc không ẩn được");
     else if (override.value === true) fields = fields.filter((entry) => entry !== field);
   }
-  return { ...config, fields: ordered(fields, (field) => String(field.name), keys) };
+  const merged: Json = { ...config, fields: orderForm(fields, custom, keys) };
+  if (Object.keys(custom).length > 0) merged.custom_fields = custom;
+  return merged;
 }
 
 function mergeDashboard(config: Json, overrides: Override[], ignore: (o: Override, why: string) => void): Json {
@@ -241,7 +331,7 @@ export function mergeConfig(component: string, base: unknown, overrides: Overrid
   const rest = inConfig.filter((o) => !forBlocks.includes(o));
   const accepts: Record<string, OverrideKind[]> = {
     catalog: ["label", "hidden", "order"],
-    form: ["label", "hidden", "order"],
+    form: FORM_FIELD_KINDS,
     dashboard: ["label", "hidden", "order", "threshold"],
   };
   const fit = rest.filter((override) => {

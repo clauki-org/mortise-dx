@@ -102,9 +102,11 @@
       "properties": {
         "app": { "description": "Gói trong packages, hay core cho mục mẫu của lõi (scripts/core-menu.yaml)", "$ref": "#/$defs/slug" },
         "item": { "description": "id của mục menu hay khối trong app.yaml của gói", "$ref": "#/$defs/slug" },
-        "kind": { "enum": ["label", "hidden", "order", "variant", "block", "threshold"] },
+        "kind": {
+          "enum": ["label", "hidden", "order", "variant", "block", "threshold", "section", "width", "required", "help", "widget"]
+        },
         "target": {
-          "description": "Tên trường, cột hay khối trong cấu hình gốc; bỏ trống là chính mục menu",
+          "description": "Tên trường, cột hay khối trong cấu hình gốc, hay custom.<mã> cho trường tùy chỉnh trên biểu mẫu; bỏ trống là chính mục menu",
           "type": "string",
           "minLength": 1,
           "maxLength": 200
@@ -131,6 +133,22 @@
         {
           "if": { "properties": { "kind": { "const": "threshold" } } },
           "then": { "properties": { "value": { "$ref": "#/$defs/threshold" } } }
+        },
+        {
+          "if": { "properties": { "kind": { "enum": ["section", "help"] } } },
+          "then": { "properties": { "value": { "type": "string", "pattern": "\\S", "maxLength": 200 } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "width" } } },
+          "then": { "properties": { "value": { "enum": ["full", "half"] } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "required" } } },
+          "then": { "properties": { "value": { "const": true } } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "widget" } } },
+          "then": { "properties": { "value": { "enum": ["text", "textarea", "select", "radio"] } } }
         }
       ]
     },

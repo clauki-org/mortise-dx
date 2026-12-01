@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { mergeConfig, overrideTargets } from "../platform/web/src/configOverrides.ts";
 
-const KINDS = ["label", "hidden", "order", "threshold"];
+const KINDS = ["label", "hidden", "order", "threshold", "section", "width", "required", "help", "widget"];
 
 // Giá trị hợp lệ cho từng loại, chọn để kết quả vẫn qua bộ kiểm của thành phần: ẩn mọi đích trừ đích đầu (danh sách
 // cần một cột, bảng điều hành cần một khối), đảo thứ tự nhưng giữ khối chính đứng đầu, không đảo biểu mẫu có trường
@@ -37,6 +37,12 @@ function generate(component, config, kind) {
   }
   if (kind === "order") return orders(component, config, targets);
   if (kind === "threshold") return targets.map((target) => ({ kind, target, value: shifted(config, target) }));
+  // Trình thiết kế biểu mẫu (ADR 0096): hai phần xen nhau, nửa dòng, bắt buộc, gợi ý, kiểu ô khác ô mặc định.
+  if (kind === "section") return targets.map((target, index) => ({ kind, target, value: `Phần ${(index % 2) + 1}` }));
+  if (kind === "width") return targets.map((target) => ({ kind, target, value: "half" }));
+  if (kind === "required") return targets.map((target) => ({ kind, target, value: true }));
+  if (kind === "help") return targets.map((target) => ({ kind, target, value: "Gợi ý đã chỉnh" }));
+  if (kind === "widget") return targets.map((target) => ({ kind, target, value: otherWidget(config, target) }));
   return [];
 }
 
@@ -49,6 +55,12 @@ function orders(component, config, targets) {
     target,
     value: index < pinned ? index : pinned + targets.length - 1 - index,
   }));
+}
+
+function otherWidget(config, target) {
+  const field = config.fields.find((entry) => entry.name === target);
+  if (field.type === "choice") return "radio";
+  return field.multiline ? "text" : "textarea";
 }
 
 function shifted(config, target) {

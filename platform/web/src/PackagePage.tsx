@@ -23,6 +23,7 @@ import { DashboardPanel } from "./DashboardPanel";
 import type { DashboardConfig } from "./dashboardConfig";
 import { EditMode } from "./EditMode";
 import { NotFound } from "./Errors";
+import { FormDesigner } from "./FormDesigner";
 import { FormPanel } from "./FormPanel";
 import type { FormConfig } from "./formConfig";
 import { MapPanel } from "./MapPanel";
@@ -106,7 +107,7 @@ export const COMPONENTS = new Map<string, Render>([
 ]);
 
 export function PackagePage() {
-  const { app = "", item = "" } = useParams();
+  const { app = "", item = "", "*": rest = "" } = useParams();
   const { items, loaded, fetching, error } = usePackageMenu();
   // Chờ menu tải xong mới kết luận không có trang: mở thẳng đường dẫn của một mục (từ dấu trang hay tin nhắn) thì
   // lúc đầu menu còn rỗng.
@@ -125,6 +126,8 @@ export function PackagePage() {
     );
   }
   const basePath = itemPath(entry);
+  // Trình thiết kế của biểu mẫu (ADR 0096) nằm dưới đường dẫn của mục; biểu mẫu không đọc phần sau đường dẫn.
+  if (entry.component === "form" && rest === "design") return <FormDesigner key={basePath} app={app} item={item} />;
   // key theo mục: chuyển sang mục khác thì thành phần và bản nháp của chế độ Chỉnh sửa bắt đầu lại, không giữ trạng
   // thái của mục cũ.
   return (

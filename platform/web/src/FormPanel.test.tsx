@@ -124,4 +124,17 @@ describe("FormPanel", () => {
       expect(html.split(field.help).length - 1, field.name).toBe(1);
     }
   });
+
+  it("vẽ phần thành khung có tiêu đề và mọi trường vẫn có ô (ADR 0096)", () => {
+    const fields: FormConfig["fields"] = [
+      { name: "title", label: "Tên yêu cầu", type: "string", section: "Chung", width: "half" },
+      { name: "code", label: "Mã", type: "string", section: "Chung", width: "half" },
+      { name: "kind", label: "Loại", type: "choice", choices: [{ value: "a", label: "Loại A" }], widget: "radio" },
+    ];
+    const html = render(["user"], { ...config, role: undefined, fields });
+    expect(html).toMatch(/<fieldset[^>]*>.*<legend[^>]*>Chung<\/legend>/s);
+    expect(html).toContain('id="root_title"');
+    expect(html).toContain('id="root_code"');
+    expect(html).toContain('type="radio"');
+  });
 });

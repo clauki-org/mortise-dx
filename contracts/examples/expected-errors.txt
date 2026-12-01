@@ -106,6 +106,7 @@ form.reserved-name.yaml	$.fields[0].name	'initiator' should not be valid under {
 form.source-limit-too-large.yaml	$.fields[0].source.limit	501 is greater than the maximum of 500
 form.two-targets.yaml	$.submit	{'label': 'Gửi', 'process': 'core-approval', 'insert': 'app_x'} is valid under each of {'required': ['insert']}, {'required': ['process']}
 form.unknown-field-type.yaml	$.fields[0].type	'text' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'choice']
+form.widget-on-date.yaml	$.fields[0]	False schema does not allow 'radio'
 service-token-claims.has-tenant.json	$.tenant	['xa-a'] should not be valid under {}
 service-token-claims.user-role.json	$.realm_access.roles	['default-roles-mortise', 'user'] should not be valid under {'contains': {'const': 'user'}}
 threshold-rule.no-threshold.yaml	$	{'id': 'test-level-high', 'title': 'Thiếu ngưỡng', 'entityType': 'Device', 'measurement': 'testLevel', 'holdSeconds': 5, 'process': 'core-approval'} is not valid under any of the given schemas
@@ -160,7 +161,7 @@ welcome-apps.unknown-icon.json	$.apps[0].icon	'IconRocket' is not one of ['build
 preset.app-state-not-boolean.yaml	$.apps['vi-du']['field-ops']	'off-now' is not of type 'boolean'
 preset.choices-on-text-field.yaml	$.custom_fields['vi-du'][0]	{'app': 'supplies-commune', 'source': 'app_supplies_commune_items', 'code': 'grade', 'label': 'Hạng', 'kind': 'text', 'choices': ['A']} should not be valid under {'required': ['choices']}
 preset.label-not-text.yaml	$.overrides['vi-du'][0].value	True is not of type 'string'
-preset.unknown-override-kind.yaml	$.overrides['vi-du'][0].kind	'color' is not one of ['label', 'hidden', 'order', 'variant', 'block', 'threshold']
+preset.unknown-override-kind.yaml	$.overrides['vi-du'][0].kind	'color' is not one of ['label', 'hidden', 'order', 'variant', 'block', 'threshold', 'section', 'width', 'required', 'help', 'widget']
 semantics.aggregate-only-with-columns.yaml	$.entities[0]	{'id': 'groups', 'label': 'Nhóm', 'source': 'app_example_item_groups', 'scope_column': 'tenant_id', 'rowsets': {'user': 'whole_unit'}, 'aggregate_only': True, 'columns': [{'name': 'name', 'label': 'Tên'}], 'measures': [{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'column', 'column': 'item_count'}]} should not be valid under {'required': ['columns']}
 semantics.column-measure-without-column.yaml	$.entities[0].measures[0]	'column' is a required property
 semantics.rows-measure-with-combine.yaml	$.entities[0].measures[0]	{'id': 'item-count', 'label': 'Số đối tượng', 'kind': 'rows', 'combine': 'sum'} should not be valid under {'anyOf': [{'required': ['column']}, {'required': ['combine']}]}

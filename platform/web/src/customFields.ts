@@ -8,7 +8,8 @@
 // hook đọc định nghĩa ở useCustomFields.ts, hộp thoại quản lý ở CustomFieldsDialog.tsx.
 
 import type { Field } from "./catalog";
-import type { FormConfig, FormField, Values } from "./formConfig";
+import { widgetsFor } from "./configOverrides";
+import type { CustomLook, FormConfig, FormField, Values } from "./formConfig";
 
 export const KINDS = ["text", "number", "date", "choice"] as const;
 export type CustomKind = (typeof KINDS)[number];
@@ -146,9 +147,40 @@ export function inputFields(fields: CustomField[], stored?: Values): FormField[]
   });
 }
 
-/** Biểu mẫu của gói thêm ô của trường tùy chỉnh ở cuối; cấu hình gốc không đổi. */
+/** Ô của trường tùy chỉnh sau phần chỉnh của org trên biểu mẫu này (custom_fields, ADR 0096). */
+function looked(input: FormField, look: CustomLook): FormField {
+  const { label, help, section, width, widget, required } = look;
+  const widgets = widgetsFor(input.type, false);
+  return {
+    ...input,
+    ...(label !== undefined ? { label } : {}),
+    ...(help !== undefined ? { help } : {}),
+    ...(section !== undefined ? { section } : {}),
+    ...(width !== undefined ? { width } : {}),
+    ...(widget !== undefined && widgets.includes(widget) ? { widget } : {}),
+    ...(required === true ? { required: true } : {}),
+  };
+}
+
+/**
+ * Biểu mẫu của gói thêm ô của trường tùy chỉnh; cấu hình gốc không đổi. Trường có vị trí do org xếp (position) chèn
+ * vào đúng chỗ, trường còn lại đứng cuối theo lúc tạo. Trường bắt buộc theo định nghĩa luôn hiện dù bị ẩn: CSDL đòi
+ * giá trị của nó.
+ */
 export function withInputs(form: FormConfig, fields: CustomField[], stored?: Values): FormConfig {
-  return fields.length === 0 ? form : { ...form, fields: [...form.fields, ...inputFields(fields, stored)] };
+  if (fields.length === 0) return form;
+  const looks = form.custom_fields ?? {};
+  const inputs = inputFields(fields, stored).flatMap((input, index) => {
+    const field = fields[index] as CustomField;
+    const look = looks[field.code] ?? {};
+    return look.hidden === true && !field.required ? [] : [{ input: looked(input, look), position: look.position }];
+  });
+  const result = [...form.fields];
+  const placed = inputs.filter((entry) => entry.position !== undefined);
+  placed.sort((a, b) => (a.position as number) - (b.position as number));
+  for (const entry of placed) result.splice(Math.min(entry.position as number, result.length), 0, entry.input);
+  result.push(...inputs.filter((entry) => entry.position === undefined).map((entry) => entry.input));
+  return { ...form, fields: result };
 }
 
 /** Giá trị điền sẵn của các ô tùy chỉnh từ `custom` đã lưu. */

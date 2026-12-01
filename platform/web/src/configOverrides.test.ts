@@ -153,6 +153,11 @@ describe("mergeConfig", () => {
       variant: "cards",
       block: true,
       threshold: { warn_when: { lt: 1 } },
+      section: "Phần",
+      width: "half",
+      required: true,
+      help: "Gợi ý",
+      widget: "textarea",
     };
     const configs: [string, unknown][] = [
       ["catalog", catalog],
@@ -236,5 +241,65 @@ describe("applyOverrides", () => {
 
   it("không có phần chỉnh thì trả nguyên menu", () => {
     expect(applyOverrides(items, [], () => {})).toBe(items);
+  });
+});
+
+describe("mergeConfig: trình thiết kế biểu mẫu (ADR 0096)", () => {
+  const formOf = (overrides: Override[]) => merged("form", form, overrides) as FormConfig;
+
+  it("đặt phần, độ rộng, gợi ý, kiểu ô và thêm bắt buộc cho trường gói", () => {
+    const config = formOf([
+      o("section", "code", "Chung"),
+      o("width", "note", "half"),
+      o("help", "note", "Ghi ngắn"),
+      o("widget", "note", "textarea"),
+      o("required", "note", true),
+    ]);
+    expect(config.fields[0]).toMatchObject({ name: "code", section: "Chung" });
+    expect(config.fields[1]).toMatchObject({ width: "half", help: "Ghi ngắn", widget: "textarea", required: true });
+  });
+
+  it("bỏ qua kiểu ô không hợp kiểu trường và bắt buộc trên ô đánh dấu", () => {
+    const withBox: FormConfig = { ...form, fields: [...form.fields, { name: "ok", label: "Đồng ý", type: "boolean" }] };
+    const { config, ignored } = mergeConfig("form", withBox, [
+      o("widget", "group", "radio"),
+      o("required", "ok", true),
+    ]);
+    expect((config as FormConfig).fields.find((f) => f.name === "group")?.widget).toBeUndefined();
+    expect(ignored).toHaveLength(2);
+  });
+
+  it("trường vừa thành bắt buộc thì không ẩn được, dù phần chỉnh ẩn đứng trước", () => {
+    const { config, ignored } = mergeConfig("form", form, [o("hidden", "note", true), o("required", "note", true)]);
+    expect((config as FormConfig).fields.map((f) => f.name)).toContain("note");
+    expect(ignored).toEqual(['hidden "note": trường bắt buộc không ẩn được']);
+  });
+
+  it("gom phần chỉnh của trường tùy chỉnh vào custom_fields, kèm vị trí trong danh sách chung", () => {
+    const config = formOf([
+      o("order", "custom.checked_on", 0),
+      o("order", "code", 1),
+      o("order", "note", 2),
+      o("order", "group", 3),
+      o("order", "item", 4),
+      o("section", "custom.checked_on", "Kiểm tra"),
+      o("required", "custom.checked_on", true),
+      o("hidden", "custom.old", true),
+    ]);
+    expect(config.custom_fields).toEqual({
+      checked_on: { section: "Kiểm tra", required: true, position: 0 },
+      old: { hidden: true },
+    });
+    expect(config.fields.map((f) => f.name)).toEqual(["code", "note", "group", "item"]);
+  });
+
+  it("mã trường tùy chỉnh sai dạng bị bỏ qua", () => {
+    const { ignored } = mergeConfig("form", form, [o("label", "custom.Bad", "X")]);
+    expect(ignored).toEqual(['label "custom.Bad": mã trường tùy chỉnh sai dạng']);
+  });
+
+  it("loại của biểu mẫu không áp cho danh mục", () => {
+    const { ignored } = mergeConfig("catalog", catalog, [o("section", "code", "X")]);
+    expect(ignored).toEqual(['section "code": thành phần catalog không nhận loại này']);
   });
 });
