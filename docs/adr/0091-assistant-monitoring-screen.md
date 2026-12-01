@@ -45,6 +45,8 @@ Các lựa chọn:
 - **Mã lý do là danh sách đóng**, CHECK của bảng chặn giá trị khác, suy từ cấu trúc của kết quả chứ không từ chữ:
   - hỏi văn bản: `no_evidence` (không gọi mô hình), `model_declined`, `unverified`;
   - hỏi dữ liệu: `model_declined`, `guard`, `hasura` theo `refused_by`, hay theo lý do chung của Hasura với câu mẫu;
+    `rules_k1`, `rules_k2`, `rules_k3` theo loại lời từ chối của bộ luật hỏi dữ liệu theo ý định
+    ([ADR 0084](0084-data-assistant-intents.md));
   - bản nháp: `partial` là `answered` kèm `partial_draft`, `invalid` là `refused` kèm `invalid_draft`, `refused` là
     `model_declined`;
   - lỗi phía máy chủ theo mã HTTP: `unexpected` (500), `upstream_error` (502), `unavailable` (503), `timeout` (504).

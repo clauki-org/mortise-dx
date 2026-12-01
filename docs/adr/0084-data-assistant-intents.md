@@ -158,7 +158,9 @@ Cách đọc các luật khi làm:
 
 Bước 2 chạy sau biến `ASSISTANT_DATA_MODE=intents`, mặc định `graphql` giữ đường của ADR 0034 tới bước 5; T1 bật bằng
 `ASSISTANT_INTENT_TWICE=on`. Nhật ký câu hỏi có thêm ba cột: `intent` (ý định mô hình dịch), `rule_codes` (các mã đã
-quyết định, gồm cả E1 tới E5) và `decision` (`answer`, `K1`, `K2`, `K3`).
+quyết định, gồm cả E1 tới E5) và `decision` (`answer`, `K1`, `K2`, `K3`). Dòng giám sát của ADR 0091 ghi lời từ chối của
+bộ luật bằng một mã cho mỗi loại (`rules_k1`, `rules_k2`, `rules_k3`): ba loại cần ba việc khác nhau (người hỏi chọn
+lại, quyền, người viết gói bổ sung lớp ngữ nghĩa).
 
 Người hỏi chỉ thấy ba loại lời, đều là chữ của dịch vụ:
 

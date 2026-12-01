@@ -15,7 +15,7 @@ from app.deps import model
 from app.draft_schemas import PackageDraft
 from app.errors import Denied
 from app.main import app
-from app.schemas import Answer, DataAnswer, ModelInfo
+from app.schemas import Answer, DataAnswer, IntentDecision, ModelInfo
 from tests.passages import PASSAGES, USER_A
 
 # Bản thật của runs.record, lấy trước khi fixture tự động của conftest thay nó.
@@ -31,6 +31,14 @@ def answer(outcome="refused", reason=None, info=None) -> Answer:
 
 def data(outcome="refused", reason="lý do", by=None) -> DataAnswer:
     return DataAnswer(outcome=outcome, reason=reason, query="{ x }", tables=[], refused_by=by)
+
+
+def rules(kind: str) -> DataAnswer:
+    # Lời từ chối của bộ luật (ADR 0084): mã lý do theo loại, không theo chữ của lý do.
+    decision = IntentDecision(kind=kind, codes=["R1"], choices=[], askable=[])
+    return DataAnswer(
+        outcome="refused", reason=PRIVATE, query="", tables=[], refused_by="rules", decision=decision
+    )
 
 
 def draft(outcome: str) -> PackageDraft:
@@ -49,6 +57,9 @@ def draft(outcome: str) -> PackageDraft:
         (data(by="guard"), ("refused", "guard")),
         (data(by="hasura"), ("refused", "hasura")),
         (data(reason=data_run.HASURA_REFUSED), ("refused", "hasura")),
+        (rules("K1"), ("refused", "rules_k1")),
+        (rules("K2"), ("refused", "rules_k2")),
+        (rules("K3"), ("refused", "rules_k3")),
         (data(reason=f"Bảng {PRIVATE} không được hỏi."), ("refused", "guard")),
         (draft("drafted"), ("answered", None)),
         (draft("partial"), ("answered", "partial_draft")),

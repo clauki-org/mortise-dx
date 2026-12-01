@@ -104,6 +104,7 @@ describe("đếm theo ngày", () => {
 describe("nhãn và quyền", () => {
   it("mã lý do có nhãn; mã lạ hiện nguyên; không mã thì null", () => {
     expect(reasonText("no_evidence")).toBe("Không đủ căn cứ trong văn bản");
+    expect(reasonText("rules_k2")).toBe("Ngoài phạm vi tài khoản");
     expect(reasonText("new_code")).toBe("new_code");
     expect(reasonText(null)).toBeNull();
   });
