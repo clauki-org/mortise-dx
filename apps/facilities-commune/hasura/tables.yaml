@@ -186,6 +186,11 @@
         manual_configuration:
           remote_table: { schema: app_facilities_commune, name: facilities }
           column_mapping: { tenant_id: tenant_id, facility_id: id }
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
   select_permissions:
     - role: user
       permission:
@@ -452,4 +457,9 @@
 # bảng facilities nên Hasura áp quyền đọc của bảng ở trên (user chỉ thấy cơ sở được phân công); phiên của token để
 # hàm lọc tenant trước khi Hasura đặt giới hạn số dòng.
 - function: { schema: app_facilities_commune, name: facilities_search }
+  configuration: { session_argument: hasura_session }
+
+# Chữ nhận dạng của tệp đính kèm (ADR 0092, 0093): quan hệ file_text ở trên là lối duy nhất tới platform.file_texts,
+# nên chữ đi theo quyền đọc dòng nối. Hàm tìm do migration 20261208*_document_file_texts.sql sinh, trả dòng nối.
+- function: { schema: app_facilities_commune, name: facility_documents_file_search }
   configuration: { session_argument: hasura_session }

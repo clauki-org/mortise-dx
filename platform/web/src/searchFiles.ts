@@ -1,35 +1,37 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Nhóm "Văn bản" của trang tìm chung (ADR 0093): tìm tên tệp và chữ nhận dạng (platform.file_texts, ADR 0092) bằng hàm
-// platform_file_texts_search, rồi tìm chỗ của từng tệp trong các danh mục người xem thấy trên menu có phần tài liệu
-// đính kèm (detail.documents, ADR 0041). Tệp chỉ hiện khi Hasura cho người xem đọc dòng gắn tệp đó và mọi dòng cha của
-// nó: quyền của gói (thư mục riêng chẳng hạn) quyết định, không phải chỉ tenant. Phần không có React; SearchFiles.tsx vẽ.
+// Nhóm "Văn bản" của trang tìm chung (ADR 0093): tìm tên tệp và chữ nhận dạng (ADR 0092) qua hàm
+// <bảng nối>_file_search của từng phần tài liệu đính kèm (detail.documents, ADR 0041) trong các danh mục người xem thấy
+// trên menu. Hàm trả dòng nối nên Hasura áp quyền đọc của bảng nối: tệp trong thư mục riêng của người khác không ra,
+// kể cả khi gọi thẳng API. Giao diện còn đọc dòng chứa tệp và mọi dòng cha của nó để có đường mở tệp; dòng nào Hasura
+// không trả thì tệp không có chỗ đó. Phần không có React; SearchFiles.tsx vẽ.
 
 import { type CatalogNode, type Child, keyOf } from "./catalog";
 import type { DocumentsConfig } from "./documents";
 import { itemPath, type MenuItem } from "./menu";
 
-/** Một dòng kết quả của hàm tìm, kèm đoạn trích quanh chỗ khớp (null khi chỉ khớp tên hay chưa có chữ). */
+/** Một tệp tìm được, kèm đoạn trích quanh chỗ khớp (null khi chỉ khớp tên hay chưa có chữ). */
 export type FileHit = { file_id: string; name: string; status: string; snippet?: string | null };
 
 /**
- * Xin thừa so với số dòng hiện: tệp không gắn vào dòng nào người xem thấy bị bỏ sau khi tìm, nên lấy đúng 10 thì có
+ * Xin thừa so với số dòng hiện: tệp không gắn vào dòng nào người xem mở được bị bỏ sau khi tìm, nên lấy đúng 10 thì có
  * thể không còn dòng nào dù có tệp khớp mà người xem mở được.
  */
 export const FILE_FETCH = 50;
 
-export const FILE_SEARCH_QUERY =
-  "query($q: String!, $limit: Int!) { rows: platform_file_texts_search(args: { q: $q }, limit: $limit) " +
-  "{ file_id name status } }";
-
 /**
- * Đoạn trích chỉ hỏi cho các tệp được hiện: mỗi đoạn tách mọi trang chữ của tệp, nên hỏi trong câu tìm thì CSDL làm
- * việc đó cho cả FILE_FETCH dòng.
+ * Câu tìm trên một bảng nối: cột tệp, khóa của dòng chứa tệp và tên, trạng thái qua quan hệ file_text. Không đọc
+ * `pages`; đoạn trích hỏi riêng cho các tệp được hiện, vì mỗi đoạn tách mọi trang chữ của tệp.
  */
-export const SNIPPET_QUERY =
-  "query($ids: [uuid!]!, $q: String!) { rows: platform_file_texts(where: { file_id: { _in: $ids } }) " +
-  "{ file_id snippet(args: { q: $q }) } }";
+export const fileSearchQuery = (documents: DocumentsConfig) =>
+  `query($q: String!, $limit: Int!) { rows: ${documents.source}_file_search(args: { q: $q }, limit: $limit) ` +
+  `{ ${documents.file} ${documents.via} file_text { file_id name status } } }`;
+
+/** Đoạn trích của các tệp được hiện, đọc qua cùng bảng nối nên cùng quyền. */
+export const snippetQuery = (documents: DocumentsConfig) =>
+  `query($where: ${documents.source}_bool_exp!, $q: String!) { rows: ${documents.source}(where: $where) ` +
+  "{ file_text { file_id snippet(args: { q: $q }) } } }";
 
 /** Chỗ có phần tài liệu đính kèm: một mục danh mục và các loại đối tượng từ ngoài cùng vào tới loại có `documents`. */
 export type FilePlace = { entry: MenuItem; chain: CatalogNode[]; documents: DocumentsConfig };
@@ -44,14 +46,6 @@ export function filePlaces(items: MenuItem[]): FilePlace[] {
   return items
     .filter((entry) => entry.component === "catalog" && !entry.hidden && entry.config)
     .flatMap((entry) => walk(entry, [entry.config as CatalogNode]));
-}
-
-/** Câu đọc dòng nối có các tệp trong danh sách: chỉ hai cột, tệp và khóa của dòng chứa nó. */
-export function linkQuery(documents: DocumentsConfig): string {
-  return (
-    `query($where: ${documents.source}_bool_exp!) { rows: ${documents.source}(where: $where) ` +
-    `{ ${documents.file} ${documents.via} } }`
-  );
 }
 
 /**
@@ -71,13 +65,12 @@ const text = (value: unknown) => String(value);
 const last = <T>(values: T[]) => values[values.length - 1] as T;
 
 /**
- * Mã tệp -> địa chỉ chi tiết của dòng gắn tệp ở chỗ `place`. Mỗi chặng từ trong ra ngoài là một truy vấn bằng quyền
- * người xem; dòng nào không đọc được thì đường tới tệp đứt và tệp không có địa chỉ ở chỗ này. Khóa giữ nguyên kiểu
- * Hasura trả để gửi lại đúng kiểu.
+ * Mã tệp -> địa chỉ chi tiết của dòng gắn tệp ở chỗ `place`, từ các dòng nối hàm tìm đã trả. Mỗi chặng từ trong ra
+ * ngoài là một truy vấn bằng quyền người xem; dòng nào không đọc được thì đường tới tệp đứt và tệp không có địa chỉ ở
+ * chỗ này. Khóa giữ nguyên kiểu Hasura trả để gửi lại đúng kiểu.
  */
-export async function placePaths(place: FilePlace, ids: string[], fetch: Fetch): Promise<Map<string, string>> {
+export async function placePaths(place: FilePlace, links: Row[], fetch: Fetch): Promise<Map<string, string>> {
   const { file, via } = place.documents;
-  const links = await fetch(linkQuery(place.documents), { where: { [file]: { _in: ids } } });
   // Mã tệp -> khóa của các chặng, từ trong ra ngoài.
   const trails = new Map<string, unknown[]>();
   for (const row of links) {
@@ -108,31 +101,60 @@ export async function placePaths(place: FilePlace, ids: string[], fetch: Fetch):
   return paths;
 }
 
-export type FileResult = FileHit & { path: string; place: string };
+export type FileResult = FileHit & { path: string; place: string; documents: DocumentsConfig };
+
+/** Dòng nối khớp câu tìm của mỗi bảng nối; hai danh mục cùng một bảng nối (ổ đĩa, sổ đăng ký) chỉ tìm một lần. */
+async function searchSources(places: FilePlace[], q: string, fetch: Fetch) {
+  const sources = [...new Map(places.map((place) => [place.documents.source, place.documents])).values()];
+  const results = await Promise.allSettled(
+    sources.map((documents) => fetch(fileSearchQuery(documents), { q, limit: FILE_FETCH })),
+  );
+  const links = new Map<string, Row[]>();
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") links.set((sources[index] as DocumentsConfig).source, result.value);
+  });
+  return links;
+}
+
+/** Tệp tìm được theo thứ tự chỗ trên menu rồi thứ tự của hàm tìm, mỗi tệp một lần. */
+function hitsOf(places: FilePlace[], links: Map<string, Row[]>): FileHit[] {
+  const hits = new Map<string, FileHit>();
+  for (const place of places) {
+    for (const row of links.get(place.documents.source) ?? []) {
+      const found = row.file_text as FileHit | null | undefined;
+      if (found && !hits.has(found.file_id)) hits.set(found.file_id, found);
+    }
+  }
+  return [...hits.values()];
+}
 
 /**
- * Tệp có chỗ người xem mở được, giữ thứ tự của hàm tìm, tối đa `limit`. Chỗ đọc lỗi được trả riêng để giao diện báo,
- * không làm mất các chỗ khác.
+ * Tệp có chỗ người xem mở được, tối đa `limit`. Chỗ đọc lỗi (gói cài từ bản cũ chưa có hàm tìm chẳng hạn) được trả
+ * riêng để giao diện báo, không làm mất các chỗ khác.
  */
 export async function placedFiles(
-  hits: FileHit[],
   places: FilePlace[],
+  q: string,
   fetch: Fetch,
   limit: number,
 ): Promise<{ files: FileResult[]; failed: string[] }> {
-  const ids = hits.map((hit) => hit.file_id);
-  const failed: string[] = [];
-  const found = new Map<string, { path: string; place: string }>();
-  if (ids.length === 0) return { files: [], failed };
-  const results = await Promise.allSettled(places.map((place) => placePaths(place, ids, fetch)));
+  const links = await searchSources(places, q, fetch);
+  const failed = places.filter((place) => !links.has(place.documents.source)).map((place) => place.entry.label);
+  const hits = hitsOf(places, links);
+  const found = new Map<string, { path: string; place: string; documents: DocumentsConfig }>();
+  if (hits.length === 0) return { files: [], failed: [...new Set(failed)] };
+  const usable = places.filter((place) => links.has(place.documents.source));
+  const results = await Promise.allSettled(
+    usable.map((place) => placePaths(place, links.get(place.documents.source) ?? [], fetch)),
+  );
   results.forEach((result, index) => {
-    const place = places[index] as FilePlace;
+    const place = usable[index] as FilePlace;
     if (result.status === "rejected") {
       failed.push(place.entry.label);
       return;
     }
     for (const [id, path] of result.value) {
-      if (!found.has(id)) found.set(id, { path, place: place.entry.label });
+      if (!found.has(id)) found.set(id, { path, place: place.entry.label, documents: place.documents });
     }
   });
   const files = hits.flatMap((hit) => {
@@ -149,9 +171,18 @@ export async function withSnippets(
   fetch: Fetch,
 ): Promise<{ files: FileResult[]; failed: boolean }> {
   if (files.length === 0) return { files, failed: false };
+  const groups = new Map<string, FileResult[]>();
+  for (const file of files) groups.set(file.documents.source, [...(groups.get(file.documents.source) ?? []), file]);
   try {
-    const rows = await fetch(SNIPPET_QUERY, { ids: files.map((file) => file.file_id), q });
-    const snippets = new Map(rows.map((row) => [text(row.file_id), row.snippet]));
+    const snippets = new Map<string, unknown>();
+    for (const group of groups.values()) {
+      const documents = (group[0] as FileResult).documents;
+      const where = { [documents.file]: { _in: group.map((file) => file.file_id) } };
+      for (const row of await fetch(snippetQuery(documents), { where, q })) {
+        const found = row.file_text as { file_id: string; snippet: unknown } | null;
+        if (found) snippets.set(found.file_id, found.snippet);
+      }
+    }
     return {
       files: files.map((file) => {
         const snippet = snippets.get(file.file_id);

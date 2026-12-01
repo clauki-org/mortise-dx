@@ -938,7 +938,7 @@ check "Tệp tải lên sau khi quét có trạng thái clean" \
   "$(curl -s -H "Authorization: Bearer $user_a" "$files/$file_id" | jq -r .status)" clean
 
 # Nhận dạng chữ (ADR 0092): chỉ kiểm khi dịch vụ ocr (profile ocr, `make ocr-up`) đang chạy. Ảnh chữ tiếng Việt vẽ bằng
-# text2image trong chính container ocr, tải lên như mọi tệp; chữ phải được tìm thấy, và tenant khác không đọc được.
+# text2image trong chính container ocr, tải lên như mọi tệp; chữ phải được nhận dạng đúng, và không ai đọc thẳng được.
 if docker compose --profile ocr ps --status running --services 2>/dev/null | grep -qx ocr; then
   ocr_phrase="Quyết định phân cấp quản lý chợ cho xã Thanh Đông"
   # shellcheck disable=SC2016 # $1 là đối số của sh trong container, không phải biến của script này.
@@ -954,23 +954,24 @@ if docker compose --profile ocr ps --status running --services 2>/dev/null | gre
     [[ -z "$ocr_status" || "$ocr_status" == working ]] || break
     sleep 2
   done
-  ocr_read() { # in: có chữ mẫu trong chữ đã nhận dạng mà token đọc được qua GraphQL
-    curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
-      -d "$(jq -n --arg id "$ocr_file" '{query: "query($id: uuid!) { platform_file_texts(where: {file_id: {_eq: $id}}) { pages } }", variables: {id: $id}}')" |
-      jq --arg phrase "$ocr_phrase" '[.data.platform_file_texts[].pages[] | contains($phrase)] | any'
-  }
+  ocr_text=$(sql -c "SELECT platform.file_text_body(pages) FROM platform.file_texts WHERE file_id = '${ocr_file:-00000000-0000-0000-0000-000000000000}'")
   check "Ảnh chữ tiếng Việt được nhận dạng sau khi quét mã độc" "$ocr_status" "done"
-  check "Chữ nhận dạng đọc được qua GraphQL và có đúng câu mẫu" "$(ocr_read "$user_a")" true
-  check "Tenant khác không đọc được chữ nhận dạng" "$(ocr_read "$user_b")" false
-  # Tìm chung trong văn bản (ADR 0093): gõ không dấu tìm ra tệp kèm đoạn trích; tenant khác không tìm ra.
-  ocr_search() { # in: mã tệp và đoạn trích khớp mà token tìm được, "không" nếu không có
-    curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
-      -d "$(jq -n '{query: "query($q: String!) { platform_file_texts_search(args: {q: $q}) { file_id snippet(args: {q: $q}) } }", variables: {q: "quyet dinh phan cap cho"}}')" |
-      jq -r --arg id "$ocr_file" '[.data.platform_file_texts_search[] | select(.file_id == $id)
-        | (.snippet // "" | test("phân cấp")) ] | if length == 0 then "không" else (.[0] | tostring) end'
+  check "Chữ nhận dạng có đúng câu mẫu" "$([[ "$ocr_text" == *"$ocr_phrase"* ]] && echo true)" true
+  # Chữ chỉ đọc qua dòng nối của gói chứa tệp (ADR 0092, bổ sung): đọc thẳng hay tìm thẳng ở gốc bị từ chối, kể cả
+  # người tải lên. Đọc, tìm qua dòng nối và cách ly trong cùng đơn vị kiểm ở smoke của gói drive.
+  ocr_direct() { # in: mã lỗi của câu đọc thẳng theo mã tệp và câu tìm thẳng
+    # shellcheck disable=SC2016 # $id là biến GraphQL, đi qua trường variables.
+    local read='query($id: uuid!) { platform_file_texts(where: {file_id: {_eq: $id}}) { pages } }'
+    local search='{ platform_file_texts_search(args: {q: "quyet dinh"}) { file_id } }'
+    for body in "$(jq -n --arg q "$read" --arg id "$ocr_file" '{query: $q, variables: {id: $id}}')" \
+      "$(jq -n --arg q "$search" '{query: $q}')"; do
+      curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+        -d "$body" | jq -r '.errors[0].extensions.code // "đọc được"'
+    done | paste -sd' '
   }
-  check "Tìm không dấu ra tệp đã nhận dạng, đoạn trích có chữ gốc" "$(ocr_search "$user_a")" true
-  check "Tenant khác không tìm ra tệp đã nhận dạng" "$(ocr_search "$user_b")" "không"
+  check "Chữ nhận dạng không đọc, không tìm thẳng được qua GraphQL" \
+    "$(ocr_direct "$user_a") $(ocr_direct "$user_b")" \
+    "validation-failed validation-failed validation-failed validation-failed"
 else
   echo "SKIP  Nhận dạng chữ: chưa chạy \`make ocr-up\`"
 fi

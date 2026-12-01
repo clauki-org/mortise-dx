@@ -58,10 +58,13 @@
                   superseded_by_passage]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
-# Chữ nhận dạng của tệp tải lên (ADR 0092): mọi người dùng của tenant đọc được, như thông tin tệp ở /v1/files; giao diện
-# hiện nhãn và chữ trên phần tài liệu đính kèm, trợ lý tìm trong `pages` bằng token người hỏi. Không ai ghi qua GraphQL,
-# dịch vụ ocr ghi bằng vai trò CSDL riêng. `snippet(args: {q})` là đoạn trích quanh chỗ khớp cho trang tìm chung (ADR
-# 0093), để trang đó không tải chữ của mọi trang.
+# Chữ nhận dạng của tệp tải lên (ADR 0092): không đọc thẳng được ở gốc truy vấn (query_root_fields rỗng), chỉ qua quan
+# hệ `file_text` mà gói khai trên dòng nối của phần tài liệu đính kèm (ADR 0041). Hasura chỉ đi qua quan hệ khi người
+# hỏi đọc được dòng nối, nên quyền của gói (thư mục riêng chẳng hạn) quyết định ai đọc được chữ. Quyền đọc ở đây vẫn
+# cần, vì Hasura áp nó cho cả đường qua quan hệ; bộ lọc tenant là lớp thứ hai. Đọc thẳng theo tenant thì người cùng
+# đơn vị đọc được chữ của tệp trong thư mục riêng của người khác. Không ai ghi qua GraphQL, dịch vụ ocr ghi bằng vai trò
+# CSDL riêng. `snippet(args: {q})` là đoạn trích quanh chỗ khớp cho trang tìm chung (ADR 0093). Hàm
+# platform.file_texts_search không đăng ký: nó trả mọi tệp của tenant; gói tìm qua hàm <bảng nối>_file_search.
 - table: { schema: platform, name: file_texts }
   computed_fields:
     - name: snippet
@@ -73,11 +76,8 @@
         columns: [file_id, tenant_id, name, status, pages, engine, reason, updated_at]
         computed_fields: [snippet]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
-
-# Tìm tên tệp và chữ nhận dạng (ADR 0093): Hasura điền `hasura_session` từ token, hàm lọc tenant trước, rồi quyền đọc
-# của file_texts ở trên áp lên kết quả.
-- function: { schema: platform, name: file_texts_search }
-  configuration: { session_argument: hasura_session }
+        query_root_fields: []
+        subscription_root_fields: []
 
 # Kết quả của hàm tìm theo nghĩa (ADR 0080). Bảng không bao giờ có dòng; nó chỉ là kiểu trả về của hàm, nên quyền ở đây
 # là lớp lọc tenant thứ hai trên kết quả, sau lớp lọc trong chính câu tìm. Nội dung đoạn đọc qua quan hệ `passage`,

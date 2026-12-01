@@ -55,6 +55,10 @@ liệu của tenant khác.
 người cùng tenant biết mã tệp (ADR 0041), nên ai đã có mã tệp của một tài liệu trong thư mục riêng vẫn tải được. Người
 tenant khác nhận 404. Smoke của gói kiểm cả hai điều này.
 
+Chữ nhận dạng của tệp (ADR 0092, profile `ocr`) thì đi theo dòng nối: chỉ đọc qua quan hệ `file_text` và tìm qua hàm
+`document_files_file_search`, nên chữ của tệp trong thư mục riêng chỉ người tạo đọc và tìm được. Smoke của gói kiểm
+điều này với dòng chữ ghi thẳng vào CSDL, không cần bật `ocr`.
+
 Mỗi nút của danh mục và biểu mẫu chỉ gửi một vai trò Hasura, nên có hai lối: "Ổ đĩa đơn vị" cho mọi người (nút thêm
 tài liệu, tải bản mới gửi vai trò `user`; ở thư mục dùng chung bị từ chối) và "Sổ tài liệu", "Nộp tài liệu vào thư
 mục" cho người có vai trò `manager`. Quản trị không có vai trò `manager` thì tạo thư mục trên giao diện, còn ghi tài

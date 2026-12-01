@@ -13,6 +13,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from .guard import MAX_QUERY_CHARS
 
 _SLUG = r"^[a-z0-9]+(-[a-z0-9]+)*$"
+# Tên trường gốc GraphQL của một bảng (<lược đồ>_<bảng>); ghép vào câu truy vấn nên chỉ nhận chữ không dấu,
+# số, gạch dưới.
+_IDENTIFIER = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
 
 class Question(BaseModel):
@@ -32,6 +35,14 @@ class Question(BaseModel):
         min_length=1,
         max_length=50,
         description="Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json)",
+    )
+    source: str | None = Field(
+        default=None,
+        pattern=_IDENTIFIER,
+        max_length=128,
+        description="Chỉ với `files`, và bắt buộc khi đó: bảng nối gắn tệp vào một dòng (`source` của phần "
+        "tài liệu đính kèm, ADR 0041). Chữ nhận dạng chỉ đọc qua dòng nối mà token người hỏi đọc được "
+        "(ADR 0092)",
     )
     conversation_id: UUID | None = Field(
         default=None,

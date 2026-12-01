@@ -7,7 +7,8 @@
 # cũ còn; người cùng xã tải về đúng nội dung; xã Thanh Tây không thấy dòng nối và nhận 404 với mã tệp; EICAR bị từ chối
 # và không có dòng nối; dòng nối không sửa, không xóa được, có nhật ký. Kiểm cả giới hạn đã nói trước: dòng nối của thư
 # mục riêng ẩn với người khác, nhưng ai cùng xã biết mã tệp vẫn tải được tệp (files-api chỉ xét tenant). smoke.sh dọn
-# dữ liệu sau khi tệp này chạy xong; tệp ở core.files không có lệnh xóa.
+# dữ liệu sau khi tệp này chạy xong; tệp ở core.files không có lệnh xóa. Cuối tệp: chữ nhận dạng của tệp trong thư mục
+# riêng chỉ người tạo đọc và tìm được (ADR 0092, 0093).
 #
 # SC2016: biến GraphQL ($d, $f) nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -111,6 +112,37 @@ check "Bản tệp trong thư mục riêng: người tạo thấy, lãnh đạo 
 $(rows "$admin_a" "$DRIVE_PRIVATE_DOC" "$admin")" "[\"$secret\"] [] []"
 check "Giới hạn đã nói trước: người cùng xã biết mã tệp vẫn tải được tệp của thư mục riêng" \
   "$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $manager_a" "$files/$secret/content")" 200
+
+# Chữ nhận dạng (ADR 0092, 0093, bổ sung): chỉ đọc và tìm qua dòng nối, nên chữ của tệp trong thư mục riêng chỉ người
+# tạo thấy, kể cả người cùng xã gọi thẳng GraphQL. Dòng chữ ghi thẳng bằng SQL như dịch vụ ocr ghi, để bài này không cần
+# `make ocr-up`; tệp là text/plain nên dịch vụ ocr (nếu đang chạy) không nhận nó và không ghi đè.
+psql_drive() { docker compose exec -T postgres psql -qXAt -v ON_ERROR_STOP=1 --username hasura --dbname mortise "$@"; }
+scan=$(printf 'ban scan %s\n' "$DRIVE_CODE" | curl -fsS -X POST -H "Authorization: Bearer $user_a" \
+  -H 'Content-Type: text/plain' --data-binary @- "$files?name=ban-scan-rieng.txt" | jq -r .id)
+# shellcheck disable=SC2329 # gọi qua trap EXIT bên dưới.
+forget_scan() { psql_drive -v id="$scan" <<<"DELETE FROM platform.file_texts WHERE file_id = :'id';" >/dev/null; }
+trap forget_scan EXIT
+phrase="Biên bản riêng $DRIVE_CODE về phân cấp quản lý chợ"
+psql_drive -v id="$scan" -v phrase="$phrase" >/dev/null <<'SQL'
+INSERT INTO platform.file_texts (file_id, tenant_id, name, status, pages, engine)
+SELECT id, tenant_id, name, 'done', jsonb_build_array(:'phrase'), 'smoke' FROM core.files WHERE id = :'id';
+SQL
+gql "$user_a" "$link" "{\"d\":\"$DRIVE_PRIVATE_DOC\",\"f\":\"$scan\"}" >/dev/null
+text_of() { # in: số tệp có chữ đọc được qua dòng nối, và số tệp tìm ra kèm đoạn trích có chữ gốc
+  local read='query($f: uuid!) { rows: app_drive_document_files(where: {file_id: {_eq: $f}}) { file_text { pages } } }'
+  local search='query($q: String!) { rows: app_drive_document_files_file_search(args: {q: $q}) {
+    file_id file_text { snippet(args: {q: $q}) } } }'
+  echo "$(gql "$1" "$read" "{\"f\":\"$scan\"}" | jq '[.data.rows[] | select(.file_text != null)] | length') \
+$(gql "$1" "$search" '{"q":"bien ban rieng phan cap"}' | jq --arg f "$scan" \
+    '[.data.rows[] | select(.file_id == $f and (.file_text.snippet // "" | test("phân cấp")))] | length')"
+}
+check "Thư mục riêng: người tạo đọc được chữ nhận dạng và tìm ra tệp không dấu, kèm đoạn trích" "$(text_of "$user_a")" "1 1"
+check "Thư mục riêng: người cùng xã (lãnh đạo, quản trị) không đọc, không tìm ra chữ" \
+  "$(text_of "$manager_a") $(text_of "$admin_a")" "0 0 0 0"
+check "Xã Thanh Tây không đọc, không tìm ra chữ" "$(text_of "$user_b")" "0 0"
+check "Không ai đọc thẳng chữ nhận dạng theo mã tệp" "$(gql "$manager_a" \
+  'query($f: uuid!) { platform_file_texts(where: {file_id: {_eq: $f}}) { pages } }' "{\"f\":\"$scan\"}" |
+  jq -r '.errors[0].extensions.code')" validation-failed
 
 audit=$(docker compose exec -T postgres psql -qXAt --username hasura --dbname mortise -v id="$DRIVE_SHARED_DOC" <<'SQL'
 SELECT op || ' ' || (after ->> 'created_by_name') FROM core.audit_log

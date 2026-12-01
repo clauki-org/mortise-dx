@@ -3,7 +3,7 @@
 //
 // Nhãn chữ nhận dạng cạnh một tệp đính kèm và hộp xem chữ (ADR 0092): chữ từng trang đúng như đã lưu, kèm ô hỏi trợ
 // lý về riêng tệp đó. Trợ lý tìm trong chính chữ này bằng token người xem, nên câu trích luôn có trong hộp. CatalogDocuments.tsx
-// gọi thành phần này với dòng của platform.file_texts (fileTexts.ts) của tệp, nếu có.
+// gọi thành phần này với chữ của tệp đọc qua dòng nối `source` (fileTexts.ts), nếu có.
 
 import { Alert, Button, Group, Modal, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
@@ -11,9 +11,9 @@ import { Assistant } from "./Assistant";
 import { askFileConfig, FILES_OWNER, type FileText, textBadge } from "./fileTexts";
 import { StatusBadge } from "./StatusBadge";
 
-type Props = { text?: FileText; name: string };
+type Props = { text?: FileText; name: string; source: string };
 
-export function FileTextView({ text, name }: Props) {
+export function FileTextView({ text, name, source }: Props) {
   const [open, setOpen] = useState(false);
   const badge = textBadge(text);
   if (!text || !badge) return null;
@@ -48,7 +48,7 @@ export function FileTextView({ text, name }: Props) {
               <Text style={{ whiteSpace: "pre-wrap" }}>{page}</Text>
             </Stack>
           ))}
-          <Assistant config={askFileConfig(text.file_id)} app={FILES_OWNER} />
+          <Assistant config={askFileConfig(text.file_id, source)} app={FILES_OWNER} />
         </Stack>
       </Modal>
     </Group>

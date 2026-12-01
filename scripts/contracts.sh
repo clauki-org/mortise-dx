@@ -1054,6 +1054,12 @@ echo "ok -- 8 danh mục có biểu mẫu sai bị check-form-config.py từ ch�
 # Luật của scripts/check-documents-config.py, như của biểu mẫu ở trên: danh mục mẫu của hợp đồng phải qua với bảng quyền
 # mẫu dưới đây, và mỗi danh mục sai đọc từ stdin phạm đúng một luật, lỗi đúng từng ký tự.
 documents_tables='- table: { schema: app_example, name: item_documents }
+  object_relationships:
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
   select_permissions:
     - role: user
       permission: { columns: [item_id, file_id, note], filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } } }
@@ -1062,10 +1068,16 @@ documents_tables='- table: { schema: app_example, name: item_documents }
       permission:
         columns: [item_id, file_id, note]
         check: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
-        set: { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id }'
-documents_check() { # TỆP_DANH_MỤC
+        set: { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id }
+- function: { schema: app_example, name: item_documents_file_search }
+  configuration: { session_argument: hasura_session }'
+# Quyền đọc hai lần (bảng và hàm) nên nằm trong tệp thật, không qua <(...).
+printf '%s\n' "$documents_tables" >"$overlay/documents-tables.yaml"
+documents_check() { # TỆP_DANH_MỤC [TỆP_QUYỀN]
   "${yaml[@]}" scripts/check-documents-config.py --app contracts/examples/app.example.yaml \
-    --hasura <(printf '%s\n' "$documents_tables") --catalog "$1" 2>&1
+    --hasura "${2:-$overlay/documents-tables.yaml}" \
+    --migrations <(echo "SELECT platform.file_text_attach('app_example.item_documents', 'file_id');") \
+    --catalog "$1" 2>&1
 }
 documents_check contracts/examples/catalog.example.yaml
 documents_rejects() { # LỖI_MONG_ĐỢI, phần tài liệu ở stdin (lồng vào một danh mục tối thiểu)
@@ -1097,7 +1109,18 @@ YAML
 documents_rejects "cột 'tenant_id' gắn với tenant của token, không dùng làm via, file hay note" <<'YAML'
 { title: Giấy tờ, source: app_example_item_documents, via: item_id, file: file_id, upload: { note: tenant_id } }
 YAML
-echo "ok -- 4 phần tài liệu sai bị check-documents-config.py từ chối đúng luật"
+# Quan hệ tới chữ nhận dạng chỉ ghép theo tenant thì mỗi dòng nối mở chữ của mọi tệp trong tenant (ADR 0092).
+sed 's/tenant_id: tenant_id, file_id: file_id/tenant_id: tenant_id/' "$overlay/documents-tables.yaml" \
+  >"$overlay/documents-tenant-only.yaml"
+result=$(documents_check <(printf '%s\n' 'title: Danh mục' 'source: app_example_items' \
+  'fields: [{ name: name, label: Tên }]' 'list: { columns: [name] }' 'detail:' \
+  '  documents: { title: Giấy tờ, source: app_example_item_documents, via: item_id, file: file_id }') \
+  "$overlay/documents-tenant-only.yaml") && result="không bị từ chối"
+if [[ "$result" != *"cần quan hệ file_text tới platform.file_texts với column_mapping {tenant_id: tenant_id, file_id: file_id}"* ]]; then
+  echo "check-documents-config.py phải chặn quan hệ file_text không ghép theo mã tệp; đang nhận: $result" >&2
+  exit 1
+fi
+echo "ok -- 5 phần tài liệu sai bị check-documents-config.py từ chối đúng luật"
 
 # Luật của scripts/check-cases-config.py cũng phải chặn được thật: trang theo dõi hồ sơ liệt kê quy trình không có
 # trong BPMN của gói (ở đây chỉ có core-approval).

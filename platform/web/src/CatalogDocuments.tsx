@@ -3,7 +3,7 @@
 //
 // Phần tài liệu đính kèm trên màn hình chi tiết của danh mục (detail.documents, ADR 0041). Dòng nối đọc qua GraphQL
 // nên Hasura quyết định ai thấy tệp nào; tên, cỡ của tệp đọc từ /v1/files/{id}; tải xuống và tải lên qua api.ts. Chữ
-// nhận dạng của ảnh và PDF scan (ADR 0092) đọc từ platform.file_texts, hiện bằng FileTextView.tsx.
+// nhận dạng của ảnh và PDF scan (ADR 0092) đọc qua quan hệ file_text của cùng dòng nối, hiện bằng FileTextView.tsx.
 // CatalogRecord.tsx vẽ phần này dưới bảng trường của dòng đang xem, chỉ đưa cấu hình và khóa của dòng.
 
 import { Alert, Button, FileInput, Group, Paper, Stack, Table, Text, TextInput, Title } from "@mantine/core";
@@ -27,7 +27,16 @@ import {
 } from "./documents";
 import { errorText, ReadableError } from "./errorText";
 import { FileTextView } from "./FileTextView";
-import { FILE_TEXTS_QUERY, type FileText, POLL_LIMIT, POLL_MS, shouldPoll, textIds } from "./fileTexts";
+import {
+  type FileText,
+  fileTextsQuery,
+  fileTextsVariables,
+  POLL_LIMIT,
+  POLL_MS,
+  shouldPoll,
+  textIds,
+  textsOf,
+} from "./fileTexts";
 import { rolesOf } from "./menu";
 import { Empty, ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -35,7 +44,9 @@ import { useSession } from "./session";
 type Props = { config: DocumentsConfig; recordKey: unknown };
 
 /** Ô tải xuống của một dòng: tên tệp lấy từ /v1/files, tệp không đọc được (404) vẫn hiện thành một dòng báo. */
-function FileCell({ info, failed, id, text }: { info?: FileInfo; failed: boolean; id: string; text?: FileText }) {
+type CellProps = { info?: FileInfo; failed: boolean; id: string; text?: FileText; source: string };
+
+function FileCell({ info, failed, id, text, source }: CellProps) {
   const { getToken } = useSession();
   const download = useMutation({
     mutationFn: (file: FileInfo) => downloadFile(getToken(), file.id, file.name),
@@ -52,7 +63,7 @@ function FileCell({ info, failed, id, text }: { info?: FileInfo; failed: boolean
           {formatSize(info.size)}, {info.contentType}
         </Text>
       </Group>
-      <FileTextView text={text} name={info.name} />
+      <FileTextView text={text} name={info.name} source={source} />
       {download.error && <ErrorNotice title="Không tải được tệp" error={download.error} />}
     </Stack>
   );
@@ -152,6 +163,7 @@ export function CatalogDocuments({ config, recordKey }: Props) {
     })),
   });
   const texts = useFileTexts(
+    config,
     ids,
     files.flatMap((file) => (file.data ? [file.data] : [])),
   );
@@ -194,6 +206,7 @@ export function CatalogDocuments({ config, recordKey }: Props) {
                       failed={files[index]?.isError ?? false}
                       id={ids[index] ?? ""}
                       text={texts.get(ids[index] ?? "")}
+                      source={config.source}
                     />
                   </Table.Td>
                   {fields.map((field) => (
@@ -223,18 +236,19 @@ export function CatalogDocuments({ config, recordKey }: Props) {
  * Chữ nhận dạng của các tệp đang hiện, theo mã tệp. Đọc lại trong lúc có tệp đang nhận dạng hay ảnh, PDF vừa tải lên
  * chưa có dòng (fileTexts.shouldPoll), tối đa
  * POLL_LIMIT lần cho mỗi danh sách tệp, để nhãn hiện ra khi dịch vụ ocr làm xong mà người dùng không phải tải lại trang.
+ * Câu đọc lỗi (gói cài từ bản cũ chưa có quan hệ file_text) thì không có nhãn và không đọc lại; danh sách tệp vẫn hiện.
  */
-function useFileTexts(shownIds: string[], infos: FileInfo[]): Map<string, FileText> {
+function useFileTexts(config: DocumentsConfig, shownIds: string[], infos: FileInfo[]): Map<string, FileText> {
   const ids = textIds(shownIds);
   const key = ids.join(",");
-  const [{ data }, reload] = useQuery<{ rows: FileText[] }>({
-    query: FILE_TEXTS_QUERY,
-    variables: { ids },
+  const [{ data, error }, reload] = useQuery<{ rows: { file_text: FileText | null }[] }>({
+    query: fileTextsQuery(config),
+    variables: fileTextsVariables(config, ids),
     pause: ids.length === 0,
     requestPolicy: "cache-and-network",
   });
-  const rows = data?.rows ?? [];
-  const pending = ids.length > 0 && shouldPoll(infos, rows);
+  const rows = textsOf(data?.rows ?? []);
+  const pending = ids.length > 0 && !error && shouldPoll(infos, rows);
   const [polls, setPolls] = useState({ key, count: 0 });
   const count = polls.key === key ? polls.count : 0;
   useEffect(() => {

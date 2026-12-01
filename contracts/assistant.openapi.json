@@ -1378,6 +1378,20 @@
             "description": "Câu hỏi; độ dài tối đa do người vận hành đặt (ASSISTANT_MAX_QUESTION_CHARS)",
             "title": "Question",
             "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chỉ với `files`, và bắt buộc khi đó: bảng nối gắn tệp vào một dòng (`source` của phần tài liệu đính kèm, ADR 0041). Chữ nhận dạng chỉ đọc qua dòng nối mà token người hỏi đọc được (ADR 0092)",
+            "title": "Source"
           }
         },
         "required": [

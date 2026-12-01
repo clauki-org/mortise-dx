@@ -77,3 +77,47 @@ việc tải lên; chữ tách theo tenant như tệp.
   thật chưa đo.
 - Chưa làm: hỏi chung mọi tệp đã nhận dạng từ một mục menu trợ lý (mỗi câu hỏi nêu mã tệp), tìm theo nghĩa trên chữ
   nhận dạng, nhận dạng chữ viết tay, nhận dạng lại khi đổi động cơ.
+
+## Bổ sung 2026-12-02: chữ chỉ đọc qua dòng chứa tệp
+
+Quyết định 3 cho vai trò `user` đọc `platform.file_texts` theo tenant. Tệp thì khác: gói chỉ cho thấy tệp qua dòng nối
+(tài liệu trong thư mục riêng của gói `drive` chỉ người tạo thấy, giấy tờ cơ sở theo phân công), nên người cùng đơn vị
+gọi thẳng GraphQL đọc được chữ của tệp trong thư mục riêng của người khác. Tìm theo từ khóa (ADR 0093) làm chỗ hở này
+rộng hơn: không cần biết mã tệp.
+
+Đã xét:
+
+| Lựa chọn | Đánh giá |
+|---|---|
+| Lọc `file_texts` bằng điều kiện `_exists` trên bảng nối | Loại: Tầng 2 phải nêu tên bảng của gói |
+| Computed field trên bảng nối trả `SETOF platform.file_texts` | Loại: Hasura áp quyền của bảng kết quả, nên `file_texts` vẫn phải cho đọc, và mỗi gói thêm một hàm SQL |
+| Quan hệ `file_text` từ dòng nối, `file_texts` không có trường gốc (`query_root_fields: []`) | Chọn: Hasura chỉ đi qua quan hệ khi người hỏi đọc được dòng nối; khai báo thuần, không thêm hàm đọc |
+
+Quyết định:
+
+- Quyền đọc `file_texts` của `user` giữ bộ lọc tenant nhưng không có trường gốc truy vấn và đăng ký
+  (`query_root_fields: []`, `subscription_root_fields: []`). Quyền vẫn cần vì Hasura áp nó cả trên đường qua quan hệ;
+  lọc tenant là lớp thứ hai.
+- Mỗi bảng nối của phần tài liệu đính kèm khai quan hệ đối tượng `file_text` tới `platform.file_texts`, ghép
+  `{tenant_id: tenant_id, <cột tệp>: file_id}`. `scripts/hasura-metadata.py lint` chặn quan hệ tới `file_texts` ghép
+  thiếu mã tệp (một dòng nối sẽ mở chữ của mọi tệp trong tenant); `scripts/check-documents-config.py` đòi quan hệ này,
+  hàm tìm của ADR 0093 và lần gọi `platform.file_text_attach` cho mọi `detail.documents`. Gói đã khai:
+  `drive`, `facilities-commune`, `field-ops`.
+- "Xem chữ" đọc `<bảng nối>(where: {<cột tệp>: {_in: ...}}) { file_text { ... } }`. Câu hỏi trợ lý với `app` là
+  `files` thêm trường `source`, bảng nối mà người xem mở tệp từ đó; trợ lý đọc
+  `<source>(where: {file_text: {file_id: {_in: ...}}}) { file_text { ... } }` bằng token người hỏi. Thiếu `source`
+  hay bảng không có quan hệ `file_text` thì 400.
+- Vai trò CSDL `ocr` không đổi.
+
+Hệ quả:
+
+- Người cùng đơn vị không đọc, không tìm được chữ của tệp gắn vào dòng mình không thấy, kể cả qua API.
+- Giới hạn còn lại giống `/v1/files`: ai biết mã tệp và được thêm dòng nối ở đâu đó (thư mục riêng của mình) thì nối tệp
+  vào đó và đọc được chữ. Mã tệp không lộ qua chữ hay qua tìm.
+- Tệp không gắn vào dòng nối nào (tệp đính kèm trong biến của hồ sơ chẳng hạn) không còn ai đọc được chữ qua API.
+- Chữ chỉ đọc bằng vai trò `user`, vai trò mà danh mục dùng (ADR 0023).
+- Bản cài đã có nâng cấp theo thứ tự `make up` (migration của lõi), `make app-install` cho từng gói đã cài (migration
+  sinh hàm tìm, quan hệ `file_text`), rồi `make seed` (bỏ trường gốc của `file_texts`, bỏ đăng ký hàm
+  `platform.file_texts_search`); `make install PRESET=<mẫu>` làm đúng thứ tự đó. Chạy `make seed` trước thì Hasura
+  từ chối cả lô vì hàm của gói chưa có. Trước bước `make seed`, đọc thẳng vẫn mở như cũ. Gói chưa cài lại thì nhãn
+  chữ không hiện và nhóm "Văn bản" báo lỗi riêng cho danh mục đó.
