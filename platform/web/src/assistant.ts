@@ -37,6 +37,8 @@ export type DataAnswer = {
   evidence?: IntentEvidence | null;
   // Lời giải thích của mô hình, chỉ có khi qua bước kiểm (ADR 0100).
   explanation?: Explanation | null;
+  /** Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101); null khi hỏi nguyên văn. */
+  understood_as?: string | null;
 };
 
 export type Rowset = "assigned_to_me" | "whole_unit" | "child_units" | "shared_with_unit";
@@ -74,6 +76,8 @@ export type Answer = {
   citations: Citation[];
   // null khi dịch vụ từ chối mà không gọi mô hình.
   model: ModelInfo | null;
+  /** Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101); null khi hỏi nguyên văn. */
+  understood_as?: string | null;
 };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -166,10 +170,19 @@ export function askData(token: string | undefined, app: string, item: string, qu
   });
 }
 
-/** Gửi câu hỏi. `app` là gói của mục menu: văn bản được hỏi thuộc gói đó (hay `core` cho văn bản mẫu của lõi). */
-export function ask(token: string | undefined, app: string, config: AssistantConfig, question: string) {
+/**
+ * Gửi câu hỏi. `app` là gói của mục menu: văn bản được hỏi thuộc gói đó (hay `core` cho văn bản mẫu của lõi).
+ * `conversationId` cho dịch vụ hiểu câu hỏi tiếp theo các câu trước của chính người hỏi (ADR 0101).
+ */
+export function ask(
+  token: string | undefined,
+  app: string,
+  config: AssistantConfig,
+  question: string,
+  conversationId?: string,
+) {
   return callApi<Answer>("/v1/assistant/questions", token, {
     method: "POST",
-    body: JSON.stringify({ question, app, documents: config.documents }),
+    body: JSON.stringify({ question, app, documents: config.documents, conversation_id: conversationId }),
   });
 }

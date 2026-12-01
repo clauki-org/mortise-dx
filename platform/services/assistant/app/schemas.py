@@ -4,7 +4,9 @@
 # Hình dạng yêu cầu và phản hồi của assistant, dùng để sinh contracts/assistant.openapi.json. Đổi model thì
 # chạy `make contracts`.
 
+from datetime import datetime
 from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,6 +32,11 @@ class Question(BaseModel):
         min_length=1,
         max_length=50,
         description="Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json)",
+    )
+    conversation_id: UUID | None = Field(
+        default=None,
+        description="Cuộc hội thoại do giao diện sinh (ADR 0101): câu hỏi tiếp được viết lại thành câu "
+        "đầy đủ từ các câu trước của chính người hỏi, rồi xét như câu mới; không gửi thì không nhớ gì",
     )
 
 
@@ -62,12 +69,20 @@ class ModelInfo(BaseModel):
 
 
 class Answer(BaseModel):
+    # `understood_as` có mặc định cho mã cũ tạo Answer, nhưng phản hồi luôn mang nó: OpenAPI ghi là bắt buộc.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     outcome: Literal["answered", "refused"]
     answer: str | None = Field(description="Câu trả lời của mô hình; null khi từ chối")
     reason: str | None = Field(description="Lý do từ chối, hiển thị được cho người dùng; null khi trả lời")
     citations: list[Citation] = Field(description="Câu làm căn cứ; rỗng khi từ chối")
     model: ModelInfo | None = Field(
         description="Mô hình đã được hỏi; null khi từ chối mà không gọi mô hình (không có đoạn đủ gần)"
+    )
+    understood_as: str | None = Field(
+        default=None,
+        description='Câu đầy đủ trợ lý đã hỏi thay cho câu hỏi tiếp, hiện dạng "Hiểu là: ..." (ADR 0101); '
+        "null khi câu hỏi được hỏi nguyên văn",
     )
 
 
@@ -125,6 +140,11 @@ class DataQuestion(BaseModel):
         default=None,
         description="Chỉ khi ASSISTANT_DATA_MODE=intents: lựa chọn đã bấm ở lời hỏi lại; bỏ qua ở chế độ "
         "graphql",
+    )
+    conversation_id: UUID | None = Field(
+        default=None,
+        description="Cuộc hội thoại do giao diện sinh (ADR 0101): câu hỏi tiếp được viết lại thành câu "
+        "đầy đủ từ các câu trước của chính người hỏi, rồi xét như câu mới; không gửi thì không nhớ gì",
     )
 
 
@@ -222,6 +242,11 @@ class DataAnswer(BaseModel):
         description="Lời giải thích của mô hình sau câu theo mẫu, chỉ có khi qua bước kiểm (ADR 0100); null "
         "khi tắt, khi gói giữ dữ liệu cần bảo vệ mà mô hình là API ngoài, hay khi không qua",
     )
+    understood_as: str | None = Field(
+        default=None,
+        description='Câu đầy đủ trợ lý đã hỏi thay cho câu hỏi tiếp, hiện dạng "Hiểu là: ..." (ADR 0101); '
+        "null khi câu hỏi được hỏi nguyên văn",
+    )
 
 
 class SemanticsQuery(BaseModel):
@@ -265,3 +290,35 @@ class Askable(BaseModel):
         description="Gói có ít nhất một thực thể mà vai trò trong token hỏi được; không có nguồn, cột "
         "hay vai trò"
     )
+
+
+class ConversationTurn(BaseModel):
+    question: str = Field(description="Chữ người hỏi đã gõ")
+    resolved: str | None = Field(description="Câu đầy đủ trợ lý đã hỏi thay; null khi hỏi nguyên văn")
+    asked_at: datetime
+
+
+class Conversation(BaseModel):
+    conversation_id: UUID
+    kind: Literal["documents", "data"]
+    app: str
+    turns: list[ConversationTurn] = Field(description="Câu hỏi, cũ trước mới sau; không có câu trả lời")
+
+
+class Conversations(BaseModel):
+    conversations: list[Conversation] = Field(
+        description="Cuộc hội thoại của chính người hỏi còn trong hạn giữ (ASSISTANT_MEMORY_DAYS), mới nhất "
+        "trước"
+    )
+
+
+class ForgetRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    conversation_id: UUID | None = Field(
+        default=None, description="Cuộc hội thoại cần xóa; không gửi thì xóa mọi cuộc của người hỏi"
+    )
+
+
+class Forgotten(BaseModel):
+    removed: int = Field(description="Số câu đã xóa; 0 khi mã không có hay không phải của người hỏi")

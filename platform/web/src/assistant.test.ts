@@ -111,7 +111,14 @@ describe("hợp đồng", () => {
   // của kiểu.
   const citation: Citation = { document_id: "d", title: "t", passage_id: "p", label: "l", sentence: "s", ocr: false };
   const model: ModelInfo = { name: "m", provider: "ollama", location: "local", host: null };
-  const answer: Answer = { outcome: "answered", answer: "a", reason: null, citations: [citation], model };
+  const answer: Answer = {
+    outcome: "answered",
+    answer: "a",
+    reason: null,
+    citations: [citation],
+    model,
+    understood_as: null,
+  };
   const outcomes = { answered: true, refused: true } satisfies Record<Answer["outcome"], true>;
   const providers = { ollama: true, "openai-compatible": true } satisfies Record<ModelInfo["provider"], true>;
   const locations = { local: true, api: true } satisfies Record<ModelInfo["location"], true>;
@@ -147,6 +154,7 @@ describe("hợp đồng", () => {
       decision: null,
       evidence: null,
       explanation: null,
+      understood_as: null,
     };
     const dataOutcomes = { data: true, refused: true } satisfies Record<DataAnswer["outcome"], true>;
     const refusers = { model: true, guard: true, hasura: true, rules: true } satisfies Record<

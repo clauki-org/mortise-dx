@@ -53,6 +53,18 @@
             ],
             "description": "Lý do từ chối, hiển thị được cho người dùng; null khi trả lời",
             "title": "Reason"
+          },
+          "understood_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Câu đầy đủ trợ lý đã hỏi thay cho câu hỏi tiếp, hiện dạng \"Hiểu là: ...\" (ADR 0101); null khi câu hỏi được hỏi nguyên văn",
+            "title": "Understood As"
           }
         },
         "required": [
@@ -60,7 +72,8 @@
           "answer",
           "reason",
           "citations",
-          "model"
+          "model",
+          "understood_as"
         ],
         "title": "Answer",
         "type": "object"
@@ -262,6 +275,93 @@
         "title": "Citation",
         "type": "object"
       },
+      "Conversation": {
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "documents",
+              "data"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "turns": {
+            "description": "Câu hỏi, cũ trước mới sau; không có câu trả lời",
+            "items": {
+              "$ref": "#/components/schemas/ConversationTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "kind",
+          "app",
+          "turns"
+        ],
+        "title": "Conversation",
+        "type": "object"
+      },
+      "ConversationTurn": {
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "question": {
+            "description": "Chữ người hỏi đã gõ",
+            "title": "Question",
+            "type": "string"
+          },
+          "resolved": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Câu đầy đủ trợ lý đã hỏi thay; null khi hỏi nguyên văn",
+            "title": "Resolved"
+          }
+        },
+        "required": [
+          "question",
+          "resolved",
+          "asked_at"
+        ],
+        "title": "ConversationTurn",
+        "type": "object"
+      },
+      "Conversations": {
+        "properties": {
+          "conversations": {
+            "description": "Cuộc hội thoại của chính người hỏi còn trong hạn giữ (ASSISTANT_MEMORY_DAYS), mới nhất trước",
+            "items": {
+              "$ref": "#/components/schemas/Conversation"
+            },
+            "title": "Conversations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversations"
+        ],
+        "title": "Conversations",
+        "type": "object"
+      },
       "DataAnswer": {
         "description": "Kết quả của cả câu mẫu (`/data-queries`) và câu hỏi gõ tự do (`/data-questions`).",
         "properties": {
@@ -395,6 +495,18 @@
             },
             "title": "Tables",
             "type": "array"
+          },
+          "understood_as": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Câu đầy đủ trợ lý đã hỏi thay cho câu hỏi tiếp, hiện dạng \"Hiểu là: ...\" (ADR 0101); null khi câu hỏi được hỏi nguyên văn",
+            "title": "Understood As"
           }
         },
         "required": [
@@ -409,7 +521,8 @@
           "scope",
           "decision",
           "evidence",
-          "explanation"
+          "explanation",
+          "understood_as"
         ],
         "title": "DataAnswer",
         "type": "object"
@@ -483,6 +596,19 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "title": "App",
             "type": "string"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuộc hội thoại do giao diện sinh (ADR 0101): câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu trước của chính người hỏi, rồi xét như câu mới; không gửi thì không nhớ gì",
+            "title": "Conversation Id"
           },
           "item": {
             "description": "Mục menu `component: assistant` có khối `data`",
@@ -843,6 +969,40 @@
         "title": "Explanation",
         "type": "object"
       },
+      "ForgetRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuộc hội thoại cần xóa; không gửi thì xóa mọi cuộc của người hỏi",
+            "title": "Conversation Id"
+          }
+        },
+        "title": "ForgetRequest",
+        "type": "object"
+      },
+      "Forgotten": {
+        "properties": {
+          "removed": {
+            "description": "Số câu đã xóa; 0 khi mã không có hay không phải của người hỏi",
+            "title": "Removed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "title": "Forgotten",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1189,6 +1349,19 @@
             "title": "App",
             "type": "string"
           },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuộc hội thoại do giao diện sinh (ADR 0101): câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu trước của chính người hỏi, rồi xét như câu mới; không gửi thì không nhớ gì",
+            "title": "Conversation Id"
+          },
           "documents": {
             "description": "Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json)",
             "items": {
@@ -1285,6 +1458,180 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/assistant/conversations": {
+      "post": {
+        "description": "Lịch sử hội thoại của người hỏi còn trong hạn giữ: câu đã gõ, câu đầy đủ, không có câu trả lời.",
+        "operationId": "conversations_v1_assistant_conversations_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Conversations"
+      }
+    },
+    "/v1/assistant/conversations/forget": {
+      "post": {
+        "description": "Xóa một cuộc hội thoại hay mọi cuộc của người hỏi; mã không có hay của người khác cũng trả 0.\n\nChỉ xóa trí nhớ hội thoại; nhật ký câu hỏi (ADR 0021) vẫn giữ câu hỏi theo quy định của nó.",
+        "operationId": "forget_v1_assistant_conversations_forget_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forgotten"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Forget"
+      }
+    },
     "/v1/assistant/data-queries": {
       "post": {
         "description": "Chạy một câu GraphQL chỉ đọc trên các bảng mà mục menu `item` của gói `app` khai, bằng token người hỏi.\n\nCâu không qua guard hay bị Hasura từ chối thì `outcome` là `refused` kèm lý do và câu bị từ chối (mã\n200). Mục menu không có trong tenant của token, hay không hỏi dữ liệu, là 404. Mỗi câu được ghi nhật ký\nkèm câu truy vấn và số dòng, không kèm dòng; không ghi được thì trả 503 thay cho bảng.",

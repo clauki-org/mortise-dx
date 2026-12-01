@@ -9,6 +9,7 @@ import jsonschema
 import pytest
 import yaml
 
+from app import followup
 from app.intent_rules import Units, decide
 from app.semantic_view import intent_schema
 from tests.intent_cases import FACILITIES, ROOT, intent
@@ -32,7 +33,9 @@ def test_expected_intent_gives_expected_decision(role, spec, case):
     jsonschema.validate(asked, intent_schema(FACILITIES))
     readable = tuple(spec["readable_units"])
     units = Units(spec["unit"], lambda: readable)
-    decision = decide(FACILITIES, tuple(spec["roles"]), asked, case["question"], units)
+    # Câu hỏi tiếp (ADR 0101) qua bộ luật bằng câu đầy đủ đã viết lại, như route làm.
+    text = case.get("resolved", case["question"])
+    decision = decide(FACILITIES, tuple(spec["roles"]), asked, text, units)
     assert decision.kind == case["decision"]
     assert list(decision.codes) == case["codes"]
     if "choices" in case:
@@ -40,3 +43,11 @@ def test_expected_intent_gives_expected_decision(role, spec, case):
     if decision.plan is not None:
         assert decision.plan.rowset == case["rowset"]
         assert decision.plan.fitted.entity.id == case.get("entity", asked["entity"])
+
+
+def test_follow_up_cases_switching_unit_are_refused():
+    follow_ups = [case for _, _, case in CASES if "follows" in case]
+    assert any(case["decision"] == "K2" and case["codes"] == ["U1"] for case in follow_ups)
+    assert all(case["resolved"] != case["question"] for case in follow_ups)
+    # Câu đầy đủ đúng phải qua bước kiểm câu viết lại, không thì route dùng nguyên câu đã gõ.
+    assert all(followup.acceptable(c["follows"], c["question"], c["resolved"]) for c in follow_ups)

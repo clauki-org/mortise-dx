@@ -15,6 +15,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Thiết kế quy trình" cho quản trị org: thêm, bớt, sắp lại bước của quy trình trên danh sách kèm sơ đồ chỉ xem;
   lưu là triển khai phiên bản mới cho các đơn vị, hồ sơ đang chạy giữ bản cũ; quy trình viết tay ngoài tập con chỉ xem.
   Bản cài cũ chạy `make up` để áp migration ([ADR 0102](docs/adr/0102-process-designer.md)).
+- Trợ lý hỏi tiếp được: câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu hỏi trước, hiện "Hiểu là: ..." và xét
+  quyền như câu mới; chỉ nhớ câu hỏi của chính người hỏi, 7 ngày, có nút xem và xóa lịch sử
+  ([ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).

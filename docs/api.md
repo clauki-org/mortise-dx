@@ -188,6 +188,23 @@ curl -fsS -X POST http://localhost:9080/v1/assistant/semantics \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"app":"facilities-commune"}'
 ```
 
+Câu hỏi tiếp ([ADR 0101](adr/0101-assistant-conversation-memory.md)): `/questions` và `/data-questions` nhận thêm
+`conversation_id`, một UUID do bên gọi sinh cho mỗi cuộc hội thoại. Cuộc hội thoại đã có câu trước thì mô hình viết lại
+câu vừa gõ thành câu đầy đủ từ các câu hỏi trước của chính người hỏi, rồi câu đó đi đúng đường của một câu mới, kể cả
+bộ luật và quyền; phản hồi có `understood_as` là câu đầy đủ đó, null khi câu được hỏi nguyên văn (không có câu trước,
+không cần viết lại, hay câu viết lại không qua bước kiểm). Dịch vụ chỉ nhớ chữ câu hỏi, không nhớ câu trả lời, giữ
+`ASSISTANT_MEMORY_DAYS` ngày (mặc định 7, 0 là tắt). Nhật ký câu hỏi ghi câu đầy đủ.
+
+`POST /v1/assistant/conversations` với thân `{}` trả các cuộc hội thoại còn hạn của chính người gọi (câu đã gõ và câu
+đầy đủ, không có câu trả lời). `POST /v1/assistant/conversations/forget` xóa một cuộc (`{"conversation_id": "..."}`)
+hay mọi cuộc (`{}`), trả số câu đã xóa; mã của người khác hay mã không có đều trả `{"removed": 0}`. Xóa không đụng tới
+nhật ký câu hỏi.
+
+```bash
+curl -fsS -X POST http://localhost:9080/v1/assistant/conversations \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}'
+```
+
 Bản nháp cấu hình gói ([ADR 0071](adr/0071-package-config-drafts.md)) đi qua `POST /v1/assistant/package-drafts`
 với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi được, người khác nhận 403. Mô hình soạn `app.yaml`
 và tệp cấu hình của từng mục menu, khối từ [docs/packages.md](packages.md), bản mô tả và ví dụ trong `contracts/`;
