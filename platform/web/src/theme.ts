@@ -27,7 +27,7 @@ import type { ColorChoice, ThemeTokens } from "./branding";
 
 // Sắc độ của màu dùng làm nền nút và chữ màu trên nền trắng. Mặc định của Mantine là 6: teal.6 với chữ trắng chỉ
 // khoảng 2,5:1. Sắc 8 (di chuột sang 9) đạt AA với mọi màu trong BRAND_COLORS.
-const PRIMARY_SHADE: MantineColorShade = 8;
+export const PRIMARY_SHADE: MantineColorShade = 8;
 
 // Chữ phụ (c="dimmed"): mặc định của Mantine là gray.6, khoảng 3,3:1 trên nền trắng, dưới mức AA.
 const DIMMED_SHADE: MantineColorShade = 7;

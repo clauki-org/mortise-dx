@@ -11,6 +11,9 @@ Trang duy nhất của giao diện Tầng 2; React gắn vào #root và dựng m
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Tên thật đọc từ /branding.json lúc khởi động (src/main.tsx). -->
     <title>Đang tải</title>
+    <!-- Cài lên màn hình chính (ADR 0090): nginx dựng manifest từ branding.json; iOS lấy biểu tượng từ apple-touch-icon. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/brand/touch-icon" />
   </head>
   <body>
     <div id="root"></div>

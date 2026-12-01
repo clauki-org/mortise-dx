@@ -22,6 +22,9 @@ export default defineConfig({
     // Bài hỏng để lại ảnh chụp và dấu vết từng bước, CI tải lên làm artifact để xem hỏng ở đâu.
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Trang đã có service worker (ADR 0090) thì page.route không thấy yêu cầu đi qua nó; chặn service worker ở mọi bài
+    // để chặn mạng giả vẫn đúng, chỉ pwa.spec.ts bật lại.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
