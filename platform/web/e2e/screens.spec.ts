@@ -24,7 +24,8 @@ async function settle(page: Page) {
 // Cả trang nhưng cắt ở 1600 px: trang có danh sách dài (dòng gốc của kho lạnh) thành ảnh dài hàng nghìn px, đọc không nổi.
 const MAX_HEIGHT = 1600;
 const shoot = async (page: Page, name: string) => {
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  // Biểu thức dạng chuỗi: tsconfig của e2e không có thư viện "dom", nên không gõ được `document` trong hàm.
+  const height = Number(await page.evaluate("document.documentElement.scrollHeight"));
   const width = page.viewportSize()?.width ?? 1280;
   await page.screenshot({
     path: `${OUT}${name}.png`,
