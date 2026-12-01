@@ -98,7 +98,8 @@ test("quản trị xã không thấy tài khoản của xã khác và không có
   expect((await response.json()).users, "danh sách của xa-a không có user.b").toEqual([]);
   await page.goto("/");
   await signIn(page, ADMIN);
-  await page.goto("/users");
+  // Mở trang khác ngay sau khi bấm đăng nhập thì cắt ngang bước nhận token; đi qua menu như bài trên.
+  await openMenuItem(page, "Người dùng");
   await page.getByLabel("Tìm", { exact: true }).fill(ADMIN);
   await expect(page.getByText("Tài khoản của bạn")).toBeVisible();
   await expect(page.getByRole("button", { name: `Vai trò của ${ADMIN}` })).toHaveCount(0);
