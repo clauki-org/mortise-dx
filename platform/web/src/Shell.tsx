@@ -38,6 +38,7 @@ import { unsubscribePush } from "./pushClient";
 import { SearchBox, SearchLink } from "./SearchBox";
 import { useSession } from "./session";
 import { TenantInfo } from "./TenantInfo";
+import { canManageUsers } from "./users";
 
 // Nhóm của các màn hình dùng chung, luôn có, đứng đầu; trang chủ là mục đầu (ADR 0051). Sau nó là mục của app đang hiện
 // (ADR 0078), đọc qua GraphQL theo tenant: gỡ gói hay quản trị org tắt gói thì app tự mất khỏi ô chuyển app.
@@ -56,6 +57,8 @@ const AUTHORITY_LINK: MenuLink = { to: "/authorities", label: "Phân cấp thẩ
 const DRAFT_LINK: MenuLink = { to: "/package-drafts", label: "Tạo ứng dụng bằng trợ lý", icon: "form" };
 // Nhật ký thay đổi của đơn vị (ADR 0089), cho mọi quản trị đơn vị; Hasura chỉ trả dòng của đơn vị trong token.
 const AUDIT_LINK: MenuLink = { to: "/audit", label: "Nhật ký thay đổi", icon: "list" };
+// Tài khoản và vai trò của đơn vị (ADR 0097), cho mọi quản trị đơn vị; workflow-api kiểm lại quyền và đơn vị.
+const USERS_LINK: MenuLink = { to: "/users", label: "Người dùng", icon: "settings" };
 // Giám sát trợ lý của đơn vị (ADR 0091), cũng cho mọi quản trị đơn vị; Hasura chỉ trả lượt của đơn vị trong token.
 const RUNS_LINK: MenuLink = { to: "/assistant-runs", label: "Giám sát trợ lý", icon: "chart" };
 // Kho dữ liệu (ADR 0095) cho mọi người có tenant: lake-api chỉ trả số tổng hợp của đơn vị trong token, thêm đơn vị con
@@ -68,6 +71,7 @@ const sharedGroup = (
   authorities: boolean,
   auditor: boolean,
   monitor: boolean,
+  userAdmin: boolean,
 ): MenuGroup => ({
   id: "",
   label: "Chung",
@@ -76,6 +80,7 @@ const sharedGroup = (
     LAKE_LINK,
     ...(drafter ? [DRAFT_LINK] : []),
     ...(orgAdmin ? [APPS_LINK, LOGIN_LINK] : []),
+    ...(userAdmin ? [USERS_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),
     ...(auditor ? [AUDIT_LINK] : []),
     ...(monitor ? [RUNS_LINK] : []),
@@ -171,6 +176,7 @@ export function Shell() {
       authorities,
       canReadAudit(user.access_token),
       canMonitorAssistant(user.access_token),
+      canManageUsers(user.access_token),
     ),
     packages.items,
     current,
