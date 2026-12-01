@@ -1,6 +1,77 @@
 {
   "components": {
     "schemas": {
+      "AuditCheck": {
+        "properties": {
+          "checked_at": {
+            "description": "Thời điểm kiểm, ISO 8601 UTC",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "first": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditProblem"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chỗ hỏng đầu tiên; null khi chuỗi khớp"
+          },
+          "intact": {
+            "description": "Chuỗi băm của cả bản cài khớp (ADR 0009, 0089)",
+            "title": "Intact",
+            "type": "boolean"
+          },
+          "rows": {
+            "description": "Số dòng nhật ký của đơn vị người gọi còn trong CSDL, không tính phần đã lưu trữ",
+            "title": "Rows",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "intact",
+          "rows",
+          "first",
+          "checked_at"
+        ],
+        "title": "AuditCheck",
+        "type": "object"
+      },
+      "AuditProblem": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã dòng hỏng đầu tiên; null khi dòng đó thuộc đơn vị khác",
+            "title": "Id"
+          },
+          "own": {
+            "description": "Dòng hỏng thuộc đơn vị của người gọi",
+            "title": "Own",
+            "type": "boolean"
+          },
+          "problem": {
+            "description": "Lý do, như `make audit-verify` in",
+            "title": "Problem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "problem",
+          "own"
+        ],
+        "title": "AuditProblem",
+        "type": "object"
+      },
       "CaseDetail": {
         "properties": {
           "current": {
@@ -639,6 +710,41 @@
         "title": "Seal",
         "type": "object"
       },
+      "SealCheck": {
+        "properties": {
+          "checked_at": {
+            "description": "Thời điểm kiểm, ISO 8601 UTC",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "hash": {
+            "description": "Băm đã niêm phong, SHA-256 hex",
+            "title": "Hash",
+            "type": "string"
+          },
+          "intact": {
+            "description": "Lịch sử trong Flowable và dòng nhật ký lúc niêm phong khớp băm (ADR 0053)",
+            "title": "Intact",
+            "type": "boolean"
+          },
+          "problems": {
+            "description": "Lý do không khớp, như `make seal-verify` in; rỗng khi khớp",
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "intact",
+          "hash",
+          "problems",
+          "checked_at"
+        ],
+        "title": "SealCheck",
+        "type": "object"
+      },
       "StepCounts": {
         "properties": {
           "name": {
@@ -850,6 +956,111 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/workflow/audit/verify": {
+      "get": {
+        "description": "Kiểm chuỗi băm của nhật ký như `make audit-verify`, báo số dòng của đơn vị người gọi và dòng hỏng đầu\ntiên. Chỉ quản trị đơn vị.",
+        "operationId": "verify_audit_v1_workflow_audit_verify_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Verify Audit"
+      }
+    },
     "/v1/workflow/cases": {
       "get": {
         "description": "Hồ sơ do người gọi lập trong tenant của mình, mới nhất trước, kèm bước đang chờ.",
@@ -1198,6 +1409,150 @@
           }
         },
         "summary": "My Case"
+      }
+    },
+    "/v1/workflow/cases/{instance_id}/seal-check": {
+      "get": {
+        "description": "Kiểm lại niêm phong của một hồ sơ do người gọi lập, như `make seal-verify` cho riêng hồ sơ đó. Không\nniêm phong bù: chỉ kiểm dòng đã có.",
+        "operationId": "check_seal_v1_workflow_cases__instance_id__seal_check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "instance_id",
+            "required": true,
+            "schema": {
+              "title": "Instance Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SealCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Check Seal"
       }
     },
     "/v1/workflow/instances/{instance_id}": {

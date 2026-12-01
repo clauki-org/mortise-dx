@@ -73,3 +73,14 @@
           _and:
             - { tenant_id: { _eq: X-Hasura-Tenant-Id } }
             - { recipient: { _eq: X-Hasura-User-Id } }
+
+# Nhật ký thay đổi (ADR 0009, 0089), đọc qua view core.audit_entries: quản trị đơn vị chỉ đọc dòng của đơn vị mình.
+# Không cho tenant cha: rollup_reader chỉ đọc số tổng hợp (ADR 0016), còn giá trị trước và sau là bản sao nguyên dòng.
+# Bảng có dòng riêng (core.audit_concealed) thì view để trống before, after. Đếm (aggregate) cho số dòng và số trang.
+- table: { schema: core, name: audit_entries }
+  select_permissions:
+    - role: tenant_admin
+      permission:
+        columns: [id, at, tenant_id, table_name, op, row_key, before, after, values_hidden, actor, actor_role, hash]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+        allow_aggregations: true
