@@ -4,6 +4,7 @@
 # Kiểm thử vòng xét luật sau khi ghi số đo, với Scorpio, CSDL và workflow-api giả: mở hồ sơ đúng tenant khi đủ
 # lâu, lỗi khi xét luật không làm mất số đo, và luật của tenant khác không áp vào.
 
+import dataclasses
 import json
 from datetime import UTC, datetime, timedelta
 
@@ -13,7 +14,7 @@ from app.cases import CaseError, Cases
 from app.main import Bridge
 from app.rules import CASE_VARIABLES, Rule, Sample
 from app.tenants import TenantCheck
-from app.watch import RuleCache, Watcher
+from app.watch import RuleCache, Watcher, capped
 
 T0 = datetime(2026, 11, 20, 10, 0, tzinfo=UTC)
 RULE = Rule.from_definition(
@@ -183,3 +184,13 @@ def test_recent_normal_reading_breaks_the_run():
     b.handle("mortise/xa-a/archive-01", message(50, T0 + timedelta(seconds=60)))
     b.handle("mortise/xa-a/archive-01", message(160, T0 + timedelta(seconds=90)))
     assert cases.opened == []
+
+
+def test_demo_hold_cap_shortens_only_longer_rules():
+    # IOT_HOLD_SECONDS_MAX (ADR 0104): luật 300 giây rút về 30, luật 5 giây giữ nguyên, không trần thì giữ số
+    # của gói.
+    long = dataclasses.replace(RULE, hold_seconds=300)
+    short = dataclasses.replace(RULE, hold_seconds=5)
+    assert capped(long, 30).hold_seconds == 30
+    assert capped(short, 30).hold_seconds == 5
+    assert capped(long, None).hold_seconds == 300

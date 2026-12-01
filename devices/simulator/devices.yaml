@@ -3,7 +3,8 @@
 #
 # Thiết bị demo: `make seed` cấp tài khoản MQTT cho từng thiết bị (scripts/device.sh, mật khẩu
 # DEMO_DEVICE_PASSWORD), bộ giả lập gửi số đo thay cho chúng. Tenant phải có trong core.tenants.
-# Số đo (measurements) là tên thuộc tính NGSI-LD mà thiết bị gửi.
+# Số đo (measurements) là tên thuộc tính NGSI-LD mà thiết bị gửi. dropout (tùy chọn) là xác suất thiết bị tự im lặng
+# một lúc ở mỗi lượt gửi, mặc định 0,005 (state.py, ADR 0104).
 
 - tenant: xa-a
   device: archive-01
@@ -14,6 +15,15 @@
 - tenant: xa-a
   device: meter-01
   measurements: [energy]
+- tenant: xa-a
+  device: server-room-01
+  measurements: [temperature]
 - tenant: xa-b
   device: archive-01
   measurements: [temperature, humidity]
+- tenant: xa-b
+  device: meter-01
+  measurements: [energy]
+- tenant: xa-b
+  device: room-101
+  measurements: [occupied, temperature]

@@ -20,7 +20,9 @@ mục cuối.
 2. Ở checkout chính quyền: đặt `ASSISTANT_DATA_MODE=intents` trong `.env` rồi `make up` (trợ lý hỏi dữ liệu theo ý
    định, [ADR 0084](adr/0084-data-assistant-intents.md)); `make ai-up` để tải và chạy mô hình, rồi hỏi trước một câu để
    mô hình đã nạp vào bộ nhớ. Câu gõ tự do ở bước 12 cần cả biến này lẫn mô hình. Tùy chọn: `make basemap` để có nền
-   OpenStreetMap; không chạy thì bản đồ dùng nền trơn.
+   OpenStreetMap; không chạy thì bản đồ dùng nền trơn. Cũng ở checkout này, đặt `SIMULATOR_CONTROL=on` và
+   `IOT_HOLD_SECONDS_MAX=30` trong `.env`, chạy `make up` rồi `make seed` cho trang "Giả lập thiết bị" ở bước 16
+   ([ADR 0104](adr/0104-simulator-demo-controls.md)); chạy `make smoke` trước khi bật.
 3. Mở sẵn bốn cửa sổ trình duyệt, mỗi cửa sổ một phiên riêng (cửa sổ riêng tư hay hồ sơ trình duyệt khác), vì cùng
    một địa chỉ chỉ giữ một phiên đăng nhập. A và D để ở trang chào, chưa đăng nhập:
    - A: `tinh.localhost:9080`, sẽ đăng nhập `user.a` (cán bộ xã Thanh Đông).
@@ -152,10 +154,16 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
     `SHA256SUMS`; quét bí mật trên mỗi pull request, quét lỗ hổng image trước mỗi bản phát hành.
     - Bài kiểm: `make smoke`; CI.
     - Nếu hỏng: không có terminal thì chỉ dòng `make smoke` trong bảng bằng chứng của README.
-16. **Ba nguyên lý còn lại**, nói bằng bảng của README: hội tụ IT/OT (số đo qua MQTT, luật ngưỡng của gói mở hồ sơ
-    BPMN cho đúng xã, `make smoke` chạy bộ giả lập); tách dữ liệu theo vòng đời (kho lạnh Parquet có kiểm băm, ghi rõ
+16. **Hội tụ IT/OT** (cửa sổ C rồi B). Ở C, đăng xuất rồi đăng nhập `admin.a` (quản trị xã Thanh Đông); mở "Giả lập
+    thiết bị", bấm "Độ ẩm 78%" trên thẻ `archive-01`. Sau thời gian giữ của bản demo (`IOT_HOLD_SECONDS_MAX`), ở cửa
+    sổ B (`manager.a`) mở "Việc của tôi": có việc "Kiểm tra kho lưu trữ". Bấm "Bình thường" để thiết bị gửi lại số đo thường.
+    - Thấy: thẻ ghi "Đang gửi giá trị ép" và "78% (ép)"; số đo đi qua MQTT bằng tài khoản của thiết bị, luật của gói
+      mở hồ sơ cho đúng xã ([ADR 0104](adr/0104-simulator-demo-controls.md)).
+    - Bài kiểm: `device-simulator.spec.ts` (chỉ chạy khi bật), `make smoke` (bộ giả lập, luật mẫu).
+    - Nếu hỏng: ở terminal của checkout chính quyền chạy `make simulate ARGS="--set xa-a/archive-01:humidity=78"`.
+17. **Hai nguyên lý còn lại**, nói bằng bảng của README: tách dữ liệu theo vòng đời (kho lạnh Parquet có kiểm băm, ghi rõ
     lịch chạy mỗi đêm chưa chạy trên lõi thật); quản trị dữ liệu (bước 9 tới 11).
-17. **Định hướng phát triển**, theo issue #340: két sắt quản lý khóa và bí mật (hiện là `.env` do `make env` sinh);
+18. **Định hướng phát triển**, theo issue #340: két sắt quản lý khóa và bí mật (hiện là `.env` do `make env` sinh);
     chữ ký số, PKI, HSM (hiện niêm phong bằng băm); đóng băng số liệu thống kê; sinh văn bản từ mẫu; tự động hóa ngầm
     và API nạp theo lô; trục sự kiện; tường lửa ứng dụng web tại cổng; đa ngôn ngữ; thanh toán, hóa đơn điện tử, nhân
     sự; cổng dịch vụ dữ liệu và bảng tổng hợp do gói khai; chạy trên Kubernetes. Đang làm tiếp: đo trợ lý theo ý định

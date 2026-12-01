@@ -29,6 +29,7 @@ import { PackagePage } from "./PackagePage";
 import { ProcessDesignerPage } from "./ProcessDesignerPage";
 import { SearchPage } from "./SearchPage";
 import { Shell } from "./Shell";
+import { SimulatorPage } from "./SimulatorPage";
 import { ErrorNotice } from "./States";
 import { type Session, SessionContext } from "./session";
 import { TaskList } from "./TaskList";
@@ -79,6 +80,8 @@ const createRouter = () =>
             { path: "assistant-runs", element: <AssistantRunsPage /> },
             // Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ (ADR 0095).
             { path: "lake", element: <LakePage /> },
+            // Giả lập thiết bị cho bản demo (ADR 0104); trang tự báo khi bản cài không bật.
+            { path: "device-simulator", element: <SimulatorPage /> },
             // Email và thông báo đẩy (ADR 0085): trang cài đặt của từng người, và đích của liên kết trong thư và tin đẩy.
             { path: "notification-settings", element: <NotificationSettingsPage /> },
             { path: "notices/:noticeId", element: <NoticeOpen /> },

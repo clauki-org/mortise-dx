@@ -40,6 +40,12 @@ upstreams:
     timeout: { connect: 5, send: 30, read: 200 }
     nodes:
       "assistant:8000": 1
+  # Bộ giả lập thiết bị khi bật trang điều khiển (profile `simulator-control`, ADR 0104). Tên máy chỉ phân giải được
+  # khi dịch vụ chạy; route simulator tắt thì cổng không bao giờ gọi tới.
+  - id: simulator
+    type: roundrobin
+    nodes:
+      "simulator-control:8000": 1
 
 # Xác thực dùng chung cho mọi API dưới /v1. Hai route graphql và workflow tham chiếu bộ này, để một token và một lỗi
 # 401 có cùng nghĩa ở mọi API.
@@ -239,6 +245,24 @@ routes:
     plugins:
       limit-count:
         count: 20
+        time_window: 60
+        key_type: var
+        key: http_authorization
+        rejected_code: 429
+
+  # Điều khiển bộ giả lập thiết bị cho bản demo (ADR 0104). Cấu hình standalone không có điều kiện, nên route luôn
+  # được khai mà tắt theo mặc định (status 0): scripts/compose.sh đặt SIMULATOR_ROUTE_STATUS=1 chỉ khi
+  # SIMULATOR_CONTROL=on. Tắt thì đường này rơi xuống route api-unknown bên dưới và nhận 404. Dịch vụ tự kiểm lại
+  # token, vai trò tenant_admin và lấy tenant từ token.
+  - id: simulator
+    uri: /v1/simulator/*
+    status: ${{SIMULATOR_ROUTE_STATUS:=0}}
+    methods: ["GET", "PUT", "POST"]
+    upstream_id: simulator
+    plugin_config_id: bearer-token
+    plugins:
+      limit-count:
+        count: 120
         time_window: 60
         key_type: var
         key: http_authorization

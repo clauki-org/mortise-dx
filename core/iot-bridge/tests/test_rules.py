@@ -53,6 +53,15 @@ def test_order_of_samples_does_not_matter():
 def test_below_threshold_rule():
     rule = Rule.from_definition("core", {**_definition(), "below": 10})
     assert breaches(rule, 5) and not breaches(rule, 10)
+    assert rule.threshold == 10
+
+
+def test_band_rule_ignores_zero():
+    # Luật sản lượng thấp của field-ops: dưới 1 kW mà lớn hơn 0; 0 ban đêm không phải sự cố (ADR 0104).
+    rule = Rule.from_definition("core", {**_definition(), "above": 0, "below": 1})
+    assert breaches(rule, 0.5) and not breaches(rule, 0) and not breaches(rule, 2.5)
+    assert rule.threshold == 1
+    assert not held(rule, series(0, 0, 0, 0, 0)) and held(rule, series(3, 0.5, 0.5, 0.5, 0.5))
 
 
 def test_booleans_and_text_never_breach():

@@ -368,6 +368,8 @@ services:
       # Địa chỉ proxy TLS được tin (core/apisix/config.yaml, ADR 0083). `:-` thay cả giá trị rỗng do `make env` ghi:
       # APISIX nhận chuỗi rỗng là một địa chỉ sai và không khởi động.
       MORTISE_TRUSTED_PROXIES: ${MORTISE_TRUSTED_PROXIES:-127.0.0.1}
+      # Route /v1/simulator (ADR 0104): scripts/compose.sh đặt 1 khi SIMULATOR_CONTROL=on; thiếu thì route tắt.
+      SIMULATOR_ROUTE_STATUS: ${SIMULATOR_ROUTE_STATUS:-0}
     volumes:
       - ./core/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ./core/apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
@@ -578,6 +580,8 @@ services:
       KEYCLOAK_TOKEN_URL: http://keycloak:8080/auth/realms/mortise/protocol/openid-connect/token
       BRIDGE_CLIENT_ID: mortise-iot-bridge
       BRIDGE_CLIENT_SECRET: ${IOT_BRIDGE_CLIENT_SECRET:?run make env}
+      # Trần thời gian giữ ngưỡng chỉ cho bản demo (ADR 0104); trống là dùng đúng số của luật.
+      IOT_HOLD_SECONDS_MAX: ${IOT_HOLD_SECONDS_MAX:-}
     depends_on:
       mosquitto:
         condition: service_healthy
@@ -602,6 +606,7 @@ services:
     environment:
       DEMO_DEVICE_PASSWORD: ${DEMO_DEVICE_PASSWORD:?run make env}
       SIMULATOR_DEVICES: /srv/devices/devices.yaml
+      SIMULATOR_UTC_OFFSET: ${SIMULATOR_UTC_OFFSET:-7}
     # Cả thư mục, để danh sách thiết bị của một mẫu cài (ví dụ dien-mat-troi.yaml) chọn được bằng --devices.
     volumes:
       - ./devices/simulator:/srv/devices:ro
@@ -609,6 +614,41 @@ services:
     depends_on:
       mosquitto:
         condition: service_healthy
+
+  simulator-control:
+    # Bộ giả lập chạy lâu kèm API điều khiển cho trang "Giả lập thiết bị" (ADR 0104). Chỉ dựng khi SIMULATOR_CONTROL=on:
+    # scripts/compose.sh thêm profile này và bật route /v1/simulator của cổng. Gửi cho mọi thiết bị trong hai danh
+    # sách; thiết bị chưa có tài khoản (tenant chưa có, chưa `make seed`) chỉ bị báo một lần trong log. Nằm ở cả hai
+    # mạng: gửi MQTT trong `ot`, nhận lời gọi từ cổng và đọc khóa của Keycloak trong mạng mặc định.
+    # Image riêng theo tên dịch vụ, dựng từ cùng thư mục với simulator (ADR 0036).
+    build: devices/simulator
+    image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/simulator-control:${MORTISE_VERSION:-dev}
+    profiles: [simulator-control]
+    restart: unless-stopped
+    environment:
+      DEMO_DEVICE_PASSWORD: ${DEMO_DEVICE_PASSWORD:?run make env}
+      SIMULATOR_DEVICES: /srv/devices/devices.yaml,/srv/devices/dien-mat-troi.yaml
+      SIMULATOR_CONTROL: "on"
+      SIMULATOR_UTC_OFFSET: ${SIMULATOR_UTC_OFFSET:-7}
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/auth/realms/mortise/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: ${MORTISE_PUBLIC_URL:-http://localhost:9080}/auth/realms/mortise
+    volumes:
+      - ./devices/simulator:/srv/devices:ro
+    networks: [default, ot]
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   ollama:
     # Chạy mô hình ngôn ngữ tại chỗ cho trợ lý hỏi văn bản (ADR 0021). Chỉ chạy khi bật profile `ai` bằng `make ai-up`,

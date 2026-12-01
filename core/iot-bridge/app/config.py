@@ -33,6 +33,19 @@ class Settings:
     client_secret: str
     # Số lần đo gần nhất lấy về để xét một luật; chuỗi vượt ngưỡng dài hơn thì tính từ lần cũ nhất lấy được.
     rule_history: int
+    # Trần thời gian giữ ngưỡng của bản demo (ADR 0104); None là dùng đúng số của luật.
+    hold_seconds_max: int | None
+
+
+def _hold_max() -> int | None:
+    raw = os.environ.get("IOT_HOLD_SECONDS_MAX", "").strip()
+    if not raw:
+        return None
+    if not raw.isdigit() or int(raw) < 1:
+        raise RuntimeError(
+            f"IOT_HOLD_SECONDS_MAX phải là số giây dương hay để trống, đang là '{raw}'; sửa trong .env."
+        )
+    return int(raw)
 
 
 def load() -> Settings:
@@ -51,4 +64,5 @@ def load() -> Settings:
         client_id=_required("BRIDGE_CLIENT_ID"),
         client_secret=_required("BRIDGE_CLIENT_SECRET"),
         rule_history=int(os.environ.get("RULE_HISTORY", "200")),
+        hold_seconds_max=_hold_max(),
     )

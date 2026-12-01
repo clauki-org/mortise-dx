@@ -63,7 +63,8 @@ là số minh họa. Giới hạn:
 
 - Chưa phát hiện thiết bị mất kết nối: lõi chỉ xét luật khi có số đo tới.
 - Hồ sơ do luật mở chưa gắn ảnh hay vật tư, và không tạo phiếu công việc; người điều phối tự lập phiếu sửa chữa.
-- Luật không biết ngày đêm.
+- Luật không biết ngày đêm; nó bỏ qua công suất 0 (`above: 0`) nên ban đêm không mở hồ sơ, nhưng công tơ báo 0 giữa
+  ban ngày cũng không mở ([ADR 0104](../../docs/adr/0104-simulator-demo-controls.md)).
 
 ## Cài, dữ liệu demo, giả lập
 
@@ -78,7 +79,7 @@ Thanh Đông (bản cài chính quyền, CI). `seed/dien-mat-troi.yaml` không m
 nạp nó; nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai, cả hai đến từ mẫu cài hai bản cài (#244). Vị trí
 demo nằm trong vùng nền bản đồ ghim nhưng không được chọn theo công trình có thật nào; bản đồ luôn ghi chúng là hư cấu.
 
-Thiết bị demo của `dmt` ở `devices/simulator/dien-mat-troi.yaml` (công tơ `meter-d01` tới `meter-d03`, số đo `power`
+Thiết bị demo của `dmt` ở `devices/simulator/dien-mat-troi.yaml` (công tơ `meter-d01` tới `meter-d04`, số đo `power`
 và `energy`). `make seed` cấp tài khoản MQTT cho chúng khi tenant `dmt` đã có. Gửi số đo, và ép một điểm xuống thấp:
 
 ```bash
