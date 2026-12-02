@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo gói theo contracts/app.schema.json; `make check-fast` kiểm. Gói chỉ gồm tệp khai báo (ADR 0022):
+# scripts/app.sh đọc tệp này để chạy migration, áp quyền Hasura, deploy quy trình, nạp bảng phân cấp và menu. Dữ liệu
+# demo ở seed/demo.yaml (chính quyền) và seed/dien-mat-troi.yaml (công ty).
+#
+# Gói công văn dùng chung, không gắn ngành: văn thư vào sổ văn bản đến rồi trình; lãnh đạo bút phê giao xử lý kèm hạn
+# (quy trình incoming-handling); người được giao xử lý, đính kèm kết quả, hồ sơ niêm phong khi xong. Văn bản đi do cán
+# bộ lập, lãnh đạo khác người lập gõ số và phát hành; ký hiệu ghép theo cấu hình của từng đơn vị.
+
+id: correspondence
+name: Công văn
+icon: document
+version: 0.1.0
+description: >-
+  Sổ văn bản đến và văn bản đi của đơn vị: vào sổ, lãnh đạo bút phê giao xử lý kèm hạn, người được giao đính kèm kết
+  quả; văn bản đi phát hành có số và ký hiệu sau khi người khác người lập duyệt.
+database:
+  schema: app_correspondence
+  migrations: schema/migrations
+hasura: hasura
+workflows:
+  - bpmn/incoming-handling.bpmn20.xml
+# Vai trò bút phê theo từng đơn vị (ADR 0028); bộ cài chỉ thêm dòng chưa có.
+authorities:
+  - authorities/incoming-handling.yaml
+menu:
+  - id: incoming
+    label: Văn bản đến
+    component: catalog
+    config: catalog/incoming.yaml
+    icon: inbox
+  - id: incoming-new
+    label: Vào sổ văn bản đến
+    component: form
+    config: forms/incoming.yaml
+    icon: form
+    on_menu: false
+  - id: outgoing
+    label: Văn bản đi
+    component: catalog
+    config: catalog/outgoing.yaml
+    icon: list
+  - id: outgoing-new
+    label: Lập văn bản đi
+    component: form
+    config: forms/outgoing.yaml
+    icon: form
+    on_menu: false
+  # Văn thư theo dõi văn bản đến mình đã trình (ADR 0032): đang chờ bút phê, đang xử lý hay đã xong.
+  - id: submitted
+    label: Văn bản đã trình
+    component: cases
+    config: cases/submitted.yaml
+    icon: folder
+  # Chữ viết tắt của đơn vị và loại văn bản cho ký hiệu, chỉ quản trị đơn vị.
+  - id: doc-types
+    label: Loại văn bản và ký hiệu
+    component: catalog
+    config: catalog/doc-types.yaml
+    icon: settings
+    roles: [tenant_admin]
+  - id: doc-type-new
+    label: Thêm loại văn bản
+    component: form
+    config: forms/doc-type.yaml
+    icon: form
+    roles: [tenant_admin]
+    on_menu: false
+  - id: settings
+    label: Chữ viết tắt của đơn vị
+    component: catalog
+    config: catalog/settings.yaml
+    icon: settings
+    roles: [tenant_admin]
+  - id: settings-new
+    label: Đặt chữ viết tắt của đơn vị
+    component: form
+    config: forms/settings.yaml
+    icon: form
+    roles: [tenant_admin]
+    on_menu: false

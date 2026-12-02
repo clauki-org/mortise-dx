@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo bước của quy trình bpmn/incoming-handling.bpmn20.xml theo contracts/workflow.schema.json: bảng việc vẽ
+# biểu mẫu bút phê cho lãnh đạo và biểu mẫu kết quả cho người xử lý. Tên hồ sơ là trích yếu; số đến, nơi gửi đặt lúc
+# trình từ nút của catalog/incoming.yaml; nút "Mở hồ sơ" mở lại văn bản để đọc bản quét và đính kèm kết quả.
+
+process: incoming-handling
+steps:
+  direct:
+    title: title
+    details: &incoming_details
+      - { variable: arrivalNo, label: Số đến }
+      - { variable: sender, label: Nơi gửi }
+    form:
+      type: object
+      required: [directive, handlerRole, dueOn]
+      properties:
+        directive:
+          type: string
+          title: Ý kiến bút phê
+        handlerRole:
+          type: string
+          title: Giao cho
+          oneOf:
+            - { const: user, title: Cán bộ }
+            - { const: manager, title: Lãnh đạo }
+        dueOn:
+          type: string
+          format: date
+          title: Hạn xử lý
+    ui:
+      directive:
+        ui:widget: textarea
+    actions:
+      - id: assign
+        label: Giao xử lý
+        variables:
+          assigned: true
+    record: &incoming_record
+      menu: incoming
+      variable: incomingId
+  handle_staff: &handle
+    title: title
+    details:
+      - { variable: arrivalNo, label: Số đến }
+      - { variable: sender, label: Nơi gửi }
+      - { variable: directive, label: Ý kiến bút phê }
+      - { variable: dueOn, label: Hạn xử lý }
+    form:
+      type: object
+      required: [result]
+      properties:
+        result:
+          type: string
+          title: Kết quả xử lý
+          description: Tải tệp kết quả lên ở chi tiết văn bản (nút mở hồ sơ) trước khi hoàn thành.
+    ui:
+      result:
+        ui:widget: textarea
+    actions:
+      - id: done
+        label: Hoàn thành
+        variables:
+          handled: true
+    record: *incoming_record
+  handle_leader: *handle

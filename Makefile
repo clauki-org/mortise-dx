@@ -241,7 +241,7 @@ contracts: ## Xuất lại OpenAPI của workflow-api, files-api, context-api, l
 
 # Gói chỉ được chứa tệp khai báo, không có mã chạy (ADR 0022); scripts/check-declarative.sh kiểm trong check-fast.
 # Gói có mã riêng (ví dụ bộ nạp seed/load.py) không nằm trong danh sách này.
-DECLARATIVE_APPS := supplies-commune field-ops tasks bulletin drive
+DECLARATIVE_APPS := supplies-commune field-ops tasks bulletin drive correspondence
 # Gói sinh từ model.yaml luôn bị kiểm như gói khai báo, không cần ghi tên vào danh sách trên (ADR 0088).
 MODEL_APPS := $(patsubst apps/%/model.yaml,%,$(wildcard apps/*/model.yaml))
 

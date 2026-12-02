@@ -1,0 +1,233 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bảng của gói mà Hasura đăng ký và quyền trên chúng; cùng định dạng và cùng cách kiểm như core/hasura/tables.yaml.
+# make app-install áp khi cài gói, bỏ đăng ký khi gỡ. Mọi quyền lọc theo tenant trong token, mọi vai trò đọc cả hai sổ:
+#   user          văn thư: vào sổ văn bản đến, sửa dòng mình vào sổ; lập, sửa bản nháp văn bản đi của mình; đính kèm tệp
+#   manager       lãnh đạo: phát hành văn bản đi do người khác lập (gõ số, ngày), thành người ký; đính kèm tệp. Bút phê
+#                 là bước của quy trình incoming-handling, không phải quyền ở đây
+#   tenant_admin  cấu hình ký hiệu và loại văn bản; vào sổ, lập nháp (bộ nạp dữ liệu demo dùng vai trò này); xóa dòng
+# Người vào sổ, người lập, người ký và tên của họ do token đặt (set), không ai gõ. Tệp đính kèm không ai sửa hay xóa.
+# updated_at do CSDL đặt (platform.row_version_attach), không nằm trong cột ghi được của ai.
+
+- table: { schema: app_correspondence, name: settings }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &settings_columns [tenant_id, org_code, updated_at]
+        filter: &tenant { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+    - role: manager
+      permission: { columns: *settings_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *settings_columns, filter: *tenant }
+  insert_permissions:
+    - role: tenant_admin
+      permission:
+        columns: [org_code]
+        check: *tenant
+        set: &tenant_from_token { tenant_id: X-Hasura-Tenant-Id }
+  update_permissions:
+    - role: tenant_admin
+      permission: { columns: [org_code], filter: *tenant, check: *tenant }
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+- table: { schema: app_correspondence, name: doc_types }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &type_columns [tenant_id, code, label, abbreviation, updated_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *type_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *type_columns, filter: *tenant }
+  insert_permissions:
+    - role: tenant_admin
+      permission: { columns: [code, label, abbreviation], check: *tenant, set: *tenant_from_token }
+  # Mã không đổi được: văn bản trỏ về loại bằng mã. Loại đang có văn bản không xóa được (khóa ngoại RESTRICT).
+  update_permissions:
+    - role: tenant_admin
+      permission: { columns: [label, abbreviation], filter: *tenant, check: *tenant }
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+- table: { schema: app_correspondence, name: incoming }
+  object_relationships:
+    - name: doc_type
+      using:
+        manual_configuration:
+          remote_table: { schema: app_correspondence, name: doc_types }
+          column_mapping: { tenant_id: tenant_id, type_code: code }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &incoming_columns [id, tenant_id, arrival_no, received_on, sender, doc_ref, doc_date, type_code,
+                                    summary, created_by, created_by_name, created_at, updated_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *incoming_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *incoming_columns, filter: *tenant }
+  insert_permissions:
+    - role: user
+      permission:
+        columns: &incoming_input [arrival_no, received_on, sender, doc_ref, doc_date, type_code, summary]
+        check: *tenant
+        set: &stamp { tenant_id: X-Hasura-Tenant-Id, created_by: X-Hasura-User-Id, created_by_name: X-Hasura-User-Name }
+    - role: tenant_admin
+      permission: { columns: *incoming_input, check: *tenant, set: *stamp }
+  # Văn thư sửa dòng chính mình vào sổ (gõ nhầm số, ngày); người khác cùng đơn vị không sửa được.
+  update_permissions:
+    - role: user
+      permission:
+        columns: *incoming_input
+        filter: &own { _and: [*tenant, { created_by: { _eq: X-Hasura-User-Id } }] }
+        check: *own
+  # Xóa kéo theo dòng nối tệp (CASCADE); nhật ký giữ dòng đã xóa.
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+- table: { schema: app_correspondence, name: outgoing }
+  object_relationships:
+    - name: doc_type
+      using:
+        manual_configuration:
+          remote_table: { schema: app_correspondence, name: doc_types }
+          column_mapping: { tenant_id: tenant_id, type_code: code }
+    # Số và ký hiệu ghép theo cấu hình của đơn vị (view outgoing_references); bản nháp không có dòng.
+    - name: reference
+      using:
+        manual_configuration:
+          remote_table: { schema: app_correspondence, name: outgoing_references }
+          column_mapping: { tenant_id: tenant_id, id: id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &outgoing_columns [id, tenant_id, type_code, drafting_unit, summary, recipients, related_label, status,
+                                    number, issued_on, signer_id, signer_name, created_by, created_by_name, created_at,
+                                    updated_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *outgoing_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *outgoing_columns, filter: *tenant }
+  # Bản nháp: trạng thái, số, người ký không nằm trong cột ghi được, CSDL đặt "draft".
+  insert_permissions:
+    - role: user
+      permission:
+        columns: &outgoing_input [type_code, drafting_unit, summary, recipients, related_label]
+        check: *tenant
+        set: *stamp
+    - role: tenant_admin
+      permission: { columns: *outgoing_input, check: *tenant, set: *stamp }
+  update_permissions:
+    # Người lập sửa bản nháp của mình; văn bản đã phát hành không ai sửa được.
+    - role: user
+      permission:
+        columns: *outgoing_input
+        filter: &own_draft { _and: [*own, { status: { _eq: draft } }] }
+        check: *own_draft
+    # Phát hành (bốn mắt): chỉ bản nháp do người khác lập. filter loại bản nháp của chính mình, nên lệnh của người lập
+    # khớp 0 dòng; check đòi trạng thái sau khi sửa là "issued"; set ghi người ký từ token. CSDL chặn lại lần nữa
+    # (outgoing_four_eyes, outgoing_issued_complete).
+    - role: manager
+      permission:
+        columns: [number, issued_on, status]
+        filter:
+          _and:
+            - *tenant
+            - status: { _eq: draft }
+            - created_by: { _neq: X-Hasura-User-Id }
+        check: { _and: [*tenant, { status: { _eq: issued } }] }
+        set:
+          signer_id: X-Hasura-User-Id
+          signer_name: X-Hasura-User-Name
+  delete_permissions:
+    - role: tenant_admin
+      permission: { filter: *tenant }
+
+# Số và ký hiệu của văn bản đi đã phát hành (view, chỉ đọc): đích của quan hệ reference.
+- table: { schema: app_correspondence, name: outgoing_references }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &reference_columns [id, tenant_id, reference]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *reference_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *reference_columns, filter: *tenant }
+
+- table: { schema: app_correspondence, name: incoming_files }
+  object_relationships:
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &incoming_file_columns [id, tenant_id, incoming_id, file_id, note, created_by, created_by_name,
+                                         created_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *incoming_file_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *incoming_file_columns, filter: *tenant }
+  # Mọi người của đơn vị đính kèm được: văn thư tải bản quét, người được giao xử lý tải kết quả. Khóa ngoại ghép kèm
+  # tenant_id chặn gắn tệp vào văn bản của đơn vị khác.
+  insert_permissions:
+    - role: user
+      permission:
+        columns: &incoming_file_input [incoming_id, file_id, note]
+        check: *tenant
+        set: *stamp
+    - role: manager
+      permission: { columns: *incoming_file_input, check: *tenant, set: *stamp }
+    - role: tenant_admin
+      permission: { columns: *incoming_file_input, check: *tenant, set: *stamp }
+
+- table: { schema: app_correspondence, name: outgoing_files }
+  object_relationships:
+    - name: file_text
+      using:
+        manual_configuration:
+          remote_table: { schema: platform, name: file_texts }
+          column_mapping: { tenant_id: tenant_id, file_id: file_id }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &outgoing_file_columns [id, tenant_id, outgoing_id, file_id, note, created_by, created_by_name,
+                                         created_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *outgoing_file_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *outgoing_file_columns, filter: *tenant }
+  # Bản ký và đóng dấu thường tải lên sau khi phát hành, nên văn bản đã phát hành vẫn nhận thêm tệp.
+  insert_permissions:
+    - role: user
+      permission:
+        columns: &outgoing_file_input [outgoing_id, file_id, note]
+        check: *tenant
+        set: *stamp
+    - role: manager
+      permission: { columns: *outgoing_file_input, check: *tenant, set: *stamp }
+    - role: tenant_admin
+      permission: { columns: *outgoing_file_input, check: *tenant, set: *stamp }
+
+# Hàm tìm toàn văn và tìm tệp (ADR 0093, ADR 0092) do migration 20261209090100_search.sql sinh; hàm trả kiểu dòng của
+# bảng nên quyền đọc ở trên áp lên kết quả.
+- function: { schema: app_correspondence, name: incoming_search }
+  configuration: { session_argument: hasura_session }
+- function: { schema: app_correspondence, name: outgoing_search }
+  configuration: { session_argument: hasura_session }
+- function: { schema: app_correspondence, name: incoming_files_file_search }
+  configuration: { session_argument: hasura_session }
+- function: { schema: app_correspondence, name: outgoing_files_file_search }
+  configuration: { session_argument: hasura_session }

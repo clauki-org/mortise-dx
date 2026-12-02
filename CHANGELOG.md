@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
+  "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
+  tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).
 - Gói vận hành hiện trường có phiếu công tác an toàn điện theo QCVN 25:2025/BCT: người cấp phiếu lập phiếu không sửa
   được, người cho phép (không phải người cấp) cho vào làm và khóa phiếu, hồ sơ được niêm phong; chi tiết phiếu hiện số đo
   tại nơi làm việc để đối chiếu ([ADR 0107](docs/adr/0107-electrical-work-permits.md)).

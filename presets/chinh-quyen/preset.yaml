@@ -14,9 +14,11 @@ packages:
   - tasks
   - bulletin
   - drive
+  - correspondence
 demo:
   - package: facilities-commune
   - package: supplies-commune
   - package: tasks
   - package: bulletin
   - package: drive
+  - package: correspondence

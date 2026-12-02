@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sổ văn bản đến, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu `incoming` và `make
+# check-fast` kiểm. Văn thư vào sổ bằng biểu mẫu forms/incoming.yaml, tải bản quét lên ở phần tệp đính kèm (chữ được
+# nhận dạng khi bật profile `ocr`), rồi bấm "Trình lãnh đạo" để mở quy trình incoming-handling. Người được giao xử lý
+# mở lại văn bản từ "Việc của tôi" và tải tệp kết quả lên cùng chỗ. Khối "Văn bản đã trình" chỉ hiện hồ sơ người xem
+# đã lập (ADR 0032), tức văn thư thấy văn bản của mình đang ở bước nào.
+
+title: Văn bản đến
+description: Sổ văn bản đến của đơn vị. Số đến liên tiếp trong năm của ngày đến.
+source: app_correspondence_incoming
+fields:
+  - { name: arrival_no, label: Số đến, type: number }
+  - { name: received_on, label: Ngày đến, type: date }
+  - { name: sender, label: Nơi gửi }
+  - { name: doc_ref, label: Số và ký hiệu }
+  - { name: doc_date, label: Ngày văn bản, type: date }
+  - { name: doc_type.label, label: Loại văn bản }
+  - { name: summary, label: Trích yếu }
+  - { name: created_by_name, label: Người vào sổ }
+  - { name: created_at, label: Thời điểm vào sổ, type: datetime }
+list:
+  # Cột đầu là liên kết mở chi tiết, nên trích yếu đứng đầu.
+  columns: [summary, arrival_no, received_on, sender, doc_ref]
+  search: [sender, doc_ref, summary]
+  sort: { field: received_on, direction: desc }
+  actions: [{ form: incoming-new, label: Vào sổ văn bản đến }]
+global_search:
+  columns: [summary, sender, doc_ref]
+  subtitle: sender
+detail:
+  title: summary
+  blocks:
+    - item: submitted
+      attach: { source: incoming-handling, column: incomingId }
+  # Biến theo workflows/incoming-handling.yaml: title hiện trên bảng việc, incomingId để mở lại văn bản, số đến và nơi
+  # gửi hiện trong thông tin hồ sơ.
+  actions:
+    - id: submit
+      label: Trình lãnh đạo
+      process: incoming-handling
+      variables:
+        title: summary
+        incomingId: id
+        arrivalNo: arrival_no
+        sender: sender
+  edit:
+    label: Sửa
+    form:
+      title: Sửa dòng vào sổ
+      description: Chỉ người đã vào sổ sửa được dòng này.
+      role: user
+      fields:
+        - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999 }
+        - { name: received_on, label: Ngày đến, type: date, required: true }
+        - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300 }
+        - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100 }
+        - { name: doc_date, label: Ngày văn bản, type: date }
+        - name: type_code
+          label: Loại văn bản
+          type: choice
+          source: { table: app_correspondence_doc_types, value: code, label: label }
+        - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
+      submit: { label: Lưu, update: app_correspondence_incoming, version: updated_at }
+      done: { message: Đã lưu. }
+  documents:
+    title: Bản quét và kết quả xử lý
+    source: app_correspondence_incoming_files
+    via: incoming_id
+    file: file_id
+    fields:
+      - { name: note, label: Ghi chú }
+      - { name: created_by_name, label: Người đính kèm }
+      - { name: created_at, label: Ngày đính kèm, type: datetime }
+    sort: { field: created_at, direction: desc }
+    upload:
+      label: Đính kèm
+      note: note

@@ -1,0 +1,73 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sổ văn bản đi, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu `outgoing` và `make
+# check-fast` kiểm. Cán bộ lập bản nháp bằng forms/outgoing.yaml, đính kèm dự thảo; lãnh đạo mở bản nháp do người khác
+# lập, bấm "Phát hành", gõ số và ngày. Hasura chỉ cho manager phát hành bản nháp không phải của mình (bốn mắt,
+# hasura/tables.yaml); lệnh của người lập khớp 0 dòng và biểu mẫu báo. Số và ký hiệu do view outgoing_references ghép
+# theo cấu hình của đơn vị (mục "Chữ viết tắt của đơn vị", "Loại văn bản và ký hiệu").
+
+title: Văn bản đi
+description: Sổ văn bản đi của đơn vị. Văn bản được phát hành khi một lãnh đạo khác người lập duyệt.
+source: app_correspondence_outgoing
+fields:
+  - { name: number, label: Số, type: number }
+  - { name: reference.reference, label: Số và ký hiệu }
+  - { name: issued_on, label: Ngày ban hành, type: date }
+  - name: status
+    label: Trạng thái
+    choices:
+      - { value: draft, label: Bản nháp, tone: warn }
+      - { value: issued, label: Đã phát hành, tone: ok }
+  - { name: doc_type.label, label: Loại văn bản }
+  - { name: summary, label: Trích yếu }
+  - { name: recipients, label: Nơi nhận }
+  - { name: signer_name, label: Người ký }
+  - { name: drafting_unit, label: Đơn vị soạn thảo }
+  - { name: related_label, label: Trả lời văn bản }
+  - { name: created_by_name, label: Người lập }
+  - { name: created_at, label: Ngày lập, type: datetime }
+list:
+  # Cột đầu là liên kết mở chi tiết; bản nháp chưa có số, nên trích yếu đứng đầu.
+  columns: [summary, status, number, issued_on, recipients, signer_name]
+  search: [summary, recipients, related_label]
+  filters: [status]
+  sort: { field: created_at, direction: desc }
+  actions: [{ form: outgoing-new, label: Lập văn bản đi }]
+global_search:
+  columns: [summary, recipients]
+  subtitle: recipients
+detail:
+  title: summary
+  edit:
+    label: Phát hành
+    form:
+      title: Duyệt và phát hành
+      description: >-
+        Người duyệt khác người lập. Số liên tiếp trong năm ban hành, không trùng số đã cấp; người duyệt thành người ký.
+        Văn bản đã phát hành không sửa được.
+      role: manager
+      fields:
+        - { name: number, label: Số, type: integer, required: true, min: 1, max: 999999 }
+        - { name: issued_on, label: Ngày ban hành, type: date, required: true }
+        - name: status
+          label: Trạng thái
+          type: choice
+          required: true
+          choices:
+            - { value: issued, label: Phát hành }
+      submit: { label: Phát hành, update: app_correspondence_outgoing, version: updated_at }
+      done: { message: Đã phát hành văn bản. }
+  documents:
+    title: Dự thảo và bản phát hành
+    source: app_correspondence_outgoing_files
+    via: outgoing_id
+    file: file_id
+    fields:
+      - { name: note, label: Ghi chú }
+      - { name: created_by_name, label: Người đính kèm }
+      - { name: created_at, label: Ngày đính kèm, type: datetime }
+    sort: { field: created_at, direction: desc }
+    upload:
+      label: Đính kèm
+      note: note

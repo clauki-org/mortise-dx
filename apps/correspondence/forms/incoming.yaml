@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu vào sổ văn bản đến, theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `incoming-new`.
+# Gửi bằng vai trò user (văn thư); người vào sổ lấy từ token. Số đến trùng trong cùng năm thì CSDL từ chối
+# (incoming_arrival_no). Tệp quét tải lên ở màn hình chi tiết sau khi vào sổ.
+
+title: Vào sổ văn bản đến
+description: Sau khi vào sổ, mở văn bản ở danh sách để đính kèm bản quét và trình lãnh đạo.
+role: user
+fields:
+  - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999,
+      help: "Liên tiếp trong năm, không trùng số đã vào sổ." }
+  - { name: received_on, label: Ngày đến, type: date, required: true, width: half }
+  - { name: doc_date, label: Ngày văn bản, type: date, width: half }
+  - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300 }
+  - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100, help: "Chép đúng như trên văn bản." }
+  - name: type_code
+    label: Loại văn bản
+    type: choice
+    source: { table: app_correspondence_doc_types, value: code, label: label }
+  - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
+submit:
+  label: Vào sổ
+  insert: app_correspondence_incoming
+done:
+  message: Đã vào sổ văn bản đến.
+  menu: incoming

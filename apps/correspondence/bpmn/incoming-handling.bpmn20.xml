@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+
+Xử lý một văn bản đến. Văn thư bấm "Trình lãnh đạo" trên chi tiết văn bản (catalog/incoming.yaml) với các biến title,
+incomingId, arrivalNo, sender. Bước bút phê thuộc vai trò trong bảng phân cấp của đơn vị (authorities/incoming-handling.yaml,
+ADR 0028): workflow-api đặt biến authority_direct lúc trình, và người trình không tự bút phê (four-eyes). Người bút phê
+ghi ý kiến, chọn vai trò xử lý và hạn; cổng sau bước chọn bước xử lý theo vai trò, hạn của bước xử lý lấy từ biến
+dueOn nên hiện ở "Việc của tôi". Người xử lý đính kèm tệp kết quả ở chi tiết văn bản, ghi kết quả rồi hoàn thành.
+
+Vai trò xử lý là hai bước có nhóm ứng viên viết thẳng, không phải biểu thức trong candidateGroups: trong repo, biểu
+thức ở đó chỉ có ${authority_*} do lõi đặt, nên gói không dùng biến khác. Chưa giao được cho một người cụ thể (README
+của gói).
+
+handlerRole, dueOn là trường của bước direct (formProperty, ADR 0031), và handlerRole còn là biến cổng đọc (ADR 0025):
+người trình không đặt sẵn được. dueOn đọc bằng execution.getVariable nên thiếu biến thì bước không có hạn thay vì lỗi.
+
+mortise:seal="true": hồ sơ kết thúc thì workflow-api niêm phong nó (ADR 0053). Gói chỉ gồm tệp khai báo (ADR 0022)
+nên quy trình không ghi trạng thái vào sổ; trạng thái nằm ở hồ sơ, người trình xem ở "Văn bản đã trình".
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:mortise="https://mortise-dx/bpmn"
+             targetNamespace="https://mortise-dx/apps/correspondence">
+  <process id="incoming-handling" name="Xử lý văn bản đến" isExecutable="true" mortise:seal="true">
+    <startEvent id="submitted"/>
+    <sequenceFlow id="toDirect" sourceRef="submitted" targetRef="direct"/>
+
+    <userTask id="direct" name="Bút phê văn bản đến" flowable:candidateGroups="${authority_direct}"
+              flowable:category="four-eyes">
+      <extensionElements>
+        <flowable:formProperty id="directive"/>
+        <flowable:formProperty id="handlerRole"/>
+        <flowable:formProperty id="dueOn"/>
+        <flowable:formProperty id="assigned"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toRoute" sourceRef="direct" targetRef="route"/>
+
+    <!-- Nhánh mặc định là cán bộ (user): thiếu hay sai handlerRole thì việc vẫn tới một vai trò mọi người trong đơn vị
+         có, không nằm lại mà không ai thấy. -->
+    <exclusiveGateway id="route" default="toHandleStaff"/>
+    <sequenceFlow id="toHandleLeader" sourceRef="route" targetRef="handle_leader">
+      <conditionExpression xsi:type="tFormalExpression">${execution.getVariable("handlerRole") == "manager"}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toHandleStaff" sourceRef="route" targetRef="handle_staff"/>
+
+    <userTask id="handle_staff" name="Xử lý văn bản đến" flowable:candidateGroups="user"
+              flowable:dueDate="${execution.getVariable('dueOn')}">
+      <extensionElements>
+        <flowable:formProperty id="result"/>
+        <flowable:formProperty id="handled"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="fromStaff" sourceRef="handle_staff" targetRef="handled"/>
+
+    <userTask id="handle_leader" name="Xử lý văn bản đến" flowable:candidateGroups="manager"
+              flowable:dueDate="${execution.getVariable('dueOn')}">
+      <extensionElements>
+        <flowable:formProperty id="result"/>
+        <flowable:formProperty id="handled"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="fromLeader" sourceRef="handle_leader" targetRef="handled"/>
+
+    <endEvent id="handled" name="Đã xử lý"/>
+  </process>
+</definitions>
