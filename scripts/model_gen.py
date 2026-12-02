@@ -21,14 +21,13 @@ import model_evolve
 import model_hasura
 import model_render
 import model_snapshot
-import model_sql
 import model_validate
 import yaml
 
 VERSION = 1
 HERE = os.path.dirname(os.path.abspath(__file__))
-MIGRATION_SUFFIX = "_model_v1.sql"
 MARK = "Sinh bởi scripts/model_gen.py"
+KINDS = {model_evolve.ADD: "sinh", model_evolve.PLAN: "đã xác nhận", model_evolve.NOTE: "không SQL"}
 
 
 def load_templates(path: str = os.path.join(HERE, "model-templates.yaml")) -> dict:
@@ -57,12 +56,6 @@ def header(model: dict, templates: dict, comment: str, generator: int = VERSION)
 
 def dump(data: object) -> str:
     return yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=110, default_flow_style=False)
-
-
-def generate(model: dict, templates: dict, timestamp: str) -> dict[str, str]:
-    """Mọi tệp sinh ra từ một mô hình chưa có bản chụp, theo đường dẫn tương đối trong thư mục gói."""
-    migration = header(model, templates, "--") + "\n" + model_sql.migration(model, templates)
-    return {f"schema/migrations/{timestamp}{MIGRATION_SUFFIX}": migration} | model_files(model, templates)
 
 
 def model_files(model: dict, templates: dict) -> dict[str, str]:
@@ -188,7 +181,7 @@ def write(package: str, timestamp: str | None, plan: bool = False, confirm: bool
         with open(target, "w", encoding="utf-8") as file:
             file.write(text)
     for change in pending[1] if pending else []:
-        print(f"  {change['kind']}: {change['text']}")
+        print(f"  {KINDS[change['kind']]}: {change['text']}")
     print(f"ok -- {package}: {len(files)} tệp sinh từ model.yaml")
     return 0
 

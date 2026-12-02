@@ -446,6 +446,20 @@ class FollowOnRoundTrip(unittest.TestCase):
             self.assertIn("Cần kế hoạch, đã xác nhận", file.read())
         self.assertEqual(run_checker(target), "")
 
+    def test_label_only_writes_snapshot_without_migration(self):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        target = copy_package(root)
+        path = os.path.join(target, "model.yaml")
+        edit_text(path, "label: Phòng\n", "label: Phòng làm việc\n")
+        edit_text(path, "model_version: 2", "model_version: 3")
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            self.assertEqual(model_gen.write(target, None), 0)
+        with open(os.path.join(target, "schema/model/v3.yaml"), encoding="utf-8") as file:
+            self.assertIsNone(yaml.safe_load(file)["migration"])
+        self.assertEqual(len(os.listdir(os.path.join(target, "schema/migrations"))), 2)
+        self.assertEqual(run_checker(target), "")
+
     def test_refused_writes_nothing(self):
         target, code = self.write(lambda m: m["entities"][0]["fields"].pop())
         self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))

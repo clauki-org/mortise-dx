@@ -107,14 +107,15 @@ def next_step(history: list[dict], model: dict, templates: dict, generator: int,
     want = last["model"]["model_version"] + 1
     if model["model_version"] != want:
         problems.append(f"model.yaml khác bản chụp v{want - 1}: đặt model_version: {want}.")
+    has_sql = any(c["up"] for c in found)
     stamps = [s["migration"][:14] for s in history if s["migration"]]
     stamp = stamp or now()
-    if stamp <= max(stamps):
+    # Bản chụp không có migration thì không có dấu thời gian nào phải so.
+    if has_sql and stamp <= max(stamps):
         problems.append(
             f"Dấu thời gian {stamp} phải sau migration cuối ({max(stamps)}), không thì dbmate --strict "
             "từ chối. Đặt TIMESTAMP= lớn hơn."
         )
-    has_sql = any(c["up"] for c in found)
     snap = first(model, templates, generator, stamp)
     if not has_sql:
         snap = {k: v for k, v in snap.items() if k != "sha256"} | {"migration": None}
