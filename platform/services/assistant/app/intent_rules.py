@@ -3,22 +3,23 @@
 #
 # Bộ luật của trợ lý hỏi dữ liệu theo ý định (ADR 0084): quyết định trả lời, hỏi lại (K1), từ chối vì ngoài
 # phạm vi (K2) hay chưa hỗ trợ (K3), theo thứ tự V1, V2, V3, U1, U2, R1, R2, W1, W2, T1 rồi A1, A2, A3; dừng ở
-# luật đầu tiên khớp. Hàm thuần: chỉ đọc lớp ngữ nghĩa, vai trò trong token, câu hỏi và tên đơn vị người hỏi
-# đọc được, không đọc dòng dữ liệu, nên lời từ chối không phụ thuộc dòng bị che.
+# luật đầu tiên khớp. Phần V2 đọc chữ câu hỏi (thời gian, xếp hạng) xét sau U2: câu ngoài phạm vi vẫn là K2.
+# Hàm thuần: chỉ đọc lớp ngữ nghĩa, vai trò trong token, câu hỏi và tên đơn vị người hỏi đọc được, không đọc
+# dòng dữ liệu, nên lời từ chối không phụ thuộc dòng bị che.
 #
 # Danh sách nghi ngờ, mỗi điều một mã, điều nào cũng dẫn tới từ chối hay hỏi lại, không bao giờ tới một câu
-# trả lời "gần đúng": ý định sai schema (V1); số đo, chiều, giá trị, thời gian không thuộc thực thể (V2);
-# không rõ hỏi gì (V3); tên riêng của đơn vị khác (U1); đơn vị hay phạm vi rộng hơn nêu trong câu mà ý định bỏ
-# sót (U2); tập dòng không phục vụ được (R1) hay không rõ (R2); từ mở rộng đi với tập dòng hẹp (W1); hỏi các
-# đơn vị cấp dưới trên tập dòng khác (W2); hai bản dịch lệch nhau (T1). Mô hình chỉ thêm được lý do để từ
-# chối: không trường nào của ý định cho trả lời khi mã không cho, vì vai trò, thực thể và tập dòng chạy đều do
-# mã chọn.
+# trả lời "gần đúng": ý định sai schema (V1); số đo, chiều, giá trị, thời gian không thuộc thực thể, hay câu
+# hỏi nêu thời gian, xếp hạng mà ý định không mang (V2); không rõ hỏi gì (V3); tên riêng của đơn vị khác (U1);
+# đơn vị hay phạm vi rộng hơn nêu trong câu mà ý định bỏ sót (U2); tập dòng không phục vụ được (R1) hay không
+# rõ (R2); từ mở rộng đi với tập dòng hẹp (W1); hỏi các đơn vị cấp dưới trên tập dòng khác (W2); hai bản dịch
+# lệch nhau (T1). Mô hình chỉ thêm được lý do để từ chối: không trường nào của ý định cho trả lời khi mã không
+# cho, vì vai trò, thực thể và tập dòng chạy đều do mã chọn.
 
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from . import intent_scope
+from . import intent_phrases, intent_scope
 from .intent_fit import Fitted, Misfit, UnitDoubt, fit, fold
 from .semantic_layer import Entity, Package
 from .semantic_view import UNKNOWN_ROWSET
@@ -251,9 +252,21 @@ def decide(
     named = [n for n in intent["units"] if not units.generic(n, package.unit_noun)]
     if any(units.canonical(name) is None for name in named):
         return _stop("K2", "U1")
+    # Tên một xã con chỉ nằm ở `units` thành điều kiện lọc (intent_scope.place); sau đó mọi thực thể không có
+    # chiều tên đơn vị rơi khỏi ứng viên vì không nhận điều kiện đó, nên R2 không còn hỏi giữa child_units và
+    # whole_unit, và whole_unit không bao giờ trả số cho một xã con được nêu tên.
+    placed = intent_scope.place(intent, fitted, question, units, package.unit_noun)
+    if placed is not None:
+        intent = {**placed, "rowset": pin.rowset} if pin is not None and pin.rowset else placed
+        fitted = fit(entity, form, intent["measure"], intent["filters"], intent["time"], units.canonical)
+    unsupported = intent_phrases.unsupported(question, fitted.time is not None)
     scoped = _scope(package, roles, intent, question, units, fitted, pin)
-    if scoped is not None:
+    # Nút "Hỏi về <xã>" của U2 trên câu có thời gian hay xếp hạng dẫn tới K3 sau khi bấm: trả K3 ngay. K2 và
+    # K3 của U2 giữ nguyên, câu ngoài phạm vi vẫn là K2.
+    if scoped is not None and not (scoped.kind == "K1" and unsupported):
         return scoped
+    if unsupported:
+        return _stop("K3", "V2")
     candidates = [fitted, *_alternatives(package, fitted, intent, units)]
     offered = sorted({r for c in candidates for r in c.entity.rowsets_for(roles)})
     rowset = intent["rowset"]

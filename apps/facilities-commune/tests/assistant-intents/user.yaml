@@ -433,3 +433,36 @@ questions:
       rowset: whole_unit
     decision: K3
     codes: [V2]
+  # Bổ sung 2026-12-02 (ADR 0084): tên đơn vị đặt vào chiều "Tên", và tên cơ sở có chứa tên đơn vị.
+  - id: parent-unit-name-filter
+    question: Tỉnh Thanh Lam có bao nhiêu cơ sở?
+    intent:
+      entity: facilities
+      form: value
+      measure: facility-count
+      filters: [{ dimension: name, value: Tỉnh Thanh Lam }]
+      rowset: assigned_to_me
+    decision: K2
+    codes: [U2]
+  - id: own-unit-name-filter
+    question: Xã Thanh Đông có bao nhiêu cơ sở giao cho tôi?
+    intent:
+      entity: facilities
+      form: value
+      measure: facility-count
+      filters: [{ dimension: name, value: Xã Thanh Đông }]
+      rowset: assigned_to_me
+    decision: K3
+    codes: [U2]
+  - id: facility-named-after-unit
+    live: true
+    question: Trụ sở UBND xã Thanh Đông giao cho tôi đang ở tình trạng nào?
+    intent:
+      entity: facilities
+      form: list
+      filters: [{ dimension: name, value: Trụ sở UBND xã Thanh Đông }]
+      rowset: assigned_to_me
+    decision: answer
+    codes: [A1]
+    rowset: assigned_to_me
+    rows: [TS-A1]
