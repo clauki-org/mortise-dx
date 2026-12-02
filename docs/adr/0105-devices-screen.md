@@ -45,8 +45,8 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
 - **Tối đa 200 thiết bị**, hỏi 201 để biết còn thiết bị bị bỏ; quá thì trang báo và chỉ tới `/v1/context`.
 - **Tự tải lại mỗi 30 giây** và có nút "Tải lại": bộ giả lập gửi mỗi 5 giây, nửa phút đủ để số không cũ mà không gọi
   cổng liên tục khi trang để mở.
-- **Đơn vị chưa có thiết bị nào** thì trang báo "Bạn chưa có thiết bị cảm biến nào trong hệ thống." bằng lời của người
-  dùng thường: mục có ở mọi bản cài, kể cả org không lắp cảm biến.
+- **Đơn vị chưa có thiết bị nào** thì trang báo "Bạn chưa có thiết bị nào trong hệ thống." bằng lời của người dùng
+  thường, chỉ dùng từ "thiết bị" của lõi: mục có ở mọi bản cài, kể cả org không có thiết bị nào.
 - **Khối số đo trên chi tiết một dòng: `detail.device: {field, title, empty}`** trong cấu hình danh mục
   (contracts/catalog.schema.json). `field` là trường đã khai trong `fields`, chứa mã thiết bị theo luật tên của tài
   khoản thiết bị (chữ thường, số, gạch nối, tối đa 64 ký tự). Component đọc

@@ -58,12 +58,12 @@ export function DevicesPage() {
         </Alert>
       )}
       <Paper withBorder radius="md">
-        {/* Mục menu có ở mọi bản cài, kể cả org không lắp cảm biến nào, nên lời báo trống viết cho người dùng
-            thường, không nhắc MQTT hay tài khoản thiết bị. */}
+        {/* Mục menu có ở mọi bản cài, kể cả org không có thiết bị nào, nên lời báo trống viết cho người dùng
+            thường, chỉ dùng từ "thiết bị" của lõi, không nhắc MQTT hay tài khoản thiết bị. */}
         {all.length === 0 ? (
           <Empty
-            title="Bạn chưa có thiết bị cảm biến nào trong hệ thống."
-            hint="Khi đơn vị lắp cảm biến và bộ phận kỹ thuật kết nối vào hệ thống, số đo sẽ hiện ở đây."
+            title="Bạn chưa có thiết bị nào trong hệ thống."
+            hint="Khi thiết bị của đơn vị được kết nối vào hệ thống, số đo mới nhất sẽ hiện ở đây."
           />
         ) : (
           <DeviceTable devices={all.slice(0, DEVICE_LIMIT)} />

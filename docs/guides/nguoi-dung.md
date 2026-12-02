@@ -79,8 +79,8 @@ người duyệt phải đăng nhập có OTP.
 ## Thiết bị
 
 "Thiết bị" liệt kê số đo mới nhất mà từng thiết bị của đơn vị gửi về, mỗi số đo một dòng kèm lúc đo. Trang tự tải lại
-mỗi 30 giây; bấm "Tải lại" để xem ngay. Chỉ có thiết bị của đơn vị bạn. Đơn vị chưa lắp cảm biến nào thì trang báo
-chưa có thiết bị cảm biến nào trong hệ thống.
+mỗi 30 giây; bấm "Tải lại" để xem ngay. Chỉ có thiết bị của đơn vị bạn. Đơn vị chưa có thiết bị nào thì trang báo
+chưa có thiết bị nào trong hệ thống.
 
 Phòng có cảm biến thì trang chi tiết của phòng có khối "Số đo cảm biến" với số đo mới nhất của cảm biến đó. Gắn cảm
 biến cho phòng: cán bộ phụ trách cơ sở bấm "Sửa" trên trang phòng và điền "Mã cảm biến" (ví dụ `room-101`, do bộ phận
