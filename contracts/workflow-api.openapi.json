@@ -332,17 +332,6 @@
             "description": "Tên trong branding.json của thư mục thương hiệu; None khi không đọc được",
             "title": "File Name"
           },
-          "login_name": {
-            "default": "ok",
-            "description": "Lần ghi vừa rồi có đổi được tên trên trang đăng nhập không; chỉ có nghĩa khi ghi",
-            "enum": [
-              "ok",
-              "not_configured",
-              "failed"
-            ],
-            "title": "Login Name",
-            "type": "string"
-          },
           "logo_max_bytes": {
             "title": "Logo Max Bytes",
             "type": "integer"
@@ -2785,7 +2774,7 @@
         "summary": "Admin State"
       },
       "put": {
-        "description": "Ghi thương hiệu của org; có hiệu lực ở lần tải trang sau. Logo tải lên phải là ảnh PNG, WebP đã quét\nsạch của org, tải trước qua /v1/files. Chỉ quản trị org.",
+        "description": "Ghi thương hiệu của org; có hiệu lực ở lần tải trang sau. Logo tải lên phải là ảnh PNG, WebP đã quét\nsạch do chính người gọi tải lên trước qua /v1/files (logo đang dùng thì giữ được). Chỉ quản trị org.",
         "operationId": "save_branding_v1_workflow_branding_put",
         "parameters": [
           {

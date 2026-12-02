@@ -259,12 +259,9 @@ services:
       # Để trống thì trang báo chưa cấu hình, phần còn lại của workflow-api vẫn chạy.
       USER_ADMIN_CLIENT_ID: mortise-user-admin
       USER_ADMIN_CLIENT_SECRET: ${USER_ADMIN_CLIENT_SECRET:-}
-      # Trang "Thương hiệu" của quản trị org (ADR 0108): org chạy bản cài (tenant gốc) và client riêng chỉ đổi tên trên
-      # trang đăng nhập. Org để trống thì trang báo chưa cấu hình, giao diện dùng branding.json; secret để trống thì
-      # thương hiệu vẫn lưu, trang đăng nhập giữ tên cũ.
+      # Trang "Thương hiệu" của quản trị org (ADR 0108): org chạy bản cài (tenant gốc). Để trống thì trang báo chưa
+      # cấu hình, giao diện dùng branding.json; make seed suy ra khi được (scripts/seed.sh).
       MORTISE_ORG_TENANT: ${MORTISE_ORG_TENANT:-}
-      BRAND_ADMIN_CLIENT_ID: mortise-brand-admin
-      BRAND_ADMIN_CLIENT_SECRET: ${BRAND_ADMIN_CLIENT_SECRET:-}
       BRANDING_FILE: /srv/brand/branding.json
       NOTIFY_INTERVAL_SECONDS: ${NOTIFY_INTERVAL_SECONDS:-10}
       NOTIFY_DUE_WITHIN_SECONDS: ${NOTIFY_DUE_WITHIN_SECONDS:-86400}

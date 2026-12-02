@@ -47,10 +47,6 @@ class Settings:
     # chạy.
     user_admin_client: str
     user_admin_secret: str
-    # Trang "Thương hiệu" (ADR 0108): client riêng chỉ đặt tên hiển thị của realm (manage-realm). Để trống
-    # secret thì thương hiệu vẫn lưu, chỉ trang đăng nhập giữ tên cũ tới khi cấu hình.
-    brand_client: str
-    brand_secret: str
     # Tenant gốc của org chạy bản cài: chỉ quản trị của tenant này chỉnh thương hiệu, và thương hiệu của nó là
     # thương hiệu công khai của bản cài. Để trống thì trang báo chưa cấu hình và /v1/branding trả 404 (giao
     # diện dùng branding.json).
@@ -126,8 +122,6 @@ settings = Settings(
     login_secret=os.environ.get("LOGIN_POLICY_CLIENT_SECRET", ""),
     user_admin_client=os.environ.get("USER_ADMIN_CLIENT_ID", "mortise-user-admin"),
     user_admin_secret=os.environ.get("USER_ADMIN_CLIENT_SECRET", ""),
-    brand_client=os.environ.get("BRAND_ADMIN_CLIENT_ID", "mortise-brand-admin"),
-    brand_secret=os.environ.get("BRAND_ADMIN_CLIENT_SECRET", ""),
     org_tenant=os.environ.get("MORTISE_ORG_TENANT", ""),
     branding_file=os.environ.get("BRANDING_FILE", "/srv/brand/branding.json"),
     notify_interval=_seconds("NOTIFY_INTERVAL_SECONDS", "10"),

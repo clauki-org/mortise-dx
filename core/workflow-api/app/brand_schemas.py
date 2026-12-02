@@ -102,7 +102,3 @@ class BrandingAdmin(BaseModel):
         description="Tên trong branding.json của thư mục thương hiệu; None khi không đọc được"
     )
     logo_max_bytes: int
-    login_name: Literal["ok", "not_configured", "failed"] = Field(
-        "ok",
-        description="Lần ghi vừa rồi có đổi được tên trên trang đăng nhập không; chỉ có nghĩa khi ghi",
-    )

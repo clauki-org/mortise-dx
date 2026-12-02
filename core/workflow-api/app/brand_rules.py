@@ -28,9 +28,9 @@ WHITE = "#ffffff"
 
 @dataclass(frozen=True)
 class LogoFile:
-    """Thông tin tệp trong core.files mà logo trỏ tới."""
+    """Thông tin tệp trong core.files mà logo trỏ tới, đã lọc theo tenant của org."""
 
-    tenant: str
+    uploaded_by: str
     content_type: str
     size: int
     status: str
@@ -64,10 +64,11 @@ def uploaded_logo(logo: str | None) -> tuple[str, str] | None:
     return None
 
 
-def check_logo_file(file: LogoFile | None, tenant: str, extension: str) -> None:
-    """Logo tải lên phải là tệp của chính org, đã quét sạch, đúng kiểu ảnh và không quá cỡ. Tệp của đơn vị
-    khác nhận cùng lời với tệp không có, để không dò được tệp của người khác."""
-    if file is None or file.tenant != tenant:
+def check_logo_file(file: LogoFile | None, sub: str, extension: str, kept: bool) -> None:
+    """Logo tải lên phải là tệp do chính người gọi tải lên (logo đang dùng thì giữ được), đã quét sạch, đúng
+    kiểu ảnh và không quá cỡ: tệp khác của org (văn bản, ảnh hồ sơ) không được thành ảnh công khai trước đăng
+    nhập. Tệp của người khác nhận cùng lời với tệp không có, để không dò được tệp của người khác."""
+    if file is None or (not kept and file.uploaded_by != sub):
         raise Denied(422, "Không tìm thấy tệp logo; tải logo lên lại.")
     if file.status != "clean":
         raise Denied(422, "Tệp logo chưa được quét mã độc; tải logo lên lại.")

@@ -1,9 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Phần CSDL của trang "Thương hiệu" (ADR 0108): bản ghi trong core.org_branding và thông tin tệp logo trong
-# core.files. Ghi qua db._write để nhật ký thay đổi (ADR 0009) có người sửa (mortise.actor); trigger
-# core.org_branding_guard từ chối tenant con và logo không hợp lệ ngay cả khi luật ở brand_rules.py bị bỏ qua.
+# Phần CSDL của trang "Thương hiệu" (ADR 0108): bản ghi trong core.org_branding và thông tin tệp logo qua hàm
+# core.brand_logo_file (workflow-api không đọc thẳng core.files). Ghi qua db._write để nhật ký thay đổi (ADR
+# 0009) có người sửa (mortise.actor); trigger core.org_branding_guard từ chối tenant con và logo không hợp lệ
+# ngay cả khi luật ở brand_rules.py bị bỏ qua.
 
 import json
 
@@ -14,7 +15,7 @@ RECORD = """
 SELECT branding::text, updated_by_name, updated_at FROM core.org_branding WHERE tenant_id = :tenant
 """
 
-FILE = "SELECT tenant_id, content_type, size, status FROM core.files WHERE id = CAST(:id AS uuid)"
+FILE = "SELECT uploaded_by, content_type, size, status FROM core.brand_logo_file(CAST(:id AS uuid), :tenant)"
 
 SAVE = """
 INSERT INTO core.org_branding (tenant_id, branding, logo_file_id, updated_by, updated_by_name)
@@ -35,12 +36,13 @@ def record(tenant: str) -> dict | None:
     return {"branding": json.loads(branding), "updated_by": updated_by, "updated_at": updated_at.isoformat()}
 
 
-def logo_file(file_id: str) -> LogoFile | None:
-    rows = _read(lambda c: c.run(FILE, id=file_id), "tệp logo")
+def logo_file(file_id: str, tenant: str) -> LogoFile | None:
+    """Tệp logo của tenant `tenant`; None khi không có hay thuộc tenant khác."""
+    rows = _read(lambda c: c.run(FILE, id=file_id, tenant=tenant), "tệp logo")
     if not rows:
         return None
-    tenant, content_type, size, status = rows[0]
-    return LogoFile(tenant=tenant, content_type=content_type, size=size, status=status)
+    uploaded_by, content_type, size, status = rows[0]
+    return LogoFile(uploaded_by=uploaded_by, content_type=content_type, size=size, status=status)
 
 
 def save(tenant: str, branding: dict, logo_file_id: str | None, actor: str, actor_name: str) -> None:

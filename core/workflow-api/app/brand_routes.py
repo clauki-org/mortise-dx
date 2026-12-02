@@ -4,9 +4,9 @@
 # API của trang "Thương hiệu" (ADR 0108). Quản trị org đọc, ghi, bỏ bản ghi thương hiệu ở
 # /v1/workflow/branding (cổng kiểm token). Hai đường công khai, không token, chỉ trả thương hiệu của org chạy
 # bản cài: /v1/branding cho giao diện đọc trước khi đăng nhập (404 khi chưa có bản ghi, giao diện dùng
-# branding.json) và /v1/branding/login.css cho trang đăng nhập Keycloak nạp sau brand.css sinh từ tệp. Ghi
-# CSDL trước rồi mới đổi tên trên Keycloak: tên trên trang đăng nhập là phần phụ, Keycloak lỗi thì bản ghi vẫn
-# giữ và trang báo để thử lại; make seed cũng đặt lại tên theo bản ghi.
+# branding.json) và /v1/branding/login.css cho trang đăng nhập Keycloak nạp sau brand.css sinh từ tệp.
+# workflow-api không cầm quyền quản trị Keycloak: tên org trên trang đăng nhập (displayName của realm) do make
+# seed đặt theo bản ghi, nên đổi ở lần seed sau; màu, logo, khẩu hiệu đổi ngay qua login.css.
 
 import json
 import logging
@@ -16,7 +16,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse, Response
 
-from . import brand_keycloak, brand_store
+from . import brand_store
 from .auth import caller_from_token
 from .brand_css import css_for
 from .brand_rules import LOGO_MAX_BYTES, check_contrast, check_logo_file, check_org_admin, uploaded_logo
@@ -42,28 +42,13 @@ def _file_name() -> str | None:
     return name if isinstance(name, str) and name.strip() else None
 
 
-def _state(login_name: str = "ok") -> dict:
+def _state() -> dict:
     return {
         "org_tenant": settings.org_tenant,
         "record": brand_store.record(settings.org_tenant),
         "file_name": _file_name(),
         "logo_max_bytes": LOGO_MAX_BYTES,
-        "login_name": login_name,
     }
-
-
-def _rename_login(name: str | None) -> str:
-    """Đặt tên trên trang đăng nhập; trả trạng thái cho trang thay vì lỗi, vì thương hiệu đã lưu."""
-    if not brand_keycloak.configured():
-        return "not_configured"
-    if name is None:
-        return "failed"
-    try:
-        brand_keycloak.set_display_name(name)
-    except Denied as error:
-        log.error("Không đổi được tên realm theo thương hiệu: %s", error.reason)
-        return "failed"
-    return "ok"
 
 
 @router.get("/v1/workflow/branding", response_model=BrandingAdmin, responses=error_responses(403, 503))
@@ -76,15 +61,17 @@ def admin_state(caller: CallerDep) -> dict:
 @router.put("/v1/workflow/branding", response_model=BrandingAdmin, responses=error_responses(403, 503))
 def save_branding(branding: Annotated[Branding, Body()], caller: CallerDep) -> dict:
     """Ghi thương hiệu của org; có hiệu lực ở lần tải trang sau. Logo tải lên phải là ảnh PNG, WebP đã quét
-    sạch của org, tải trước qua /v1/files. Chỉ quản trị org."""
+    sạch do chính người gọi tải lên trước qua /v1/files (logo đang dùng thì giữ được). Chỉ quản trị org."""
     check_org_admin(caller, settings.org_tenant)
     content = branding.as_json()
     check_contrast(content)
     logo = uploaded_logo(content.get("logo"))
     if logo is not None:
-        check_logo_file(brand_store.logo_file(logo[0]), caller.tenant, logo[1])
+        current = brand_store.record(caller.tenant)
+        kept = current is not None and current["branding"].get("logo") == content["logo"]
+        check_logo_file(brand_store.logo_file(logo[0], caller.tenant), caller.sub, logo[1], kept)
     brand_store.save(caller.tenant, content, logo[0] if logo else None, caller.sub, caller.username)
-    return _state(_rename_login(content["name"]))
+    return _state()
 
 
 @router.delete("/v1/workflow/branding", response_model=BrandingAdmin, responses=error_responses(403, 503))
@@ -92,7 +79,7 @@ def reset_branding(caller: CallerDep) -> dict:
     """Bỏ bản ghi: giao diện và trang đăng nhập dùng lại branding.json của bản cài. Chỉ quản trị org."""
     check_org_admin(caller, settings.org_tenant)
     brand_store.delete(caller.tenant, caller.sub)
-    return _state(_rename_login(_file_name()))
+    return _state()
 
 
 @router.get(

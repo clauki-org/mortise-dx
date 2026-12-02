@@ -148,30 +148,6 @@ else
   echo "keycloak: .env chưa có USER_ADMIN_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để mở trang Người dùng" >&2
 fi
 
-# Tài khoản dịch vụ của trang "Thương hiệu" (ADR 0108): workflow-api đặt tên org trên trang đăng nhập (displayName của
-# realm) khi quản trị org lưu thương hiệu. manage-realm là quyền hẹp nhất Keycloak có để sửa realm, rộng hơn việc cần:
-# client tách riêng để không client nào khác cầm quyền này, và sự kiện quản trị ghi rõ trang nào đã đổi.
-if [[ -n "${BRAND_ADMIN_CLIENT_SECRET:-}" ]]; then
-  brand_admin_spec=$(jq -n --arg secret "$BRAND_ADMIN_CLIENT_SECRET" '{
-      clientId: "mortise-brand-admin", name: "Mortise DX trang Thương hiệu (dịch vụ, đổi tên org trên trang đăng nhập)",
-      enabled: true, publicClient: false, secret: $secret, serviceAccountsEnabled: true, standardFlowEnabled: false,
-      implicitFlowEnabled: false, directAccessGrantsEnabled: false, redirectUris: [], webOrigins: []
-    }')
-  brand_admin_client=$(kc get clients -r mortise -q clientId=mortise-brand-admin --fields id --format csv --noquotes)
-  if [[ -z "$brand_admin_client" ]]; then
-    kc create clients -r mortise -f - <<<"$brand_admin_spec" >/dev/null
-  else
-    kc update "clients/$brand_admin_client" -r mortise -f - <<<"$brand_admin_spec" >/dev/null
-  fi
-  kc add-roles -r mortise --uusername service-account-mortise-brand-admin --cclientid realm-management \
-    --rolename manage-realm >/dev/null
-  kc remove-roles -r mortise --uusername service-account-mortise-brand-admin --rolename default-roles-mortise
-  echo "keycloak: tài khoản dịch vụ mortise-brand-admin (tên org trên trang đăng nhập)"
-else
-  echo "keycloak: .env chưa có BRAND_ADMIN_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để trang Thương hiệu" \
-    "đổi được tên trên trang đăng nhập" >&2
-fi
-
 # Địa chỉ đăng nhập của client giao diện theo URL công khai hiện tại: tệp realm chỉ được nạp khi Keycloak khởi động lần
 # đầu, nên bản cài đổi MORTISE_PUBLIC_URL sau đó (ví dụ sang tinh.localhost khi chạy hai bản cài, ADR 0058) mà không
 # đặt lại ở đây thì Keycloak từ chối redirect URI mới. Danh sách ghi đè chứ không cộng dồn, để URL cũ không còn đăng
@@ -199,8 +175,50 @@ if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$bran
   echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
   exit 1
 fi
-# Quản trị org đã đổi thương hiệu trên giao diện (ADR 0108) thì tên trong CSDL thắng tệp: seed chạy lại sau mỗi lần dựng
-# (deploy/pull-deploy.sh), lấy tên của tệp là xóa lặng lẽ tên org đã chọn. Bảng chưa có (lõi cũ) thì dùng tệp.
+# Org chạy bản cài, người đổi thương hiệu (MORTISE_ORG_TENANT, ADR 0108). make install đặt biến; bản cài nâng cấp qua
+# make env và make seed (deploy/pull-deploy.sh) có biến trống, và không được đoán là tenant demo của lõi: tài khoản demo
+# admin.tinh có ở mọi bản cài, kể cả bản cài công ty. Biến trống thì suy ra: mẫu cài có tenant thì là tenant đầu tiên,
+# mẫu không có tenant (chinh-quyen) thì là tinh-mau như make install; không có mẫu mà CSDL có đúng một tenant gốc ngoài
+# hai tenant demo thì là tenant đó. Suy ra được thì ghi vào .env và dựng lại workflow-api để nhận biến; không thì để
+# trống, trang "Thương hiệu" báo bản cài chưa khai org.
+demo_roots=(tinh-mau tinh-khac)
+preset_first=""
+if [[ -n "${MORTISE_PRESET:-}" ]]; then
+  preset_first=$(uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset.py tenants "$MORTISE_PRESET" |
+    head -1 | cut -f1)
+fi
+if [[ -z "${MORTISE_ORG_TENANT:-}" ]]; then
+  org_guess=""
+  if [[ -n "${MORTISE_PRESET:-}" ]]; then
+    org_guess=${preset_first:-tinh-mau}
+  else
+    roots=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise \
+      <<<"SELECT id FROM core.tenants WHERE parent_id IS NULL AND id NOT IN ('${demo_roots[0]}', '${demo_roots[1]}')" \
+      2>/dev/null || true)
+    [[ -z "$roots" || "$roots" == *$'\n'* ]] || org_guess=$roots
+  fi
+  if [[ -n "$org_guess" ]]; then
+    tmp_env=$(mktemp .env.seed.XXXXXX)
+    { grep -v '^MORTISE_ORG_TENANT=' .env; printf 'MORTISE_ORG_TENANT=%s\n' "$org_guess"; } >"$tmp_env"
+    chmod 600 "$tmp_env"
+    mv "$tmp_env" .env
+    MORTISE_ORG_TENANT=$org_guess
+    export MORTISE_ORG_TENANT
+    scripts/compose.sh up -d --wait workflow-api
+    echo ".env: MORTISE_ORG_TENANT=$org_guess (org đổi thương hiệu trên trang Thương hiệu)"
+  else
+    echo "Chưa khai org của bản cài: đặt MORTISE_ORG_TENANT=<tenant gốc> trong .env rồi make up để mở trang" \
+      "Thương hiệu" >&2
+  fi
+elif [[ " ${demo_roots[*]} " == *" $MORTISE_ORG_TENANT "* && -n "$preset_first" && "$preset_first" != "$MORTISE_ORG_TENANT" ]]; then
+  echo "CẢNH BÁO: MORTISE_ORG_TENANT=$MORTISE_ORG_TENANT là tenant demo của lõi, mẫu cài $MORTISE_PRESET khai tenant" \
+    "$preset_first: quản trị $MORTISE_ORG_TENANT đang đổi được thương hiệu của bản cài. Sửa .env thành" \
+    "MORTISE_ORG_TENANT=$preset_first rồi make up." >&2
+fi
+
+# Quản trị org đã đổi thương hiệu trên giao diện (ADR 0108) thì tên trong CSDL thắng tệp. Trang "Thương hiệu" không cầm
+# quyền quản trị Keycloak, nên tên trên trang đăng nhập chỉ đổi ở đây, lần make seed sau khi lưu; seed chạy lại sau mỗi
+# lần dựng (deploy/pull-deploy.sh). Bảng chưa có (lõi cũ) thì dùng tệp.
 if [[ -n "${MORTISE_ORG_TENANT:-}" ]]; then
   edited_name=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -v t="$MORTISE_ORG_TENANT" \
     <<<"SELECT branding ->> 'name' FROM core.org_branding WHERE tenant_id = :'t'" 2>/dev/null || true)
