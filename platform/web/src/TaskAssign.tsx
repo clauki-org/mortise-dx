@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Phần "Người làm" trên màn hình một việc (ADR 0111): ai đang giữ việc, nút nhận việc, chọn một người trong đơn vị có
-// vai trò của bước để giao, và trả việc về nhóm. Danh sách người và quyền giao do workflow-api quyết định: người không
+// vai trò của bước để chuyển việc (nhãn khác "Giao cho" mà biểu mẫu bút phê dùng cho vai trò xử lý bước sau), và trả việc về nhóm. Danh sách người và quyền giao do workflow-api quyết định: người không
 // được giao việc này nhận 403 và phần này không hiện, việc vẫn làm được như trước. Giao cho người khác thì việc rời
 // "Việc của tôi" của người đang xem, nên về lại bảng việc.
 
@@ -60,7 +60,7 @@ export function TaskAssign({ task }: { task: Task }) {
         <Text size="sm">{holderText(assignee, list, me)}</Text>
         <Group align="flex-end" gap="xs">
           <Select
-            label="Giao cho"
+            label="Chuyển việc này cho"
             placeholder={others.length === 0 ? "Không có ai khác nhận được việc này" : "Chọn người trong đơn vị"}
             data={others}
             value={chosen}
@@ -77,7 +77,7 @@ export function TaskAssign({ task }: { task: Task }) {
             loading={assign.isPending && assign.variables === chosen}
             onClick={() => chosen && assign.mutate(chosen)}
           >
-            Giao
+            Chuyển
           </Button>
           {canTake && (
             <Button

@@ -77,9 +77,9 @@ thông tin hồ sơ, ví dụ phiếu công tác cùng số đo mới nhất c�
 đến cùng bản quét ở bước bút phê; "Mở trang đầy đủ" mở trang của bản ghi.
 
 Phần "Người làm" cho biết ai đang giữ việc. Người có vai trò của bước bấm "Nhận việc" để giữ việc cho mình, hay chọn
-một người trong đơn vị ở ô "Giao cho" rồi bấm "Giao"; việc khi đó chỉ hiện ở "Việc của tôi" của người được giao.
-"Trả về nhóm" đưa việc lại cho mọi người có vai trò của bước. Lãnh đạo đơn vị giao lại được việc đã giao. Người gửi
-hồ sơ không chọn được người duyệt hồ sơ của mình.
+một người trong đơn vị ở ô "Chuyển việc này cho" rồi bấm "Chuyển"; việc khi đó chỉ hiện ở "Việc của tôi" của người
+được chọn. "Trả về nhóm" đưa việc lại cho mọi người có vai trò của bước. Người gửi hồ sơ không chọn được người duyệt
+hồ sơ của mình.
 
 ![Việc của tôi của `manager.a`: việc đang chờ, bộ lọc theo hạn](../assets/screens/viec-cua-toi.png)
 

@@ -70,8 +70,8 @@ văn bản đến (`correspondence`, chi tiết văn bản và bản quét). Cá
 - Người được giao nhận thông báo ngay (cùng `event_key` với thông báo việc mới, nên không trùng), vì lần quét thông
   báo chỉ báo task mới tạo (ADR 0073).
 
-Màn hình việc có phần "Người làm": ai đang giữ việc, ô "Giao cho" chọn trong danh sách người nhận được, nút "Nhận việc"
-và "Trả về nhóm". Người không được giao việc đó nhận 403 nên phần này không hiện. Giao cho người khác thì về lại "Việc
+Màn hình việc có phần "Người làm": ai đang giữ việc, ô "Chuyển việc này cho" chọn trong danh sách người nhận được, nút
+"Chuyển", "Nhận việc" và "Trả về nhóm". Nhãn tránh "Giao cho", chữ mà biểu mẫu bút phê dùng cho vai trò xử lý bước sau. Người không được giao việc đó nhận 403 nên phần này không hiện. Giao cho người khác thì về lại "Việc
 của tôi" kèm dòng "đã giao cho người khác".
 
 Bước sau giao cho người được chọn ở bước trước chưa làm (bảng trên). Với văn bản đến, lãnh đạo bút phê theo vai trò rồi
@@ -83,8 +83,9 @@ giao việc xử lý cho một người ở phần "Người làm": lãnh đạo
 - Màn hình việc đọc thêm menu của gói (đã có trong bộ nhớ đệm của urql vì thanh menu cùng đọc) và một truy vấn chi
   tiết dòng khi bước khai `show`.
 - Thông tin hồ sơ (`details`) và chi tiết dòng có thể lặp một số trường; gói bỏ bớt `details` khi muốn.
-- Việc đã giao chỉ hiện ở bảng việc của người được giao. Người đó nghỉ thì lãnh đạo đơn vị giao lại; chưa có giao lại
-  tự động khi tài khoản bị khóa.
+- Việc đã giao chỉ hiện ở bảng việc của người được giao. Lãnh đạo giao lại việc đó được qua API, nhưng giao diện chưa có
+  đường tới việc đang ở bảng của người khác (bảng việc chỉ liệt kê việc của người xem); chưa có giao lại tự động khi
+  tài khoản bị khóa.
 - Hai lần đổi người cùng lúc trên việc đã giao thì lần sau thắng: `PUT` của Flowable không so phiên bản.
 - Giao việc đọc `core.users`; danh bạ lệch với Keycloak (sửa thẳng trên Keycloak mà chưa `make users-sync`) thì danh
   sách người nhận lệch theo.
