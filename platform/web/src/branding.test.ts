@@ -64,6 +64,22 @@ describe("loadBranding", () => {
     expect(branding.theme.color).toBe("indigo");
   });
 
+  it("bản ghi chỉnh trên giao diện thắng tệp; chưa có bản ghi (404) hay bản ghi sai thì đọc tệp", async () => {
+    const answers: Record<string, () => Response> = {
+      "/v1/branding": () => Response.json({ ...valid, name: "Công ty Điện lạnh Bắc Hà" }),
+      "/branding.json": () => Response.json(valid),
+    };
+    const fetcher = vi.fn(async (path: string) => answers[path]?.() ?? new Response("", { status: 404 }));
+    expect((await loadBranding(fetcher as unknown as typeof fetch)).name).toBe("Công ty Điện lạnh Bắc Hà");
+
+    answers["/v1/branding"] = () => Response.json({ error: "Org chưa chỉnh thương hiệu" }, { status: 404 });
+    expect((await loadBranding(fetcher as unknown as typeof fetch)).name).toBe("Cổng số Tỉnh Thanh Lam");
+
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    answers["/v1/branding"] = () => Response.json({ ...valid, color: Array(10).fill("#ffffff") });
+    expect((await loadBranding(fetcher as unknown as typeof fetch)).name).toBe("Cổng số Tỉnh Thanh Lam");
+  });
+
   it("thương hiệu mặc định đọc từ brand/branding.json", () => {
     expect(DEFAULT_BRANDING.name).toBe("Mortise DX");
   });

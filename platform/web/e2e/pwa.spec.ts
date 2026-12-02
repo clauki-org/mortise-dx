@@ -5,11 +5,12 @@
 // được trên trang thật (CSP thật, cùng origin). Chromium hỗ trợ cả hai.
 
 import { expect, test } from "@playwright/test";
+import { effectiveBranding } from "./support.ts";
 
 test.use({ serviceWorkers: "allow" });
 
 test("manifest mang tên của bản cài và mở thẳng Việc của tôi", async ({ request }) => {
-  const branding: { name: string; short_name: string } = await (await request.get("/branding.json")).json();
+  const branding: { name: string; short_name: string } = await effectiveBranding(request);
   const response = await request.get("/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();
   expect(response.headers()["content-type"]).toContain("application/manifest+json");

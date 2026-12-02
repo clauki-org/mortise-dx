@@ -17,6 +17,7 @@ import { AuditPage } from "./AuditPage";
 import { AuthoritiesPage } from "./AuthoritiesPage";
 import { ApiError } from "./api";
 import { CALLBACK_PATH, userManager } from "./auth";
+import { BrandingPage } from "./BrandingPage";
 import { DevicesPage } from "./DevicesPage";
 import { NotFound, RouteError } from "./Errors";
 import { createGraphqlClient } from "./graphql";
@@ -72,6 +73,7 @@ const createRouter = () =>
             { path: "packages", element: <AppsPage /> },
             // Cách đăng nhập của từng đơn vị trong org (ADR 0079).
             { path: "login-policy", element: <LoginPolicyPage /> },
+            { path: "branding", element: <BrandingPage /> },
             { path: "users", element: <UsersPage /> },
             { path: "process-designer", element: <ProcessDesignerPage /> },
             // Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086).

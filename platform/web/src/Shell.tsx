@@ -53,6 +53,8 @@ const SHARED_LINKS: MenuLink[] = [
 const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "settings" };
 // Cách đăng nhập của từng đơn vị (ADR 0079), cũng chỉ cho quản trị org; workflow-api kiểm lại quyền.
 const LOGIN_LINK: MenuLink = { to: "/login-policy", label: "Đăng nhập", icon: "settings" };
+// Tên, logo, màu của bản cài (ADR 0108), chỉ cho quản trị org; workflow-api kiểm lại quyền và org của bản cài.
+const BRANDING_LINK: MenuLink = { to: "/branding", label: "Thương hiệu", icon: "settings" };
 // Thiết kế quy trình (ADR 0102), chỉ cho quản trị org; workflow-api kiểm lại quyền trước mọi lần deploy.
 const PROCESS_LINK: MenuLink = { to: "/process-designer", label: "Thiết kế quy trình", icon: "settings" };
 // Bảng phân cấp thẩm quyền của các đơn vị con (ADR 0086): cho người Hasura trả ít nhất một dòng, tức quản trị của một
@@ -88,7 +90,7 @@ const sharedGroup = (
     ...SHARED_LINKS,
     LAKE_LINK,
     ...(drafter ? [DRAFT_LINK] : []),
-    ...(orgAdmin ? [APPS_LINK, LOGIN_LINK, PROCESS_LINK] : []),
+    ...(orgAdmin ? [APPS_LINK, LOGIN_LINK, BRANDING_LINK, PROCESS_LINK] : []),
     ...(userAdmin ? [USERS_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),
     ...(auditor ? [AUDIT_LINK] : []),
