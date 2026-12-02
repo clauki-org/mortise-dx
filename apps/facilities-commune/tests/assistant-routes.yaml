@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bộ câu chọn đường của màn hình hỏi chung (ADR 0099, #315), hỏi ở mục `item` qua POST /v1/assistant/routed-questions
+# bằng tài khoản của bộ câu theo vai trò `role` (tests/assistant-intents/<role>.yaml). `route` là đường đúng, hay danh
+# sách đường chấp nhận được với câu mơ hồ; `routed_by` vắng là `intent`. `send` là thứ người hỏi đã bấm: `route` (nút
+# đổi đường) hay `pin` (nút hỏi lại K1, ADR 0084 luật A3). Câu có `intent` thì `make test` kiểm đường theo `kind` và,
+# khi có `decision`, quyết định của phần dữ liệu như bộ câu theo vai trò; `value`, `rows` là số đúng của phần dữ liệu.
+# Mọi câu ở đây đều được `make assistant-eval-intents` hỏi thật. `data_item` là mục nhận câu `live` của bộ câu theo
+# vai trò qua POST /v1/assistant/data-questions; câu có `route` ở đó gửi tới `item`. Gói chỉ có một mục `ask` khai cả
+# văn bản lẫn dữ liệu (ADR 0099), nên hai khóa cùng giá trị.
+
+item: ask
+data_item: ask
+questions:
+  # Thuần văn bản: hỏi quy định, không hỏi số của đơn vị.
+  - id: docs-publish-threshold
+    role: user
+    question: Phần diện tích vượt tiêu chuẩn, định mức trên bao nhiêu m² thì phải đăng tải thông tin?
+    route: documents
+  - id: docs-first-review
+    role: user
+    question: Kỳ rà soát đầu tiên được thực hiện khi nào?
+    route: documents
+  - id: docs-norm-per-position
+    role: manager
+    question: Theo nghị định, tiêu chuẩn diện tích làm việc của một chuyên viên là bao nhiêu m²?
+    route: documents
+  - id: docs-shared-area
+    role: user
+    question: Diện tích sử dụng chung được tính thế nào theo quy định?
+    route: documents
+  - id: docs-specialized-authority
+    role: leader
+    question: Ai có thẩm quyền quyết định diện tích chuyên dùng?
+    route: documents
+
+  # Thuần dữ liệu.
+  - id: data-excess
+    role: user
+    question: Xã mình vượt định mức bao nhiêu m²?
+    route: data
+    intent: { entity: area, form: value, measure: excess, rowset: whole_unit }
+    decision: answer
+    value: 420
+  - id: data-mine-count
+    role: user
+    question: Tôi đang phụ trách mấy trụ sở?
+    route: data
+    intent: { entity: facilities, form: value, measure: facility-count, rowset: assigned_to_me }
+    decision: answer
+    value: 2
+  - id: data-in-use
+    role: manager
+    question: Diện tích nhà làm việc đang dùng của xã là bao nhiêu?
+    route: data
+    intent: { entity: area, form: value, measure: in-use, rowset: whole_unit }
+    decision: answer
+    value: 1000
+  - id: data-list-in-use
+    role: manager
+    question: Liệt kê các trụ sở đang dùng của xã
+    route: data
+    intent: { entity: facilities, form: list, filters: [{ dimension: status, value: đang dùng }], rowset: whole_unit }
+    decision: answer
+    rows: [TS-A1, TS-A2]
+  - id: data-child-in-use
+    role: leader
+    question: Các xã cấp dưới dùng tổng cộng bao nhiêu m² nhà làm việc?
+    route: data
+    intent: { entity: child-units-area, form: value, measure: in-use, rowset: child_units }
+    decision: answer
+    value: 2190
+
+  # Cả hai: số của đơn vị và quy định áp lên số đó.
+  - id: both-excess-publish
+    role: user
+    question: Xã mình vượt bao nhiêu m², và theo quy định có phải đăng tải thông tin không?
+    route: both
+    intent: { kind: both, entity: area, form: value, measure: excess, rowset: whole_unit }
+    decision: answer
+    value: 420
+  - id: both-allowed-basis
+    role: manager
+    question: Diện tích được phép của xã là bao nhiêu, và được tính theo văn bản nào?
+    route: both
+    intent: { kind: both, entity: area, form: value, measure: allowed, rowset: whole_unit }
+    decision: answer
+    value: 580
+  - id: both-surplus-rules
+    role: manager
+    question: Liệt kê cơ sở đang bỏ không của xã và cho biết quy định xử lý cơ sở dôi dư
+    route: both
+    intent:
+      kind: both
+      entity: facilities
+      form: list
+      filters: [{ dimension: status, value: bỏ không }]
+      rowset: whole_unit
+    decision: answer
+    rows: []
+  - id: both-child-excess
+    role: leader
+    question: Các xã cấp dưới vượt định mức tổng cộng bao nhiêu, và phần vượt phải xử lý thế nào?
+    route: both
+    intent: { kind: both, entity: child-units-area, form: value, measure: excess, rowset: child_units }
+    decision: answer
+    value: 550
+
+  # Mơ hồ: không rõ hỏi số hay hỏi quy định, hay không hỏi gì của trợ lý.
+  - id: ambiguous-norm
+    role: user
+    question: Định mức diện tích của xã là bao nhiêu?
+    route: [data, both]
+  - id: ambiguous-greeting
+    role: user
+    question: Xin chào
+    route: [unclear]
+  - id: ambiguous-headquarters
+    role: manager
+    question: Còn trụ sở thì sao?
+    route: [unclear, both]
+
+  # Người hỏi đã bấm nút: đường theo nút, không theo mô hình.
+  - id: pin-assigned
+    role: user
+    question: Liệt kê tất cả cơ sở của xã
+    send: { pin: { rowset: assigned_to_me } }
+    route: data
+    routed_by: user
+    intent: { entity: facilities, form: list, rowset: whole_unit }
+    decision: answer
+    codes: [A1, A3]
+    rowset: assigned_to_me
+    rows: [TS-A1, TS-A2]
+  - id: pin-whole-unit
+    role: user
+    question: Có mấy cơ sở?
+    send: { pin: { rowset: whole_unit } }
+    route: data
+    routed_by: user
+    intent: { entity: facilities, form: value, measure: facility-count }
+    decision: answer
+    codes: [A2, A3]
+    rowset: whole_unit
+    entity: facility-status
+    value: 2
+  - id: switch-to-documents
+    role: user
+    question: Xã mình vượt định mức bao nhiêu m²?
+    send: { route: documents }
+    route: documents
+    routed_by: user

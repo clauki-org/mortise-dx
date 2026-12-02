@@ -52,7 +52,8 @@ export type DataAnswer = {
 };
 
 export type Rowset = "assigned_to_me" | "whole_unit" | "child_units" | "shared_with_unit";
-export type IntentPin = { entity: string | null; rowset: Rowset | null; own_unit: boolean };
+// `unit`: tên đơn vị chọn ở lời hỏi lại của luật U2; dịch vụ luôn trả trường này, giao diện gửi lại nguyên nút.
+export type IntentPin = { entity: string | null; rowset: Rowset | null; own_unit: boolean; unit?: string | null };
 export type IntentDecision = {
   kind: "answer" | "K1" | "K2" | "K3";
   codes: string[];

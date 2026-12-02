@@ -54,6 +54,8 @@ def own_noun(package: Package, unit: str) -> str:
 
 
 def choice_label(pin: Pin, package: Package, unit: str, entity_label: str) -> str:
+    if pin.unit:
+        return f"Hỏi về {display(pin.unit)}"
     if pin.entity:
         return package.entities[pin.entity].label
     if pin.own_unit:

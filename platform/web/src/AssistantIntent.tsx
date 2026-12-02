@@ -17,6 +17,7 @@ export const RULES: Record<string, string> = {
   V2: "số đo, chiều hay giá trị không thuộc nguồn đã chọn",
   V3: "chưa rõ câu hỏi hỏi nguồn nào",
   U1: "tên đơn vị ngoài phạm vi tài khoản",
+  U2: "câu hỏi nêu đơn vị hay phạm vi mà ý định bỏ sót",
   R1: "không vai trò nào của bạn đọc được tập dòng được hỏi",
   R2: "chưa rõ hỏi tập dòng nào",
   W1: "câu hỏi nói cả đơn vị mà bạn chỉ có dòng giao cho mình",

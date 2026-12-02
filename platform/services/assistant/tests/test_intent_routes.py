@@ -33,7 +33,7 @@ LAYER = yaml.safe_load(
     (ROOT / "apps/facilities-commune/assistant/semantics.yaml").read_text(encoding="utf-8")
 )
 ITEM = [{"component": "assistant", "config": {"intro": "Hỏi", "data": {"max_rows": 20, "sources": []}}}]
-REQUEST = {"question": "Xã mình có mấy cơ sở dôi dư?", "app": "facilities-commune", "item": "ask-data"}
+REQUEST = {"question": "Xã mình có mấy cơ sở dôi dư?", "app": "facilities-commune", "item": "ask"}
 SURPLUS = intent(
     entity="facilities",
     form="value",
@@ -124,7 +124,7 @@ def test_refusal_reads_no_data_and_is_logged(setup):
     assert result["decision"]["choices"] == [
         {
             "label": "Chỉ các cơ sở giao cho bạn",
-            "pin": {"entity": None, "rowset": "assigned_to_me", "own_unit": False},
+            "pin": {"entity": None, "rowset": "assigned_to_me", "own_unit": False, "unit": None},
         }
     ]
     assert data_calls(hasura) == []

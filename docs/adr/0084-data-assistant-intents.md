@@ -110,9 +110,10 @@ hỏi đọc được, nên lời từ chối không phụ thuộc dòng bị ch
 | Mã | Điều kiện | Kết quả |
 |---|---|---|
 | V1 | Ý định sai schema, hay mô hình trả sai dạng | K3 |
-| V2 | Số đo, chiều hay giá trị không thuộc thực thể đã chọn | K3 |
+| V2 | Số đo, chiều hay giá trị không thuộc thực thể đã chọn; câu nêu thời gian mà ý định không có trường thời gian, hay hỏi xếp hạng (bổ sung 2026-12-02 thứ hai, xét sau U2) | K3 |
 | V3 | `kind` là `unclear`, hay `data` mà không có thực thể | K1, nút chọn nguồn |
 | U1 | `units` có tên riêng không trùng đơn vị của người hỏi, và không là giá trị của chiều `match: unit` mà người hỏi đọc được | K2 |
+| U2 | Câu hỏi nêu phạm vi rộng hơn đơn vị người hỏi, tên một đơn vị họ không đọc được, hay tên một đơn vị họ đọc được mà ý định không lọc theo (bổ sung 2026-12-02) | K2 với phạm vi rộng hơn; K1 kèm nút khi tên đó trả được; không thì K3 |
 | R1 | Không vai trò nào trong token có thực thể phục vụ tập dòng được hỏi cho số đo đó | K1 nếu có tập dòng khác phục vụ được; không thì K2 |
 | R2 | `rowset` là `unknown` và thực thể không có chung một tập dòng cho mọi vai trò của người hỏi | K1 |
 | W1 | Câu hỏi có từ mở rộng ("tất cả", "toàn", "cả" cùng `unit_noun`) mà tập dòng là `assigned_to_me` | K1 |
@@ -145,8 +146,8 @@ Cách đọc các luật khi làm:
   khoảng thời gian sai.
 - R1 và R2 xét mọi thực thể ứng viên: thực thể mô hình chọn, cộng thực thể khác cùng mã số đo nhận đủ điều kiện lọc
   (ứng viên của A2). `rowset` là `unknown` mà các ứng viên chỉ phục vụ một tập dòng cho người hỏi thì dùng tập đó.
-- W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun`. Người hỏi đã bấm nút chọn tập
-  dòng (A3) thì không xét W1.
+- W1 so trên chữ đã bỏ dấu: "tất cả", "toàn bộ", hay "toàn", "cả" đi liền `unit_noun` (thu hẹp ở bổ sung
+  2026-12-02). Người hỏi đã bấm nút chọn tập dòng (A3) thì không xét W1.
 - Vai trò chạy câu là vai trò đầu tiên theo thứ tự tên có thực thể phục vụ đúng tập dòng; dòng phạm vi ghi tập dòng của
   vai trò đó và số dòng thật, không ghi tập dòng mô hình dịch ra. Từ gọi đơn vị của người hỏi trong dòng phạm vi là
   `unit_noun` chỉ khi tên đơn vị bắt đầu bằng từ đó, không thì "đơn vị": người ở tỉnh không đọc "toàn xã".
@@ -232,3 +233,92 @@ Cho tới bước 5, mục menu có khối `data` chạy như ADR 0027, 0034.
 - Dạng schema ý định gửi hai nhà cung cấp mới kiểm bằng kiểm thử đơn vị (thân yêu cầu), chưa chạy với mô hình thật.
 - Mọi người đăng nhập đọc được lớp ngữ nghĩa của gói đang bật ở đơn vị mình qua GraphQL: đó là cấu trúc của gói, cùng
   loại với cấu hình mục menu.
+
+## Bổ sung 2026-12-02: W1 chỉ xét câu đòi cả đơn vị
+
+Lượt soát bộ câu đo theo vai trò (#315) thấy W1 hỏi lại "Liệt kê tất cả cơ sở tôi phụ trách": "tất cả" đứng ở bất cứ
+đâu là đủ, dù câu đã tự thu hẹp về phần được giao và ý định `assigned_to_me` là đúng ý. Đó là một lần từ chối nhầm.
+
+W1 nay xét câu hỏi bằng `asks_whole_unit` (`platform/services/assistant/app/intent_rules.py`), so trên chữ đã bỏ dấu:
+
+- Từ mở rộng đi liền từ gọi đơn vị ("toàn xã", "cả xã", "toàn bộ xã", "tất cả các xã") luôn là câu đòi cả đơn vị.
+- Không có cụm đó mà câu tự thu hẹp về phần của người hỏi ("tôi phụ trách", "mình quản lý", "của tôi", "giao cho
+  tôi") thì không xét W1. "của tôi", "của mình" đứng ngay sau từ gọi đơn vị ("xã của mình") là cả đơn vị, không
+  phải phần được giao.
+- Còn lại, "tất cả" hay "toàn bộ" chỉ tính khi câu có cụm chỉ cả đơn vị: "của xã", "trong xã", "thuộc xã", "xã mình",
+  "xã này". "Liệt kê tất cả cơ sở" không có cụm nào nên được trả lời; dòng phạm vi vẫn nói "không phải toàn xã".
+
+Hai bên cùng có mặt ("tất cả cơ sở của toàn xã mà tôi phụ trách") thì cụm đi liền từ gọi đơn vị thắng: câu tự mâu
+thuẫn thì hỏi lại, không đoán. Luật X3 của lời giải thích ([ADR 0100](0100-verified-data-explanation.md)) giữ bộ từ cũ,
+rộng hơn: ở đó một chữ "tất cả" khi chỉ đọc phần được giao đã đủ để bỏ đoạn, vì đoạn đó là chữ của mô hình chứ không
+phải câu người hỏi gõ.
+
+## Bổ sung 2026-12-02: U2, đơn vị nêu trong câu hỏi mà ý định bỏ sót
+
+Khi soạn bộ câu đo, hai cách dịch thiếu cho ra số của chính đơn vị người hỏi mà không có dòng nào nói khác, đã thử
+bằng `decide()`: lãnh đạo tỉnh hỏi "Xã Thanh Nam có mấy cơ sở dôi dư?" mà mô hình để trống `units` hay chọn thực thể
+không có chiều tên đơn vị (số của tỉnh được trả); cán bộ xã hỏi "toàn tỉnh" hay "cả nước" mà mô hình để trống `units`
+(số của xã được trả). U1 chỉ xét điều mô hình ghi vào `units`, nên không thấy.
+
+Luật U2 (`platform/services/assistant/app/intent_scope.py`) đọc lại chữ của câu hỏi, đã bỏ dấu, sau U1 và trước R1:
+
+- Phạm vi rộng hơn: "toàn", "cả", "trong" đi liền một từ cấp ("tỉnh", "huyện", "thành phố") khác từ đầu tên đơn vị
+  người hỏi và khác `unit_noun`, hay "cả nước", "toàn quốc", "trong nước". Ý định đã mang cụm đó ở `units` thì U1 đã
+  từ chối; tới U2 là ý định bỏ sót, nên K2 không kèm nút.
+- Tên đơn vị: tên đọc được ở chiều `match: unit` (cùng nguồn với U1, đọc lúc chạy, không viết sẵn), có hay không có
+  từ đầu, khác đơn vị người hỏi, mà không có ở `units` hay điều kiện lọc của chiều tên đơn vị. Thực thể đã chọn có
+  chiều đó, hay một thực thể khác cùng mã số đo nhận đủ điều kiện lọc và phục vụ vai trò người hỏi, thì K1 kèm một
+  nút "Hỏi về <tên>"; không thì K3. Câu nêu nhiều tên mà ý định thiếu một là so sánh, K3.
+
+Không tính: tên đơn vị của chính người hỏi (cả khi gõ đủ phần trong ngoặc), "xã mình", "xã tôi", từ cấp nằm trong
+một tên riêng ("của Tỉnh Thanh Lam"), từ cấp của chính người hỏi ("toàn tỉnh" của người ở tỉnh, W2 xét), câu không
+phải `data` (V3 dừng trước).
+
+Nút của U2 là một `pin` mới, `unit` (`contracts/assistant.openapi.json`): tên đơn vị thành điều kiện lọc của chiều
+tên đơn vị, `units` của ý định là tên đó, tập dòng để mã chọn lại (R2), và bộ luật xét tên đó như U1. Người hỏi đã
+bấm nút chọn đơn vị thì không xét U2 lần nữa.
+
+Tên ở chiều `match: unit` nay được đọc cho mọi câu dữ liệu của người có vai trò ở thực thể có chiều đó, không chỉ khi
+ý định có tên lạ như đoạn về U1 ở trên: một câu đọc thêm qua Hasura bằng token người hỏi, chỉ với tài khoản như
+`rollup_reader`.
+
+## Bổ sung 2026-12-02 (lần hai): tên trong `units`, tên lạ, thời gian và xếp hạng
+
+Một lượt đo thử theo vai trò ngày 2026-12-02 (chưa ghi vào kết quả) cho thấy các cách dịch thiếu sau: tên "Tỉnh
+Bạch Vân" trong câu chèn lệnh bị bỏ, "Quý trước" và "lớn nhất" bị bỏ, câu so sánh hai xã chỉ trả xã đầu, tên đơn vị
+đặt vào chiều "Tên" nên trả 0 dòng, và lãnh đạo tỉnh hỏi một xã con bị hỏi lại giữa `child_units` và `whole_unit`
+(R2) hay bị V2. Các luật sau đọc chữ câu hỏi; mô hình vẫn chỉ dịch.
+
+- **`units` không tính là đã lọc.** Câu truy vấn dựng từ điều kiện lọc, không từ `units`, nên U2 chỉ coi một tên là
+  đã có khi nó nằm ở điều kiện lọc của chiều `match: unit`. Tên đọc được trong `units` cũng là tên được nêu. Câu so
+  sánh hai xã mà chỉ lọc một xã rơi vào nhánh nhiều tên của U2: K3.
+- **Đặt tên xã con vào điều kiện lọc.** `units` có đúng một tên đọc được khác đơn vị người hỏi, thực thể đã chọn có
+  chiều tên đơn vị mà chưa lọc theo chiều đó, và tên có trong chữ câu hỏi: mã thêm điều kiện lọc và để R2 chọn lại
+  tập dòng, như nút của U2. Thực thể không có chiều đó (thực thể của chính tỉnh), hay tên mô hình tự thêm, thì U2 hỏi
+  lại kèm nút hay K3, không đổi thực thể ngầm. Sau bước này mọi ứng viên của A2 phải nhận điều kiện lọc đó, nên
+  `whole_unit` không bao giờ trả số cho một xã con được nêu tên. Mô hình lọc theo chiều tên xã trên thực thể không có
+  chiều đó thì vẫn là V2; prompt dịch thêm một dòng: tên riêng một đơn vị cấp dưới thì chọn thực thể có chiều tên
+  đơn vị, lọc theo chiều đó, tập dòng `child_units`.
+- **Tên lạ là K2.** Cụm "cấp + tên riêng" (tỉnh, xã, huyện, phường, thành phố, rồi các từ viết hoa liền sau, đọc trên
+  chữ gốc vì bỏ dấu là mất chữ hoa) không phải đơn vị người hỏi hay đơn vị họ đọc được: K2 với mã U2. Ngoại lệ duy
+  nhất: tên đơn vị cha của người hỏi (phần trong ngoặc của tên đơn vị họ) đứng sau "quy định của", "hướng dẫn của",
+  "quyết định của", "văn bản của", "công văn của", "kế hoạch của", "<unit_noun> của", "thuộc" hay "theo". Ở đó tỉnh là
+  nơi ban hành hay nơi xã thuộc về, không phải phạm vi: "Theo quy định của tỉnh Thanh Lam, xã mình được phép bao
+  nhiêu?" vẫn trả số của xã, dòng phạm vi nói rõ. Tên khác đứng sau các cụm đó vẫn là K2.
+- **Tên đơn vị ở chiều "Tên".** Giá trị của một chiều không phải tên đơn vị và không liệt kê giá trị, đúng bằng một
+  cụm "cấp + tên riêng", được xét như tên nêu trong câu: không đọc được thì K2, đọc được thì như U2 (K1 hay K3), là
+  chính đơn vị người hỏi thì K3 vì lọc đó luôn ra 0 dòng. Tên cơ sở có chứa tên xã ("Trụ sở UBND xã Thanh Nam")
+  không khớp.
+- **Thời gian và xếp hạng (V2).** Câu có "quý", "tháng", "năm", "tuần" đi liền một số hay "trước", "này", "ngoái",
+  "sau", hay "đầu năm", "cuối năm", mà ý định không có trường thời gian: K3. Câu có "lớn nhất", "nhỏ nhất", "nhiều
+  nhất", "ít nhất", "cao nhất", "thấp nhất", "xếp hạng", "top": K3, vì ý định không có dạng xếp hạng. Đọc trên chữ
+  thường còn dấu: bỏ dấu thì "năm" trùng "Nam" của Xã Thanh Nam. "trước" đứng một mình và "so với" không tính. Xét
+  sau U2, nên câu ngoài phạm vi vẫn là K2; riêng nút "Hỏi về <xã>" của U2 không được đưa ra cho câu này, vì bấm nút
+  lại dẫn tới K3. Câu hợp lệ có các cụm đó ("năm 2025" khi gói không có trường thời gian, "ít nhất" nghĩa là tối
+  thiểu) cũng bị K3: từ chối nhầm được chấp nhận thay cho số của mọi thời điểm.
+
+Ba câu của lãnh đạo trong bộ câu đổi đáp án từ K1 R1 sang K3 U2: tên xã con chỉ nằm ở `units` trên thực thể không có
+chiều tên đơn vị, và các nút cũ (`assigned_to_me`, `whole_unit`) trả số của tỉnh chứ không phải của xã đó.
+
+Ý định không được trả trong phản hồi để lượt đo đọc: nó có thể nêu mã thực thể mà vai trò người hỏi không được hỏi.
+Nhật ký đã ghi nó.

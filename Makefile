@@ -11,7 +11,7 @@ SHELL := /bin/sh
 export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
-  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
+  check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval assistant-eval-intents basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
   model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync docs-screens
 
 help: ## Liệt kê các lệnh
@@ -111,6 +111,13 @@ assistant-embed-compare: ## So mô hình embedding ở bước tìm đoạn: mak
 assistant-eval: ## Đo trợ lý hỏi văn bản trên lõi đang chạy: make assistant-eval [APP=facilities-commune] [ONLY=<mã câu,...>] [OUT=<thư mục>]
 	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval.py \
 	  apps/$(or $(APP),facilities-commune)/tests/assistant-questions.yaml $(if $(ONLY),--only "$(ONLY)") $(if $(OUT),--out "$(OUT)")
+
+# Đo trợ lý hỏi dữ liệu theo ý định theo vai trò (#315, docs/assistant-eval.md): cần ASSISTANT_DATA_MODE=intents trên lõi
+# đang chạy. REPEAT lặp cả bộ, DELAY là số giây chờ sau mỗi lần gọi; ONLY=<vai trò/mã,...> chạy một phần.
+assistant-eval-intents: ## Đo trợ lý hỏi dữ liệu theo vai trò: make assistant-eval-intents [APP=facilities-commune] [ONLY=<vai trò/mã,...>] [REPEAT=1] [DELAY=3] [OUT=<thư mục>]
+	@uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval-intents.py \
+	  apps/$(or $(APP),facilities-commune) $(if $(ONLY),--only "$(ONLY)") $(if $(REPEAT),--repeat "$(REPEAT)") \
+	  $(if $(DELAY),--delay "$(DELAY)") $(if $(OUT),--out "$(OUT)")
 
 # Văn bản pháp luật cho trợ lý từ nguồn chính thức (ADR 0082). fetch ghi bản nháp phải soát; find và check chỉ in
 # địa chỉ gợi ý, cần GEMINI_API_KEY trong .env. Trợ lý vẫn chỉ trả lời từ kho đã nạp.
@@ -261,6 +268,9 @@ check-fast: lint ## Giấy phép, cú pháp compose, shell, YAML, Python, hợp 
 	@scripts/check-make-env.sh
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/hasura-metadata.py lint
 	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval.py --check apps/*/tests/assistant-questions.yaml
+	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/assistant-eval-intents.py --check \
+	  $(patsubst %/tests/assistant-intents/,%,$(wildcard apps/*/tests/assistant-intents/))
+	uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/test_assistant_eval_intents.py
 	@scripts/check-declarative.sh $(sort $(DECLARATIVE_APPS) $(MODEL_APPS))
 	@$(MAKE) --no-print-directory model-check
 	@# Bản nháp văn bản chưa soát không được commit (ADR 0082); tệp nháp chưa add ở máy thì không tính.
