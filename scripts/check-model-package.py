@@ -11,6 +11,8 @@
 #   - gói có model.yaml, thêm: mức quyền của từng vai trò đúng mô hình (điều kiện "của tôi" còn nguyên, kể cả
 #     qua dòng cha), chỉ tenant_admin xóa, view số đo chỉ cho vai trò đọc cả đơn vị, khóa ngoại chỉ tới
 #     core.tenants và bảng của gói, bảng có tenant_id NOT NULL và UNIQUE (tenant_id, id).
+#   - gói có model.yaml, chuỗi migration: bản chụp liền nhau, migration đã sinh không bị sửa (băm),
+#     migration nối tiếp chỉ gồm đúng các câu mà hiệu hai bản chụp cần (scripts/check_model_chain.py).
 # Lỗi đã có ở gói viết tay trước luật này nằm nguyên văn trong KNOWN và chỉ in thành cảnh báo; lỗi mới thì
 # dừng.
 
@@ -19,6 +21,7 @@ import os
 import sys
 
 import yaml
+from check_model_chain import chain_problems
 from check_model_sql import foreign_keys, package_ups, sql_problems
 
 TENANT = "X-Hasura-Tenant-Id"
@@ -218,6 +221,7 @@ def package_problems(package: str) -> list[str]:
     problems += [f"{package}/hasura: {p}" for p in creator_problems(entries)]
     if generated:
         problems += [f"{package}/hasura: {p}" for p in model_problems(package, schema, entries)]
+        problems += chain_problems(package, schema, app["database"]["migrations"])
     return problems
 
 

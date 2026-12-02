@@ -449,6 +449,11 @@ def main() -> int:
         )
         return 1 if problems else 0
     source = default_source()
+    if mode == "apply" and files:
+        # Cài lại gói sau migration nối tiếp (ADR 0088): cột mới do dbmate thêm ngoài Hasura, Hasura chưa thấy
+        # cho tới khi nạp lại lược đồ, và quyền nhắc tên cột đó bị từ chối. Chỉ khi cài gói, để make seed
+        # không chậm thêm.
+        call({"type": "reload_metadata", "args": {"reload_sources": True}})
     current = running(source)
     if mode == "installed":
         # Chỉ in tên gói ra stdout để install.sh đọc thẳng.

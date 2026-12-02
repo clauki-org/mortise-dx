@@ -20,7 +20,7 @@
       "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
     },
     "model_version": {
-      "description": "Tăng một ở mỗi lần đổi mô hình. Bản đầu chỉ sinh lần tạo (phiên bản 1).",
+      "description": "Tăng một ở mỗi lần đổi mô hình. make model-gen so mô hình với bản chụp cuối (schema/model/v<N>.yaml) và sinh migration nối tiếp cho phần khác.",
       "type": "integer",
       "minimum": 1
     },

@@ -67,9 +67,22 @@ migration, quyền, danh mục và biểu mẫu:
 
 - `model.yaml` khai thực thể, trường (tám kiểu), quan hệ `belongs_to` hay `part_of`, quyền đọc và ghi của `user`,
   `manager` (`none`, `own`, `unit`) và số đo (`count`, `sum`, `avg`, theo một trường lựa chọn hay theo tháng).
-- `make model-gen APP=<id>` ghi `app.yaml`, migration, `hasura/tables.yaml`, `catalog/`, `forms/`. Lần đầu thêm
-  `TIMESTAMP=YYYYMMDDHHMMSS` để chọn tên migration; lần sau dùng lại tên đã có. Không sửa tay tệp sinh ra.
-- Mã (`id`) không đổi sau khi cài; nhãn đổi tự do. Bản đầu chỉ sinh lần tạo, chưa đổi mô hình khi đã có dữ liệu.
-- `make check-fast` sinh lại và so từng byte, chạy bộ kiểm độc lập (`scripts/check-model-package.py`), rồi kiểm gói như
-  mọi gói. Cài vẫn bằng `make app-install APP=<id>`.
-- Ví dụ: `apps/equipment-register/model.yaml`.
+- `make model-gen APP=<id>` ghi `app.yaml`, migration, `hasura/tables.yaml`, `catalog/`, `forms/` và bản chụp
+  `schema/model/v<N>.yaml`. `TIMESTAMP=YYYYMMDDHHMMSS` chọn tên migration mới; migration đã có giữ nguyên tên. Không
+  sửa tay tệp sinh ra.
+- Đổi mô hình khi đã có dữ liệu: tăng `model_version` một, chạy lại `make model-gen`. Bộ sinh so với bản chụp cuối và
+  ghi migration nối tiếp, không bao giờ ghi lại migration đã có:
+  - cộng thêm (thực thể, trường không bắt buộc, lựa chọn, quan hệ không bắt buộc, số đo) và nới (bỏ bắt buộc, `text`
+    sang `long_text`) thì sinh luôn; đổi nhãn hay quyền không có SQL;
+  - siết (thêm trường hay quan hệ bắt buộc vào bảng đã có, đổi sang bắt buộc, bỏ lựa chọn, `long_text` sang `text`):
+    `PLAN=1` in SQL và câu đếm dòng làm migration dừng, `make backup` trước, rồi `PLAN=1 CONFIRM=yes` mới ghi.
+    Migration không sửa dữ liệu, có dòng vi phạm thì dừng nguyên khối;
+  - từ chối: đổi mã, đổi kiểu khác, bỏ thực thể, trường, quan hệ hay số đo, đổi cách tính số đo; thông báo nói cách
+    làm thay (giữ mã cũ và đổi nhãn, thêm trường mới).
+- Mã (`id`) không đổi sau khi cài; nhãn đổi tự do. Gói chưa cài ở đâu muốn bắt đầu lại thì xóa `schema/migrations` và
+  `schema/model` rồi sinh lại.
+- `make check-fast` sinh lại cả chuỗi từ bản chụp và so từng byte, chạy bộ kiểm độc lập
+  (`scripts/check-model-package.py`, kể cả băm và nội dung từng migration nối tiếp), rồi kiểm gói như mọi gói. Cài và
+  nâng cấp vẫn bằng `make app-install APP=<id>`.
+- Ví dụ: `apps/equipment-register/model.yaml` (mô hình 2 thêm trường Hạn bảo hành); `make app-smoke
+  APP=equipment-register` kiểm cách ly hai tenant trên CSDL thật.

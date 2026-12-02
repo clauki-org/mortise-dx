@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 2.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 title: Thêm thiết bị
@@ -34,6 +34,9 @@ fields:
 - name: con_bao_hanh
   label: Còn bảo hành
   type: boolean
+- name: han_bao_hanh
+  label: Hạn bảo hành
+  type: date
 - name: tinh_trang
   label: Tình trạng
   type: choice

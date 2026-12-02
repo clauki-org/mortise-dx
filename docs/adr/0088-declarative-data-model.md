@@ -69,19 +69,49 @@ Ba điều quyết định cách làm:
 
 - Người viết gói có bảng, quyền, danh mục, biểu mẫu mà không viết SQL hay quyền. Gói mẫu `apps/equipment-register`
   (phòng, thiết bị, phiếu báo hỏng, lần sửa chữa) sinh từ mô hình; chưa nằm trong mẫu cài hay `make smoke`.
-- Bản đầu chỉ sinh lần tạo. Đổi mô hình khi đã có dữ liệu (thêm trường, nới ràng buộc, bản chụp theo phiên bản,
-  migration nối tiếp) là việc sau; tới lúc đó sửa `model.yaml` của gói đã cài làm `make model-check` báo migration đã áp
-  khác kết quả sinh.
+- Đổi mô hình khi đã có dữ liệu: xem phần bổ sung ngày 2026-12-02.
 - Danh mục đọc bằng vai trò `user`, nên mô hình đòi `user` đọc được mọi thực thể; `none` chỉ dùng cho quyền ghi của
   `user` và cho `manager`.
 - Chưa có: "giao cho người khác" (cần danh bạ tài khoản), tệp đính kèm (`core.files` chưa có `UNIQUE (tenant_id, id)`),
   nhiều với nhiều, tham chiếu bảng của gói khác, thẻ số trên bảng điều hành từ view số đo, lớp ngữ nghĩa cho trợ lý.
 - Bộ kiểm đọc SQL bằng biểu thức chính quy, không phân tích cú pháp; đủ cho dạng lệnh của gói khai báo.
-- Migration và quyền sinh ra chưa được cài thử trên PostgreSQL và Hasura; chỉ mới qua `make check-fast`. Chưa có bài
-  kiểm cách ly hai tenant trên CSDL thật cho gói sinh.
-- Chưa làm so với thiết kế đầy đủ: "của tôi" theo người tự nhận dòng (`claimer`), băm của mô hình trong header, bản
-  chụp mô hình theo phiên bản.
+- Migration và quyền sinh ra chưa được cài thử trên PostgreSQL và Hasura; chỉ mới qua `make check-fast`. Bài kiểm cách
+  ly hai tenant trên CSDL thật đã viết (`apps/equipment-register/tests/smoke.sh`), chưa chạy, chưa nằm trong CI.
+- Chưa làm so với thiết kế đầy đủ: "của tôi" theo người tự nhận dòng (`claimer`).
 - Với gói viết tay, khóa ngoại một cột tới `core.tenants` được nhận ở mọi cột (cột đó là mã một tenant, như tenant
   đăng tin của `facilities-commune`); gói sinh chỉ có `tenant_id` trỏ `core.tenants`.
 - Bộ kiểm độc lập báo tám lỗi đã biết của gói viết tay (khóa ngoại một cột tới `core.files` ở `drive`, `field-ops`,
   `facilities-commune`; bảng dữ liệu chung và đăng ký nhận liên xã của `facilities-commune`); chúng nằm trong `KNOWN`.
+
+## Bổ sung 2026-12-02 (#331): đổi mô hình khi đã có dữ liệu
+
+- **Bản chụp theo phiên bản.** Mỗi lần sinh để lại `schema/model/v<N>.yaml`: mô hình N, phiên bản bộ sinh và mẫu lúc
+  sinh, tên và băm sha256 của migration sinh từ nó. Migration đầu tạo bảng; migration N sau đó sinh từ hiệu của bản
+  chụp N-1 và N (`scripts/model_snapshot.py`, `scripts/model_evolve.py`). Đổi chỉ nhãn hay quyền thì bản chụp không có
+  migration. `make model-check` sinh lại cả chuỗi từ bản chụp; bộ sinh không ghi lại migration hay bản chụp đã có.
+  Gói sinh trước bổ sung này nhận bản chụp v1 khi migration sinh lại trùng từng byte tệp đã có.
+- **Loại thay đổi.**
+  - Sinh luôn: thêm thực thể, trường không bắt buộc (hay có giá trị sẵn: `boolean`, `choice` có `default`), lựa chọn,
+    quan hệ `belongs_to` không bắt buộc, số đo; bỏ bắt buộc; `text` sang `long_text`; đổi `default`.
+  - Cần kế hoạch: thêm trường hay quan hệ bắt buộc vào bảng đã có, trường `code` mới, đổi sang bắt buộc, bỏ lựa chọn,
+    `long_text` sang `text`. `make model-gen ... PLAN=1` in SQL và câu đếm dòng làm migration dừng, nhắc `make backup`;
+    chỉ ghi khi có thêm `CONFIRM=yes`, và header migration ghi thay đổi đã xác nhận. Migration không sửa dữ liệu: dòng
+    vi phạm làm cả migration dừng trong giao dịch của dbmate.
+  - Từ chối: đổi mã gói, thực thể, trường, quan hệ, lựa chọn; đổi kiểu khác `text` và `long_text`; bỏ thực thể, trường,
+    quan hệ, số đo; đổi cách tính số đo; thêm `part_of` cho thực thể đã có. Thông báo nói cách làm thay.
+  - Mô hình không khai giới hạn độ dài riêng (giới hạn cố định theo kiểu), nên "nới giới hạn" chỉ là `text` sang
+    `long_text`.
+- **Hai dạng DROP được nhận** trong phần up: `ALTER COLUMN ... DROP NOT NULL` và thay CHECK bằng chính tên đó trong một
+  câu (`DROP CONSTRAINT x, ADD CONSTRAINT x`), chỉ ở gói sinh từ mô hình, nơi bộ kiểm đối chiếu từng câu với bản chụp;
+  gói viết tay vẫn bị cấm mọi DROP. Tên CHECK là tên PostgreSQL tự đặt `<bảng>_<cột>_check`;
+  tên quá 63 ký tự thì bộ sinh từ chối đổi ràng buộc đó. Phần down của migration nối tiếp chỉ gỡ cái đã thêm; ràng buộc
+  đã nới hay siết không lùi, để gỡ gói không kẹt vì dữ liệu ghi sau.
+- **Bộ kiểm độc lập** (`scripts/check_model_chain.py`, không dùng chung mã với bộ sinh): bản chụp liền nhau, bản cuối
+  trùng `model.yaml`; băm của mọi migration đúng như bản chụp ghi; mỗi câu của migration nối tiếp thuộc danh sách dạng
+  câu đóng và ứng với một mục của hiệu hai bản chụp, đủ cả hai chiều; hiệu không có thay đổi bị từ chối.
+- **Giới hạn.** "Migration đã áp" kiểm bằng băm ghi trong repo, không đối chiếu git hay CSDL đang chạy: sửa cả
+  migration lẫn bản chụp thì chỉ người review thấy. Đổi mẫu SQL làm đổi migration cũ thì `make model-check` báo, nên
+  mẫu SQL hiện có không đổi được với gói đã sinh. Cài lại gói sau migration nối tiếp nạp lại lược đồ của Hasura trước
+  khi áp quyền (`scripts/hasura-metadata.py apply` với tệp của gói); `make seed` không làm bước này.
+- Gói mẫu: mô hình 2 thêm trường "Hạn bảo hành" (`han_bao_hanh`, `date`, không bắt buộc) của thiết bị. Trường "Ngày mua"
+  mà #331 lấy làm ví dụ đã có từ mô hình 1.

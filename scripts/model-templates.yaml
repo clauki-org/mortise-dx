@@ -98,3 +98,27 @@ sql:
   detach: "SELECT platform.custom_fields_detach('{schema}.{table}');"
   # CASCADE xóa bảng, view cùng trigger nhật ký gắn trên chúng; dòng đã ghi trong core.audit_log vẫn còn.
   drop: "DROP SCHEMA {schema} CASCADE;"
+
+# Migration nối tiếp khi đổi mô hình (scripts/model_evolve.py). Phần up không bao giờ xóa bảng, cột hay view; DROP chỉ
+# có ở hai dạng nới, siết ràng buộc dưới đây, bộ kiểm độc lập nhận đúng hai dạng đó.
+evolve:
+  add_column: "ALTER TABLE {schema}.{table} ADD COLUMN {definition};"
+  add_unique: "ALTER TABLE {schema}.{table} ADD UNIQUE (tenant_id, {column});"
+  add_key: "ALTER TABLE {schema}.{table} ADD {key};"
+  set_not_null: "ALTER TABLE {schema}.{table} ALTER COLUMN {column} SET NOT NULL;"
+  drop_not_null: "ALTER TABLE {schema}.{table} ALTER COLUMN {column} DROP NOT NULL;"
+  set_default: "ALTER TABLE {schema}.{table} ALTER COLUMN {column} SET DEFAULT {value};"
+  # CHECK của cột trong CREATE TABLE hay ADD COLUMN không đặt tên, PostgreSQL tự đặt <bảng>_<cột>_check. Thay trong một
+  # câu để không có lúc cột thiếu ràng buộc.
+  replace_check: >-
+    ALTER TABLE {schema}.{table} DROP CONSTRAINT {table}_{column}_check,
+    ADD CONSTRAINT {table}_{column}_check CHECK ({check});
+  checks:
+    text: "{nonempty}length({column}) <= 200"
+    long_text: "{nonempty}length({column}) <= 4000"
+    choice: "{column} IN ({choices})"
+  down_column: "ALTER TABLE {schema}.{table} DROP COLUMN {column};"
+  down_table: "DROP TABLE {schema}.{table};"
+  down_view: "DROP VIEW {schema}.{view};"
+  # Xem trước của thay đổi cần kế hoạch: số dòng làm migration dừng, theo tenant.
+  count: "SELECT tenant_id, count(*) FROM {schema}.{table} WHERE {where} GROUP BY tenant_id;"

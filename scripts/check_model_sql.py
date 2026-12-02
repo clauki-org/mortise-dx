@@ -17,6 +17,12 @@ TARGET = r"references\s+([\w.]+)(?:\s*\(([^)]*)\))?"
 FK = re.compile(r"foreign\s+key\s*\(([^)]*)\)\s*" + TARGET, re.I)
 INLINE_FK = re.compile(r"^\s*(?:add\s+(?:column\s+)?)?(\w+)\s[^,]*?\b" + TARGET, re.I | re.S)
 FORBIDDEN = re.compile(r"\b(grant|revoke|drop)\b|\bowner\s+to\b", re.I)
+# Hai dạng DROP không xóa gì, chỉ nhận ở gói sinh từ mô hình: bỏ NOT NULL của một cột, và thay một ràng buộc
+# bằng chính tên đó trong cùng câu (nới, siết CHECK của migration nối tiếp, ADR 0088).
+ALLOWED_DROP = re.compile(
+    r"\balter\s+column\s+\w+\s+drop\s+not\s+null\b|\bdrop\s+constraint\s+(\w+)\s*,\s*add\s+constraint\s+\1\b",
+    re.I,
+)
 
 
 def up_section(text: str) -> str:
@@ -96,7 +102,8 @@ def fk_problems(keys: list, schema: str, generated: bool) -> list[str]:
 def sql_problems(package: str, schema: str, generated: bool) -> list[str]:
     problems, tables, audited = [], {}, set()
     for path, up in package_ups(package):
-        if match := FORBIDDEN.search(up):
+        # Gói viết tay không có bản chụp để đối chiếu câu thay ràng buộc, nên vẫn cấm mọi DROP.
+        if match := FORBIDDEN.search(ALLOWED_DROP.sub(" ", up) if generated else up):
             problems.append(
                 f"{path}: phần up có '{match.group(0)}'; quyền và xóa không đi qua migration của gói"
             )

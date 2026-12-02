@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Gói sinh từ mô hình đổi được mô hình khi đã có dữ liệu: `make model-gen` ghi migration nối tiếp cho phần cộng thêm
+  hay nới, đòi `PLAN=1 CONFIRM=yes` cho phần siết, từ chối đổi mã, đổi kiểu hay bỏ cột; gói mẫu thêm trường Hạn bảo
+  hành và có smoke hai tenant. Gói đã cài chạy lại `make app-install` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
 - Báo cáo theo mẫu của gói: mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã điền số của xã bằng quyền người
   xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF.
   Bản cài cũ chạy `make app-install APP=facilities-commune` ([ADR 0103](docs/adr/0103-report-templates.md)).
