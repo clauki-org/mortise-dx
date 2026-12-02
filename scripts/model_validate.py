@@ -168,10 +168,12 @@ def _ui_problems(model: dict) -> list[str]:
     ngữ nghĩa (tối đa 120 ký tự, có chữ ghép thêm như "Số ...")."""
     found = []
     codes = [e["id"] for e in model["entities"]] + [m["id"] for m in model.get("measures", [])]
+    menu = set(codes)
+    codes += [f["id"] for e in model["entities"] for f in e["fields"] if f["type"] in ("choice", "date")]
     for code in codes:
         if "__" in code or code.endswith("_"):
             found.append(f"'{code}': mã không được có hai gạch dưới liền nhau hay kết thúc bằng gạch dưới")
-        if code.replace("_", "-") in MENU_IDS:
+        if code in menu and code.replace("_", "-") in MENU_IDS:
             found.append(f"'{code}': trùng mục menu bộ sinh dành riêng ({', '.join(sorted(MENU_IDS))})")
     labels = [e["label"] for e in model["entities"]] + [m["label"] for m in model.get("measures", [])]
     for entity in model["entities"]:
