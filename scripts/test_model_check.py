@@ -4,7 +4,8 @@
 # Kiểm thử ngược của bộ kiểm độc lập (ADR 0088): cố ý làm hỏng từng mẫu của bộ sinh
 # (scripts/model-templates.yaml) hay một bước của nó, sinh lại gói mẫu apps/equipment-register vào thư mục
 # tạm, rồi đòi scripts/check-model-package.py báo đúng lỗi. Bộ kiểm qua mọi tệp thật mà không bắt được mẫu
-# hỏng thì không ai biết nó đã bị nới lỏng. Kèm vài mô hình sai mà bộ sinh phải từ chối. make check-fast chạy
+# hỏng thì không ai biết nó đã bị nới lỏng. Kèm vài mô hình sai mà bộ sinh phải từ chối, chuỗi migration bị
+# sửa mà bộ kiểm phải bắt, và từng loại thay đổi mô hình (sinh, cần kế hoạch, từ chối). make check-fast chạy
 # tệp này từ gốc repo.
 
 import copy
@@ -16,6 +17,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import model_evolve
 import model_gen
 import model_hasura
 import model_validate
@@ -32,7 +34,9 @@ def read_model() -> dict:
 
 def check(templates: dict, edit=None) -> str:
     """Sinh gói mẫu bằng mẫu đã cho, áp edit lên các tệp, chạy bộ kiểm; trả lời báo lỗi ('' khi qua)."""
-    files = model_gen.generate(read_model(), templates, "20261205140000")
+    # Cả chuỗi migration sinh lại từ bản chụp của gói mẫu bằng mẫu đã cho, như make model-check.
+    with mock.patch.object(model_gen, "load_templates", lambda: templates):
+        files, _ = model_gen.build(PACKAGE, None, checking=True)
     if edit:
         edit(files)
     with tempfile.TemporaryDirectory() as root:
@@ -194,6 +198,257 @@ class RejectedModels(unittest.TestCase):
 
     def test_relation_to_later_entity(self):
         self.rejected(lambda m: m["entities"].reverse(), "chưa khai ở trên")
+
+
+def run_checker(target: str) -> str:
+    # Lệnh và đường dẫn do chính bài kiểm dựng, không nhận từ ngoài.
+    result = subprocess.run([sys.executable, CHECKER, target], capture_output=True, text=True, check=False)  # noqa: S603
+    return "" if result.returncode == 0 else result.stderr
+
+
+def copy_package(root: str) -> str:
+    target = os.path.join(root, "equipment-register")
+    shutil.copytree(PACKAGE, target, ignore=shutil.ignore_patterns("tests"))
+    return target
+
+
+def edit_text(path: str, old: str, new: str) -> None:
+    with open(path, encoding="utf-8") as file:
+        text = file.read()
+    assert old in text, old
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text.replace(old, new, 1))
+
+
+V1 = "schema/migrations/20261205140000_model_v1.sql"
+V2 = "schema/migrations/20261205150000_model_v2.sql"
+ADDED = "ALTER TABLE app_equipment_register.thiet_bi ADD COLUMN han_bao_hanh date;\n"
+
+
+class TamperedChain(unittest.TestCase):
+    """Sửa migration hay bản chụp đã sinh thì bộ kiểm độc lập phải báo."""
+
+    def caught(self, expected: str, edit) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            target = copy_package(root)
+            edit(target)
+            report = run_checker(target)
+        self.assertIn(expected, report, f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}")
+
+    def snapshot(self, change):
+        def edit(target):
+            path = os.path.join(target, "schema/model/v2.yaml")
+            with open(path, encoding="utf-8") as file:
+                snap = yaml.safe_load(file)
+            change(snap["model"])
+            with open(path, "w", encoding="utf-8") as file:
+                yaml.safe_dump(snap, file, sort_keys=False, allow_unicode=True)
+
+        return edit
+
+    def test_committed_chain_passes(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(run_checker(copy_package(root)), "")
+
+    def test_applied_migration_edited(self):
+        self.caught(
+            "băm khác bản chụp", lambda t: edit_text(os.path.join(t, V1), "tang bigint", "tang integer")
+        )
+
+    def test_follow_on_extra_statement(self):
+        extra = ADDED + "ALTER TABLE app_equipment_register.phong ADD COLUMN ghi_chu_2 text;\n"
+        self.caught("câu không ứng với hiệu", lambda t: edit_text(os.path.join(t, V2), ADDED, extra))
+
+    def test_follow_on_missing_statement(self):
+        self.caught(
+            "thiếu câu cho column thiet_bi han_bao_hanh", lambda t: edit_text(os.path.join(t, V2), ADDED, "")
+        )
+
+    def test_follow_on_not_null_differs(self):
+        edit = lambda t: edit_text(os.path.join(t, V2), "han_bao_hanh date;", "han_bao_hanh date NOT NULL;")  # noqa: E731
+        self.caught("phải không NOT NULL", edit)
+
+    def test_follow_on_grant(self):
+        grant = ADDED + "GRANT ALL ON app_equipment_register.thiet_bi TO PUBLIC;\n"
+        self.caught("phần up có 'GRANT'", lambda t: edit_text(os.path.join(t, V2), ADDED, grant))
+
+    def test_follow_on_drop(self):
+        drop = ADDED + "DROP TABLE app_equipment_register.sua_chua;\n"
+        self.caught("phần up có 'DROP'", lambda t: edit_text(os.path.join(t, V2), ADDED, drop))
+
+    def test_orphan_migration(self):
+        def edit(target):
+            shutil.copy(
+                os.path.join(target, V2),
+                os.path.join(target, "schema/migrations/20261205160000_model_v3.sql"),
+            )
+
+        self.caught("không có bản chụp nào trỏ tới", edit)
+
+    def test_refused_in_snapshot(self):
+        cases = {
+            "bỏ hay đổi mã thực thể sua_chua": lambda m: m["entities"][3].update(id="sua"),
+            "bỏ hay đổi mã trường phong.ghi_chu": lambda m: m["entities"][0]["fields"].pop(),
+            "bỏ hay đổi mã quan hệ thiet_bi.phong": lambda m: m["entities"][1]["relations"].pop(),
+            "đổi kiểu trường phong.tang": lambda m: m["entities"][0]["fields"][2].update(type="decimal"),
+            "thêm part_of thiet_bi.cha": lambda m: m["entities"][1]["relations"].append(
+                {"id": "cha", "label": "x", "kind": "part_of", "entity": "phong"}
+            ),
+            "bỏ hay đổi mã số đo chi_phi_sua_trung_binh": lambda m: m["measures"].pop(),
+            "đổi cách tính số đo": lambda m: m["measures"][1].update(kind="avg"),
+        }
+        for expected, change in cases.items():
+            with self.subTest(expected):
+                self.caught(expected, self.snapshot(change))
+
+    def test_choice_code_changed(self):
+        # Bản chụp đổi mã lựa chọn và migration thay CHECK theo danh sách khác: CHECK phải khớp mô hình. Bộ
+        # sinh thì từ chối đổi mã ngay từ đầu (RefusedChanges).
+        def edit(target):
+            self.snapshot(lambda m: m["entities"][1]["fields"][6]["choices"][2].update(id="tl"))(target)
+            bad = ADDED + (
+                "ALTER TABLE app_equipment_register.thiet_bi DROP CONSTRAINT thiet_bi_tinh_trang_check, "
+                "ADD CONSTRAINT thiet_bi_tinh_trang_check CHECK (tinh_trang IN ('dang_dung', 'hong'));\n"
+            )
+            edit_text(os.path.join(target, V2), ADDED, bad)
+
+        self.caught("ràng buộc lựa chọn của thiet_bi.tinh_trang khác mô hình", edit)
+
+
+class RefusedChanges(unittest.TestCase):
+    """Bộ sinh xếp đúng loại từng thay đổi giữa bản chụp và model.yaml."""
+
+    def kinds(self, change) -> dict[str, str]:
+        old = read_model()
+        new = copy.deepcopy(old)
+        change(new)
+        return {c["text"]: c["kind"] for c in model_evolve.changes(old, new, model_gen.load_templates())}
+
+    def assert_kind(self, change, kind: str, words: str) -> None:
+        found = self.kinds(change)
+        self.assertTrue(
+            any(k == kind and words in t for t, k in found.items()), f"phải {kind} '{words}': {found}"
+        )
+
+    def test_refused(self):
+        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        cases = [
+            (lambda m: m["entities"][3].update(id="sua"), "Đổi mã thực thể"),
+            (lambda m: m["entities"][0]["fields"][4].update(id="note"), "Đổi mã trường"),
+            (lambda m: thiet_bi(m)["fields"][6]["choices"][2].update(id="tl"), "Đổi mã lựa chọn"),
+            (lambda m: m["entities"][0]["fields"][2].update(type="decimal"), "Đổi kiểu trường"),
+            (lambda m: m["entities"].pop(), "Bỏ thực thể"),
+            (lambda m: m["entities"][0]["fields"].pop(), "Bỏ trường"),
+            (lambda m: thiet_bi(m)["relations"].pop(), "Bỏ quan hệ"),
+            (lambda m: m["measures"].pop(), "Bỏ số đo"),
+        ]
+        for change, words in cases:
+            with self.subTest(words):
+                self.assert_kind(change, model_evolve.REFUSE, words)
+
+    def test_needs_plan(self):
+        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        cases = [
+            (
+                lambda m: thiet_bi(m)["fields"].append(
+                    {"id": "so", "label": "Số", "type": "text", "required": True}
+                ),
+                "Thêm trường bắt buộc",
+            ),
+            (lambda m: thiet_bi(m)["fields"][6]["choices"].pop(), "bỏ lựa chọn"),
+            (lambda m: m["entities"][0]["fields"][2].update(required=True), "đổi sang bắt buộc"),
+            (lambda m: m["entities"][0]["fields"][4].update(type="text"), "đổi long_text sang text"),
+        ]
+        for change, words in cases:
+            with self.subTest(words):
+                self.assert_kind(change, model_evolve.PLAN, words)
+
+    def test_generated(self):
+        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        cases = [
+            (
+                lambda m: thiet_bi(m)["fields"].append({"id": "so", "label": "Số", "type": "text"}),
+                "Thêm trường",
+            ),
+            (
+                lambda m: thiet_bi(m)["fields"][6]["choices"].append({"id": "mat", "label": "Mất"}),
+                "thêm lựa chọn",
+            ),
+            (lambda m: m["entities"][0]["fields"][1].update(required=False), "bỏ bắt buộc"),
+            (lambda m: m["entities"][0]["fields"][1].update(type="long_text"), "đổi text sang long_text"),
+        ]
+        for change, words in cases:
+            with self.subTest(words):
+                self.assert_kind(change, model_evolve.ADD, words)
+
+
+class FollowOnRoundTrip(unittest.TestCase):
+    """Bộ sinh ghi migration nối tiếp vào bản sao của gói mẫu; bộ kiểm độc lập phải nhận nó."""
+
+    def write(self, change, plan=False, confirm=False):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        target = copy_package(root)
+        path = os.path.join(target, "model.yaml")
+        with open(path, encoding="utf-8") as file:
+            model = yaml.safe_load(file)
+        change(model)
+        model["model_version"] += 1
+        with open(path, "w", encoding="utf-8") as file:
+            yaml.safe_dump(model, file, sort_keys=False, allow_unicode=True)
+        with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
+            code = model_gen.write(target, "20261205160000", plan, confirm)
+        return target, code
+
+    def new_migration(self, target: str) -> str:
+        return os.path.join(target, "schema/migrations/20261205160000_model_v3.sql")
+
+    def test_generated_changes_pass_checker(self):
+        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        entity = {
+            "id": "kho",
+            "label": "Kho",
+            "access": {"user": {"read": "unit", "write": "none"}},
+            "relations": [{"id": "phong", "label": "Phòng", "kind": "belongs_to", "entity": "phong"}],
+            "fields": [{"id": "ten", "label": "Tên", "type": "text", "required": True}],
+        }
+        cases = {
+            "thêm lựa chọn": lambda m: thiet_bi(m)["fields"][6]["choices"].append(
+                {"id": "mat", "label": "Mất"}
+            ),
+            "nới": lambda m: m["entities"][0]["fields"][1].update(required=False, type="long_text"),
+            "quan hệ": lambda m: thiet_bi(m)["relations"].append(
+                {"id": "kho_cu", "label": "Phòng cũ", "kind": "belongs_to", "entity": "phong"}
+            ),
+            "thực thể": lambda m: m["entities"].append(entity),
+            "số đo": lambda m: m["measures"].append(
+                {"id": "dem_phong", "label": "Số phòng", "entity": "phong", "kind": "count"}
+            ),
+            "mặc định": lambda m: thiet_bi(m)["fields"][6].update(default="hong"),
+        }
+        for name, change in cases.items():
+            with self.subTest(name):
+                target, code = self.write(change)
+                self.assertEqual(code, 0)
+                self.assertTrue(os.path.exists(self.new_migration(target)))
+                self.assertEqual(run_checker(target), "")
+
+    def test_plan_needs_preview_then_confirm(self):
+        def change(model):
+            model["entities"][1]["fields"][6]["choices"].pop()
+
+        target, code = self.write(change)
+        self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))
+        target, code = self.write(change, plan=True)
+        self.assertEqual((code, os.path.exists(self.new_migration(target))), (0, False))
+        target, code = self.write(change, plan=True, confirm=True)
+        with open(self.new_migration(target), encoding="utf-8") as file:
+            self.assertIn("Cần kế hoạch, đã xác nhận", file.read())
+        self.assertEqual(run_checker(target), "")
+
+    def test_refused_writes_nothing(self):
+        target, code = self.write(lambda m: m["entities"][0]["fields"].pop())
+        self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ id: equipment-register
 name: Sổ thiết bị
 icon: box
 description: Phòng, thiết bị trong phòng, phiếu báo hỏng và lần sửa chữa; gói mẫu sinh từ mô hình dữ liệu khai báo.
-model_version: 1
+model_version: 2
 entities:
   - id: phong
     label: Phòng
@@ -37,6 +37,8 @@ entities:
       - { id: ngay_mua, label: Ngày mua, type: date }
       - { id: gia_tri, label: Giá trị (đồng), type: decimal }
       - { id: con_bao_hanh, label: Còn bảo hành, type: boolean }
+      # Thêm ở mô hình 2, sau khi gói đã có dữ liệu: migration nối tiếp chỉ thêm cột (ADR 0088).
+      - { id: han_bao_hanh, label: Hạn bảo hành, type: date }
       - id: tinh_trang
         label: Tình trạng
         type: choice

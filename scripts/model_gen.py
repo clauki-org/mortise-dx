@@ -3,21 +3,24 @@
 #
 # Bộ sinh mô hình dữ liệu khai báo (ADR 0088). Đọc apps/<gói>/model.yaml (contracts/model.schema.json), ghi
 # tệp của một gói thường: migration tạo bảng và view số đo (scripts/model_sql.py), quyền Hasura
-# (scripts/model_hasura.py), danh mục, biểu mẫu, app.yaml (scripts/model_render.py). Không chạm CSDL hay
-# Hasura: người vận hành cài gói bằng make app-install như mọi gói. SQL và quyền lấy từ mẫu đã review
-# (scripts/model-templates.yaml).
-#   write <thư mục gói> [--timestamp YYYYMMDDHHMMSS]   ghi tệp (make model-gen)
-#   check     sinh lại mọi gói có model.yaml, so từng byte (make model-check)
-# Kết quả chỉ phụ thuộc mô hình, mẫu và dấu thời gian của migration; dấu thời gian lấy lại từ tên tệp đã có.
+# (scripts/model_hasura.py), danh mục, biểu mẫu, app.yaml (scripts/model_render.py). Đổi mô hình sau khi đã
+# sinh thì ghi migration nối tiếp và bản chụp mới (scripts/model_snapshot.py, scripts/model_evolve.py). Không
+# chạm CSDL hay Hasura: người vận hành cài gói bằng make app-install như mọi gói. SQL và quyền lấy từ mẫu
+# đã review (scripts/model-templates.yaml).
+#   write <thư mục gói> [--timestamp YYYYMMDDHHMMSS] [--plan [--confirm]]   ghi tệp (make model-gen)
+#   check     sinh lại mọi gói có model.yaml từ bản chụp, so từng byte (make model-check)
+# Kết quả chỉ phụ thuộc mô hình, bản chụp, mẫu và dấu thời gian của migration; dấu thời gian lấy lại từ tên
+# tệp.
 
 import argparse
-import datetime
 import glob
 import os
 import sys
 
+import model_evolve
 import model_hasura
 import model_render
+import model_snapshot
 import model_sql
 import model_validate
 import yaml
@@ -35,13 +38,13 @@ def load_templates(path: str = os.path.join(HERE, "model-templates.yaml")) -> di
 
 # Header SPDX của tệp sinh ra. REUSE đọc các chuỗi này như header của chính tệp này, nên bỏ qua đoạn dưới.
 # REUSE-IgnoreStart
-def header(model: dict, templates: dict, comment: str) -> str:
+def header(model: dict, templates: dict, comment: str, generator: int = VERSION) -> str:
     return "\n".join(
         [
             f"{comment} SPDX-FileCopyrightText: 2026 Mortise DX contributors",
             f"{comment} SPDX-License-Identifier: Apache-2.0",
             comment,
-            f"{comment} {MARK} (bộ sinh {VERSION}, mẫu {templates['version']}) từ model.yaml, mô hình "
+            f"{comment} {MARK} (bộ sinh {generator}, mẫu {templates['version']}) từ model.yaml, mô hình "
             f"{model['model_version']}.",
             f"{comment} Không sửa tay: sửa model.yaml rồi chạy make model-gen APP={model['id']} (ADR 0088).",
             "",
@@ -57,11 +60,14 @@ def dump(data: object) -> str:
 
 
 def generate(model: dict, templates: dict, timestamp: str) -> dict[str, str]:
-    """Mọi tệp sinh ra, theo đường dẫn tương đối trong thư mục gói."""
+    """Mọi tệp sinh ra từ một mô hình chưa có bản chụp, theo đường dẫn tương đối trong thư mục gói."""
+    migration = header(model, templates, "--") + "\n" + model_sql.migration(model, templates)
+    return {f"schema/migrations/{timestamp}{MIGRATION_SUFFIX}": migration} | model_files(model, templates)
+
+
+def model_files(model: dict, templates: dict) -> dict[str, str]:
+    """Quyền, danh mục, biểu mẫu, app.yaml: luôn theo mô hình hiện tại."""
     files = {
-        f"schema/migrations/{timestamp}{MIGRATION_SUFFIX}": header(model, templates, "--")
-        + "\n"
-        + model_sql.migration(model, templates),
         "hasura/tables.yaml": header(model, templates, "#")
         + "\n"
         + dump(model_hasura.hasura_tables(model, templates)),
@@ -80,25 +86,97 @@ def read_model(package: str) -> dict:
         sys.exit(f"{path}: không đọc được mô hình ({error}). Kiểm đường dẫn gói và cú pháp YAML.")
 
 
-def existing_timestamp(package: str) -> str | None:
-    found = sorted(glob.glob(os.path.join(package, "schema/migrations", "*" + MIGRATION_SUFFIX)))
-    return os.path.basename(found[0])[: -len(MIGRATION_SUFFIX)] if found else None
-
-
-def build(package: str, timestamp: str | None) -> dict[str, str]:
+def build(package: str, timestamp: str | None, checking: bool = False):
+    """(tệp sinh ra, bước mới) với bước mới là (bản chụp, thay đổi, lỗi) khi model.yaml khác bản chụp cuối."""
     model = read_model(package)
     if model.get("id") != os.path.basename(os.path.normpath(package)):
         sys.exit(f"{package}/model.yaml: id phải trùng tên thư mục gói")
     if found := model_validate.problems(model):
         sys.exit("\n".join(f"{package}/model.yaml: {p}" for p in found))
-    stamp = existing_timestamp(package) or timestamp
-    if stamp is None:
-        stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%d%H%M%S")
-    return generate(model, load_templates(), stamp)
+    templates, history, pending = load_templates(), model_snapshot.load(package), None
+    if not history:
+        # Gói sinh bằng bộ sinh bản đầu có migration mà chưa có bản chụp: bản chụp ghi từ mô hình hiện tại, và
+        # write chỉ nhận khi migration sinh lại trùng từng byte tệp đã có, tức mô hình chưa đổi.
+        stamp = model_snapshot.legacy_stamp(package) or timestamp or model_snapshot.now()
+        history = [model_snapshot.first(model, templates, VERSION, stamp)]
+    elif model != history[-1]["model"] and not checking:
+        pending = model_snapshot.next_step(history, model, templates, VERSION, timestamp)
+        history = history + [pending[0]]
+    elif model != history[-1]["model"]:
+        pending = (None, [], ["model.yaml khác bản chụp cuối"])
+    files = model_snapshot.chain_files(history, templates, header) | model_files(model, templates)
+    return files, pending
 
 
-def write(package: str, timestamp: str | None) -> int:
-    files = build(package, timestamp)
+def frozen(package: str, files: dict[str, str], pending) -> list[str]:
+    """Migration và bản chụp đã có mà lần sinh này ra khác: có thể đã áp ở bản cài nào đó, không ghi đè."""
+    new = set()
+    if pending and pending[0]:
+        version = pending[0]["model"]["model_version"]
+        new = {
+            model_snapshot.snapshot_path(version),
+            f"{model_snapshot.MIGRATIONS}/{pending[0]['migration']}",
+        }
+    found = []
+    for path, text in files.items():
+        target = os.path.join(package, path)
+        chained = path.startswith((model_snapshot.MIGRATIONS, model_snapshot.SNAPSHOTS))
+        if (
+            chained
+            and path not in new
+            and os.path.exists(target)
+            and open(target, encoding="utf-8").read() != text
+        ):
+            found.append(
+                f"{target}: khác kết quả sinh lại từ bản chụp. Migration đã sinh có thể đã áp nên không "
+                "ghi đè; trả model.yaml, mẫu hay tệp này về như cũ."
+            )
+    return found
+
+
+def preview(package: str, files: dict[str, str], snap: dict, found: list[dict]) -> int:
+    templates = load_templates()
+    print(f"Xem trước migration nối tiếp mô hình {snap['model']['model_version']} (chưa ghi tệp nào):\n")
+    text = files[f"{model_snapshot.MIGRATIONS}/{snap['migration']}"]
+    print("-- migrate:up" + text.split("-- migrate:up")[1].split("-- migrate:down")[0])
+    print("Dòng làm migration dừng, đếm trên bản cài trước khi xác nhận:")
+    print("  docker compose exec -T postgres psql --username hasura --dbname mortise <<'SQL'")
+    print(model_evolve.preview(found, templates, "app_" + snap["model"]["id"].replace("-", "_")))
+    print(
+        "SQL\nSao lưu trước (make backup). Ghi tệp: make model-gen APP="
+        + os.path.basename(package)
+        + " PLAN=1 CONFIRM=yes"
+    )
+    return 0
+
+
+def gate(package: str, files: dict[str, str], pending, plan: bool, confirm: bool) -> int | None:
+    """Mã thoát khi chưa được ghi; None khi ghi được."""
+    snap, found, problems = pending
+    if problems:
+        print("\n".join(f"{package}/model.yaml: {p}" for p in problems), file=sys.stderr)
+        return 1
+    planned = [c["text"] for c in found if c["kind"] == model_evolve.PLAN]
+    if planned and not plan:
+        print(
+            "Thay đổi cần kế hoạch, chưa ghi tệp nào:",
+            *[f"  - {t}" for t in planned],
+            sep="\n",
+            file=sys.stderr,
+        )
+        print(f"Xem trước: make model-gen APP={os.path.basename(package)} PLAN=1", file=sys.stderr)
+        return 1
+    if plan and not confirm:
+        return preview(package, files, snap, found) if snap["migration"] else 0
+    return None
+
+
+def write(package: str, timestamp: str | None, plan: bool = False, confirm: bool = False) -> int:
+    files, pending = build(package, timestamp)
+    if pending and (code := gate(package, files, pending, plan, confirm)) is not None:
+        return code
+    if found := frozen(package, files, pending):
+        sys.exit("\n".join(found))
     for path in files:
         target = os.path.join(package, path)
         # Không ghi đè tệp viết tay: gói chỉ nhận tệp sinh ở những chỗ chưa có gì hay đã do bộ sinh viết.
@@ -109,6 +187,8 @@ def write(package: str, timestamp: str | None) -> int:
         os.makedirs(os.path.dirname(target), exist_ok=True)
         with open(target, "w", encoding="utf-8") as file:
             file.write(text)
+    for change in pending[1] if pending else []:
+        print(f"  {change['kind']}: {change['text']}")
     print(f"ok -- {package}: {len(files)} tệp sinh từ model.yaml")
     return 0
 
@@ -127,9 +207,11 @@ def check() -> int:
     problems = []
     packages = sorted(os.path.dirname(p) for p in glob.glob("apps/*/model.yaml"))
     for package in packages:
-        files = build(package, None)
-        if existing_timestamp(package) is None:
-            problems.append(f"{package}: chưa có migration sinh từ mô hình; chạy make model-gen")
+        files, pending = build(package, None, checking=True)
+        if not model_snapshot.load(package) or pending:
+            problems.append(
+                f"{package}: model.yaml chưa có bản chụp hay đã đổi; chạy make model-gen APP={package[5:]}"
+            )
             continue
         for path, text in files.items():
             target = os.path.join(package, path)
@@ -145,7 +227,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["write", "check"])
     parser.add_argument("package", nargs="?")
-    parser.add_argument("--timestamp", help="dấu thời gian của migration lần đầu, YYYYMMDDHHMMSS")
+    parser.add_argument("--timestamp", help="dấu thời gian của migration mới, YYYYMMDDHHMMSS")
+    parser.add_argument("--plan", action="store_true", help="xem trước thay đổi cần kế hoạch, không ghi")
+    parser.add_argument("--confirm", action="store_true", help="cùng --plan: ghi migration cần kế hoạch")
     args = parser.parse_args()
     if args.mode == "check":
         return check()
@@ -155,7 +239,7 @@ def main() -> int:
     if args.timestamp and not (args.timestamp.isdigit() and len(args.timestamp) == 14):
         print("--timestamp phải có dạng YYYYMMDDHHMMSS", file=sys.stderr)
         return 2
-    return write(args.package, args.timestamp)
+    return write(args.package, args.timestamp, args.plan, args.confirm)
 
 
 if __name__ == "__main__":

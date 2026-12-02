@@ -189,11 +189,13 @@ app-check: ## Kiểm một gói như bước đầu của app-install, không đ
 # Mô hình dữ liệu khai báo (ADR 0088): bộ sinh chỉ ghi tệp của gói; cài vẫn là make app-install.
 MODEL_PY := uv run --quiet --no-project --with pyyaml==6.0.3 python
 
-model-gen: ## Sinh migration, quyền, danh mục, biểu mẫu của gói từ apps/<gói>/model.yaml: make model-gen APP=<gói> [TIMESTAMP=YYYYMMDDHHMMSS]
+model-gen: ## Sinh migration, quyền, danh mục, biểu mẫu của gói từ apps/<gói>/model.yaml: make model-gen APP=<gói> [TIMESTAMP=YYYYMMDDHHMMSS] [PLAN=1 [CONFIRM=yes]]
 	@test -f "apps/$(APP)/model.yaml" || { echo "Cách dùng: make model-gen APP=<gói có apps/<gói>/model.yaml>" >&2; exit 2; }
 	@# Hợp đồng trước: bộ sinh chỉ kiểm luật chéo, coi dạng tệp đã đúng schema.
 	@scripts/contracts.sh config model "apps/$(APP)/model.yaml" >/dev/null
-	@$(MODEL_PY) scripts/model_gen.py write "apps/$(APP)" $(if $(TIMESTAMP),--timestamp "$(TIMESTAMP)")
+	@# Thay đổi cần kế hoạch (ADR 0088): PLAN=1 chỉ xem trước, thêm CONFIRM=yes thì ghi.
+	@$(MODEL_PY) scripts/model_gen.py write "apps/$(APP)" $(if $(TIMESTAMP),--timestamp "$(TIMESTAMP)") \
+	  $(if $(PLAN),--plan) $(if $(filter yes,$(CONFIRM)),--confirm)
 
 model-check: ## Sinh lại mọi gói có model.yaml và so từng byte, chạy bộ kiểm độc lập và kiểm thử ngược
 	@$(MODEL_PY) scripts/model_gen.py check
