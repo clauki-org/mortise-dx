@@ -88,7 +88,7 @@ describe("FormPanel", () => {
     const { role: _, ...plain } = config;
     expect(render(["user"], plain)).toContain('id="root_title"');
     const html = render([], plain);
-    expect(html).toContain("Biểu mẫu cần vai trò user");
+    expect(html).toContain("Biểu mẫu cần vai trò Cán bộ");
     expect(html).not.toContain('id="root_title"');
   });
 

@@ -163,7 +163,8 @@ export function DashboardPanel({ config, app }: { config: DashboardConfig; app: 
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình bảng điều hành sai">
-        {problems.join("; ")}. Báo người quản trị sửa cấu hình của gói.
+        Màn hình này chưa dùng được vì cấu hình của gói có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
+        {problems.join("; ")}.
       </Alert>
     );
   }

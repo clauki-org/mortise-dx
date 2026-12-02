@@ -83,9 +83,9 @@ describe("hồ sơ theo khai báo bước", () => {
 
 describe("nhóm xử lý", () => {
   it("nhóm của tenant cha tách ở dấu / cuối", () => {
-    expect(groupLabel("manager")).toBe("Vai trò manager");
-    expect(groupLabel("tinh-mau/manager")).toBe("Đơn vị tinh-mau, vai trò manager");
-    expect(groupLabel("a/b/manager")).toBe("Đơn vị a/b, vai trò manager");
+    expect(groupLabel("manager")).toBe("Vai trò Người duyệt");
+    expect(groupLabel("tinh-mau/manager")).toBe("Đơn vị tinh-mau, vai trò Người duyệt");
+    expect(groupLabel("a/b/x")).toBe("Đơn vị a/b, vai trò x");
   });
 });
 

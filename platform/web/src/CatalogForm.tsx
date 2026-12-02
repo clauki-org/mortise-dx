@@ -37,6 +37,7 @@ import { rolesOf } from "./menu";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
+import { roleLabel } from "./users";
 
 /** Sửa dòng có khóa keyValue, hoặc thêm dòng con với cột via mang khóa của dòng cha (shown là ô chỉ đọc hiện ra). */
 export type Target =
@@ -219,7 +220,8 @@ function UpdateBody(props: BodyProps & { target: Extract<Target, { kind: "update
     if (fetching || !data || !custom.settled) return <Loading />;
     return (
       <Alert color="yellow" title="Không sửa được dòng này">
-        Tài khoản không đọc được dòng này với vai trò {formRole(form)}: dòng đã bị xóa, hoặc bạn không còn quyền sửa.
+        Tài khoản không đọc được dòng này với vai trò {roleLabel(formRole(form))}: dòng đã bị xóa, hoặc bạn không còn
+        quyền sửa.
       </Alert>
     );
   }

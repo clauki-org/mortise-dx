@@ -15,6 +15,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
   thẳng ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ sung 2026-12-02). `make assistant-eval-intents` đo
   trợ lý theo vai trò (docs/assistant-eval.md).
+- Thông báo lỗi trên giao diện nói đúng người cần nhờ (quản trị đơn vị bật OTP riêng, người vận hành cài lại gói, bộ
+  phận kỹ thuật sửa cấu hình gói), hiện nhãn vai trò thay cho mã và dồn chữ kỹ thuật về phần "Chi tiết" ở cuối.
 - Gói sinh từ mô hình dữ liệu có thêm "Bảng điều hành" (thẻ số và biểu đồ từ số đo, chỉ cho vai trò đọc được số) và
   "Hỏi dữ liệu" kèm lớp ngữ nghĩa cho trợ lý; gói mẫu `equipment-register` có cả hai
   ([ADR 0088](docs/adr/0088-declarative-data-model.md)).

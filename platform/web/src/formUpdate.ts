@@ -7,6 +7,7 @@
 
 import type { FormConfig, Values } from "./formConfig";
 import { type FieldName, type InsertFailure, insertError } from "./formInsert";
+import { roleLabel } from "./users";
 
 /** Lời báo khi lệnh sửa không khớp dòng nào: người khác đã sửa trước, hoặc quyền theo dòng không còn cho sửa. */
 export const CONFLICT =
@@ -83,12 +84,12 @@ export function updateError(failure: InsertFailure, role: string, fields: FieldN
       return "Đã có dòng khác mang cùng mã. Đổi mã rồi lưu lại.";
     }
     if ((code === "permission-error" || code === "access-denied") && !message.startsWith("Check constraint")) {
-      return `Tài khoản không được sửa dòng này như vậy với vai trò ${role}. Báo người quản trị cấp quyền.`;
+      return `Tài khoản không được sửa dòng này như vậy với vai trò ${roleLabel(role)}. Báo quản trị đơn vị cấp quyền.`;
     }
     if (code === "validation-failed") {
       return (
-        `Biểu mẫu sửa bảng hay cột mà vai trò ${role} không được sửa (${message}). ` +
-        "Báo người quản trị sửa cấu hình của gói."
+        `Biểu mẫu sửa dữ liệu mà vai trò ${roleLabel(role)} không được sửa. Báo bộ phận kỹ thuật sửa biểu mẫu của gói. ` +
+        `Chi tiết: ${message}`
       );
     }
   }

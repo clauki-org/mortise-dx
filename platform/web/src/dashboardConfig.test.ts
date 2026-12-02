@@ -286,11 +286,11 @@ describe("sentText", () => {
 });
 
 describe("queryErrorText", () => {
-  it("lỗi do cấu hình nêu vai trò và where.equals cần sửa, dẫn tới người quản trị", () => {
+  it("lỗi do cấu hình nêu vai trò và where.equals cần sửa, dẫn tới bộ phận kỹ thuật", () => {
     const text = queryErrorText(totals, ["validation-failed"], 'expected a boolean for type "Boolean"');
     expect(text).toContain("vai trò user");
     expect(text).toContain('where.equals "active" không hợp kiểu của cột status');
-    expect(text).toContain("Báo người quản trị sửa cấu hình của gói");
+    expect(text).toContain("Báo bộ phận kỹ thuật sửa cấu hình của gói");
   });
 
   it("lỗi khác bảo tải lại trang", () => {

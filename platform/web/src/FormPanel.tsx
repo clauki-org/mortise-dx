@@ -23,6 +23,7 @@ import { PageHeader } from "./PageHeader";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
+import { roleLabel } from "./users";
 import { idempotencyKey, startProcess } from "./workflow";
 
 const freshKey = (): KeyState => ({ key: idempotencyKey() });
@@ -145,7 +146,8 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình biểu mẫu sai">
-        {problems.join("; ")}. Báo người quản trị sửa cấu hình của gói.
+        Màn hình này chưa dùng được vì cấu hình của gói có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
+        {problems.join("; ")}.
       </Alert>
     );
   }
@@ -161,8 +163,8 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
         </Paper>
       ) : (
         <Alert color="yellow" title="Tài khoản chưa dùng được biểu mẫu này">
-          Biểu mẫu cần vai trò {role} mà tài khoản đang đăng nhập không có. Báo người quản trị cấp vai trò, hoặc đăng
-          nhập bằng tài khoản có vai trò đó.
+          Biểu mẫu cần vai trò {roleLabel(role)} mà tài khoản đang đăng nhập không có. Báo quản trị đơn vị cấp vai trò,
+          hoặc đăng nhập bằng tài khoản có vai trò đó.
         </Alert>
       )}
     </Stack>

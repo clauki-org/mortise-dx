@@ -59,7 +59,7 @@ test("cán bộ xã Thanh Đông theo dõi đề nghị vừa lập tới khi đ
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.getByRole("row", { name: /Đang ở bước\s*Duyệt đề nghị cấp vật tư/ })).toBeVisible();
     await expect(page.getByRole("row", { name: /Số lượng\s*2/ })).toBeVisible();
-    await expect(page.getByText("Người xử lý: Vai trò manager")).toBeVisible();
+    await expect(page.getByText("Người xử lý: Vai trò Người duyệt")).toBeVisible();
     const url = page.url();
 
     // Trang danh sách: mặc định lọc hồ sơ đang xử lý, dòng ghi bước đang chờ.

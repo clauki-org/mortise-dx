@@ -128,7 +128,7 @@ describe("DataResult", () => {
       attempts: 2,
       refused_by: "guard",
     });
-    expect(html).toContain("không qua bước kiểm (guard)");
+    expect(html).toContain("không qua bước kiểm an toàn");
     expect(html).toContain("Chỉ chạy câu đọc dữ liệu (query).");
     expect(html).toContain("Câu truy vấn bị từ chối");
     expect(html).toContain("mutation { x }");
@@ -146,7 +146,7 @@ describe("DataResult", () => {
       attempts: 1,
       refused_by: "hasura",
     });
-    expect(html).toContain("API dữ liệu từ chối câu truy vấn đã qua bước kiểm");
+    expect(html).toContain("Máy chủ dữ liệu từ chối câu truy vấn đã qua bước kiểm an toàn");
     expect(html).not.toContain("lý do của dịch vụ");
   });
 

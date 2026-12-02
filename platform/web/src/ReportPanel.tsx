@@ -22,6 +22,7 @@ import {
   type SourceResult,
   sourceQuery,
 } from "./report";
+import { roleLabel } from "./users";
 
 // Vai trò user chỉ đọc đúng đơn vị trong token (core/hasura/tables.yaml), kể cả với người của tỉnh có đơn vị con.
 const TENANT = "query { tenants: core_tenants { id name } }";
@@ -42,7 +43,7 @@ async function readSources(client: Client, config: ReportConfig) {
           source.id,
           {
             error:
-              `Không đọc được nguồn "${source.id}" bằng vai trò ${role}: ${reason}. Tài khoản của bạn có thể chưa ` +
+              `Không đọc được nguồn "${source.id}" bằng vai trò ${roleLabel(role)}: ${reason}. Tài khoản của bạn có thể chưa ` +
               "có quyền đọc số này; báo người quản trị đơn vị.",
           },
         ];

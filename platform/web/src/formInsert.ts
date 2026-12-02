@@ -5,6 +5,8 @@
 // thành lời báo tiếng Việt kèm cách khắc phục. tenant_id không bao giờ có trong dữ liệu gửi: quyền thêm dòng của gói
 // đặt cột đó từ token (`set` trong hasura/). Không có React ở đây để kiểm thử được bằng hàm thuần.
 
+import { roleLabel } from "./users";
+
 /** Mutation thêm một dòng; `table` đã qua formProblems nên chỉ gồm chữ, số, gạch dưới. */
 export const insertMutation = (table: string) =>
   `mutation($object: ${table}_insert_input!) { result: insert_${table}(objects: [$object]) { affected_rows } }`;
@@ -20,22 +22,22 @@ export type FieldName = { name: string; label: string };
 
 /**
  * Lời báo khi bảng đòi một cột mà dòng gửi đi bỏ trống. Có ô cho cột đó thì người gửi tự điền được; không có thì gửi
- * lại bao nhiêu lần cũng lỗi, nên lời báo phải dẫn tới người quản trị thay vì bảo sửa giá trị.
+ * lại bao nhiêu lần cũng lỗi, nên lời báo phải dẫn tới bộ phận kỹ thuật thay vì bảo sửa giá trị.
  */
 function notNullError(message: string, fields: FieldName[]): string {
   const column = /column "([^"]+)"/.exec(message)?.[1];
   const field = fields.find((candidate) => candidate.name === column);
   if (field) {
     return (
-      `Bảng cần giá trị cho ô "${field.label}". Điền ô đó rồi gửi lại. Báo người quản trị đánh dấu ô này là bắt buộc ` +
-      "trong cấu hình của gói."
+      `Bảng cần giá trị cho ô "${field.label}". Điền ô đó rồi gửi lại. Báo bộ phận kỹ thuật đánh dấu ô này là bắt ` +
+      "buộc trong cấu hình của gói."
     );
   }
   const which = column ? `cột ${column}` : "một cột";
   return (
-    `Bảng cần giá trị cho ${which} mà biểu mẫu không có ô nào để điền, nên gửi lại cũng không qua. Báo người quản trị ` +
-    `thêm trường ${column ?? "cho cột đó"} vào biểu mẫu của gói, cho quyền thêm dòng đặt cột bằng set (cột tenant phải ` +
-    "đặt theo cách này), hoặc cho cột giá trị mặc định trong migration."
+    "Biểu mẫu thiếu một ô mà bảng bắt buộc, nên gửi lại cũng không qua. Báo bộ phận kỹ thuật sửa biểu mẫu của gói. " +
+    `Chi tiết: ${which} thiếu giá trị; thêm trường ${column ?? "cho cột đó"} vào biểu mẫu, đặt cột bằng set trong ` +
+    "quyền thêm dòng (cột tenant phải đặt theo cách này), hoặc cho cột giá trị mặc định trong migration."
   );
 }
 
@@ -84,11 +86,11 @@ export function insertError(failure: InsertFailure, role: string, fields: FieldN
       if (message.startsWith("Check constraint violation")) {
         return checkError(message);
       }
-      return `Tài khoản không được thêm dòng này với vai trò ${role}. Báo người quản trị cấp quyền.`;
+      return `Tài khoản không được thêm dòng này với vai trò ${roleLabel(role)}. Báo quản trị đơn vị cấp quyền.`;
     case "validation-failed":
       return (
-        `Biểu mẫu ghi vào bảng hay cột mà vai trò ${role} không được ghi (${message}). ` +
-        "Báo người quản trị sửa cấu hình của gói."
+        `Biểu mẫu ghi dữ liệu mà vai trò ${roleLabel(role)} không được ghi. Báo bộ phận kỹ thuật sửa biểu mẫu ` +
+        `của gói. Chi tiết: ${message}`
       );
     case "invalid-jwt":
       return "Phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại, rồi gửi lại.";

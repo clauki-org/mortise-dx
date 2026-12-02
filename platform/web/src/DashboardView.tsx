@@ -134,8 +134,8 @@ export function CardsView({
   if (rows.length > 1) {
     return (
       <Alert color="red" title="Cấu hình khối sai">
-        Nguồn trả nhiều hơn một dòng, mà thẻ số cần đúng một dòng. Báo người quản trị thêm điều kiện where cho khối,
-        hoặc dùng biểu đồ.
+        Nguồn trả nhiều hơn một dòng, mà thẻ số cần đúng một dòng. Báo bộ phận kỹ thuật sửa cấu hình của khối để nguồn
+        chỉ trả một dòng, hoặc đổi khối sang biểu đồ.
       </Alert>
     );
   }

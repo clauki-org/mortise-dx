@@ -10,6 +10,7 @@ import { callApi } from "./api";
 import type { CreateAction } from "./appNav";
 import { itemPath, type MenuItem } from "./menu";
 import { variableText } from "./steps";
+import { roleLabel } from "./users";
 import type { StepConfig } from "./workflow";
 
 export type CasesConfig = {
@@ -132,11 +133,13 @@ export function caseStatus(item: CaseSummary): string {
   return item.current.map((step) => step.name).join(", ") || "Đang chuyển bước";
 }
 
-/** "Đơn vị tinh-mau, vai trò manager" cho nhóm của tenant cha; "Vai trò manager" cho nhóm trong đơn vị. */
+/** "Đơn vị tinh-mau, vai trò Người duyệt" cho nhóm của tenant cha; "Vai trò Người duyệt" cho nhóm trong đơn vị. */
 export function groupLabel(group: string): string {
   // Tách ở dấu / cuối: vai trò không chứa /, còn mã tenant thì có thể.
   const at = group.lastIndexOf("/");
-  return at < 0 ? `Vai trò ${group}` : `Đơn vị ${group.slice(0, at)}, vai trò ${group.slice(at + 1)}`;
+  return at < 0
+    ? `Vai trò ${roleLabel(group)}`
+    : `Đơn vị ${group.slice(0, at)}, vai trò ${roleLabel(group.slice(at + 1))}`;
 }
 
 /** Trang theo dõi hồ sơ của quy trình `process` trong menu của gói `app` mà người dùng thấy; không có thì undefined. */
