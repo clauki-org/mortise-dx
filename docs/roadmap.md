@@ -68,3 +68,7 @@ riêng và kiểm giấy phép như [ADR 0002](adr/0002-core-components.md). Ph�
 | Năng lực | Hiện có | Hướng làm |
 |---|---|---|
 | Triển khai trên Kubernetes | Docker Compose trên một máy chủ; máy chủ tự kéo tag phát hành mới ([ADR 0036](adr/0036-pull-based-gitops-with-compose.md)) | Bộ manifest Kubernetes sinh từ cùng khai báo dịch vụ, cho đơn vị cần chạy nhiều máy và tự co giãn |
+
+## Đang làm, đã có issue
+
+- Bật lại các job chạy trên máy trắng cho mọi pull request sau ngày 06/12 (#332).

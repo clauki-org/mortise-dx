@@ -30,8 +30,8 @@ từng giai đoạn và kết quả. Giai đoạn `restore` gồm cả thời gi
 
 ## Chạy lại
 
-- **CI:** job `restore-drill` của `ci.yml` chạy trên một runner mới với mỗi commit vào `main`, mỗi lần gắn tag phát
-  hành và khi pull request đổi compose, schema, Makefile, `.env.example`, CI hay script sao lưu, khôi phục: `make up`, `make seed`, `make smoke`, rồi
+- **CI:** job `restore-drill` của `ci.yml` chạy trên một runner mới khi gọi tay (workflow_dispatch) và mỗi lần gắn tag
+  phát hành: `make up`, `make seed`, `make smoke`, rồi
   `make restore-drill CONFIRM=yes`. Bản sao lưu chứa `.env` nên không bao giờ được tải lên làm artifact.
 - **Máy đang chạy lõi:** `make restore-drill CONFIRM=yes`. Lệnh XÓA toàn bộ dữ liệu và image của lõi trên máy, và xóa
   bộ đệm build của Docker cho mọi dự án trên máy. Cần lõi đang chạy và đã `make seed`.

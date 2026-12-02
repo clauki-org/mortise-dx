@@ -482,9 +482,8 @@ GitHub Actions chạy các lượt sau:
 
 - Mỗi pull request và push lên `main`: `make check-fast`, `make test` và `make secrets-scan` trên các commit mới;
   `make web-check` khi pull request đổi giao diện, cấu hình gói hay bộ kiểm, push lên `main` luôn chạy.
-- Mỗi push lên `main`, khi gọi tay, khi phát hành và khi pull request đổi thứ ngoài tài liệu: dựng lõi trên máy trắng,
-  `make smoke`, `make heal-check`, cài và kiểm các gói, `make e2e`, cài mẫu. `make restore-drill` chạy cùng lúc đó,
-  nhưng với pull request thì chỉ khi đổi phần sao lưu dựa vào.
+- Khi gọi tay và khi phát hành: dựng lõi trên máy trắng, `make smoke`, `make heal-check`, cài và kiểm các gói,
+  `make e2e`, cài mẫu và `make restore-drill`.
 - Khi gắn tag `v*`: quét Dockerfile, chạy lại toàn bộ CI, dựng image, quét lỗ hổng rồi mới đẩy, kéo lại không đăng
   nhập để smoke, tạo GitHub Release ([ADR 0036](adr/0036-pull-based-gitops-with-compose.md)).
 - Thứ Hai hằng tuần: `make deps-check`, đăng báo cáo thành comment trong issue theo dõi.

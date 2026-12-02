@@ -1,11 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Chạy với mọi pull request, mọi push lên main và khi gọi tay (workflow_dispatch). Ba job dựng máy trắng (e2e, cài mẫu,
-# diễn tập khôi phục) dựng lõi đúng như người dùng dựng từ mã nguồn, mất tới 40 phút, nên pull request chỉ chạy chúng
-# khi đổi thứ ảnh hưởng tới lõi hay tới sao lưu. Push lên main, gọi tay và phát hành chạy đủ: release.yml gọi lại
-# workflow này (workflow_call) làm cổng kiểm cho mỗi tag. Các bước kiểm tra chỉ gọi Makefile, nên kết quả ở máy và trên
-# CI giống nhau.
+# Pull request và push lên main chỉ chạy kiểm nhanh (Fast checks, Secret scan, Web checks). Ba job dựng máy trắng
+# (e2e, cài mẫu, diễn tập khôi phục) mất tới 40 phút nên chỉ chạy khi gọi tay (workflow_dispatch, gom nhiều pull request
+# rồi chạy một lần) và khi phát hành: release.yml gọi lại workflow này (workflow_call) làm cổng kiểm cho mỗi tag, khi đó
+# mọi job chạy đủ. Các bước kiểm tra chỉ gọi Makefile, nên kết quả ở máy và trên CI giống nhau.
 
 name: ci
 
@@ -95,29 +94,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # core: có tệp nào ngoài tài liệu, giấy phép và mẫu issue không. backup: có đụng tới phần mà sao lưu và khôi phục
-      # phụ thuộc không. web: có đổi giao diện, cấu hình gói hay bộ kiểm không. Không phải pull request thì chạy đủ.
+      # core, backup: bật ba job dựng máy trắng; chỉ khi chạy tay hay khi phát hành (tag), vì mỗi lượt mất tới 40 phút.
+      # web: pull request chỉ chạy Web checks khi đổi giao diện, cấu hình gói hay bộ kiểm; push lên main luôn chạy.
       - id: diff
         name: Compare with the base branch
         env:
           EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
           BASE_REF: ${{ github.base_ref }}
         run: |
-          if [ "$EVENT" != pull_request ]; then
-            echo "core=true" >> "$GITHUB_OUTPUT"; echo "backup=true" >> "$GITHUB_OUTPUT"
-            echo "web=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
+          long=false
+          if [ "$EVENT" = workflow_dispatch ] || [[ "$REF" == refs/tags/* ]]; then long=true; fi
+          echo "core=$long" >> "$GITHUB_OUTPUT"
+          echo "backup=$long" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" != pull_request ]; then echo "web=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           files=$(git diff --name-only "origin/$BASE_REF...HEAD")
           printf '%s\n' "$files"
-          docs='(\.md$|^docs/|^LICENSES?|^\.github/ISSUE_TEMPLATE/|^\.editorconfig$|^REUSE\.toml$)'
-          backup='(^compose\.yaml$|^core/postgres/|^platform/schema/|^scripts/(backup|backup-key|restore|writers'
-          backup="$backup"'|files-verify|backup-under-load|restore-drill)\.sh$'
-          backup="$backup"'|^Makefile$|^\.env\.example$|^\.github/workflows/)'
-          core=false; restore=false
-          if printf '%s\n' "$files" | grep -Evq "$docs"; then core=true; fi
-          if printf '%s\n' "$files" | grep -Eq "$backup"; then restore=true; fi
-          echo "core=$core" >> "$GITHUB_OUTPUT"
-          echo "backup=$restore" >> "$GITHUB_OUTPUT"
           web=false
           # apps/, contracts/, scripts/: cấu hình gói, schema hay bộ kiểm đổi thì bài phần chỉnh × cấu hình gói chạy lại.
           web_paths='(^platform/web/|^apps/|^contracts/|^scripts/|^Makefile$|^\.github/workflows/)'
