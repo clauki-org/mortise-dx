@@ -1290,7 +1290,9 @@ mqtt_pub() { # TÀI_KHOẢN MẬT_KHẨU CHỦ_ĐỀ NỘI_DUNG
 until_reading() {
   local value
   for _ in $(seq 1 30); do
-    value=$(curl -s -H "Authorization: Bearer $1" "$context/urn:ngsi-ld:Device:$2" | jq -r ".$3.value // empty")
+    # Một lần cổng trả lỗi tạm (thân không phải JSON) chỉ là một lượt hỏi trượt, không làm dừng cả smoke.
+    value=$(curl -s -H "Authorization: Bearer $1" "$context/urn:ngsi-ld:Device:$2" |
+      jq -r ".$3.value // empty" 2>/dev/null || true)
     [[ "$value" == "$4" ]] && break
     sleep 0.5
   done
@@ -1334,7 +1336,14 @@ rm -f "$eavesdrop"
 # hai lần đo cách nhau 10 giây gửi ngay được. Không thiết bị demo nào gửi `testLevel`.
 # rule_cases TOKEN: các việc đang chờ do luật mẫu mở cho room-101.
 rule_cases() {
-  api GET "$1" /tasks | cut -f2 | jq -r '.[] | select(.variables.rule == "test-level-high"
+  # Thử lại khi /tasks trả lỗi tạm; hết lượt mà vẫn không phải 200 thì jq báo lỗi và smoke dừng như trước.
+  local reply
+  for _ in 1 2 3 4 5; do
+    reply=$(api GET "$1" /tasks)
+    [[ "${reply%%$'\t'*}" == 200 ]] && break
+    sleep 1
+  done
+  cut -f2 <<<"$reply" | jq -r '.[] | select(.variables.rule == "test-level-high"
     and .variables.ruleApp == "core" and .variables.device == "room-101") | .id'
 }
 # Đóng việc do lần chạy trước để lại (smoke dừng giữa chừng), để "mở đúng một hồ sơ" không phụ thuộc lần trước.
