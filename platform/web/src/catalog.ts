@@ -9,6 +9,7 @@
 import type { CreateAction } from "./appNav";
 import type { Attach } from "./blockContext";
 import type { Preset } from "./catalogPresets";
+import { type StatusConfig, statusProblems } from "./catalogStatus";
 import type { CalendarConfig, KanbanConfig } from "./catalogViews";
 import { type DocumentsConfig, documentsProblems } from "./documents";
 import { formatDate, formatDateTime, formatNumber } from "./format";
@@ -43,6 +44,8 @@ export type CatalogNode = {
     page_size?: number;
     /** Nút tạo mới trên đầu danh sách ngoài cùng, mỗi nút mở một biểu mẫu của gói (ADR 0078) */
     actions?: CreateAction[];
+    /** Cột tiến độ hồ sơ của dòng, đọc từ workflow-api (ADR 0110) */
+    status?: StatusConfig;
   };
   detail?: {
     title?: string;
@@ -288,7 +291,7 @@ const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Lỗi của một loại đối tượng và của mọi loại đối tượng con lồng trong nó; lỗi của con mang tên bảng con ở đầu. */
 export function configProblems(config: CatalogNode): string[] {
   const children = config.detail?.children ?? [];
-  const problems = nodeProblems(config);
+  const problems = [...nodeProblems(config), ...statusProblems(config.list.status)];
   const ids = children.map((child) => child.id);
   for (const id of new Set(ids)) {
     if (!SLUG.test(id))

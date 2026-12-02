@@ -37,6 +37,37 @@
     }
   ],
   "$defs": {
+    "status": {
+      "description": "Cột tiến độ hồ sơ của dòng trên bảng và thẻ, đứng ngay sau cột đầu (ADR 0110): hồ sơ mới nhất của quy trình process có biến variable bằng khóa của dòng đang ở bước nào hay đã kết thúc ra sao, hiện thành nhãn có màu. Đọc từ workflow-api (GET /v1/workflow/processes/{key}/record-status) bằng token người xem, một yêu cầu cho cả trang; không tìm, lọc, sắp hay xuất theo cột này. Bước hay sự kiện kết thúc không có trong steps, ended thì hiện \"Đang xử lý\", \"Đã xong\"; hồ sơ bị dừng hiện \"Đã dừng\". `make check-fast` kiểm process có trong BPMN của gói, một nút của detail.actions mở process với variable lấy từ khóa, mã bước và mã kết thúc có trong BPMN.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "process", "variable"],
+      "properties": {
+        "label": { "description": "Tiêu đề của cột", "$ref": "#/$defs/text" },
+        "process": { "description": "Khóa quy trình của gói", "$ref": "#/$defs/slug" },
+        "variable": { "description": "Biến của quy trình chứa khóa của dòng", "$ref": "#/$defs/identifier" },
+        "none": { "description": "Nhãn của dòng chưa có hồ sơ; bỏ trống là ô trống", "$ref": "#/$defs/status_label" },
+        "steps": {
+          "description": "id của userTask -> nhãn khi hồ sơ đang chờ ở bước đó",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/status_label" }
+        },
+        "ended": {
+          "description": "id của endEvent -> nhãn khi hồ sơ kết thúc ở đó",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/status_label" }
+        }
+      }
+    },
+    "status_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "$ref": "#/$defs/text" },
+        "tone": { "description": "Nghĩa màu như tone của choices", "enum": ["bad", "warn", "info", "ok", "neutral"] }
+      }
+    },
     "global_search": {
       "description": "Cho ô tìm kiếm chung trên thanh trên cùng tìm toàn văn trong bảng của danh mục (ADR 0093): kết quả nhóm theo danh mục, mỗi dòng là liên kết tới màn hình chi tiết, tiêu đề là detail.title hay cột đầu của list.columns. Tìm không phân biệt dấu và hoa thường, mỗi từ gõ khớp phần đầu một từ trong các cột. Chỉ cho danh sách ngoài cùng, source là bảng thật của gói; migration của gói gọi platform.search_attach với đúng các cột này, hasura/ của gói đăng ký hàm <bảng>_search với session_argument. `make check-fast` đối chiếu cả hai và đòi mọi vai trò đọc được bảng đọc được mọi cột tìm, để không ai tìm ra dòng nhờ chữ trong cột mình không được xem.",
       "type": "object",
@@ -231,7 +262,8 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 100
-        }
+        },
+        "status": { "$ref": "#/$defs/status" }
       }
     },
     "detail": {

@@ -19,6 +19,10 @@ example: examples/catalog.example.yaml
 capabilities:
   - Kiểu trình bày của danh sách ngoài cùng chọn bằng variant (table, cards, kanban, calendar; ADR 0061, ADR 0066); người xem vẫn đổi được bằng nút chọn kiểu. Đặt trong một khối của trang (component page) thì chỉ có danh sách, giữ tìm, lọc, trang trong bộ nhớ, không có nút xuất.
   - Danh sách dạng bảng; cột nào hiện, tên cột và thứ tự cột theo fields và list.columns.
+  - list.status thêm cột tiến độ hồ sơ ngay sau cột đầu của bảng và thẻ (ADR 0110), là hồ sơ mới nhất của một quy trình
+    gói khai, có biến bằng khóa của dòng, hiện thành nhãn có màu theo chữ gói đặt cho từng bước và sự kiện kết thúc;
+    dòng chưa có hồ sơ hiện nhãn none hay để trống. Đọc từ workflow-api một yêu cầu cho cả trang, mọi người trong
+    tenant xem được; không tìm, lọc, sắp hay xuất theo cột này, Kanban và Lịch không có nó.
   - Danh sách ngoài cùng có công tắc Bảng/Thẻ (mặc định Bảng, ADR 0050). Ở dạng thẻ mỗi dòng một thẻ, giá trị cột đầu là
     liên kết tới màn hình chi tiết như ở bảng, các cột sau là cặp nhãn, giá trị; ô "Sắp theo" chọn cột và chiều. Tìm,
     lọc, phân trang như dạng bảng; dạng thẻ nằm trên đường dẫn. Bảng đối tượng con luôn ở dạng bảng.

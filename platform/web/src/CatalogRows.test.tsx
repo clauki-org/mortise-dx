@@ -57,6 +57,40 @@ describe("RowsTable", () => {
   });
 });
 
+describe("cột tiến độ hồ sơ (ADR 0110)", () => {
+  const status = {
+    title: "Tiến độ",
+    labels: new Map([
+      ["1", { label: "Chờ cho phép", tone: "warn" as const }],
+      ["2", undefined],
+    ]),
+  };
+
+  it("đứng ngay sau cột đầu, tiêu đề không phải nút sắp xếp; nhãn có màu, dòng không có nhãn hiện Chưa có", () => {
+    const html = render(
+      <RowsTable
+        {...props}
+        label="Danh mục"
+        sort={{ field: "note", direction: "asc" }}
+        onSort={noop}
+        status={status}
+      />,
+    );
+    const headers = [...html.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map((m) => m[1] ?? "");
+    const text = headers.map((h) => h.replace(/<[^>]+>|&nbsp;|\u00a0|↑/g, "").trim());
+    expect(text).toEqual(["Mã", "Tiến độ", "Tình trạng", "Ghi chú"]);
+    expect(headers[1]).not.toContain("<button");
+    expect(html).toMatch(/mantine-Badge-root[^>]*>.*Chờ cho phép/);
+    const second = html.split("<tr").find((tr) => tr.includes("A-2")) ?? "";
+    expect(second).toContain("Chưa có");
+  });
+
+  it("thẻ có cặp nhãn, giá trị của tiến độ; chưa tải xong thì ô trống", () => {
+    expect(render(<RowsCards {...props} status={status} />)).toContain("Chờ cho phép");
+    expect(render(<RowsCards {...props} status={{ title: "Tiến độ" }} />)).not.toContain("Chờ cho phép");
+  });
+});
+
 describe("trường tùy chỉnh", () => {
   const power = {
     root_tenant_id: "r",

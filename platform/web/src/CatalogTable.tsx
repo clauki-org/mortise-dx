@@ -13,7 +13,8 @@ import { useQuery } from "urql";
 import { CatalogCalendar } from "./CatalogCalendar";
 import { CatalogKanban } from "./CatalogKanban";
 import { RowsCards, RowsTable, ViewControls } from "./CatalogRows";
-import { type CatalogNode, type Field, fieldOf, pageSize, type Row } from "./catalog";
+import { type RowStatus, WithStatus } from "./CatalogStatus";
+import { type CatalogNode, type Field, fieldOf, keyOf, pageSize, type Row } from "./catalog";
 import { type ListState, listVariables, rowsQuery, sortOf, type View } from "./catalogQuery";
 import { type CalendarConfig, type KanbanConfig, viewOf } from "./catalogViews";
 import { withCustomColumn } from "./customFields";
@@ -88,6 +89,56 @@ export function CatalogTable(props: Props) {
     change({
       sort: { field: field.name, direction: sort.field === field.name && sort.direction === "asc" ? "desc" : "asc" },
     });
+
+  // Cột tiến độ hồ sơ (ADR 0110) chỉ đọc workflow-api khi danh mục khai nó và trang đã có dòng.
+  const statusConfig = config.list.status;
+  const drawRows = (status?: RowStatus) =>
+    cards && rows.length > 0 ? (
+      <RowsCards
+        config={config}
+        columns={columns}
+        rows={rows}
+        path={path}
+        custom={custom.fields}
+        linked={drill?.linked}
+        status={status}
+      />
+    ) : (
+      <Paper withBorder radius="md">
+        {!data && (fetching || !custom.settled) ? (
+          <Loading />
+        ) : rows.length === 0 ? (
+          filtering ? (
+            <Empty
+              title="Không có dòng nào khớp điều kiện tìm và lọc."
+              action={
+                <Button variant="light" size="xs" onClick={() => change({ search: "", filters: {} })}>
+                  Bỏ điều kiện tìm và lọc
+                </Button>
+              }
+            />
+          ) : drill ? (
+            // Nhãn của điều kiện ở trên danh sách có nút bỏ điều kiện; danh sách rỗng ở đây là con số bằng 0.
+            <Empty title="Không có dòng nào khớp điều kiện này." />
+          ) : (
+            <Empty title="Chưa có dòng nào." hint={`${label} chưa có dữ liệu mà tài khoản này được xem.`} />
+          )
+        ) : (
+          <RowsTable
+            config={config}
+            columns={columns}
+            rows={rows}
+            path={path}
+            label={label}
+            sort={sort}
+            onSort={toggleSort}
+            custom={custom.fields}
+            linked={drill?.linked}
+            status={status}
+          />
+        )}
+      </Paper>
+    );
 
   return (
     <Stack gap="sm">
@@ -165,49 +216,12 @@ export function CatalogTable(props: Props) {
       {/* Lỗi mà chưa có dữ liệu thì không vẽ bảng rỗng: lời "chưa có dòng nào" lúc đó là sai. */}
       {!own &&
         !(error && !data) &&
-        (cards && rows.length > 0 ? (
-          <RowsCards
-            config={config}
-            columns={columns}
-            rows={rows}
-            path={path}
-            custom={custom.fields}
-            linked={drill?.linked}
-          />
+        (statusConfig && rows.length > 0 ? (
+          <WithStatus config={statusConfig} rowKey={keyOf(config)} rows={rows}>
+            {drawRows}
+          </WithStatus>
         ) : (
-          <Paper withBorder radius="md">
-            {!data && (fetching || !custom.settled) ? (
-              <Loading />
-            ) : rows.length === 0 ? (
-              filtering ? (
-                <Empty
-                  title="Không có dòng nào khớp điều kiện tìm và lọc."
-                  action={
-                    <Button variant="light" size="xs" onClick={() => change({ search: "", filters: {} })}>
-                      Bỏ điều kiện tìm và lọc
-                    </Button>
-                  }
-                />
-              ) : drill ? (
-                // Nhãn của điều kiện ở trên danh sách có nút bỏ điều kiện; danh sách rỗng ở đây là con số bằng 0.
-                <Empty title="Không có dòng nào khớp điều kiện này." />
-              ) : (
-                <Empty title="Chưa có dòng nào." hint={`${label} chưa có dữ liệu mà tài khoản này được xem.`} />
-              )
-            ) : (
-              <RowsTable
-                config={config}
-                columns={columns}
-                rows={rows}
-                path={path}
-                label={label}
-                sort={sort}
-                onSort={toggleSort}
-                custom={custom.fields}
-                linked={drill?.linked}
-              />
-            )}
-          </Paper>
+          drawRows()
         ))}
       {!own && (state.page > 0 || hasNext) && (
         <Group justify="space-between">

@@ -42,6 +42,22 @@ list:
   filters: [work_condition]
   sort: { field: created_at, direction: desc }
   actions: [{ form: work-permit, label: Lập phiếu công tác }]
+  # Tiến độ của hồ sơ mở bằng nút "Giao phiếu cho người cho phép" (biến permitId là khóa của phiếu), theo các bước
+  # của bpmn/work-permit.bpmn20.xml.
+  status:
+    label: Tiến độ
+    process: work-permit
+    variable: permitId
+    none: { label: Chưa giao, tone: neutral }
+    steps:
+      allow: { label: Chờ cho phép, tone: warn }
+      receive: { label: Chờ tiếp nhận, tone: warn }
+      finish: { label: Đang làm, tone: info }
+      lock: { label: Chờ khóa phiếu, tone: info }
+      review: { label: Chờ kiểm tra, tone: info }
+    ended:
+      closed: { label: Đã khóa, tone: ok }
+      refused: { label: Không cho phép, tone: bad }
 detail:
   title: code
   device:
