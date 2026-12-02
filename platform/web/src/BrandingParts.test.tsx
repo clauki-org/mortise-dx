@@ -9,7 +9,6 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BrandPreview, DraftCheck, SavedNotice } from "./BrandingParts";
-import type { BrandingAdmin } from "./brandingAdmin";
 
 const html = (node: ReactNode) =>
   renderToStaticMarkup(<MantineProvider>{node}</MantineProvider>).replace(/<style[^>]*>[^<]*<\/style>/g, "");
@@ -39,16 +38,10 @@ describe("trang Thương hiệu", () => {
     expect(html(<DraftCheck problems={["Tên ngắn: tối đa 24 ký tự."]} />)).toContain("Tên ngắn: tối đa 24 ký tự.");
   });
 
-  it("sau khi lưu báo cả trang đăng nhập có đổi tên được không", () => {
-    const result: BrandingAdmin = {
-      org_tenant: "dmt",
-      record: null,
-      file_name: "Tên trong tệp",
-      logo_max_bytes: 524288,
-      login_name: "not_configured",
-    };
-    const out = html(<SavedNotice result={result} reset={false} />);
+  it("sau khi lưu báo tên trên trang đăng nhập đổi ở lần make seed sau", () => {
+    const out = html(<SavedNotice reset={false} />);
     expect(out).toContain("Đã lưu");
-    expect(out).toContain("make env");
+    expect(out).toContain("make seed");
+    expect(html(<SavedNotice reset />)).toContain("Đã dùng lại tệp");
   });
 });

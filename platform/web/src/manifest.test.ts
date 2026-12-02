@@ -81,4 +81,35 @@ describe("manifest theo branding.json", () => {
     ).toBe("Mortise DX");
     vi.unstubAllGlobals();
   });
+
+  it("bản ghi giữ trong vùng nhớ chung, lần xin sau không gọi workflow-api", async () => {
+    const store = new Map<string, string>();
+    const record = JSON.stringify({ name: "Bắc Hà", short_name: "Bắc Hà", color: "indigo" });
+    const fetch = vi.fn(async () => ({ status: 200, text: async () => record }));
+    vi.stubGlobal("ngx", {
+      fetch,
+      shared: {
+        branding: { get: (key: string) => store.get(key), set: (key: string, value: string) => store.set(key, value) },
+      },
+    });
+    const names: string[] = [];
+    const request = {
+      variables: { branding_api: "http://workflow-api.invalid/v1/branding" },
+      headersOut: {} as Record<string, string>,
+      return: (_status: number, text: string) => {
+        names.push((JSON.parse(text) as { name: string }).name);
+      },
+    };
+    await manifest.serve(request);
+    await manifest.serve(request);
+    expect(names).toEqual(["Bắc Hà", "Bắc Hà"]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    // Không có bản ghi cũng được giữ, để org chưa chỉnh không bị hỏi CSDL mỗi lần.
+    store.clear();
+    fetch.mockImplementation(async () => ({ status: 404, text: async () => "{}" }));
+    await manifest.serve(request);
+    await manifest.serve(request);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
 });

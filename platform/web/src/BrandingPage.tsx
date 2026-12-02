@@ -66,7 +66,7 @@ const BACKGROUND_OPTIONS = [
   { value: "tint", label: "Nhạt theo màu chính" },
 ];
 
-type Saved = { result: BrandingAdmin; reset: boolean };
+type Saved = { reset: boolean };
 
 const textOf = (value: unknown) => (typeof value === "string" ? value : "");
 
@@ -99,8 +99,8 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
     onSaved(null);
     setDraft((current) => withField(current, key, value));
   };
-  const done = async (result: BrandingAdmin, reset: boolean) => {
-    onSaved({ result, reset });
+  const done = async (reset: boolean) => {
+    onSaved({ reset });
     await queryClient.invalidateQueries({ queryKey: KEY });
   };
   const upload = useMutation({
@@ -115,13 +115,13 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
   });
   const save = useMutation({
     mutationFn: () => saveBranding(getToken(), draft),
-    onSuccess: (result) => done(result, false),
+    onSuccess: () => done(false),
   });
   const reset = useMutation({
     mutationFn: () => resetBranding(getToken()),
-    onSuccess: (result) => {
+    onSuccess: () => {
       setConfirmReset(false);
-      return done(result, true);
+      return done(true);
     },
   });
   const pickLogo = (file: File | null) => {
@@ -140,7 +140,7 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
           ? `Đang dùng thương hiệu chỉnh trên trang này, sửa lần cuối bởi ${admin.record.updated_by}.`
           : "Đang dùng tệp branding.json của bản cài. Lưu ở đây thì giao diện dùng thương hiệu mới thay cho tệp."}
       </Text>
-      {saved && <SavedNotice result={saved.result} reset={saved.reset} />}
+      {saved && <SavedNotice reset={saved.reset} />}
       {failure && (
         <Alert color="red" title="Chưa lưu được" role="alert">
           {errorText(failure).text}

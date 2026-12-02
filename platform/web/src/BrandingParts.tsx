@@ -7,7 +7,7 @@
 
 import { Alert, Box, Group, List, Paper, Stack, Text } from "@mantine/core";
 import { parseTokens } from "./branding";
-import { type BrandingAdmin, type BrandingJson, previewColors, taglineOf } from "./brandingAdmin";
+import { type BrandingJson, previewColors, taglineOf } from "./brandingAdmin";
 
 type PreviewProps = { draft: BrandingJson; logoSrc: string | null };
 
@@ -84,18 +84,12 @@ export function DraftCheck({ problems }: { problems: string[] }) {
   );
 }
 
-const LOGIN_NAME: Record<BrandingAdmin["login_name"], string> = {
-  ok: "Trang đăng nhập cũng đã mang tên mới.",
-  not_configured:
-    "Trang đăng nhập chưa đổi tên vì bản cài chưa cấu hình; báo người vận hành chạy make env rồi make seed.",
-  failed: "Chưa đổi được tên trên trang đăng nhập; bấm Lưu lại sau ít phút.",
-};
-
-export function SavedNotice({ result, reset }: { result: BrandingAdmin; reset: boolean }) {
+export function SavedNotice({ reset }: { reset: boolean }) {
   return (
-    <Alert color={result.login_name === "ok" ? "green" : "yellow"} title={reset ? "Đã dùng lại tệp" : "Đã lưu"}>
+    <Alert color="green" title={reset ? "Đã dùng lại tệp" : "Đã lưu"}>
       {reset ? "Giao diện dùng lại thương hiệu trong branding.json của bản cài." : "Thương hiệu mới đã lưu."} Tải lại
-      trang để thấy thay đổi. {LOGIN_NAME[result.login_name]}
+      trang để thấy thay đổi. Trang đăng nhập đổi màu, logo và khẩu hiệu ngay; tên trên trang đăng nhập đổi khi người
+      vận hành chạy make seed.
     </Alert>
   );
 }

@@ -100,7 +100,7 @@ function exists(path) {
 
 // Bản ghi thương hiệu của org từ workflow-api (địa chỉ ở biến $branding_api của nginx.conf). Không có bản ghi (404),
 // API chưa chạy hay trả nội dung hỏng thì null, và manifest dùng tệp như trước.
-async function edited(r) {
+async function fetchEdited(r) {
   try {
     const reply = await ngx.fetch(r.variables.branding_api, { max_response_body_size: 65536 });
     if (reply.status !== 200) return null;
@@ -109,6 +109,20 @@ async function edited(r) {
   } catch (_error) {
     return null;
   }
+}
+
+// Kết quả giữ vài giây trong vùng nhớ chung của nginx (js_shared_dict_zone "branding" trong nginx.conf, timeout tự
+// xóa): /manifest.webmanifest không qua giới hạn tần suất của cổng, nên không giữ thì mỗi lần xin là một lần đọc CSDL.
+// NONE đánh dấu "không có bản ghi", để lần xin sau cũng không gọi lại.
+const NONE = "-";
+
+async function edited(r) {
+  const cache = ngx.shared ? ngx.shared.branding : undefined;
+  const hit = cache ? cache.get("record") : undefined;
+  if (hit !== undefined) return hit === NONE ? null : hit;
+  const text = await fetchEdited(r);
+  if (cache) cache.set("record", text || NONE);
+  return text;
 }
 
 // Thiếu hay hỏng tệp vẫn trả 200 với thương hiệu mặc định, như giao diện làm với /branding.json.

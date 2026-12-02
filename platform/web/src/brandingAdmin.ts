@@ -23,7 +23,6 @@ export type BrandingAdmin = {
   file_name: string | null;
   logo_max_bytes: number;
   /** Lần ghi vừa rồi có đổi được tên trên trang đăng nhập không */
-  login_name: "ok" | "not_configured" | "failed";
 };
 
 const PATH = "/v1/workflow/branding";

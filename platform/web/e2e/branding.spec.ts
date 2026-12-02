@@ -3,7 +3,8 @@
 //
 // Trang "Thương hiệu" trên trình duyệt (ADR 0108): quản trị org mở trang từ nhóm "Chung", đổi tên, khẩu hiệu, màu, tải
 // logo PNG rồi lưu. Sau đó khách chưa đăng nhập thấy tên và khẩu hiệu mới trên trang chào, trang đăng nhập Keycloak
-// mang tên mới và nạp màu mới, logo mở được không token mà /v1/graphql vẫn đòi token. Thương hiệu được trả về như lúc
+// nạp màu và khẩu hiệu mới, logo mở được không token mà /v1/graphql vẫn đòi token. Tên trên trang đăng nhập đổi ở lần
+// make seed sau (smoke kiểm), nên bài này không xét. Thương hiệu được trả về như lúc
 // đầu (bản ghi cũ, hay không có bản ghi) kể cả khi bài hỏng giữa chừng, vì welcome.spec.ts, login-page.spec.ts và
 // pwa.spec.ts đọc thương hiệu đang dùng.
 //
@@ -60,7 +61,7 @@ test("quản trị org đổi tên, khẩu hiệu, màu, logo; trang chào và t
     await expect(preview.getByRole("img", { name: "Logo" })).toHaveAttribute("src", /^data:image\/png/);
     await expect(page.getByText("Đạt độ tương phản AA")).toBeVisible();
     await page.getByRole("button", { name: "Lưu", exact: true }).click();
-    await expect(page.getByText("Thương hiệu mới đã lưu.")).toBeVisible();
+    await expect(page.getByText(/Thương hiệu mới đã lưu\./)).toBeVisible();
 
     const published = await request.get("/v1/branding");
     expect(published.ok(), "thương hiệu mới đọc được không token").toBeTruthy();
@@ -70,11 +71,13 @@ test("quản trị org đổi tên, khẩu hiệu, màu, logo; trang chào và t
     expect(branding.logo).toMatch(/^\/brand\/org-logo-[0-9a-f-]{36}\.png$/);
     const logo = await request.get(branding.logo);
     expect(`${logo.status()} ${logo.headers()["content-type"]}`, "logo mở được không token").toBe("200 image/png");
-    expect(await (await request.get("/v1/branding/login.css")).text()).toContain(`--mortise-primary: ${VIOLET_8};`);
+    const loginCss = await (await request.get("/v1/branding/login.css")).text();
+    expect(loginCss).toContain(`--mortise-primary: ${VIOLET_8};`);
+    expect(loginCss).toContain(`--mortise-tagline: "${tagline}";`);
     const graphql = await request.post("/v1/graphql", { data: { query: "{ core_tenants { id } }" } });
     expect(graphql.status(), "API dữ liệu vẫn đòi token").toBe(401);
 
-    // Khách mới, chưa đăng nhập: trang chào và trang đăng nhập mang tên mới.
+    // Khách mới, chưa đăng nhập: trang chào mang tên và khẩu hiệu mới, trang đăng nhập nạp CSS lúc chạy.
     const guest = await browser.newContext();
     try {
       const visitor = await guest.newPage();
@@ -83,7 +86,10 @@ test("quản trị org đổi tên, khẩu hiệu, màu, logo; trang chào và t
       await expect(visitor).toHaveTitle(name);
       await visitor.getByRole("button", { name: "Đăng nhập" }).first().click();
       await expect(visitor.locator("#kc-login")).toBeVisible();
-      await expect(visitor.getByText(name).first()).toBeVisible();
+      const primary = await visitor.evaluate<string>(
+        'getComputedStyle(document.documentElement).getPropertyValue("--mortise-primary").trim()',
+      );
+      expect(primary, "trang đăng nhập dùng màu của bản ghi").toBe(VIOLET_8);
     } finally {
       await guest.close();
     }
