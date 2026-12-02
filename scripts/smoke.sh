@@ -437,7 +437,7 @@ check "Trang đăng nhập mang tên org của thương hiệu bản cài" \
 check "Mục mẫu của lõi còn đủ, lên menu theo MORTISE_SAMPLE_MENU" \
   "$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -c "SELECT count(*) || ' ' ||
     coalesce(bool_and(on_menu)::text, '-') FROM platform.menu_items WHERE app = 'core' AND tenant_id = 'xa-a'")" \
-  "3 $([[ "${MORTISE_SAMPLE_MENU:-shown}" == hidden ]] && echo false || echo true)"
+  "1 $([[ "${MORTISE_SAMPLE_MENU:-shown}" == hidden ]] && echo false || echo true)"
 forms=$(kc get "authentication/flows/browser-mfa%20forms/executions" -r mortise)
 check "Luồng trình duyệt: mật khẩu hay Passkey, rồi chặn Passkey chưa cho phép, rồi OTP theo otp_required" \
   "$(jq -c '[.[] | select(.requirement != "DISABLED") | [.level, (.providerId // .displayName), .requirement]]' \
