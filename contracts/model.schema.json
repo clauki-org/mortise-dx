@@ -168,7 +168,7 @@
         },
         "field": { "$ref": "#/$defs/code" },
         "group_by": {
-          "description": "Không có: mỗi đơn vị một dòng, kể cả đơn vị chưa có dữ liệu. field: theo một trường choice. month: theo tháng của một trường date.",
+          "description": "Không có: mỗi đơn vị một dòng, kể cả đơn vị chưa có dữ liệu. field: theo một trường choice bắt buộc, mỗi cặp đơn vị và lựa chọn một dòng kể cả khi bằng 0. month: theo tháng của một trường date, chỉ tháng có dữ liệu.",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,

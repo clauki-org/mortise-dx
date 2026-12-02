@@ -42,8 +42,9 @@ Ba điều quyết định cách làm:
     chỉ là thực thể khai trước trong cùng mô hình.
   - Quyền của `user` và `manager`: đọc và ghi, mỗi thứ `none`, `own` (dòng do chính mình tạo) hay `unit` (cả đơn vị);
     ghi không rộng hơn đọc. `tenant_admin` luôn đọc, ghi cả đơn vị và là vai trò duy nhất được xóa.
-  - Số đo: `count`, `sum`, `avg`, không nhóm (mỗi tenant một dòng), theo một trường `choice` hay theo tháng của một
-    trường `date`. Mỗi số đo là một view; chỉ vai trò đọc được cả đơn vị mới đọc view.
+  - Số đo: `count`, `sum`, `avg`, không nhóm (mỗi tenant một dòng), theo một trường `choice` bắt buộc (mỗi cặp tenant
+    và lựa chọn một dòng, xem phần bổ sung về bảng điều hành) hay theo tháng của một trường `date`. Mỗi số đo là một
+    view; chỉ vai trò đọc được cả đơn vị mới đọc view.
 - **Mọi bảng sinh ra có** `tenant_id NOT NULL` trỏ `core.tenants`, `created_by`, `created_by_name`, `created_at`,
   `updated_at`, `UNIQUE (tenant_id, id)`, và gọi `core.audit_attach`, `platform.row_version_attach`,
   `platform.custom_fields_attach`.
@@ -73,7 +74,8 @@ Ba điều quyết định cách làm:
 - Danh mục đọc bằng vai trò `user`, nên mô hình đòi `user` đọc được mọi thực thể; `none` chỉ dùng cho quyền ghi của
   `user` và cho `manager`.
 - Chưa có: "giao cho người khác" (cần danh bạ tài khoản), tệp đính kèm (`core.files` chưa có `UNIQUE (tenant_id, id)`),
-  nhiều với nhiều, tham chiếu bảng của gói khác, thẻ số trên bảng điều hành từ view số đo, lớp ngữ nghĩa cho trợ lý.
+  nhiều với nhiều, tham chiếu bảng của gói khác, thẻ số trên bảng điều hành từ view số đo, lớp ngữ nghĩa cho trợ lý. Hai việc
+  sau đã làm theo phần bổ sung về bảng điều hành và lớp ngữ nghĩa.
 - Bộ kiểm đọc SQL bằng biểu thức chính quy, không phân tích cú pháp; đủ cho dạng lệnh của gói khai báo.
 - Migration và quyền sinh ra chưa được cài thử trên PostgreSQL và Hasura; chỉ mới qua `make check-fast`. Bài kiểm cách
   ly hai tenant trên CSDL thật đã viết (`apps/equipment-register/tests/smoke.sh`), chưa chạy, chưa nằm trong CI.
@@ -115,3 +117,40 @@ Ba điều quyết định cách làm:
   khi áp quyền (`scripts/hasura-metadata.py apply` với tệp của gói); `make seed` không làm bước này.
 - Gói mẫu: mô hình 2 thêm trường "Hạn bảo hành" (`han_bao_hanh`, `date`, không bắt buộc) của thiết bị. Trường "Ngày mua"
   mà #331 lấy làm ví dụ đã có từ mô hình 1.
+
+## Bổ sung 2026-12-02 (#331): bảng điều hành và lớp ngữ nghĩa từ số đo
+
+Bản đầu chỉ sinh view số đo; chưa có thẻ số trên bảng điều hành và chưa có lớp ngữ nghĩa cho trợ lý. Bổ sung:
+
+- **View theo lựa chọn có đủ nhóm.** View nhóm theo trường `choice` có một dòng cho mọi cặp tenant và lựa chọn, kể cả
+  khi bằng 0, theo quy ước của [ADR 0033](0033-dashboard-component.md). Trường nhóm phải bắt buộc (`required: true`):
+  dòng để trống không thuộc lựa chọn nào nên sẽ không được đếm. View theo tháng chỉ có tháng có dữ liệu.
+  Đây là đổi mẫu SQL đã có; gói mẫu chưa phát hành nên migration và bản chụp v1, v2 của nó được sinh lại (băm mới)
+  thay vì thêm mô hình 3. Gói đã cài ở đâu đó thì không đổi được như vậy (xem "Giới hạn" ở phần bổ sung trên).
+  Khi đổi mô hình: thêm số đo có nhóm là cộng thêm; đổi `group_by` là đổi cách tính, bị từ chối. Thêm hay bỏ lựa chọn
+  của trường nhóm thì migration nối tiếp thay view bằng `CREATE OR REPLACE VIEW` (cùng tên, cùng cột) với danh sách
+  lựa chọn mới; `scripts/check_model_chain.py` đòi câu đó và đòi danh sách `VALUES` của view đúng các lựa chọn của
+  mô hình.
+- **Bảng điều hành** (`dashboards/overview.yaml`, mục menu `dashboard`, chỉ khi mô hình có số đo;
+  `scripts/model_dashboard.py`): số không nhóm thành một khối thẻ số, số nhóm thành biểu đồ cột ngang kèm bảng số
+  liệu (theo tháng: 24 tháng mới nhất). Nhãn và lời mô tả ghép từ nhãn tiếng Việt của mô hình; tên view, cột chỉ ở
+  "Xem cách tính". Vai trò của khối là vai trò thấp nhất đọc được view (`user`, rồi `manager`, rồi `tenant_admin`);
+  `user` không đọc được view nào thì mục menu chỉ hiện cho vai trò thấp nhất có khối. Tài khoản chỉ có
+  `tenant_admin` không thấy khối của `manager`, như mọi bảng điều hành viết tay.
+- **Lớp ngữ nghĩa** (`assistant/semantics.yaml`, khóa `semantics` của `app.yaml`, [ADR 0084](0084-data-assistant-intents.md);
+  `scripts/model_assistant.py`): mỗi thực thể một mục, đọc "của tôi" là `assigned_to_me` (dòng do chính người hỏi
+  tạo), "cả đơn vị" là `whole_unit`, `none` thì vai trò không có trong `rowsets`; chiều lọc từ trường `choice`, trường
+  thời gian từ trường `date`, số đo là số dòng. Mỗi view số đo một mục chỉ trả số, chỉ cho vai trò đọc cả đơn vị;
+  số nhóm theo đếm hay tổng thì cộng được giữa các nhóm, trung bình thì không. Chưa sinh `joins`.
+- **Mục "Hỏi dữ liệu"** (`assistant/ask.yaml`, mục `ask`, [ADR 0027](0027-data-assistant-guarded-graphql.md)): nguồn là
+  mọi bảng và các view số đo mà `user` đọc được, vì mục `data` chạy bằng vai trò `user`; mỗi nguồn một câu mẫu. Gói
+  không có văn bản nên mục chỉ hỏi dữ liệu; với `ASSISTANT_DATA_MODE=intents` trợ lý trả lời theo lớp ngữ nghĩa.
+- **Bộ kiểm độc lập** thêm `scripts/check_model_outputs.py`: suy từ `model.yaml` ai đọc được bảng, view nào, rồi đòi
+  khối của bảng điều hành, nguồn của mục trợ lý và tập dòng của lớp ngữ nghĩa không đưa bảng, view hay cột tới vai
+  trò mà mô hình không cho đọc, và mục bảng điều hành không hiện cho vai trò không có khối nào đọc được.
+
+Công thức nghiệp vụ phức tạp (như diện tích được phép theo biên chế) vẫn là view viết tay trong migration của một gói
+thường; số đo khai báo chỉ có đếm, tổng, trung bình trên một bảng. Bảng điều hành, mục trợ lý và lớp ngữ nghĩa sinh ra
+mới qua các bước của `make check-fast`; bộ nạp lớp ngữ nghĩa của trợ lý (`semantic_layer.package`,
+`semantic_view.askable`) đã chạy tay trên tệp sinh ra ngày 2026-12-02. Chưa mở trên bản cài thật.
+Soạn mô hình trên giao diện hay qua trợ lý vẫn ngoài phạm vi: chỉ bộ sinh ghi tệp, không đường web nào chạy DDL.

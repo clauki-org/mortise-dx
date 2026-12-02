@@ -89,9 +89,11 @@ SELECT platform.row_version_attach('app_equipment_register.sua_chua');
 SELECT platform.custom_fields_attach('app_equipment_register.sua_chua', 'equipment-register');
 
 CREATE VIEW app_equipment_register.thiet_bi_theo_tinh_trang AS
-SELECT t.tenant_id, t.tinh_trang AS tinh_trang, count(t.id) AS value
-FROM app_equipment_register.thiet_bi t
-GROUP BY t.tenant_id, t.tinh_trang;
+SELECT n.id AS tenant_id, g.tinh_trang AS tinh_trang, count(t.id) AS value
+FROM core.tenants n
+CROSS JOIN (VALUES ('dang_dung'), ('hong'), ('thanh_ly')) AS g (tinh_trang)
+LEFT JOIN app_equipment_register.thiet_bi t ON t.tenant_id = n.id AND t.tinh_trang = g.tinh_trang
+GROUP BY n.id, g.tinh_trang;
 
 CREATE VIEW app_equipment_register.tong_gia_tri_thiet_bi AS
 SELECT n.id AS tenant_id, coalesce(sum(t.gia_tri), 0) AS value

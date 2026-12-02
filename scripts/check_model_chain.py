@@ -51,6 +51,7 @@ def parse(statement: str, schema: str) -> tuple | None:
         ("default", rf"alter table {s}\.(\w+) alter column (\w+) set default (.+)$"),
         ("check", rf"alter table {s}\.(\w+) drop constraint (\w+), add constraint (\w+) check \((.*)\)$"),
         ("view", rf"create view {s}\.(\w+) as "),
+        ("view_replace", rf"create or replace view {s}\.(\w+) as "),
     ]
     for kind, pattern in patterns:
         if match := re.match(pattern, statement):
@@ -81,10 +82,25 @@ class Expect:
         oldm, newm = by_id(old.get("measures")), by_id(new.get("measures"))
         self.problems += [f"bỏ hay đổi mã số đo {m}" for m in oldm if m not in newm]
         for mid, measure in newm.items():
+            choices = self.group_choices(new, measure)
             if mid not in oldm:
                 self.need.add(("view", mid))
+                self.details[("view", mid)] = {"choices": choices}
             elif {**oldm[mid], "label": ""} != {**measure, "label": ""}:
                 self.problems.append(f"đổi cách tính số đo {mid}")
+            elif choices != self.group_choices(old, measure):
+                # View theo lựa chọn liệt kê lựa chọn; lựa chọn của trường nhóm đổi thì view phải thay theo.
+                self.need.add(("view_replace", mid))
+                self.details[("view_replace", mid)] = {"choices": choices}
+
+    @staticmethod
+    def group_choices(model: dict, measure: dict) -> list[str] | None:
+        column = measure.get("group_by", {}).get("field")
+        if column is None:
+            return None
+        entity = by_id(model["entities"]).get(measure["entity"], {})
+        field = by_id(entity.get("fields")).get(column) or {}
+        return sorted(c["id"] for c in field.get("choices", []))
 
     def new_table(self, entity: dict) -> None:
         table = entity["id"]
@@ -141,7 +157,7 @@ class Expect:
             self.need.add(("default", table, column))
 
 
-def found_key(parsed: tuple, problems: list[str], where: str, expect: Expect) -> tuple:
+def found_key(parsed: tuple, problems: list[str], where: str, expect: Expect, statement: str) -> tuple:
     kind = parsed[0]
     if kind == "column":
         _, table, column, rest = parsed
@@ -164,6 +180,11 @@ def found_key(parsed: tuple, problems: list[str], where: str, expect: Expect) ->
         return ("check", table, column)
     if kind == "default":
         return parsed[:3]
+    if kind in ("view", "view_replace"):
+        want = expect.details.get(parsed, {}).get("choices")
+        # Nhóm theo lựa chọn: danh sách VALUES của view phải đúng các lựa chọn của mô hình.
+        if want is not None and sorted(re.findall(r"\('(\w+)'\)", statement)) != want:
+            problems.append(f"{where}: view {parsed[1]} không liệt kê đúng các lựa chọn của mô hình")
     return parsed
 
 
@@ -178,7 +199,7 @@ def follow_on_problems(path: str, schema: str, old: dict, new: dict) -> list[str
         if parsed is None:
             problems.append(f"{path}: câu ngoài danh sách của migration nối tiếp: {statement[:80]}")
             continue
-        key = found_key(parsed, problems, path, expect)
+        key = found_key(parsed, problems, path, expect, statement)
         if key not in expect.need:
             problems.append(f"{path}: câu không ứng với hiệu của bản chụp: {statement[:80]}")
         seen.add(key)

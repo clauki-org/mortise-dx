@@ -1,0 +1,202 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 2.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+unit_noun: đơn vị
+entities:
+- id: phong
+  label: Phòng
+  source: app_equipment_register_phong
+  scope_column: tenant_id
+  rowsets:
+    user: whole_unit
+    manager: whole_unit
+    tenant_admin: whole_unit
+  columns:
+  - name: ma
+    label: Mã phòng
+  - name: ten
+    label: Tên phòng
+  - name: tang
+    label: Tầng
+  - name: dien_tich
+    label: Diện tích (m2)
+  measures:
+  - id: phong-dong
+    label: Số phòng
+    kind: rows
+- id: thiet-bi
+  label: Thiết bị
+  source: app_equipment_register_thiet_bi
+  scope_column: tenant_id
+  rowsets:
+    user: whole_unit
+    manager: whole_unit
+    tenant_admin: whole_unit
+  columns:
+  - name: ma
+    label: Mã thiết bị
+  - name: ten
+    label: Tên thiết bị
+  - name: ngay_mua
+    label: Ngày mua
+  - name: gia_tri
+    label: Giá trị (đồng)
+  - name: con_bao_hanh
+    label: Còn bảo hành
+  - name: han_bao_hanh
+    label: Hạn bảo hành
+  - name: tinh_trang
+    label: Tình trạng
+  dimensions:
+  - id: tinh-trang
+    label: Tình trạng
+    column: tinh_trang
+    values:
+    - value: dang_dung
+      label: Đang dùng
+    - value: hong
+      label: Hỏng
+    - value: thanh_ly
+      label: Đã thanh lý
+  time_fields:
+  - id: ngay-mua
+    label: Ngày mua
+    column: ngay_mua
+  - id: han-bao-hanh
+    label: Hạn bảo hành
+    column: han_bao_hanh
+  measures:
+  - id: thiet-bi-dong
+    label: Số thiết bị
+    kind: rows
+- id: bao-hong
+  label: Phiếu báo hỏng
+  source: app_equipment_register_bao_hong
+  scope_column: tenant_id
+  rowsets:
+    user: assigned_to_me
+    manager: whole_unit
+    tenant_admin: whole_unit
+  columns:
+  - name: tieu_de
+    label: Tiêu đề
+  - name: ngay_bao
+    label: Ngày báo
+  - name: trang_thai
+    label: Trạng thái
+  dimensions:
+  - id: trang-thai
+    label: Trạng thái
+    column: trang_thai
+    values:
+    - value: moi
+      label: Mới báo
+    - value: dang_sua
+      label: Đang sửa
+    - value: xong
+      label: Đã sửa xong
+  time_fields:
+  - id: ngay-bao
+    label: Ngày báo
+    column: ngay_bao
+  measures:
+  - id: bao-hong-dong
+    label: Số phiếu báo hỏng
+    kind: rows
+- id: sua-chua
+  label: Lần sửa chữa
+  source: app_equipment_register_sua_chua
+  scope_column: tenant_id
+  rowsets:
+    user: assigned_to_me
+    manager: whole_unit
+    tenant_admin: whole_unit
+  columns:
+  - name: noi_dung
+    label: Nội dung
+  - name: ngay_sua
+    label: Ngày sửa
+  - name: chi_phi
+    label: Chi phí (đồng)
+  time_fields:
+  - id: ngay-sua
+    label: Ngày sửa
+    column: ngay_sua
+  measures:
+  - id: sua-chua-dong
+    label: Số lần sửa chữa
+    kind: rows
+- id: thiet-bi-theo-tinh-trang
+  label: Thiết bị theo tình trạng
+  source: app_equipment_register_thiet_bi_theo_tinh_trang
+  scope_column: tenant_id
+  rowsets:
+    user: whole_unit
+    manager: whole_unit
+    tenant_admin: whole_unit
+  aggregate_only: true
+  dimensions:
+  - id: tinh-trang
+    label: Tình trạng
+    column: tinh_trang
+    values:
+    - value: dang_dung
+      label: Đang dùng
+    - value: hong
+      label: Hỏng
+    - value: thanh_ly
+      label: Đã thanh lý
+  measures:
+  - id: thiet-bi-theo-tinh-trang-so
+    label: Thiết bị theo tình trạng
+    kind: column
+    column: value
+    combine: sum
+- id: tong-gia-tri-thiet-bi
+  label: Tổng giá trị thiết bị
+  source: app_equipment_register_tong_gia_tri_thiet_bi
+  scope_column: tenant_id
+  rowsets:
+    user: whole_unit
+    manager: whole_unit
+    tenant_admin: whole_unit
+  aggregate_only: true
+  measures:
+  - id: tong-gia-tri-thiet-bi-so
+    label: Tổng giá trị thiết bị
+    kind: column
+    column: value
+- id: bao-hong-theo-thang
+  label: Phiếu báo hỏng theo tháng
+  source: app_equipment_register_bao_hong_theo_thang
+  scope_column: tenant_id
+  rowsets:
+    manager: whole_unit
+    tenant_admin: whole_unit
+  aggregate_only: true
+  time_fields:
+  - id: thang
+    label: Tháng
+    column: month
+  measures:
+  - id: bao-hong-theo-thang-so
+    label: Phiếu báo hỏng theo tháng
+    kind: column
+    column: value
+    combine: sum
+- id: chi-phi-sua-trung-binh
+  label: Chi phí sửa trung bình
+  source: app_equipment_register_chi_phi_sua_trung_binh
+  scope_column: tenant_id
+  rowsets:
+    manager: whole_unit
+    tenant_admin: whole_unit
+  aggregate_only: true
+  measures:
+  - id: chi-phi-sua-trung-binh-so
+    label: Chi phí sửa trung bình
+    kind: column
+    column: value

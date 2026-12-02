@@ -11,6 +11,9 @@ ROLES = ("user", "manager")
 SYSTEM_COLUMNS = {"id", "tenant_id", "created_by", "created_by_name", "created_at", "updated_at", "custom"}
 NUMERIC = {"integer", "decimal"}
 TITLE_TYPES = {"text", "code"}
+# Mục menu của bảng điều hành và trợ lý hỏi dữ liệu (scripts/model_dashboard.py, scripts/model_assistant.py).
+MENU_IDS = {"dashboard", "ask"}
+MAX_LABEL = 100
 # Từ khóa dành riêng của PostgreSQL, chép tay nên có thể thiếu. Mã trùng từ khóa phải đặt trong ngoặc kép ở
 # mọi câu SQL; bộ sinh từ chối thay vì trích dẫn, để câu viết tay về sau vẫn đúng. Từ bị thiếu làm migration
 # lỗi lúc cài, không mở quyền.
@@ -41,6 +44,18 @@ def effective_access(model: dict, entity: dict) -> dict:
     if parent is None:
         return {role: _level(entity["access"], role) for role in ROLES}
     return effective_access(model, entity_by_id(model, parent["entity"]))
+
+
+def readers(model: dict, entity_id: str) -> dict[str, str]:
+    """Mức đọc (own, unit) của từng vai trò đọc được thực thể; tenant_admin luôn đọc cả đơn vị."""
+    access = effective_access(model, entity_by_id(model, entity_id))
+    found = {role: access[role]["read"] for role in ROLES if access[role]["read"] != "none"}
+    return found | {"tenant_admin": "unit"}
+
+
+def measure_readers(model: dict, measure: dict) -> list[str]:
+    """Vai trò đọc view số đo: chỉ vai trò đọc mọi dòng của đơn vị, như quyền ở scripts/model_hasura.py."""
+    return [role for role, level in readers(model, measure["entity"]).items() if level == "unit"]
 
 
 def part_of(entity: dict) -> dict | None:
@@ -138,13 +153,40 @@ def _measure_problems(measure: dict, known: dict) -> list[str]:
         problems.append(f"{where}: view số đo đã có cột value và month; nhóm theo trường khác")
     if "field" in group and types.get(group["field"]) != "choice":
         problems.append(f"{where}: group_by.field phải là trường choice của '{entity['id']}'")
+    # View theo lựa chọn chỉ có dòng cho các lựa chọn đã khai; dòng để trống sẽ không được đếm.
+    elif "field" in group and not next(f for f in entity["fields"] if f["id"] == group["field"]).get(
+        "required"
+    ):
+        problems.append(f"{where}: group_by.field phải là trường bắt buộc (required: true)")
     if "month" in group and types.get(group["month"]) != "date":
         problems.append(f"{where}: group_by.month phải là trường date của '{entity['id']}'")
     return problems
 
 
+def _ui_problems(model: dict) -> list[str]:
+    """Mã thành tên mục menu, mã của lớp ngữ nghĩa (gạch dưới đổi thành gạch ngang); nhãn thành chữ của lớp
+    ngữ nghĩa (tối đa 120 ký tự, có chữ ghép thêm như "Số ...")."""
+    found = []
+    codes = [e["id"] for e in model["entities"]] + [m["id"] for m in model.get("measures", [])]
+    menu = set(codes)
+    codes += [f["id"] for e in model["entities"] for f in e["fields"] if f["type"] in ("choice", "date")]
+    for code in codes:
+        if "__" in code or code.endswith("_"):
+            found.append(f"'{code}': mã không được có hai gạch dưới liền nhau hay kết thúc bằng gạch dưới")
+        if code in menu and code.replace("_", "-") in MENU_IDS:
+            found.append(f"'{code}': trùng mục menu bộ sinh dành riêng ({', '.join(sorted(MENU_IDS))})")
+    labels = [e["label"] for e in model["entities"]] + [m["label"] for m in model.get("measures", [])]
+    for entity in model["entities"]:
+        labels += [f["label"] for f in entity["fields"]]
+        labels += [c["label"] for f in entity["fields"] for c in f.get("choices", [])]
+    found += [
+        f"nhãn '{label[:30]}...' dài quá {MAX_LABEL} ký tự" for label in labels if len(label) > MAX_LABEL
+    ]
+    return found
+
+
 def problems(model: dict) -> list[str]:
-    found: list[str] = []
+    found: list[str] = _ui_problems(model)
     schema = "app_" + model["id"].replace("-", "_")
     known: dict[str, dict] = {}
     for entity in model["entities"]:

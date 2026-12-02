@@ -41,15 +41,22 @@ def table_sql(sql: dict, schema: str, entity: dict) -> list[str]:
     return lines
 
 
-def measure_sql(sql: dict, schema: str, measure: dict) -> str:
+def measure_sql(sql: dict, schema: str, measure: dict, entity: dict) -> str:
     aggregate = sql["aggregate"][measure["kind"]].format(field=measure.get("field"))
     group = measure.get("group_by", {})
     template = (
         "measure_field" if "field" in group else "measure_month" if "month" in group else "measure_total"
     )
     group_column = group.get("field") or group.get("month")
+    field = next((f for f in entity["fields"] if f["id"] == group.get("field")), {})
+    choices = ", ".join(f"('{c['id']}')" for c in field.get("choices", []))
     return sql[template].format(
-        schema=schema, view=measure["id"], table=measure["entity"], aggregate=aggregate, group=group_column
+        schema=schema,
+        view=measure["id"],
+        table=measure["entity"],
+        aggregate=aggregate,
+        group=group_column,
+        choices=choices,
     )
 
 
@@ -60,7 +67,8 @@ def migration(model: dict, templates: dict) -> str:
     for entity in model["entities"]:
         names = {"schema": schema, "table": entity["id"], "package": model["id"]}
         up += table_sql(sql, schema, entity) + [line.format(**names) for line in sql["attach"]] + [""]
-    up += [measure_sql(sql, schema, m) + "\n" for m in model.get("measures", [])]
+    entities = {e["id"]: e for e in model["entities"]}
+    up += [measure_sql(sql, schema, m, entities[m["entity"]]) + "\n" for m in model.get("measures", [])]
     down = ["-- migrate:down"]
     down += [sql["detach"].format(schema=schema, table=e["id"]) for e in reversed(model["entities"])]
     down.append(sql["drop"].format(schema=schema))

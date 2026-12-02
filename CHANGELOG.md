@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+- Gói sinh từ mô hình dữ liệu có thêm "Bảng điều hành" (thẻ số và biểu đồ từ số đo, chỉ cho vai trò đọc được số) và
+  "Hỏi dữ liệu" kèm lớp ngữ nghĩa cho trợ lý; gói mẫu `equipment-register` có cả hai
+  ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
 - Gói sinh từ mô hình đổi được mô hình khi đã có dữ liệu: `make model-gen` ghi migration nối tiếp cho phần cộng thêm
   hay nới, đòi `PLAN=1 CONFIRM=yes` cho phần siết, từ chối đổi mã, đổi kiểu hay bỏ cột; gói mẫu thêm trường Hạn bảo
   hành và có smoke hai tenant. Gói đã cài chạy lại `make app-install` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).

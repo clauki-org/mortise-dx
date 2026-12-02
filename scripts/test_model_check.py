@@ -67,6 +67,21 @@ def hasura_edit(change):
     return edit
 
 
+def yaml_edit(path: str, change):
+    """Sửa một tệp YAML sinh ra (bảng điều hành, trợ lý, lớp ngữ nghĩa) như một lỗi của bộ sinh."""
+
+    def edit(files: dict) -> None:
+        data = yaml.safe_load(files[path])
+        change(data)
+        files[path] = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+
+    return edit
+
+
+def panel(data: dict, panel_id: str) -> dict:
+    return next(p for p in data["panels"] if p["id"] == panel_id)
+
+
 class BrokenTemplates(unittest.TestCase):
     def setUp(self):
         self.templates = model_gen.load_templates()
@@ -75,7 +90,11 @@ class BrokenTemplates(unittest.TestCase):
 
     def caught(self, expected: str, edit=None) -> None:
         report = check(self.templates, edit)
-        self.assertIn(expected, report, f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}")
+        self.assertIn(
+            expected,
+            report,
+            f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}",
+        )
 
     def test_templates_as_reviewed_pass(self):
         self.assertEqual(check(self.templates), "")
@@ -159,17 +178,93 @@ class BrokenTemplates(unittest.TestCase):
         self.caught("phần up có 'DROP'")
 
     def test_measure_open_to_own_reader(self):
-        add = {"role": "user", "permission": {"columns": ["tenant_id", "month", "value"], "filter": "x"}}
+        add = {
+            "role": "user",
+            "permission": {"columns": ["tenant_id", "month", "value"], "filter": "x"},
+        }
         self.caught(
             "bao_hong_theo_thang: user không đọc được mọi dòng",
             hasura_edit(lambda e: e["bao_hong_theo_thang"]["select_permissions"].append(add)),
         )
 
     def test_delete_by_user(self):
-        add = {"role": "user", "permission": {"filter": {"tenant_id": {"_eq": "X-Hasura-Tenant-Id"}}}}
+        add = {
+            "role": "user",
+            "permission": {"filter": {"tenant_id": {"_eq": "X-Hasura-Tenant-Id"}}},
+        }
         self.caught(
             "phong: chỉ tenant_admin được xóa",
             hasura_edit(lambda e: e["phong"]["delete_permissions"].append(add)),
+        )
+
+
+class BrokenOutputs(unittest.TestCase):
+    """Bảng điều hành, trợ lý, lớp ngữ nghĩa sinh sai: bộ kiểm so với mô hình, không với quyền Hasura."""
+
+    def caught(self, expected: str, edit) -> None:
+        report = check(model_gen.load_templates(), edit)
+        self.assertIn(
+            expected,
+            report,
+            f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}",
+        )
+
+    def test_dashboard_panel_for_own_reader(self):
+        self.caught(
+            "vai trò user không đọc được app_equipment_register_bao_hong_theo_thang theo mô hình",
+            yaml_edit(
+                "dashboards/overview.yaml",
+                lambda d: panel(d, "bao-hong-theo-thang").pop("role"),
+            ),
+        )
+
+    def test_dashboard_menu_without_user_panel(self):
+        def keep_manager(data):
+            data["panels"] = [p for p in data["panels"] if p.get("role") == "manager"]
+
+        self.caught(
+            "mục hiện cho user mà không khối nào user đọc được",
+            yaml_edit("dashboards/overview.yaml", keep_manager),
+        )
+
+    def test_dashboard_column_outside_view(self):
+        def widen(data):
+            panel(data, "thiet-bi-theo-tinh-trang")["chart"]["details"] = [
+                {"column": "gia_tri", "label": "x"}
+            ]
+
+        self.caught("cột gia_tri không có trong", yaml_edit("dashboards/overview.yaml", widen))
+
+    def test_assistant_reads_manager_view(self):
+        source = {
+            "field": "app_equipment_register_bao_hong_theo_thang",
+            "label": "x",
+            "description": "x",
+            "columns": [{"name": "value", "label": "x", "description": "x"}],
+        }
+        self.caught(
+            "nguồn app_equipment_register_bao_hong_theo_thang mà vai trò user không đọc được",
+            yaml_edit("assistant/ask.yaml", lambda d: d["data"]["sources"].append(source)),
+        )
+
+    def test_semantics_own_as_whole_unit(self):
+        def widen(data):
+            next(e for e in data["entities"] if e["id"] == "bao-hong")["rowsets"]["user"] = "whole_unit"
+
+        self.caught(
+            "user khai whole_unit, mô hình cho app_equipment_register_bao_hong mức đọc own",
+            yaml_edit("assistant/semantics.yaml", widen),
+        )
+
+    def test_semantics_view_for_own_reader(self):
+        def widen(data):
+            next(e for e in data["entities"] if e["id"] == "bao-hong-theo-thang")["rowsets"]["user"] = (
+                "whole_unit"
+            )
+
+        self.caught(
+            "user khai whole_unit, mô hình cho",
+            yaml_edit("assistant/semantics.yaml", widen),
         )
 
 
@@ -178,7 +273,10 @@ class RejectedModels(unittest.TestCase):
         model = copy.deepcopy(read_model())
         change(model)
         found = model_validate.problems(model)
-        self.assertTrue(any(expected in p for p in found), f"phải từ chối '{expected}'. Đang nhận: {found}")
+        self.assertTrue(
+            any(expected in p for p in found),
+            f"phải từ chối '{expected}'. Đang nhận: {found}",
+        )
 
     def test_write_wider_than_read(self):
         def change(model):
@@ -200,6 +298,27 @@ class RejectedModels(unittest.TestCase):
 
     def test_relation_to_later_entity(self):
         self.rejected(lambda m: m["entities"].reverse(), "chưa khai ở trên")
+
+    def test_group_by_optional_choice(self):
+        def change(model):
+            next(f for f in model["entities"][1]["fields"] if f["id"] == "tinh_trang")["required"] = False
+
+        self.rejected(change, "group_by.field phải là trường bắt buộc")
+
+    def test_code_reserved_for_menu(self):
+        self.rejected(
+            lambda m: m["entities"][0].update(id="dashboard"),
+            "trùng mục menu bộ sinh dành riêng",
+        )
+
+
+class NoMeasures(unittest.TestCase):
+    def test_no_dashboard_without_measures(self):
+        model = read_model()
+        del model["measures"]
+        files = model_gen.model_files(model, model_gen.load_templates())
+        self.assertNotIn("dashboards/overview.yaml", files)
+        self.assertNotIn("component: dashboard", files["app.yaml"])
 
 
 def run_checker(target: str) -> str:
@@ -252,6 +371,13 @@ def chain_tip(package: str) -> tuple[int, str]:
 
 
 V1 = "schema/migrations/20261205140000_model_v1.sql"
+GROUPED = {
+    "id": "bao_hong_theo_trang_thai",
+    "label": "Phiếu báo hỏng theo trạng thái",
+    "entity": "bao_hong",
+    "kind": "count",
+    "group_by": {"field": "trang_thai"},
+}
 V2 = "schema/migrations/20261205150000_model_v2.sql"
 ADDED = "ALTER TABLE app_equipment_register.thiet_bi ADD COLUMN han_bao_hanh date;\n"
 
@@ -264,7 +390,11 @@ class TamperedChain(unittest.TestCase):
             target = copy_package(root)
             edit(target)
             report = run_checker(target)
-        self.assertIn(expected, report, f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}")
+        self.assertIn(
+            expected,
+            report,
+            f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}",
+        )
 
     def snapshot(self, change):
         def edit(target):
@@ -283,16 +413,21 @@ class TamperedChain(unittest.TestCase):
 
     def test_applied_migration_edited(self):
         self.caught(
-            "băm khác bản chụp", lambda t: edit_text(os.path.join(t, V1), "tang bigint", "tang integer")
+            "băm khác bản chụp",
+            lambda t: edit_text(os.path.join(t, V1), "tang bigint", "tang integer"),
         )
 
     def test_follow_on_extra_statement(self):
         extra = ADDED + "ALTER TABLE app_equipment_register.phong ADD COLUMN ghi_chu_2 text;\n"
-        self.caught("câu không ứng với hiệu", lambda t: edit_text(os.path.join(t, V2), ADDED, extra))
+        self.caught(
+            "câu không ứng với hiệu",
+            lambda t: edit_text(os.path.join(t, V2), ADDED, extra),
+        )
 
     def test_follow_on_missing_statement(self):
         self.caught(
-            "thiếu câu cho column thiet_bi han_bao_hanh", lambda t: edit_text(os.path.join(t, V2), ADDED, "")
+            "thiếu câu cho column thiet_bi han_bao_hanh",
+            lambda t: edit_text(os.path.join(t, V2), ADDED, ""),
         )
 
     def test_follow_on_not_null_differs(self):
@@ -313,7 +448,11 @@ class TamperedChain(unittest.TestCase):
         def edit(target):
             shutil.copy(
                 os.path.join(target, V2),
-                os.path.join(target, "schema/migrations", model_snapshot.migration_name(stamp, version + 1)),
+                os.path.join(
+                    target,
+                    "schema/migrations",
+                    model_snapshot.migration_name(stamp, version + 1),
+                ),
             )
 
         self.caught("không có bản chụp nào trỏ tới", edit)
@@ -351,6 +490,40 @@ class TamperedChain(unittest.TestCase):
 
         self.caught("ràng buộc lựa chọn của thiet_bi.tinh_trang khác mô hình", edit)
 
+    def grouped_choice_added(self, view: str):
+        # Bản chụp thêm lựa chọn cho trường nhóm của một số đo; migration thay CHECK đúng, view thì theo view.
+        def edit(target):
+            self.snapshot(
+                lambda m: m["entities"][1]["fields"][6]["choices"].append({"id": "mat", "label": "x"})
+            )(target)
+            check = (
+                "ALTER TABLE app_equipment_register.thiet_bi DROP CONSTRAINT thiet_bi_tinh_trang_check, ADD "
+                "CONSTRAINT thiet_bi_tinh_trang_check CHECK "
+                "(tinh_trang IN ('dang_dung', 'hong', 'thanh_ly', 'mat'));\n"
+            )
+            edit_text(os.path.join(target, V2), ADDED, ADDED + check + view)
+
+        return edit
+
+    def test_grouped_view_not_replaced(self):
+        self.caught(
+            "thiếu câu cho view_replace thiet_bi_theo_tinh_trang",
+            self.grouped_choice_added(""),
+        )
+
+    def test_grouped_view_wrong_choices(self):
+        view = (
+            "CREATE OR REPLACE VIEW app_equipment_register.thiet_bi_theo_tinh_trang AS SELECT n.id AS "
+            "tenant_id, g.tinh_trang, count(t.id) AS value FROM core.tenants n CROSS JOIN "
+            "(VALUES ('dang_dung'), ('hong')) "
+            "AS g (tinh_trang) LEFT JOIN app_equipment_register.thiet_bi t ON t.tenant_id = n.id "
+            "GROUP BY n.id, g.tinh_trang;\n"
+        )
+        self.caught(
+            "không liệt kê đúng các lựa chọn của mô hình",
+            self.grouped_choice_added(view),
+        )
+
 
 class RefusedChanges(unittest.TestCase):
     """Bộ sinh xếp đúng loại từng thay đổi giữa bản chụp và model.yaml."""
@@ -364,19 +537,32 @@ class RefusedChanges(unittest.TestCase):
     def assert_kind(self, change, kind: str, words: str) -> None:
         found = self.kinds(change)
         self.assertTrue(
-            any(k == kind and words in t for t, k in found.items()), f"phải {kind} '{words}': {found}"
+            any(k == kind and words in t for t, k in found.items()),
+            f"phải {kind} '{words}': {found}",
         )
 
     def test_refused(self):
         cases = [
             (lambda m: entity(m, "sua_chua").update(id="sua"), "Đổi mã thực thể"),
             (lambda m: field(m, "phong", "ghi_chu").update(id="note"), "Đổi mã trường"),
-            (lambda m: choice(m, "thiet_bi", "tinh_trang", "thanh_ly").update(id="tl"), "Đổi mã lựa chọn"),
-            (lambda m: field(m, "phong", "tang").update(type="decimal"), "Đổi kiểu trường"),
+            (
+                lambda m: choice(m, "thiet_bi", "tinh_trang", "thanh_ly").update(id="tl"),
+                "Đổi mã lựa chọn",
+            ),
+            (
+                lambda m: field(m, "phong", "tang").update(type="decimal"),
+                "Đổi kiểu trường",
+            ),
             (lambda m: drop(m["entities"], "sua_chua"), "Bỏ thực thể"),
             (lambda m: drop(entity(m, "phong")["fields"], "ghi_chu"), "Bỏ trường"),
             (lambda m: drop(entity(m, "thiet_bi")["relations"], "phong"), "Bỏ quan hệ"),
             (lambda m: drop(m["measures"], "chi_phi_sua_trung_binh"), "Bỏ số đo"),
+            (
+                lambda m: next(x for x in m["measures"] if x["id"] == "thiet_bi_theo_tinh_trang").update(
+                    group_by={"month": "ngay_mua"}
+                ),
+                "Đổi cách tính số đo",
+            ),
         ]
         for change, words in cases:
             with self.subTest(words):
@@ -391,9 +577,18 @@ class RefusedChanges(unittest.TestCase):
                 ),
                 "Thêm trường bắt buộc",
             ),
-            (lambda m: drop(field(m, "thiet_bi", "tinh_trang")["choices"], "thanh_ly"), "bỏ lựa chọn"),
-            (lambda m: field(m, "phong", "tang").update(required=True), "đổi sang bắt buộc"),
-            (lambda m: field(m, "phong", "ghi_chu").update(type="text"), "đổi long_text sang text"),
+            (
+                lambda m: drop(field(m, "thiet_bi", "tinh_trang")["choices"], "thanh_ly"),
+                "bỏ lựa chọn",
+            ),
+            (
+                lambda m: field(m, "phong", "tang").update(required=True),
+                "đổi sang bắt buộc",
+            ),
+            (
+                lambda m: field(m, "phong", "ghi_chu").update(type="text"),
+                "đổi long_text sang text",
+            ),
         ]
         for change, words in cases:
             with self.subTest(words):
@@ -411,7 +606,18 @@ class RefusedChanges(unittest.TestCase):
                 "thêm lựa chọn",
             ),
             (lambda m: field(m, "phong", "ten").update(required=False), "bỏ bắt buộc"),
-            (lambda m: field(m, "phong", "ten").update(type="long_text"), "đổi text sang long_text"),
+            (
+                lambda m: field(m, "phong", "ten").update(type="long_text"),
+                "đổi text sang long_text",
+            ),
+            (
+                lambda m: m["measures"].append(GROUPED),
+                "Thêm số đo 'bao_hong_theo_trang_thai'",
+            ),
+            (
+                lambda m: field(m, "thiet_bi", "tinh_trang")["choices"].append({"id": "mat", "label": "Mất"}),
+                "sinh lại view theo lựa chọn mới",
+            ),
         ]
         for change, words in cases:
             with self.subTest(words):
@@ -438,7 +644,11 @@ class FollowOnRoundTrip(unittest.TestCase):
 
     def new_migration(self, target: str) -> str:
         version, stamp = chain_tip(PACKAGE)
-        return os.path.join(target, "schema/migrations", model_snapshot.migration_name(stamp, version + 1))
+        return os.path.join(
+            target,
+            "schema/migrations",
+            model_snapshot.migration_name(stamp, version + 1),
+        )
 
     def test_generated_changes_pass_checker(self):
         thiet_bi = lambda m: entity(m, "thiet_bi")  # noqa: E731
@@ -446,7 +656,14 @@ class FollowOnRoundTrip(unittest.TestCase):
             "id": "kho",
             "label": "Kho",
             "access": {"user": {"read": "unit", "write": "none"}},
-            "relations": [{"id": "phong", "label": "Phòng", "kind": "belongs_to", "entity": "phong"}],
+            "relations": [
+                {
+                    "id": "phong",
+                    "label": "Phòng",
+                    "kind": "belongs_to",
+                    "entity": "phong",
+                }
+            ],
             "fields": [{"id": "ten", "label": "Tên", "type": "text", "required": True}],
         }
         cases = {
@@ -455,13 +672,24 @@ class FollowOnRoundTrip(unittest.TestCase):
             ),
             "nới": lambda m: field(m, "phong", "ten").update(required=False, type="long_text"),
             "quan hệ": lambda m: thiet_bi(m)["relations"].append(
-                {"id": "kho_cu", "label": "Phòng cũ", "kind": "belongs_to", "entity": "phong"}
+                {
+                    "id": "kho_cu",
+                    "label": "Phòng cũ",
+                    "kind": "belongs_to",
+                    "entity": "phong",
+                }
             ),
             "thực thể": lambda m: m["entities"].append(kho),
             "số đo": lambda m: m["measures"].append(
-                {"id": "dem_phong", "label": "Số phòng", "entity": "phong", "kind": "count"}
+                {
+                    "id": "dem_phong",
+                    "label": "Số phòng",
+                    "entity": "phong",
+                    "kind": "count",
+                }
             ),
             "mặc định": lambda m: field(m, "thiet_bi", "tinh_trang").update(default="hong"),
+            "số đo nhóm": lambda m: m["measures"].append(GROUPED),
         }
         for name, change in cases.items():
             with self.subTest(name):
