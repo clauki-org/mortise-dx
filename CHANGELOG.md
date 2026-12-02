@@ -19,7 +19,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Trang **Thương hiệu** cho quản trị org: đổi tên, khẩu hiệu, logo PNG hay WebP và màu của bản cài, xem trước, kiểm
   tương phản; trang chào, giao diện, màu và logo của trang đăng nhập đổi ở lần tải sau, tên trên trang đăng nhập đổi ở
   lần `make seed` sau. Bản cài chưa chỉnh vẫn dùng `branding.json` ([ADR 0108](docs/adr/0108-org-branding-page.md)).
-
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).
