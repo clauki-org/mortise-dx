@@ -6,7 +6,7 @@
 # là thứ tự của chuỗi, và một dòng đã thấy được thì mọi dòng có id nhỏ hơn đã xong (id bỏ trống do rollback
 # không làm đứt chuỗi). Chỉ ghi nhận đoạn sau khi đọc lại tệp vừa ghi, nạp lại vào PostgreSQL và tính lại băm
 # từng dòng; dòng nào sai thì không ghi nhận gì. Ghi nhận xong, cùng giao dịch đó xóa các dòng của đoạn khỏi
-# core.audit_log bằng core.audit_purge (#97); lỗi ở bất kỳ bước nào thì không ghi nhận, không xóa gì.
+# core.audit_log bằng core.audit_purge; lỗi ở bất kỳ bước nào thì không ghi nhận, không xóa gì.
 
 import csv
 import io

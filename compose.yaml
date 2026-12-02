@@ -252,11 +252,11 @@ services:
       WORKFLOW_CLIENT_ID: mortise-workflow-api
       WORKFLOW_CLIENT_SECRET: ${WORKFLOW_CLIENT_SECRET:-}
       # Trang "Đăng nhập" của quản trị org (ADR 0079): client riêng gán vai trò đăng nhập cho group của tenant. Để trống
-      # thì trang báo chưa cấu hình, phần còn lại của workflow-api chạy như cũ.
+      # thì trang báo chưa cấu hình, phần còn lại của workflow-api vẫn chạy.
       LOGIN_POLICY_CLIENT_ID: mortise-login-policy
       LOGIN_POLICY_CLIENT_SECRET: ${LOGIN_POLICY_CLIENT_SECRET:-}
       # Trang "Người dùng" của quản trị đơn vị (ADR 0097): client riêng tạo tài khoản, gán vai trò, khóa, đặt mật khẩu tạm.
-      # Để trống thì trang báo chưa cấu hình, phần còn lại của workflow-api chạy như cũ.
+      # Để trống thì trang báo chưa cấu hình, phần còn lại của workflow-api vẫn chạy.
       USER_ADMIN_CLIENT_ID: mortise-user-admin
       USER_ADMIN_CLIENT_SECRET: ${USER_ADMIN_CLIENT_SECRET:-}
       NOTIFY_INTERVAL_SECONDS: ${NOTIFY_INTERVAL_SECONDS:-10}
@@ -683,8 +683,8 @@ services:
       OLLAMA_URL: http://ollama:11434
       ASSISTANT_MODELS_FILE: /srv/models.txt
       # Nhà cung cấp mô hình: trống là `ollama`; `openai-compatible` gửi câu hỏi và các câu đã tìm ra API ở
-      # ASSISTANT_LLM_BASE_URL, cần đủ ba biến sau, thiếu thì trả 503 chỉ biến còn thiếu (ADR 0021, bổ sung
-      # 2026-11-22). Khai trong .env; `make env` không sinh khóa.
+      # ASSISTANT_LLM_BASE_URL, cần đủ ba biến sau, thiếu thì trả 503 chỉ biến còn thiếu (ADR 0021). Khai
+      # trong .env; `make env` không sinh khóa.
       ASSISTANT_LLM_PROVIDER: ${ASSISTANT_LLM_PROVIDER:-}
       ASSISTANT_LLM_BASE_URL: ${ASSISTANT_LLM_BASE_URL:-}
       ASSISTANT_LLM_MODEL: ${ASSISTANT_LLM_MODEL:-}
@@ -711,28 +711,30 @@ services:
       ASSISTANT_HYBRID_WEIGHT: ${ASSISTANT_HYBRID_WEIGHT:-0.5}
       ASSISTANT_HYBRID_MIN_SCORE: ${ASSISTANT_HYBRID_MIN_SCORE:-0.5}
       ASSISTANT_VECTOR_CANDIDATES: "20"
-      # Thời gian chờ tính véc-tơ của câu hỏi, giây; quá giờ thì tìm theo từ khóa. Cộng với thời gian chờ mô hình dưới
-      # đây vẫn phải dưới 200 giây của cổng.
+      # Thời gian chờ tính véc-tơ của câu hỏi, giây; quá giờ thì tìm theo từ khóa. Tính vào tổng thời
+      # gian ghi ở ASSISTANT_TIMEOUT_SECONDS.
       ASSISTANT_EMBED_TIMEOUT_SECONDS: "10"
       ASSISTANT_NUM_PREDICT: "400"
       # Trần token sinh của bản nháp cấu hình gói (ADR 0071): app.yaml và sáu tệp cấu hình cần 2.351 token (đo
       # 2026-11-28 với gemini-3.5-flash-lite, docs/assistant-eval/); trần dư để bản nháp nhiều mục hơn không bị cắt.
       ASSISTANT_DRAFT_NUM_PREDICT: "4000"
-      # Cửa sổ ngữ cảnh của Ollama (num_ctx) cho bản nháp: không đặt thì Ollama cắt prompt dài hơn cửa sổ mặc định mà
-      # không báo lỗi (đo 2026-11-26: mô hình chỉ đọc 2.050 trong 7.712 token). Prompt lượt đầu là 14.836 token với
-      # qwen3.5:4b (đo 2026-11-29); lượt sửa thêm bản nháp và lỗi (2.275 token với Gemini cùng ngày), cộng trần
-      # token sinh ở trên còn dưới số này. API tương thích OpenAI bỏ qua số này.
+      # Cửa sổ ngữ cảnh của Ollama (num_ctx) cho bản nháp, phải chứa được lượt sửa cộng trần token sinh ở trên:
+      # 14.836 token prompt lượt đầu với qwen3.5:4b, thêm 2.275 token bản nháp và lỗi của lượt sửa (đo với Gemini),
+      # thêm 4.000 token sinh, tổng 21.111 (đo 2026-11-29). Không đặt thì Ollama cắt prompt dài hơn cửa sổ mặc định
+      # mà không báo lỗi (đo 2026-11-26: mô hình chỉ đọc 2.050 trong 7.712 token). API tương thích OpenAI bỏ qua số
+      # này.
       ASSISTANT_DRAFT_NUM_CTX: "24576"
       # Khung chat soạn bản nháp: mỗi tin người dùng gửi tối đa 2.000 ký tự; các tin trước gửi kèm làm ngữ cảnh tới
       # 4.000 ký tự, tin cũ nhất bỏ trước. 6.000 ký tự tiếng Việt cộng prompt lượt sửa và trần token sinh ở trên còn
       # trong ASSISTANT_DRAFT_NUM_CTX; chưa đo.
       ASSISTANT_DRAFT_MAX_MESSAGE_CHARS: "2000"
       ASSISTANT_DRAFT_MAX_EARLIER_CHARS: "4000"
-      # Thời gian chờ mô hình, giây; nhỏ hơn thời gian chờ đọc của upstream assistant trong core/apisix/apisix.yaml
-      # (200 giây), cộng cả thời gian chờ tính véc-tơ câu hỏi ở trên khi tìm kết hợp. Câu hỏi dữ liệu gõ tự do (ADR
-      # 0034) dùng số này làm hạn chung cho cả lượt viết câu và lượt sửa; cộng thời gian chờ đã cấu hình của việc đọc
-      # mục menu và chạy câu qua Hasura (10 giây mỗi lời gọi, data_run.py) và ghi nhật ký (10 giây, journal.py), tổng
-      # vẫn dưới 200 giây của cổng. Tăng số này thì tăng cả thời gian chờ đọc ở cổng.
+      # Thời gian chờ mô hình, giây. Câu hỏi dữ liệu gõ tự do (ADR 0034) dùng số này làm hạn chung cho cả lượt viết
+      # câu và lượt sửa. Tổng thời gian một câu hỏi phải dưới thời gian chờ đọc 200 giây của upstream assistant trong
+      # core/apisix/apisix.yaml; tổng gồm số này, thời gian chờ tính véc-tơ câu hỏi ở trên khi tìm kết hợp, đọc mục
+      # menu và chạy câu qua Hasura (10 giây mỗi lời gọi, data_run.py), ghi nhật ký (10 giây, journal.py). Lượt viết
+      # lại câu hỏi của trí nhớ hội thoại (ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS) cộng thêm, nên trường hợp xấu nhất tổng
+      # có thể vượt 200 giây và người hỏi nhận lỗi của cổng. Tăng số này thì tăng cả thời gian chờ đọc ở cổng.
       ASSISTANT_TIMEOUT_SECONDS: "150"
       # Mức log của dịch vụ: INFO ghi một dòng mỗi lời gọi mô hình (nhà cung cấp, số token, lý do dừng, thời gian),
       # không kèm nội dung; DEBUG thêm lý do mô hình tự ghi khi viết câu truy vấn, chỉ để gỡ lỗi.
@@ -746,8 +748,7 @@ services:
       # `intents`. `off` chỉ trả câu theo mẫu.
       ASSISTANT_EXPLAIN: ${ASSISTANT_EXPLAIN:-on}
       # Trí nhớ hội thoại (ADR 0101): số ngày giữ câu hỏi của mỗi người, 0 tắt; số câu trước đưa vào lượt viết lại
-      # câu hỏi tiếp; thời gian chờ của lượt viết lại, giây. Số này cộng thêm vào ASSISTANT_TIMEOUT_SECONDS ở trên,
-      # nên trong trường hợp xấu nhất tổng có thể vượt 200 giây chờ đọc của cổng và người hỏi nhận lỗi của cổng.
+      # câu hỏi tiếp; thời gian chờ của lượt viết lại, giây (cộng vào tổng ghi ở ASSISTANT_TIMEOUT_SECONDS).
       ASSISTANT_MEMORY_DAYS: ${ASSISTANT_MEMORY_DAYS:-7}
       ASSISTANT_MEMORY_TURNS: "4"
       ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS: "20"

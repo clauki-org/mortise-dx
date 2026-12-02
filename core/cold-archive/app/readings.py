@@ -7,7 +7,7 @@
 # thuộc tính, observedAt, giá trị, cùng bản JSON chuẩn của lần đo và SHA-256 của nó.
 #
 # Chỉ xuất, không xóa khỏi Scorpio: Scorpio 6.0.2 chưa được thử xóa từng lần đo qua API, và xóa trong CSDL
-# riêng của nó là sửa dữ liệu của thành phần bên thứ ba. Số đo vì thế vẫn đọc được qua /v1/context như trước.
+# riêng của nó là sửa dữ liệu của thành phần bên thứ ba. Số đo vì thế vẫn đọc được qua /v1/context.
 
 import json
 import urllib.error
@@ -20,9 +20,9 @@ import pg8000.native
 
 from . import manifest
 
-# Scorpio ghi lịch sử sau khi trả lời lệnh ghi, khoảng 2,5 giây (đo ngày 2026-11-20,
-# core/iot-bridge/app/watch.py). Mốc lần này lùi ít nhất chừng này so với lúc chạy, để lần đo vừa gửi không bị
-# bỏ qua vì chưa có trong lịch sử lúc đọc mà sau đó đã nằm trước mốc.
+# Scorpio ghi lịch sử sau khi trả lời lệnh ghi, khoảng 2,5 giây (ADR 0018). Mốc lần này lùi ít nhất chừng này
+# so với lúc chạy, để lần đo vừa gửi không bị bỏ qua vì chưa có trong lịch sử lúc đọc mà sau đó đã nằm trước
+# mốc.
 HISTORY_LAG = timedelta(minutes=1)
 PAGE = 100
 NOT_TENANT = "https://uri.etsi.org/ngsi-ld/errors/TenantNotFound"

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm câu trả lời của mô hình trước khi đưa cho người hỏi (ADR 0021, bước 5). Lượt đo #114 cho thấy mô hình
-# bịa số và kèm một câu trích có thật nhưng không liên quan, nên câu trích có thật thôi chưa đủ: mọi con số
+# Kiểm câu trả lời của mô hình trước khi đưa cho người hỏi (ADR 0021, bước 5). Mô hình có thể bịa số và kèm
+# một câu trích có thật nhưng không liên quan, nên câu trích có thật thôi chưa đủ: mọi con số
 # trong câu trả lời cũng phải có trong câu được trích. Hàm thuần, không gọi mạng.
 
 import re

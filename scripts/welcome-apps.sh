@@ -4,7 +4,7 @@
 #
 # Sinh danh sách ứng dụng công khai của trang chào (ADR 0077): platform/web/welcome/apps.json
 # (contracts/welcome-apps.schema.json), compose gắn thư mục này vào web, nginx phục vụ ở /welcome/apps.json không cần
-# token. Khách không có token nên không đọc được Hasura; tệp tĩnh giữ mọi API dưới /v1 đòi token như cũ.
+# token. Khách không có token nên không đọc được Hasura; tệp tĩnh để mọi API dưới /v1 vẫn đòi token.
 #   welcome-apps.sh          đọc gói từ CSDL đang chạy rồi ghi tệp; gọi từ make seed, app-install, app-uninstall
 #   welcome-apps.sh ensure   chỉ tạo tệp rỗng khi chưa có; gọi từ make up, trước khi compose gắn thư mục
 # Chỉ tên, mô tả và ý nghĩa biểu tượng lấy từ app.yaml của gói, không có tenant, không có dữ liệu của gói.

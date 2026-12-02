@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Kiểm access token lần nữa sau APISIX (phòng thủ nhiều lớp) và rút ra người gọi: sub và
-# tenant từ claim `tenant` (group Keycloak). Cùng cách kiểm với workflow-api; hai dịch vụ
+# tenant từ claim `tenant` (group Keycloak). Cùng cách kiểm với workflow-api; các dịch vụ
 # không dùng chung mã vì mỗi dịch vụ đóng gói và triển khai riêng.
 
 import jwt
