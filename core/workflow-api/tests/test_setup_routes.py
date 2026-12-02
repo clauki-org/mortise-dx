@@ -1,12 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm thử API của trang thiết lập lần đầu qua route (ADR 0109): mã sai được tính và báo số lượt còn, hết lượt
-# thì khóa, mã hết hạn, dùng lại mã sau khi xong, mọi đường trả 410 sau khi khóa và 404 trên bản cài không có
-# bước này, lần gửi trùng lúc nhận 409, dữ liệu sai bị từ chối trước khi tốn lượt hay gọi Keycloak, tên đăng
-# nhập đã có không tốn lượt, quản trị đầu tiên là tenant_admin ở tenant gốc với mật khẩu tạm. CSDL thay bằng
-# bản giả giữ đúng các chuyển trạng thái của core.setup_check, core.setup_begin; ngữ nghĩa thật của chúng
-# (NOWAIT, trigger khóa) kiểm ở core/postgres/tests/setup.sql. Keycloak thay bằng bản giả.
+# Kiểm thử API của trang thiết lập lần đầu qua route (ADR 0109): mã sai được tính và báo số lượt còn, đủ lượt
+# thì khóa tạm (429, mã đúng cũng chờ), hết khóa tạm thì mã đúng dùng được, mã hết hạn, dùng lại mã sau khi
+# xong, mọi đường trả 410 sau khi khóa và 404 trên bản cài không có bước này, lần gửi trùng lúc nhận 409, dữ
+# liệu sai bị từ chối trước khi tốn lượt hay gọi Keycloak, tên đăng nhập đã có không tốn lượt, quản trị đầu
+# tiên là tenant_admin ở tenant gốc với mật khẩu tạm, tạo ở trạng thái tắt và chỉ bật sau khi CSDL ghi xong;
+# lỗi Keycloak bất kỳ giữa chừng thì xóa bù. CSDL thay bằng bản giả giữ đúng các chuyển trạng thái của
+# core.setup_check, core.setup_begin; ngữ nghĩa thật của chúng (NOWAIT, trigger khóa) kiểm ở
+# core/postgres/tests/setup.sql. Keycloak thay bằng bản giả.
 
 import pytest
 from fastapi.testclient import TestClient
@@ -34,6 +36,7 @@ def state(monkeypatch) -> dict:
         "hash": code_hash(CODE),
         "max": 3,
         "failed": 0,
+        "locked": False,
         "expired": False,
         "done": False,
         "busy": False,
@@ -42,6 +45,7 @@ def state(monkeypatch) -> dict:
         "dropped": [],
         "finished": None,
         "fail_finish": False,
+        "fail_password": False,
     }
 
     def outcome(hashed):
@@ -49,21 +53,26 @@ def state(monkeypatch) -> dict:
             return "none"
         if s["done"]:
             return "done"
-        if s["failed"] >= s["max"]:
-            return "locked"
         if s["expired"]:
             return "expired"
+        if s["locked"]:
+            return "locked"
         return "ok" if hashed == s["hash"] else "wrong"
 
     def check(hashed):
         if s["busy"]:
             raise Denied(409, BUSY)
         result = outcome(hashed)
+        if result == "locked":
+            return result, 0, 90
         if result == "wrong":
             s["failed"] += 1
-        return result, s["max"] - s["failed"]
+            if s["failed"] % s["max"] == 0:
+                s["locked"] = True
+                return "locked", 0, 60
+        return result, s["max"] - s["failed"] % s["max"], 0
 
-    def complete(hashed, org_name, plan, create_admin, drop_admin):
+    def complete(hashed, org_name, plan, create_admin, drop_admin, enable_admin):
         from app.setup_rules import refuse
 
         if s["busy"]:
@@ -76,13 +85,19 @@ def state(monkeypatch) -> dict:
             raise Denied(503, "CSDL lỗi")
         s["done"] = True
         s["finished"] = (org_name, steps, account)
+        enable_admin(account.sub)
         return account
 
-    def create(username, name, email, tenant):
+    def create(username, name, email, tenant, enabled=True):
         if username in s["users"]:
             raise Denied(409, f"Tên đăng nhập {username} hay email này đã có")
-        s["kc"].append(("create", username, name, email, tenant))
+        s["kc"].append(("create", username, name, email, tenant, enabled))
         return SUB
+
+    def set_password(sub, password):
+        if s["fail_password"]:
+            raise RuntimeError("Keycloak ngắt kết nối")
+        s["kc"].append(("password", len(password)))
 
     def status():
         return "open" if outcome("") in ("ok", "wrong") else outcome("")
@@ -92,7 +107,8 @@ def state(monkeypatch) -> dict:
     monkeypatch.setattr(setup_store, "apps", lambda: APPS if outcome("") in ("ok", "wrong") else [])
     monkeypatch.setattr(setup_store, "complete", complete)
     monkeypatch.setattr(user_keycloak, "create", create)
-    monkeypatch.setattr(user_keycloak, "set_password", lambda sub, pw: s["kc"].append(("password", len(pw))))
+    monkeypatch.setattr(user_keycloak, "set_password", set_password)
+    monkeypatch.setattr(user_keycloak, "set_enabled", lambda sub, on: s["kc"].append(("enabled", on)))
     monkeypatch.setattr(
         user_keycloak, "change_roles", lambda sub, add, remove: s["kc"].append(("roles", sorted(add)))
     )
@@ -139,14 +155,21 @@ def test_right_code_lists_packages_wrong_code_counts(state):
     assert state["failed"] == 1
 
 
-def test_too_many_wrong_codes_lock_even_the_right_one(state):
-    for _ in range(3):
-        client.post("/v1/setup/code", json={"code": "WRONG"})
+def test_wrong_codes_lock_for_a_while_then_the_right_code_works(state):
+    for _ in range(2):
+        assert client.post("/v1/setup/code", json={"code": "WRONG"}).status_code == 403
+    third = client.post("/v1/setup/code", json={"code": "WRONG"})
+    assert third.status_code == 429
+    assert "1 phút" in third.json()["error"]
     locked = client.post("/v1/setup/code", json={"code": CODE})
-    assert locked.status_code == 403
-    assert "make setup-code" in locked.json()["error"]
-    assert client.post("/v1/setup/complete", json=body()).status_code == 403
+    assert locked.status_code == 429
+    assert "2 phút" in locked.json()["error"]
+    assert client.post("/v1/setup/complete", json=body()).status_code == 429
     assert state["kc"] == []
+    # Khóa tạm không phải khóa vĩnh viễn: hết giờ thì chính mã đó dùng được, không cần cấp mã mới.
+    state["locked"] = False
+    assert client.post("/v1/setup/code", json={"code": CODE}).status_code == 200
+    assert client.get("/v1/setup").json() == {"state": "open"}
 
 
 def test_expired_code_is_refused(state):
@@ -164,10 +187,12 @@ def test_complete_creates_tenant_admin_and_enables_chosen_packages(state):
     assert done["org_name"] == "Công ty Điện lạnh Bắc Hà"
     assert done["user"]["roles"] == ["tenant_admin", "user"]
     assert len(done["password"]) == 14
+    # Tạo ở trạng thái tắt, chỉ bật sau khi CSDL ghi xong.
     assert state["kc"] == [
-        ("create", "admin.bacha", "Quản trị Bắc Hà", None, "org"),
+        ("create", "admin.bacha", "Quản trị Bắc Hà", None, "org", False),
         ("password", 14),
         ("roles", ["tenant_admin"]),
+        ("enabled", True),
     ]
     org_name, steps, _ = state["finished"]
     assert org_name == "Công ty Điện lạnh Bắc Hà"
@@ -235,3 +260,12 @@ def test_database_failure_after_keycloak_drops_the_new_account(state):
     assert response.status_code == 503
     assert state["dropped"] == [SUB]
     assert "password" not in response.json()
+
+
+def test_any_keycloak_error_while_preparing_the_account_drops_it(state):
+    state["fail_password"] = True
+    with pytest.raises(RuntimeError):
+        client.post("/v1/setup/complete", json=body())
+    assert state["dropped"] == [SUB]
+    assert not state["done"]
+    assert ("enabled", True) not in state["kc"]

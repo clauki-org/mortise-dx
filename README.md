@@ -245,12 +245,13 @@ khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. 
 
 Bản cài trắng cho một org mới, không viết `preset.yaml`: `make install PRESET=blank` dựng tenant gốc `org` không tài
 khoản, cài sáu gói của mẫu `dien-mat-troi` ở trạng thái tắt, rồi in địa chỉ `/setup` và một mã thiết lập dùng một lần
-(hết hạn sau 24 giờ, khóa sau 10 lần nhập sai; đổi bằng `SETUP_CODE_HOURS`, `SETUP_CODE_ATTEMPTS`). Trên `/setup`, không
+(hết hạn sau 24 giờ; cứ 10 lần nhập sai thì tạm khóa 1, 2, 4... phút, trần 30 phút; đổi bằng `SETUP_CODE_HOURS`,
+`SETUP_CODE_ATTEMPTS`). Trên `/setup`, không
 cần đăng nhập: nhập mã, đặt tên org, chọn gói để bật, tạo tài khoản quản trị org đầu tiên (mật khẩu tạm, đổi ở lần
-đăng nhập đầu). Hoàn tất thì `/setup` khóa vĩnh viễn. Mã mất, hết hạn hay bị khóa: `make setup-code`. Tài khoản demo của
-lõi vẫn có vì `make smoke` cần; bản cài thật đặt `MORTISE_DEMO_ACCOUNTS=off` trong `.env` trước khi cài (hay rồi chạy
-`make seed`) để khóa chúng và bỏ client kiểm thử `mortise-test`, khi đó `make smoke` không chạy được
-([ADR 0109](docs/adr/0109-first-run-setup.md)). Thương hiệu của bản cài trắng là bản trung tính trong
+đăng nhập đầu). Hoàn tất thì `/setup` khóa vĩnh viễn. Mã mất hay hết hạn: `make setup-code`. Bản cài trắng đặt
+`MORTISE_DEMO_ACCOUNTS=off`: tài khoản demo của lõi bị khóa, không có client kiểm thử `mortise-test`, nên `make smoke`,
+`make e2e` không chạy được trên đó (`make install PRESET=blank DEMO_ACCOUNTS=on` giữ chúng để kiểm thử). Bản cài thật
+theo mẫu khác cũng đặt `MORTISE_DEMO_ACCOUNTS=off` trong `.env` rồi `make seed` ([ADR 0109](docs/adr/0109-first-run-setup.md)). Thương hiệu của bản cài trắng là bản trung tính trong
 `presets/blank/brand/`. Mẫu này chưa chạy trong CI: bài `setup.spec.ts` đi hết trang thiết lập trên bản cài trắng đã viết, chưa chạy trên
 máy trắng nào.
 

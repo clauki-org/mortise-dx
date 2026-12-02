@@ -5,7 +5,7 @@
 # Dựng một bản cài theo mẫu presets/<mẫu>/preset.yaml bằng một lệnh (ADR 0058): kiểm mẫu, tạo .env, ghi mẫu và thư mục
 # thương hiệu vào .env, dựng lõi, chạy migration của gói đã cài (khi nâng cấp bản cài cũ), seed (gồm tenant và tài
 # khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình giao diện của org (ADR 0075), cấp mã thiết lập khi mẫu
-# chờ thiết lập trên /setup (ADR 0109). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
+# chờ thiết lập trên /setup (ADR 0109; mẫu đó mặc định tắt tài khoản demo của lõi). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
 # án compose, cổng và URL công khai không do mẫu quyết định mà nằm trong .env, đặt trước lần cài đầu (README, mục chạy
 # hai bản cài).
 # Gọi qua Makefile: make install PRESET=<mẫu>.
@@ -87,6 +87,23 @@ set_env MORTISE_BRANDING_DIR "$branding"
 # Ghi cả khi hiện (shown): cài lại bằng mẫu khác trên cùng .env thì giá trị hidden của mẫu trước không còn sót.
 set_env MORTISE_SAMPLE_MENU "$sample_menu"
 echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding, MORTISE_SAMPLE_MENU=$sample_menu"
+# Bản cài chờ thiết lập là bản cài thật của một org mới: tài khoản demo của lõi (mật khẩu chung trong .env) và client
+# kiểm thử mortise-test nhận mật khẩu trực tiếp không được mở trên đó. Seed khóa chúng; `make smoke`, `make e2e` cần
+# chúng nên không chạy được trên bản cài này. DEMO_ACCOUNTS=on giữ chúng khi cố ý kiểm thử trên bản cài trắng.
+if [[ -n "$setup_root" ]]; then
+  demo_accounts="${DEMO_ACCOUNTS:-off}"
+  if [[ "$demo_accounts" != on && "$demo_accounts" != off ]]; then
+    echo "DEMO_ACCOUNTS phải là on hay off, đang là '$demo_accounts'" >&2
+    exit 1
+  fi
+  set_env MORTISE_DEMO_ACCOUNTS "$demo_accounts"
+  if [[ "$demo_accounts" == off ]]; then
+    echo ".env: MORTISE_DEMO_ACCOUNTS=off: tài khoản demo của lõi bị khóa, không có client mortise-test; make smoke," \
+      "make e2e không chạy được trên bản cài này"
+  else
+    echo ".env: MORTISE_DEMO_ACCOUNTS=on (DEMO_ACCOUNTS=on): bản cài trắng giữ tài khoản demo của lõi để kiểm thử"
+  fi
+fi
 load_env
 
 scripts/compose.sh up -d --wait

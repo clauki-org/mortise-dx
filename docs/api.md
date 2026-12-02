@@ -553,17 +553,19 @@ curl -sS -X POST http://localhost:9080/v1/setup/complete -H 'Content-Type: appli
 
 `/code` trả gói đã cài (`apps`) khi mã đúng. `/complete` đặt tên tenant gốc, bật đúng các gói trong `apps` (gói khác
 tắt), tạo quản trị org (`tenant_admin`) và trả `password`: mật khẩu tạm, chỉ một lần, phải đổi ở lần đăng nhập đầu.
+Tài khoản tạo ở trạng thái tắt và chỉ bật sau khi CSDL ghi xong; `user.enabled` là `false` khi bước bật lỗi, người vận
+hành bật tay trên trang quản trị Keycloak. `GET /v1/setup` chỉ trả `{"state": "open"}`, không lộ hạn hay số lần sai.
 
 | Mã trả về | Khi nào |
 |---|---|
 | `200` / `201` | Đang chờ thiết lập, mã đúng / đã thiết lập xong |
 | `400` | Tên org, tên đăng nhập hay email sai dạng; gói không có hay thiếu gói nó cần (không tốn lượt) |
-| `403` | Mã sai (báo số lần còn), hết hạn hay đã khóa vì sai quá lượt: `make setup-code` cấp mã mới |
+| `403` | Mã sai (báo số lần còn trước khi tạm khóa); mã hết hạn: `make setup-code` cấp mã mới |
 | `404` | Bản cài không có bước thiết lập |
 | `409` | Một lần hoàn tất khác đang chạy; tên đăng nhập đã có (không tốn lượt) |
 | `410` | Đã thiết lập xong: trang khóa vĩnh viễn |
 | `422` | Thân sai định dạng hay có khóa lạ |
-| `429` | Quá 30 lần mỗi phút từ một địa chỉ |
+| `429` | Tạm khóa vì sai nhiều lần (cứ 10 lần sai khóa 1, 2, 4... phút, trần 30 phút; báo số phút còn, kể cả mã đúng cũng chờ); quá 30 lần mỗi phút từ một địa chỉ (cổng) |
 
 ## Tệp: `/v1/files`
 

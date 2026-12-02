@@ -119,7 +119,7 @@ describe("trang thiết lập: giao diện", () => {
         done={{
           org_name: "Công ty Điện lạnh Bắc Hà",
           apps: ["supplies", "letters"],
-          user: { username: "admin.bacha", display_name: "Quản trị" },
+          user: { username: "admin.bacha", display_name: "Quản trị", enabled: true },
           password: "abcdEFGH234567",
         }}
         onSignIn={() => {}}
@@ -128,6 +128,19 @@ describe("trang thiết lập: giao diện", () => {
     expect(page).toContain("abcdEFGH234567");
     expect(page).toContain("chỉ hiện một lần");
     expect(page).toContain("với 2 gói");
+  });
+
+  it("tài khoản chưa bật được thì báo nhờ người vận hành", () => {
+    const done = {
+      org_name: "Org",
+      apps: [],
+      user: { username: "admin.bacha", display_name: "Quản trị", enabled: false },
+      password: "abcdEFGH234567",
+    };
+    expect(html(<DoneView done={done} onSignIn={() => {}} />)).toContain("Tài khoản chưa bật được");
+    expect(
+      html(<DoneView done={{ ...done, user: { ...done.user, enabled: true } }} onSignIn={() => {}} />),
+    ).not.toContain("chưa bật được");
   });
 
   it("trang đã khóa ghi lý do", () => {

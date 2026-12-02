@@ -191,6 +191,12 @@ export function DoneView({ done, onSignIn }: { done: SetupDone; onSignIn: () => 
       <Alert color="yellow" title="Mật khẩu chỉ hiện một lần">
         Rời trang này là không xem lại được. Quên mật khẩu thì người vận hành đặt lại trên trang quản trị Keycloak.
       </Alert>
+      {!done.user.enabled && (
+        <Alert color="red" title="Tài khoản chưa bật được">
+          Thiết lập đã lưu nhưng Keycloak chưa bật tài khoản {done.user.username}. Chép mật khẩu tạm, rồi nhờ người vận
+          hành bật tài khoản trên trang quản trị Keycloak trước khi đăng nhập.
+        </Alert>
+      )}
       <Group justify="flex-end">
         <Button onClick={onSignIn}>Đăng nhập</Button>
       </Group>

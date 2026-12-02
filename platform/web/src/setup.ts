@@ -23,7 +23,7 @@ export type SetupRequest = { code: string; org_name: string; apps: string[]; adm
 export type SetupDone = {
   org_name: string;
   apps: string[];
-  user: { username: string; display_name: string };
+  user: { username: string; display_name: string; enabled: boolean };
   password: string;
 };
 

@@ -1,8 +1,8 @@
 -- SPDX-FileCopyrightText: 2026 Mortise DX contributors
 -- SPDX-License-Identifier: Apache-2.0
 --
--- Kiểm trạng thái thiết lập lần đầu ở mức CSDL (ADR 0109): không có dòng là khóa; mã sai được tính và hết lượt thì
--- khóa; mã hết hạn bị từ chối; hoàn tất đặt tên tenant gốc (id không đổi), bật đúng gói, xóa mã; sau đó mọi hàm từ chối
+-- Kiểm trạng thái thiết lập lần đầu ở mức CSDL (ADR 0109): không có dòng là khóa; mã sai được tính, đủ lượt thì khóa
+-- tạm (mã đúng cũng chờ), hết khóa tạm thì mã đúng lại dùng được, lần khóa sau dài gấp đôi; mã hết hạn bị từ chối; hoàn tất đặt tên tenant gốc (id không đổi), bật đúng gói, xóa mã; sau đó mọi hàm từ chối
 -- và dòng không sửa, không xóa được; workflow_api chỉ gọi được hàm, không đọc hay ghi thẳng bảng. Chạy bằng superuser
 -- trong một giao dịch rồi ROLLBACK, nên không để lại gì, kể cả trên bản cài đang chờ thiết lập; scripts/smoke.sh gọi.
 -- Hai lần hoàn tất cùng lúc (NOWAIT) cần hai phiên nên không kiểm ở đây; e2e setup.spec.ts gửi hai lần cùng lúc trên
@@ -56,7 +56,7 @@ SELECT pg_temp.rejects('không có dòng: không bật được gói', $$SELECT 
 SELECT pg_temp.rejects('workflow_api không đọc thẳng bảng', 'SELECT * FROM core.setup_state', 'permission denied');
 RESET ROLE;
 
-INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, max_attempts)
+INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, attempts_per_lock)
 VALUES ('st-root', repeat('a', 64), now() + interval '1 hour', 2);
 
 SET LOCAL ROLE workflow_api;
@@ -68,17 +68,39 @@ SELECT pg_temp.expect('mã sai lần một: còn một lượt',
 SELECT pg_temp.expect('mã đúng: ok', (SELECT outcome FROM core.setup_check(repeat('a', 64))), 'ok');
 SELECT pg_temp.expect('danh sách gói chỉ khi còn chờ', (SELECT count(*)::text FROM platform.setup_apps()
     WHERE app LIKE 'st-%' AND NOT enabled), '2');
-SELECT pg_temp.expect('mã sai lần hai: hết lượt',
-    (SELECT outcome || ' ' || attempts_left FROM core.setup_check(repeat('b', 64))), 'wrong 0');
-SELECT pg_temp.expect('hết lượt: mã đúng cũng bị khóa',
+SELECT pg_temp.expect('mã sai lần hai: khóa tạm một phút',
+    (SELECT outcome || ' ' || (retry_after BETWEEN 55 AND 60) FROM core.setup_check(repeat('b', 64))), 'locked true');
+SELECT pg_temp.expect('đang khóa tạm: mã đúng cũng chờ',
     (SELECT outcome FROM core.setup_check(repeat('a', 64))), 'locked');
-SELECT pg_temp.expect('hết lượt: không mở được lần hoàn tất',
+SELECT pg_temp.expect('đang khóa tạm: mã sai không tính thêm',
+    (SELECT outcome FROM core.setup_check(repeat('b', 64))), 'locked');
+SELECT pg_temp.expect('đang khóa tạm: không mở được lần hoàn tất',
     (SELECT outcome FROM core.setup_begin(repeat('a', 64))), 'locked');
+RESET ROLE;
+SELECT pg_temp.expect('khóa tạm không tính lần sai',
+    (SELECT failed_attempts::text FROM core.setup_state), '2');
+
+-- Hết khóa tạm (đặt lùi giờ): mã đúng lại dùng được, không cần cấp mã mới.
+UPDATE core.setup_state SET locked_until = now() - interval '1 second';
+SET LOCAL ROLE workflow_api;
+SELECT pg_temp.expect('hết khóa tạm: mã đúng dùng được',
+    (SELECT outcome || ' ' || attempts_left FROM core.setup_check(repeat('a', 64))), 'ok 2');
+SELECT pg_temp.expect('mã sai sau khóa: còn một lượt',
+    (SELECT outcome || ' ' || attempts_left FROM core.setup_check(repeat('b', 64))), 'wrong 1');
+SELECT pg_temp.expect('lần khóa thứ hai dài hai phút',
+    (SELECT outcome || ' ' || (retry_after BETWEEN 115 AND 120) FROM core.setup_check(repeat('b', 64))),
+    'locked true');
+RESET ROLE;
+-- Trần 30 phút: lần khóa thứ mười vẫn chỉ 30 phút.
+UPDATE core.setup_state SET locked_until = NULL, failed_attempts = 19;
+SET LOCAL ROLE workflow_api;
+SELECT pg_temp.expect('khóa tạm có trần 30 phút',
+    (SELECT (retry_after BETWEEN 1795 AND 1800)::text FROM core.setup_check(repeat('b', 64))), 'true');
 RESET ROLE;
 
 -- Cấp mã mới như scripts/setup-code.sh: đặt lại lượt và hạn.
 UPDATE core.setup_state SET code_hash = repeat('c', 64), expires_at = now() - interval '1 second',
-    failed_attempts = 0, max_attempts = 3;
+    failed_attempts = 0, locked_until = NULL, attempts_per_lock = 3;
 SELECT pg_temp.rejects('không đổi tenant gốc sau khi cấp mã',
     $$UPDATE core.setup_state SET root_tenant_id = 'st-other'$$, 'không đổi sang');
 SET LOCAL ROLE workflow_api;
@@ -123,10 +145,10 @@ SELECT pg_temp.rejects('dòng đã xong không mở lại được', 'UPDATE cor
     'khóa vĩnh viễn');
 SELECT pg_temp.rejects('dòng đã xong không xóa được', 'DELETE FROM core.setup_state', 'khóa vĩnh viễn');
 -- Câu cấp mã của scripts/setup-code.sh: dòng đã xong thì không khớp điều kiện, không đổi gì.
-INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, max_attempts)
+INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, attempts_per_lock)
 VALUES ('st-root', repeat('e', 64), now() + interval '1 hour', 3)
 ON CONFLICT (singleton) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at,
-    max_attempts = EXCLUDED.max_attempts, failed_attempts = 0
+    attempts_per_lock = EXCLUDED.attempts_per_lock, failed_attempts = 0, locked_until = NULL
 WHERE core.setup_state.completed_at IS NULL;
 SELECT pg_temp.expect('cấp mã lại sau khi xong không đổi gì',
     (SELECT (code_hash IS NULL AND completed_at IS NOT NULL)::text FROM core.setup_state), 'true');

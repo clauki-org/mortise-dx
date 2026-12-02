@@ -31,14 +31,16 @@ Bản cài dựng bằng `make install PRESET=blank` chưa có tài khoản nào
 và một mã thiết lập dùng một lần ([ADR 0109](../adr/0109-first-run-setup.md)):
 
 1. Mở `/setup`, nhập mã (gõ có gạch hay không, chữ thường hay hoa đều được), bấm "Tiếp tục". Mã sai thì trang báo còn
-   mấy lần thử; hết lượt hay hết hạn thì nhờ người vận hành chạy `make setup-code` để lấy mã mới.
+   mấy lần thử; sai nhiều lần thì trang tạm khóa vài phút rồi nhận lại chính mã đó. Mã hết hạn hay bị mất thì nhờ người
+   vận hành chạy `make setup-code` để lấy mã mới.
 2. Đặt tên org (tên hiển thị của đơn vị gốc; mã đơn vị `org` không đổi) và chọn gói để bật. Chọn một gói thì gói nó
    cần được chọn theo. Gói không chọn vẫn được cài, bật sau trên trang "Ứng dụng".
 3. Tạo tài khoản quản trị org đầu tiên: tên đăng nhập, tên hiển thị, email nếu có. Bấm "Hoàn tất".
 
 Trang hiện mật khẩu tạm một lần; chép rồi bấm "Đăng nhập". Lần đăng nhập đầu phải đặt mật khẩu mới. Từ đó `/setup` khóa
 hẳn, kể cả với mã vừa dùng; quản trị đầu tiên tạo tài khoản cho người khác trên trang "Người dùng". Mất mật khẩu tạm
-trước khi đăng nhập: người vận hành đặt lại trên trang quản trị Keycloak.
+trước khi đăng nhập: người vận hành đặt lại trên trang quản trị Keycloak. Trang báo "Tài khoản chưa bật được" thì thiết
+lập đã lưu nhưng Keycloak chưa bật tài khoản: người vận hành bật nó trên trang quản trị Keycloak.
 
 ## Bật, tắt một gói
 
@@ -437,8 +439,9 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   ([ADR 0084](../adr/0084-data-assistant-intents.md), [docs/api.md](../api.md)).
 - Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
   theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
-- Bản cài thật không cần tài khoản demo của lõi (Tỉnh Thanh Lam, `make smoke` dùng): đặt `MORTISE_DEMO_ACCOUNTS=off`
-  trong `.env` rồi `make seed`. Seed khóa các tài khoản đó và bỏ client kiểm thử `mortise-test`; `make smoke`, `make
+- Bản cài thật không cần tài khoản demo của lõi (Tỉnh Thanh Lam, `make smoke` dùng). `make install PRESET=blank` tự
+  đặt `MORTISE_DEMO_ACCOUNTS=off` (thêm `DEMO_ACCOUNTS=on` để giữ chúng khi kiểm thử); bản cài khác thì đặt
+  `MORTISE_DEMO_ACCOUNTS=off` trong `.env` rồi `make seed`. Seed khóa các tài khoản đó và bỏ client kiểm thử `mortise-test`; `make smoke`, `make
   e2e` không chạy được nữa. Đặt lại `on` rồi `make seed` để mở lại ([ADR 0109](../adr/0109-first-run-setup.md)).
 - Mã thiết lập mới cho `/setup` của bản cài trắng: `make setup-code` (mã cũ hết dùng được). Bản cài đã thiết lập xong
   thì lệnh chỉ báo trang đã khóa.

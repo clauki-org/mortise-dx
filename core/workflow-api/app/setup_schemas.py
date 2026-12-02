@@ -28,7 +28,7 @@ class SetupApp(BaseModel):
     name: str
     description: str | None = None
     requires: list[str] = Field(description="Gói phải chọn cùng thì gói này mới chạy")
-    enabled: bool = Field(description="Trạng thái hiện tại; mẫu trong cài mọi gói ở trạng thái tắt")
+    enabled: bool = Field(description="Trạng thái hiện tại; mẫu blank cài mọi gói ở trạng thái tắt")
 
 
 class SetupApps(BaseModel):

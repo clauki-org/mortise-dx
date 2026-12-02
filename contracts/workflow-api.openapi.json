@@ -1554,7 +1554,7 @@
             "title": "Description"
           },
           "enabled": {
-            "description": "Trạng thái hiện tại; mẫu trong cài mọi gói ở trạng thái tắt",
+            "description": "Trạng thái hiện tại; mẫu blank cài mọi gói ở trạng thái tắt",
             "title": "Enabled",
             "type": "boolean"
           },
@@ -2337,6 +2337,16 @@
             },
             "description": "Unprocessable Content"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
           "503": {
             "content": {
               "application/json": {
@@ -2445,6 +2455,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           },
           "502": {
             "content": {

@@ -37,18 +37,21 @@ Ràng buộc:
 không có tài khoản, và không ghi đè tên tenant gốc đã đặt trên `/setup`.
 
 **Trạng thái trong CSDL, đóng là mặc định.** Bảng `core.setup_state` (một dòng) giữ tenant gốc, băm SHA-256 của mã,
-hạn, số lần nhập sai và tối đa, lúc xong. Không có dòng là bản cài không có bước thiết lập: mọi lời gọi bị từ chối, nên
+hạn, số lần nhập sai, lúc hết khóa tạm, lúc xong. Không có dòng là bản cài không có bước thiết lập: mọi lời gọi bị từ chối, nên
 bản cài đã có không mở gì khi nâng cấp. Dòng đã xong không sửa, không xóa được (trigger), nên chạy lại bộ cài hay
 `make setup-code` không mở lại `/setup`. Bảng gắn nhật ký thay đổi ([ADR 0009](0009-tamper-evident-audit-log.md)): cấp mã, mỗi lần
 sai, lần xong đều có dòng.
 
 **Mã dùng một lần.** `scripts/setup-code.sh` (bộ cài gọi ở bước cuối của `make install PRESET=blank`; `make
 setup-code` cấp lại) sinh 20 ký tự từ 31 chữ, số dễ đọc (khoảng 99 bit), in mã và địa chỉ `/setup` ra terminal, chỉ
-ghi băm vào CSDL. Mặc định hết hạn sau 24 giờ và khóa sau 10 lần sai (`SETUP_CODE_HOURS`, `SETUP_CODE_ATTEMPTS`). Cấp
-lại thì mã cũ hết dùng được và số lần sai về 0.
+ghi băm vào CSDL. Mặc định hết hạn sau 24 giờ (`SETUP_CODE_HOURS`). Cứ 10 lần sai (`SETUP_CODE_ATTEMPTS`) thì
+`/setup` khóa tạm 1, 2, 4... phút, trần 30 phút; trong lúc khóa, kể cả mã đúng cũng nhận 429 và không tính thêm lần
+sai; hết khóa thì chính mã đó lại dùng được. Không có khóa vĩnh viễn theo số lần sai: mã khoảng 99 bit nên khóa tạm
+cộng giới hạn của cổng đã đủ chặn đoán mò, còn khóa vĩnh viễn thì cho người lạ chặn `/setup` bằng vài lần gửi mã sai,
+lặp lại sau mỗi lần cấp mã. Cấp lại thì mã cũ hết dùng được, số lần sai và khóa tạm về 0.
 
-**API.** Ba đường trong workflow-api, không token: `GET /v1/setup` (open, hay 404 khi không có bước này, 410 khi đã
-xong), `POST /v1/setup/code` (kiểm mã, trả gói đã cài), `POST /v1/setup/complete`. Cổng mở đúng ba đường đó, không qua
+**API.** Ba đường trong workflow-api, không token: `GET /v1/setup` (chỉ `open`, hay 404 khi không có bước này, 410 khi đã
+xong; không lộ hạn, số lần sai hay khóa tạm), `POST /v1/setup/code` (kiểm mã, trả gói đã cài), `POST /v1/setup/complete`. Cổng mở đúng ba đường đó, không qua
 bearer-token, giới hạn 30 lần mỗi phút theo địa chỉ; mọi đường khác dưới `/v1` vẫn đòi token. Vai trò CSDL
 `workflow_api` không có quyền trên `core.setup_state` hay `platform.app_states`; nó chỉ gọi hàm SECURITY DEFINER tự kiểm
 mã và trạng thái: `core.setup_status`, `core.setup_check`, `core.setup_begin`, `core.setup_finish` (lõi),
@@ -57,20 +60,23 @@ chạy trước).
 
 **Hoàn tất là một giao dịch.** Thứ tự: kiểm dữ liệu gửi lên (không tốn lượt); `core.setup_check` tự commit, lần sai
 được tính ngay; mở giao dịch, `core.setup_begin` giữ dòng trạng thái bằng `FOR UPDATE NOWAIT` (lần gửi thứ hai cùng lúc
-nhận 409 ngay); tạo tài khoản trên Keycloak trong group của tenant gốc, đặt mật khẩu tạm (Keycloak bắt đổi ở lần đăng
+nhận 409 ngay); tạo tài khoản trên Keycloak ở trạng thái tắt trong group của tenant gốc, đặt mật khẩu tạm (Keycloak bắt đổi ở lần đăng
 nhập đầu), gán `tenant_admin`; bật, tắt gói theo thứ tự gói cần trước qua trigger kiểm của trang "Ứng dụng"
 ([ADR 0065](0065-package-on-off.md)); đặt tên tenant gốc (id giữ nguyên), xóa mã, ghi lúc xong; ghi danh bạ
-`core.users` và dòng `create` của `core.user_admin_changes`; COMMIT. Giữ dòng trạng thái trong lúc gọi Keycloak không giữ
-khóa toàn cục của nhật ký: khóa đó chỉ lấy ở câu ghi đầu tiên, sau Keycloak. Ghi CSDL lỗi sau khi đã tạo tài khoản thì
-xóa tài khoản đó. Tên đăng nhập đã có thì trả 409, `/setup` vẫn mở và không tốn lượt.
+`core.users` và dòng `create` của `core.user_admin_changes`; COMMIT; rồi mới bật tài khoản. Giữ dòng trạng thái trong lúc gọi Keycloak không giữ
+khóa toàn cục của nhật ký: khóa đó chỉ lấy ở câu ghi đầu tiên, sau Keycloak. Lỗi bất kỳ trước COMMIT (Keycloak hay
+CSDL) sau khi đã tạo tài khoản thì xóa tài khoản đó; xóa cũng lỗi thì tài khoản sót lại vẫn tắt, không đăng nhập được.
+Bật lỗi sau COMMIT (thử hai lần) thì `/setup` đã khóa: phản hồi vẫn trả mật khẩu tạm kèm `enabled: false`, trang báo
+nhờ người vận hành bật tài khoản trên trang quản trị Keycloak. Tên đăng nhập đã có thì trả 409, `/setup` vẫn mở và không tốn lượt.
 
 **Trang `/setup`.** Giao diện vẽ trang này trước khi xét đăng nhập: ba bước (mã, tên org và gói, tài khoản quản trị),
-chọn gói kéo theo gói nó cần, báo lỗi bằng lời của máy chủ (mã sai còn mấy lượt, hết hạn, đã khóa). Mã chỉ giữ trong bộ
+chọn gói kéo theo gói nó cần, báo lỗi bằng lời của máy chủ (mã sai còn mấy lượt, khóa tạm còn mấy phút, hết hạn, đã khóa). Mã chỉ giữ trong bộ
 nhớ của trang. Xong thì mật khẩu tạm hiện một lần.
 
-**Tài khoản demo của lõi.** Vẫn tạo mặc định vì `make smoke`, `make e2e` cần. `MORTISE_DEMO_ACCOUNTS=off` trong `.env`
-làm `make seed` khóa các tài khoản đó và bỏ client kiểm thử `mortise-test` (nhận mật khẩu trực tiếp); smoke không chạy
-được trên bản cài đó.
+**Tài khoản demo của lõi.** `MORTISE_DEMO_ACCOUNTS=off` trong `.env` làm `make seed` khóa các tài khoản đó và bỏ client
+kiểm thử `mortise-test` (nhận mật khẩu trực tiếp); smoke, e2e không chạy được trên bản cài đó. `make install` với mẫu có
+`setup: true` ghi `off` và in ra điều đó (`DEMO_ACCOUNTS=on` giữ chúng khi cố ý kiểm thử trên bản cài trắng). Mẫu khác
+và `.env` mặc định vẫn `on`, vì `make smoke`, `make e2e` và CI cần.
 
 Thương hiệu (tên, logo, màu trên giao diện) không thuộc trang này; trang thiết lập chỉ đặt tên tenant gốc.
 
@@ -80,12 +86,12 @@ Thương hiệu (tên, logo, màu trên giao diện) không thuộc trang này; 
   "Ứng dụng".
 - Ai thấy terminal lúc cài (hay log của nó) là người giữ mã trong thời hạn. Mã không lưu ở đâu khác; mất thì `make
   setup-code`.
-- Số lần sai đếm chung cho bản cài, không theo địa chỉ: người lạ đoán sai đủ lượt thì mã khóa, người vận hành cấp mã
-  mới. Giới hạn của cổng tính theo địa chỉ mà cổng thấy; sau proxy thì đó là địa chỉ của proxy.
+- Số lần sai đếm chung cho bản cài, không theo địa chỉ (sau proxy, cổng chỉ thấy địa chỉ của proxy): người lạ gửi mã
+  sai đều đặn vẫn giữ được `/setup` ở trạng thái khóa tạm, nhưng không khóa hẳn; người vận hành chờ hết khóa hay cấp mã
+  mới (đặt lại thời gian khóa về 1 phút), và nên mở `/setup` ngay sau khi cài.
 - Tên trên `branding.json`, trang đăng nhập và danh sách ứng dụng công khai của trang chào chưa đổi theo lựa chọn trên
   `/setup`: tên do thương hiệu của bản cài quyết, danh sách ứng dụng sinh lại ở `make seed`
   ([ADR 0077](0077-public-welcome-page.md)).
-- Bản cài trắng vẫn có tenant và tài khoản demo của lõi (khóa được bằng `MORTISE_DEMO_ACCOUNTS=off`, tenant demo vẫn
-  còn). Tách hẳn dữ liệu kiểm thử của lõi khỏi bản cài thật là việc sau.
-- Xóa tài khoản trên Keycloak lỗi sau khi ghi CSDL lỗi thì tài khoản còn lại trong khi `/setup` vẫn mở: log của
-  workflow-api ghi tên; người vận hành xóa tay trước khi thiết lập lại.
+- Bản cài trắng vẫn có tenant demo của lõi; tài khoản của chúng bị khóa mặc định. Tách hẳn dữ liệu kiểm thử của lõi khỏi bản cài thật là việc sau.
+- Xóa bù trên Keycloak lỗi thì tài khoản (đang tắt) còn lại trong khi `/setup` vẫn mở; tạo lại cùng tên đăng nhập nhận
+  409. Log của workflow-api ghi tên; người vận hành xóa tay trước khi thiết lập lại.

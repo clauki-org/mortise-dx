@@ -3,7 +3,7 @@
 --
 -- Trạng thái thiết lập lần đầu của bản cài (ADR 0109). Bản cài theo mẫu có `setup: true` (presets/blank) mở trang
 -- /setup: scripts/setup-code.sh ghi một dòng với băm SHA-256 của mã thiết lập dùng một lần, hạn dùng và số lần nhập sai
--- tối đa; workflow-api (core/workflow-api/app/setup_routes.py) gọi các hàm dưới đây để kiểm mã và hoàn tất. Không có
+-- trước mỗi lần khóa tạm; workflow-api (core/workflow-api/app/setup_routes.py) gọi các hàm dưới đây để kiểm mã và hoàn tất. Không có
 -- dòng là bản cài không có bước thiết lập: mọi lời gọi bị từ chối, nên migration này không mở gì trên bản cài đã có.
 -- Hoàn tất rồi thì dòng không sửa, không xóa được nữa (trigger), nên /setup khóa vĩnh viễn kể cả khi chạy lại bộ cài.
 -- workflow_api không có quyền trên bảng, chỉ gọi hàm (SECURITY DEFINER): hàm tự kiểm mã và trạng thái trước khi ghi,
@@ -18,8 +18,11 @@ CREATE TABLE core.setup_state (
     -- SHA-256 (hex) của mã đã chuẩn hóa (chữ hoa, bỏ ký tự ngoài chữ và số); mã gốc chỉ in ra terminal lúc cài.
     code_hash       text CHECK (code_hash ~ '^[0-9a-f]{64}$'),
     expires_at      timestamptz,
-    max_attempts    integer NOT NULL CHECK (max_attempts BETWEEN 1 AND 100),
+    -- Cứ đủ số lần sai này thì khóa tạm (setup_check); không có khóa vĩnh viễn, để người lạ gửi mã sai không chặn được
+    -- người vận hành giữ mã đúng.
+    attempts_per_lock integer NOT NULL CHECK (attempts_per_lock BETWEEN 1 AND 100),
     failed_attempts integer NOT NULL DEFAULT 0 CHECK (failed_attempts >= 0),
+    locked_until    timestamptz,
     completed_at    timestamptz,
     -- Tên đăng nhập của tài khoản quản trị đầu tiên.
     completed_by    text,
@@ -65,10 +68,14 @@ AS $$
     SELECT coalesce((SELECT CASE WHEN completed_at IS NULL THEN 'open' ELSE 'done' END FROM core.setup_state), 'none')
 $$;
 
--- Kiểm một mã: ok, wrong (đã tính một lần sai), expired, locked (hết lượt), done, none, kèm số lần còn được nhập sai.
--- Gọi ngoài giao dịch dài để lần sai được ghi ngay; NOWAIT để lần kiểm gửi trong lúc một lần hoàn tất đang giữ dòng
--- nhận lỗi lock_not_available (workflow-api trả 409) thay vì chờ.
-CREATE FUNCTION core.setup_check(hash text) RETURNS TABLE (outcome text, attempts_left integer)
+-- Kiểm một mã: ok, wrong (đã tính một lần sai), expired, locked (đang khóa tạm), done, none, kèm số lần sai còn lại
+-- trước lần khóa tạm sau và số giây còn khóa. Cứ đủ attempts_per_lock lần sai thì khóa tạm 1, 2, 4... phút, trần 30
+-- phút; trong lúc khóa, kể cả mã đúng cũng bị từ chối và không tính thêm lần sai. Mã khoảng 99 bit nên khóa tạm đủ
+-- chặn đoán mò, còn khóa vĩnh viễn thì cho người lạ chặn /setup bằng vài lần gửi mã sai. Gọi ngoài giao dịch dài để
+-- lần sai được ghi ngay; NOWAIT để lần kiểm gửi trong lúc một lần hoàn tất đang giữ dòng nhận lỗi lock_not_available
+-- (workflow-api trả 409) thay vì chờ.
+CREATE FUNCTION core.setup_check(hash text)
+RETURNS TABLE (outcome text, attempts_left integer, retry_after integer)
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog
 AS $$
@@ -77,18 +84,27 @@ DECLARE
 BEGIN
     SELECT * INTO s FROM core.setup_state FOR UPDATE NOWAIT;
     IF NOT FOUND THEN
-        RETURN QUERY SELECT 'none', 0;
+        RETURN QUERY SELECT 'none', 0, 0;
     ELSIF s.completed_at IS NOT NULL THEN
-        RETURN QUERY SELECT 'done', 0;
-    ELSIF s.failed_attempts >= s.max_attempts THEN
-        RETURN QUERY SELECT 'locked', 0;
+        RETURN QUERY SELECT 'done', 0, 0;
     ELSIF s.expires_at <= now() THEN
-        RETURN QUERY SELECT 'expired', s.max_attempts - s.failed_attempts;
+        RETURN QUERY SELECT 'expired', 0, 0;
+    ELSIF s.locked_until > now() THEN
+        RETURN QUERY SELECT 'locked', 0, ceil(extract(epoch FROM s.locked_until - now()))::integer;
     ELSIF s.code_hash IS DISTINCT FROM hash THEN
-        UPDATE core.setup_state SET failed_attempts = failed_attempts + 1 RETURNING * INTO s;
-        RETURN QUERY SELECT 'wrong', s.max_attempts - s.failed_attempts;
+        UPDATE core.setup_state SET failed_attempts = failed_attempts + 1,
+            locked_until = CASE WHEN (failed_attempts + 1) % attempts_per_lock = 0
+                THEN now() + make_interval(mins => least(30,
+                    power(2, least((failed_attempts + 1) / attempts_per_lock - 1, 5))::integer))
+                ELSE locked_until END
+        RETURNING * INTO s;
+        IF s.locked_until > now() THEN
+            RETURN QUERY SELECT 'locked', 0, ceil(extract(epoch FROM s.locked_until - now()))::integer;
+        ELSE
+            RETURN QUERY SELECT 'wrong', s.attempts_per_lock - s.failed_attempts % s.attempts_per_lock, 0;
+        END IF;
     ELSE
-        RETURN QUERY SELECT 'ok', s.max_attempts - s.failed_attempts;
+        RETURN QUERY SELECT 'ok', s.attempts_per_lock - s.failed_attempts % s.attempts_per_lock, 0;
     END IF;
 END
 $$;
@@ -107,10 +123,10 @@ BEGIN
         RETURN QUERY SELECT 'none', NULL::text;
     ELSIF s.completed_at IS NOT NULL THEN
         RETURN QUERY SELECT 'done', NULL::text;
-    ELSIF s.failed_attempts >= s.max_attempts THEN
-        RETURN QUERY SELECT 'locked', NULL::text;
     ELSIF s.expires_at <= now() THEN
         RETURN QUERY SELECT 'expired', NULL::text;
+    ELSIF s.locked_until > now() THEN
+        RETURN QUERY SELECT 'locked', NULL::text;
     ELSIF s.code_hash IS DISTINCT FROM hash THEN
         RETURN QUERY SELECT 'wrong', NULL::text;
     ELSE
@@ -129,7 +145,7 @@ DECLARE
     s core.setup_state;
 BEGIN
     SELECT * INTO s FROM core.setup_state FOR UPDATE;
-    IF NOT FOUND OR s.completed_at IS NOT NULL OR s.failed_attempts >= s.max_attempts OR s.expires_at <= now()
+    IF NOT FOUND OR s.completed_at IS NOT NULL OR s.locked_until > now() OR s.expires_at <= now()
        OR s.code_hash IS DISTINCT FROM hash THEN
         RAISE EXCEPTION USING ERRCODE = 'check_violation', MESSAGE =
             'Bản cài không còn chờ thiết lập bằng mã này (ADR 0109)';

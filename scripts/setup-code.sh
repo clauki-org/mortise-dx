@@ -7,7 +7,8 @@
 # Cấp lại thì mã cũ hết dùng được và số lần sai về 0. Bản cài đã thiết lập xong thì không cấp gì: /setup khóa vĩnh viễn.
 #   scripts/setup-code.sh <tenant gốc>   scripts/install.sh gọi cho mẫu có `setup: true`
 #   scripts/setup-code.sh                make setup-code: cấp lại cho tenant đang chờ (mã hết hạn, nhập sai quá lượt)
-# Hạn (giờ) và số lần sai tối đa đọc từ SETUP_CODE_HOURS (mặc định 24) và SETUP_CODE_ATTEMPTS (mặc định 10).
+# Hạn (giờ) và số lần sai trước mỗi lần khóa tạm (1, 2, 4... phút, trần 30 phút) đọc từ SETUP_CODE_HOURS (mặc định
+# 24) và SETUP_CODE_ATTEMPTS (mặc định 10).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a
@@ -55,10 +56,10 @@ print(shown, hashlib.sha256(raw.encode()).hexdigest())
 
 # Chỉ băm đi qua dòng lệnh của psql (dòng lệnh thấy được trong ps); mã gốc chỉ in ra dưới đây.
 issued=$(sql -v "root=$root" -v "hash=$hash" -v "hours=$hours" -v "attempts=$attempts" <<'SQL'
-INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, max_attempts)
+INSERT INTO core.setup_state (root_tenant_id, code_hash, expires_at, attempts_per_lock)
 VALUES (:'root', :'hash', now() + make_interval(hours => :hours), :attempts)
 ON CONFLICT (singleton) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at,
-    max_attempts = EXCLUDED.max_attempts, failed_attempts = 0
+    attempts_per_lock = EXCLUDED.attempts_per_lock, failed_attempts = 0, locked_until = NULL
 WHERE core.setup_state.completed_at IS NULL
 RETURNING to_char(expires_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM/YYYY');
 SQL
@@ -70,7 +71,7 @@ fi
 cat <<EOF
 
 Thiết lập bản cài trên trình duyệt: ${MORTISE_PUBLIC_URL:-http://localhost:9080}/setup
-Mã thiết lập (dùng một lần, hết hạn lúc $issued giờ Việt Nam, nhập sai quá $attempts lần thì khóa):
+Mã thiết lập (dùng một lần, hết hạn lúc $issued giờ Việt Nam, cứ $attempts lần nhập sai thì khóa tạm vài phút):
 
     $code
 

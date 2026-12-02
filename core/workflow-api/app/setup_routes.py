@@ -5,14 +5,14 @@
 # dùng một lần và chỉ mở khi bản cài còn chờ thiết lập (core.setup_state). Cổng mở riêng ba đường này, giới
 # hạn tần suất theo địa chỉ (core/apisix/apisix.yaml). main.py gắn router. Thứ tự trong lần hoàn tất: kiểm dữ
 # liệu gửi lên (không tốn lượt), kiểm mã (lần sai được tính), rồi một giao dịch CSDL bao quanh lời gọi
-# Keycloak (setup_store.complete). Mật khẩu tạm chỉ có trong phản hồi, không vào log, CSDL hay lời báo lỗi.
+# Keycloak (setup_store.complete): tài khoản tạo ở trạng thái tắt, chỉ bật sau COMMIT. Mật khẩu tạm chỉ có
+# trong phản hồi, không vào log, CSDL hay lời báo lỗi.
 
 from typing import Annotated
 
 from fastapi import APIRouter, Body
 
 from . import setup_store, user_keycloak
-from .policy import Denied
 from .schemas import error_responses
 from .setup_rules import ADMIN_ROLE, check_org_name, code_hash, plan_apps, refuse
 from .setup_schemas import SetupApps, SetupCode, SetupDone, SetupRequest, SetupState
@@ -32,7 +32,9 @@ def setup_state() -> dict:
     return {"state": "open"}
 
 
-@router.post("/v1/setup/code", response_model=SetupApps, responses=error_responses(403, 404, 409, 410, 503))
+@router.post(
+    "/v1/setup/code", response_model=SetupApps, responses=error_responses(403, 404, 409, 410, 429, 503)
+)
 def setup_code(body: Annotated[SetupCode, Body()]) -> dict:
     """Kiểm mã (lần sai được tính) và trả gói đã cài để chọn. Danh sách gói chỉ trả sau khi mã đúng."""
     refuse(*setup_store.check(code_hash(body.code)))
@@ -43,7 +45,7 @@ def setup_code(body: Annotated[SetupCode, Body()]) -> dict:
     "/v1/setup/complete",
     status_code=201,
     response_model=SetupDone,
-    responses=error_responses(400, 403, 404, 409, 410, 502, 503),
+    responses=error_responses(400, 403, 404, 409, 410, 429, 502, 503),
 )
 def setup_complete(body: Annotated[SetupRequest, Body()]) -> dict:
     """Đặt tên org, bật gói đã chọn, tạo quản trị đầu tiên (tenant_admin ở tenant gốc, mật khẩu tạm) và khóa
@@ -55,18 +57,25 @@ def setup_complete(body: Annotated[SetupRequest, Body()]) -> dict:
     password = temporary_password()
 
     def create_admin(root: str) -> Account:
-        sub = user_keycloak.create(username, name, email, root)
+        # Tắt cho tới khi CSDL COMMIT: lỗi giữa chừng mà xóa bù cũng lỗi thì tài khoản sót lại không đăng
+        # nhập được.
+        sub = user_keycloak.create(username, name, email, root, enabled=False)
         try:
             user_keycloak.set_password(sub, password)
             user_keycloak.change_roles(sub, frozenset({ADMIN_ROLE}), frozenset())
             return user_keycloak.account(sub, root)
-        except Denied:
-            user_keycloak.delete(sub)
+        except BaseException:
+            setup_store.drop(user_keycloak.delete, sub, username)
             raise
 
     chosen = sorted(set(body.apps))
     account = setup_store.complete(
-        hashed, org_name, lambda installed: plan_apps(installed, chosen), create_admin, user_keycloak.delete
+        hashed,
+        org_name,
+        lambda installed: plan_apps(installed, chosen),
+        create_admin,
+        user_keycloak.delete,
+        lambda sub: user_keycloak.set_enabled(sub, True),
     )
     user = {
         "sub": account.sub,
