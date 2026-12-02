@@ -106,3 +106,15 @@ def find(tenant: str, file_id: str) -> dict | None:
         tenant=tenant,
     )
     return _as_dict(rows[0]) if rows else None
+
+
+def brand_logo(file_id: str) -> tuple[str, str, int] | None:
+    """(tenant, kiểu, cỡ) của tệp khi nó đang là logo của một org (core.org_branding, ADR 0108) và đã quét
+    sạch; None với mọi tệp khác, để đường công khai không mở được tệp nào ngoài logo."""
+    rows = _run(
+        "SELECT f.tenant_id, f.content_type, f.size FROM core.org_branding b "
+        "JOIN core.files f ON f.id = b.logo_file_id AND f.tenant_id = b.tenant_id "
+        "WHERE b.logo_file_id = CAST(:id AS uuid) AND f.status = 'clean'",
+        id=file_id,
+    )
+    return (rows[0][0], rows[0][1], rows[0][2]) if rows else None

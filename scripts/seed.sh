@@ -148,6 +148,30 @@ else
   echo "keycloak: .env chưa có USER_ADMIN_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để mở trang Người dùng" >&2
 fi
 
+# Tài khoản dịch vụ của trang "Thương hiệu" (ADR 0108): workflow-api đặt tên org trên trang đăng nhập (displayName của
+# realm) khi quản trị org lưu thương hiệu. manage-realm là quyền hẹp nhất Keycloak có để sửa realm, rộng hơn việc cần:
+# client tách riêng để không client nào khác cầm quyền này, và sự kiện quản trị ghi rõ trang nào đã đổi.
+if [[ -n "${BRAND_ADMIN_CLIENT_SECRET:-}" ]]; then
+  brand_admin_spec=$(jq -n --arg secret "$BRAND_ADMIN_CLIENT_SECRET" '{
+      clientId: "mortise-brand-admin", name: "Mortise DX trang Thương hiệu (dịch vụ, đổi tên org trên trang đăng nhập)",
+      enabled: true, publicClient: false, secret: $secret, serviceAccountsEnabled: true, standardFlowEnabled: false,
+      implicitFlowEnabled: false, directAccessGrantsEnabled: false, redirectUris: [], webOrigins: []
+    }')
+  brand_admin_client=$(kc get clients -r mortise -q clientId=mortise-brand-admin --fields id --format csv --noquotes)
+  if [[ -z "$brand_admin_client" ]]; then
+    kc create clients -r mortise -f - <<<"$brand_admin_spec" >/dev/null
+  else
+    kc update "clients/$brand_admin_client" -r mortise -f - <<<"$brand_admin_spec" >/dev/null
+  fi
+  kc add-roles -r mortise --uusername service-account-mortise-brand-admin --cclientid realm-management \
+    --rolename manage-realm >/dev/null
+  kc remove-roles -r mortise --uusername service-account-mortise-brand-admin --rolename default-roles-mortise
+  echo "keycloak: tài khoản dịch vụ mortise-brand-admin (tên org trên trang đăng nhập)"
+else
+  echo "keycloak: .env chưa có BRAND_ADMIN_CLIENT_SECRET, chạy \`make env\` rồi \`make seed\` để trang Thương hiệu" \
+    "đổi được tên trên trang đăng nhập" >&2
+fi
+
 # Địa chỉ đăng nhập của client giao diện theo URL công khai hiện tại: tệp realm chỉ được nạp khi Keycloak khởi động lần
 # đầu, nên bản cài đổi MORTISE_PUBLIC_URL sau đó (ví dụ sang tinh.localhost khi chạy hai bản cài, ADR 0058) mà không
 # đặt lại ở đây thì Keycloak từ chối redirect URI mới. Danh sách ghi đè chứ không cộng dồn, để URL cũ không còn đăng
@@ -174,6 +198,13 @@ brand_file="${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json"
 if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$brand_file"); then
   echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
   exit 1
+fi
+# Quản trị org đã đổi thương hiệu trên giao diện (ADR 0108) thì tên trong CSDL thắng tệp: seed chạy lại sau mỗi lần dựng
+# (deploy/pull-deploy.sh), lấy tên của tệp là xóa lặng lẽ tên org đã chọn. Bảng chưa có (lõi cũ) thì dùng tệp.
+if [[ -n "${MORTISE_ORG_TENANT:-}" ]]; then
+  edited_name=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -v t="$MORTISE_ORG_TENANT" \
+    <<<"SELECT branding ->> 'name' FROM core.org_branding WHERE tenant_id = :'t'" 2>/dev/null || true)
+  [[ -z "$edited_name" ]] || org_name=$edited_name
 fi
 kc update realms/mortise -s "displayName=$org_name" \
   -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null

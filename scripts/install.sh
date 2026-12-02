@@ -86,7 +86,12 @@ set_env MORTISE_PRESET "$preset"
 set_env MORTISE_BRANDING_DIR "$branding"
 # Ghi cả khi hiện (shown): cài lại bằng mẫu khác trên cùng .env thì giá trị hidden của mẫu trước không còn sót.
 set_env MORTISE_SAMPLE_MENU "$sample_menu"
-echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding, MORTISE_SAMPLE_MENU=$sample_menu"
+# Org chạy bản cài, người chỉnh thương hiệu (ADR 0108): tenant đầu tiên của mẫu, đều là tenant gốc
+# (contracts/preset.schema.json). Mẫu không khai tenant thì giữ giá trị của .env (tenant gốc mà make seed tạo).
+org_tenant=$("${py[@]}" scripts/preset.py tenants "$preset" | head -1 | cut -f1)
+[[ -z "$org_tenant" ]] || set_env MORTISE_ORG_TENANT "$org_tenant"
+echo ".env: MORTISE_PRESET=$preset, MORTISE_BRANDING_DIR=$branding, MORTISE_SAMPLE_MENU=$sample_menu," \
+  "MORTISE_ORG_TENANT=$(sed -n 's/^MORTISE_ORG_TENANT=//p' .env)"
 # Bản cài chờ thiết lập là bản cài thật của một org mới: tài khoản demo của lõi (mật khẩu chung trong .env) và client
 # kiểm thử mortise-test nhận mật khẩu trực tiếp không được mở trên đó. Seed khóa chúng; `make smoke`, `make e2e` cần
 # chúng nên không chạy được trên bản cài này. DEMO_ACCOUNTS=on giữ chúng khi cố ý kiểm thử trên bản cài trắng.

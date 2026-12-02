@@ -14,9 +14,9 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 
-from . import db, scan, storage
+from . import brand_logo, db, scan, storage
 from .auth import caller_from_token
 from .config import settings
 from .policy import Caller, Denied, Receiver, clean_name, content_disposition
@@ -156,6 +156,41 @@ def content(file_id: uuid.UUID, caller: CallerDep) -> StreamingResponse:
             "Content-Length": str(found["size"]),
             "Content-Disposition": content_disposition(found["name"]),
             # Tệp do người dùng tải lên: trình duyệt không được đoán kiểu hay chạy nội dung của nó.
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )
+
+
+@app.get(
+    "/brand/{name}",
+    response_class=Response,
+    responses={
+        200: {"description": "Logo PNG hay WebP của org", "content": {"image/png": {}, "image/webp": {}}},
+        404: {"model": ErrorBody},
+        503: {"model": ErrorBody},
+    },
+)
+def org_logo(name: str) -> Response:
+    """Công khai, không token (route brand-logo của cổng, ADR 0108): logo org tải lên trên trang "Thương
+    hiệu", tên dạng org-logo-<id>.png hay .webp. Chỉ tệp đang là logo trong core.org_branding, đã quét sạch,
+    đúng chữ ký ảnh; mọi trường hợp khác cùng một lời 404."""
+    missing = Denied(404, "Không có logo này.")
+    parsed = brand_logo.parse(name)
+    found = db.brand_logo(parsed[0]) if parsed else None
+    if parsed is None or found is None or found[1] != parsed[1] or found[2] > brand_logo.MAX_BYTES:
+        raise missing
+    content = storage.open_stream(found[0], parsed[0]).read()
+    if brand_logo.sniff(content[:16]) != parsed[1]:
+        log.warning("Logo %s không mang chữ ký %s; không phục vụ", parsed[0], parsed[1])
+        raise missing
+    return Response(
+        content,
+        media_type=parsed[1],
+        headers={
+            # Đổi logo là đổi id trong tên, nên không phải hỏi lại; vẫn no-cache như /brand/ của nginx để bỏ
+            # logo (bản ghi bị xóa) thì lần tải sau nhận 404.
+            "Cache-Control": "no-cache",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'; sandbox",
         },
