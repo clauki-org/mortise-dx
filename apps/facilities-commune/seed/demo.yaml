@@ -36,7 +36,8 @@ xa-a:
           name: Nhà làm việc
           floors: 2
           rooms:
-            - { code: P101, name: Phòng làm việc 101, floor: 1, area_type: working, clear_area_m2: 60 }
+            # Cảm biến có người trong phòng (devices/simulator/devices.yaml); trang phòng hiện số đo của nó (#90).
+            - { code: P101, name: Phòng làm việc 101, floor: 1, area_type: working, clear_area_m2: 60, device: room-101 }
             - { code: P102, name: Phòng làm việc 102, floor: 1, area_type: working, clear_area_m2: 60 }
             - { code: P103, name: Phòng làm việc 103, floor: 1, area_type: working, clear_area_m2: 60 }
             - { code: P104, name: Bộ phận một cửa, floor: 1, area_type: shared, clear_area_m2: 120 }
@@ -47,7 +48,8 @@ xa-a:
           name: Nhà phụ trợ
           floors: 1
           rooms:
-            - { code: K01, name: Kho lưu trữ, floor: 1, area_type: shared, clear_area_m2: 60 }
+            # Cảm biến nhiệt độ, độ ẩm của kho lưu trữ, cũng là thiết bị của luật ngưỡng độ ẩm trong rules/.
+            - { code: K01, name: Kho lưu trữ, floor: 1, area_type: shared, clear_area_m2: 60, device: archive-01 }
             - { code: H01, name: Hội trường nhỏ, floor: 1, area_type: shared, clear_area_m2: 40 }
     - code: TS-A2
       name: Trụ sở xã cũ (tiếp nhận khi sắp xếp)

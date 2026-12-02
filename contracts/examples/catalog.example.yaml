@@ -113,6 +113,9 @@ detail:
         - name: installed_on
           label: Ngày lắp
           type: date
+        # Mã thiết bị gửi số đo qua MQTT; detail.device hiện số đo mới nhất của nó (ADR 0105).
+        - name: device
+          label: Mã cảm biến
       list:
         columns: [name, installed_on]
       # item_id nhận khóa của dòng cha; ô chỉ đọc hiện mã của dòng cha.
@@ -141,6 +144,7 @@ detail:
           submit: { label: Nạp, insert: app_example_parts }
           done: { message: Đã nạp thành phần. }
       detail:
+        device: { field: device, title: Số đo cảm biến }
         children:
           - id: checks
             label: Lần kiểm

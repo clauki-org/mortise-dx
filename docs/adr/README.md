@@ -100,8 +100,6 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0079](0079-login-policy-page.md) | Quản trị org chọn cách đăng nhập của từng đơn vị trên giao diện: API trong workflow-api giữ khóa Keycloak, chỉ trong org, không hạ OTP người duyệt, chặn hay hỏi lại khi tự khóa mình, nhật ký, tư vấn theo luật | Đề xuất |
 | [0080](0080-semantic-retrieval-pgvector.md) | Tìm đoạn theo nghĩa bằng pgvector, lọc quyền ngay trong câu tìm | Đề xuất |
 | [0081](0081-data-lineage-from-catalog.md) | Nguồn dữ liệu của con số đọc từ catalog của PostgreSQL, giới hạn trong gói đã cài và đang bật của org | Đề xuất |
-
-
 | [0082](0082-legal-documents-from-official-sources.md) | Văn bản pháp luật cho trợ lý: tải từ nguồn chính thức thành bản nháp có người soát | Đề xuất |
 | [0083](0083-https-proxy-and-encryption-at-rest.md) | Chạy sau proxy HTTPS (địa chỉ proxy được tin từ `.env`), mã hóa tệp trong SeaweedFS và bản sao lưu lúc lưu | Đề xuất |
 | [0084](0084-data-assistant-intents.md) | Trợ lý hỏi dữ liệu theo ý định: gói khai lớp ngữ nghĩa đối chiếu với quyền Hasura, mô hình chỉ dịch câu hỏi, mã quyết định phạm vi | Đề xuất |
@@ -125,6 +123,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0102](0102-process-designer.md) | Trình thiết kế quy trình: danh sách bước sinh BPMN trên máy chủ, sơ đồ chỉ xem bằng React Flow | Đề xuất |
 | [0103](0103-report-templates.md) | Mẫu văn bản báo cáo do gói khai (thành phần `report`): số đọc qua Hasura bằng token người xuất, thiếu số thì không ra PDF, PDF dựng bằng pdfmake với phông Be Vietnam Pro | Đề xuất |
 | [0104](0104-simulator-demo-controls.md) | Bộ giả lập có nhịp ngày đêm và mất tín hiệu; API điều khiển trong bộ giả lập sau route `/v1/simulator` chỉ bật khi `SIMULATOR_CONTROL=on`; luật ngưỡng dạng dải; trần thời gian giữ cho bản demo | Đề xuất |
+| [0105](0105-devices-screen.md) | Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng | Đề xuất |
 
 ## Quyết định còn mở
 

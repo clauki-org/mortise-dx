@@ -2,16 +2,18 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Màn hình chi tiết của thành phần danh mục: mọi trường của một dòng theo thứ tự gói khai, xếp thành lưới ô (ADR
-// 0050), khối của gói gắn với dòng (detail.blocks, ADR 0068, RecordBlocks.tsx), bảng của từng loại đối tượng con
-// (detail.children) kèm nút thêm dòng con và nút nạp từ tệp (ADR 0064), nút sửa dòng (detail.edit, ADR 0054), nút
-// khởi tạo quy trình (detail.actions), tài liệu đính kèm (detail.documents) và đường về các đối tượng cha. Catalog.tsx
-// mở màn hình này sau khi đã kiểm cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem.
+// 0050), khối của gói gắn với dòng (detail.blocks, ADR 0068, RecordBlocks.tsx), số đo của thiết bị gắn với dòng
+// (detail.device, ADR 0105, CatalogDevice.tsx), bảng của từng loại đối tượng con (detail.children) kèm nút thêm dòng
+// con và nút nạp từ tệp (ADR 0064), nút sửa dòng (detail.edit, ADR 0054), nút khởi tạo quy trình (detail.actions),
+// tài liệu đính kèm (detail.documents) và đường về các đối tượng cha. Catalog.tsx mở màn hình này sau khi đã kiểm
+// cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem.
 
 import { Alert, Anchor, Box, Breadcrumbs, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
 import { CatalogActions } from "./CatalogActions";
+import { CatalogDevice } from "./CatalogDevice";
 import { CatalogDocuments } from "./CatalogDocuments";
 import { CatalogForm } from "./CatalogForm";
 import { CatalogImport } from "./CatalogImport";
@@ -220,6 +222,9 @@ export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
           value={fieldValue(row, node.detail.text.field)}
           recordKey={row[keyOf(node)]}
         />
+      )}
+      {node.detail?.device && (
+        <CatalogDevice block={node.detail.device} value={fieldValue(row, node.detail.device.field)} />
       )}
       {node.detail?.blocks && (
         <RecordBlocks

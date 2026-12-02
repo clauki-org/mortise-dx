@@ -283,6 +283,17 @@
             "title": { "description": "Tiêu đề của khối", "$ref": "#/$defs/text" },
             "download": { "description": "Tiền tố tên tệp tải về: <tiền tố>-<khóa của dòng>.txt", "$ref": "#/$defs/slug" }
           }
+        },
+        "device": {
+          "description": "Khối số đo mới nhất của một thiết bị gắn với dòng đang xem (ADR 0105). field là trường đã khai trong fields, chứa mã thiết bị mà lõi nhận số đo qua MQTT (chữ thường, số, gạch nối, như tb-01). Thành phần đọc GET /v1/context/entities/urn:ngsi-ld:Device:<mã> bằng token người xem, nên chỉ thấy thiết bị của đơn vị mình. Trường trống thì không có khối; thiết bị chưa gửi số đo thì khối hiện câu empty, không khai thì một câu chung dùng từ thiết bị.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "title"],
+          "properties": {
+            "field": { "$ref": "#/$defs/identifier" },
+            "title": { "description": "Tiêu đề của khối", "$ref": "#/$defs/text" },
+            "empty": { "description": "Câu hiện khi thiết bị chưa gửi số đo hay không thuộc đơn vị người xem, gọi thiết bị theo từ của gói", "$ref": "#/$defs/text" }
+          }
         }
       }
     },

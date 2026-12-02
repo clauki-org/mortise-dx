@@ -285,3 +285,22 @@ describe("khối chữ của màn hình chi tiết (detail.text)", () => {
     ).toEqual(['detail.text dùng trường "missing" chưa khai trong fields']);
   });
 });
+
+describe("khối số đo thiết bị của màn hình chi tiết (detail.device)", () => {
+  const base: CatalogConfig = {
+    title: "Phòng",
+    source: "app_example_rooms",
+    fields: [
+      { name: "code", label: "Mã" },
+      { name: "device", label: "Mã cảm biến" },
+    ],
+    list: { columns: ["code"] },
+  };
+
+  it("trường chứa mã thiết bị phải khai trong fields", () => {
+    expect(configProblems({ ...base, detail: { device: { field: "device", title: "Số đo" } } })).toEqual([]);
+    expect(configProblems({ ...base, detail: { device: { field: "sensor", title: "Số đo" } } })).toEqual([
+      'detail.device dùng trường "sensor" chưa khai trong fields',
+    ]);
+  });
+});

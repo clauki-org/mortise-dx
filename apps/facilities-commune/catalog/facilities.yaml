@@ -194,6 +194,8 @@ detail:
                   - { value: shared, label: Sử dụng chung }
                   - { value: specialized, label: Chuyên dùng }
               - { name: clear_area_m2, label: Diện tích thông thủy (m²), type: number }
+              # Mã thiết bị mà lõi nhận số đo qua MQTT; detail.device dưới đây hiện số đo của nó trên trang phòng.
+              - { name: device, label: Mã cảm biến }
               - { name: created_at, label: Ngày tạo, type: datetime }
             list:
               columns: [code, name, floor, area_type, clear_area_m2]
@@ -224,6 +226,13 @@ detail:
                     min: 0.01
                     max: 99999999.99
                     help: Đo lọt lòng tường, đơn vị m², tối đa hai chữ số thập phân.
+                  # Không bắt buộc: phần lớn phòng không có cảm biến. CSDL từ chối mã sai dạng
+                  # (20261130100000_room_devices.sql).
+                  - name: device
+                    label: Mã cảm biến
+                    type: string
+                    max_length: 64
+                    help: Mã của thiết bị đặt trong phòng, ví dụ room-101; để trống khi phòng không có cảm biến.
                 submit: { label: Thêm, insert: app_facilities_commune_rooms }
                 done: { message: Đã thêm phòng. }
             # Nạp danh sách phòng của tòa từ tệp Excel hay CSV (ADR 0064), cùng trường và luật với "Thêm phòng". Mã
@@ -241,6 +250,12 @@ detail:
                 done: { message: Đã nạp phòng. }
             detail:
               title: name
+              # Số đo mới nhất của cảm biến đặt trong phòng (#90, ADR 0105), đọc qua /v1/context bằng token người xem;
+              # phòng chưa ghi mã cảm biến thì không có khối này.
+              device:
+                field: device
+                title: Số đo cảm biến
+                empty: Cảm biến của phòng chưa gửi số đo nào về hệ thống.
               edit:
                 label: Sửa
                 form:

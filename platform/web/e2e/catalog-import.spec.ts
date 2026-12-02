@@ -17,7 +17,7 @@ import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts"
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
-const HEADER = ["Mã phòng", "Tên phòng", "Tầng", "Loại diện tích", "Diện tích thông thủy (m²)"];
+const HEADER = ["Mã phòng", "Tên phòng", "Tầng", "Loại diện tích", "Diện tích thông thủy (m²)", "Mã cảm biến"];
 
 type Line = [string, string, number | null, string, number | string | null];
 
