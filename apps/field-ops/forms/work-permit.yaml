@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu lập phiếu công tác an toàn điện theo contracts/form.schema.json (ADR 0107); app.yaml trỏ tới tệp này ở mục
+# menu `work-permit`. Gửi bằng vai trò manager (người cấp phiếu); các trường theo QCVN 25:2025/BCT mục 46 và phần 1
+# Phụ lục A. Phiếu đã lập không sửa được: sai thì lập phiếu mới.
+
+title: Lập phiếu công tác
+description: Phiếu đã lập không sửa được. Lập xong, mở phiếu và bấm "Giao phiếu cho người cho phép".
+role: manager
+fields:
+  - { name: code, label: Số phiếu, type: string, required: true, max_length: 50 }
+  - name: site_code
+    label: Địa điểm làm việc
+    type: choice
+    required: true
+    source: { table: app_field_ops_sites, value: code, label: name }
+  - name: device_code
+    label: Thiết bị
+    type: choice
+    required: true
+    source: { table: app_field_ops_devices, value: code, label: code, where: { column: site_code, field: site_code } }
+  - { name: work_content, label: Nội dung công việc, type: string, required: true, multiline: true, max_length: 1000 }
+  - name: scope
+    label: Phạm vi làm việc
+    type: string
+    required: true
+    multiline: true
+    max_length: 1000
+    help: Phần thiết bị được làm và ranh giới với phần còn điện.
+  - name: work_condition
+    label: Điều kiện làm việc
+    type: choice
+    required: true
+    choices:
+      - { value: no_voltage, label: Không có điện }
+      - { value: near_live, label: Gần phần có điện }
+      - { value: live, label: Có điện }
+  - name: safety_measures
+    label: Biện pháp an toàn
+    type: string
+    required: true
+    multiline: true
+    max_length: 2000
+    help: Thiết bị phải cắt điện, vị trí tiếp đất, rào chắn, biển báo.
+  - { name: hazards, label: Cảnh báo nguy hiểm, type: string, multiline: true, max_length: 1000 }
+  - { name: work_unit, label: Đơn vị công tác, type: string, required: true, max_length: 200 }
+  - { name: issuer_name, label: Người cấp phiếu, type: string, required: true, max_length: 200 }
+  - name: allower_name
+    label: Người cho phép
+    type: string
+    required: true
+    max_length: 200
+    help: Phải khác người cấp phiếu.
+  - { name: leader_name, label: Người chỉ huy trực tiếp, type: string, required: true, max_length: 200 }
+  - { name: work_lead_name, label: Người lãnh đạo công việc (nếu có), type: string, max_length: 200 }
+  - { name: supervisor_name, label: Người giám sát an toàn điện (nếu có), type: string, max_length: 200 }
+  - name: members
+    label: Nhân viên đơn vị công tác
+    type: string
+    required: true
+    multiline: true
+    max_length: 2000
+    help: Họ tên mỗi người một dòng.
+  - { name: planned_from, label: Từ ngày, type: date, required: true }
+  - { name: planned_to, label: Đến ngày, type: date, required: true }
+submit:
+  label: Lập phiếu
+  insert: app_field_ops_work_permits
+done:
+  message: Đã lập phiếu công tác.
+  menu: work-permits

@@ -6,7 +6,8 @@
 # của tenant `dmt` ở seed/dien-mat-troi.yaml.
 #
 # Gói vận hành hiện trường cho doanh nghiệp lắp đặt điện mặt trời: khách hàng, điểm lắp đặt trên bản đồ, thiết bị tại
-# điểm, phiếu công việc có ảnh và biên bản, nghiệm thu bốn mắt, hồ sơ sửa chữa tự mở khi sản lượng thấp.
+# điểm, phiếu công việc có ảnh và biên bản, nghiệm thu bốn mắt, hồ sơ sửa chữa tự mở khi sản lượng thấp, phiếu công tác
+# an toàn điện theo QCVN 25:2025/BCT (ADR 0107).
 
 id: field-ops
 name: Vận hành hiện trường
@@ -14,7 +15,8 @@ icon: tool
 version: 0.1.0
 description: >-
   Khách hàng, điểm lắp đặt, thiết bị và phiếu công việc tại hiện trường; nghiệm thu cần người điều phối xác nhận; sản
-  lượng một điểm thấp quá lâu thì người điều phối có việc sửa chữa.
+  lượng một điểm thấp quá lâu thì người điều phối có việc sửa chữa; phiếu công tác an toàn điện có người cho phép và
+  khóa phiếu.
 database:
   schema: app_field_ops
   migrations: schema/migrations
@@ -22,6 +24,7 @@ hasura: hasura
 workflows:
   - bpmn/work-acceptance.bpmn20.xml
   - bpmn/site-repair.bpmn20.xml
+  - bpmn/work-permit.bpmn20.xml
 rules:
   - rules/low-output.yaml
 menu:
@@ -36,6 +39,26 @@ menu:
     config: forms/work-order.yaml
     icon: form
     on_menu: false
+  # Phiếu công tác an toàn điện (ADR 0107): mọi nhân viên xem phiếu và số đo tại nơi làm việc; chỉ người cấp phiếu
+  # (manager) lập phiếu, và theo dõi phiếu mình đã giao ở mục "Phiếu công tác đã giao".
+  - id: work-permits
+    label: Phiếu công tác
+    component: catalog
+    config: catalog/work-permits.yaml
+    icon: list
+  - id: work-permit
+    label: Lập phiếu công tác
+    component: form
+    config: forms/work-permit.yaml
+    icon: form
+    roles: [manager]
+    on_menu: false
+  - id: work-permits-issued
+    label: Phiếu công tác đã giao
+    component: cases
+    config: cases/work-permits.yaml
+    icon: folder
+    roles: [manager]
   - id: sites
     label: Điểm lắp đặt
     component: catalog

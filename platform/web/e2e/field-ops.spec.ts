@@ -5,10 +5,11 @@
 // bằng nút "Cập nhật" (ADR 0054), đính kèm ảnh hiện trường (ADR 0041), trang không cuộn ngang; bản đồ hiện điểm lắp
 // đặt ở lớp của giai đoạn của nó, kèm ghi chú vị trí hư cấu. Chạy bằng tài khoản của tenant `dmt` khi bản cài có (mẫu
 // cài dien-mat-troi, #244), không thì bằng tài khoản xã Thanh Đông, vì bộ cài nạp gói cho mọi tenant. Gói chưa cài
-// (`make app-install APP=field-ops`) thì bài bỏ qua. Bài tự tạo và tự dọn dữ liệu nên không cần dữ liệu demo.
+// (`make app-install APP=field-ops`) thì bài bỏ qua. Bài tự tạo và tự dọn dữ liệu nên không cần dữ liệu demo, trừ
+// phiếu công tác: phiếu đã cấp không xóa được qua API (ADR 0107), nên bài phiếu công tác để lại phiếu của mình.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, uniqueTitle } from "./support.ts";
+import { complete, dropInstance, graphql, openMenuItem, outcome, signIn, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_field_ops";
@@ -137,5 +138,128 @@ test("nhân viên cập nhật phiếu và đính kèm ảnh trên điện tho�
     // Bài đã hỏng thì lỗi gốc là lỗi cần đọc: lỗi dọn khi đó chỉ in ra.
     if (passed) expect(problem, "dọn dữ liệu kiểm thử").toBe("");
     else if (problem) console.warn(`Dọn dữ liệu kiểm thử chưa xong: ${problem}`);
+  }
+});
+
+// Phiếu công tác an toàn điện (ADR 0107). Phiếu đã cấp không xóa được qua API, nên bài dùng một điểm và thiết bị cố
+// định E2E-PCT, tạo một lần rồi giữ lại; mỗi lần chạy thêm một phiếu có số riêng.
+const PERMIT_SITE = "E2E-PCT";
+
+async function permitSite(request: APIRequestContext, admin: string) {
+  const found = await graphql<{ rows: { code: string }[] }>(
+    request,
+    admin,
+    `query($code: String!) { rows: ${PREFIX}_sites(where: {code: {_eq: $code}}) { code } }`,
+    { code: PERMIT_SITE },
+    ADMIN,
+  );
+  if (found.rows.length > 0) return;
+  await graphql(
+    request,
+    admin,
+    `mutation($code: String!) {
+      insert_${PREFIX}_customers_one(object: {code: $code, name: "Khách thử phiếu công tác"}) { code }
+      insert_${PREFIX}_sites_one(object: {code: $code, customer_code: $code, name: "Điểm thử phiếu công tác",
+        status: "operating"}) { code }
+      insert_${PREFIX}_devices_one(object: {site_code: $code, code: "CT", kind: "meter",
+        device_name: "e2e-pct-meter"}) { code } }`,
+    { code: PERMIT_SITE },
+    ADMIN,
+  );
+}
+
+/** Việc của một bước trong hồ sơ phiếu công tác mà tài khoản thấy trên bảng việc. */
+async function permitTask(request: APIRequestContext, username: string, permitId: string, step: string) {
+  const response = await request.get("/v1/workflow/tasks", {
+    headers: { Authorization: `Bearer ${await token(request, username)}` },
+  });
+  expect(response.ok(), `GET /v1/workflow/tasks với ${username}`).toBeTruthy();
+  const tasks: { id: string; step: string; process: string; processInstanceId: string; variables: object }[] =
+    await response.json();
+  return tasks.find(
+    (task) =>
+      task.process === "work-permit" &&
+      task.step === step &&
+      (task.variables as { permitId?: string }).permitId === permitId,
+  );
+}
+
+test("người cấp phiếu giao phiếu công tác, người cho phép cho vào làm, phiếu được khóa và niêm phong", async ({
+  browser,
+  page,
+  request,
+}) => {
+  const suffix = await accountSuffix(request);
+  const admin = `admin.${suffix}`;
+  const user = `user.${suffix}`;
+  const manager = `manager.${suffix}`;
+  test.skip(!(await installed(request, user)), "gói field-ops chưa cài trên bản cài này");
+
+  await permitSite(request, admin);
+  const code = uniqueTitle("PCT-e2e").replaceAll(" ", "-");
+  const work = `Kiểm tra công tơ ${code}`;
+  const issued = await graphql<{ row: { id: string } }>(
+    request,
+    manager,
+    `mutation($code: String!, $site: String!, $work: String!) { row: insert_${PREFIX}_work_permits_one(object: {
+      code: $code, site_code: $site, device_code: "CT", work_content: $work, scope: "Hộp công tơ",
+      work_condition: "near_live", safety_measures: "Cắt áp tô mát sau công tơ, treo biển", work_unit: "Tổ thử",
+      issuer_name: "Người cấp thử", allower_name: "Người cho phép thử", leader_name: "Người chỉ huy thử",
+      members: "Người thử", planned_from: "2026-12-15", planned_to: "2026-12-15"}) { id } }`,
+    { code, site: PERMIT_SITE, work },
+    "manager",
+  );
+  const permitId = issued.row.id;
+  let instance = "";
+  try {
+    await page.goto("/");
+    await signIn(page, manager);
+    await openMenuItem(page, "Phiếu công tác");
+    await page.getByRole("textbox", { name: "Tìm" }).fill(code);
+    await page.getByRole("button", { name: "Tìm" }).click();
+    await page.getByRole("link", { name: code }).click();
+    await expect(page.getByRole("heading", { level: 1, name: code })).toBeVisible();
+    // Thiết bị thử không gửi số đo: khối số đo hiện câu của gói, không lộ số đo của đơn vị khác.
+    await expect(page.getByText("Thiết bị tại nơi làm việc chưa gửi số đo.", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Giao phiếu cho người cho phép" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Gửi" }).click();
+    await expect(page.getByText("Đã gửi: Giao phiếu cho người cho phép")).toBeVisible();
+
+    const allow = await permitTask(request, user, permitId, "allow");
+    expect(allow, "bước cho phép tới bảng việc của nhân viên").toBeTruthy();
+    instance = allow?.processInstanceId ?? "";
+    expect(await complete(request, manager, allow?.id ?? "", { allowed: true, allow_note: "x" }), "bốn mắt").toBe(403);
+
+    // Người cho phép làm trên giao diện, phiên trình duyệt riêng.
+    const { baseURL, locale } = test.info().project.use;
+    const allower = await (await browser.newContext({ baseURL, locale })).newPage();
+    await allower.goto("/");
+    await signIn(allower, user);
+    // Chờ trang chủ vẽ xong để lượt đăng nhập kết thúc trước khi đổi địa chỉ, như tasks.spec.ts.
+    await expect(allower.getByRole("heading", { level: 1, name: "Trang chủ" })).toBeVisible();
+    await allower.goto(`/tasks/${allow?.id}`);
+    await expect(allower.getByRole("heading", { level: 1, name: work })).toBeVisible();
+    await allower.getByLabel(/Biện pháp an toàn đã làm/).fill("Đã cắt áp tô mát, treo biển");
+    await allower.getByRole("button", { name: "Cho phép vào làm việc" }).click();
+    await expect(allower).toHaveURL(/\/tasks$/);
+    await allower.context().close();
+
+    for (const [step, variables] of [
+      ["receive", { received: true, receive_note: "Đã nhận" }],
+      ["finish", { withdrawn: true, finish_note: "Đã rút hết người" }],
+      ["lock", { locked: true, lock_note: "Đã kiểm tra" }],
+    ] as const) {
+      const task = await permitTask(request, user, permitId, step);
+      expect(await complete(request, user, task?.id ?? "", variables), `bước ${step}`).toBe(204);
+    }
+    const review = await permitTask(request, manager, permitId, "review");
+    expect(await complete(request, manager, review?.id ?? "", { reviewed: true }), "bước review").toBe(204);
+    const status = await outcome(request, manager, instance);
+    expect(status).toMatchObject({ ended: true, outcome: "closed" });
+    expect((status as { seal?: { hash?: string } }).seal?.hash, "hồ sơ đã khóa có băm niêm phong").toBeTruthy();
+    instance = "";
+  } finally {
+    // Hồ sơ dừng giữa chừng thì xóa ở Flowable để bảng việc demo không tích việc; phiếu ở lại vì không xóa được.
+    if (instance) await dropInstance(request, instance);
   }
 });

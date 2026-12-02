@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Trang theo dõi phiếu công tác đã giao theo contracts/cases.schema.json (ADR 0107); app.yaml trỏ tới tệp này ở mục
+# menu `work-permits-issued`. Người cấp phiếu thấy phiếu đang ở bước nào (cho phép, tiếp nhận, kết thúc, khóa phiếu)
+# và dấu niêm phong khi hồ sơ kết thúc (ADR 0053). Tên hồ sơ và các dòng lấy từ workflows/work-permit.yaml.
+
+title: Phiếu công tác đã giao
+description: Phiếu bạn đã giao cho người cho phép, đang ở bước nào và đã khóa chưa.
+processes: [work-permit]

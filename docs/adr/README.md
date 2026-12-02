@@ -127,6 +127,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0103](0103-report-templates.md) | Mẫu văn bản báo cáo do gói khai, số đọc bằng token người xuất, PDF dựng trên trình duyệt | Chấp nhận |
 | [0104](0104-simulator-demo-controls.md) | Bộ giả lập có nhịp ngày đêm và nút điều khiển trên web cho bản demo | Chấp nhận |
 | [0105](0105-devices-screen.md) | Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng | Chấp nhận |
+| [0107](0107-electrical-work-permits.md) | Phiếu công tác an toàn điện: phần cấp phiếu là dòng không sửa được, các phần sau là bước của hồ sơ niêm phong | Chấp nhận |
 
 ## Quyết định còn mở
 

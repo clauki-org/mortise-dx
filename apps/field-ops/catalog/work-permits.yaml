@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Danh mục phiếu công tác an toàn điện theo contracts/catalog.schema.json (ADR 0107); app.yaml trỏ tới tệp này ở mục
+# menu `work-permits` và `make check-fast` kiểm. Phiếu lập bằng biểu mẫu forms/work-permit.yaml, không sửa được sau khi
+# cấp (hasura/ không cho ai sửa, xóa). Người cấp phiếu bấm "Giao phiếu cho người cho phép" để lập hồ sơ
+# bpmn/work-permit.bpmn20.xml; các bước sau (cho phép, tiếp nhận, kết thúc, khóa phiếu) nằm ở bảng việc. Khối số đo
+# trên chi tiết đọc thiết bị ở cột reading_device do view work_permit_list tính (ADR 0105): người cho phép đối chiếu
+# trước khi cho vào làm.
+
+title: Phiếu công tác
+source: app_field_ops_work_permit_list
+fields:
+  - { name: code, label: Số phiếu }
+  - { name: site_code, label: Mã điểm }
+  - { name: site_name, label: Địa điểm làm việc }
+  - { name: device_code, label: Thiết bị }
+  - { name: work_content, label: Nội dung công việc }
+  - { name: scope, label: Phạm vi làm việc }
+  - name: work_condition
+    label: Điều kiện làm việc
+    choices:
+      - { value: no_voltage, label: Không có điện, tone: ok }
+      - { value: near_live, label: Gần phần có điện, tone: warn }
+      - { value: live, label: Có điện, tone: bad }
+  - { name: safety_measures, label: Biện pháp an toàn }
+  - { name: hazards, label: Cảnh báo nguy hiểm }
+  - { name: work_unit, label: Đơn vị công tác }
+  - { name: issuer_name, label: Người cấp phiếu }
+  - { name: allower_name, label: Người cho phép }
+  - { name: leader_name, label: Người chỉ huy trực tiếp }
+  - { name: work_lead_name, label: Người lãnh đạo công việc }
+  - { name: supervisor_name, label: Người giám sát an toàn điện }
+  - { name: members, label: Nhân viên đơn vị công tác }
+  - { name: planned_from, label: Từ ngày, type: date }
+  - { name: planned_to, label: Đến ngày, type: date }
+  - { name: reading_device, label: Thiết bị có số đo }
+  - { name: created_at, label: Lúc cấp, type: datetime }
+list:
+  columns: [code, site_code, device_code, work_condition, leader_name, planned_from]
+  search: [code, site_code, device_code, leader_name, allower_name]
+  filters: [work_condition]
+  sort: { field: created_at, direction: desc }
+  actions: [{ form: work-permit, label: Lập phiếu công tác }]
+detail:
+  title: code
+  device:
+    field: reading_device
+    title: Số đo mới nhất tại nơi làm việc, để đối chiếu
+    empty: Thiết bị tại nơi làm việc chưa gửi số đo. Kiểm tra cắt điện tại chỗ như thường lệ.
+  # Người bấm là người lập hồ sơ: bước cho phép và bước khóa phiếu không giao được cho chính người đó (bốn mắt).
+  actions:
+    - id: issue
+      label: Giao phiếu cho người cho phép
+      process: work-permit
+      variables:
+        title: work_content
+        permitId: id
+        permitCode: code
+        siteName: site_name
+        deviceCode: device_code
+        workContent: work_content
+        scope: scope
+        safetyMeasures: safety_measures
+        issuerName: issuer_name
+        allowerName: allower_name
+        leaderName: leader_name
+        readingDevice: reading_device
