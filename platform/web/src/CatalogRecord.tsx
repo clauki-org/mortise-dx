@@ -6,7 +6,8 @@
 // (detail.device, ADR 0105, CatalogDevice.tsx), bảng của từng loại đối tượng con (detail.children) kèm nút thêm dòng
 // con và nút nạp từ tệp (ADR 0064), nút sửa dòng (detail.edit, ADR 0054), nút khởi tạo quy trình (detail.actions),
 // tài liệu đính kèm (detail.documents) và đường về các đối tượng cha. Catalog.tsx mở màn hình này sau khi đã kiểm
-// cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem.
+// cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem. Màn hình một việc vẽ lại phần
+// chỉ đọc của chi tiết (embedded) để người làm bước thấy bản ghi mà không phải rời việc (TaskRecord.tsx, ADR 0111).
 
 import { Alert, Anchor, Box, Breadcrumbs, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
@@ -107,9 +108,14 @@ type Props = {
   steps: Step[];
   app: string;
   item: string;
+  /**
+   * Vẽ trong màn hình khác, ví dụ màn hình một việc (step.record.show, ADR 0111): không có tiêu đề trang, nút quy trình,
+   * nút sửa, khối và bảng con, chỉ trường, chữ dài, số đo thiết bị, tài liệu và liên kết tới trang đầy đủ của dòng.
+   */
+  embedded?: boolean;
 };
 
-export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
+export function CatalogRecord({ config, basePath, steps, app, item, embedded = false }: Props) {
   const current = steps[steps.length - 1];
   if (!current) throw new Error("CatalogRecord cần ít nhất một chặng");
   const custom = useCustomFields(current.node.source);
@@ -160,38 +166,49 @@ export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
 
   return (
     <Stack>
-      <PageHeader
-        before={
-          <Breadcrumbs>
-            <Anchor component={Link} to={basePath}>
-              {config.title}
-            </Anchor>
-            {steps.slice(0, -1).map((step, index) => (
-              <Anchor key={step.path} component={Link} to={`${basePath}/${step.path}`}>
-                {titleOf(step, rows[index] ?? {})}
+      {embedded ? (
+        <Group justify="space-between" align="baseline" gap="xs">
+          <Title order={2} size="h5">
+            {label}: {titleOf(current, row)}
+          </Title>
+          <Anchor component={Link} to={here} size="sm">
+            Mở trang đầy đủ
+          </Anchor>
+        </Group>
+      ) : (
+        <PageHeader
+          before={
+            <Breadcrumbs>
+              <Anchor component={Link} to={basePath}>
+                {config.title}
               </Anchor>
-            ))}
-          </Breadcrumbs>
-        }
-        title={titleOf(current, row)}
-        action={
-          <Group align="flex-start">
-            <CatalogActions node={node} row={row} />
-            {node.detail?.edit && (
-              <CatalogForm
-                label={node.detail.edit.label}
-                form={node.detail.edit.form}
-                target={{ kind: "update", key: keyOf(node), keyValue: row[keyOf(node)] }}
-                onSaved={() => reload({ requestPolicy: "network-only" })}
-                // Nút đầu của màn hình chi tiết là nút chính (ADR 0047): không có nút quy trình nào thì là nút sửa.
-                primary={(node.detail?.actions ?? []).length === 0}
-              />
-            )}
-          </Group>
-        }
-      />
+              {steps.slice(0, -1).map((step, index) => (
+                <Anchor key={step.path} component={Link} to={`${basePath}/${step.path}`}>
+                  {titleOf(step, rows[index] ?? {})}
+                </Anchor>
+              ))}
+            </Breadcrumbs>
+          }
+          title={titleOf(current, row)}
+          action={
+            <Group align="flex-start">
+              <CatalogActions node={node} row={row} />
+              {node.detail?.edit && (
+                <CatalogForm
+                  label={node.detail.edit.label}
+                  form={node.detail.edit.form}
+                  target={{ kind: "update", key: keyOf(node), keyValue: row[keyOf(node)] }}
+                  onSaved={() => reload({ requestPolicy: "network-only" })}
+                  // Nút đầu của màn hình chi tiết là nút chính (ADR 0047): không có nút quy trình nào thì là nút sửa.
+                  primary={(node.detail?.actions ?? []).length === 0}
+                />
+              )}
+            </Group>
+          }
+        />
+      )}
       {/* Mỗi trường một ô (ADR 0050): danh sách định nghĩa để trình đọc màn hình đọc nhãn rồi giá trị như bảng dọc cũ. */}
-      <SimpleGrid component="dl" cols={{ base: 1, sm: 2, lg: 3 }} spacing="sm" m={0}>
+      <SimpleGrid component="dl" cols={embedded ? { base: 1, sm: 2 } : { base: 1, sm: 2, lg: 3 }} spacing="sm" m={0}>
         {/* Trường của detail.text hiện riêng bên dưới, nguyên các dòng; trong ô lưới nó mất xuống dòng. */}
         {node.fields
           .filter((field) => field.name !== node.detail?.text?.field)
@@ -226,14 +243,14 @@ export function CatalogRecord({ config, basePath, steps, app, item }: Props) {
       {node.detail?.device && (
         <CatalogDevice block={node.detail.device} value={fieldValue(row, node.detail.device.field)} />
       )}
-      {node.detail?.blocks && (
+      {!embedded && node.detail?.blocks && (
         <RecordBlocks
           blocks={node.detail.blocks}
           record={{ app, item, source: node.source, key: keyOf(node), id: row[keyOf(node)], row }}
         />
       )}
       {node.detail?.documents && <CatalogDocuments config={node.detail.documents} recordKey={row[keyOf(node)]} />}
-      {(node.detail?.children ?? []).map((child) => (
+      {(embedded ? [] : (node.detail?.children ?? [])).map((child) => (
         <Children
           key={child.id}
           child={child}

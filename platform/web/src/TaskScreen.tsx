@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Màn hình xử lý một việc: thông tin hồ sơ (gồm các biến mà bước khai ở details), biểu mẫu và các nút quyết định
-// theo khai báo của bước (platform_workflow_steps, ghép với task theo process và step). Thông tin hồ sơ đứng trước
+// theo khai báo của bước (platform_workflow_steps, ghép với task theo process và step), cùng bản ghi của gói gắn với
+// việc (step.record, TaskRecord.tsx, ADR 0111). Thông tin hồ sơ và bản ghi đứng trước
 // biểu mẫu: bên trái trên màn hình rộng, bên trên trên màn hình hẹp. Bấm nút thì dữ liệu biểu mẫu cùng biến của nút
 // được gửi khi hoàn thành task; workflow-api từ chối (ví dụ quy tắc bốn mắt) thì hiện lý do của nó.
 
@@ -21,6 +22,7 @@ import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { caseContext, detailRows, recordTitle, stepOf, stepUi, useSteps } from "./steps";
 import { DelegatedBadge, DueBadge } from "./TaskList";
+import { TaskRecord } from "./TaskRecord";
 import { completeTask, fetchTasks, type StepConfig, type Task } from "./workflow";
 
 // Biến lõi tự đặt (docs/api.md); không phải thông tin hồ sơ nên không hiện. initiatorName hiện thành "Người gửi".
@@ -217,12 +219,15 @@ export function TaskScreen() {
       />
       <Grid gap="md">
         <Grid.Col span={{ base: 12, md: 5 }}>
-          <Paper withBorder radius="md" p="md">
-            <Title order={2} size="h5" mb="xs">
-              Thông tin hồ sơ
-            </Title>
-            <Details task={task} step={step} />
-          </Paper>
+          <Stack>
+            <Paper withBorder radius="md" p="md">
+              <Title order={2} size="h5" mb="xs">
+                Thông tin hồ sơ
+              </Title>
+              <Details task={task} step={step} />
+            </Paper>
+            <TaskRecord task={task} step={step} />
+          </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 7 }}>
           <Paper withBorder radius="md" p="md">

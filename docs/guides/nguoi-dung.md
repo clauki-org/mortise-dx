@@ -72,6 +72,10 @@ Bấm một việc để mở màn hình xử lý: thông tin hồ sơ (người
 khai, ví dụ "Duyệt", "Trả lại" kèm ô "Ý kiến". Người lập hồ sơ không tự duyệt được hồ sơ của mình (quy tắc bốn mắt);
 người duyệt phải đăng nhập có OTP.
 
+Bước gắn với một bản ghi của ứng dụng có liên kết mở bản ghi đó. Ở một số bước, chi tiết bản ghi hiện ngay dưới
+thông tin hồ sơ, ví dụ phiếu công tác cùng số đo mới nhất của thiết bị tại nơi làm việc ở bước cho phép, hay văn bản
+đến cùng bản quét ở bước bút phê; "Mở trang đầy đủ" mở trang của bản ghi.
+
 ![Việc của tôi của `manager.a`: việc đang chờ, bộ lọc theo hạn](../assets/screens/viec-cua-toi.png)
 
 ![Màn hình xử lý một việc: thông tin hồ sơ, ô "Ý kiến" và các nút của bước](../assets/screens/xu-ly-viec.png)

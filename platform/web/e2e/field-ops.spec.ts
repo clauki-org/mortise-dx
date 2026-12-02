@@ -239,6 +239,10 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     await expect(allower.getByRole("heading", { level: 1, name: "Trang chủ" })).toBeVisible();
     await allower.goto(`/tasks/${allow?.id}`);
     await expect(allower.getByRole("heading", { level: 1, name: work })).toBeVisible();
+    // Chi tiết phiếu và khối số đo hiện ngay trên màn hình việc (record.show, ADR 0111), không phải mở trang khác.
+    const permit = allower.getByRole("region", { name: "Phiếu công tác" });
+    await expect(permit.getByRole("heading", { level: 2, name: `Phiếu công tác: ${code}` })).toBeVisible();
+    await expect(permit.getByText("Thiết bị tại nơi làm việc chưa gửi số đo.", { exact: false })).toBeVisible();
     await allower.getByLabel(/Biện pháp an toàn đã làm/).fill("Đã cắt áp tô mát, treo biển");
     await allower.getByRole("button", { name: "Cho phép vào làm việc" }).click();
     await expect(allower).toHaveURL(/\/tasks$/);

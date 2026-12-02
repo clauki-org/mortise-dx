@@ -62,13 +62,17 @@
           "items": { "$ref": "#/$defs/action" }
         },
         "record": {
-          "description": "Nút mở hồ sơ: mục menu của gói hiển thị hồ sơ, và biến của quy trình chứa mã hồ sơ",
+          "description": "Bản ghi của gói gắn với việc (ADR 0111): mục danh mục (component catalog) của chính gói và biến của quy trình chứa khóa của dòng. Màn hình việc có liên kết tới chi tiết dòng; `make check-fast` kiểm mục có trong menu của gói và là danh mục.",
           "type": "object",
           "additionalProperties": false,
           "required": ["menu", "variable"],
           "properties": {
             "menu": { "$ref": "#/$defs/slug" },
-            "variable": { "$ref": "#/$defs/variable" }
+            "variable": { "$ref": "#/$defs/variable" },
+            "show": {
+              "description": "true thì phần chỉ đọc của chi tiết dòng (trường, chữ dài, số đo thiết bị, tài liệu) hiện ngay trên màn hình việc, đọc bằng quyền của người làm bước; bỏ trống là chỉ có liên kết",
+              "type": "boolean"
+            }
           }
         },
         "sources": {

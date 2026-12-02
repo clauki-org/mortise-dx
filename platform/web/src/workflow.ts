@@ -75,7 +75,11 @@ export type StepConfig = {
   form?: Record<string, unknown>;
   ui?: Record<string, unknown>;
   actions: { id: string; label: string; variables: Record<string, unknown> }[];
-  record?: { menu: string; variable: string };
+  /**
+   * Bản ghi của gói gắn với việc: mục danh mục và biến chứa khóa của dòng. show thì chi tiết dòng hiện ngay trên màn
+   * hình việc, không thì chỉ có liên kết (ADR 0111).
+   */
+  record?: { menu: string; variable: string; show?: boolean };
   /** Trường của biểu mẫu chọn từ một bảng của gói, chỉ các dòng của chính hồ sơ (cột case bằng mã hồ sơ) */
   sources?: Record<string, StepSource>;
 };
