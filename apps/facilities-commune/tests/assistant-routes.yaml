@@ -6,11 +6,12 @@
 # sách đường chấp nhận được với câu mơ hồ; `routed_by` vắng là `intent`. `send` là thứ người hỏi đã bấm: `route` (nút
 # đổi đường) hay `pin` (nút hỏi lại K1, ADR 0084 luật A3). Câu có `intent` thì `make test` kiểm đường theo `kind` và,
 # khi có `decision`, quyết định của phần dữ liệu như bộ câu theo vai trò; `value`, `rows` là số đúng của phần dữ liệu.
-# Mọi câu ở đây đều được `make assistant-eval-intents` hỏi thật. `data_item` là mục chỉ hỏi dữ liệu, nơi lệnh đo gửi
-# câu `live` của bộ câu theo vai trò (POST /v1/assistant/data-questions); câu có `route` ở đó gửi tới `item`.
+# Mọi câu ở đây đều được `make assistant-eval-intents` hỏi thật. `data_item` là mục nhận câu `live` của bộ câu theo
+# vai trò qua POST /v1/assistant/data-questions; câu có `route` ở đó gửi tới `item`. Gói chỉ có một mục `ask` khai cả
+# văn bản lẫn dữ liệu (ADR 0099), nên hai khóa cùng giá trị.
 
 item: ask
-data_item: ask-data
+data_item: ask
 questions:
   # Thuần văn bản: hỏi quy định, không hỏi số của đơn vị.
   - id: docs-publish-threshold

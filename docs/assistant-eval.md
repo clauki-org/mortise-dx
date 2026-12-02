@@ -236,8 +236,8 @@ make assistant-eval-intents REPEAT=2 DELAY=8                 # lặp cả bộ h
 
 Script đăng nhập tài khoản demo của từng vai trò (client `mortise-test`, `DEMO_USER_PASSWORD`; người duyệt thêm mã OTP
 từ `DEMO_OTP_SECRET` như `scripts/otp.py`), giữ token tới gần hết hạn rồi làm mới. Câu của bộ theo vai trò gửi tới
-`/v1/assistant/data-questions` (mục `ask-data`), câu có `route` và bộ câu chọn đường gửi tới
-`/v1/assistant/routed-questions` (mục `ask`). Câu hỏi tiếp gửi các câu trong `follows` trước, cùng một
+`/v1/assistant/data-questions`, câu có `route` và bộ câu chọn đường gửi tới `/v1/assistant/routed-questions`, cả hai ở
+mục `ask`. Câu hỏi tiếp gửi các câu trong `follows` trước, cùng một
 `conversation_id`. Phản hồi đầu tiên không có `decision`, hay chọn đường `fallback`, thì lệnh dừng: trợ lý không chạy
 theo ý định. Cổng cho mỗi token 20 lần gọi trợ lý mỗi phút; `DELAY` mặc định 3 giây giữ dưới mức đó.
 

@@ -306,7 +306,7 @@ def test_failed_package_draft_keeps_the_turns_so_far(monkeypatch):
 def test_intent_question_stores_intent_codes_and_decision_not_rows(monkeypatch):
     connection = FakeConnection()
     monkeypatch.setattr(journal, "_connect", lambda: connection)
-    request = DataQuestion(question="Liệt kê tất cả cơ sở", app="facilities-commune", item="ask-data")
+    request = DataQuestion(question="Liệt kê tất cả cơ sở", app="facilities-commune", item="ask")
     refused = DataAnswer(outcome="refused", reason="K2", query="", tables=[], refused_by="rules")
     progress = IntentProgress(
         intent={"entity": "facilities", "rowset": "whole_unit"}, codes=["R1"], decision="K2"
