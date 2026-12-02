@@ -252,7 +252,10 @@ detail:
               title: name
               # Số đo mới nhất của cảm biến đặt trong phòng (#90, ADR 0105), đọc qua /v1/context bằng token người xem;
               # phòng chưa ghi mã cảm biến thì không có khối này.
-              device: { field: device, title: Số đo cảm biến }
+              device:
+                field: device
+                title: Số đo cảm biến
+                empty: Cảm biến của phòng chưa gửi số đo nào về hệ thống.
               edit:
                 label: Sửa
                 form:

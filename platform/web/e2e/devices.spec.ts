@@ -20,7 +20,8 @@ type Entity = { id: string } & Record<string, unknown>;
 // Số lẻ ngẫu nhiên, khác số đo mà bộ giả lập tự sinh và khác lần chạy trước, để bài chỉ qua khi chính lượt gửi này
 // tới màn hình.
 const marker = (low: number, span: number) => low + Math.floor(Math.random() * span) + 0.25;
-const OURS = { tenant: "xa-a", device: "meter-01", reading: "energy", value: marker(1000, 900) };
+// Thiết bị chỉ xã A có (devices/simulator/devices.yaml): màn hình của xã B không được có dòng nào của nó.
+const OURS = { tenant: "xa-a", device: "server-room-01", reading: "temperature", value: marker(100, 900) };
 // Cùng tên thiết bị với một thiết bị của xã A (archive-01): màn hình phải tách theo tenant, không theo tên.
 const THEIRS = { tenant: "xa-b", device: "archive-01", reading: "humidity", value: marker(10, 80) };
 

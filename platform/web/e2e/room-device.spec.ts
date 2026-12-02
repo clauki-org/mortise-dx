@@ -5,7 +5,7 @@
 // gắn kho lưu trữ K01 của xã Thanh Đông với archive-01 và phòng P101 với room-101. Bộ giả lập gửi một số độ ẩm riêng
 // của bài cho archive-01 của xã A và một số khác cho archive-01 cùng tên của xã B: trang K01 của xã A phải hiện số của
 // xã A, không hiện số của xã B; trang P101 hiện số đo có người trong phòng của room-101. Một phòng của xã B ghi mã
-// room-101, thiết bị chỉ xã A có: trang đó báo chưa có số đo, không lộ số của xã A. Phòng không ghi mã cảm biến thì
+// server-room-01, thiết bị chỉ xã A có: trang đó báo chưa có số đo, không lộ số của xã A. Phòng không ghi mã cảm biến thì
 // không có khối. Cần gói facilities-commune và dữ liệu demo (make seed-demo); `make simulate` đang chạy thì ghi đè số
 // đo của bài, nên tắt nó trước.
 
@@ -23,6 +23,8 @@ const BLOCK = "Số đo cảm biến";
 const marker = (low: number) => low + Math.floor(Math.random() * 20) + 0.25;
 const OURS = marker(10);
 const THEIRS = marker(50);
+// Số của server-room-01, thiết bị chỉ xã A có; trang phòng của xã B ghi mã này không được hiện số đó.
+const ONLY_A = marker(70);
 
 function simulate() {
   execFileSync(
@@ -36,18 +38,20 @@ function simulate() {
       `xa-a/archive-01:humidity=${OURS}`,
       "--set",
       `xa-b/archive-01:humidity=${THEIRS}`,
+      "--set",
+      `xa-a/server-room-01:temperature=${ONLY_A}`,
     ],
     { cwd: repoRoot, stdio: "ignore" },
   );
 }
 
-async function humidity(request: APIRequestContext, username: string): Promise<unknown> {
-  const response = await request.get(`/v1/context/entities/${encodeURIComponent("urn:ngsi-ld:Device:archive-01")}`, {
+async function reading(request: APIRequestContext, username: string, device: string, name: string): Promise<unknown> {
+  const response = await request.get(`/v1/context/entities/${encodeURIComponent(`urn:ngsi-ld:Device:${device}`)}`, {
     headers: { Authorization: `Bearer ${await token(request, username)}` },
   });
-  expect(response.ok(), `đọc archive-01 của ${username}`).toBeTruthy();
-  const entity: { humidity?: { value?: unknown } } = await response.json();
-  return entity.humidity?.value;
+  expect(response.ok(), `đọc ${device} của ${username}`).toBeTruthy();
+  const entity: Record<string, { value?: unknown } | undefined> = await response.json();
+  return entity[name]?.value;
 }
 
 /** Mở một phòng từ danh mục cơ sở: cơ sở → tòa → phòng, như cán bộ bấm. */
@@ -99,8 +103,8 @@ test("trang phòng hiện số đo cảm biến của đúng xã; phòng không 
 }) => {
   simulate();
   // iot-bridge ghi vào Scorpio sau khi nhận tin: chờ context-api trả đúng số của lượt gửi rồi mới mở trang.
-  await expect.poll(() => humidity(request, "user.a"), { timeout: 30_000 }).toBe(OURS);
-  await expect.poll(() => humidity(request, "user.b"), { timeout: 30_000 }).toBe(THEIRS);
+  await expect.poll(() => reading(request, "user.a", "archive-01", "humidity"), { timeout: 30_000 }).toBe(OURS);
+  await expect.poll(() => reading(request, "user.b", "archive-01", "humidity"), { timeout: 30_000 }).toBe(THEIRS);
 
   await page.goto("/");
   await signIn(page, "user.a");
@@ -128,12 +132,17 @@ test("phòng của xã B ghi mã cảm biến chỉ xã A có thì trang báo ch
   request,
 }) => {
   const id = await roomId(request, "admin.b", "TS-B1", "NLV", "P103");
-  await setDevice(request, "admin.b", id, "room-101");
+  simulate();
+  await expect
+    .poll(() => reading(request, "user.a", "server-room-01", "temperature"), { timeout: 30_000 })
+    .toBe(ONLY_A);
+  await setDevice(request, "admin.b", id, "server-room-01");
   try {
     await page.goto("/");
     await signIn(page, "user.b");
     await openRoom(page, "TS-B1", "NLV", "P103", "Phòng làm việc 103");
-    await expect(block(page)).toContainText("Cảm biến room-101 chưa gửi số đo nào về hệ thống.");
+    await expect(block(page)).toContainText("Cảm biến của phòng chưa gửi số đo nào về hệ thống.");
+    await expect(block(page)).not.toContainText(vi.format(ONLY_A));
     await expect(block(page).getByRole("table")).toHaveCount(0);
   } finally {
     await setDevice(request, "admin.b", id, null);

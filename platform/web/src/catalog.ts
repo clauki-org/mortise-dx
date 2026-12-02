@@ -66,7 +66,7 @@ export type Edit = { label: string; form: FormConfig };
 export type TextBlock = { field: string; title: string; download: string };
 
 /** Số đo mới nhất của thiết bị có mã nằm trong một trường của dòng (ADR 0105). */
-export type DeviceBlock = { field: string; title: string };
+export type DeviceBlock = { field: string; title: string; empty?: string };
 
 /** Nút thêm dòng con: biểu mẫu có submit.insert trỏ tới bảng của loại con; cột via nhận khóa của dòng cha. */
 export type Add = { label: string; parent?: string; form: FormConfig };

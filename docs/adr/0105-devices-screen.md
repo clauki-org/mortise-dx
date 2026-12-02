@@ -47,13 +47,15 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
   cổng liên tục khi trang để mở.
 - **Đơn vị chưa có thiết bị nào** thì trang báo "Bạn chưa có thiết bị cảm biến nào trong hệ thống." bằng lời của người
   dùng thường: mục có ở mọi bản cài, kể cả org không lắp cảm biến.
-- **Khối số đo trên chi tiết một dòng: `detail.device: {field, title}`** trong cấu hình danh mục
+- **Khối số đo trên chi tiết một dòng: `detail.device: {field, title, empty}`** trong cấu hình danh mục
   (contracts/catalog.schema.json). `field` là trường đã khai trong `fields`, chứa mã thiết bị theo luật tên của tài
   khoản thiết bị (chữ thường, số, gạch nối, tối đa 64 ký tự). Component đọc
   `GET /v1/context/entities/urn:ngsi-ld:Device:<mã>` bằng token người xem và vẽ bằng cùng bảng của màn hình "Thiết bị",
   tự tải lại mỗi 30 giây. Trường trống thì không có khối. context-api trả 404 khi tenant của token không có thiết bị
   đó, kể cả khi mã thuộc đơn vị khác, nên khối báo "chưa gửi số đo" và không lộ số đo của đơn vị khác; lỗi khác báo
-  lỗi kèm nút thử lại.
+  lỗi kèm nút thử lại. Component không chứa từ của gói: tiêu đề và câu khi chưa có số đo (`empty`, tùy chọn) đến từ
+  cấu hình, chữ còn lại chỉ dùng từ "thiết bị" của lõi, vì gói có thể gọi thiết bị của mình là cảm biến, đồng hồ hay tên
+  khác.
 - **Gói cơ sở vật chất xã** thêm cột `device` cho bảng phòng (CSDL từ chối mã sai dạng), cho cán bộ phụ trách ghi mã
   trong biểu mẫu thêm, sửa, nạp phòng, và khai `detail.device` ở cấp phòng. Dữ liệu demo gắn kho lưu trữ K01 của xã
   Thanh Đông với `archive-01` và phòng P101 với `room-101`.

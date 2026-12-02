@@ -218,7 +218,7 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem. Câu mẫu không cần mô hình.
 - **Hỏi dữ liệu bằng câu gõ tự do:** cần mô hình. Khi bản cài bật hỏi theo ý định (`ASSISTANT_DATA_MODE=intents`,
-  [ADR 0105](../adr/0084-data-assistant-intents.md)), câu trả lời mở đầu bằng dòng "Phạm vi: …" nói số đó tính trên
+  [ADR 0084](../adr/0084-data-assistant-intents.md)), câu trả lời mở đầu bằng dòng "Phạm vi: …" nói số đó tính trên
   phần nào, ví dụ chỉ các cơ sở giao cho bạn hay cả xã. Hỏi dữ liệu ngoài quyền của tài khoản, ví dụ cán bộ xã Thanh
   Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không chạy câu này" với lời "Câu hỏi cần dữ liệu
   ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không. Trợ lý chưa
