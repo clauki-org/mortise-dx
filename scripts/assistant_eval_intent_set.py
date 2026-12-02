@@ -85,9 +85,39 @@ def _expect(raw: dict) -> dict:
     return found
 
 
+def _labels(app_dir: str) -> dict:
+    # Nhãn thực thể và số đo theo mã, để so với `evidence` của câu trả lời (API trả nhãn, không trả mã).
+    app = _read(os.path.join(app_dir, "app.yaml"))
+    if not app.get("semantics"):
+        return {}
+    layer = _read(os.path.join(app_dir, app["semantics"]))
+    return {
+        e["id"]: (e["label"], {m["id"]: m["label"] for m in e.get("measures", [])})
+        for e in layer.get("entities", [])
+    }
+
+
+def _source(raw: dict, labels: dict) -> dict | None:
+    """Thực thể và số đo phải trả lời câu: `entity` khi A2 đổi thực thể, không thì của ý định đúng."""
+    intent = raw.get("intent") or {}
+    entity = labels.get(raw.get("entity") or intent.get("entity") or "")
+    if raw.get("decision") != "answer" or entity is None:
+        return None
+    form = intent.get("form") or ("value" if intent.get("measure") else "list")
+    measure = entity[1].get(intent.get("measure") or "") if form == "value" else None
+    return {"entity": entity[0], "measure": measure}
+
+
+def _with_source(raw: dict, labels: dict) -> dict:
+    found = _expect(raw)
+    source = _source(raw, labels)
+    return {**found, "source": source} if source else found
+
+
 def load(app_dir: str) -> IntentSet:
     role_paths, routes_path = _paths(app_dir)
     accounts, cases = {}, []
+    labels = _labels(app_dir)
     for path in role_paths:
         role, spec = os.path.splitext(os.path.basename(path))[0], _read(path)
         accounts[role] = Account(role, spec["account"], bool(spec.get("otp")))
@@ -102,12 +132,12 @@ def load(app_dir: str) -> IntentSet:
                         endpoint,
                         tuple(raw.get("follows", ())),
                         {},
-                        _expect(raw),
+                        _with_source(raw, labels),
                     )
                 )
     routes = _read(routes_path)
     for raw in routes["questions"]:
-        expect = _expect(raw)
+        expect = _with_source(raw, labels)
         expect.setdefault("routed_by", "intent")
         cases.append(
             Case(

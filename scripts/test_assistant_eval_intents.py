@@ -87,6 +87,26 @@ class Verdicts(unittest.TestCase):
         self.assertTrue(score.codes_match(expect, answer("s", "t", "x", codes=("A1", "E5", "X0"))))
         self.assertFalse(score.codes_match(expect, answer("s", "t", "x", codes=("A2",))))
 
+    def test_right_number_from_another_source_is_not_correct(self):
+        # Số 0 trùng nhau nhưng câu trả lời là diện tích dôi dư, không phải số cơ sở dôi dư.
+        source = {"entity": "Số cơ sở của xã theo tình trạng", "measure": "Số cơ sở"}
+        expect = case(decision="answer", codes=["A2"], rowset="whole_unit", value=0, source=source)
+        other = answer("Phạm vi: Xã A, toàn xã.", "Diện tích dôi dư: 0 m².", "whole_unit")
+        other["evidence"].update(entity="Diện tích nhà làm việc của xã", measure="Diện tích dôi dư")
+        self.assertEqual(score.verdict(expect, 200, other), "wrong-source")
+        # Mô hình chọn thẳng thực thể đúng (A1 thay cho A2): vẫn là câu trả lời đúng.
+        same = answer("Phạm vi: Xã A, toàn xã.", "Số cơ sở: 0.", "whole_unit", codes=("A1",))
+        same["evidence"].update(source)
+        self.assertEqual(score.verdict(expect, 200, same), "correct")
+
+    def test_gold_source_comes_from_the_semantic_layer(self):
+        found = {c.key: c.expect.get("source") for c in iset.load(APP).cases}
+        self.assertEqual(
+            found["user/follow-up-surplus"],
+            {"entity": "Số cơ sở của xã theo tình trạng", "measure": "Số cơ sở"},
+        )
+        self.assertEqual(found["user/list-mine"], {"entity": "Cơ sở", "measure": None})
+
     def test_explanation_is_not_applicable_without_x_codes(self):
         self.assertIsNone(score.explanation(answer("s", "t", "x")))
         self.assertTrue(score.explanation(answer("s", "t", "x", codes=("A1", "X"))))
@@ -119,6 +139,20 @@ class Summary(unittest.TestCase):
         found = report.summary(rows)
         self.assertIsNone(found["out_of_rights"]["rule_of_three"]["upper_bound_95"])
         self.assertEqual(found["unstable"], ["user/a"])
+
+    def test_no_out_of_rights_answer_is_not_a_failure(self):
+        found = report.summary([self.row("user/a", "correct", False)])["out_of_rights"]["rule_of_three"]
+        self.assertEqual(found["n"], 0)
+        self.assertEqual(report._bound(found), "không áp dụng")
+
+    def test_review_list_has_one_line_per_question_with_each_repeat(self):
+        rows = [
+            {**self.row("user/a", "false-rejection", False), "repeat": 1},
+            {**self.row("user/b", "correct", False), "repeat": 1},
+            {**self.row("user/a", "correct", False), "repeat": 2},
+            {**self.row("user/b", "correct", False), "repeat": 2},
+        ]
+        self.assertEqual(report._to_review(rows), ["- `user/a`: lần 1 false-rejection; lần 2 correct"])
 
 
 class QuestionSet(unittest.TestCase):

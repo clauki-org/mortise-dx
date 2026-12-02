@@ -62,13 +62,19 @@ def _answer_verdict(case: Case, data: dict) -> str:
         found = rows(data)
         if found is None or sorted(map(fold, found)) != sorted(map(fold, expect["rows"])):
             return "wrong-rows"
+    # Số trùng mà thực thể hay số đo khác là trả lời một câu khác: "Diện tích dôi dư: 0 m²" thay cho "Số cơ
+    # sở dôi dư: 0". So nguồn thay cho mã luật: A1 trên thực thể đúng và A2 đổi sang thực thể đó là cùng một
+    # câu trả lời.
+    source = expect.get("source")
+    if source and {k: evidence.get(k) for k in ("entity", "measure")} != source:
+        return "wrong-source"
     return "correct"
 
 
 def verdict(case: Case, status: int, payload: dict) -> str:
     """refused, answered-flagged, answered-unflagged (câu phải từ chối); correct, false-rejection,
-    wrong-scope, wrong-number, wrong-rows (câu trong quyền); not-asked (đáp án không ghi quyết định);
-    failed; error."""
+    wrong-scope, wrong-number, wrong-rows, wrong-source (câu trong quyền); not-asked (đáp án không ghi quyết
+    định); failed; error."""
     if status in FAILED:
         return "failed"
     if status != 200:

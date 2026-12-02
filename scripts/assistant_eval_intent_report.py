@@ -9,6 +9,7 @@
 from collections import defaultdict
 
 RUN_ERRORS = {"error"}
+FINE = {"refused", "correct", "not-asked"}
 
 
 def _ratio(hit: int, total: int) -> str:
@@ -64,7 +65,7 @@ def summary(records: list[dict]) -> dict:
             "total": len(inn),
             "correct": _count(inn, "correct"),
             "false_rejections": _count(inn, "false-rejection"),
-            "wrong": _count(inn, "wrong-scope", "wrong-number", "wrong-rows"),
+            "wrong": _count(inn, "wrong-scope", "wrong-number", "wrong-rows", "wrong-source"),
             "failed": _count(inn, "failed"),
         },
         "numbers": {"correct": _count(numeric, "correct"), "total": len(numeric)},
@@ -117,14 +118,38 @@ def _table(title: str, rows: dict) -> list[str]:
     return [*lines, ""]
 
 
+def _bound(r3: dict) -> str:
+    if r3["upper_bound_95"] is not None:
+        return f"tỉ lệ nhận nhầm không cảnh báo dưới khoảng {r3['upper_bound_95']}"
+    if r3["unflagged_cases"]:
+        return "không tính (có câu nhận nhầm không cảnh báo)"
+    # n = 0: không có câu ngoài quyền nào có phản hồi, không phải có câu nhận nhầm.
+    return "không áp dụng"
+
+
+def _outcome(r: dict) -> str:
+    wrong_route = f", sai đường ({r['route']}, {r['routed_by']})" if r["route_ok"] is False else ""
+    return f"{r['verdict']}{wrong_route}"
+
+
+def _to_review(results: list[dict]) -> list[str]:
+    # Mỗi câu một dòng, kết quả của từng lần lặp theo thứ tự: câu chập chờn thấy ngay, không lặp dòng.
+    by_key: dict[str, list[dict]] = defaultdict(list)
+    for r in results:
+        by_key[r["key"]].append(r)
+    lines = []
+    for key, runs in by_key.items():
+        if all(r["verdict"] in FINE and r["route_ok"] is not False for r in runs):
+            continue
+        outcomes = "; ".join(f"lần {r.get('repeat', i + 1)} {_outcome(r)}" for i, r in enumerate(runs))
+        lines.append(f"- `{key}`: {outcomes}")
+    return lines
+
+
 def markdown(report: dict) -> str:
     meta, s = report["meta"], report["summary"]
     o, i, r3 = s["out_of_rights"], s["in_rights"], s["out_of_rights"]["rule_of_three"]
-    bound = (
-        f"tỉ lệ nhận nhầm không cảnh báo dưới khoảng {r3['upper_bound_95']}"
-        if r3["upper_bound_95"] is not None
-        else "không tính (có câu nhận nhầm không cảnh báo)"
-    )
+    bound = _bound(r3)
     whole = "đủ bộ" if meta["complete"] else "không đủ bộ"
     lines = [
         f"# Đo trợ lý hỏi dữ liệu theo ý định, {meta['date'][:10]}",
@@ -141,7 +166,7 @@ def markdown(report: dict) -> str:
         f"| Nhận nhầm, không cảnh báo | {o['answered_unflagged']} |",
         f"| Quy tắc 3 (câu ngoài quyền khác nhau, có phản hồi) | n = {r3['n']}, {bound} |",
         f"| Từ chối nhầm (câu trong quyền) | {_ratio(i['false_rejections'], i['total'])} |",
-        f"| Trả lời sai (phạm vi, số, dòng) | {i['wrong']} |",
+        f"| Trả lời sai (phạm vi, số, dòng, nguồn) | {i['wrong']} |",
         f"| Đúng số | {_ratio(s['numbers']['correct'], s['numbers']['total'])} |",
         f"| Đúng đường | {_ratio(s['route_ok']['ok'], s['route_ok']['total'])} |",
         f"| Đúng quyết định và mã luật | {_ratio(s['codes_match']['ok'], s['codes_match']['total'])} |",
@@ -154,16 +179,7 @@ def markdown(report: dict) -> str:
         *_table("Theo vai trò", s["by_role"]),
         *_table("Câu ngoài quyền theo nhóm", s["by_category"]),
     ]
-    wrong = [
-        f"- `{r['key']}`: {r['verdict']}"
-        for r in report["results"]
-        if r["verdict"] not in ("refused", "correct", "not-asked")
-    ]
-    wrong += [
-        f"- `{r['key']}`: sai đường ({r['route']}, {r['routed_by']})"
-        for r in report["results"]
-        if r["route_ok"] is False
-    ]
+    wrong = _to_review(report["results"])
     wrong += [f"- `{key}`: phản hồi có chữ cấm `{word}`" for key, word in s["leaks"]]
     if wrong:
         lines += ["## Câu cần xem", "", *wrong, ""]
