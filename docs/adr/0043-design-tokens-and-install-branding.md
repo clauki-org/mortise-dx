@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 - Ngày: 2026-11-27
 - Sửa đổi bởi: [ADR 0048](0048-bento-tokens-status-tones-font.md) (phông, kiểu thẻ),
   [ADR 0063](0063-install-theme-tokens.md) (biến giao diện theo bản cài)
+- Bổ sung bởi: [ADR 0108](0108-org-branding-page.md) (quản trị org đổi thương hiệu trên giao diện)
 
 ## Bối cảnh
 
