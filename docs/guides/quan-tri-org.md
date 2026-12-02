@@ -5,21 +5,21 @@ SPDX-License-Identifier: Apache-2.0
 
 # Hướng dẫn cho quản trị org
 
-Quản trị org là người có vai trò `tenant_admin` ở tenant gốc của org (tenant không có cha). Ở bản cài demo chính
-quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
+Quản trị org là người có vai trò `tenant_admin` ở đơn vị gốc của org (đơn vị không có đơn vị cha). Ở bản cài demo
+chính quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
 [README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
-trang "Ứng dụng", trang "Đăng nhập" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ quản trị org mở được
-trang này".
+trang "Ứng dụng", "Đăng nhập", "Thiết kế quy trình" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ
+quản trị org mở được trang này".
 
-Mọi việc dưới đây, trừ cách đăng nhập, phân cấp thẩm quyền (chọn cho từng đơn vị) và tài khoản (của đơn vị mình), áp
-cho mọi đơn vị trong org và không đổi dữ liệu. Cài, gỡ gói, thương hiệu, xóa tài khoản là việc của người vận hành trên
-máy chủ (bảng "Chỉnh ở đâu" trong README).
+Phần chỉnh giao diện, gói và quy trình áp cho mọi đơn vị trong org và không đổi dữ liệu. Cách đăng nhập và phân cấp
+thẩm quyền chọn theo từng đơn vị. Tài khoản, nhật ký và giám sát trợ lý chỉ của đơn vị mình. Cài, gỡ gói, thương
+hiệu, xóa tài khoản là việc của người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 
 Ai thấy mục nào trong nhóm "Chung" của menu bên:
 
 | Mục | Ai thấy |
 |---|---|
-| "Ứng dụng", "Đăng nhập", nút "Chỉnh sửa" và "Thiết kế biểu mẫu" | Quản trị org (`tenant_admin` của tenant gốc) |
+| "Ứng dụng", "Đăng nhập", "Thiết kế quy trình", nút "Chỉnh sửa" và "Thiết kế biểu mẫu" | Quản trị org (`tenant_admin` của đơn vị gốc) |
 | "Phân cấp thẩm quyền" | Quản trị của đơn vị có đơn vị con |
 | "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
 | "Kho dữ liệu" | Mọi người; quản trị đơn vị thấy thêm phần dữ liệu gốc đã lưu trữ |
@@ -33,10 +33,9 @@ Ai thấy mục nào trong nhóm "Chung" của menu bên:
 3. Gạt công tắc của thẻ. Tắt thì gói biến mất khỏi ô "Chọn ứng dụng", cùng ô trên trang chủ và các khối của gói, ở
    mọi đơn vị; dữ liệu của gói giữ nguyên. Gạt lại thì hiện như cũ, kể cả phần đã chỉnh.
 4. Công tắc bị khóa khi gói đang được một gói đang bật khác cần, hay gói cần một gói đang tắt; lý do ghi ngay dưới
-   thẻ ("Chưa tắt được: …", "Chưa bật được: …"). CSDL từ chối thì thẻ hiện "Không đổi được trạng thái" kèm lý do.
+   thẻ ("Chưa tắt được: …", "Chưa bật được: …"). Hệ thống từ chối thì thẻ hiện "Không đổi được trạng thái" kèm lý do.
 
-Gói cài trước khi có trang này có thể chưa hiện trong danh sách; người vận hành chạy lại `make app-install
-APP=<gói>` cho gói đó.
+Gói đã cài mà không có thẻ thì người vận hành chạy lại `make app-install APP=<gói>` cho gói đó.
 
 ![Trang "Ứng dụng" của `admin.tinh`: nút "Nhập cấu hình", "Xuất cấu hình" và thẻ của từng gói](../assets/screens/trang-ung-dung.png)
 
@@ -92,8 +91,8 @@ phòng của gói cơ sở vật chất xã, bảng mặt hàng của gói Kho, 
    lựa chọn", mỗi dòng một lựa chọn. Đánh dấu "Bắt buộc" nếu cần: xét khi thêm dòng và khi sửa trường tùy chỉnh của
    dòng, dòng cũ không bị khóa.
 5. Bấm "Thêm trường". Thông báo "Đã thêm trường …" hiện ra và trường có trong bảng danh sách với nút "Sửa", "Xóa".
-6. Người dùng của mọi đơn vị thấy cột mới trên danh mục, chi tiết, biểu mẫu "Sửa" và tệp xuất. CSDL từ chối giá trị
-   sai kiểu kèm tên trường.
+6. Người dùng của mọi đơn vị thấy cột mới trên danh mục, chi tiết, biểu mẫu "Sửa" và tệp xuất. Hệ thống từ chối giá
+   trị sai kiểu kèm tên trường.
 
 Giới hạn hiện tại: chưa tìm, lọc hay sắp xếp theo trường tùy chỉnh; Kanban, Lịch và nạp từ tệp chưa có chúng.
 
@@ -121,9 +120,9 @@ chế độ "Chỉnh sửa" ([ADR 0096](../adr/0096-form-designer.md)).
    đứng chung một dòng). Bắt buộc mà gói đặt không bỏ được; trường bắt buộc không ẩn được.
 6. Biểu mẫu thêm dòng vào bảng đã mở cho trường tùy chỉnh có nút "+ Trường tùy chỉnh": thêm trường như ở mục trên,
    trường mới đứng cuối biểu mẫu. Định nghĩa trường lưu ngay khi bấm "Thêm trường". "Bắt buộc" ở ô "Thuộc tính" chỉ
-   áp trên biểu mẫu này; muốn CSDL đòi giá trị ở mọi nơi, đánh dấu "Bắt buộc" trong định nghĩa trường.
+   áp trên biểu mẫu này; muốn hệ thống đòi giá trị ở mọi nơi, đánh dấu "Bắt buộc" trong định nghĩa trường.
 7. Bấm "Lưu". Danh sách "… thay đổi chờ lưu" kể từng điều sẽ ghi; vùng trạng thái báo "Đã lưu N thay đổi.", dòng bị
-   CSDL từ chối hiện kèm lý do.
+   hệ thống từ chối hiện kèm lý do.
 8. "Về mặc định" đưa bản thiết kế về như gói khai; bấm "Lưu" để xóa phần đã thiết kế. Nhãn, ẩn, thứ tự của mục trên
    menu và định nghĩa trường tùy chỉnh giữ nguyên.
 
@@ -215,12 +214,12 @@ vị con, đúng luật quyền của Hasura; ở bản cài demo là `admin.tin
    đăng nhập có OTP. Bấm "Lưu" trong hộp, hay "Hủy".
 5. "Về mặc định" trả vai trò và ngưỡng của dòng về đúng giá trị gói khai, cũng qua hộp xác nhận.
 
-CSDL từ chối vai trò ngoài danh sách gói cho chọn, kể cả khi gọi thẳng GraphQL. Mỗi lần lưu có một dòng trong nhật ký
+Hệ thống từ chối vai trò ngoài danh sách gói cho chọn, kể cả khi gọi thẳng GraphQL. Mỗi lần lưu có một dòng trong nhật ký
 thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sau. Người nhận bước có vai trò khác `manager` vẫn phải
-đăng nhập có OTP mới hoàn thành được bước, nên người vận hành gán vai trò `otp_required` cho họ (như `admin2.a`).
+đăng nhập có OTP mới hoàn thành được bước, nên nhờ người vận hành bật OTP riêng cho người đó.
 
-Dòng nạp trước bản có trang này ghi "Chưa ghi (cài lại gói)" ở cột mặc định và chưa có "Về mặc định": người vận hành
-chạy lại `make app-install APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
+Dòng có cột mặc định ghi "Chưa ghi (cài lại gói)" thì chưa có "Về mặc định": người vận hành chạy lại `make app-install
+APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
 
 ![Trang "Phân cấp thẩm quyền" của `admin.tinh` với Xã Thanh Nam đang chọn](../assets/screens/phan-cap-tham-quyen.png)
 
@@ -360,7 +359,7 @@ cùng dạng với ba khóa `overrides`, `custom_fields`, `apps` của mẫu cà
 ([ADR 0075](../adr/0075-preset-carries-org-ui-config.md)). Tệp không mang dữ liệu, giá trị của trường tùy chỉnh hay tài
 khoản.
 
-**Xuất:** trên trang "Ứng dụng", bấm "Xuất cấu hình". Trình duyệt tải về `cau-hinh-<tenant gốc>.yaml`, ví dụ
+**Xuất:** trên trang "Ứng dụng", bấm "Xuất cấu hình". Trình duyệt tải về `cau-hinh-<mã đơn vị gốc>.yaml`, ví dụ
 `cau-hinh-tinh-mau.yaml`. Phần chỉnh của gói không còn cài trên bản cài này không có trong tệp, và trang báo tên các gói
 đó. Tệp mở đầu bằng dòng chú thích mà `make preset-export` viết, nên dán nguyên tệp vào cuối một `preset.yaml` là thành
 phần cấu hình của mẫu cài.
@@ -377,8 +376,8 @@ phần cấu hình của mẫu cài.
    - "Đã có, giữ nguyên giá trị đang dùng": dòng đã có mà tệp ghi giá trị khác, kèm giá trị đang dùng;
    - "Bỏ qua vì gói chưa cài ở đây".
    Không có dòng nào để ghi thì hộp báo "Không có thay đổi" và nút "Áp dụng" bị khóa.
-4. Bấm "Áp dụng". Mỗi dòng được ghi riêng, CSDL kiểm như khi chỉnh trên trang. CSDL từ chối một dòng thì việc ghi dừng
-   ở đó: hộp báo dòng đó, lời của CSDL và số dòng đã ghi trước nó; các dòng sau không được ghi. Dòng đã ghi giữ nguyên;
+4. Bấm "Áp dụng". Mỗi dòng được ghi riêng, hệ thống kiểm như khi chỉnh trên trang. Hệ thống từ chối một dòng thì việc
+   ghi dừng ở đó: hộp báo dòng đó, lý do từ chối và số dòng đã ghi trước nó; các dòng sau không được ghi. Dòng đã ghi giữ nguyên;
    sửa dòng sai rồi nhập lại, dòng đã ghi khi đó nằm trong "Đã có".
 
 Nhập chỉ thêm, giống `make install` áp mẫu cài: không sửa dòng đã có, không xóa dòng có trên bản cài mà không có trong
@@ -421,7 +420,6 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
   ([ADR 0084](../adr/0084-data-assistant-intents.md), [docs/api.md](../api.md)).
 - Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
   theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
-
 - Trang "Giả lập thiết bị" cho bản demo: đặt `SIMULATOR_CONTROL=on` và `IOT_HOLD_SECONDS_MAX=30` trong `.env`, chạy
   `make up` rồi `make seed` (cấp tài khoản MQTT cho thiết bị mới). Tắt bằng `SIMULATOR_CONTROL=off` rồi `make up`.
   `IOT_HOLD_SECONDS_MAX` rút thời gian giữ của mọi luật thiết bị về tối đa 30 giây; để trống trên bản cài thật
