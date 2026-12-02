@@ -11,9 +11,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 ## [Unreleased]
 
 - Trợ lý hỏi dữ liệu theo ý định không còn hỏi lại câu đã tự thu hẹp như "Liệt kê tất cả cơ sở tôi phụ trách"; câu nêu
-  "toàn tỉnh", "cả nước" hay tên một xã con mà trợ lý hiểu thiếu thì bị từ chối hay hỏi lại kèm nút "Hỏi về <xã>"
-  (luật U2), không còn trả số của chính đơn vị người hỏi ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ
-  sung 2026-12-02). `make assistant-eval-intents` đo trợ lý theo vai trò (docs/assistant-eval.md).
+  "toàn tỉnh", "cả nước", tên tỉnh hay xã khác, thời gian ("quý trước") hay xếp hạng ("lớn nhất") mà trợ lý hiểu thiếu
+  thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
+  thẳng ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ sung 2026-12-02). `make assistant-eval-intents` đo
+  trợ lý theo vai trò (docs/assistant-eval.md).
 - Gói sinh từ mô hình dữ liệu có thêm "Bảng điều hành" (thẻ số và biểu đồ từ số đo, chỉ cho vai trò đọc được số) và
   "Hỏi dữ liệu" kèm lớp ngữ nghĩa cho trợ lý; gói mẫu `equipment-register` có cả hai
   ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
