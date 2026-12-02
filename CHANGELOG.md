@@ -16,6 +16,13 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Gói sinh từ mô hình đổi được mô hình khi đã có dữ liệu: `make model-gen` ghi migration nối tiếp cho phần cộng thêm
   hay nới, đòi `PLAN=1 CONFIRM=yes` cho phần siết, từ chối đổi mã, đổi kiểu hay bỏ cột; gói mẫu thêm trường Hạn bảo
   hành và có smoke hai tenant. Gói đã cài chạy lại `make app-install` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
+- Gói cơ sở vật chất xã chỉ còn một mục trợ lý "Hỏi chung" cho cả số liệu và văn bản; bỏ "Hỏi dữ liệu cơ sở", "Hỏi
+  văn bản" và hai mục mẫu "Hỏi văn bản mẫu", "Hỏi dữ liệu mẫu" của lõi. Bản cài cũ chạy `make app-install
+  APP=facilities-commune` và `make seed` để xóa các mục đó; phần chỉnh trên chúng cần xóa trước khi `make preset-export`
+  ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
+- Trợ lý của gói cơ sở vật chất xã chỉ còn mục "Hỏi chung"; bỏ "Hỏi dữ liệu cơ sở", "Hỏi văn bản" và hai mục mẫu cũ
+  của lõi. Nâng cấp: bấm "Về mặc định" trên các mục đó nếu đã chỉnh, rồi chạy `make app-install APP=facilities-commune`
+  và `make seed` ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Báo cáo theo mẫu của gói: mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã điền số của xã bằng quyền người
   xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF.
   Bản cài cũ chạy `make app-install APP=facilities-commune` ([ADR 0103](docs/adr/0103-report-templates.md)).

@@ -8,22 +8,9 @@
 # cuối ô chuyển app và không có ô trên trang chủ vì đây chỉ là mục mẫu (ADR 0044, ADR 0078).
 name: Mẫu thử
 menu:
-  # Hỏi văn bản trên hai văn bản mẫu hư cấu (/apps/core/ask-example), để thử trợ lý khi chưa gói nào khai văn bản;
-  # `make e2e` hỏi qua mục này.
-  - id: ask-example
-    label: Hỏi văn bản mẫu
-    component: assistant
-    config: contracts/examples/assistant.example.yaml
-    icon: chat
-  # Hỏi dữ liệu trên bảng văn bản của Tầng 2 (/apps/core/ask-data-example, ADR 0027); `make smoke` và `make e2e`
-  # chạy câu mẫu của mục này mà không cần mô hình.
-  - id: ask-data-example
-    label: Hỏi dữ liệu mẫu
-    component: assistant
-    config: contracts/examples/assistant-data.example.yaml
-    icon: chat
-  # Hỏi chung văn bản mẫu và bảng văn bản ở một màn hình (/apps/core/ask-routed-example, ADR 0099); `make e2e` hỏi
-  # một câu dữ liệu và một câu văn bản ở đây mà không cần mô hình.
+  # Hỏi chung văn bản mẫu và bảng văn bản ở một màn hình (/apps/core/ask-routed-example, ADR 0099), để thử trợ lý khi
+  # chưa cài gói nào. `make smoke` chạy câu mẫu dữ liệu của mục này, `make e2e` hỏi câu dữ liệu và câu văn bản ở đây,
+  # đều không cần mô hình.
   - id: ask-routed-example
     label: Hỏi chung mẫu
     component: assistant

@@ -119,25 +119,28 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 
 ## 10–13 phút: [I] Trí tuệ số và quyền
 
-12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Hỏi dữ liệu cơ sở", bấm câu mẫu "Xã mình vượt bao nhiêu
-    m²?": bảng kết quả, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có mấy cơ sở dôi
-    dư?", bấm "Hỏi": câu trả lời mở đầu bằng dòng "Phạm vi: …". Gõ "Xã Thanh Tây có bao nhiêu cơ sở?", bấm "Hỏi".
-    - Thấy: câu cuối bị từ chối trong hộp "Trợ lý không chạy câu này": "Câu hỏi cần dữ liệu ngoài phạm vi tài khoản
-      của bạn được xem. Không có dữ liệu nào được trả." Mô hình chỉ dịch câu hỏi; bộ luật trong mã quyết định. Mở tab
-      Network của trình duyệt, phản hồi của `data-questions` có `decision` với `kind` `K2` và `codes` `["U1"]` (tên
-      đơn vị không đọc được). Lời từ chối giống nhau dù dữ liệu đó có hay không.
-    - Bài kiểm: câu mẫu: `assistant-data.spec.ts`. Bộ luật: `make test` (`test_intent_rules.py`,
-      `test_intent_eval_set.py` với bộ câu `apps/facilities-commune/tests/assistant-intents/user.yaml`, câu
+12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Hỏi chung", bấm câu mẫu "Xã mình vượt bao nhiêu m²?":
+    phần "Số liệu" có bảng kết quả, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có
+    mấy cơ sở dôi dư?", bấm "Hỏi": câu trả lời mở đầu bằng dòng "Phạm vi: …". Gõ "Xã Thanh Tây có bao nhiêu cơ sở?",
+    bấm "Hỏi".
+    - Thấy: câu cuối bị từ chối trong hộp "Trợ lý không trả lời phần dữ liệu": "Câu hỏi cần dữ liệu ngoài phạm vi tài
+      khoản của bạn được xem. Không có dữ liệu nào được trả." Mô hình chỉ dịch câu hỏi; bộ luật trong mã quyết định. Mở
+      tab Network của trình duyệt, phản hồi của `routed-questions` có `data.decision` với `kind` `K2` và `codes`
+      `["U1"]` (tên đơn vị không đọc được). Lời từ chối giống nhau dù dữ liệu đó có hay không.
+    - Bài kiểm: câu mẫu: `assistant-routed.spec.ts` (trên mục mẫu của lõi). Bộ luật: `make test`
+      (`test_intent_rules.py`, `test_intent_eval_set.py` với bộ câu `apps/facilities-commune/tests/assistant-intents/user.yaml`, câu
       `other-unit`). Câu gõ tự do chưa có bài e2e, vì CI không có mô hình; hai câu trên là câu đã hỏi với mô hình tại
       chỗ (`live: true` trong bộ câu).
     - Nếu hỏng: mô hình chậm hay báo chưa bật thì dùng câu mẫu (không cần mô hình), mở `user.yaml` chỉ câu
       `other-unit` và mã `U1`, nói đó là điều `make test` kiểm.
-13. **Hỏi văn bản có căn cứ** (A). Mở "Hỏi văn bản", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo thiết kế
-    hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
-    - Thấy: câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ; câu sau hiện "Trợ lý không trả lời" kèm lý do,
-      không gọi mô hình. Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
-    - Bài kiểm: `assistant.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
-    - Nếu hỏng: dùng câu ngoài văn bản (không cần mô hình) rồi mở [docs/assistant-eval.md](assistant-eval.md).
+13. **Hỏi văn bản có căn cứ** (A). Cũng ở "Hỏi chung", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo
+    thiết kế hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
+    - Thấy: dòng "Đã hỏi trong văn bản"; câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ; câu sau hiện "Trợ lý
+      không trả lời" kèm lý do, vì không tìm thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
+      câu đi đường khác thì bấm "Hỏi trong văn bản". Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
+    - Bài kiểm: `assistant-routed.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
+    - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình) rồi mở
+      [docs/assistant-eval.md](assistant-eval.md).
 14. **Quản trị chọn cách đăng nhập theo tư vấn** (C, `admin.tinh`). Nhóm "Chung", "Đăng nhập". Bấm "Chọn Xã Thanh
     Đông (Tỉnh Thanh Lam)". Đọc phần "Tư vấn". Chọn "OTP cho mọi người của đơn vị", bấm "Áp dụng", đọc hộp "Đổi cách
     đăng nhập", bấm "Áp dụng".

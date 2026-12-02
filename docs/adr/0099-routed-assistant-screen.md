@@ -101,3 +101,24 @@ hay nhớ thêm lần nữa. Phần dữ liệu theo ý định mang lời giả
 - Theo ý định, câu hỏi văn bản chịu thêm một lượt dịch trước khi tìm đoạn.
 - Lịch sử của màn hình hỏi chung lẫn với hội thoại hỏi dữ liệu gõ qua API của cùng gói trong danh sách "Xem lịch sử";
   một loại riêng cần đổi ràng buộc của bảng trí nhớ.
+
+## Bổ sung 2026-12-02 (#323): mục cũ chuyển sang màn hình hỏi chung
+
+Gói cơ sở vật chất xã bỏ hai mục "Hỏi dữ liệu cơ sở" (`ask-data`) và "Hỏi văn bản" (`ask-documents`), chỉ giữ "Hỏi
+chung" (`ask`); câu mẫu "Cơ sở nào đang dôi dư?" và câu mẫu văn bản của hai mục cũ chuyển vào `assistant/ask.yaml`,
+nên khối `data` không còn bản chép nào phải giữ khớp. Nhóm mẫu của lõi bỏ `ask-example` và `ask-data-example`, chỉ giữ
+"Hỏi chung mẫu" (`ask-routed-example`). Smoke, e2e và bộ câu đo trợ lý chạy trên các mục còn lại: câu mẫu dữ liệu và
+câu gõ tự do vẫn gửi tới `/v1/assistant/data-queries`, `/data-questions` với mục hỏi chung, vì hai route đó nhận mọi
+mục có khối `data`.
+
+Thành phần vẫn mở màn hình hỏi văn bản cho mục chỉ khai `documents` và màn hình hỏi dữ liệu cho mục chỉ khai `data`;
+`contracts/examples/assistant.example.yaml` và `assistant-data.example.yaml` giữ làm ví dụ của hai dạng đó. Không gói
+nào trong repo còn mục dạng đó, nên hai màn hình chỉ còn kiểm thử đơn vị của giao diện. Ý "tắt câu gõ tự do sinh
+GraphQL trên mục cũ" của #323 không còn việc để làm: mục cũ đã bỏ, dịch vụ không đổi.
+
+`make app-install` và `make seed` xóa mục menu của gói, của lõi không còn trong tệp khai báo (`scripts/app-deploy.py`,
+`MENU_SQL`), nên bản cài cũ mất các mục đó sau khi chạy lại hai lệnh. Phần chỉnh của quản trị org trên mục đã bỏ
+(`platform.config_overrides` không có khóa ngoại tới menu) vẫn nằm trong bảng, không hiện ở đâu, nhưng `make
+preset-export` vẫn xuất nó và `make install` từ mẫu đó dừng ở dòng chỉnh mục chưa cài. Vì vậy bấm "Về mặc định" trên
+mục cũ trước khi nâng cấp; đã nâng cấp rồi thì quản trị org xóa dòng đó qua `delete_platform_config_overrides`
+([docs/api.md](../api.md)), lệnh xóa không qua bộ kiểm của bảng.

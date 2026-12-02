@@ -162,7 +162,7 @@ class OtherReadersTest(unittest.TestCase):
         self.assertEqual(check.semantics_problems(semantics, TABLES, PROTECTED), [])
 
     def test_assistant_config_is_rejected(self):
-        config = read("assistant/ask-data.yaml")
+        config = read("assistant/ask.yaml")
         config["data"]["sources"][1]["columns"].append({"name": "contact_phone", "label": "SĐT"})
         found = check.other_problems(config, PROTECTED)
         self.assertEqual(len(found), 1)

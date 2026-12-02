@@ -83,16 +83,16 @@ const SHOTS: Shot[] = [
   { name: "kho-du-lieu", user: "admin.a", path: "/lake" },
   { name: "theo-doi-ho-so", user: "user.a", path: "/apps/facilities-commune/reviews" },
   { name: "cai-dat-thong-bao", user: "user.a", path: "/notification-settings" },
+  // Màn hình hỏi chung (ADR 0099) sau một câu mẫu dữ liệu: câu mẫu không cần mô hình.
   {
     name: "hoi-du-lieu",
     user: "user.a",
-    path: "/apps/facilities-commune/ask-data",
+    path: "/apps/facilities-commune/ask",
     prepare: async (page) => {
       await page.getByRole("button", { name: "Xã mình vượt bao nhiêu m²?" }).click();
       await expect(page.getByRole("table").first()).toBeVisible({ timeout: 30_000 });
     },
   },
-  { name: "hoi-van-ban", user: "user.a", path: "/apps/facilities-commune/ask-documents" },
   { name: "giao-viec", user: "user.a", path: "/apps/tasks/board" },
   { name: "bang-tin", user: "user.a", path: "/apps/bulletin/posts" },
   { name: "o-dia", user: "user.a", path: "/apps/drive/folders" },

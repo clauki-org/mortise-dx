@@ -63,26 +63,13 @@ menu:
     component: map
     config: map-layers/facilities.yaml
     icon: map
-  # Trợ lý hỏi chung (ADR 0099): một ô hỏi cho cả số liệu của xã và văn bản; trợ lý chọn đường, người hỏi đổi được
-  # bằng một lần bấm. Hai mục riêng bên dưới vẫn chạy như trước.
+  # Trợ lý (ADR 0099): một ô hỏi cho cả số liệu của xã và văn bản; trợ lý chọn đường, người hỏi đổi được bằng một
+  # lần bấm. Câu mẫu dữ liệu chạy câu GraphQL chỉ đọc bằng token người hỏi (ADR 0027), câu trả lời từ văn bản kèm câu
+  # trích nguyên văn (ADR 0021).
   - id: ask
     label: Hỏi chung
     component: assistant
     config: assistant/ask.yaml
-    icon: chat
-  # Trợ lý hỏi dữ liệu (ADR 0027): câu mẫu chạy câu GraphQL chỉ đọc trên diện tích của xã và cơ sở được phân công,
-  # bằng token người hỏi; kết quả là bảng kèm câu truy vấn đã chạy.
-  - id: ask-data
-    label: Hỏi dữ liệu cơ sở
-    component: assistant
-    config: assistant/ask-data.yaml
-    icon: chat
-  # Trợ lý hỏi văn bản (ADR 0021): trả lời về rà soát trụ sở bằng câu trích nguyên văn của văn bản ở `knowledge`;
-  # đoạn đã bị sửa hay bãi bỏ không được trích.
-  - id: ask-documents
-    label: Hỏi văn bản
-    component: assistant
-    config: assistant/ask-documents.yaml
     icon: chat
   # Tin công khai của hồ sơ rà soát và đăng ký nhận của đơn vị cùng tỉnh (ADR 0069): bản sao của tin trên cổng tỉnh;
   # thứ tự ưu tiên, mẫu tin do view của gói tính. Người duyệt của xã đăng tin cho hồ sơ đang công khai ở mục sau.
