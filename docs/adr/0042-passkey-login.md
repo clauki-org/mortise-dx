@@ -74,8 +74,8 @@ theo tenant đã là vai trò client gán cho group của tenant ([ADR 0040](004
   nhận. Không xóa vai trò này; `make seed` tạo lại nếu thiếu, `make smoke` kiểm cấu hình.
 - Luồng lấy token bằng mật khẩu (`direct-grant-mfa`) không có Passkey; client kiểm thử giữ nguyên.
 - Trang đăng nhập có thêm nút "Đăng nhập bằng cách khác" cho mọi người, kể cả tenant chưa bật Passkey; chọn Passkey ở
-  tenant đó chỉ nhận lời từ chối. Trang đăng nhập và trang đăng ký Passkey bằng tiếng Việt (bản dịch của Keycloak và
-  theme của [ADR 0076](0076-branded-vietnamese-login-page.md)).
+  tenant đó chỉ nhận lời từ chối. Trang đăng nhập và trang đăng ký Passkey dùng theme `mortise` với ngôn ngữ mặc
+  định `vi` ([ADR 0076](0076-branded-vietnamese-login-page.md)).
 - Bản cài dựng trước bản ghi này giữ lại bước mật khẩu cũ ở `browser-mfa forms` dạng DISABLED: xóa bước đó thì
   Keycloak xóa luôn cấu hình `amr-pwd` dùng chung với luồng lấy token bằng mật khẩu.
 - Mỗi lượt `make e2e` thêm một Passkey cho `user.c`, `manager.c`, `user.b` (thiết bị giả mất khi bài kết thúc); chúng

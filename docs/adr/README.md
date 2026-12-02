@@ -15,8 +15,8 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 - Quyết định thay đổi kiến trúc, phạm vi, thành phần hay quy ước có bản ghi trong cùng pull request.
 - Bản ghi đã chấp nhận không sửa, trừ lỗi chính tả hoặc thêm liên kết. Quyết định thay đổi là một bản ghi mới thay
   thế bản cũ; trạng thái bản cũ đổi thành `Bị thay thế bởi NNNN`.
-- Bản ghi mới chỉ sửa hay thêm vào một phần của bản cũ thì ghi `- Sửa đổi:` hay `- Bổ sung:` kèm liên kết dưới dòng
-  Ngày; bản cũ thêm dòng ngược lại `- Sửa đổi bởi:` hay `- Bổ sung bởi:` và giữ trạng thái.
+- Bản ghi mới chỉ sửa hay thêm vào một phần của bản cũ thì bản cũ thêm dòng `- Sửa đổi bởi:` hay `- Bổ sung bởi:` kèm
+  liên kết dưới dòng Ngày và giữ trạng thái; bản mới có thể ghi dòng ngược lại `- Sửa đổi:` hay `- Bổ sung:`.
 - Bản ghi ở trạng thái `Đề xuất` chuyển sang `Chấp nhận` khi mã của quyết định đã vào main.
 - Câu hỏi còn mở là issue gắn nhãn `needs-decision`. Khi chốt, kết quả thành một bản ghi ở đây và issue trỏ tới nó.
 

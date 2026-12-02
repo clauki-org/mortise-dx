@@ -53,8 +53,7 @@ mọi mục `menu` có `component: catalog` trong `apps/*/app.yaml`.
 - Đường dẫn bên dưới địa chỉ gốc có dạng `<khóa>/<con>/<khóa>/...`. Màn hình chi tiết đọc mọi chặng trong một câu
   truy vấn, mỗi chặng phải thuộc đúng dòng ở chặng trước; một chặng không khớp thì báo không tìm thấy.
 - Luật so nhiều trường với nhau (cột trỏ tới trường chưa khai, ô lọc trên trường không có `choices`) không viết được
-  trong schema. Thành phần kiểm khi hiển thị và hiện lý do; bộ cài gói kiểm khi cài (`make app-check`, bước
-  đầu của `make app-install`).
+  trong schema. Thành phần kiểm khi hiển thị và hiện lý do; bộ cài gói kiểm khi cài (kế hoạch, theo ADR 0008).
 - Cấu hình không khai quyền. Người dùng thấy dòng nào do quyền Hasura của bảng quyết định.
 
 **Bản mô tả của thành phần.** Mỗi thành phần có tệp `contracts/<tên>.component.yaml` theo

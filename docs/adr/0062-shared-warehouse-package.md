@@ -8,6 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
 - Bổ sung: [ADR 0022](0022-declarative-packages.md) (gói khai báo gọi được hàm của nền tảng, không chỉ của lõi)
+- Bổ sung bởi: [ADR 0067](0067-field-operations-package.md) (thêm một hàm của nền tảng)
 
 ## Bối cảnh
 

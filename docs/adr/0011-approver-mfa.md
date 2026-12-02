@@ -69,7 +69,8 @@ token có `amr` `["pwd","otp"]`, giữ nguyên sau khi làm mới token; mã dù
   sai mã OTP cũng tính. Smoke chỉ thử sai một lần mỗi tài khoản.
 - Người duyệt chưa cài OTP gọi luồng lấy token bằng mật khẩu thì Keycloak trả lỗi chung `unknown_error` thay vì lý
   do rõ; chỉ client kiểm thử dùng luồng này.
-- Trang đăng nhập và trang cài OTP bằng tiếng Việt, theo theme của [ADR 0076](0076-branded-vietnamese-login-page.md).
+- Trang đăng nhập và trang cài OTP dùng theme `mortise` với ngôn ngữ mặc định `vi`
+  ([ADR 0076](0076-branded-vietnamese-login-page.md)).
 - Realm chỉ nạp khi Keycloak khởi động lần đầu; `make seed` sửa luồng trên realm đang chạy (phần bổ sung dưới).
 - Ngoài phạm vi: chính sách đăng nhập riêng theo tenant; Passkey; mã dự phòng.
 
