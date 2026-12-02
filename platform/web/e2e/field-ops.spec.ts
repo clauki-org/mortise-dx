@@ -218,8 +218,8 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     await openMenuItem(page, "Phiếu công tác");
     await page.getByRole("textbox", { name: "Tìm" }).fill(code);
     await page.getByRole("button", { name: "Tìm" }).click();
-    // Cột tiến độ đọc hồ sơ từ workflow-api (ADR 0110): phiếu vừa lập chưa có hồ sơ.
-    await expect(page.getByRole("row", { name: new RegExp(code) })).toContainText("Chưa giao");
+    // Cột tiến độ đọc hồ sơ từ workflow-api (ADR 0110): phiếu vừa lập chưa có hồ sơ. Tìm theo số phiếu chỉ còn dòng này.
+    await expect(page.getByText("Chưa giao", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: code }).click();
     await expect(page.getByRole("heading", { level: 1, name: code })).toBeVisible();
     // Thiết bị thử không gửi số đo: khối số đo hiện câu của gói, không lộ số đo của đơn vị khác.
@@ -281,7 +281,8 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     await openMenuItem(page, "Phiếu công tác");
     await page.getByRole("textbox", { name: "Tìm" }).fill(code);
     await page.getByRole("button", { name: "Tìm" }).click();
-    await expect(page.getByRole("row", { name: new RegExp(code) })).toContainText("Đã khóa");
+    await expect(page.getByRole("link", { name: code })).toBeVisible();
+    await expect(page.getByText("Đã khóa", { exact: true })).toBeVisible();
   } finally {
     // Hồ sơ dừng giữa chừng thì xóa ở Flowable để bảng việc demo không tích việc; phiếu ở lại vì không xóa được.
     if (instance) await dropInstance(request, instance);

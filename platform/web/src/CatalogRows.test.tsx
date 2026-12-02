@@ -85,9 +85,10 @@ describe("cột tiến độ hồ sơ (ADR 0110)", () => {
     expect(second).toContain("Chưa có");
   });
 
-  it("thẻ có cặp nhãn, giá trị của tiến độ; chưa tải xong thì ô trống", () => {
+  it("thẻ có cặp nhãn, giá trị của tiến độ; đang tải hay tải lỗi thì nói rõ, không để trống", () => {
     expect(render(<RowsCards {...props} status={status} />)).toContain("Chờ cho phép");
-    expect(render(<RowsCards {...props} status={{ title: "Tiến độ" }} />)).not.toContain("Chờ cho phép");
+    expect(render(<RowsCards {...props} status={{ title: "Tiến độ" }} />)).toContain("Đang tải");
+    expect(render(<RowsCards {...props} status={{ title: "Tiến độ", failed: true }} />)).toContain("Không rõ");
   });
 });
 

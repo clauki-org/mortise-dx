@@ -13,7 +13,7 @@ import { fetchRecordStatus, type StatusConfig, type StatusLabel, statusLabel, st
 import { useSession } from "./session";
 
 /** Cột tiến độ đưa cho phần vẽ dòng: tiêu đề, và nhãn theo khóa của dòng khi đã tải xong. */
-export type RowStatus = { title: string; labels?: Map<string, StatusLabel | undefined> };
+export type RowStatus = { title: string; labels?: Map<string, StatusLabel | undefined>; failed?: boolean };
 
 type Props = {
   config: StatusConfig;
@@ -37,7 +37,7 @@ export function WithStatus({ config, rowKey, rows, children }: Props) {
     : undefined;
   return (
     <>
-      {children({ title: config.label, labels })}
+      {children({ title: config.label, labels, failed: found.isError })}
       {found.isError && (
         <Text size="sm" c="dimmed" p="sm">
           Không tải được cột {config.label}. Tải lại trang; vẫn lỗi thì báo người quản trị.

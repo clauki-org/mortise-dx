@@ -40,7 +40,7 @@ export function DateTimeField(props: WidgetProps) {
       weekdayFormat={(day) => weekday.format(at(day))}
       nextLabel="Tháng sau"
       previousLabel="Tháng trước"
-      timePickerProps={{ "aria-label": "Giờ, phút" }}
+      timePickerProps={{ hoursInputLabel: "Giờ", minutesInputLabel: "Phút" }}
       submitButtonProps={{ "aria-label": "Xong" }}
       popoverProps={{ withinPortal: false }}
     />

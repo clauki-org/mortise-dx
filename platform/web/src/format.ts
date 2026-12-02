@@ -11,11 +11,12 @@ const day = { day: "2-digit", month: "2-digit", year: "numeric" } as const;
  * Ngày giờ theo giờ Việt Nam, ví dụ "08:30 01/11/2026". Không theo múi giờ của máy: ô ngày giờ của biểu mẫu nhập theo
  * giờ Việt Nam (ADR 0110), hiện theo máy thì người dùng máy đặt múi giờ khác thấy giờ khác với giờ đã nhập.
  */
+export const TIME_ZONE = "Asia/Ho_Chi_Minh";
 export const dateTime = new Intl.DateTimeFormat("vi-VN", {
   ...day,
   hour: "2-digit",
   minute: "2-digit",
-  timeZone: "Asia/Ho_Chi_Minh",
+  timeZone: TIME_ZONE,
 });
 // Cột ngày không có giờ: đọc theo UTC, nếu không thì ở múi giờ phía tây ngày hiện ra lùi một ngày.
 const date = new Intl.DateTimeFormat("vi-VN", { ...day, timeZone: "UTC" });

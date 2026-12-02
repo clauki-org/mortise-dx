@@ -36,9 +36,19 @@ export function CellValue({ field, value }: { field: Field; value: unknown }) {
   return tone ? <StatusBadge tone={tone}>{text}</StatusBadge> : text;
 }
 
-/** Ô tiến độ hồ sơ (ADR 0110): nhãn có màu; chưa tải xong hay không có nhãn thì chữ mờ như ô trống. */
+/**
+ * Ô tiến độ hồ sơ (ADR 0110): nhãn có màu. Lúc đang tải hay tải lỗi thì nói rõ như vậy: ô trống lúc đó đọc thành
+ * "chưa có hồ sơ", sai với dòng đã có.
+ */
 function StatusCell({ status, rowKey }: { status: RowStatus; rowKey: string }) {
-  const found: StatusLabel | undefined = status.labels?.get(rowKey);
+  if (!status.labels) {
+    return (
+      <Text span size="sm" c="dimmed">
+        {status.failed ? "Không rõ" : "Đang tải"}
+      </Text>
+    );
+  }
+  const found: StatusLabel | undefined = status.labels.get(rowKey);
   if (!found) return <Blank />;
   return found.tone ? <StatusBadge tone={found.tone}>{found.label}</StatusBadge> : found.label;
 }
