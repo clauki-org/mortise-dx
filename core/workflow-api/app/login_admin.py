@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Gọi API quản trị Keycloak cho trang "Đăng nhập" (ADR 0079) bằng tài khoản dịch vụ mortise-login-policy
-# (scripts/seed.sh cấp manage-users và view-clients của realm-management). Secret chỉ nằm trong biến môi
+# (scripts/seed.sh cấp manage-users, view-users, query-groups, view-clients và query-clients của
+# realm-management). Secret chỉ nằm trong biến môi
 # trường của workflow-api; trình duyệt không bao giờ thấy nó. Chỉ ghi một loại thay đổi: gán hay gỡ một vai
 # trò client của mortise-web trên group của tenant, như scripts/tenant-login.sh; không có hàm nào ghi lên
 # người dùng.

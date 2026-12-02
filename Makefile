@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lối vào duy nhất để dựng, kiểm tra và vận hành lõi. CI gọi đúng các target này,
-# nên `make check-fast` xanh ở máy thì CI cũng xanh.
+# Lối vào chính để dựng, kiểm tra và vận hành lõi. CI gọi các target này, trừ vài bước phát hành gọi thẳng
+# script (.github/workflows/release.yml), nên `make check-fast` xanh ở máy thì CI cũng xanh.
 
 SHELL := /bin/sh
 # Môi trường ảo Python đặt ngoài repo, mỗi dịch vụ một thư mục: REUSE 4.0.3 quét cả .venv
@@ -298,16 +298,19 @@ vuln-scan: ## Quét Dockerfile tìm cấu hình sai và image đã dựng tìm l
 	@scripts/vuln-scan.sh images $(IMAGES)
 
 # Giấy phép phụ thuộc của giao diện (ADR 0006). Thư viện đóng gói vào tệp giao diện gửi tới người dùng chỉ được mang
-# giấy phép dễ dãi; thêm OFL-1.1 (OSI) cho tệp phông Be Vietnam Pro (ADR 0048), đóng gói nguyên bản: điều kiện của nó
-# chỉ áp cho chính tệp phông (không bán riêng, bản sửa vẫn theo OFL), không ràng buộc mã dùng phông; BlueOak-1.0.0 (OSI
-# duyệt 19/01/2024) có vì sax, thư viện pdfmake dùng để đọc SVG khi xuất PDF (ADR 0052). Công cụ chỉ chạy lúc phát
-# triển và build, không đóng gói vào sản phẩm, được thêm: MPL-2.0 (OSI; lightningcss mà Vite dùng để xử lý CSS) và
-# CC0-1.0, CC-BY-3.0 (dữ liệu danh sách giấy phép SPDX mà chính công cụ kiểm giấy phép đọc).
+# giấy phép dễ dãi, thêm hai giấy phép:
+#   OFL-1.1 (OSI)        tệp phông Be Vietnam Pro (ADR 0048), đóng gói nguyên bản; điều kiện chỉ áp cho chính tệp
+#                        phông (không bán riêng, bản sửa vẫn theo OFL), không ràng buộc mã dùng phông.
+#   BlueOak-1.0.0 (OSI)  sax, thư viện pdfmake dùng để đọc SVG khi xuất PDF (ADR 0052); OSI duyệt 19/01/2024.
+# Công cụ chỉ chạy lúc phát triển và build, không đóng gói vào sản phẩm, được thêm:
+#   MPL-2.0 (OSI)        lightningcss mà Vite dùng để xử lý CSS.
+#   CC0-1.0, CC-BY-3.0   dữ liệu danh sách giấy phép SPDX mà chính công cụ kiểm giấy phép đọc.
 WEB_LICENSES_SHIPPED := MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;OFL-1.1;BlueOak-1.0.0
 WEB_LICENSES_TOOLING := $(WEB_LICENSES_SHIPPED);MPL-2.0;CC0-1.0;CC-BY-3.0
 
-# Bài kiểm chỉ nhận mật khẩu demo và địa chỉ cổng, không nhận các bí mật khác của .env. Trình duyệt Chromium do
-# Playwright tải đúng phiên bản nó cần; đã có thì bước cài chỉ kiểm rồi bỏ qua.
+# Bài kiểm chỉ nhận mật khẩu demo, mật khẩu quản trị Flowable và Keycloak, cùng địa chỉ và cổng; không nhận
+# các bí mật khác của .env. Trình duyệt Chromium do Playwright tải đúng phiên bản nó cần; đã có thì bước cài chỉ
+# kiểm rồi bỏ qua.
 # Biến môi trường chung của make e2e và make docs-screens.
 E2E_ENV = DEMO_USER_PASSWORD="$$(sed -n 's/^DEMO_USER_PASSWORD=//p' ../../.env)" \
 	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' ../../.env)" \

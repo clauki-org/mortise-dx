@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Chọn nhà cung cấp mô hình theo ASSISTANT_LLM_PROVIDER (bổ sung của ADR 0021): `ollama` (mặc định, tại chỗ, ở
+# Chọn nhà cung cấp mô hình theo ASSISTANT_LLM_PROVIDER (ADR 0021): `ollama` (mặc định, tại chỗ, ở
 # ollama_provider.py) hay `openai-compatible` (POST {ASSISTANT_LLM_BASE_URL}/chat/completions với
 # `response_format` là JSON Schema). Cả hai trả cùng chữ JSON cho pipeline.py và data_question.py, nên các
 # bước kiểm, từ chối và nhật ký không biết mô hình chạy ở đâu. Khai thiếu hay sai thì không đổi sang nhà cung

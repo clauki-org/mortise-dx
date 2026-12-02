@@ -2,8 +2,13 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Nạp dữ liệu demo: 3 xã của "Tỉnh Thanh Lam" (tenant), tài khoản Keycloak cho từng xã, metadata Hasura
-# (track bảng + quyền theo tenant). Chạy lại nhiều lần không lỗi.
+# Nạp dữ liệu demo và cấu hình cần cho lõi chạy, theo thứ tự:
+# - Keycloak: client kiểm thử, các tài khoản dịch vụ, địa chỉ của giao diện, tên và theme trang đăng nhập, luồng
+#   OTP, tài khoản demo, chính sách đăng nhập theo tenant.
+# - Tenant demo: 3 xã của "Tỉnh Thanh Lam" và tỉnh tinh-khac, cộng tenant của mẫu cài.
+# - Quyền Hasura, bảng phân cấp và quy trình mẫu, luật ngưỡng, văn bản và mục menu mẫu của lõi.
+# - Tài khoản MQTT của thiết bị demo, danh bạ người dùng (users-sync), danh sách ứng dụng của trang chào.
+# Chạy lại nhiều lần không lỗi.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.
@@ -222,7 +227,7 @@ if ! kc get roles/rollup_reader -r mortise >/dev/null 2>&1; then
 fi
 
 # Điều kiện OTP của hai luồng đăng nhập là vai trò otp_required của client mortise-web, và manager gộp vai trò đó
-# (ADR 0011, bổ sung 2026-11-22). Vai trò của client nằm ở resource_access của token, không ở realm_access, nên Hasura
+# (ADR 0011). Vai trò của client nằm ở resource_access của token, không ở realm_access, nên Hasura
 # không cho chọn nó và workflow-api không coi nó là nhóm ứng viên. Bản cài dựng trước đó còn điều kiện theo manager:
 # tạo bù vai trò, gộp vào manager và đổi điều kiện ở đây; chạy lại không đổi gì.
 if ! kc get "clients/$web_client/roles/otp_required" -r mortise >/dev/null 2>&1; then
@@ -281,7 +286,7 @@ for tenant in "${otp_tenants[@]}"; do scripts/tenant-login.sh "$tenant" otp; don
 for tenant in "${passkey_tenants[@]}"; do scripts/tenant-login.sh "$tenant" passkey; done
 
 # Tenant demo là dữ liệu, không phải lược đồ, nên nằm ở seed chứ không nằm trong migration:
-# bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo (#58), là con của
+# bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo, là con của
 # tenant tỉnh (ADR 0016); cha phải có trước con vì khóa ngoại parent_id. "Tỉnh Bạch Vân" (tinh-khac) không có xã nào,
 # để kiểm người duyệt của một tỉnh không thấy bước của xã thuộc tỉnh khác. Tên trùng tên group trong realm.
 docker compose exec -T postgres psql -qX -v ON_ERROR_STOP=1 --username hasura --dbname mortise <<'SQL'

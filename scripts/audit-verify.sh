@@ -5,7 +5,7 @@
 # Kiểm chuỗi băm của nhật ký thay đổi (core.audit_verify, ADR 0009): chỉ ra dòng đầu tiên bị sửa, chỗ chuỗi bị đứt,
 # và nếu truyền bản sao lưu (hay "<id>:<băm>") thì kiểm thêm băm cuối ghi trong đó còn đúng không. Băm trong bản
 # sao lưu bắt được cả việc sửa rồi tính lại toàn bộ chuỗi hay xóa các dòng cuối, tính tới lúc sao lưu. Dòng neo đã
-# chuyển sang kho lạnh và xóa khỏi CSDL (#97) thì đối chiếu qua tệp của đoạn chứa nó (cold-archive verify).
+# chuyển sang kho lạnh và xóa khỏi CSDL (ADR 0014) thì đối chiếu qua tệp của đoạn chứa nó (cold-archive verify).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

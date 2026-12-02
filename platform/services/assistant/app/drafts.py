@@ -6,8 +6,8 @@
 # theo luật của bộ kiểm gói (draft_check.py); có lỗi thì mô hình được sửa một lần theo đúng lỗi đó; còn lỗi
 # thì phần lỗi được tách ra, phần qua bước kiểm vẫn trả về (draft_trim.py), kèm câu giải thích do dịch vụ viết
 # (draft_report.py). Dịch vụ chỉ trả bản nháp, không ghi vào apps/: cấu hình hệ thống do quản trị viên tự xem
-# rồi tự cài (`make app-install`). main.py ghi nhật ký mỗi lần soạn (journal.py). Hai lời gọi mô hình chung
-# một hạn (ASSISTANT_TIMEOUT_SECONDS) và giữ lượt sinh dùng chung với các đường khác của trợ lý.
+# rồi tự cài (`make app-install`). draft_routes.py ghi nhật ký mỗi lần soạn (draft_journal.py). Hai lời gọi
+# mô hình chung một hạn (ASSISTANT_TIMEOUT_SECONDS) và giữ lượt sinh dùng chung với các đường khác của trợ lý.
 
 import logging
 import time

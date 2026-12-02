@@ -43,8 +43,8 @@ class Settings:
     login_client: str
     login_secret: str
     # Quản lý tài khoản của đơn vị (ADR 0097): client riêng tạo người dùng, gán vai trò, khóa, đặt mật khẩu
-    # tạm. Để trống secret thì trang "Người dùng" báo chưa cấu hình, phần còn lại của workflow-api chạy như
-    # cũ.
+    # tạm. Để trống secret thì trang "Người dùng" báo chưa cấu hình, phần còn lại của workflow-api vẫn
+    # chạy.
     user_admin_client: str
     user_admin_secret: str
     # Giây giữa hai lần quét việc mới, hồ sơ kết thúc và việc sắp quá hạn; 0 là tắt hẳn thông báo.

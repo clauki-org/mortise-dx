@@ -53,7 +53,7 @@ TRUNCATED = (
 )
 
 # Một lượt sinh mỗi lúc, chung cho hỏi văn bản và hỏi dữ liệu: mô hình chạy trên CPU, lượt thứ hai chạy song
-# song chỉ làm cả hai chậm hơn (ADR 0021); qua API cũng vậy (bổ sung 2026-11-22 của ADR 0021). Câu hỏi dữ liệu
+# song chỉ làm cả hai chậm hơn (ADR 0021); qua API cũng vậy (ADR 0021). Câu hỏi dữ liệu
 # giữ lượt qua cả lời gọi đầu và lượt sửa, để lượt sửa không phải chờ sau câu hỏi của người khác.
 _generating = threading.Lock()
 

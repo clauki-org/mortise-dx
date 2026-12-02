@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Lời của trợ lý hỏi dữ liệu theo ý định (ADR 0084), đều là chữ của dịch vụ: ba lời từ chối K1, K2, K3 cố
-# định, nút hỏi lại, và câu trả lời theo mẫu mở đầu bằng dòng phạm vi. Dòng phạm vi lấy từ tập dòng của vai
-# trò mà luật đã chọn để chạy câu và từ số dòng thật, không từ ý định của mô hình: mô hình dịch sai tập dòng
-# thì câu trả lời vẫn nói đúng nó là phần nào. Số đo dưới ngưỡng `min_group_size` (E4) thành K2, chạm trần số
-# dòng (E3) thì không nói số. Không gọi mô hình: lời giải thích của mô hình thêm sau ở explain.py (ADR 0100).
+# Lời của trợ lý hỏi dữ liệu theo ý định (ADR 0084), đều là chữ của dịch vụ: lời hỏi lại K1 và hai lời từ
+# chối K2, K3 cố định, nút hỏi lại, và câu trả lời theo mẫu mở đầu bằng dòng phạm vi. Dòng phạm vi lấy từ tập
+# dòng của vai trò mà luật đã chọn để chạy câu và từ số dòng thật, không từ ý định của mô hình: mô hình dịch
+# sai tập dòng thì câu trả lời vẫn nói đúng nó là phần nào. Số đo dưới ngưỡng `min_group_size` (E4) thành K2,
+# chạm trần số dòng (E3) thì không nói số. Không gọi mô hình: lời giải thích của mô hình thêm sau ở explain.py
+# (ADR 0100).
 
 import re
 

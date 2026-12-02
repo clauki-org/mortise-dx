@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm tra đầu-cuối qua cổng APISIX: zero-trust, SSO và cách ly tenant.
+# Kiểm tra đầu-cuối mọi đường của lõi qua cổng APISIX: đăng nhập, cách ly tenant, quy trình, tệp, nhật ký thay
+# đổi, thiết bị, kho lạnh, trợ lý. Mỗi nhóm kiểm có chú thích riêng ở đầu đoạn.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.
@@ -210,7 +211,7 @@ done
 # do khác "không tìm thấy đoạn". Không đòi đúng một câu trả lời: độ đúng của mô hình đo bằng bộ câu hỏi có đáp án,
 # không bằng smoke.
 #
-# Mô hình sẵn sàng hay không theo nhà cung cấp dịch vụ trợ lý đang dùng (ADR 0021, bổ sung 2026-11-22): với Ollama là
+# Mô hình sẵn sàng hay không theo nhà cung cấp dịch vụ trợ lý đang dùng (ADR 0021): với Ollama là
 # container ollama đang chạy; với API thì không có container nào để nhìn, nên coi là sẵn sàng và lỗi của API (khóa,
 # hạn mức) hiện thành FAIL kèm lý do. Chỉ đọc đúng một biến của container, không in biến nào khác.
 provider=$(docker compose exec -T assistant printenv ASSISTANT_LLM_PROVIDER 2>/dev/null || true)
@@ -429,7 +430,7 @@ check "Token khớp contracts/token-claims.schema.json" "$status" ok
 kc() { docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@" </dev/null; }
 kc config credentials --server http://localhost:8080/auth --realm master \
   --user admin --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1
-# Thương hiệu theo bản cài (ADR 0058, bổ sung 2026-11-29): trang đăng nhập mang tên org của thư mục thương hiệu, và
+# Thương hiệu theo bản cài (ADR 0058): trang đăng nhập mang tên org của thư mục thương hiệu, và
 # nhóm mẫu của lõi lên menu hay không theo MORTISE_SAMPLE_MENU; mục mẫu luôn còn để các bài dưới dùng.
 check "Trang đăng nhập mang tên org của thương hiệu bản cài" \
   "$(kc get realms/mortise --fields displayName | jq -r .displayName)" \
@@ -1328,7 +1329,7 @@ check "Thiết bị không nghe được số đo của thiết bị khác" \
   "$(until_reading "$user_a" meter-01 energy "$marker") $(wc -l <"$eavesdrop")" "$marker 0"
 rm -f "$eavesdrop"
 
-# Luật ngưỡng (#89): luật mẫu của lõi (contracts/examples/threshold-rule.example.yaml, `testLevel` > 100 liên tục 5
+# Luật ngưỡng: luật mẫu của lõi (contracts/examples/threshold-rule.example.yaml, `testLevel` > 100 liên tục 5
 # giây) mở core-approval cho tenant của thiết bị, qua tài khoản dịch vụ của cầu nối. observedAt do thiết bị gửi, nên
 # hai lần đo cách nhau 10 giây gửi ngay được. Không thiết bị demo nào gửi `testLevel`.
 # rule_cases TOKEN: các việc đang chờ do luật mẫu mở cho room-101.
@@ -1374,7 +1375,7 @@ level 10 0
 close_rule_cases
 check "Đóng hồ sơ xong không còn việc nào của luật mẫu" "$(rule_cases "$manager_a" | grep -c . || true)" 0
 # Kho lạnh (ADR 0014): xuất mọi dòng nhật ký tới lúc này sang Parquet; công cụ chỉ ghi nhận đoạn khi băm tính lại
-# từ tệp khớp từng dòng, rồi xóa các dòng đó khỏi CSDL trong cùng giao dịch (#97). Sau đó chuỗi băm vẫn phải nối
+# từ tệp khớp từng dòng, rồi xóa các dòng đó khỏi CSDL trong cùng giao dịch. Sau đó chuỗi băm vẫn phải nối
 # qua đoạn đã xóa, ở CSDL (audit-verify) lẫn ở kho lạnh (cold verify), và mọi đường xóa khác vẫn bị chặn.
 cold() { scripts/compose.sh run tools cold-archive "$@" 2>/dev/null; }
 # Dòng sẽ được chuyển đi, làm neo như băm cuối ghi trong một bản sao lưu cũ.

@@ -3,7 +3,8 @@
 #
 # Công cụ kho lạnh của người vận hành (dịch vụ cold-archive, profile tools trong compose.yaml; ADR 0014):
 #   archive --before <ngày hay thời điểm ISO>   xuất nhật ký cũ hơn mốc sang kho lạnh (make archive)
-#   query "<SQL>"                               truy vấn bảng ảo audit_all bằng DuckDB (make cold-query)
+#   query "<SQL>"                               truy vấn bảng ảo audit_all, closed_all, readings_all bằng
+#                                               DuckDB (make cold-query)
 #   verify [--anchor <id>:<băm>]                kiểm băm mọi đoạn nhật ký và mọi tệp xuất (make cold-verify)
 #   run [--audit-days N] [--closed-days N] [--readings-days N]
 #                                               một lần chạy đủ ba nguồn, ghi core.cold_runs (make cold-run)

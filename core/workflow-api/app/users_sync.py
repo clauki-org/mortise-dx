@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # `make users-sync` (ADR 0097): đọc lại mọi tài khoản thuộc group của tenant trên Keycloak và đặt danh bạ
-# core.users đúng bằng đó. Chạy trong container workflow-api (scripts/users-sync.sh) để dùng đúng client
+# core.users đúng bằng đó. Chạy trong container workflow-api (`python -m app.users_sync`) để dùng đúng client
 # mortise-user-admin và vai trò CSDL workflow_api; `make seed` gọi sau khi tạo tài khoản demo. Tài khoản sửa
-# thẳng trên trang quản trị Keycloak vào danh bạ ở lần chạy này.
+# thẳng trên trang quản trị Keycloak chỉ vào danh bạ khi lệnh này chạy.
 
 import sys
 

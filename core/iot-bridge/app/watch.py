@@ -23,10 +23,9 @@ log = logging.getLogger("iot-bridge.watch")
 
 # Luật chỉ đổi khi cài, gỡ gói hay seed: đọc lại sau chừng này giây là đủ, không hỏi CSDL mỗi tin.
 RULES_SECONDS = 30
-# Scorpio ghi lịch sử (API temporal) sau khi trả lời lệnh ghi; đo ngày 2026-11-20 trên bản cài cục bộ (gửi
-# một tin rồi hỏi lịch sử mỗi 0,5 giây), lần đo vừa ghi xuất hiện sau khoảng 2,5 giây. Thiếu những lần đo đó
-# thì hồ sơ mở chậm một lần đo, hay lần đo bình thường vừa tới không cắt được chuỗi vượt ngưỡng. Nên nhớ vài
-# lần đo gần nhất của mỗi thiết bị và số đo có luật để gộp với lịch sử.
+# Scorpio ghi lịch sử (API temporal) sau khi trả lời lệnh ghi, khoảng 2,5 giây (cách đo và ngày đo ở ADR
+# 0018). Thiếu những lần đo đó thì hồ sơ mở chậm một lần đo, hay lần đo bình thường vừa tới không cắt được
+# chuỗi vượt ngưỡng. Nên nhớ vài lần đo gần nhất của mỗi thiết bị và số đo có luật để gộp với lịch sử.
 RECENT = 20
 
 

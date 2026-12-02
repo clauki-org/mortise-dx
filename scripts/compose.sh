@@ -4,7 +4,7 @@
 #
 # Lối gọi `docker compose up`, `run` và `pull` duy nhất cho các lệnh đụng tới dịch vụ tự viết (có `build` trong
 # compose.yaml), để máy chủ chạy bản phát hành không bao giờ lặng lẽ dựng image tại chỗ (ADR 0036).
-# - Máy phát triển và CI: `up` như trước, `run` dựng lại image trước khi chạy.
+# - Máy phát triển và CI: `up` dựng image còn thiếu, `run` dựng lại image trước khi chạy.
 # - MORTISE_NO_BUILD=1 (trong .env hay môi trường, máy chủ demo): image tự viết phải có sẵn hoặc kéo được từ
 #   MORTISE_IMAGE_PREFIX với tag MORTISE_VERSION; thiếu mà không kéo được thì dừng.
 # Không dựa riêng vào flag của Compose: với Compose v5.4.0 (thử ngày 2026-11-24), `run` dựng image còn thiếu cả khi có

@@ -5,7 +5,7 @@
 # và biểu mẫu (contracts/form.schema.json) cho từng thực thể của model.yaml. scripts/model_gen.py gọi
 # configs() rồi ghi tệp; make check-fast đưa kết quả qua đúng các bước kiểm của mọi gói (scripts/contracts.sh
 # package). Vai trò của biểu mẫu là vai trò thấp nhất có quyền ghi, để Hasura quyết định dòng nào, như quyền
-# sinh ở scripts/model_gen.py.
+# sinh ở scripts/model_hasura.py.
 
 import model_assistant
 import model_dashboard

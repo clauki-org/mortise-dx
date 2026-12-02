@@ -56,7 +56,7 @@ schema_check() { # SCHEMA TỆP...
 # Mọi bước kiểm của một gói, dùng chung cho `check` (make check-fast, từng gói) và bộ cài (scripts/app.sh, trước khi
 # đụng CSDL). Không gọi Hasura, CSDL hay mạng: quyền Hasura đọc từ tệp hasura/*.yaml của gói. Tệp cấu hình của mục
 # menu (đường `config` trong app.yaml) đọc từ THƯ_MỤC_CẤU_HÌNH, mặc định là thư mục gói; CI đưa cấu hình đã trộn
-# ghi đè (#235) qua đúng các bước này bằng cách trỏ nó tới thư mục chứa tệp đã trộn, cùng đường dẫn tương đối như
+# ghi đè (ADR 0060) qua đúng các bước này bằng cách trỏ nó tới thư mục chứa tệp đã trộn, cùng đường dẫn tương đối như
 # trong gói. app.yaml, BPMN, khai báo bước, quyền Hasura, luật, văn bản, dữ liệu demo vẫn đọc từ gói; riêng đối chiếu
 # nút danh mục với trường của bước trong check-workflow-steps.py vẫn đọc danh mục của gói.
 package_check() { # THƯ_MỤC_GÓI/ THƯ_MỤC_CẤU_HÌNH/
@@ -438,7 +438,7 @@ for case in "${cases[@]}"; do
   fi
 done
 echo "ok -- ${#cases[@]} gói sai bị scripts/check-app-manifest.py từ chối đúng luật"
-# Lệnh `package` với --configs (đường CI dùng cho cấu hình đã trộn ghi đè, #235) phải đọc tệp từ thư mục đó và báo
+# Lệnh `package` với --configs (đường CI dùng cho cấu hình đã trộn ghi đè, ADR 0060) phải đọc tệp từ thư mục đó và báo
 # lỗi schema bằng một dòng tiếng Việt chỉ tệp và trường: chép cấu hình của gói kho rồi làm hỏng tên bảng của danh mục.
 overlay=$(mktemp -d)
 trap 'rm -rf "$overlay"' EXIT

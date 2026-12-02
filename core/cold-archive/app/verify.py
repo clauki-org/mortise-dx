@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm kho lạnh (make cold-verify, #97): với từng đoạn trong core.audit_segments, đọc lại tệp Parquet, so
+# Kiểm kho lạnh (make cold-verify, ADR 0014): với từng đoạn trong core.audit_segments, đọc lại tệp Parquet, so
 # SHA-256 của tệp, nạp vào PostgreSQL và tính lại băm từng dòng bằng chính core.audit_hash, kiểm chuỗi liền
 # bên trong đoạn và nối giữa các đoạn. Các dòng đã xóa khỏi CSDL chỉ còn ở đây, nên đây là cách duy nhất kiểm
 # lại chúng. Có neo (id:băm ghi trong bản sao lưu) thì tìm dòng đó trong tệp của đoạn chứa nó.

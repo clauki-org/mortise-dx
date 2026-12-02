@@ -97,7 +97,7 @@ load_cluster() {
 
 echo "Nạp PostgreSQL…"
 load_cluster postgres postgres postgres.sql.gz
-# Bản sao lưu làm trước khi có Scorpio không có tệp này; khi đó giữ CSDL Scorpio hiện tại.
+# Bản sao lưu không có tệp này thì giữ CSDL Scorpio hiện tại.
 if has_part scorpio.sql.gz; then
   echo "Nạp Scorpio…"
   # Image PostGIS dựng sẵn CSDL mẫu template_postgis và schema của tiện ích (tiger, topology) trong
@@ -107,7 +107,7 @@ if has_part scorpio.sql.gz; then
 
 fi
 
-# Bản sao lưu làm trước khi có MQTT không có tệp này; khi đó giữ tài khoản thiết bị hiện tại. start.sh của
+# Bản sao lưu không có tệp này thì giữ tài khoản thiết bị hiện tại. start.sh của
 # Mosquitto chỉnh quyền tệp và đặt lại tài khoản cầu nối theo .env khi dựng lại.
 if has_part mqtt-auth.tar.gz; then
   echo "Nạp tài khoản MQTT…"
