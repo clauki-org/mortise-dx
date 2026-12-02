@@ -45,7 +45,12 @@ def readings(bpmn: bytes, key: str) -> list:
     return [read(bpmn, key) for read in READERS]
 
 
-@pytest.mark.parametrize(("key", "bpmn"), [p for p in shipped() if p[0] != "facilities-review"])
+# Quy trình có cổng rẽ theo điều kiện tự viết (không phải Duyệt, Trả lại) nằm ngoài tập con:
+# trình thiết kế chỉ xem.
+READ_ONLY = {"facilities-review", "incoming-handling"}
+
+
+@pytest.mark.parametrize(("key", "bpmn"), [p for p in shipped() if p[0] not in READ_ONLY])
 def test_hand_written_round_trip(key, bpmn):
     design = parse(bpmn, key)
     generated = generate(key, design)
@@ -53,10 +58,10 @@ def test_hand_written_round_trip(key, bpmn):
     assert readings(generated, key) == readings(bpmn, key)
 
 
-def test_hand_written_with_free_condition_is_read_only():
-    bpmn = dict(shipped())["facilities-review"]
+@pytest.mark.parametrize("key", sorted(READ_ONLY))
+def test_hand_written_with_free_condition_is_read_only(key):
     with pytest.raises(OutsideSubset, match="route"):
-        parse(bpmn, "facilities-review")
+        parse(dict(shipped())[key], key)
 
 
 def design(**changes) -> ProcessDesign:

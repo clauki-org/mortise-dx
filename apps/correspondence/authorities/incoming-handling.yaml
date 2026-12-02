@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dòng mặc định của bảng phân cấp (contracts/authority.schema.json, ADR 0028) cho bước bút phê `direct` của
+# bpmn/incoming-handling.bpmn20.xml. Cài gói thì mọi tenant có dòng này; quản trị tenant cha đổi vai trò ở từng đơn vị
+# con trên trang "Phân cấp thẩm quyền", cài lại gói không ghi đè dòng đã đổi. Mặc định lãnh đạo (manager) của chính
+# đơn vị bút phê; `choices` cho đổi sang quản trị đơn vị.
+
+process: incoming-handling
+step: direct
+title: Bút phê văn bản đến
+rows:
+  - rule: default
+    role: manager
+    choices: [manager, tenant_admin]

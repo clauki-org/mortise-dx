@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Chữ viết tắt tên đơn vị trong ký hiệu văn bản đi, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục
+# menu `settings` (chỉ tenant_admin). Mỗi đơn vị một dòng, đặt bằng forms/settings.yaml; chưa có dòng thì văn bản đi
+# đã phát hành vẫn có số nhưng chưa có ký hiệu.
+
+title: Chữ viết tắt của đơn vị
+description: Chữ viết tắt tên đơn vị dùng trong ký hiệu văn bản đi, như UBND trong 05/QĐ-UBND.
+source: app_correspondence_settings
+key: tenant_id
+fields:
+  - { name: org_code, label: Chữ viết tắt }
+  - { name: updated_at, label: Sửa lần cuối, type: datetime }
+list:
+  columns: [org_code, updated_at]
+  actions: [{ form: settings-new, label: Đặt chữ viết tắt }]
+detail:
+  title: org_code
+  edit:
+    label: Sửa
+    form:
+      title: Sửa chữ viết tắt của đơn vị
+      description: Văn bản đã phát hành cũng hiện ký hiệu theo chữ mới.
+      role: tenant_admin
+      fields:
+        - name: org_code
+          label: Chữ viết tắt
+          type: string
+          required: true
+          max_length: 30
+          help: Chữ in hoa, số, gạch nối giữa các nhóm.
+      submit: { label: Lưu, update: app_correspondence_settings, version: updated_at }
+      done: { message: Đã lưu chữ viết tắt. }

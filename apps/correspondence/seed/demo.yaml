@@ -1,0 +1,61 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Thanh Lam" cho gói công văn, theo contracts/seed.schema.json: mọi cơ quan,
+# số văn bản và trích yếu đặt ra để minh họa, không phải văn bản thật. `make seed-demo` nạp qua cổng bằng tài khoản
+# quản trị của từng xã (scripts/app-seed.py); chạy lại không tạo bản trùng. Chữ viết tắt tên loại văn bản theo Phụ lục
+# III Nghị định 30/2020/NĐ-CP (README của gói). Văn bản đi chỉ có bản nháp: người ký do token của lãnh đạo phát hành
+# đặt, bộ nạp không đặt thay được. Không có tệp (bộ nạp không gọi API tệp) và chưa có hồ sơ bút phê (cần token của văn
+# thư).
+
+xa-a:
+  account: admin.a
+  tables:
+    - table: settings
+      key: [org_code]
+      rows:
+        - { org_code: UBND }
+    - table: doc_types
+      key: [code]
+      rows: &types
+        - { code: cong-van, label: Công văn }
+        - { code: quyet-dinh, label: Quyết định, abbreviation: QĐ }
+        - { code: thong-bao, label: Thông báo, abbreviation: TB }
+        - { code: ke-hoach, label: Kế hoạch, abbreviation: KH }
+        - { code: bao-cao, label: Báo cáo, abbreviation: BC }
+        - { code: to-trinh, label: Tờ trình, abbreviation: TTr }
+    - table: incoming
+      key: [arrival_no, received_on]
+      rows:
+        - { arrival_no: 412, received_on: "2026-11-24", sender: UBND Tỉnh Thanh Lam, doc_ref: 1875/UBND-KT,
+            doc_date: "2026-11-21", type_code: cong-van,
+            summary: "V/v báo cáo số liệu sử dụng đất công năm 2026 trước ngày 10 tháng 12" }
+        - { arrival_no: 413, received_on: "2026-11-26", sender: Sở Nội vụ Tỉnh Thanh Lam, doc_ref: 340/KH-SNV,
+            doc_date: "2026-11-25", type_code: ke-hoach,
+            summary: "Kế hoạch kiểm tra công tác văn thư, lưu trữ năm 2026 tại các xã" }
+        - { arrival_no: 414, received_on: "2026-12-01", sender: UBND Tỉnh Thanh Lam, doc_ref: 52/TB-UBND,
+            doc_date: "2026-11-30", type_code: thong-bao,
+            summary: "Thông báo lịch tiếp công dân định kỳ tháng 12 năm 2026" }
+    - table: outgoing
+      key: [summary]
+      rows:
+        - { type_code: cong-van, drafting_unit: VP, recipients: UBND Tỉnh Thanh Lam,
+            summary: "V/v gửi báo cáo số liệu sử dụng đất công năm 2026", related_label: Số đến 412 }
+        - { type_code: ke-hoach, recipients: Các thôn trên địa bàn xã,
+            summary: "Kế hoạch rà soát hồ sơ lưu trữ năm 2026" }
+xa-b:
+  account: admin.b
+  tables:
+    - table: settings
+      key: [org_code]
+      rows:
+        - { org_code: UBND }
+    - table: doc_types
+      key: [code]
+      rows: *types
+    - table: incoming
+      key: [arrival_no, received_on]
+      rows:
+        - { arrival_no: 205, received_on: "2026-11-27", sender: UBND Tỉnh Thanh Lam, doc_ref: 1902/UBND-VX,
+            doc_date: "2026-11-26", type_code: cong-van,
+            summary: "V/v tổng hợp nhu cầu đào tạo cán bộ xã năm 2027" }

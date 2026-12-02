@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Loại văn bản của đơn vị, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu `doc-types` (chỉ
+# tenant_admin). Chữ viết tắt của loại đứng đầu ký hiệu văn bản đi (QĐ-UBND); loại để trống chữ viết tắt là công văn,
+# ký hiệu khi đó là chữ viết tắt của đơn vị và đơn vị soạn thảo (UBND-VP). Mã không đổi sau khi thêm.
+
+title: Loại văn bản và ký hiệu
+description: Loại văn bản dùng ở hai sổ. Để trống chữ viết tắt cho công văn.
+source: app_correspondence_doc_types
+key: code
+fields:
+  - { name: code, label: Mã }
+  - { name: label, label: Tên loại }
+  - { name: abbreviation, label: Chữ viết tắt }
+list:
+  columns: [label, abbreviation, code]
+  search: [label, abbreviation]
+  sort: { field: label, direction: asc }
+  actions: [{ form: doc-type-new, label: Thêm loại văn bản }]
+detail:
+  title: label
+  edit:
+    label: Sửa
+    form:
+      title: Sửa loại văn bản
+      role: tenant_admin
+      fields:
+        - { name: label, label: Tên loại, type: string, required: true, max_length: 100 }
+        - { name: abbreviation, label: Chữ viết tắt, type: string, max_length: 10, help: "Để trống với công văn." }
+      submit: { label: Lưu, update: app_correspondence_doc_types, version: updated_at }
+      done: { message: Đã lưu loại văn bản. }

@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Dữ liệu demo HƯ CẤU của "Công ty Điện mặt trời Lục Nguyên" (doanh nghiệp hư cấu) cho gói công văn, theo
+# contracts/seed.schema.json: "Trung tâm Điều độ điện Lam Giang" là đơn vị điều độ hư cấu, mọi số văn bản đặt ra để
+# minh họa. Tenant `dmt` và tài khoản `admin.dmt` do mẫu cài `dien-mat-troi` tạo; tệp này không mang tên demo.yaml nên
+# không nằm trong `make seed-demo` của bản cài chính quyền. Văn bản đi chỉ có bản nháp, như seed/demo.yaml.
+
+dmt:
+  account: admin.dmt
+  tables:
+    - table: settings
+      key: [org_code]
+      rows:
+        - { org_code: ĐMTLN }
+    - table: doc_types
+      key: [code]
+      rows:
+        - { code: cong-van, label: Công văn }
+        - { code: thong-bao, label: Thông báo, abbreviation: TB }
+        - { code: bao-cao, label: Báo cáo, abbreviation: BC }
+        - { code: quyet-dinh, label: Quyết định, abbreviation: QĐ }
+    - table: incoming
+      key: [arrival_no, received_on]
+      rows:
+        - { arrival_no: 87, received_on: "2026-11-28", sender: Trung tâm Điều độ điện Lam Giang,
+            doc_ref: 615/ĐĐLG-VH, doc_date: "2026-11-27", type_code: cong-van,
+            summary: "V/v lịch giảm phát công suất nhà máy trong các ngày 08 đến 12 tháng 12 năm 2026" }
+        - { arrival_no: 88, received_on: "2026-12-01", sender: Trung tâm Điều độ điện Lam Giang,
+            doc_ref: 18/TB-ĐĐLG, doc_date: "2026-11-30", type_code: thong-bao,
+            summary: "Thông báo kế hoạch thử nghiệm hệ thống thu thập số liệu vận hành" }
+    - table: outgoing
+      key: [summary]
+      rows:
+        - { type_code: cong-van, drafting_unit: VH, recipients: Trung tâm Điều độ điện Lam Giang,
+            summary: "V/v xác nhận lịch giảm phát công suất tháng 12 năm 2026", related_label: Số đến 87 }

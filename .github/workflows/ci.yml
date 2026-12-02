@@ -160,10 +160,12 @@ jobs:
           make app-install APP=tasks
           make app-install APP=bulletin
           make app-install APP=drive
+          make app-install APP=correspondence
           make seed-demo
           make app-smoke APP=facilities-commune && make app-smoke APP=supplies-commune
           make app-smoke APP=field-ops
           make app-smoke APP=tasks && make app-smoke APP=bulletin && make app-smoke APP=drive
+          make app-smoke APP=correspondence
       # Gói đang cài: seed áp lại quyền của gói, smoke của lõi kiểm cả quyền của gói không lệch khai báo.
       - name: Seed and smoke the core with the packages installed
         run: make seed && make smoke
@@ -192,9 +194,10 @@ jobs:
           retention-days: 7
       # Gỡ sau e2e: bài trên trình duyệt (platform/web/e2e/) cần gói đang cài. Gỡ gói hiện trường rồi gói kho: lõi và
       # gói xã phải còn qua smoke. Sau đó gỡ gói xã, lõi vẫn qua.
-      # Ba gói văn phòng (ADR 0074) không phụ thuộc nhau hay gói khác: gỡ cả ba rồi kiểm một lần.
+      # Các gói văn phòng (ADR 0074, ADR 0106) không phụ thuộc nhau hay gói khác: gỡ cả bốn rồi kiểm một lần.
       - name: Uninstall the office packages, the core and the other packages still pass
         run: |
+          make app-uninstall APP=correspondence CONFIRM=yes
           make app-uninstall APP=drive CONFIRM=yes && make app-uninstall APP=bulletin CONFIRM=yes
           make app-uninstall APP=tasks CONFIRM=yes && make smoke && make app-smoke APP=field-ops
       - name: Uninstall the field operations package, the core still passes

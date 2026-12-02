@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu đặt chữ viết tắt của đơn vị, theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `settings-new`. Gửi bằng vai trò tenant_admin; tenant lấy từ token, mỗi đơn vị một dòng (khóa chính), gửi lần hai bị
+# từ chối và người dùng sửa ở mục "Chữ viết tắt của đơn vị".
+
+title: Đặt chữ viết tắt của đơn vị
+description: Mỗi đơn vị một chữ viết tắt. Đã có thì sửa ở danh sách.
+role: tenant_admin
+fields:
+  - name: org_code
+    label: Chữ viết tắt
+    type: string
+    required: true
+    max_length: 30
+    help: Chữ in hoa, số, gạch nối giữa các nhóm, như UBND.
+submit:
+  label: Lưu
+  insert: app_correspondence_settings
+done:
+  message: Đã lưu chữ viết tắt.
+  menu: settings

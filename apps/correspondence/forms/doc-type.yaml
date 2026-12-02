@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu thêm loại văn bản, theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `doc-type-new`.
+# Gửi bằng vai trò tenant_admin; tenant lấy từ token.
+
+title: Thêm loại văn bản
+description: Mã dùng nội bộ, không đổi được sau khi thêm. Để trống chữ viết tắt cho công văn.
+role: tenant_admin
+fields:
+  - name: code
+    label: Mã
+    type: string
+    required: true
+    max_length: 50
+    help: Chữ thường không dấu, số và gạch nối, như quyet-dinh.
+  - { name: label, label: Tên loại, type: string, required: true, max_length: 100 }
+  - { name: abbreviation, label: Chữ viết tắt, type: string, max_length: 10, help: "Như QĐ, TB, BC." }
+submit:
+  label: Thêm
+  insert: app_correspondence_doc_types
+done:
+  message: Đã thêm loại văn bản.
+  menu: doc-types

@@ -42,6 +42,7 @@ _FAC = "apps/facilities-commune/schema/migrations/"
 _NORMS = "app_facilities_commune.working_area_norms"
 KNOWN = {
     f"apps/drive/schema/migrations/20261203100000_folders_documents.sql: {_FILES}",
+    f"apps/correspondence/schema/migrations/20261209090000_registers.sql: {_FILES}",
     f"apps/field-ops/schema/migrations/20261128160100_work_orders.sql: {_FILES}",
     f"{_FAC}20261125100000_facility_documents.sql: {_FILES}",
     f"{_FAC}20261119150000_allowed_area.sql: khóa ngoại (norm_row) tới {_NORMS}: {_CROSS}",

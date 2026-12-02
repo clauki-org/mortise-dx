@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu lập văn bản đi, theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu `outgoing-new`. Gửi
+# bằng vai trò user; văn bản là bản nháp, người lập lấy từ token. Số, ngày và người ký do lãnh đạo khác người lập đặt
+# khi phát hành (catalog/outgoing.yaml).
+
+title: Lập văn bản đi
+description: Văn bản là bản nháp tới khi một lãnh đạo khác bạn phát hành. Đính kèm dự thảo ở màn hình chi tiết.
+role: user
+fields:
+  - name: type_code
+    label: Loại văn bản
+    type: choice
+    required: true
+    source: { table: app_correspondence_doc_types, value: code, label: label }
+  - name: drafting_unit
+    label: Đơn vị soạn thảo
+    type: string
+    max_length: 20
+    help: Chữ viết tắt, chỉ dùng trong ký hiệu công văn, như VP.
+  - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
+  - { name: recipients, label: Nơi nhận, type: string, required: true, multiline: true, max_length: 1000 }
+  - { name: related_label, label: Trả lời văn bản, type: string, max_length: 200, help: "Số đến hay số và ký hiệu." }
+submit:
+  label: Lưu bản nháp
+  insert: app_correspondence_outgoing
+done:
+  message: Đã lưu bản nháp.
+  menu: outgoing

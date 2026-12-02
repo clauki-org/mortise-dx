@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Trang theo dõi văn bản đến đã trình, theo contracts/cases.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `submitted` và catalog/incoming.yaml đặt nó làm khối trong chi tiết văn bản. Tên hồ sơ và dòng thông tin lấy từ
+# workflows/incoming-handling.yaml.
+
+title: Văn bản đã trình
+description: Văn bản đến bạn đã trình lãnh đạo, đang ở bước nào và đã xong chưa.
+processes: [incoming-handling]
