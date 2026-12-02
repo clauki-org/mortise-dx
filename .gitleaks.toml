@@ -29,3 +29,10 @@ condition = "AND"
 targetRules = ["curl-auth-header"]
 paths = ['''^scripts/smoke\.sh$''']
 commits = ["6ff786e882e43b9e9caf8cc1f2e86ceeee4cd359"]
+
+[[allowlists]]
+description = "Mật khẩu tạm giả trong test của trang thiết lập: chuỗi mẫu cố định để kiểm trang hiện mật khẩu một lần"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^platform/web/src/setup\.test\.tsx$''']
+regexes = ['''^abcdEFGH234567$''']
