@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 2.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 intro: 'Hỏi về dữ liệu của sổ thiết bị: danh sách và số liệu, trong phạm vi tài khoản của bạn.'
@@ -43,6 +43,9 @@ data:
     - name: con_bao_hanh
       label: Còn bảo hành
       description: Còn bảo hành
+    - name: han_bao_hanh
+      label: Hạn bảo hành
+      description: Hạn bảo hành, dạng năm-tháng-ngày
     - name: tinh_trang
       label: Tình trạng
       description: 'Tình trạng. Giá trị: dang_dung là Đang dùng, hong là Hỏng, thanh_ly là Đã thanh lý'
@@ -109,7 +112,7 @@ data:
   - id: thiet-bi
     question: Có những thiết bị nào?
     query: "{\n  app_equipment_register_thiet_bi(order_by: {ten: asc}, limit: 50) {\n    ma\n    ten\n    ngay_mua\n\
-      \    gia_tri\n    con_bao_hanh\n    tinh_trang\n  }\n}\n"
+      \    gia_tri\n    con_bao_hanh\n    han_bao_hanh\n    tinh_trang\n  }\n}\n"
   - id: bao-hong
     question: Có những phiếu báo hỏng nào?
     query: "{\n  app_equipment_register_bao_hong(order_by: {tieu_de: asc}, limit: 50) {\n    tieu_de\n    ngay_bao\n\

@@ -124,5 +124,7 @@ evolve:
   down_column: "ALTER TABLE {schema}.{table} DROP COLUMN {column};"
   down_table: "DROP TABLE {schema}.{table};"
   down_view: "DROP VIEW {schema}.{view};"
+  # Đầu câu thay view số đo theo lựa chọn khi lựa chọn của trường nhóm đổi; phần sau AS lấy từ mẫu measure_field.
+  replace_view: "CREATE OR REPLACE VIEW {schema}.{view} AS"
   # Xem trước của thay đổi cần kế hoạch: số dòng làm migration dừng, theo tenant.
   count: "SELECT tenant_id, count(*) FROM {schema}.{table} WHERE {where} GROUP BY tenant_id;"

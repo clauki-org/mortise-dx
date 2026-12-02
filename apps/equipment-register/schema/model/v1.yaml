@@ -8,7 +8,7 @@
 generator: 1
 templates: 1
 migration: 20261205140000_model_v1.sql
-sha256: 7fadd08fcefbe8e48825c8a6abda6aac2673810ecd6ea6f0bdd20541c0dcc1e0
+sha256: 82b1e6ab7a0234e84774280d349d6b88df81486a002534ab34d0cd8a7e89ad9c
 model:
   id: equipment-register
   name: Sổ thiết bị

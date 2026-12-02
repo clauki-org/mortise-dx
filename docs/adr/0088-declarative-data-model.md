@@ -127,6 +127,10 @@ Bản đầu chỉ sinh view số đo; chưa có thẻ số trên bảng điều
   dòng để trống không thuộc lựa chọn nào nên sẽ không được đếm. View theo tháng chỉ có tháng có dữ liệu.
   Đây là đổi mẫu SQL đã có; gói mẫu chưa phát hành nên migration và bản chụp v1, v2 của nó được sinh lại (băm mới)
   thay vì thêm mô hình 3. Gói đã cài ở đâu đó thì không đổi được như vậy (xem "Giới hạn" ở phần bổ sung trên).
+  Khi đổi mô hình: thêm số đo có nhóm là cộng thêm; đổi `group_by` là đổi cách tính, bị từ chối. Thêm hay bỏ lựa chọn
+  của trường nhóm thì migration nối tiếp thay view bằng `CREATE OR REPLACE VIEW` (cùng tên, cùng cột) với danh sách
+  lựa chọn mới; `scripts/check_model_chain.py` đòi câu đó và đòi danh sách `VALUES` của view đúng các lựa chọn của
+  mô hình.
 - **Bảng điều hành** (`dashboards/overview.yaml`, mục menu `dashboard`, chỉ khi mô hình có số đo;
   `scripts/model_dashboard.py`): số không nhóm thành một khối thẻ số, số nhóm thành biểu đồ cột ngang kèm bảng số
   liệu (theo tháng: 24 tháng mới nhất). Nhãn và lời mô tả ghép từ nhãn tiếng Việt của mô hình; tên view, cột chỉ ở

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 2.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 unit_noun: đơn vị
@@ -46,6 +46,8 @@ entities:
     label: Giá trị (đồng)
   - name: con_bao_hanh
     label: Còn bảo hành
+  - name: han_bao_hanh
+    label: Hạn bảo hành
   - name: tinh_trang
     label: Tình trạng
   dimensions:
@@ -63,6 +65,9 @@ entities:
   - id: ngay-mua
     label: Ngày mua
     column: ngay_mua
+  - id: han-bao-hanh
+    label: Hạn bảo hành
+    column: han_bao_hanh
   measures:
   - id: thiet-bi-dong
     label: Số thiết bị

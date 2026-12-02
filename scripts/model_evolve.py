@@ -227,12 +227,34 @@ class Diff:
         )
         for mid, measure in news.items():
             if mid not in olds:
-                up = [model_sql.measure_sql(self.sql, self.schema, measure)]
-                out.append(change(ADD, f"Thêm số đo '{mid}'", up, [self.stmt("down_view", view=mid)]))
+                view = self.view(measure)
+                out.append(change(ADD, f"Thêm số đo '{mid}'", [view], [self.stmt("down_view", view=mid)]))
             elif {**olds[mid], "label": ""} != {**measure, "label": ""}:
                 text = f"Đổi cách tính số đo '{mid}': không cho. Thêm số đo mới với mã khác."
                 out.append(change(REFUSE, text))
+            elif self.choices_changed(measure):
+                # View theo lựa chọn liệt kê lựa chọn trong câu (ADR 0033); thiếu bước này thì dòng mang lựa
+                # chọn mới không được đếm. Cùng tên, cùng cột nên thay được view mà không xóa.
+                head = self.stmt("replace_view", view=mid)
+                up = [head + self.view(measure).split(" AS", 1)[1]]
+                out.append(change(ADD, f"Số đo '{mid}': sinh lại view theo lựa chọn mới", up))
         return out
+
+    def view(self, measure: dict) -> str:
+        entity = by_id(self.new["entities"])[measure["entity"]]
+        return model_sql.measure_sql(self.sql, self.schema, measure, entity)
+
+    def choices_changed(self, measure: dict) -> bool:
+        column = measure.get("group_by", {}).get("field")
+        fields = [
+            by_id(by_id(m["entities"]).get(measure["entity"], {}).get("fields", [])).get(column)
+            for m in (self.old, self.new)
+        ]
+        # Thực thể hay trường đã bỏ thì thay đổi đó đã bị từ chối ở trên.
+        if column is None or None in fields:
+            return False
+        ids = [sorted(c["id"] for c in f.get("choices", [])) for f in fields]
+        return ids[0] != ids[1]
 
     def changes(self) -> list[dict]:
         if self.old["id"] != self.new["id"]:
