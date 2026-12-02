@@ -192,7 +192,7 @@ describe("lệnh thêm dòng", () => {
       /^Đã có dòng mang cùng mã\./,
     );
     expect(insertError(fail("permission-error", "check failed"), "tenant_admin")).toBe(
-      "Tài khoản không được thêm dòng này với vai trò tenant_admin. Báo người quản trị cấp quyền.",
+      "Tài khoản không được thêm dòng này với vai trò Quản trị đơn vị. Báo quản trị đơn vị cấp quyền.",
     );
     expect(insertError(fail("unexpected", "boom"), "user")).toBe("boom. Bấm gửi lại; nếu vẫn lỗi, báo người quản trị.");
     expect(insertError({ networkError: new Error("x"), graphQLErrors: [] }, "user")).toMatch(/^Không kết nối/);
@@ -209,10 +209,12 @@ describe("lệnh thêm dòng", () => {
     ],
   };
 
-  it("thiếu cột bắt buộc mà biểu mẫu không có ô: dẫn tới người quản trị, nêu tên cột", () => {
+  it("thiếu cột bắt buộc mà biểu mẫu không có ô: dẫn tới bộ phận kỹ thuật, nêu tên cột trong chi tiết", () => {
     const message = insertError(notNull, "tenant_admin", [{ name: "code", label: "Mã" }]);
-    expect(message).toMatch(/^Bảng cần giá trị cho cột unit_price mà biểu mẫu không có ô nào để điền/);
-    expect(message).toContain("thêm trường unit_price vào biểu mẫu của gói");
+    expect(message).toMatch(
+      /^Biểu mẫu thiếu một ô mà bảng bắt buộc, nên gửi lại cũng không qua\. Báo bộ phận kỹ thuật/,
+    );
+    expect(message).toContain("Chi tiết: cột unit_price thiếu giá trị; thêm trường unit_price vào biểu mẫu");
     expect(message, "cột tenant không làm trường được; check-fast từ chối").toContain("đặt cột bằng set");
     expect(message).not.toContain("Sửa giá trị");
   });

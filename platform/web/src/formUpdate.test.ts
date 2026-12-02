@@ -95,7 +95,7 @@ describe("lệnh sửa", () => {
     );
     expect(
       updateError(failure("permission-error", "check constraint of an update permission has failed"), "user"),
-    ).toBe("Tài khoản không được sửa dòng này như vậy với vai trò user. Báo người quản trị cấp quyền.");
+    ).toBe("Tài khoản không được sửa dòng này như vậy với vai trò Cán bộ. Báo quản trị đơn vị cấp quyền.");
     const check = 'Check constraint violation. new row for relation "rooms" violates check constraint "rooms_area"';
     expect(updateError(failure("permission-error", check), "user")).toBe(
       "Một giá trị không hợp lệ theo luật của bảng (ví dụ số âm). Sửa giá trị rồi gửi lại.",

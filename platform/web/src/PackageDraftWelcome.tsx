@@ -81,7 +81,7 @@ export function Welcome({ current, onPick }: WelcomeProps) {
 /** Ba bước, chỉ là lời giới thiệu lúc chưa có tin nào; có tin đầu tiên thì mất cùng phần mở đầu. */
 function Steps() {
   const { assistantName } = useBranding();
-  const steps = ["Bạn mô tả", `${assistantName} soạn bản nháp`, "Bạn kiểm định và tự cài đặt"];
+  const steps = ["Bạn mô tả", `${assistantName} soạn bản nháp`, "Bạn xem lại, bộ phận kỹ thuật cài"];
   return (
     <ol className={classes.steps} aria-label="Các bước">
       {steps.map((step, index) => (

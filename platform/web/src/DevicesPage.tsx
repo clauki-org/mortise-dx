@@ -54,7 +54,7 @@ export function DevicesPage() {
       />
       {all.length > DEVICE_LIMIT && (
         <Alert color="yellow" title={`Chỉ hiện ${DEVICE_LIMIT} thiết bị đầu`}>
-          Đơn vị có nhiều thiết bị hơn số màn hình này hiện. Đọc đủ qua API dữ liệu thiết bị (/v1/context).
+          Đơn vị có nhiều thiết bị hơn số màn hình này hiện. Báo bộ phận kỹ thuật nếu cần xem đủ danh sách.
         </Alert>
       )}
       <Paper withBorder radius="md">

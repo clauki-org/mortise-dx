@@ -46,6 +46,7 @@ export function AssistantData({ config, app, item }: Props) {
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình trợ lý sai">
+        Màn hình này chưa dùng được vì cấu hình của gói có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
         {problems.join("; ")}.
       </Alert>
     );
@@ -106,8 +107,8 @@ const REFUSED: Record<Exclude<NonNullable<DataAnswer["refused_by"]>, "rules">, s
   model:
     "Mô hình không viết câu truy vấn cho câu hỏi này: câu hỏi nằm ngoài các bảng của mục, hỏi dữ liệu của đơn vị " +
     "khác hay đòi sửa dữ liệu. Không câu nào được chạy.",
-  guard: "Câu truy vấn mô hình viết không qua bước kiểm (guard) nên không được chạy.",
-  hasura: "API dữ liệu từ chối câu truy vấn đã qua bước kiểm; không có dữ liệu nào được trả.",
+  guard: "Câu truy vấn mô hình viết không qua bước kiểm an toàn nên không được chạy.",
+  hasura: "Máy chủ dữ liệu từ chối câu truy vấn đã qua bước kiểm an toàn; không có dữ liệu nào được trả.",
 };
 
 /** Bảng kết quả hay lời từ chối, luôn kèm câu truy vấn; tách ra để AssistantData.test.tsx kiểm cách hiện. */
@@ -184,11 +185,12 @@ function WrittenBy({ model, answer }: { model: ModelInfo; answer: DataAnswer }) 
     <Stack gap={4}>
       <Text size="sm" c="dimmed">
         {queryModelLine(model)}
-        {answer.attempts === 2 && "; guard từ chối câu đầu, mô hình đã viết lại một lần"}.
+        {answer.attempts === 2 && "; bước kiểm an toàn từ chối câu đầu, mô hình đã viết lại một lần"}.
       </Text>
       {answer.outcome === "data" && (
         <Text size="sm" c="dimmed">
-          Mở "Xem câu truy vấn" bên dưới để chắc nó hỏi đúng điều bạn hỏi: câu đã qua guard vẫn có thể hiểu sai câu hỏi.
+          Mở "Xem câu truy vấn" bên dưới để chắc nó hỏi đúng điều bạn hỏi: câu đã qua bước kiểm an toàn vẫn có thể hiểu
+          sai câu hỏi.
         </Text>
       )}
     </Stack>
