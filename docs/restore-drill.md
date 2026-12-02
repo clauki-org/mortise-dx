@@ -48,3 +48,4 @@ Thêm một dòng cho mỗi lần chạy đáng ghi, chép từ báo cáo của 
 | Ngày (UTC) | Nơi chạy | Bản | CPU / RAM | Docker | Cỡ sao lưu | Sao lưu (s) | Xóa (s) | Khôi phục (s) | Smoke (s) | Kết quả |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-24 14:23 | runner `ubuntu-latest` của GitHub Actions, CI của PR #174 | `1c23fba` | 4 / 15,6 GiB | 29.4.2 | 244K | 43 | 30 | 141 | 49 | Qua |
+| 2026-11-30 09:29 | runner `ubuntu-latest` của GitHub Actions, CI của bản phát hành `v1.1.0` | `v1.1.0` | 4 / 15,6 GiB | 29.4.2 | 296K | 45 | 36 | 144 | 115 | Qua |
