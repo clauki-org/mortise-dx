@@ -24,7 +24,7 @@ cùng một mã nguồn: một chính quyền tỉnh hư cấu với các xã (g
 trời hư cấu (gói Kho và gói vận hành hiện trường). Dữ liệu và mã nguồn nằm trên máy chủ của tổ chức.
 
 Hướng dẫn: [quản trị org](docs/guides/quan-tri-org.md), [người dùng](docs/guides/nguoi-dung.md), [kịch bản demo 15
-phút](docs/demo.md).
+phút](docs/demo.md). Năng lực chưa có và hướng làm: [docs/roadmap.md](docs/roadmap.md).
 
 ## Thuật ngữ
 
@@ -361,7 +361,8 @@ deploy/               máy chủ demo: script kéo tag phát hành mới, unit s
 scripts/              tạo .env, seed, smoke, tạo migration, cài và gỡ gói, sao lưu, khôi phục, diễn tập khôi phục,
                       kiểm tự phục hồi, ghi chú phát hành, hook pre-push
 docs/                 quyết định kiến trúc (adr/), trạng thái (status.md), kịch bản demo (demo.md), API của lõi
-                      (api.md), công cụ (tools.md), diễn tập khôi phục, đo trợ lý
+                      (api.md), công cụ (tools.md), diễn tập khôi phục, đo trợ lý, định hướng phát triển
+                      (roadmap.md)
   guides/             hướng dẫn cho quản trị org và người dùng
   assets/screens/     ảnh chụp màn hình của hướng dẫn và kịch bản demo, chụp lại bằng `make docs-screens`
 .github/              CI, phát hành theo tag, kiểm phụ thuộc hằng tuần, mẫu issue và pull request

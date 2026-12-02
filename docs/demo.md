@@ -166,12 +166,12 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
     - Nếu hỏng: ở terminal của checkout chính quyền chạy `make simulate ARGS="--set xa-a/archive-01:humidity=78"`.
 17. **Hai nguyên lý còn lại**, nói bằng bảng của README: tách dữ liệu theo vòng đời (kho lạnh Parquet có kiểm băm, ghi rõ
     lịch chạy mỗi đêm chưa chạy trên lõi thật); quản trị dữ liệu (bước 9 tới 11).
-18. **Định hướng phát triển**, theo issue #340: két sắt quản lý khóa và bí mật (hiện là `.env` do `make env` sinh);
-    chữ ký số, PKI, HSM (hiện niêm phong bằng băm); đóng băng số liệu thống kê; sinh văn bản từ mẫu; tự động hóa ngầm
-    và API nạp theo lô; trục sự kiện; tường lửa ứng dụng web tại cổng; đa ngôn ngữ; thanh toán, hóa đơn điện tử, nhân
-    sự; cổng dịch vụ dữ liệu và bảng tổng hợp do gói khai; chạy trên Kubernetes. Đang làm tiếp: đo trợ lý theo ý định
-    theo vai trò (#315), thiết kế quy trình (#330), tìm trong hồ sơ và văn bản (#338).
-    - Nếu hỏng: mở issue #340 trên trang repo.
+18. **Định hướng phát triển**, theo [roadmap.md](roadmap.md): két sắt quản lý khóa và bí mật (hiện là `.env` do
+    `make env` sinh); chữ ký số, PKI, HSM (hiện niêm phong bằng băm); chốt số liệu thống kê theo kỳ; xuất báo cáo ra
+    Word và trộn dữ liệu; tự động hóa ngầm và API nạp theo lô; trục sự kiện; tường lửa ứng dụng web tại cổng; đa ngôn
+    ngữ; thanh toán, hóa đơn điện tử, nhân sự; cổng dịch vụ dữ liệu và bảng tổng hợp do gói khai; chạy trên
+    Kubernetes. Mỗi dòng ghi phần đã có hôm nay và hướng làm.
+    - Nếu hỏng: mở `docs/roadmap.md` trên trang repo.
 
 ## Nếu còn thời gian
 
