@@ -282,8 +282,8 @@ export function CustomFieldsEditor({ app, tables }: EditorProps) {
   return (
     <Stack gap="md">
       <Text size="sm">
-        Trường thêm ở đây áp cho mọi đơn vị của org. Chưa tìm, lọc hay sắp xếp theo trường tùy chỉnh; Kanban, Lịch và
-        nạp từ tệp chưa có chúng.
+        Trường thêm ở đây áp cho mọi đơn vị. Chưa tìm, lọc hay sắp xếp theo trường tùy chỉnh; Kanban, Lịch và nạp từ tệp
+        chưa có chúng.
       </Text>
       {tables.length > 1 && (
         <Select

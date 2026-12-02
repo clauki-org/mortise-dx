@@ -193,7 +193,7 @@ custom_fields:
     expect(plan.steps).toEqual([]);
     expect(plan.kept.map((entry) => entry.text)).toEqual([
       'Giao việc, mục list: nhãn của title thành "Tên việc"; đang dùng: "Tiêu đề"',
-      "Bật gói Giao việc; đang dùng: tắt",
+      "Bật ứng dụng Giao việc; đang dùng: tắt",
     ]);
   });
 });

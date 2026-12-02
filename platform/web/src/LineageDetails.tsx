@@ -73,7 +73,8 @@ function LineageBody({ app, root }: { app: string; root: string }) {
   if (!tree) {
     return (
       <Text size="sm">
-        Không có nguồn dữ liệu cho bảng này: bảng không thuộc gói nào đang bật, hay gói được cài trước khi có mục này.
+        Không có nguồn dữ liệu cho bảng này: bảng không thuộc ứng dụng nào đang bật, hay ứng dụng được cài trước khi có
+        mục này.
       </Text>
     );
   }

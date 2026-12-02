@@ -54,7 +54,7 @@ const fieldText = (row: FieldRow, installed: Installed[]) =>
   `${nameOf(installed, row.app)}, bảng ${row.source}: trường "${row.label}" (${row.code}, ${row.kind}${row.required ? ", bắt buộc" : ""})`;
 
 const appText = (app: string, enabled: boolean, installed: Installed[]) =>
-  `${enabled ? "Bật" : "Tắt"} gói ${nameOf(installed, app)}`;
+  `${enabled ? "Bật" : "Tắt"} ứng dụng ${nameOf(installed, app)}`;
 
 /**
  * Gói cần trước, gói dùng sau (dependency_order() của scripts/preset_config.py): trigger app_states_guard từ chối bật

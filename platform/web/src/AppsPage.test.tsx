@@ -28,8 +28,8 @@ describe("PackageCard", () => {
     expect(page).toContain("Gói nền");
     expect(page).toContain("Mô tả nền");
     expect(page).toContain("Đang bật");
-    expect(page).toContain("Không cần gói nào khác");
-    expect(switchOf(page)).toContain('aria-label="Bật gói Gói nền"');
+    expect(page).toContain("Không cần ứng dụng nào khác");
+    expect(switchOf(page)).toContain('aria-label="Bật ứng dụng Gói nền"');
     expect(switchOf(page)).not.toContain("disabled");
   });
 
@@ -40,7 +40,7 @@ describe("PackageCard", () => {
     const described = input.match(/aria-describedby="([^"]+)"/)?.[1];
     expect(described).toBeDefined();
     expect(page).toContain(`id="${described}"`);
-    expect(page).toContain("Chưa tắt được: Gói đang bật Gói trên cần gói này; tắt các gói đó trước.");
+    expect(page).toContain("Chưa tắt được: Ứng dụng đang bật Gói trên cần ứng dụng này; tắt các ứng dụng đó trước.");
   });
 
   it("gói cần ghi theo tên hiển thị; gói tắt ghi Đã tắt", () => {
@@ -60,7 +60,7 @@ describe("PackageCard", () => {
 describe("PackageList", () => {
   it("chưa có gói thì báo rỗng kèm cách làm", () => {
     const page = html(<PackageList rows={[]} busy={null} refusals={new Map()} onChange={noop} />);
-    expect(page).toContain("Chưa có gói nào trong danh sách.");
+    expect(page).toContain("Chưa có ứng dụng nào trong danh sách.");
   });
 
   it("đang ghi thì mọi nút bị khóa để không gửi hai lần cùng lúc", () => {

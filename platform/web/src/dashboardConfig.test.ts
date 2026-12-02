@@ -290,7 +290,7 @@ describe("queryErrorText", () => {
     const text = queryErrorText(totals, ["validation-failed"], 'expected a boolean for type "Boolean"');
     expect(text).toContain("vai trò user");
     expect(text).toContain('where.equals "active" không hợp kiểu của cột status');
-    expect(text).toContain("Báo bộ phận kỹ thuật sửa cấu hình của gói");
+    expect(text).toContain("Báo bộ phận kỹ thuật sửa cấu hình.");
   });
 
   it("lỗi khác bảo tải lại trang", () => {

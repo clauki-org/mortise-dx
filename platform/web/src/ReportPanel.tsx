@@ -44,7 +44,7 @@ async function readSources(client: Client, config: ReportConfig) {
           {
             error:
               `Không đọc được nguồn "${source.id}" bằng vai trò ${roleLabel(role)}: ${reason}. Tài khoản của bạn có thể chưa ` +
-              "có quyền đọc số này; báo người quản trị đơn vị.",
+              "có quyền đọc số này; báo quản trị đơn vị.",
           },
         ];
       }

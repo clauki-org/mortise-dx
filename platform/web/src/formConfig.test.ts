@@ -201,7 +201,9 @@ describe("lệnh thêm dòng", () => {
     expect(insertError(fail("permission-error", "check failed"), "tenant_admin")).toBe(
       "Tài khoản không được thêm dòng này với vai trò Quản trị đơn vị. Báo quản trị đơn vị cấp quyền.",
     );
-    expect(insertError(fail("unexpected", "boom"), "user")).toBe("boom. Bấm gửi lại; nếu vẫn lỗi, báo người quản trị.");
+    expect(insertError(fail("unexpected", "boom"), "user")).toBe(
+      "boom. Bấm gửi lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.",
+    );
     expect(insertError({ networkError: new Error("x"), graphQLErrors: [] }, "user")).toMatch(/^Không kết nối/);
   });
 

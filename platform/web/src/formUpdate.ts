@@ -92,7 +92,7 @@ export function updateError(failure: InsertFailure, role: string, fields: FieldN
     }
     if (code === "validation-failed") {
       return (
-        `Biểu mẫu sửa dữ liệu mà vai trò ${roleLabel(role)} không được sửa. Báo bộ phận kỹ thuật sửa biểu mẫu của gói. ` +
+        `Biểu mẫu sửa dữ liệu mà vai trò ${roleLabel(role)} không được sửa. Báo bộ phận kỹ thuật sửa biểu mẫu của ứng dụng. ` +
         `Chi tiết: ${message}`
       );
     }

@@ -125,7 +125,7 @@ export function AuthoritiesPage() {
   const header = (
     <PageHeader
       title="Phân cấp thẩm quyền"
-      description="Chọn vai trò nhận từng bước của hồ sơ ở các đơn vị con, trong các vai trò gói cho chọn. Hồ sơ đã lập giữ vai trò cũ; hồ sơ lập sau khi lưu theo vai trò mới."
+      description="Chọn vai trò nhận từng bước của hồ sơ ở các đơn vị con, trong các vai trò ứng dụng cho chọn. Hồ sơ đã lập giữ vai trò cũ; hồ sơ lập sau khi lưu theo vai trò mới."
     />
   );
   if (editor === undefined) return <Loading what="bảng phân cấp" />;
@@ -134,7 +134,7 @@ export function AuthoritiesPage() {
       <>
         {header}
         <Alert color="yellow" title="Chỉ quản trị đơn vị cha mở được trang này">
-          Trang này dành cho quản trị của đơn vị có đơn vị con, khi gói đã cài có bước đọc bảng phân cấp.
+          Trang này dành cho quản trị của đơn vị có đơn vị con, khi ứng dụng đã cài có bước đọc bảng phân cấp.
         </Alert>
       </>
     );

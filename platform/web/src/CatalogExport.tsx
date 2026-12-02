@@ -91,7 +91,7 @@ export function CatalogExport({ config, state, drill }: Props) {
       if (error instanceof TooManyRows) setProblem(error.message);
       else {
         const reason = error instanceof Error ? error.message : String(error);
-        setProblem(`${reason}. Thử xuất lại; nếu vẫn lỗi, báo người quản trị kiểm quyền đọc của mục này.`);
+        setProblem(`${reason}. Thử xuất lại; nếu vẫn lỗi, báo quản trị đơn vị kiểm quyền đọc của mục này.`);
       }
     } finally {
       setBusy(false);

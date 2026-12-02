@@ -62,7 +62,7 @@ const unset = (entry: MenuItem, kind: OverrideKind, target: string, note: string
 function labelChange(entry: MenuItem, target: string, base: string, value: string, what: string): Change[] {
   const text = value.trim();
   if (text === "") return [];
-  if (text === base) return [unset(entry, "label", target, `Nhãn của ${what} về như gói đặt`)];
+  if (text === base) return [unset(entry, "label", target, `Nhãn của ${what} về như ban đầu`)];
   return [set(entry, "label", target, text, `Đổi nhãn ${what} thành "${text}"`)];
 }
 
@@ -281,7 +281,7 @@ export function BlocksSection({ entry, own, items, add }: SectionProps) {
             label="Khối thêm vào trang"
             value={chosen}
             data={[
-              { value: "", label: "Chọn một mục của gói" },
+              { value: "", label: "Chọn một mục của ứng dụng" },
               ...candidates.map((row) => ({ value: row.target, label: row.label })),
             ]}
             onChange={(event) => setChosen(event.currentTarget.value)}

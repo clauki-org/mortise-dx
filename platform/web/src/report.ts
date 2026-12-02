@@ -161,11 +161,11 @@ function sourceRows(source: ReportSource, result: SourceResult | undefined): Row
   if (source.rows === "one" && result.rows.length !== 1) {
     return result.rows.length === 0
       ? `Nguồn "${source.id}" không có dòng nào cho đơn vị của bạn, nên không có số để điền.`
-      : `Nguồn "${source.id}" trả nhiều hơn một dòng; mẫu cần đúng một dòng. Báo người quản trị sửa mẫu của gói.`;
+      : `Nguồn "${source.id}" trả nhiều hơn một dòng; mẫu cần đúng một dòng. Báo bộ phận kỹ thuật sửa mẫu báo cáo.`;
   }
   const limit = source.limit ?? DEFAULT_LIMIT;
   if (source.rows === "many" && result.rows.length > limit) {
-    return `Nguồn "${source.id}" có hơn ${limit} dòng; bảng sẽ thiếu dòng. Báo người quản trị tăng limit của mẫu.`;
+    return `Bảng trong báo cáo chỉ hiện ${limit} dòng đầu nên thiếu dòng. Báo bộ phận kỹ thuật tăng số dòng của mẫu báo cáo. Chi tiết: nguồn "${source.id}", limit ${limit}.`;
   }
   return result.rows;
 }

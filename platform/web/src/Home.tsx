@@ -121,7 +121,7 @@ function TasksSection() {
       </Group>
       {stepsError && (
         <Alert color="yellow" title="Không đọc được khai báo của bước" mb="xs">
-          Liên kết tạm hiện tên bước thay cho tên hồ sơ. Tải lại trang; nếu vẫn lỗi, báo người quản trị.
+          Liên kết tạm hiện tên bước thay cho tên hồ sơ. Tải lại trang; nếu vẫn lỗi, báo bộ phận kỹ thuật.
         </Alert>
       )}
       {tasks.isPending ? (
@@ -140,10 +140,10 @@ export function Home() {
   const groups = homeGroups(packages.items);
   return (
     <Stack>
-      <PageHeader title="Trang chủ" description="Lối vào các gói của đơn vị và việc đang chờ bạn." />
+      <PageHeader title="Trang chủ" description="Lối vào các ứng dụng của đơn vị và việc đang chờ bạn." />
       {/* Lỗi đọc menu đã báo ở cuối thanh bên; ở đây chỉ không có ô. */}
       {!packages.loaded && packages.fetching ? (
-        <Loading what="menu của các gói" />
+        <Loading what="menu của các ứng dụng" />
       ) : (
         groups.length > 0 && (
           <SimpleGrid cols={{ base: 1, md: 2 }}>

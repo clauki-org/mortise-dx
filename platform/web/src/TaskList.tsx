@@ -116,7 +116,7 @@ export function TaskList() {
       />
       {stepsError && (
         <Alert color="yellow" title="Không đọc được khai báo của bước">
-          Cột hồ sơ tạm hiện tên bước thay cho tên hồ sơ. Tải lại trang; nếu vẫn lỗi, báo người quản trị.
+          Cột hồ sơ tạm hiện tên bước thay cho tên hồ sơ. Tải lại trang; nếu vẫn lỗi, báo bộ phận kỹ thuật.
         </Alert>
       )}
       <Paper withBorder radius="md">

@@ -190,6 +190,17 @@ bước đã qua và kết quả. Ý kiến, quyết định và danh tính ngư
 
 ![Danh sách "Hồ sơ rà soát đã lập" của `user.a`](../assets/screens/theo-doi-ho-so.png)
 
+## Khi màn hình báo lỗi
+
+Câu đầu của thông báo nói chuyện gì xảy ra và nên làm gì: tải lại trang, sửa ô đã nhập, hay báo một trong hai nơi:
+
+- "Quản trị đơn vị": việc làm được trên giao diện, ví dụ cấp quyền hay vai trò, thêm email cho tài khoản, thêm mục
+  vào danh sách để chọn.
+- "Bộ phận kỹ thuật": việc trên máy chủ hay trong cấu hình của ứng dụng, ví dụ máy chủ gặp sự cố, màn hình chưa
+  dùng được vì cấu hình có lỗi.
+
+Khi báo, gửi kèm nội dung ở "Chi tiết kỹ thuật" (bấm để mở) hay phần "Chi tiết" cuối thông báo.
+
 ## Thông báo
 
 Chuông trên thanh trên hiện số thông báo chưa đọc, không cần tải lại trang. Thông báo tới khi có việc mới cho vai trò

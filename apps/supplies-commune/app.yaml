@@ -12,7 +12,7 @@ id: supplies-commune
 name: Kho
 icon: box
 version: 0.2.0
-description: Kho, mặt hàng, phiếu nhập, phiếu xuất và tồn kho tính trong CSDL; đề nghị cấp vật tư cần người duyệt.
+description: Kho, mặt hàng, phiếu nhập, phiếu xuất và tồn kho tự tính; đề nghị cấp vật tư cần người duyệt.
 database:
   schema: app_supplies_commune
   migrations: schema/migrations

@@ -95,7 +95,7 @@ function InsertBody({ form, target, onDone, onCancel }: BodyProps & { target: Ex
       if (result.error) throw new ReadableError(insertError(result.error, role, config.fields));
       if (result.data?.result?.affected_rows !== 1) {
         throw new ReadableError(
-          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo người quản trị.",
+          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.",
         );
       }
     },

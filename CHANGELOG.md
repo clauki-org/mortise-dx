@@ -31,6 +31,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   đã xong, đọc từ hồ sơ ([ADR 0110](docs/adr/0110-datetime-field-and-case-status-column.md)).
 - Biểu mẫu có ô ngày giờ: chọn ngày trên lịch rồi giờ, phút, theo giờ Việt Nam; phiếu công tác ghi giờ bắt đầu, giờ
   kết thúc thay vì chỉ ngày ([ADR 0110](docs/adr/0110-datetime-field-and-case-status-column.md)).
+- Chữ trên giao diện: gói hiện là "ứng dụng" ở mọi màn hình, quản trị org là "quản trị đơn vị gốc", không còn chữ
+  "org"; thông báo lỗi chỉ nhắc hai nơi cần báo ("quản trị đơn vị" cho việc trên giao diện, "bộ phận kỹ thuật" cho
+  việc trên máy chủ); lệnh `make`, tên dịch vụ bỏ khỏi câu, mã quy trình dồn về phần "Chi tiết".
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).

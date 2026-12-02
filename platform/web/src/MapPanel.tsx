@@ -212,7 +212,7 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình bản đồ sai">
-        Màn hình này chưa dùng được vì cấu hình của gói có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
+        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
         {problems.join("; ")}.
       </Alert>
     );

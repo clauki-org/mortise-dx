@@ -26,7 +26,9 @@ describe("blockedReason", () => {
 
   it("không tắt gói mà gói đang bật khác cần, kể tên các gói đó", () => {
     const rows = [row("base"), row("x", { requires: ["base"] }), row("y", { requires: ["base"] })];
-    expect(blockedReason(rows, "base")).toBe("Gói đang bật Gói x, Gói y cần gói này; tắt các gói đó trước.");
+    expect(blockedReason(rows, "base")).toBe(
+      "Ứng dụng đang bật Gói x, Gói y cần ứng dụng này; tắt các ứng dụng đó trước.",
+    );
   });
 
   it("gói cần nó đã tắt thì tắt được", () => {
@@ -36,7 +38,7 @@ describe("blockedReason", () => {
 
   it("không bật gói khi gói nó cần đang tắt hay chưa cài", () => {
     const rows = [row("base", { enabled: false }), row("x", { requires: ["base", "gone"], enabled: false })];
-    expect(blockedReason(rows, "x")).toBe("Gói này cần Gói base, gone (chưa cài); bật các gói đó trước.");
+    expect(blockedReason(rows, "x")).toBe("Ứng dụng này cần Gói base, gone (chưa cài); bật các ứng dụng đó trước.");
   });
 
   it("gói không có trong danh sách thì không chặn (CSDL vẫn kiểm)", () => {

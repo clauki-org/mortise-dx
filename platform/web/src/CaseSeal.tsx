@@ -47,7 +47,7 @@ export function CaseSeal({ id, seal }: { id: string; seal: Seal }) {
         )}
         {result && !result.intact && (
           <Alert color="red" title="Không khớp niêm phong" role="alert">
-            {result.problems.join(". ")}. Báo người vận hành để đối chiếu với bản sao lưu.
+            {result.problems.join(". ")}. Báo bộ phận kỹ thuật để đối chiếu với bản sao lưu.
           </Alert>
         )}
       </Stack>

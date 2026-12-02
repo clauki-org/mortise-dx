@@ -50,7 +50,7 @@ function History({ rows }: { rows: DesignHistory[] }) {
               <Table.Td>{formatDateTime(row.at)}</Table.Td>
               <Table.Td>{row.actor}</Table.Td>
               <Table.Td>
-                {row.action === "deploy" ? "Triển khai bản mới" : "Về bản của gói"} (từ phiên bản {row.from_version})
+                {row.action === "deploy" ? "Triển khai bản mới" : "Về bản gốc"} (từ phiên bản {row.from_version})
                 {row.failed && (
                   <Text c="red" size="sm">
                     Hỏng giữa chừng: {row.failed}
@@ -113,7 +113,7 @@ function Editor({ view, onDone }: EditorProps) {
   });
   const restore = useMutation({
     mutationFn: () => restoreDesign(getToken(), view.key, view.version),
-    onSuccess: (result) => after(result, "Đã trả về bản của gói,"),
+    onSuccess: (result) => after(result, "Đã trả về bản gốc,"),
   });
   const pending = save.isPending || restore.isPending;
   const failure = save.error ?? restore.error;
@@ -154,8 +154,8 @@ function Editor({ view, onDone }: EditorProps) {
         </Grid.Col>
       </Grid>
       <Text size="sm" c="dimmed">
-        Lưu là triển khai phiên bản mới cho mọi đơn vị của org đang có quy trình này. Hồ sơ mới đi theo phiên bản mới;
-        hồ sơ đang chạy giữ phiên bản cũ. Bước mới nhận biểu mẫu mặc định (ô ý kiến và nút).
+        Lưu là triển khai phiên bản mới cho mọi đơn vị đang có quy trình này. Hồ sơ mới đi theo phiên bản mới; hồ sơ
+        đang chạy giữ phiên bản cũ. Bước mới nhận biểu mẫu mặc định (ô ý kiến và nút).
       </Text>
       <Group>
         <Button onClick={() => save.mutate()} loading={save.isPending} disabled={pending}>
@@ -172,7 +172,7 @@ function Editor({ view, onDone }: EditorProps) {
             loading={restore.isPending}
             disabled={pending}
           >
-            Về bản của gói
+            Về bản gốc
           </Button>
         )}
       </Group>
@@ -224,18 +224,18 @@ export function ProcessDesignerPage() {
       description="Thêm, bớt, sắp lại các bước của quy trình, chọn người làm, nút duyệt, nhánh rẽ, bước chờ. Sơ đồ vẽ từ danh sách bước."
     />
   );
-  if (orgAdmin === undefined) return <Loading what="quy trình của org" />;
+  if (orgAdmin === undefined) return <Loading what="danh sách quy trình" />;
   if (orgAdmin === false) {
     return (
       <>
         {header}
-        <Alert color="yellow" title="Chỉ quản trị org mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc của org.
+        <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho mọi đơn vị.
         </Alert>
       </>
     );
   }
-  if (list.isPending) return <Loading what="quy trình của org" />;
+  if (list.isPending) return <Loading what="danh sách quy trình" />;
   if (list.error) {
     return (
       <>
@@ -253,7 +253,7 @@ export function ProcessDesignerPage() {
         maw={480}
         data={list.data.map((row) => ({
           value: row.key,
-          label: `${row.name}${row.editable ? "" : " (chỉ xem)"}${row.designed ? " (bản của org)" : ""}`,
+          label: `${row.name}${row.editable ? "" : " (chỉ xem)"}${row.designed ? " (bản đã chỉnh)" : ""}`,
         }))}
         value={selected}
         onChange={setSelected}
