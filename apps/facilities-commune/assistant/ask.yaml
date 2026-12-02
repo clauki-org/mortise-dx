@@ -1,17 +1,20 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Cấu hình trợ lý hỏi chung của gói theo contracts/assistant.schema.json (ADR 0099): mục menu `ask` trong app.yaml.
-# Khai cả văn bản (như ask-documents.yaml) lẫn dữ liệu (như ask-data.yaml) nên mục mở màn hình hỏi chung: trợ lý chọn
-# đường cho từng câu hỏi, theo ý định khi chạy ASSISTANT_DATA_MODE=intents. Khối `data` chép từ ask-data.yaml vì tệp
-# cấu hình không trỏ được sang tệp khác; sửa một bên thì sửa cả hai. `make check-fast` và bộ cài gói kiểm văn bản có
-# thật và chạy từng câu mẫu qua guard như hai mục kia.
+# Cấu hình trợ lý của gói theo contracts/assistant.schema.json (ADR 0099): mục menu `ask` trong app.yaml. Khai cả
+# văn bản lẫn dữ liệu nên mục mở màn hình hỏi chung: trợ lý chọn đường cho từng câu hỏi, theo ý định khi chạy
+# ASSISTANT_DATA_MODE=intents. Văn bản ở knowledge/ phải hỏi cùng nhau: NĐ 369 sửa và bổ sung NĐ 155, đoạn đã bị sửa
+# hay bãi bỏ khai `superseded_by` nên trợ lý chỉ trích phần đang có hiệu lực (ADR 0021). Nguồn dữ liệu là view tổng
+# diện tích của xã và bảng cơ sở; cột nằm trong quyền đọc của vai trò user ở hasura/tables.yaml, nên cán bộ chỉ thấy
+# số của xã mình và cơ sở mình được phân công (ADR 0027). `make check-fast` và bộ cài gói kiểm văn bản có thật, kiểm
+# điều đó và chạy từng câu mẫu qua guard.
 
 intro: >-
   Hỏi về số liệu diện tích, cơ sở của xã và về tiêu chuẩn, định mức trụ sở làm việc trong NĐ 155/2025 và NĐ 369/2026.
   Số liệu chỉ trong phạm vi tài khoản của bạn; câu trả lời từ văn bản kèm câu trích nguyên văn.
 examples:
   - Phần diện tích vượt tiêu chuẩn, định mức trên bao nhiêu m² thì phải đăng tải thông tin?
+  - Thời hạn đăng tải thông tin trên Cổng thông tin điện tử là bao nhiêu ngày?
   - Kỳ rà soát đầu tiên được thực hiện khi nào?
 documents: [nd-155-2025, nd-369-2026]
 data:
@@ -60,5 +63,17 @@ data:
             name
             address
             status
+          }
+        }
+    - id: surplus
+      question: Cơ sở nào đang dôi dư?
+      query: |
+        {
+          app_facilities_commune_facilities(where: {status: {_eq: "surplus"}}, order_by: {code: asc}, limit: 50) {
+            code
+            name
+            summary {
+              surplus_m2
+            }
           }
         }

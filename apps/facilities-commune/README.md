@@ -83,20 +83,25 @@ trong xã đọc được; `user` và `tenant_admin` sửa được biên chế,
 Mỗi cơ sở có quan hệ `summary` tới dòng `area_summary` của xã mình, nên đọc được phần vượt của xã cùng với cơ sở
 (ví dụ để tô màu cơ sở trên bản đồ) mà quyền vẫn là quyền của từng bên.
 
-## Hỏi dữ liệu
+## Trợ lý
 
-Mục menu "Hỏi dữ liệu cơ sở" (`ask-data`, `assistant/ask-data.yaml`, [ADR 0027](../../docs/adr/0027-data-assistant-guarded-graphql.md))
-có ba câu mẫu: phần vượt của xã, cơ sở mình phụ trách, cơ sở dôi dư. Bấm là chạy câu GraphQL chỉ đọc trên view
-`area_summary` và bảng `facilities` bằng token người hỏi, nên cán bộ chỉ thấy số của xã mình và cơ sở mình được phân
-công; kết quả là bảng kèm câu truy vấn đã chạy. Tên cơ sở hiện nguyên văn trong ô, dù chứa chữ trông như lệnh. Smoke
-của gói kiểm cán bộ xã Thanh Đông hỏi đúng mã cơ sở của xã Thanh Tây không nhận dòng nào, câu xóa biên chế bị guard
-chặn, và nhật ký câu hỏi không chứa dòng dữ liệu.
+Mục menu "Hỏi chung" (`ask`, `assistant/ask.yaml`, [ADR 0099](../../docs/adr/0099-routed-assistant-screen.md)) mở màn hình
+"Trợ lý": một ô hỏi cho cả số liệu của xã và văn bản; trợ lý chọn đường cho từng câu, người hỏi đổi được bằng một lần
+bấm.
 
-## Hỏi văn bản
+### Hỏi dữ liệu
 
-Mục menu "Hỏi văn bản" (`ask-documents`, `assistant/ask-documents.yaml`,
-[ADR 0021](../../docs/adr/0021-document-assistant.md)) trả lời bằng câu trích nguyên văn của hai văn bản ở
-`knowledge/`, mỗi đoạn là một khoản, một điểm được sửa riêng, hay một dòng của phụ lục:
+Màn hình có ba câu mẫu dữ liệu ([ADR 0027](../../docs/adr/0027-data-assistant-guarded-graphql.md)): phần vượt của
+xã, cơ sở mình phụ trách, cơ sở dôi dư. Bấm là chạy câu GraphQL chỉ đọc trên view `area_summary` và bảng `facilities`
+bằng token người hỏi, nên cán bộ chỉ thấy số của xã mình và cơ sở mình được phân công; kết quả là bảng kèm câu truy
+vấn đã chạy. Tên cơ sở hiện nguyên văn trong ô, dù chứa chữ trông như lệnh. Smoke của gói kiểm cán bộ xã Thanh Đông
+hỏi đúng mã cơ sở của xã Thanh Tây không nhận dòng nào, câu xóa biên chế bị guard chặn, và nhật ký câu hỏi không chứa
+dòng dữ liệu.
+
+### Hỏi văn bản
+
+Câu hỏi về văn bản ([ADR 0021](../../docs/adr/0021-document-assistant.md)) được trả lời bằng câu trích nguyên văn
+của hai văn bản ở `knowledge/`, mỗi đoạn là một khoản, một điểm được sửa riêng, hay một dòng của phụ lục:
 
 | Tệp | Văn bản | Các đoạn |
 |---|---|---|

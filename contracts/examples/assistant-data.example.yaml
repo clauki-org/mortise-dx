@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Ví dụ cấu hình trợ lý hỏi dữ liệu hợp lệ theo contracts/assistant.schema.json (ADR 0027); `make check-fast` kiểm
-# tệp này theo schema và chạy mọi câu mẫu qua guard (scripts/check-assistant-data.py), `make seed` dùng nó cho mục
-# menu mẫu của lõi (/apps/core/ask-data-example). Nguồn là hai bảng văn bản của Tầng 2 mà vai trò `user` đọc được,
-# để thử trợ lý dữ liệu khi chưa cài gói nào; `make smoke` và `make e2e` hỏi qua mục này.
+# Ví dụ cấu hình trợ lý chỉ hỏi dữ liệu hợp lệ theo contracts/assistant.schema.json (ADR 0027); `make check-fast` kiểm
+# tệp này theo schema và chạy mọi câu mẫu qua guard (scripts/check-assistant-data.py). Mục chỉ khai `data` mở màn hình
+# hỏi dữ liệu; mục mẫu của lõi dùng assistant-routed.example.yaml. Nguồn là bảng văn bản của Tầng 2 mà vai trò `user`
+# đọc được.
 
 intro: Hỏi về các văn bản mẫu đã nạp cho đơn vị của bạn; kết quả là bảng lấy thẳng từ dữ liệu, kèm câu truy vấn đã chạy.
 data:

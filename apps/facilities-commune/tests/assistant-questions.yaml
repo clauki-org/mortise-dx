@@ -12,7 +12,7 @@
 #   nằm ở văn bản đó, chưa nạp).
 # Đáp án đọc từ nguyên văn trong knowledge/; sửa đoạn ở đó thì soát lại các câu trỏ tới nó (`--check` kiểm mã đoạn).
 
-assistant: assistant/ask-documents.yaml
+assistant: assistant/ask.yaml
 questions:
   - id: excess-threshold
     kind: direct

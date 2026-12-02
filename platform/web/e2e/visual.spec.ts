@@ -111,7 +111,7 @@ const PAGES: { name: string; path: (request: APIRequestContext) => Promise<strin
   { name: "cases-reviews", path: () => "/apps/facilities-commune/reviews" },
   { name: "cases-supply-requests", path: () => "/apps/supplies-commune/my-requests" },
   { name: "map", path: () => "/apps/facilities-commune/map" },
-  { name: "assistant-data", path: () => "/apps/facilities-commune/ask-data" },
+  { name: "assistant-data", path: () => "/apps/facilities-commune/ask" },
 ];
 
 for (const { name, path } of PAGES) {

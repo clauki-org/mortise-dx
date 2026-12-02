@@ -4,7 +4,7 @@
 // Màn hình "Giám sát trợ lý" (ADR 0091): admin.a hỏi một câu qua API, lượt đó được đếm thêm trong dòng giám sát của
 // xa-a; admin.b không đọc được lượt của admin.a; user.a không có mục trên menu. Câu hỏi nằm ngoài văn bản mẫu nên bị
 // từ chối ở bước tìm, không cần mô hình. Dòng giám sát chỉ thêm được, không xóa được qua API: mỗi lần chạy để lại một
-// dòng (và một dòng nhật ký câu hỏi), như bài assistant.spec.ts.
+// dòng (và một dòng nhật ký câu hỏi), như bài assistant-routed.spec.ts.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { graphql, openMenuItem, sidebar, signIn, subOf, token } from "./support.ts";

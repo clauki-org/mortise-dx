@@ -200,27 +200,26 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
 - **Hỏi văn bản:** gõ câu vào ô "Câu hỏi", bấm "Hỏi", hay bấm một câu mẫu. Trợ lý trả lời bằng câu trích nguyên văn
   kèm căn cứ; không đủ căn cứ thì hiện "Trợ lý không trả lời" kèm lý do. Trả lời cần mô hình đang chạy trên máy chủ
   và có thể mất hàng chục giây.
-- **Hỏi tiếp:** ở mục hỏi văn bản, câu sau được hiểu theo các câu bạn đã hỏi trước đó trong cùng cuộc hội thoại, ví
-  dụ hỏi "Đặt phòng họp trước tối đa bao lâu?" rồi "còn hủy thì sao?". Trợ lý hiện "Hiểu là: ..." để bạn thấy câu nó đã
-  hỏi thay; câu đó vẫn chỉ được trả lời trong phạm vi bạn được xem. "Cuộc hội thoại mới" bắt đầu lại từ đầu. "Xem lịch
-  sử" liệt kê câu bạn đã hỏi trong vài ngày gần đây (trợ lý không nhớ câu trả lời); "Xóa lịch sử" xóa phần trợ lý nhớ,
-  còn nhật ký câu hỏi mà đơn vị giữ thì không đổi.
+- **Hỏi tiếp:** câu sau được hiểu theo các câu bạn đã hỏi trước đó trong cùng cuộc hội thoại, ví dụ hỏi "Đặt phòng
+  họp trước tối đa bao lâu?" rồi "còn hủy thì sao?". Trợ lý hiện "Hiểu là: ..." để bạn thấy câu nó đã hỏi thay; câu
+  đó vẫn chỉ được trả lời trong phạm vi bạn được xem. "Cuộc hội thoại mới" bắt đầu lại từ đầu. "Xem lịch sử" liệt kê
+  câu bạn đã hỏi trong vài ngày gần đây (trợ lý không nhớ câu trả lời); "Xóa lịch sử" xóa phần trợ lý nhớ, còn nhật ký
+  câu hỏi mà đơn vị giữ thì không đổi.
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem. Câu mẫu không cần mô hình.
 - **Hỏi dữ liệu bằng câu gõ tự do:** cần mô hình. Khi bản cài bật hỏi theo ý định (`ASSISTANT_DATA_MODE=intents`,
   [ADR 0084](../adr/0084-data-assistant-intents.md)), câu trả lời mở đầu bằng dòng "Phạm vi: …" nói số đó tính trên
   phần nào, ví dụ chỉ các cơ sở giao cho bạn hay cả xã. Hỏi dữ liệu ngoài quyền của tài khoản, ví dụ cán bộ xã Thanh
-  Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không chạy câu này" với lời "Câu hỏi cần dữ liệu
-  ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không. Trợ lý chưa
-  chắc bạn hỏi phạm vi nào thì hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi này."
+  Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không trả lời phần dữ liệu" với lời "Câu hỏi
+  cần dữ liệu ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không.
+  Trợ lý chưa chắc bạn hỏi phạm vi nào thì hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi
+  này."
 - **Hỏi về bản scan:** khi máy chủ bật nhận dạng chữ, ảnh chụp và PDF scan đính kèm có nhãn "Đã nhận dạng chữ" sau ít
   giây (đang làm thì "Đang nhận dạng chữ", không đọc được thì "Chưa nhận dạng được chữ" kèm lý do). Bấm "Xem chữ" để
   đọc chữ từng trang và hỏi trợ lý về riêng tệp đó; câu trích có ghi "chữ nhận dạng từ ảnh, có thể sai so với bản
   gốc", nên đối chiếu với tệp trước khi dùng.
 
-![Trang "Hỏi dữ liệu cơ sở" sau khi bấm câu mẫu "Xã mình vượt bao nhiêu m²?"](../assets/screens/hoi-du-lieu.png)
-
-![Trang "Hỏi văn bản": ô "Câu hỏi" và các câu mẫu](../assets/screens/hoi-van-ban.png)
+![Trang "Trợ lý" của mục "Hỏi chung" sau khi bấm câu mẫu "Xã mình vượt bao nhiêu m²?"](../assets/screens/hoi-du-lieu.png)
 
 ## Giao việc
 

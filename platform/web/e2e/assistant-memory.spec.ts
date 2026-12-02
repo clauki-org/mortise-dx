@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Lịch sử hội thoại của trợ lý (ADR 0101): cán bộ hỏi một câu ở mục hỏi văn bản mẫu, thấy câu đó trong "Xem lịch sử",
-// người khác cùng mã hội thoại hay cùng đơn vị khác không đọc được nó, rồi xóa lịch sử. Mỗi cuộc hội thoại chỉ một
-// câu hỏi, bị từ chối ở bước tìm trước khi gọi mô hình, nên bài chạy được khi chưa bật Ollama: câu thứ hai mới gọi
-// mô hình để viết lại câu hỏi tiếp. Cần `make seed` (văn bản và mục menu mẫu của lõi).
+// Lịch sử hội thoại của trợ lý (ADR 0101): cán bộ hỏi một câu ở mục mẫu "Hỏi chung mẫu" (ADR 0099), thấy câu đó trong
+// "Xem lịch sử", người khác cùng mã hội thoại hay cùng đơn vị khác không đọc được nó, rồi xóa lịch sử. Mỗi cuộc hội
+// thoại chỉ một câu hỏi, đi đường văn bản và bị từ chối ở bước tìm trước khi gọi mô hình, nên bài chạy được khi chưa
+// bật Ollama: câu thứ hai mới gọi mô hình để viết lại câu hỏi tiếp. Cần `make seed` (văn bản và mục menu mẫu của lõi).
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { openMenuItem, sampleMenuHidden, signIn, token, uniqueTitle } from "./support.ts";
@@ -22,7 +22,7 @@ test("câu đã hỏi hiện trong lịch sử của chính người hỏi và x
   try {
     await page.goto("/");
     await signIn(page, "user.a");
-    await openMenuItem(page, "Hỏi văn bản mẫu");
+    await openMenuItem(page, "Hỏi chung mẫu");
     await page.getByRole("textbox", { name: "Câu hỏi" }).fill(question);
     await page.getByRole("button", { name: "Hỏi", exact: true }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Trợ lý không trả lời" })).toBeVisible();

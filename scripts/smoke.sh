@@ -262,16 +262,17 @@ else
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '.error | contains("make ai-up")')" "503 true"
 fi
 
-# Trợ lý hỏi dữ liệu (ADR 0027) trên mục menu mẫu của lõi (/apps/core/ask-data-example), không cần mô hình: câu qua
-# guard chạy bằng token người hỏi và chỉ trả dòng của tenant đó (mỗi tenant có bản chép văn bản mẫu của mình, nên thấy
-# dòng của tenant khác là thấy văn bản trùng); câu ghi, introspection, bảng ngoài danh sách, thiếu hay quá limit bị
-# guard từ chối có lý do; mỗi câu có một dòng nhật ký kèm câu truy vấn và số dòng, không kèm dòng dữ liệu. Token riêng
-# vì giới hạn tần suất của /v1/assistant tính theo token.
+# Trợ lý hỏi dữ liệu (ADR 0027) trên mục menu mẫu của lõi (/apps/core/ask-routed-example); màn hình hỏi chung (ADR
+# 0099) chạy câu mẫu dữ liệu qua cùng đường này, không cần mô hình. Câu qua guard chạy bằng token người hỏi và chỉ trả
+# dòng của tenant đó (mỗi tenant có bản chép văn bản mẫu của mình, nên thấy dòng của tenant khác là thấy văn bản
+# trùng); câu ghi, introspection, bảng ngoài danh sách, thiếu hay quá limit bị guard từ chối có lý do; mỗi câu có một
+# dòng nhật ký kèm câu truy vấn và số dòng, không kèm dòng dữ liệu. Token riêng vì giới hạn tần suất của /v1/assistant
+# tính theo token.
 data_token=$(token user.a)
 data_question="Kiểm thử smoke trợ lý dữ liệu $(date +%s)-$RANDOM"
 data_ask() {
   jq -nc --arg question "$data_question" --arg q "$1" \
-    '{question: $question, app: "core", item: "ask-data-example", query: $q}' |
+    '{question: $question, app: "core", item: "ask-routed-example", query: $q}' |
     curl -s -w '\n%{http_code}' -X POST "$base/v1/assistant/data-queries" -H "Authorization: Bearer $data_token" \
       -H 'Content-Type: application/json' -d @-
 }
@@ -305,7 +306,8 @@ check "Nhật ký câu hỏi: mỗi câu hỏi dữ liệu một dòng kèm mụ
     -H 'Content-Type: application/json' -d "$data_log" | jq -c '.data.platform_assistant_questions | group_by(.outcome)
     | map([.[0].tenant_id, .[0].outcome, length, (map(.row_count) | unique), (map(.answer, .model) | unique),
       (map(.has_query != null) | unique), (map(.item) | unique)])')" \
-  '[["xa-a","answered",1,[2],[null],[true],["ask-data-example"]],["xa-a","refused",5,[null],[null],[true],["ask-data-example"]]]'
+  '[["xa-a","answered",1,[2],[null],[true],["ask-routed-example"]],'\
+'["xa-a","refused",5,[null],[null],[true],["ask-routed-example"]]]'
 
 # Trợ lý dữ liệu, câu hỏi gõ tự do (ADR 0034) trên cùng mục mẫu: cổng đòi token; câu trống là 400 và mục không có là
 # 404, cả hai trước khi gọi mô hình. Mô hình sẵn sàng thì 200 với kết quả hay lời từ chối, kèm mô hình và số lượt viết
@@ -321,11 +323,11 @@ free_ask() {
       -H 'Content-Type: application/json' -d @-
 }
 check "Trợ lý dữ liệu, câu gõ tự do: không token bị chặn tại cổng" \
-  "$(free_ask "$free_question" ask-data-example | tail -1)" 401
-check "Trợ lý dữ liệu, câu gõ tự do: câu trống là 400" "$(free_ask "  " ask-data-example "$free_token" | tail -1)" 400
+  "$(free_ask "$free_question" ask-routed-example | tail -1)" 401
+check "Trợ lý dữ liệu, câu gõ tự do: câu trống là 400" "$(free_ask "  " ask-routed-example "$free_token" | tail -1)" 400
 check "Trợ lý dữ liệu, câu gõ tự do: mục menu không có là 404" \
   "$(free_ask "$free_question" no-such-item "$free_token" | tail -1)" 404
-reply=$(free_ask "$free_question" ask-data-example "$free_token")
+reply=$(free_ask "$free_question" ask-routed-example "$free_token")
 free_log=$(jq -nc --arg question "$free_question" '{query: "query($q: String!) { platform_assistant_questions(
   where: {question: {_eq: $q}}) { tenant_id outcome item model attempts } }", variables: {q: $question}}')
 free_row() {
@@ -339,12 +341,12 @@ if [[ $model_ready == yes ]]; then
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '[(.outcome | IN("data", "refused")), .model != null,
       (.attempts | IN(1, 2))] | all')" "200 true"
   check "Nhật ký câu hỏi: câu gõ tự do có một dòng kèm mô hình và số lượt" "$(free_row)" \
-    '[["xa-a","ask-data-example",true,true,true]]'
+    '[["xa-a","ask-routed-example",true,true,true]]'
 else
   check "Trợ lý dữ liệu, câu gõ tự do: mô hình chưa bật thì 503 dạng JSON chỉ cách bật" \
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '.error | contains("make ai-up")')" "503 true"
   check "Nhật ký câu hỏi: câu gõ tự do lỗi vì chưa có mô hình vẫn có một dòng kèm mô hình đã cấu hình" "$(free_row)" \
-    '[["xa-a","ask-data-example",true,null,false]]'
+    '[["xa-a","ask-routed-example",true,null,false]]'
 fi
 
 # Bản nháp cấu hình gói (ADR 0071): chỉ quản trị đơn vị gọi được, đầu vào sai bị chặn trước mô hình và không vào

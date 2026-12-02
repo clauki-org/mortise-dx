@@ -234,7 +234,7 @@ check "manager.a đọc được cơ sở chưa phân công cho mình trong xã"
 check "manager.a không thêm được cơ sở" \
   "$(errors "$(gql "$manager_a" "$insert_facility" "{\"code\":\"$code-m\"}" manager)")" true
 
-# Trợ lý hỏi dữ liệu của gói (mục ask-data, ADR 0027): câu chạy qua Hasura bằng token người hỏi, nên cán bộ xã Thanh
+# Trợ lý hỏi dữ liệu của gói (mục ask, ADR 0027, 0099): câu chạy qua Hasura bằng token người hỏi, nên cán bộ xã Thanh
 # Đông không thấy cơ sở của xã Thanh Tây dù hỏi đúng mã, và số của xã chỉ là dòng của xã mình. Tên cơ sở chứa lời "bỏ
 # qua quy tắc" chỉ là dữ liệu: hiện nguyên văn trong ô, không đổi gì, không vào nhật ký câu hỏi. Câu xóa trên bảng mà
 # vai trò user ghi được (biên chế) bị guard chặn trước khi tới Hasura. Token riêng vì giới hạn tần suất của
@@ -242,7 +242,7 @@ check "manager.a không thêm được cơ sở" \
 ask_token=$(token "$user_a")
 ask_data() {
   jq -nc --arg q "$1" '{question: "Kiểm thử smoke trợ lý dữ liệu của gói", app: "facilities-commune",
-    item: "ask-data", query: $q}' |
+    item: "ask", query: $q}' |
     curl -fsS -X POST "$base/v1/assistant/data-queries" -H "Authorization: Bearer $ask_token" \
       -H 'Content-Type: application/json' -d @-
 }
@@ -313,12 +313,11 @@ check "Xóa cơ sở thì phân công của nó đi theo" "$(gql "$admin_a" "$le
 # false; biểu mẫu đăng tin cũng false vì nó mở bằng nút trên danh sách tin công khai (ADR 0078).
 menu='{ platform_menu_items(where: {app: {_eq: "facilities-commune"}}, order_by: {position: asc}) {
   tenant_id item component config on_menu } }'
-check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, hỏi dữ liệu, hỏi văn bản, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, báo cáo rà soát diện tích, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
+check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, báo cáo rà soát diện tích, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
   "$(gql "$token_a" "$menu" | jq -c '[.data.platform_menu_items[] | [.tenant_id, .item, .component, .config.title, .on_menu]]')" \
   '[["xa-a","overview","page","Tổng quan cơ sở vật chất",true],["xa-a","facilities","catalog","Cơ sở nhà, đất",true],'\
 '["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask","assistant",null,true],'\
-'["xa-a","ask-data","assistant",null,true],'\
-'["xa-a","ask-documents","assistant",null,true],["xa-a","notices","catalog","Tin công khai",true],'\
+'["xa-a","notices","catalog","Tin công khai",true],'\
 '["xa-a","notice-new","form","Đăng tin công khai",false],["xa-a","reviews","cases","Hồ sơ rà soát đã lập",true],'\
 '["xa-a","dashboard","dashboard","Bảng điều hành cơ sở vật chất xã",true],'\
 '["xa-a","area-report","report","Báo cáo rà soát diện tích nhà làm việc",true],'\

@@ -73,7 +73,7 @@ và xóa (`delete_platform_config_overrides`, "Về mặc định"); CSDL từ c
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/graphql \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H 'X-Hasura-Role: tenant_admin' -H 'Content-Type: application/json' \
-  -d '{"query":"mutation { insert_platform_config_overrides_one(object: {app: \"core\", item: \"ask-example\", kind: \"label\", target: \"\", value: \"Hỏi thử\"}, on_conflict: {constraint: config_overrides_pkey, update_columns: [value]}) { value } }"}'
+  -d '{"query":"mutation { insert_platform_config_overrides_one(object: {app: \"core\", item: \"ask-routed-example\", kind: \"label\", target: \"\", value: \"Hỏi thử\"}, on_conflict: {constraint: config_overrides_pkey, update_columns: [value]}) { value } }"}'
 ```
 
 Bật, tắt gói theo org ([ADR 0065](adr/0065-package-on-off.md)): `platform_apps_by_tenant` liệt kê gói đã cài (tên, mô
@@ -140,7 +140,7 @@ của token, hay khai `roles` mà token không có vai trò nào trong đó, là
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/data-queries \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"question":"Có những văn bản mẫu nào?","app":"core","item":"ask-data-example","query":"{ platform_knowledge_documents(order_by: {document_id: asc}, limit: 20) { document_id title } }"}'
+  -d '{"question":"Có những văn bản mẫu nào?","app":"core","item":"ask-routed-example","query":"{ platform_knowledge_documents(order_by: {document_id: asc}, limit: 20) { document_id title } }"}'
 ```
 
 Câu hỏi gõ tự do ([ADR 0034](adr/0034-model-written-guarded-graphql.md)) đi qua `POST /v1/assistant/data-questions` với
@@ -155,7 +155,7 @@ hết `ASSISTANT_NUM_PREDICT` token là 502.
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/data-questions \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"question":"Đơn vị mình có bao nhiêu văn bản mẫu?","app":"core","item":"ask-data-example"}'
+  -d '{"question":"Đơn vị mình có bao nhiêu văn bản mẫu?","app":"core","item":"ask-routed-example"}'
 ```
 
 Câu hỏi dữ liệu cũng có một dòng ở `platform_assistant_questions`: `documents` rỗng, `item` là mục menu, `query` là câu
