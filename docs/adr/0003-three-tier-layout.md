@@ -10,9 +10,10 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Kiến trúc DX-OS có ba tầng: lõi không giao diện, không gian năng lực dùng chung, và ứng dụng nghiệp vụ cắm rút. Dự án
-hướng tới một nền tảng mà tổ chức tự cấu hình để dùng, không phải lập trình thêm cho mỗi lĩnh vực. Nếu thành phần dùng
-chung và nghiệp vụ nằm lẫn trong một thư mục, mỗi lĩnh vực mới lại phải sửa phần dùng chung.
+Kiến trúc DX-OS có ba tầng: lõi không giao diện, bốn không gian năng lực dùng chung H-P-D-I (Con người số, Quy trình
+số, Dữ liệu số, Trí tuệ số), và ứng dụng nghiệp vụ cắm rút. Dự án hướng tới một nền tảng mà tổ chức tự cấu hình để
+dùng, không phải lập trình thêm cho mỗi lĩnh vực. Nếu thành phần dùng chung và nghiệp vụ nằm lẫn trong một thư mục,
+mỗi lĩnh vực mới lại phải sửa phần dùng chung.
 
 Các lựa chọn đã xét:
 
