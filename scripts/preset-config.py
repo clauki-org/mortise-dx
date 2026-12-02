@@ -9,7 +9,8 @@
 #                      quản trị org chỉnh trên giao diện; dòng đã có thì giữ nguyên
 #   export <tenant> <thư mục> [--rows <tệp JSON>]
 #                      make preset-export: đọc ba bảng của tenant gốc (hay tệp JSON cùng dạng, cho
-#                      check-fast), ghi vào <thư mục>/preset.yaml
+#                      check-fast), ghi vào <thư mục>/preset.yaml; thương hiệu org chỉnh trên trang
+#                      "Thương hiệu" (ADR 0108) ghi vào thư mục thương hiệu của mẫu
 #   check <preset.yaml>  chỉ tham chiếu của ba khóa (scripts/preset.py check gọi cùng hàm cho mẫu thật);
 #                      check-fast đưa ví dụ sai vào đây
 #   rows <preset.yaml> <tenant>
@@ -18,9 +19,11 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import yaml
@@ -58,7 +61,8 @@ SELECT jsonb_build_object(
       FROM platform.custom_fields f WHERE f.root_tenant_id = :'tenant'), '[]'),
   'apps', coalesce((SELECT jsonb_object_agg(s.app, s.enabled) FROM platform.app_states s
                     WHERE s.root_tenant_id = :'tenant'), '{}'),
-  'installed', coalesce((SELECT jsonb_agg(a.app ORDER BY a.app) FROM platform.apps a), '[]'));"""
+  'installed', coalesce((SELECT jsonb_agg(a.app ORDER BY a.app) FROM platform.apps a), '[]'),
+  'branding', (SELECT b.branding FROM core.org_branding b WHERE b.tenant_id = :'tenant'));"""
 
 
 class SqlError(Exception):
@@ -162,6 +166,57 @@ def new_preset(out: Path, rows: dict) -> str:
     return "\n".join(head) + dump(body)
 
 
+# Logo tải lên trên trang "Thương hiệu" (ADR 0108); trong mẫu cài nó thành tệp logo.<đuôi> của thư mục thương
+# hiệu.
+UPLOADED_LOGO = re.compile(r"^/brand/org-logo-[0-9a-f-]{36}\.(png|webp)$")
+
+
+def fetch_logo(path: str) -> bytes:
+    """Logo tải lên đọc qua đường công khai của bản cài đang chạy: nội dung nằm trong kho tệp, không trong
+    CSDL."""
+    url = (os.environ.get("MORTISE_PUBLIC_URL") or "http://localhost:9080").rstrip("/") + path
+    try:
+        with urllib.request.urlopen(url, timeout=10) as response:  # noqa: S310 (URL của chính bản cài)
+            return response.read()
+    except OSError as error:
+        raise SystemExit(
+            f"Không tải được logo {url}: {error}. Kiểm MORTISE_PUBLIC_URL và make ps."
+        ) from error
+
+
+def export_branding(out: Path, current: dict, branding: dict) -> None:
+    """Ghi thương hiệu org đã chỉnh vào thư mục thương hiệu của mẫu: branding.json, và logo tải lên thành
+    logo.<đuôi>. Logo là tệp của thư mục thương hiệu bản cài thì chép sang nếu mẫu chưa có. Org chưa chỉnh thì
+    hàm không được gọi, mẫu giữ nguyên từng byte."""
+    brand = out / current.get("branding", "brand")
+    brand.mkdir(parents=True, exist_ok=True)
+    logo = branding.get("logo")
+    found = UPLOADED_LOGO.match(logo or "")
+    if found:
+        name = f"logo.{found.group(1)}"
+        (brand / name).write_bytes(fetch_logo(logo))
+        branding = {**branding, "logo": f"/brand/{name}"}
+        # nginx lấy logo.svg, rồi logo.png, logo.webp làm biểu tượng tab của trang đăng nhập: tệp cũ còn lại
+        # thì thắng.
+        stale = sorted(p.name for p in brand.glob("logo.*") if p.name != name)
+        if stale:
+            print(
+                f"Thư mục {brand} còn {', '.join(stale)}; xóa tay để biểu tượng tab dùng {name}.",
+                file=sys.stderr,
+            )
+    elif isinstance(logo, str) and not (brand / logo.removeprefix("/brand/")).is_file():
+        source = Path(os.environ.get("MORTISE_BRANDING_DIR") or "platform/web/brand")
+        source = (source if source.is_absolute() else ROOT / source) / logo.removeprefix("/brand/")
+        if not source.is_file():
+            raise SystemExit(
+                f"Logo {logo} của thương hiệu không có trong {source.parent}; tải logo lại trên trang."
+            )
+        shutil.copy2(source, brand / source.name)
+    text = json.dumps(branding, ensure_ascii=False, indent=2) + "\n"
+    (brand / "branding.json").write_text(text, encoding="utf-8")
+    print(f"Đã ghi thương hiệu org đã chỉnh vào {brand}")
+
+
 def export(tenant: str, out: Path, rows: dict | None) -> int:
     rows = rows or rows_from_db(tenant)
     target = out / "preset.yaml"
@@ -193,6 +248,8 @@ def export(tenant: str, out: Path, rows: dict | None) -> int:
         )
     target.write_text(written, encoding="utf-8")
     print(f"Đã ghi cấu hình giao diện của tenant {tenant} vào {target}")
+    if rows.get("branding"):
+        export_branding(out, current, rows["branding"])
     return 0
 
 

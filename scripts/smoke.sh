@@ -117,6 +117,19 @@ check "Trang đăng nhập tiếng Việt, theme mortise, màu theo thương hi�
   "vi Mật khẩu $(python3 scripts/login-brand.py \
     "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" /dev/stdout | primary)"
 
+# Thương hiệu org chỉnh trên trang "Thương hiệu" (ADR 0108): /v1/branding công khai trả bản ghi hay 404 khi org chưa
+# chỉnh. Thương hiệu hiệu lực là bản ghi, không có thì branding.json của thư mục thương hiệu; các bài sau so với nó.
+# Trang đăng nhập nạp /v1/branding/login.css sau brand.css: có bản ghi thì màu chính theo bản ghi, không thì CSS trống.
+effective_brand=$(mktemp)
+edited_status=$(curl -s -o "$effective_brand" -w '%{http_code}' "$base/v1/branding")
+[[ "$edited_status" == 200 ]] || cp "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json" "$effective_brand"
+runtime_css=$(grep -oE '/auth/resources/[^"]+/login/mortise/css/runtime\.css' <<<"$login_page" | head -1 || true)
+check "Trang đăng nhập nạp CSS thương hiệu lúc chạy, màu theo bản ghi thương hiệu nếu có" \
+  "$([[ -n "$runtime_css" ]] && curl -s "$base$runtime_css" | grep -c '@import url("/v1/branding/login.css")') \
+$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$base/v1/branding/login.css" | cut -d';' -f1) \
+$(curl -s "$base/v1/branding/login.css" | primary)" \
+  "1 200 text/css $([[ "$edited_status" == 200 ]] && python3 scripts/login-brand.py "$effective_brand" /dev/stdout | primary)"
+
 # Biểu tượng tab của trang đăng nhập là logo của bản cài (route login-favicon), không phải biểu tượng của Keycloak.
 # nginx thử logo.svg, logo.png, logo.webp theo thứ tự; không có tệp nào thì 404, trình duyệt dùng biểu tượng mặc định.
 favicon=$(grep -oE '/auth/resources/[^"]+/login/mortise/img/favicon\.ico' <<<"$login_page" | head -1 || true)
@@ -143,6 +156,11 @@ public_check() { # ĐƯỜNG HỢP_ĐỒNG
   check "Trang chào: $1 đọc được không token, đúng contracts/$2.schema.json" "$result" ok
 }
 public_check /branding.json branding
+if [[ "$edited_status" == 200 ]]; then
+  public_check /v1/branding branding
+else
+  check "Trang chào: org chưa chỉnh thương hiệu thì /v1/branding trả 404" "$edited_status" 404
+fi
 public_check /welcome/apps.json welcome-apps
 check "Trang chào: API dữ liệu vẫn đòi token" \
   "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/graphql" -H 'Content-Type: application/json' \
@@ -432,9 +450,9 @@ kc config credentials --server http://localhost:8080/auth --realm master \
   --user admin --password "$KEYCLOAK_ADMIN_PASSWORD" >/dev/null 2>&1
 # Thương hiệu theo bản cài (ADR 0058): trang đăng nhập mang tên org của thư mục thương hiệu, và
 # nhóm mẫu của lõi lên menu hay không theo MORTISE_SAMPLE_MENU; mục mẫu luôn còn để các bài dưới dùng.
-check "Trang đăng nhập mang tên org của thương hiệu bản cài" \
-  "$(kc get realms/mortise --fields displayName | jq -r .displayName)" \
-  "$(jq -r .name "${MORTISE_BRANDING_DIR:-./platform/web/brand}/branding.json")"
+check "Trang đăng nhập mang tên org của thương hiệu bản cài (bản ghi trên giao diện, không có thì tệp)" \
+  "$(kc get realms/mortise --fields displayName | jq -r .displayName)" "$(jq -r .name "$effective_brand")"
+rm -f "$effective_brand"
 check "Mục mẫu của lõi còn đủ, lên menu theo MORTISE_SAMPLE_MENU" \
   "$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -c "SELECT count(*) || ' ' ||
     coalesce(bool_and(on_menu)::text, '-') FROM platform.menu_items WHERE app = 'core' AND tenant_id = 'xa-a'")" \
@@ -851,6 +869,12 @@ check "Sau các lần thử, nhật ký vẫn nguyên vẹn" "$status" khớp
 # trong giao dịch rồi ROLLBACK nên không để lại gì. In dòng FAIL của ca đầu tiên sai.
 result=$(sql -f - <platform/schema/tests/custom_fields.sql 2>&1 >/dev/null) && status=qua || status=lỗi
 check "Trường tùy chỉnh: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
+[[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
+
+# Thương hiệu của org (ADR 0108) ở mức CSDL: chỉ tenant gốc, logo tải lên là ảnh sạch của org, có nhật ký; tệp chạy
+# trong giao dịch rồi ROLLBACK.
+result=$(sql -f - <core/postgres/tests/org_branding.sql 2>&1 >/dev/null) && status=qua || status=lỗi
+check "Thương hiệu của org: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
 [[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
 
 # Lớp ghi đè cấu hình (ADR 0060): ở mức CSDL (tệp chạy trong giao dịch rồi ROLLBACK), rồi quyền ghi, đọc qua cổng.

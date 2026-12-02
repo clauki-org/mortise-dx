@@ -8,18 +8,19 @@ SPDX-License-Identifier: Apache-2.0
 Quản trị org là người có vai trò `tenant_admin` ở đơn vị gốc của org (đơn vị không có đơn vị cha). Ở bản cài demo
 chính quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
 [README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
-trang "Ứng dụng", "Đăng nhập", "Thiết kế quy trình" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ
+trang "Ứng dụng", "Đăng nhập", "Thương hiệu", "Thiết kế quy trình" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ
 quản trị org mở được trang này".
 
 Phần chỉnh giao diện, gói và quy trình áp cho mọi đơn vị trong org và không đổi dữ liệu. Cách đăng nhập và phân cấp
-thẩm quyền chọn theo từng đơn vị. Tài khoản, nhật ký và giám sát trợ lý chỉ của đơn vị mình. Cài, gỡ gói, thương
-hiệu, xóa tài khoản là việc của người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
+thẩm quyền chọn theo từng đơn vị. Tài khoản, nhật ký và giám sát trợ lý chỉ của đơn vị mình. Thương hiệu áp cho cả
+bản cài. Cài, gỡ gói, xóa tài khoản là việc của người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
 
 Ai thấy mục nào trong nhóm "Chung" của menu bên:
 
 | Mục | Ai thấy |
 |---|---|
 | "Ứng dụng", "Đăng nhập", "Thiết kế quy trình", nút "Chỉnh sửa" và "Thiết kế biểu mẫu" | Quản trị org (`tenant_admin` của đơn vị gốc) |
+| "Thương hiệu" | Quản trị org; chỉ quản trị của đơn vị gốc chạy bản cài (`MORTISE_ORG_TENANT`) lưu được |
 | "Phân cấp thẩm quyền" | Quản trị của đơn vị có đơn vị con |
 | "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
 | "Kho dữ liệu" | Mọi người; quản trị đơn vị thấy thêm phần dữ liệu gốc đã lưu trữ |
@@ -212,6 +213,33 @@ Trang báo chưa cấu hình thì người vận hành chạy `make env` rồi `
 Người vận hành vẫn đổi được bằng `make tenant-login`; lần đổi đó không có dòng trong nhật ký của trang.
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/login-policy.spec.ts`), `make smoke`.
+
+## Đổi tên, logo, màu của bản cài
+
+Thương hiệu áp cho cả bản cài, nên chỉ quản trị của đơn vị gốc chạy bản cài (`MORTISE_ORG_TENANT` trong `.env`, ví
+dụ `tinh-mau` hay `dmt`) đổi được. Biến trống thì trang báo bản cài chưa khai org; người vận hành đặt biến rồi `make
+up`. Quản trị đơn vị gốc khác trên cùng bản cài mở trang thì thấy lời báo "Thương hiệu do
+đơn vị gốc khác quản lý" ([ADR 0108](../adr/0108-org-branding-page.md)).
+
+1. Trên menu bên, nhóm "Chung", bấm "Thương hiệu". Dòng đầu trang cho biết đang dùng tệp `branding.json` của bản cài
+   hay thương hiệu đã chỉnh trên trang, và ai sửa lần cuối.
+2. Sửa "Tên đầy đủ" (tối đa 80 ký tự), "Tên ngắn" (24 ký tự, hiện trên màn hình hẹp), "Khẩu hiệu" (bỏ trống được).
+3. "Chọn logo": ảnh PNG hay WebP, tối đa 512 KB, chọn từ máy của mình. Tệp được quét mã độc khi tải lên; SVG không
+   nhận.
+4. "Màu chính": một trong sáu bảng màu, hay "Màu tự chọn" rồi chọn một màu; nút dùng sắc đậm hơn màu đó. "Nền trang":
+   xám nhạt, trắng hay nhạt theo màu chính.
+5. Khung bên phải xem trước bìa trang chào và một thẻ. Ô dưới báo "Đạt độ tương phản AA" hay liệt kê lý do chưa đạt; khi
+   chưa đạt, nút "Lưu" bị khóa.
+6. Bấm "Lưu". Trang chào, giao diện và màu, logo, khẩu hiệu của trang đăng nhập đổi ở lần tải trang sau. Tên trên
+   trang đăng nhập đổi khi người vận hành chạy `make seed` (máy chủ tự kéo bản mới chạy lệnh này mỗi lần dựng).
+
+Giới thiệu, liên hệ, màu phụ, phông chữ của `branding.json` không sửa trên trang và giữ giá trị đang dùng. "Dùng lại tệp
+branding.json" bỏ thương hiệu đã chỉnh; mỗi lần lưu hay bỏ có dòng trong nhật ký thay đổi. Biểu tượng tab của trang
+đăng nhập và biểu tượng khi cài lên màn hình chính vẫn lấy tệp trong thư mục thương hiệu. `make preset-export` ghi
+thương hiệu đã chỉnh vào thư mục thương hiệu của mẫu cài.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/branding.spec.ts`), `make smoke`, `make web-check`
+(`src/brandingAdmin.test.ts`, `src/BrandingParts.test.tsx`).
 
 ## Đổi phân cấp thẩm quyền của đơn vị con
 
@@ -417,8 +445,8 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 
 ## Việc chưa làm được trên giao diện
 
-- Đổi tên, logo, màu của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`. Biểu tượng khi
-  cài lên màn hình chính là `icon-192.png` và `icon-512.png` (PNG vuông) trong cùng thư mục; thiếu thì Chrome có thể
+- Đổi giới thiệu, liên hệ, phông chữ của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`
+  (tên, logo, màu: trang "Thương hiệu" ở trên). Biểu tượng khi cài lên màn hình chính là `icon-192.png` và `icon-512.png` (PNG vuông) trong cùng thư mục; thiếu thì Chrome có thể
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Xóa tài khoản, xóa OTP hay Passkey của một người, gán vai trò ngoài người duyệt, quản trị đơn vị, đọc số tổng hợp:
   trang quản trị Keycloak, chỉ mở trong máy chủ.

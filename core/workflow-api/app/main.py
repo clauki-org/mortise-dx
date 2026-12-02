@@ -17,6 +17,7 @@ from . import db, delegation, deliver, flowable, sealing, sweep
 from .audit_routes import router as audit_router
 from .auth import caller_from_token
 from .authority import group, pick
+from .brand_routes import router as brand_router
 from .case_routes import router as case_router
 from .channels import router as channel_router
 from .counts import router as count_router
@@ -115,6 +116,7 @@ app.include_router(case_router)
 app.include_router(count_router)
 app.include_router(design_router)
 app.include_router(login_router)
+app.include_router(brand_router)
 app.include_router(user_router)
 # Trang thiết lập lần đầu (ADR 0109): không cần token, cổng mở riêng các đường này.
 app.include_router(setup_router)

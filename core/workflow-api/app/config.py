@@ -47,6 +47,13 @@ class Settings:
     # chạy.
     user_admin_client: str
     user_admin_secret: str
+    # Tenant gốc của org chạy bản cài: chỉ quản trị của tenant này chỉnh thương hiệu, và thương hiệu của nó là
+    # thương hiệu công khai của bản cài. Để trống thì trang báo chưa cấu hình và /v1/branding trả 404 (giao
+    # diện dùng branding.json).
+    org_tenant: str
+    # branding.json của thư mục thương hiệu, gắn chỉ đọc vào container (compose.yaml): bỏ bản ghi thì tên
+    # realm về lại tên trong tệp này.
+    branding_file: str
     # Giây giữa hai lần quét việc mới, hồ sơ kết thúc và việc sắp quá hạn; 0 là tắt hẳn thông báo.
     notify_interval: float
     # Việc còn hạn ít hơn chừng này giây thì báo sắp quá hạn.
@@ -115,6 +122,8 @@ settings = Settings(
     login_secret=os.environ.get("LOGIN_POLICY_CLIENT_SECRET", ""),
     user_admin_client=os.environ.get("USER_ADMIN_CLIENT_ID", "mortise-user-admin"),
     user_admin_secret=os.environ.get("USER_ADMIN_CLIENT_SECRET", ""),
+    org_tenant=os.environ.get("MORTISE_ORG_TENANT", ""),
+    branding_file=os.environ.get("BRANDING_FILE", "/srv/brand/branding.json"),
     notify_interval=_seconds("NOTIFY_INTERVAL_SECONDS", "10"),
     notify_due_within=_seconds("NOTIFY_DUE_WITHIN_SECONDS", "86400"),
     notify_lookback=_seconds("NOTIFY_LOOKBACK_SECONDS", "3600"),

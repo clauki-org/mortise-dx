@@ -154,6 +154,239 @@
         "title": "BranchStep",
         "type": "object"
       },
+      "Branding": {
+        "additionalProperties": false,
+        "description": "Nội dung branding.json (contracts/branding.schema.json).",
+        "properties": {
+          "assistant_name": {
+            "anyOf": [
+              {
+                "maxLength": 24,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assistant Name"
+          },
+          "background": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gray",
+                  "white",
+                  "tint"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Background"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "enum": [
+                  "blue",
+                  "indigo",
+                  "violet",
+                  "grape",
+                  "pink",
+                  "dark"
+                ],
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              }
+            ],
+            "title": "Color"
+          },
+          "font": {
+            "anyOf": [
+              {
+                "enum": [
+                  "be-vietnam-pro",
+                  "system"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Font"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "pattern": "^/brand/[A-Za-z0-9][A-Za-z0-9._-]*\\.(svg|png|webp)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Name",
+            "type": "string"
+          },
+          "radius": {
+            "anyOf": [
+              {
+                "enum": [
+                  6,
+                  4,
+                  8
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius"
+          },
+          "secondary_color": {
+            "anyOf": [
+              {
+                "enum": [
+                  "blue",
+                  "indigo",
+                  "violet",
+                  "grape",
+                  "pink",
+                  "dark"
+                ],
+                "type": "string"
+              },
+              {
+                "items": {
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "minItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secondary Color"
+          },
+          "short_name": {
+            "maxLength": 24,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Short Name",
+            "type": "string"
+          },
+          "welcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Welcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "short_name",
+          "color"
+        ],
+        "title": "Branding",
+        "type": "object"
+      },
+      "BrandingAdmin": {
+        "description": "Trạng thái cho trang \"Thương hiệu\": bản ghi đang dùng (nếu có) và tên trong branding.json của bản\ncài.",
+        "properties": {
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tên trong branding.json của thư mục thương hiệu; None khi không đọc được",
+            "title": "File Name"
+          },
+          "logo_max_bytes": {
+            "title": "Logo Max Bytes",
+            "type": "integer"
+          },
+          "org_tenant": {
+            "title": "Org Tenant",
+            "type": "string"
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrandingRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "org_tenant",
+          "record",
+          "file_name",
+          "logo_max_bytes"
+        ],
+        "title": "BrandingAdmin",
+        "type": "object"
+      },
+      "BrandingRecord": {
+        "description": "Bản ghi thương hiệu của org cho trang \"Thương hiệu\".",
+        "properties": {
+          "branding": {
+            "additionalProperties": true,
+            "description": "Nội dung đúng contracts/branding.schema.json",
+            "title": "Branding",
+            "type": "object"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "description": "Tên đăng nhập của người sửa gần nhất",
+            "title": "Updated By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branding",
+          "updated_by",
+          "updated_at"
+        ],
+        "title": "BrandingRecord",
+        "type": "object"
+      },
       "CaseDetail": {
         "properties": {
           "current": {
@@ -497,6 +730,31 @@
         "title": "ChannelSettings",
         "type": "object"
       },
+      "Contact": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "Contact",
+        "type": "object"
+      },
       "CurrentStep": {
         "properties": {
           "due": {
@@ -803,6 +1061,31 @@
         "title": "ErrorBody",
         "type": "object"
       },
+      "Highlight": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 140,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ],
+        "title": "Highlight",
+        "type": "object"
+      },
       "InstanceStatus": {
         "properties": {
           "ended": {
@@ -844,6 +1127,30 @@
           "seal"
         ],
         "title": "InstanceStatus",
+        "type": "object"
+      },
+      "Link": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 60,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Label",
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 300,
+            "pattern": "^https://[^\\s]+$",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "title": "Link",
         "type": "object"
       },
       "LoginPolicies": {
@@ -2154,6 +2461,134 @@
         ],
         "title": "WaitStep",
         "type": "object"
+      },
+      "Welcome": {
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Contact"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contacts"
+          },
+          "highlights": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Highlight"
+                },
+                "maxItems": 3,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highlights"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "illustration": {
+            "anyOf": [
+              {
+                "enum": [
+                  "geometric",
+                  "horizon",
+                  "landscape"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Illustration"
+          },
+          "intro": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intro"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Link"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tagline": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tagline"
+          }
+        },
+        "title": "Welcome",
+        "type": "object"
       }
     }
   },
@@ -2163,6 +2598,60 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/branding": {
+      "get": {
+        "description": "Công khai, không token: thương hiệu org đã chỉnh trên giao diện, đúng contracts/branding.schema.json.\n404 khi chưa có bản ghi; giao diện khi đó đọc /branding.json.",
+        "operationId": "public_branding_v1_branding_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Branding"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Public Branding"
+      }
+    },
+    "/v1/branding/login.css": {
+      "get": {
+        "description": "Công khai, không token: biến CSS của trang đăng nhập theo thương hiệu đã chỉnh. Luôn 200: lỗi hay chưa\ncó bản ghi thì trả CSS trống, trang đăng nhập dùng brand.css sinh từ tệp.",
+        "operationId": "login_css_v1_branding_login_css_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/css": {}
+            },
+            "description": "Biến --mortise-* của theme đăng nhập"
+          }
+        },
+        "summary": "Login Css"
+      }
+    },
     "/v1/setup": {
       "get": {
         "description": "Bản cài có đang chờ thiết lập không. Không có bước này thì 404, đã xong thì 410.",
@@ -2593,6 +3082,327 @@
           }
         },
         "summary": "Verify Audit"
+      }
+    },
+    "/v1/workflow/branding": {
+      "delete": {
+        "description": "Bỏ bản ghi: giao diện và trang đăng nhập dùng lại branding.json của bản cài. Chỉ quản trị org.",
+        "operationId": "reset_branding_v1_workflow_branding_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Reset Branding"
+      },
+      "get": {
+        "description": "Bản ghi thương hiệu đang dùng (nếu có) và tên trong branding.json của bản cài. Chỉ quản trị org.",
+        "operationId": "admin_state_v1_workflow_branding_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Admin State"
+      },
+      "put": {
+        "description": "Ghi thương hiệu của org; có hiệu lực ở lần tải trang sau. Logo tải lên phải là ảnh PNG, WebP đã quét\nsạch do chính người gọi tải lên trước qua /v1/files (logo đang dùng thì giữ được). Chỉ quản trị org.",
+        "operationId": "save_branding_v1_workflow_branding_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Branding"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandingAdmin"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Save Branding"
       }
     },
     "/v1/workflow/cases": {

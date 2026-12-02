@@ -206,6 +206,38 @@ routes:
         key: http_authorization
         rejected_code: 429
 
+  # Thương hiệu org chỉnh trên trang "Thương hiệu" (ADR 0108), đọc trước khi đăng nhập: trang chào đọc /v1/branding,
+  # trang đăng nhập Keycloak nạp /v1/branding/login.css. Không token, chỉ GET, đúng hai đường: workflow-api chỉ trả
+  # thương hiệu của org chạy bản cài; các đường khác dưới /v1 vẫn qua bearer-token (/v1/graphql không token vẫn 401).
+  # Giới hạn theo địa chỉ vì chưa có token để đếm; đặt rộng vì cả cơ quan sau một NAT dùng chung địa chỉ, và bị 429 thì
+  # giao diện lặng lẽ về branding.json.
+  - id: branding-public
+    uris: ["/v1/branding", "/v1/branding/login.css"]
+    methods: ["GET"]
+    upstream_id: workflow-api
+    plugins:
+      limit-count:
+        count: 1200
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+
+  # Logo org tải lên (ADR 0108), cùng dạng /brand/<tệp> với logo trong thư mục thương hiệu nên khớp mẫu logo của
+  # contracts/branding.schema.json. files-api chỉ trả tệp đang là logo trong core.org_branding, đã quét sạch, PNG hay
+  # WebP; tên khác dưới /brand/ vẫn tới nginx như cũ.
+  - id: brand-logo
+    uri: /brand/org-logo-*
+    methods: ["GET"]
+    upstream_id: files-api
+    plugins:
+      limit-count:
+        count: 1200
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+
   # Dữ liệu thiết bị theo NGSI-LD (context-api trước Scorpio, ADR 0012), chỉ đọc. Scorpio không có route
   # công khai; ghi dữ liệu không qua cổng (đường MQTT của thiết bị là phần sau của issue #88).
   - id: context

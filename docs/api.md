@@ -441,6 +441,33 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Auth
 | `422` | Thân sai định dạng hay có khóa lạ |
 | `502` / `503` | Keycloak từ chối hay không kết nối được; chưa cấu hình `LOGIN_POLICY_CLIENT_SECRET` (`make env`, `make seed`); không ghi được nhật ký (vai trò trên Keycloak đã được trả lại) |
 
+### Thương hiệu của bản cài: `/v1/workflow/branding`, `/v1/branding`
+
+Chỉ quản trị org của tenant gốc chạy bản cài (`MORTISE_ORG_TENANT`) gọi được ba phương thức của
+`/v1/workflow/branding`; trang "Thương hiệu" của giao diện gọi chúng ([ADR 0108](adr/0108-org-branding-page.md)). Thân
+của `PUT` đúng [`contracts/branding.schema.json`](../contracts/branding.schema.json). Logo tải lên đi qua `/v1/files`
+rồi ghi `"logo": "/brand/org-logo-<id>.png"` (hay `.webp`).
+
+```bash
+curl -fsS http://localhost:9080/v1/workflow/branding -H "Authorization: Bearer $ADMIN"
+curl -fsS -X PUT http://localhost:9080/v1/workflow/branding -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"name":"Tỉnh Thanh Lam","short_name":"Thanh Lam","color":"indigo"}'
+curl -fsS -X DELETE http://localhost:9080/v1/workflow/branding -H "Authorization: Bearer $ADMIN"
+```
+
+Màu, logo, khẩu hiệu trên trang đăng nhập đổi ngay; tên org trên trang đăng nhập đổi ở lần `make seed` sau.
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` | Đọc, lưu hay bỏ thành công |
+| `403` | Người gọi không phải quản trị org của tenant gốc chạy bản cài |
+| `422` | Thân sai hợp đồng; chữ trắng trên nút chính dưới 4,5:1; logo tải lên không có, chưa quét sạch, không phải PNG hay WebP, quá 512 KB, của tenant khác hay do người khác tải lên (trừ logo đang dùng) |
+| `503` | Không kết nối được CSDL; bản cài chưa đặt `MORTISE_ORG_TENANT` |
+
+Hai đường không cần token, chỉ `GET`, cho trang chào và trang đăng nhập: `/v1/branding` trả thương hiệu đã chỉnh (404
+khi chưa có, giao diện khi đó đọc `/branding.json`), `/v1/branding/login.css` trả biến màu cho theme Keycloak (trống
+khi chưa có). Logo tải lên mở ở `/brand/org-logo-<id>.png` không cần token, chỉ khi đang là logo của bản cài.
+
 ### Thiết kế quy trình: `/v1/workflow/process-designs`
 
 Chỉ quản trị org (`tenant_admin` của tenant gốc) gọi được ([ADR 0102](adr/0102-process-designer.md)). Trang "Thiết

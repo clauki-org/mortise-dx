@@ -1,0 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Thương hiệu org chỉnh trên trang "Thương hiệu" (ADR 0108), nạp lúc chạy thay vì sinh khi seed. Đứng sau brand.css
+ * trong theme.properties nên biến --mortise-* ở đây thắng biến sinh từ branding.json; org chưa chỉnh thì workflow-api
+ * trả CSS trống và brand.css giữ nguyên hiệu lực. Đường dẫn tuyệt đối trên cùng origin (qua cổng), không phụ thuộc
+ * đường tài nguyên có phiên bản của Keycloak; workflow-api trả no-cache nên đổi thương hiệu là có ở lần tải sau mà
+ * không phải khởi động lại Keycloak.
+ */
+@import url("/v1/branding/login.css");

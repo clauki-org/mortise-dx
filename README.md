@@ -131,6 +131,7 @@ việc.
 | Vai trò nhận từng bước ở đơn vị con, trong các vai trò gói cho chọn (trang "Phân cấp thẩm quyền", quản trị tenant cha) | `choices` của bảng phân cấp: vai trò được chọn ở từng dòng | |
 | Tài khoản của đơn vị: tạo, vai trò, khóa, mật khẩu tạm (trang "Người dùng", mọi quản trị đơn vị) | | Đồng bộ lại danh bạ sau khi sửa trên Keycloak: `make users-sync` |
 | Tên org, gói bật và quản trị đầu tiên của bản cài trắng (trang `/setup`, một lần, cần mã thiết lập) | | Mã thiết lập cho `/setup`: `make install PRESET=blank` in mã, `make setup-code` cấp lại |
+| Tên, khẩu hiệu, logo, màu của bản cài (trang "Thương hiệu", quản trị org) | | |
 
 Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile, ví dụ `supplies-commune`, `field-ops`, `tasks`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu

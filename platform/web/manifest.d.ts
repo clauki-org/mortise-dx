@@ -20,7 +20,7 @@ export type WebManifest = {
 
 declare const manifest: {
   build(brandingText: string | null, defaultText: string | null, exists: (path: string) => boolean): WebManifest;
-  serve(request: unknown): void;
+  serve(request: unknown): Promise<void>;
 };
 
 export default manifest;

@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Điểm khởi động: đọc thương hiệu của bản cài (/branding.json) rồi mới vẽ, để tên, logo và màu đúng ngay từ khung
-// hình đầu; bọc ứng dụng trong MantineProvider để mọi component dùng chung theme.
+// Điểm khởi động: đọc thương hiệu của bản cài (/v1/branding, không có thì /branding.json) rồi mới vẽ, để tên, logo và
+// màu đúng ngay từ khung hình đầu; bọc ứng dụng trong MantineProvider để mọi component dùng chung theme.
 
 import "@mantine/core/styles.css";
 // Biểu mẫu (rjsf) dùng ô chọn ngày của Mantine khi schema có trường kiểu ngày.

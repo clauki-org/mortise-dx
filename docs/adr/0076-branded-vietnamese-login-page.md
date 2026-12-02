@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
+- Bổ sung bởi: [ADR 0108](0108-org-branding-page.md) (màu, logo, khẩu hiệu theo bản ghi lúc chạy; tên theo bản ghi khi seed)
 
 ## Bối cảnh
 

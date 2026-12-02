@@ -868,9 +868,9 @@ if ! grep -qxF -- "$want_tagline" <<<"$login_brand" || grep -q -- '--mortise-ill
   exit 1
 fi
 schema_illustrations=$(jq -c '."$defs".welcome.properties.illustration.enum' contracts/branding.schema.json)
-script_illustrations=$(sed -n 's/^ILLUSTRATIONS = (\(.*\))$/[\1]/p' scripts/login-brand.py | jq -c .)
+script_illustrations=$(sed -n 's/^ILLUSTRATIONS = (\(.*\))$/[\1]/p' core/workflow-api/app/brand_css.py | jq -c .)
 if [[ "$schema_illustrations" != "$script_illustrations" ]]; then
-  echo "ILLUSTRATIONS của scripts/login-brand.py (${script_illustrations:-không đọc được}) khác enum" \
+  echo "ILLUSTRATIONS của core/workflow-api/app/brand_css.py (${script_illustrations:-không đọc được}) khác enum" \
     "welcome.illustration của contracts/branding.schema.json ($schema_illustrations)." >&2
   exit 1
 fi

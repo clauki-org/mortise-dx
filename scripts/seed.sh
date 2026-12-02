@@ -175,6 +175,63 @@ if ! org_name=$(jq -er '.name | select(type == "string" and test("\\S"))' "$bran
   echo "Không đọc được tên org từ $brand_file; sửa MORTISE_BRANDING_DIR trong .env hay tệp đó rồi chạy lại make seed" >&2
   exit 1
 fi
+# Org chạy bản cài, người đổi thương hiệu (MORTISE_ORG_TENANT, ADR 0108). make install đặt biến; bản cài nâng cấp qua
+# make env và make seed (deploy/pull-deploy.sh) có biến trống, và không được đoán là tenant demo của lõi: tài khoản demo
+# admin.tinh có ở mọi bản cài, kể cả bản cài công ty. Biến trống thì suy ra: mẫu cài có tenant thì là tenant đầu tiên,
+# mẫu không có tenant (chinh-quyen) thì là tinh-mau như make install; không có mẫu mà CSDL có đúng một tenant gốc ngoài
+# hai tenant demo thì là tenant đó. Không có tenant gốc nào ngoài hai tenant demo là bản cài demo thuần (make up và
+# make seed, bài e2e của CI): tinh-mau, vì không có org nào khác để admin.tinh chiếm quyền. Suy ra được thì ghi vào .env
+# và dựng lại workflow-api để nhận biến; không (nhiều tenant gốc riêng) thì để trống, trang báo bản cài chưa khai org.
+demo_roots=(tinh-mau tinh-khac)
+preset_first=""
+if [[ -n "${MORTISE_PRESET:-}" ]]; then
+  preset_first=$(uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset.py tenants "$MORTISE_PRESET" |
+    head -1 | cut -f1)
+fi
+if [[ -z "${MORTISE_ORG_TENANT:-}" ]]; then
+  org_guess=""
+  if [[ -n "${MORTISE_PRESET:-}" ]]; then
+    org_guess=${preset_first:-tinh-mau}
+  else
+    roots=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise \
+      <<<"SELECT id FROM core.tenants WHERE parent_id IS NULL AND id NOT IN ('${demo_roots[0]}', '${demo_roots[1]}')" \
+      2>/dev/null) || roots="?"
+    # Đọc CSDL lỗi thì không đoán: chuỗi rỗng ở đây nghĩa là bản cài demo thuần, không phải lỗi.
+    if [[ "$roots" == "?" ]]; then
+      :
+    elif [[ -z "$roots" ]]; then
+      org_guess=${demo_roots[0]}
+    elif [[ "$roots" != *$'\n'* ]]; then
+      org_guess=$roots
+    fi
+  fi
+  if [[ -n "$org_guess" ]]; then
+    tmp_env=$(mktemp .env.seed.XXXXXX)
+    { grep -v '^MORTISE_ORG_TENANT=' .env; printf 'MORTISE_ORG_TENANT=%s\n' "$org_guess"; } >"$tmp_env"
+    chmod 600 "$tmp_env"
+    mv "$tmp_env" .env
+    MORTISE_ORG_TENANT=$org_guess
+    export MORTISE_ORG_TENANT
+    scripts/compose.sh up -d --wait workflow-api
+    echo ".env: MORTISE_ORG_TENANT=$org_guess (org đổi thương hiệu trên trang Thương hiệu)"
+  else
+    echo "Chưa khai org của bản cài: đặt MORTISE_ORG_TENANT=<tenant gốc> trong .env rồi make up để mở trang" \
+      "Thương hiệu" >&2
+  fi
+elif [[ " ${demo_roots[*]} " == *" $MORTISE_ORG_TENANT "* && -n "$preset_first" && "$preset_first" != "$MORTISE_ORG_TENANT" ]]; then
+  echo "CẢNH BÁO: MORTISE_ORG_TENANT=$MORTISE_ORG_TENANT là tenant demo của lõi, mẫu cài $MORTISE_PRESET khai tenant" \
+    "$preset_first: quản trị $MORTISE_ORG_TENANT đang đổi được thương hiệu của bản cài. Sửa .env thành" \
+    "MORTISE_ORG_TENANT=$preset_first rồi make up." >&2
+fi
+
+# Quản trị org đã đổi thương hiệu trên giao diện (ADR 0108) thì tên trong CSDL thắng tệp. Trang "Thương hiệu" không cầm
+# quyền quản trị Keycloak, nên tên trên trang đăng nhập chỉ đổi ở đây, lần make seed sau khi lưu; seed chạy lại sau mỗi
+# lần dựng (deploy/pull-deploy.sh). Bảng chưa có (lõi cũ) thì dùng tệp.
+if [[ -n "${MORTISE_ORG_TENANT:-}" ]]; then
+  edited_name=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -v t="$MORTISE_ORG_TENANT" \
+    <<<"SELECT branding ->> 'name' FROM core.org_branding WHERE tenant_id = :'t'" 2>/dev/null || true)
+  [[ -z "$edited_name" ]] || org_name=$edited_name
+fi
 kc update realms/mortise -s "displayName=$org_name" \
   -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null
 echo "keycloak: trang đăng nhập mang tên $org_name"

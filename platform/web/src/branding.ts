@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Thương hiệu theo bản cài (ADR 0043, bộ biến giao diện của ADR 0063): tên, tên ngắn, logo và các biến giao diện
-// (màu chính, màu phụ, bo góc, phông, nền trang) và nội dung trang chào (welcome.ts, ADR 0077) đọc từ /branding.json
-// trước lần vẽ đầu.
+// (màu chính, màu phụ, bo góc, phông, nền trang) và nội dung trang chào (welcome.ts, ADR 0077) đọc trước lần vẽ đầu,
+// từ bản ghi quản trị org chỉnh trên giao diện (/v1/branding, ADR 0108) hay từ /branding.json.
 // Hình dạng tệp là contracts/branding.schema.json; bản mặc định là brand/branding.json, vừa nằm trong image vừa là
 // giá trị dự phòng khi tệp của bản cài thiếu hay sai.
 
@@ -79,7 +79,8 @@ function oneOf<T>(list: readonly T[], value: unknown): T | null {
   return list.includes(value as T) ? (value as T) : null;
 }
 
-function parseTokens(fields: Record<string, unknown>): ThemeTokens | null {
+// Trang "Thương hiệu" (brandingAdmin.ts) dùng riêng phần này để đo tương phản của bản nháp trước khi lưu.
+export function parseTokens(fields: Record<string, unknown>): ThemeTokens | null {
   const color = colorChoice(fields.color);
   const secondaryColor = fields.secondary_color === undefined ? undefined : colorChoice(fields.secondary_color);
   const radius = oneOf(BRAND_RADII, fields.radius);
@@ -124,20 +125,30 @@ const parsedDefault = parseBranding(shipped);
 if (!parsedDefault) throw new Error("brand/branding.json không đúng contracts/branding.schema.json");
 export const DEFAULT_BRANDING: Branding = parsedDefault;
 
-// Không bao giờ ném lỗi hay treo: trang phải vẽ được kể cả khi tệp thương hiệu hỏng. Thiếu tệp thì nginx trả 404,
-// còn máy chủ phát triển của Vite trả index.html với mã 200, nên kiểm loại nội dung trước khi đọc JSON.
-export async function loadBranding(fetcher: typeof fetch = fetch): Promise<Branding> {
+// Đọc một nguồn thương hiệu; null khi nguồn không có, không đọc được hay sai hợp đồng. Thiếu tệp thì nginx trả 404, còn
+// máy chủ phát triển của Vite trả index.html với mã 200, nên kiểm loại nội dung trước khi đọc JSON.
+async function fetchBranding(fetcher: typeof fetch, path: string): Promise<Branding | null> {
   try {
-    const response = await fetcher("/branding.json", { signal: AbortSignal.timeout(5000) });
-    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
-      return DEFAULT_BRANDING;
-    }
+    const response = await fetcher(path, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return null;
     const parsed = parseBranding(await response.json());
-    if (!parsed) console.warn("/branding.json không đúng contracts/branding.schema.json; dùng thương hiệu mặc định.");
-    return parsed ?? DEFAULT_BRANDING;
+    if (!parsed) console.warn(`${path} không đúng contracts/branding.schema.json; bỏ qua nguồn này.`);
+    return parsed;
   } catch {
-    return DEFAULT_BRANDING;
+    return null;
   }
+}
+
+// Thương hiệu quản trị org chỉnh trên trang "Thương hiệu" (/v1/branding, công khai, ADR 0108) thắng tệp của bản cài;
+// org chưa chỉnh thì API trả 404 và giao diện đọc /branding.json như trước. Bản ghi sai hay dưới AA cũng rơi về tệp
+// chứ không về mặc định, để một lần lưu hỏng không xóa thương hiệu của bản cài. Không bao giờ ném lỗi hay treo: trang
+// phải vẽ được kể cả khi cả hai nguồn hỏng.
+export async function loadBranding(fetcher: typeof fetch = fetch): Promise<Branding> {
+  return (
+    (await fetchBranding(fetcher, "/v1/branding")) ??
+    (await fetchBranding(fetcher, "/branding.json")) ??
+    DEFAULT_BRANDING
+  );
 }
 
 // Favicon là chính logo của bản cài, để hai bản cài mở cạnh nhau phân biệt được trên thanh tab. Không có trường riêng

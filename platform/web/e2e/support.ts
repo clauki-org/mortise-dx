@@ -220,3 +220,12 @@ async function chooseAppWith(page: Page, label: string) {
   }
   throw new Error(`Không app nào trên ô chuyển app có mục menu "${label}"`);
 }
+
+/**
+ * Thương hiệu đang dùng của bản cài, như giao diện đọc (src/branding.ts, ADR 0108): bản ghi quản trị org chỉnh trên
+ * trang "Thương hiệu" nếu có, không thì /branding.json.
+ */
+export async function effectiveBranding<T>(request: APIRequestContext): Promise<T> {
+  const edited = await request.get("/v1/branding");
+  return (edited.ok() ? edited : await request.get("/branding.json")).json();
+}
