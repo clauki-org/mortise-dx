@@ -35,7 +35,8 @@ Ràng buộc:
 cài, kể cả bản cài công ty nâng cấp qua `make env` và `make seed` (`deploy/pull-deploy.sh`). `make install` đặt là tenant
 đầu tiên của mẫu (`dmt`), mẫu không khai tenant (`chinh-quyen`) thì là `tinh-mau`. `make seed` gặp biến trống thì suy
 ra theo cùng luật từ `MORTISE_PRESET`; không có mẫu thì lấy tenant gốc duy nhất ngoài hai tenant demo của lõi nếu có
-đúng một. Suy ra được thì seed ghi vào `.env` và dựng lại workflow-api; không thì để trống, trang báo bản cài chưa khai
+đúng một, và `tinh-mau` nếu không có tenant gốc nào khác (bản cài demo thuần dựng bằng `make up` và `make seed`, như
+bài e2e của CI). Suy ra được thì seed ghi vào `.env` và dựng lại workflow-api; không thì để trống, trang báo bản cài chưa khai
 org. Biến trỏ tenant demo trong khi mẫu cài khai tenant khác thì seed cảnh báo. Chỉ `tenant_admin` của tenant đó đọc,
 ghi thương hiệu; quản trị của tenant gốc khác nhận 403. Đây là lựa chọn của bản ghi này: issue chỉ nói "theo tenant
 gốc", không nói chọn tenant gốc nào khi bản cài có nhiều.
@@ -117,8 +118,8 @@ nào, nên bài xuất lại của CI vẫn đòi `git diff` rỗng.
 - Biểu tượng tab của trang đăng nhập (route `login-favicon`) và biểu tượng PNG của manifest vẫn lấy tệp trong thư mục
   thương hiệu; logo tải lên chưa thay chúng. Đây là phần còn lại.
 - Bản cài dựng trước bản ghi này: `make env` thêm `MORTISE_ORG_TENANT=` trống, `make seed` suy ra như trên (bản cài
-  công ty có `MORTISE_PRESET=dien-mat-troi` nên ra `dmt`). Bản cài không mẫu chỉ có tenant demo thì để trống; người
-  vận hành đặt biến rồi `make up`.
+  công ty có `MORTISE_PRESET=dien-mat-troi` nên ra `dmt`). Bản cài không mẫu có nhiều tenant gốc riêng thì để trống;
+  người vận hành đặt biến rồi `make up`.
 - Xuất mẫu ghi `branding.json` theo định dạng JSON thụt hai khoảng, có thể khác cách viết tay của tệp cũ. Tệp
   `logo.*` cũ trong thư mục mẫu không bị xóa; lệnh báo để người xuất tự xóa, vì nginx lấy `logo.svg` trước làm biểu
   tượng tab.

@@ -179,8 +179,9 @@ fi
 # make env và make seed (deploy/pull-deploy.sh) có biến trống, và không được đoán là tenant demo của lõi: tài khoản demo
 # admin.tinh có ở mọi bản cài, kể cả bản cài công ty. Biến trống thì suy ra: mẫu cài có tenant thì là tenant đầu tiên,
 # mẫu không có tenant (chinh-quyen) thì là tinh-mau như make install; không có mẫu mà CSDL có đúng một tenant gốc ngoài
-# hai tenant demo thì là tenant đó. Suy ra được thì ghi vào .env và dựng lại workflow-api để nhận biến; không thì để
-# trống, trang "Thương hiệu" báo bản cài chưa khai org.
+# hai tenant demo thì là tenant đó. Không có tenant gốc nào ngoài hai tenant demo là bản cài demo thuần (make up và
+# make seed, bài e2e của CI): tinh-mau, vì không có org nào khác để admin.tinh chiếm quyền. Suy ra được thì ghi vào .env
+# và dựng lại workflow-api để nhận biến; không (nhiều tenant gốc riêng) thì để trống, trang báo bản cài chưa khai org.
 demo_roots=(tinh-mau tinh-khac)
 preset_first=""
 if [[ -n "${MORTISE_PRESET:-}" ]]; then
@@ -194,8 +195,15 @@ if [[ -z "${MORTISE_ORG_TENANT:-}" ]]; then
   else
     roots=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise \
       <<<"SELECT id FROM core.tenants WHERE parent_id IS NULL AND id NOT IN ('${demo_roots[0]}', '${demo_roots[1]}')" \
-      2>/dev/null || true)
-    [[ -z "$roots" || "$roots" == *$'\n'* ]] || org_guess=$roots
+      2>/dev/null) || roots="?"
+    # Đọc CSDL lỗi thì không đoán: chuỗi rỗng ở đây nghĩa là bản cài demo thuần, không phải lỗi.
+    if [[ "$roots" == "?" ]]; then
+      :
+    elif [[ -z "$roots" ]]; then
+      org_guess=${demo_roots[0]}
+    elif [[ "$roots" != *$'\n'* ]]; then
+      org_guess=$roots
+    fi
   fi
   if [[ -n "$org_guess" ]]; then
     tmp_env=$(mktemp .env.seed.XXXXXX)
