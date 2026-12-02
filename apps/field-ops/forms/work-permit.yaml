@@ -3,7 +3,8 @@
 #
 # Biểu mẫu lập phiếu công tác an toàn điện theo contracts/form.schema.json (ADR 0107); app.yaml trỏ tới tệp này ở mục
 # menu `work-permit`. Gửi bằng vai trò manager (người cấp phiếu); các trường theo QCVN 25:2025/BCT mục 46 và phần 1
-# Phụ lục A, chia bốn phần. Phiếu đã lập không sửa được: sai thì lập phiếu mới.
+# Phụ lục A, chia bốn phần. Năm ô người chọn từ danh bạ của đơn vị (core_users, ADR 0097) và lưu tên hiển thị, nên cột
+# vẫn là chữ và ràng buộc người cấp khác người cho phép vẫn chạy. Phiếu đã lập không sửa được: sai thì lập phiếu mới.
 
 title: Lập phiếu công tác
 description: Phiếu đã lập không sửa được. Lập xong, mở phiếu và bấm "Giao phiếu cho người cho phép".
@@ -58,36 +59,36 @@ fields:
       section: Điều kiện an toàn }
   - name: issuer_name
     label: Người cấp phiếu
-    type: string
+    type: choice
     required: true
-    max_length: 200
+    source: { table: core_users, value: display_name, label: display_name }
     section: Người tham gia
     width: half
   - name: allower_name
     label: Người cho phép
-    type: string
+    type: choice
     required: true
-    max_length: 200
+    source: { table: core_users, value: display_name, label: display_name }
     help: Phải khác người cấp phiếu.
     section: Người tham gia
     width: half
   - name: leader_name
     label: Người chỉ huy trực tiếp
-    type: string
+    type: choice
     required: true
-    max_length: 200
+    source: { table: core_users, value: display_name, label: display_name }
     section: Người tham gia
     width: half
   - name: work_lead_name
     label: Người lãnh đạo công việc (nếu có)
-    type: string
-    max_length: 200
+    type: choice
+    source: { table: core_users, value: display_name, label: display_name }
     section: Người tham gia
     width: half
   - name: supervisor_name
     label: Người giám sát an toàn điện (nếu có)
-    type: string
-    max_length: 200
+    type: choice
+    source: { table: core_users, value: display_name, label: display_name }
     section: Người tham gia
     width: half
   - name: members

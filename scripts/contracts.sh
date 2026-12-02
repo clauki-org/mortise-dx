@@ -607,7 +607,23 @@ fields: [{ name: code, label: Mã, type: string }]
 submit: { label: Lưu, update: app_example_items, version: updated_at }
 done: { message: Đã lưu }
 YAML
-echo "ok -- 7 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
+# Danh sách chọn chỉ được đọc thêm danh bạ core_users của lõi (ADR 0097), và chỉ các cột vai trò đọc được; bảng khác
+# của lõi vẫn bị chặn, nếu không gói có thể hiện dữ liệu lõi mà quyền của gói không khai.
+form_rejects "trường 'code' đọc bảng 'core_files', không phải bảng trong quyền Hasura của gói" <<'YAML'
+title: Thêm
+role: tenant_admin
+fields: [{ name: code, label: Mã, type: choice, source: { table: core_files, value: id, label: name } }]
+submit: { label: Thêm, insert: app_example_items }
+done: { message: Đã thêm }
+YAML
+form_rejects "trường 'code': vai trò 'tenant_admin' không đọc được cột 'email' của 'core_users'" <<'YAML'
+title: Thêm
+role: tenant_admin
+fields: [{ name: code, label: Mã, type: choice, source: { table: core_users, value: display_name, label: email } }]
+submit: { label: Thêm, insert: app_example_items }
+done: { message: Đã thêm }
+YAML
+echo "ok -- 9 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
 # Luật của scripts/check-page-config.py (ADR 0061) cũng phải chặn được thật: mỗi trang sai đọc từ stdin, đối chiếu với
 # gói mẫu, phạm đúng một luật và lỗi đúng từng ký tự.
 page_rejects() { # LỖI_MONG_ĐỢI, trang ở stdin; page_app đặt thì đối chiếu với gói đó thay vì gói mẫu
