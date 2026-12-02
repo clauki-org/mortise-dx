@@ -26,6 +26,6 @@ thống từ mã nguồn, không gặp mã của dự án khác bị đóng gói
 
 ## Hệ quả
 
-- Lịch sử issue, pull request và review là bằng chứng hệ thống quản lý mã được dùng thật.
+- Mỗi thay đổi truy được về issue, pull request và review của nó.
 - Người đóng góp chịu trách nhiệm hiểu và giải thích được mọi dòng mình commit, dù có AI hỗ trợ.
 - Người đọc nước ngoài cần công cụ dịch cho tài liệu; định danh tiếng Anh giữ code đọc được với mọi người.

@@ -53,5 +53,6 @@ Cách chọn Idempotency-Key đã xét:
   `contracts/catalog.component.yaml` ghi điều này trong năng lực và giới hạn.
 - Giá trị của biến do trình duyệt đọc lúc bấm. Người cố tình gọi thẳng API vẫn gửi được giá trị khác, nên người
   duyệt phải đối chiếu với dữ liệu. Muốn quy trình tự đọc số ở phía máy chủ thì cần một quyết định khác.
-- Danh mục chưa hiện hồ sơ đã lập cho một dòng. Bảng việc chưa có nút mở lại dòng từ một việc, dù khai báo bước đã
+- Hồ sơ đã lập cho một dòng hiện ở khối theo dõi hồ sơ trong chi tiết dòng, khi gói khai khối đó
+  ([ADR 0068](0068-blocks-in-record-detail.md)). Bảng việc chưa có nút mở lại dòng từ một việc, dù khai báo bước đã
   có `record`; đó là việc sau.

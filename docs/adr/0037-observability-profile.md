@@ -56,9 +56,9 @@ sửa được trên giao diện.
 `0.0.0.0:9091` trong mạng nội bộ; `compose.yaml` không mở 9091 ra máy chủ, và không route nào ở cổng 9080 trả số liệu.
 Keycloak bật `KC_METRICS_ENABLED`; cổng 9000 vẫn không mở ra máy chủ hay qua APISIX.
 
-**Sức khỏe dịch vụ.** Blackbox hỏi `/healthz` của workflow-api, files-api, context-api, assistant, `/healthz` của
-Hasura, `/auth/health/ready` ở cổng 9000 của Keycloak, trạng thái cụm của SeaweedFS, danh sách kiểu của Scorpio và
-trang `/` của web. Flowable không có ở đây vì blackbox không giữ bí mật nào.
+**Sức khỏe dịch vụ.** Blackbox hỏi `/healthz` của các dịch vụ tự viết (danh sách ở `core/observability/prometheus.yml`),
+`/healthz` của Hasura, `/auth/health/ready` ở cổng 9000 của Keycloak, trạng thái cụm của SeaweedFS, danh sách kiểu của
+Scorpio và trang `/` của web. Flowable không có ở đây vì blackbox không giữ bí mật nào.
 
 **Log.** Alloy tìm container theo nhãn `com.docker.compose.project=mortise`, vì máy chủ còn chạy container khác ngoài
 dự án; nhãn `service` của log là tên dịch vụ compose, trùng nhãn `service` của số liệu. Proxy chỉ bật

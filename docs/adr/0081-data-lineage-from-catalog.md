@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0081. Nguồn dữ liệu của con số đọc từ catalog của PostgreSQL
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh
@@ -25,7 +25,7 @@ Các lựa chọn đã xét:
 | | `information_schema.view_table_usage` | Chỉ trả quan hệ mà vai trò đang truy vấn sở hữu; đổi vai trò kết nối của Hasura thì cây rỗng mà không ai báo |
 | | Gói khai trong tệp cấu hình | Viết tay, lệch với SQL khi không ai nhớ sửa |
 | Đưa ra thế nào | View `platform.relation_lineage` đăng ký trong Hasura | Chọn: quyền khai cùng chỗ và cùng cách kiểm với mọi bảng khác (`make check-fast` buộc lọc theo tenant) |
-| | Hàm SQL đăng ký trong Hasura | `scripts/hasura-metadata.py` chưa quản lý hàm; phải mở rộng công cụ chỉ cho một chỗ dùng |
+| | Hàm SQL đăng ký trong Hasura | Làm được (`scripts/hasura-metadata.py` quản lý hàm từ [ADR 0080](0080-semantic-retrieval-pgvector.md)), nhưng view đã đủ và quyền của view kiểm cùng cách với bảng |
 | | Đường dẫn mới ở một dịch vụ | Thêm một dịch vụ phải cấp quyền, kiểm token cho điều Hasura đã làm được |
 | View trả gì | Cạnh một bước (quan hệ và các quan hệ nó đọc), cây ghép trên trình duyệt | Chọn: câu SQL ngắn, cách ghép cây kiểm được bằng kiểm thử đơn vị |
 | | Cả cây cho từng gốc | Lặp dữ liệu theo từng gốc, khó kiểm hơn mà không được gì |

@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0048](0048-bento-tokens-status-tones-font.md) (phông, kiểu thẻ),
+  [ADR 0063](0063-install-theme-tokens.md) (biến giao diện theo bản cài)
 
 ## Bối cảnh
 
@@ -86,7 +88,8 @@ Các cách giữ màu chính đạt AA đã xét:
 - `src/main.tsx` đọc `/branding.json` trước lần vẽ đầu (chờ tối đa 5 giây), đặt `document.title`, màu chính và cung
   cấp tên, logo cho `Brand.tsx` (màn hình chờ đăng nhập, thanh trên). Không đọc được, không phải JSON (máy chủ phát
   triển trả `index.html` với mã 200), hay sai một trường thì dùng cả bản mặc định, không ghép từng trường.
-- Ngoài phạm vi: trang đăng nhập của Keycloak vẫn là giao diện mặc định của Keycloak, không đọc `branding.json`.
+- Ngoài phạm vi: trang đăng nhập của Keycloak; thương hiệu của nó theo
+  [ADR 0076](0076-branded-vietnamese-login-page.md).
 
 ## Hệ quả
 
@@ -94,8 +97,8 @@ Các cách giữ màu chính đạt AA đã xét:
 - Mọi màu đặt qua `color=` (kể cả `red`, `green` của trạng thái) cũng dùng sắc 8, đậm hơn trước; chữ trên Alert và
   Badge light tối hơn màu gốc của Mantine.
 - Badge, nút filled màu `green`, `yellow`, `orange` có chữ đen thay vì chữ trắng.
-- Đơn vị chỉ chọn được sáu bảng màu. Muốn thêm màu riêng phải thêm bảng màu vào theme, vào danh sách và qua kiểm thử
-  tương phản.
+- Đơn vị chọn một trong sáu bảng màu, hay khai mười sắc độ riêng được đo tương phản khi đọc tệp
+  ([ADR 0063](0063-install-theme-tokens.md)).
 - Trang tải chậm thêm một yêu cầu `/branding.json` trước lần vẽ đầu.
 - Thư mục `MORTISE_BRANDING_DIR` được phục vụ công khai ở `/brand/`; không đặt tệp khác vào đó.
-- Việc tiếp: thương hiệu cho trang đăng nhập Keycloak (theme Keycloak riêng) là việc riêng, chưa làm.
+- Thương hiệu cho trang đăng nhập Keycloak: [ADR 0076](0076-branded-vietnamese-login-page.md).

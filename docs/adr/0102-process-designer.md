@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0102. Trình thiết kế quy trình: danh sách bước sinh BPMN trên máy chủ, sơ đồ chỉ xem
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -48,7 +48,8 @@ Chọn cách thứ ba.
   lõi (quyết định, bảng phân cấp, trường, tên nút, vai trò, niêm phong, câu thông báo) phải đọc được tệp đó.
 - **Quy trình viết tay ngoài tập con chỉ xem được.** Bộ đọc chặt từ chối thay vì bỏ qua phần không hiểu. Ví dụ "Rà soát
   diện tích trụ sở": cổng rẽ với điều kiện tự viết, hai nhánh duyệt, bước công khai. Trang hiện lý do và danh sách nút.
-  Bốn quy trình còn lại của các gói và bốn quy trình mẫu của lõi đọc được, sinh lại cho cùng kết quả ở cả bảy phần đọc.
+  Các quy trình còn lại của các gói và quy trình mẫu của lõi đọc được, sinh lại cho cùng kết quả ở cả bảy phần đọc
+  (`test_design_bpmn.py`).
 - **Lưu là deploy phiên bản mới** cho mọi đơn vị của org (tenant gốc và tenant con) đang có quy trình đó, qua REST của
   Flowable bằng tài khoản kỹ thuật của workflow-api. Hồ sơ đang chạy giữ phiên bản cũ: Flowable gắn hồ sơ với định nghĩa
   lúc mở, và workflow-api đọc BPMN theo định nghĩa của hồ sơ.

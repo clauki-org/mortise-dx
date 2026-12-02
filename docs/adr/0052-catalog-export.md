@@ -80,4 +80,5 @@ Các cách đã xét:
   - Nội dung chữ trong tệp PDF: kiểm tự động chỉ kiểm tệp tải về là PDF; nội dung bảng PDF kiểm ở mức dữ liệu đưa vào
     pdfmake.
   - Firefox và Safari; kiểm tự động chạy trên Chromium.
-- **Việc tiếp theo:** xuất số liệu của bảng điều hành, và báo cáo theo cấu hình của gói. Cả hai chưa có issue.
+- **Việc tiếp theo:** xuất số liệu của bảng điều hành, chưa có issue. Báo cáo theo mẫu của gói:
+  [ADR 0103](0103-report-templates.md).

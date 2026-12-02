@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0073. Thông báo trong ứng dụng: workflow-api quét Flowable, ghi một dòng cho mỗi người nhận, giao diện nhận qua subscription
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-28
+- Bổ sung bởi: [ADR 0085](0085-email-and-web-push-notifications.md) (email, Web Push, chọn kênh)
 
 ## Bối cảnh
 

@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0078. Ô chuyển app, thanh bên theo app đang mở và biểu mẫu tạo mới thành nút trên trang
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh

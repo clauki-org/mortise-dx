@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-21
+- Bổ sung bởi: [ADR 0080](0080-semantic-retrieval-pgvector.md) (tìm theo nghĩa)
 
 ## Bối cảnh
 
@@ -61,23 +62,23 @@ mà lệnh vẫn qua, nên dịch vụ tự đặt prompt và tham số sinh tha
 `contracts/knowledge.schema.json`: nguồn (địa chỉ, SHA-256 của bản gốc, ngày tải) và các đoạn, mỗi đoạn có mã, nhãn
 vị trí và nguyên văn. Nhãn vị trí (ví dụ số điều, khoản) do gói viết, Tầng 2 chỉ hiển thị, nên mã và prompt của
 Tầng 2 không biết cấu trúc của loại văn bản nào. Đoạn đã bị thay thế ghi `superseded_by` trỏ tới đoạn thay nó và
-không được tìm. Bộ cài gói nạp văn bản vào bảng của Tầng 2 theo tenant (kế hoạch) và kiểm các luật nhiều tệp mà
+không được tìm. Bộ cài gói nạp văn bản vào bảng của Tầng 2 theo tenant và kiểm các luật nhiều tệp mà
 schema không diễn đạt được: mã đoạn không trùng, `superseded_by` trỏ tới đoạn có thật, văn bản trong cấu hình trợ lý
 có thật.
 
 **Cấu hình thành phần.** Mục menu `component: assistant` trỏ tới tệp theo `contracts/assistant.schema.json`: lời giới
-thiệu, câu hỏi mẫu, danh sách văn bản được hỏi. Schema có trước mã của thành phần để gói viết cấu hình song song;
-`contracts/assistant.component.yaml` thêm cùng giao diện, vì bản mô tả chỉ ghi điều đã chạy
-([ADR 0013](0013-component-config-contracts.md)).
+thiệu, câu hỏi mẫu, danh sách văn bản được hỏi. Bản mô tả
+`contracts/assistant.component.yaml` chỉ ghi điều đã chạy ([ADR 0013](0013-component-config-contracts.md)).
 
-**Đường ống cố định.** Dịch vụ `platform/services/assistant` (Tầng 2, kế hoạch) đứng sau cổng tại `/v1/assistant`;
+**Đường ống cố định.** Dịch vụ `platform/services/assistant` (Tầng 2) đứng sau cổng tại `/v1/assistant`;
 OpenAPI của nó sinh từ mã bằng `make contracts` cùng pull request với mã ([ADR 0008](0008-shared-api-contracts.md)).
 Mỗi câu hỏi đi qua đúng các bước sau, mô hình không gọi công cụ nào:
 
 1. Kiểm đầu vào: độ dài câu hỏi; cổng giới hạn tần suất theo token; dịch vụ chỉ chạy một lượt sinh mỗi lúc và có
    thời gian chờ. Giới hạn đến từ cấu hình.
 2. Tìm: đọc các đoạn của văn bản trong cấu hình qua `/v1/graphql` bằng token người hỏi, nên Hasura lọc theo tenant;
-   bỏ đoạn có `superseded_by`; xếp hạng theo từ khóa trong tiến trình. Tìm bằng vector để sau.
+   bỏ đoạn có `superseded_by`; xếp hạng theo từ khóa trong tiến trình. Tìm bằng vector là lựa chọn bật bằng
+   `ASSISTANT_RETRIEVAL=hybrid` ([ADR 0080](0080-semantic-retrieval-pgvector.md)).
 3. Phân loại bằng luật và điểm tìm: không đoạn nào đạt ngưỡng thì từ chối vì không có căn cứ, không gọi mô hình. Phân
    loại bằng mô hình để cho #116, nơi cần chọn giữa hỏi văn bản và hỏi dữ liệu.
 4. Sinh: prompt chung, không có từ nghiệp vụ; mỗi câu của đoạn đã tìm có mã; Ollama nhận JSON Schema ở `format` để
@@ -95,9 +96,9 @@ Mỗi câu hỏi đi qua đúng các bước sau, mô hình không gọi công c
 **Khi nào chuyển sang hàm SQL.** Khi thêm tìm bằng vector (pgvector), hoặc khi đo thấy thời gian đọc và xếp hạng các
 đoạn được phép không còn nhỏ so với thời gian sinh. Tìm bằng vector qua hàm SQL: [ADR 0080](0080-semantic-retrieval-pgvector.md).
 
-**Kiểm thử (kế hoạch, cùng dịch vụ).** CI chạy đường ống với mô hình giả trả JSON soạn sẵn: trả lời đúng, bịa số, mã câu lạ, viết lại câu
-trích, mô hình từ chối, quá giờ. Lệnh riêng `make assistant-eval` chạy bộ 22 câu của #114 với mô hình thật; kết quả
-ghi vào tài liệu kèm cách đo và ngày đo.
+**Kiểm thử.** CI chạy đường ống với mô hình giả trả JSON soạn sẵn: trả lời đúng, bịa số, mã câu lạ, viết lại câu
+trích, mô hình từ chối, quá giờ. Lệnh riêng `make assistant-eval` chạy bộ câu hỏi của gói với mô hình thật (phần bổ
+sung #224 dưới); kết quả ghi vào tài liệu kèm cách đo và ngày đo.
 
 ## Hệ quả
 
@@ -161,9 +162,8 @@ Hệ quả của bổ sung:
 
 ## Bổ sung ngày 2026-11-27 (#224): bộ câu hỏi của gói thay bộ 22 câu của #114
 
-Mục kiểm thử ở trên hẹn `make assistant-eval` chạy bộ 22 câu của #114. Bộ đó không nằm trong repo và đo cách tìm bằng
-vector, không phải đường ống này. Lệnh chạy bộ câu hỏi có đáp án do gói viết (`apps/<gói>/tests/assistant-questions.yaml`),
-đáp án là mã đoạn trong `knowledge/` của gói, gồm câu hỏi bằng từ thường ngày, câu hỏi điều đã bị thay và câu ngoài phạm
-vi; `make check-fast` kiểm đáp án còn trỏ tới đoạn đang có hiệu lực. Cách chạy, cách chấm và kết quả:
-[docs/assistant-eval.md](../assistant-eval.md). Số của lượt đo 2026-11-19 ở trên không so trực tiếp được với số của
-lệnh này.
+Bộ 22 câu của #114 không nằm trong repo và đo cách tìm bằng vector, không phải đường ống này. Lệnh chạy bộ câu hỏi có
+đáp án do gói viết (`apps/<gói>/tests/assistant-questions.yaml`), đáp án là mã đoạn trong `knowledge/` của gói, gồm câu
+hỏi bằng từ thường ngày, câu hỏi điều đã bị thay và câu ngoài phạm vi; `make check-fast` kiểm đáp án còn trỏ tới đoạn
+đang có hiệu lực. Cách chạy, cách chấm và kết quả: [docs/assistant-eval.md](../assistant-eval.md). Số của lượt đo
+2026-11-19 ở trên không so trực tiếp được với số của lệnh này.

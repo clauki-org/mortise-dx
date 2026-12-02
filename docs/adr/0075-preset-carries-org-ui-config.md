@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0075. Công thức cài mang cấu hình giao diện của org
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh

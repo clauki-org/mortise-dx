@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0079. Quản trị org chọn cách đăng nhập của từng đơn vị trên giao diện: API trong workflow-api, tư vấn theo luật
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh

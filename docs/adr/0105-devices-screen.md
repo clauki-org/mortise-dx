@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0105. Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh
@@ -30,8 +30,8 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
   đọc mọi thiết bị theo một loại số đo, không đọc một thiết bị.
 - **Quan hệ NGSI-LD từ thiết bị tới phòng** (`locatedIn`). Thiết bị phải biết mã phòng trong CSDL của gói, mà
   thiết bị gửi qua MQTT không thuộc gói nào; gắn lại thiết bị thì phải cấu hình lại thiết bị.
-- **Cột mã thiết bị trong bảng của gói và khóa `detail.device` của component danh mục**, như `detail.text`
-  ([ADR 0069](0069-public-notices-and-receive-requests.md)): gói nói trường nào mang mã, component đọc đúng một thiết
+- **Cột mã thiết bị trong bảng của gói và khóa `detail.device` của thành phần danh mục**, như `detail.text`
+  ([ADR 0069](0069-public-notices-and-receive-requests.md)): gói nói trường nào mang mã, thành phần đọc đúng một thiết
   bị. Gắn lại cảm biến là sửa một ô của phòng.
 
 ## Quyết định
@@ -49,11 +49,11 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
   thường, chỉ dùng từ "thiết bị" của lõi: mục có ở mọi bản cài, kể cả org không có thiết bị nào.
 - **Khối số đo trên chi tiết một dòng: `detail.device: {field, title, empty}`** trong cấu hình danh mục
   (contracts/catalog.schema.json). `field` là trường đã khai trong `fields`, chứa mã thiết bị theo luật tên của tài
-  khoản thiết bị (chữ thường, số, gạch nối, tối đa 64 ký tự). Component đọc
+  khoản thiết bị (chữ thường, số, gạch nối, tối đa 64 ký tự). Thành phần đọc
   `GET /v1/context/entities/urn:ngsi-ld:Device:<mã>` bằng token người xem và vẽ bằng cùng bảng của màn hình "Thiết bị",
   tự tải lại mỗi 30 giây. Trường trống thì không có khối. context-api trả 404 khi tenant của token không có thiết bị
   đó, kể cả khi mã thuộc đơn vị khác, nên khối báo "chưa gửi số đo" và không lộ số đo của đơn vị khác; lỗi khác báo
-  lỗi kèm nút thử lại. Component không chứa từ của gói: tiêu đề và câu khi chưa có số đo (`empty`, tùy chọn) đến từ
+  lỗi kèm nút thử lại. Thành phần không chứa từ của gói: tiêu đề và câu khi chưa có số đo (`empty`, tùy chọn) đến từ
   cấu hình, chữ còn lại chỉ dùng từ "thiết bị" của lõi, vì gói có thể gọi thiết bị của mình là cảm biến, đồng hồ hay tên
   khác.
 - **Gói cơ sở vật chất xã** thêm cột `device` cho bảng phòng (CSDL từ chối mã sai dạng), cho cán bộ phụ trách ghi mã

@@ -5,13 +5,13 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0082. Văn bản pháp luật cho trợ lý: tải từ nguồn chính thức thành bản nháp có người soát
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh
 
 Trợ lý hỏi văn bản chỉ trả lời từ đoạn đã nạp ([ADR 0021](0021-document-assistant.md)). Thêm một văn bản mới
-trước đây là việc tay: tìm bản gốc, băm, OCR, chép từng khoản vào `knowledge/*.yaml`. Văn bản cũng bị sửa đổi, thay
+bằng tay gồm: tìm bản gốc, băm, OCR, chép từng khoản vào `knowledge/*.yaml`. Văn bản cũng bị sửa đổi, thay
 thế theo thời gian, và không có gì báo khi kho đã cũ (#307).
 
 Đã xét cho trợ lý tra internet lúc trả lời. Không chọn, vì:

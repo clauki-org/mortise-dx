@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0092. Nhận dạng chữ (OCR) ảnh và PDF scan tải lên, làm căn cứ cho trợ lý hỏi văn bản
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -29,8 +29,8 @@ việc tải lên; chữ tách theo tenant như tệp.
   `pdfinfo` của Poppler (GPL-2.0 hay GPL-3.0), chạy thành chương trình riêng bằng lệnh, không liên kết mã, như ClamAV.
   Pillow chỉ có trong nhóm dev của dịch vụ, để bài kiểm dựng PDF ảnh; image không cài nó.
 - **Chỗ chạy.** Trong files-api thì tải lên phải chờ nhận dạng, hay files-api phải tự giữ hàng chờ và tiến trình con;
-  một dịch vụ riêng thì lõi không đổi. Chọn dịch vụ riêng ở `platform/services/ocr`, đúng chỗ AGENTS.md đã ghi là kế
-  hoạch.
+  một dịch vụ riêng thì lõi không đổi. Chọn dịch vụ riêng ở `platform/services/ocr`, theo cấu trúc
+  `platform/services/` của AGENTS.md.
 - **Nơi trợ lý đọc chữ.** Ghi chữ vào `platform.knowledge_documents` và `knowledge_passages` thì không phải sửa trợ lý,
   nhưng bộ cài gói xóa văn bản theo chủ sở hữu, dịch vụ nhận dạng phải có quyền ghi lên kho văn bản đã soát, và câu
   trích không còn phân biệt được văn bản đã soát với chữ máy đọc. Chọn bảng riêng, trợ lý đọc thêm nguồn này.

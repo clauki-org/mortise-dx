@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-22
+- Sửa đổi bởi: [ADR 0086](0086-authority-table-page.md) (mặc định của gói), [ADR 0102](0102-process-designer.md)
+  (workflow-api thêm dòng gốc)
 
 ## Bối cảnh
 
@@ -79,8 +81,9 @@ tenant và do người sửa lúc chạy, nên không nằm trong BPMN được.
   từ chối khi hoàn thành. Đây là vai trò của client chứ không của realm, nên nằm ở `resource_access` của token: Hasura
   (đọc vai trò từ `realm_access`) không cho chọn nó, workflow-api không coi nó là nhóm ứng viên. Bản demo có
   `admin2.a`: `tenant_admin` của xã Thanh Đông có `otp_required`; `admin.a` vẫn đăng nhập bằng mật khẩu.
-- **Vai trò CSDL `workflow_api`** (`core/postgres/roles.sh`, mật khẩu `WORKFLOW_DB_PASSWORD`): chỉ SELECT trên
-  `core.step_authorities` và `core.tenants` (để biết tenant cha).
+- **Vai trò CSDL `workflow_api`** (tạo ở `core/postgres/roles.sh`, mật khẩu `WORKFLOW_DB_PASSWORD`, quyền cấp trong
+  migration): quyết định này cấp SELECT trên `core.step_authorities` và `core.tenants` (để biết tenant cha); các ADR
+  sau cấp thêm quyền trên bảng của chúng.
 - **Ai sửa:** chỉ `tenant_admin` của tenant cha, qua Hasura, trên dòng của tenant con. Lọc qua quan hệ
   `tenant.parent_id`. Chỉ được sửa `role` và `above`. Thêm, xóa dòng và đổi biến so sánh chưa mở: dòng mới đến từ gói.
   Tenant không có cha thì chỉ người vận hành sửa trong CSDL.

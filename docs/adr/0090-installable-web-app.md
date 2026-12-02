@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0090. Cài giao diện lên màn hình chính (manifest theo thương hiệu, service worker tối thiểu)
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -53,9 +53,9 @@ trang mất kết nối chỉ có style trong trang (`style-src 'unsafe-inline'`
 
 ## Hệ quả
 
-- Cài được trên điện thoại: Chrome trên Android có mục cài ứng dụng, Safari trên iOS có mục thêm vào màn hình chính trong nút Chia sẻ. Trình
-  duyệt chỉ cho service worker và cài ứng dụng trên HTTPS hay `localhost`; bản cài qua địa chỉ HTTP khác chỉ dùng
-  được như trang web.
+- Cài được trên điện thoại: Chrome trên Android có mục cài ứng dụng, Safari trên iOS có mục thêm vào màn hình chính
+  trong nút Chia sẻ. Trình duyệt chỉ cho service worker và cài ứng dụng trên HTTPS hay `localhost`; bản cài qua địa chỉ
+  HTTP khác chỉ dùng được như trang web.
 - Đổi tên, màu, biểu tượng trong `branding.json` có hiệu lực ở manifest ngay lần xin sau; ứng dụng đã cài cập nhật
   tên và biểu tượng theo lịch của trình duyệt.
 - Không làm việc ngoại tuyến: mất mạng chỉ thấy trang báo, dữ liệu không lưu trên máy.

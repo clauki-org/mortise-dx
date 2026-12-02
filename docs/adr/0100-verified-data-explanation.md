@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0100. Lời giải thích của mô hình cho câu trả lời dữ liệu, kiểm trong mã trước khi hiện
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
+- Sửa đổi: [ADR 0084](0084-data-assistant-intents.md) (bảng X)
 
 ## Bối cảnh
 

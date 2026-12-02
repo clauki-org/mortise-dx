@@ -5,8 +5,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0104. Bộ giả lập có nhịp ngày đêm và nút điều khiển trên web cho bản demo
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-02
+- Sửa đổi: [ADR 0018](0018-threshold-rules-in-bridge.md) (luật dạng dải), [ADR 0067](0067-field-operations-package.md)
+  (luật `low-output`)
 
 ## Bối cảnh
 
@@ -96,4 +98,4 @@ rút về trần lúc đọc luật; `core.threshold_rules` và tệp của gói
 - `make smoke` chạy khi trang điều khiển đang bật có thể thấy giá trị của dịch vụ chạy lâu đè lên mã kiểm của bài bộ
   giả lập (`meter-01` của `xa-a`). Nên chạy smoke với `SIMULATOR_CONTROL=off`.
 - Luật dải là một thay đổi hợp đồng tương thích ngược: luật chỉ có `above` hay chỉ có `below` xét như cũ.
-- Việc chưa làm: gắn thiết bị với phòng (#90).
+- Gắn thiết bị với phòng (#90): [ADR 0105](0105-devices-screen.md).

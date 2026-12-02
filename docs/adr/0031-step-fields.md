@@ -91,4 +91,4 @@ Chọn cách cuối.
 - Biến quyết định mà không bước nào khai làm trường (chỉ có thể khi cổng đọc biến không có trong khai báo bước) vẫn chỉ
   được ADR 0025 bảo vệ lúc khởi tạo. `make check-fast` không bắt buộc mọi biến quyết định là trường, vì ADR 0025 lấy
   thừa tên (`execution`, `getVariable`).
-- Quy trình mẫu mới `core-handoff` (hai bước nối tiếp do hai vai trò làm) để `make smoke` kiểm việc chặn giữa hai bước.
+- Quy trình mẫu `core-handoff` (hai bước nối tiếp do hai vai trò làm) để `make smoke` kiểm việc chặn giữa hai bước.

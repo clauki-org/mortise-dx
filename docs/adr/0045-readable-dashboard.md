@@ -8,6 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
 - Sửa đổi: [ADR 0033](0033-dashboard-component.md)
+- Sửa đổi bởi: [ADR 0049](0049-bento-dashboard.md) (lưới, kích thước khối)
 
 ## Bối cảnh
 
@@ -67,8 +68,7 @@ thông điệp lỗi đúng từng ký tự, và thông điệp có cả khối 
 ## Hệ quả
 
 - Gói cơ sở vật chất xã viết lại mô tả các khối bằng lời của người xem; tên view, giá trị `in_use`, vai trò
-  `rollup_reader`, khóa quy trình, "UTC" chuyển vào `method`. Khối diện tích nhà làm việc là khối chính, hai khối cơ sở
-  đang dùng và dôi dư nửa hàng.
+  `rollup_reader`, khóa quy trình, "UTC" chuyển vào `method`. Khối diện tích nhà làm việc là khối chính.
 - Luật chỉ bắt tên có trong cấu hình hay dạng snake_case. Chữ kỹ thuật khác (tên dịch vụ như workflow-api, từ tiếng
   Anh trong ngoặc như "(custodian)") người viết gói phải tự chuyển; các ghi chú đó trong gói cơ sở vật chất xã nay nằm
   ở `method` hay ở cách tính của thẻ.

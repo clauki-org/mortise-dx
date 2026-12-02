@@ -53,10 +53,9 @@ có `CONFIRM=yes`.
 Thanh Lam"), vì `make smoke` và smoke của gói đăng nhập bằng chúng; tenant và tài khoản của mẫu (`MORTISE_PRESET`) được
 tạo thêm, trước khi deploy quy trình mẫu và cài gói, vì cả hai chỉ nạp cho tenant đã có.
 
-Hai mẫu đầu: `chinh-quyen` (gói cơ sở vật chất xã và kho vật tư, dữ liệu demo của hai gói, thương hiệu "Cổng số Tỉnh
-Thanh Lam") và `dien-mat-troi` bản tối thiểu (tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`; gói kho vật tư
-với dữ liệu kho của công ty; thương hiệu "Công ty Điện mặt trời Lục Nguyên"). Gói kho dùng chung và gói vận hành hiện
-trường sẽ được thêm vào mẫu này bằng cách thêm dòng vào `packages` và `demo`.
+Hai mẫu: `chinh-quyen` (thương hiệu "Cổng số Tỉnh Thanh Lam") và `dien-mat-troi` (tenant `dmt` với `admin.dmt`,
+`manager.dmt`, `user.dmt`; thương hiệu "Công ty Điện mặt trời Lục Nguyên"). Gói và dữ liệu demo của mỗi mẫu khai ở
+`packages` và `demo` của `preset.yaml`.
 
 ## Hệ quả
 

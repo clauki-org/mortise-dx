@@ -76,7 +76,8 @@ Lần lưu thứ hai phải được báo, không được ghi đè. Ở bảng 
 - Ở gói xã, quản trị xã (`tenant_admin`) chỉ thấy cơ sở trên danh mục khi được phân công, vì danh mục đọc bằng vai trò
   `user` ([ADR 0041](0041-documents-on-catalog-records.md)). Biểu mẫu khai `role: user` nên quản trị xã chưa phân
   công không sửa được từ danh mục.
-- Thêm cơ sở mới (chỉ `tenant_admin` có quyền) và biểu mẫu phân công (cần danh bạ người dùng) chưa có.
+- Thêm cơ sở mới (chỉ `tenant_admin` có quyền) và biểu mẫu phân công chưa có; danh bạ người dùng để chọn người có ở
+  [ADR 0097](0097-unit-user-admin.md).
 - Biểu mẫu thêm dòng không có Idempotency-Key, như ADR 0030.
 - Cấu hình danh mục dài hơn vì biểu mẫu khai lồng; gói dùng YAML anchor khi biểu mẫu thêm và sửa có cùng trường.
 - **Chưa kiểm** khi ghi quyết định này: hộp thoại trên trình duyệt thật, `e2e/catalog-edit.spec.ts` (sửa, sửa đồng

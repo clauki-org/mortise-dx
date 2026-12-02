@@ -30,8 +30,8 @@ Các lựa chọn đã xét:
   của dòng, giá trị trước và sau (`jsonb`), người làm, vai trò khai trong token, tài khoản CSDL.
 - Gắn nhật ký cho một bảng bằng `SELECT core.audit_attach('<bảng>')` trong migration (truyền tên cột tenant nếu
   không phải `tenant_id`); gỡ bằng `core.audit_detach`. Hàm tạo ba trigger: khóa ghi trước câu lệnh, ghi theo dòng
-  (`core.audit_row()`), chặn `TRUNCATE` vì lệnh này không qua trigger theo dòng. Migration của lõi gắn cho
-  `core.files`, `core.tenants`; của Tầng 2 gắn cho `platform.workflow_steps`; gói gắn cho bảng của mình.
+  (`core.audit_row()`), chặn `TRUNCATE` vì lệnh này không qua trigger theo dòng. Lõi, Tầng 2 và gói gắn cho
+  bảng của mình trong migration (tìm `audit_attach`).
 - Người làm chọn theo tài khoản đã mở kết nối (`session_user`):
   - `hasura`: `x-hasura-user-id` trong biến phiên `hasura.user`. Đi qua JWT thì là `sub` của token, tin được. Đi
     bằng admin secret thì người gọi tự khai, nên ghi kèm `x-hasura-role` để người đọc biết mức tin. Đường ghi qua

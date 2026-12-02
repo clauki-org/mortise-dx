@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-22
+- Sửa đổi bởi: [ADR 0050](0050-catalog-tones-cards-form-help.md) (`help`),
+  [ADR 0054](0054-edit-and-add-child-from-catalog.md) (`submit.update`)
 
 ## Bối cảnh
 
@@ -29,22 +31,21 @@ Các lựa chọn đã xét:
 ## Quyết định
 
 - **Cấu hình riêng** `contracts/form.schema.json`, mục menu `component: form`. Trường có tên, nhãn, kiểu (string,
-  number, integer, boolean, date, choice), bắt buộc, giới hạn theo kiểu. Được sửa theo [ADR 0050](0050-catalog-tones-cards-form-help.md):
-  trường có thêm `help`, một dòng gợi ý dưới nhãn gắn vào ô bằng `aria-describedby`. Trường choice lấy mục từ `choices` cố định
-  hoặc từ một bảng của gói (`source`), lọc được theo một trường đứng trước; đổi trường đó thì trường con bị xóa. Tên
-  trường không trùng biến dành riêng của lõi và không bắt đầu bằng `authority_`, tiền tố lõi dành riêng cho biến chọn
-  nhóm xử lý của bước theo bảng phân cấp thẩm quyền. Thành phần dựng JSON Schema, uiSchema từ các khóa đã biết, vẽ
+  number, integer, boolean, date, choice), bắt buộc, giới hạn theo kiểu, và `help`: một dòng gợi ý dưới nhãn gắn vào ô
+  bằng `aria-describedby` ([ADR 0050](0050-catalog-tones-cards-form-help.md)). Trường choice lấy mục từ `choices` cố
+  định hoặc từ một bảng của gói (`source`), lọc được theo một trường đứng trước; đổi trường đó thì trường con bị xóa.
+  Tên trường không trùng biến dành riêng của lõi và không bắt đầu bằng `authority_`, tiền tố lõi dành riêng cho biến
+  chọn nhóm xử lý của bước theo bảng phân cấp thẩm quyền. Thành phần dựng JSON Schema, uiSchema từ các khóa đã biết, vẽ
   bằng rjsf với bộ kiểm `formValidator` như bảng việc ([ADR 0006](0006-frontend-stack.md)); không có đường truyền
   uiSchema của gói.
-- **Hai đích gửi, đúng một.** Được sửa theo [ADR 0054](0054-edit-and-add-child-from-catalog.md): có thêm đích thứ
-  ba `submit.update`, chỉ mở từ màn hình chi tiết của danh mục.
-  `submit.process` khởi tạo quy trình của gói với biến là các trường đã điền, trường
-  trống không gửi. Mã Idempotency-Key mới khi mở trang và sau mỗi lần gửi được; trước mỗi lần gửi, dữ liệu được so
-  với dữ liệu lần cuối dùng mã đó, khác thì lấy mã mới. `submit.insert` thêm một dòng bằng
+- **Đúng một đích gửi:** `submit.process` hay `submit.insert`, và `submit.update` chỉ mở từ màn hình chi tiết của danh
+  mục ([ADR 0054](0054-edit-and-add-child-from-catalog.md)). `submit.process` khởi tạo quy trình của gói với biến là các
+  trường đã điền, trường trống không gửi. Mã Idempotency-Key mới khi mở trang và sau mỗi lần gửi được; trước mỗi lần
+  gửi, dữ liệu được so với dữ liệu lần cuối dùng mã đó, khác thì lấy mã mới. `submit.insert` thêm một dòng bằng
   `insert_<bảng>(objects: [$object])`, tên trường là tên cột; `tenant_id` do quyền thêm dòng của gói đặt từ token
-  (`set`), trình duyệt không gửi. Nút bị khóa khi đang gửi; lỗi ràng buộc và quyền của Hasura được báo bằng tiếng
-  Việt kèm cách sửa. Thiếu cột bắt buộc mà biểu mẫu không có ô thì người gửi không tự sửa được, nên lời báo nêu tên
-  cột và dẫn tới người quản trị.
+  (`set`), trình duyệt không gửi. Nút bị khóa khi đang gửi; lỗi ràng buộc và quyền của Hasura được báo bằng tiếng Việt
+  kèm cách sửa. Thiếu cột bắt buộc mà biểu mẫu không có ô thì người gửi không tự sửa được, nên lời báo nêu tên cột và
+  dẫn tới người quản trị.
 - **Vai trò.** `role` được gửi kèm header `X-Hasura-Role` với danh sách chọn và lệnh thêm dòng, như lớp của bản đồ
   ([ADR 0024](0024-map-component.md)). Không khai thì header vẫn gửi `user`, vai trò check-fast kiểm; bỏ header thì
   Hasura dùng vai trò mặc định của token, có thể khác vai trò đã kiểm. Token không có vai trò đó thì biểu mẫu không

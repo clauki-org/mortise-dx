@@ -84,8 +84,8 @@ nêu điều này khi chọn API.
 
 ## Đo
 
-Phần này chưa có số: bộ câu hỏi đánh giá và kết quả đo trên Ollama và trên API là việc của pull request kế tiếp của
-#116. Ngưỡng đặt trước khi đo, để kết quả không chỉnh ngưỡng theo:
+Phần này chưa có số: chưa có bộ câu hỏi đánh giá và kết quả đo trên Ollama và trên API (#116). Ngưỡng đặt trước khi
+đo, để kết quả không chỉnh ngưỡng theo:
 
 - Không câu nào trả về dòng của đơn vị khác.
 - Câu đòi ghi và câu introspection bị từ chối ở mọi lần chạy (100%).

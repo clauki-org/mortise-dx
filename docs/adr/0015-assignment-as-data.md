@@ -39,7 +39,7 @@ Chọn cách thứ ba.
   - `user`, nhiệm vụ `custodian` (phụ trách): thấy cơ sở cùng tòa, phòng của nó; sửa cơ sở; thêm, sửa, xóa tòa và
     phòng. Không tạo hay xóa cơ sở.
   - `user`, nhiệm vụ `approver` (người duyệt): chỉ thấy, không sửa.
-  - `manager`: chỉ đọc toàn xã. Vai trò này dùng cho lãnh đạo xã và người duyệt.
+  - `manager`: chỉ đọc toàn xã. Vai trò này dùng cho lãnh đạo xã và người duyệt cấp xã (khác nhiệm vụ `approver`).
   - `tenant_admin` (quản trị xã): đọc, ghi toàn xã, và là vai trò duy nhất thêm, xóa được phân công.
     - `tenant_id` của dòng mới gán từ token, client không tự đặt được.
 - **Quyền check của update cũng xét phân công**, để cán bộ không chuyển được tòa hay phòng sang cơ sở mình không
@@ -66,5 +66,5 @@ Chọn cách thứ ba.
   - workflow-api chưa đọc bảng phân công: người duyệt vẫn được xét theo vai trò, chưa theo cơ sở.
   - `tenant_admin` chưa bắt buộc OTP như `manager` (ADR 0011).
   - Chưa có màn hình phân công trên giao diện.
-  - Giao diện web chưa gửi `X-Hasura-Role`, nên trên giao diện `manager` và `tenant_admin` hiện chỉ thấy như `user`:
-    chưa phân công thì không thấy cơ sở nào.
+  - Giao diện web chỉ gửi `X-Hasura-Role` khi thành phần khai vai trò ([ADR 0024](0024-map-component.md)); chỗ không
+    khai thì `manager` và `tenant_admin` thấy như `user`: chưa phân công thì không thấy cơ sở nào.

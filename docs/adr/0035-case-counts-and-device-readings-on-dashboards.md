@@ -51,9 +51,9 @@ bị xóa tính vào `finished: true`; task không có hạn không khớp `dueB
   quy trình, bước; sai thì 502 chứ không trả số của tenant khác.
 - **Ai xem được**: người gọi có ít nhất một vai trò là `candidateGroups` viết thẳng trong một userTask của quy trình,
   hoặc là vai trò của một dòng `scope: tenant` trong `core.step_authorities` của tenant cho quy trình đó (đọc bằng vai
-  trò CSDL chỉ đọc của [ADR 0028](0028-step-authority-table.md), chỉ khi vai trò trong BPMN không khớp). Dòng `scope:
-  parent` không tính: vai trò đó là của người ở tenant cha. Người khác nhận đúng câu 404 của quy trình không có; tài
-  khoản dịch vụ nhận 403.
+  trò CSDL `workflow_api` của [ADR 0028](0028-step-authority-table.md), chỉ khi vai trò trong BPMN không khớp). Dòng
+  `scope: parent` không tính: vai trò đó là của người ở tenant cha. Người khác nhận đúng câu 404 của quy trình không có;
+  tài khoản dịch vụ nhận 403.
 - **Nguồn `workflow` của bảng điều hành**: `{process, counts: tenant | mine}`. `tenant` đọc route trên; `mine` đọc
   `GET /v1/workflow/tasks` và đếm trên trình duyệt việc của quy trình đó, theo bước, quá hạn là có hạn trước lúc tải;
   khối ghi rõ đó là việc đang chờ người xem. Thẻ số nhắc `open`, `overdue`, `finished` (không có với `mine`); biểu đồ

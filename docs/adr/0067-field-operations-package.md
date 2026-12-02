@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 - Ngày: 2026-11-28
 - Bổ sung: [ADR 0022](0022-declarative-packages.md), [ADR 0062](0062-shared-warehouse-package.md) (thêm một hàm của
   nền tảng mà gói khai báo gọi được)
+- Sửa đổi bởi: [ADR 0104](0104-simulator-demo-controls.md) (luật dạng dải)
 
 ## Bối cảnh
 
@@ -48,8 +49,9 @@ Ba câu hỏi:
 ## Hệ quả
 
 - Gói khai báo khác dùng được nút sửa của danh mục bằng một dòng `SELECT platform.row_version_attach(...)`.
-- Phiếu và hồ sơ sửa chữa là hai thứ: người điều phối tự lập phiếu sửa chữa từ hồ sơ nếu cần. Luật không biết ngày
-  đêm, ban đêm công suất thật về 0; bản cài có thiết bị thật phải đổi luật.
+- Phiếu và hồ sơ sửa chữa là hai thứ: người điều phối tự lập phiếu sửa chữa từ hồ sơ nếu cần. Luật là một dải lớn hơn 0
+  và nhỏ hơn 1 kW ([ADR 0104](0104-simulator-demo-controls.md)): ban đêm công suất về 0 nên không mở hồ sơ, nhưng công
+  tơ báo 0 giữa ban ngày cũng không mở; bản cài có thiết bị thật cần thêm luật cho trường hợp đó.
 - Thiết bị mất kết nối không mở hồ sơ nào cho tới khi có cơ chế xét "không có số đo".
 - Smoke và e2e của gói chạy trên tenant `dmt` khi bản cài có, không thì trên xã Thanh Đông, nên CI của bản cài chính
   quyền vẫn kiểm được gói.

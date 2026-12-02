@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-17
+- Bổ sung bởi: [ADR 0087](0087-scheduled-cold-archive.md) (xuất theo lịch, thêm nguồn),
+  [ADR 0095](0095-lakehouse-aggregates-and-cold-reader.md) (đọc qua lake-api)
 
 ## Bối cảnh
 
@@ -61,8 +63,8 @@ Bổ sung ngày 2026-11-21 (#97):
 - Chủ bảng vẫn tắt được trigger bằng DDL (ADR 0009). Khi đó một đoạn giả che được việc xóa trong CSDL, nhưng
   `make cold-verify` không tìm được tệp khớp với đoạn đó, trừ khi người làm có cả quyền ghi bucket kho lạnh.
 
-Đã thử ngày 2026-11-17: xuất 24 dòng rồi nạp lại, 24 băm khớp; hai đoạn liên tiếp (1–5, 8–8, id 6, 7 bỏ trống do
-rollback) nối đúng chuỗi; truy vấn gộp đếm 6 dòng ở kho lạnh cộng 1 dòng trong CSDL, bằng 7 dòng của CSDL; sửa
+Đã thử ngày 2026-11-17: xuất 24 dòng rồi nạp lại, 24 băm khớp; hai đoạn liên tiếp, id 1 tới 5 và id 8 (id 6, 7 bỏ
+trống do rollback), nối đúng chuỗi; truy vấn gộp đếm 6 dòng ở kho lạnh cộng 1 dòng trong CSDL, bằng 7 dòng của CSDL; sửa
 `core.audit_segments` bị từ chối; DuckDB nạp tiện ích trong container không có mạng.
 
 Đo ngày 2026-11-21 (#97) bằng `scripts/audit-measure.sh 2000` trên bản cài vừa `make reset`, `make seed`, cài gói

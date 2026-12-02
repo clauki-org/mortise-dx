@@ -35,6 +35,7 @@ Các lựa chọn đã xét:
   - đặt header `NGSILD-Tenant` bằng tenant trong token; header do người gọi gửi không được chuyển tiếp;
   - chỉ mở `GET /v1/context/entities` và `GET /v1/context/entities/{id}`; chỉ chuyển các tham số `type`, `id`,
     `idPattern`, `attrs`, `q`, `limit`, `offset`, mỗi tham số tối đa 300 ký tự; tham số khác trả 400;
+  - lịch sử số đo của một entity mở ở `GET /v1/context/temporal/entities/{id}`, bắt buộc `attrs` và `lastN`;
   - tenant trong token phải là slug (chữ thường, số, gạch nối), vì nó thành header HTTP và tên CSDL ở Scorpio;
   - lỗi nội bộ của Scorpio chỉ ghi log, client nhận thông báo chung;
   - tenant chưa có dữ liệu thì danh sách rỗng; entity không có thì 404, như nhau với mọi lý do.
@@ -54,7 +55,7 @@ Các lựa chọn đã xét:
     đồng, như thiết bị thật; `make smoke` (chạy trong CI) gửi một lượt và kiểm số đo tới `/v1/context`.
   - Cầu nối đặt ở lõi chứ không ở Tầng 2 (`platform/services/`), vì nó ghi thẳng vào Scorpio và đọc CSDL, còn
     Tầng 2 chỉ gọi lõi qua cổng.
-  Cổng của Scorpio mở ở `127.0.0.1` cho người vận hành và smoke.
+- Cổng của Scorpio mở ở `127.0.0.1` cho người vận hành và smoke.
 - `make backup` dump cả cụm CSDL của Scorpio (`scorpio.sql.gz`), vì mỗi tenant là một CSDL; `make restore` nạp lại.
   Bản sao lưu cũ không có tệp này thì giữ CSDL Scorpio hiện tại.
 
@@ -90,8 +91,7 @@ ngày bằng `docker stats` khi rảnh: Mosquitto 3 MiB, iot-bridge 26 MiB; `mak
 - `q` và `idPattern` (biểu thức chính quy) chạy trên Scorpio dùng chung cho mọi tenant. Giới hạn độ dài và giới
   hạn tần suất của cổng không chặn hết được một biểu thức chạy lâu; người của một tenant có thể làm chậm việc đọc của
   tenant khác. Chưa đo.
-- Chưa mở qua cổng: lịch sử số đo (`/temporal`), loại entity (`/types`), đăng ký nhận thông báo; mở thêm thì phải
-  kiểm từng đường như trên.
+- Chưa mở qua cổng: loại entity (`/types`), đăng ký nhận thông báo; mở thêm thì phải kiểm từng đường như trên.
 - Lược đồ của Scorpio nằm ngoài dbmate (ADR 0005): đó là dữ liệu của thành phần bên thứ ba, Scorpio tự nâng cấp.
 - Số đo thiết bị không gắn nhật ký thay đổi (ADR 0009): đó là dữ liệu thiết bị ghi thêm, không phải dữ liệu người
   dùng sửa.

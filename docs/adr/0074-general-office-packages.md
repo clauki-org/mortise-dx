@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
+- Bổ sung bởi: [ADR 0097](0097-unit-user-admin.md) (danh bạ người dùng)
 
 ## Bối cảnh
 
@@ -14,7 +15,7 @@ Không gian [H] Con người số của đề kể Kanban và lịch, cổng gia
 Kanban và Lịch (ADR 0066) và kho tệp có quét mã độc (ADR 0010, ADR 0041), nhưng chưa gói nào dùng chúng cho việc chung
 của mọi org; trang "Ứng dụng" (ADR 0065) của mỗi org vì thế chỉ có gói ngành.
 
-Một gói chỉ gồm một bảng cộng kiểu Kanban sẽ lặp lại thành phần: giám khảo không thấy gói thêm được gì. Đã xét ba bộ
+Một gói chỉ gồm một bảng cộng kiểu Kanban sẽ lặp lại thành phần: gói như vậy không thêm gì so với thành phần. Đã xét ba bộ
 gói (Công việc, Lịch công tác, Tài liệu; Công việc, Bảng tin, Ổ đĩa; thêm trò chuyện). Lịch công tác riêng là gói
 nghèo nhất: biểu mẫu chưa nhập được giờ, Lịch chỉ đọc, nên chỉ còn là một kiểu xem. Trò chuyện cần thành phần Tầng 2
 mới và danh bạ người dùng, cỡ lớn hơn mọi gói khai báo.
@@ -38,7 +39,7 @@ gói trước các gói khác.
 
 ## Hệ quả
 
-- Trang "Ứng dụng" của mỗi org có sáu gói, ba gói dùng chung cho cả hai org: bằng chứng cho việc ghép gói.
+- Trang "Ứng dụng" của mỗi org có gói ngành và ba gói dùng chung cho cả hai org.
 - Chưa có danh bạ người dùng nên chỉ có thao tác tự phục vụ: tự nhận việc, tự xác nhận; chưa giao việc cho một người
   cụ thể, chưa biết "ai chưa đọc". Chuông thông báo (ADR 0073) chỉ sinh từ quy trình, chưa từ dòng của gói. Khối của gói
   này chưa hiện được trong bản ghi của gói khác (ADR 0068 chỉ trong cùng gói). Các việc đó cần mã nền tảng, để sau.

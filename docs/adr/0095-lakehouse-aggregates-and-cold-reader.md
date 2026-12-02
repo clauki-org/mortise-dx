@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0095. Kho dữ liệu: bảng tổng hợp trên kho lạnh và đường đọc lake-api theo tenant
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh

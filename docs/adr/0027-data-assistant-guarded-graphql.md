@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-22
+- Sửa đổi bởi: [ADR 0099](0099-routed-assistant-screen.md) (mục khai cả văn bản và dữ liệu)
 
 ## Bối cảnh
 
@@ -71,7 +72,7 @@ Các lựa chọn đã xét:
   không qua mô hình nên `model` và `attempts` trống ở các dòng đó.
 - **Mô hình không bao giờ thấy dòng dữ liệu.** Câu hỏi gõ tự do, mô hình viết câu kèm một lượt sửa theo lý do của guard:
   [ADR 0034](0034-model-written-guarded-graphql.md); mô hình chỉ nhận mô tả nguồn và cột, câu nó viết đi qua cùng
-  guard, và kết quả vẫn là bảng do giao diện vẽ. Bộ câu hỏi đánh giá là bước sau của issue #116.
+  guard, và kết quả vẫn là bảng do giao diện vẽ. Chưa có bộ câu đánh giá cho hỏi dữ liệu (#116).
 - **Trong phiên bản này chỉ quan hệ một-một.** Quan hệ một-nhiều cần `limit` lồng và làm bảng kết quả khó đọc; để sau
   khi có nhu cầu thật.
 
@@ -79,7 +80,7 @@ Các lựa chọn đã xét:
 
 - Gói thêm câu hỏi dữ liệu bằng khai báo: một mục menu và một tệp cấu hình, không viết mã.
 - Câu mẫu bấm là chạy ngay, không cần bật Ollama; `make smoke` và `make e2e` kiểm trên mục mẫu của lõi
-  (`/apps/core/ask-data-example`), smoke của gói kiểm cách ly xã, lời chèn lệnh trong tên cơ sở và câu xóa trên bảng
+  (`/apps/core/ask-routed-example`), smoke của gói kiểm cách ly xã, lời chèn lệnh trong tên cơ sở và câu xóa trên bảng
   `user` ghi được.
 - Guard là lớp duy nhất chặn câu ghi qua đường này, nên mọi nới lỏng (toán tử, tham số, quan hệ một-nhiều) phải có ca
   kiểm trong `platform/services/assistant/tests/test_guard.py`.

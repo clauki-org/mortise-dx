@@ -72,5 +72,7 @@ trong `e2e/package-menu.spec.ts`).
   giả dựng từ câu truy vấn, mỗi cột là số 1; thẻ số của bảng điều hành đòi đúng một dòng, nên trạng thái "có dòng" trả một
   dòng: nguồn nhiều dòng là lỗi dữ liệu của gói, có lời báo riêng.
 - Khối xếp một cột; chưa chia cột, chưa kéo thả. Danh mục trong khối không có nút xuất tệp. Khối trong chi tiết một dòng
-  và kiểu Kanban, Lịch của danh mục là việc sau, dùng lại `variant` và ngữ cảnh khối ở `platform/web/src/blockContext.ts`.
+  ([ADR 0068](0068-blocks-in-record-detail.md)) và kiểu Kanban, Lịch của danh mục
+  ([ADR 0066](0066-catalog-kanban-and-calendar.md)) dùng lại `variant` và ngữ cảnh khối ở
+  `platform/web/src/blockContext.ts`.
 - Thêm thư viện kiểm thử `yaml` (ISC), chỉ dùng trong bài kiểm, không vào bản build.

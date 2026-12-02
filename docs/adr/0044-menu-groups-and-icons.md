@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0051](0051-home-page.md) (Trang chủ), [ADR 0078](0078-app-switcher-and-per-app-sidebar.md) (ô chuyển
+  app, thanh bên theo app)
 
 ## Bối cảnh
 
@@ -44,7 +46,7 @@ Trình duyệt chỉ đọc được bảng `platform.menu_items` qua GraphQL, k
   nạp menu của lõi, và cập nhật dòng khi một trong hai đổi.
 - Mục mẫu của lõi (`scripts/core-menu.yaml`, lõi không có `app.yaml`) lấy tên nhóm từ `name` của chính tệp đó
   ("Mẫu thử"); bộ nạp từ chối tệp thiếu `name`.
-- Thanh bên gom mục theo gói (`menuGroups` trong `menu.ts`), giữ thứ tự gói và thứ tự mục của câu truy vấn. Nhóm
+- Thanh bên gom mục theo gói (`packageGroups` trong `menu.ts`), giữ thứ tự gói và thứ tự mục của câu truy vấn. Nhóm
   đầu là màn hình dùng chung ("Chung": "Việc của tôi"; được sửa theo [ADR 0051](0051-home-page.md): "Trang chủ" rồi
   "Việc của tôi"); nhóm của chủ sở hữu `core` (mục mẫu) đứng cuối, thu gọn sau
   một nút có `aria-expanded`, mở sẵn khi trang đang mở thuộc nhóm đó. Dòng chưa có `app_name` dùng mã gói làm tên
@@ -63,4 +65,4 @@ Trình duyệt chỉ đọc được bảng `platform.menu_items` qua GraphQL, k
 - Mục mẫu nhận diện bằng chủ sở hữu `core`, giá trị mà `make seed` dùng khi nạp; mục do lõi nạp theo cách khác cũng
   rơi vào nhóm mẫu.
 - Bài kiểm trên trình duyệt mở mục menu qua `openMenuItem` (`platform/web/e2e/support.ts`), hàm tự mở nút menu và
-  nhóm thu gọn khi cần.
+  chọn app trên ô chuyển app khi cần ([ADR 0078](0078-app-switcher-and-per-app-sidebar.md)).

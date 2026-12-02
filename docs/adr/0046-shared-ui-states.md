@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Bối cảnh
 
-Mỗi trang của giao diện Tầng 2 tự vẽ trạng thái đang tải, rỗng và lỗi. Khoảng hai mươi chỗ hiện nguyên văn
+Mỗi trang của giao diện Tầng 2 tự vẽ trạng thái đang tải, rỗng và lỗi. Nhiều chỗ hiện nguyên văn
 `error.message`: với lỗi GraphQL là chữ tiếng Anh của Hasura (`[GraphQL] field 'x' not found in type: 'y'`), với lỗi
 của cổng không mang lý do là "Máy chủ trả lỗi 502". Người dùng không biết nên làm gì; mỗi trang lại ghép thêm một câu
 "Tải lại trang; nếu vẫn lỗi..." khác nhau, có trang có nút Thử lại, có trang không.
@@ -47,5 +47,4 @@ sẽ làm mất đúng thông tin người dùng cần.
   người quản trị cần nó để sửa cấu hình; tách phần đó sang "Chi tiết kỹ thuật" là việc sau.
 - Lý do của máy chủ đi thẳng lên giao diện, nên dịch vụ của lõi phải tiếp tục viết `error` bằng lời cho người dùng;
   câu chỉ dành cho người vận hành (như "kiểm tra `make ps`") cũng hiện cho người dùng như trước.
-- Khung trang (`App.tsx`, `Shell.tsx`, `TenantInfo.tsx`) và bảng điều hành (`Dashboard*.tsx`) chưa dùng các thành phần
-  này; chúng chuyển sang ở thay đổi sau.
+- `Shell.tsx` và `TenantInfo.tsx` của khung trang chưa dùng các thành phần này.

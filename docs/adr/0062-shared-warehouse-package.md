@@ -56,7 +56,8 @@ Ba câu hỏi:
 - **Giao diện:**
   - Danh mục "Kho" có hai bảng con: "Tồn kho" chỉ đọc, "Mặt hàng" có nút thêm.
   - Danh mục "Phiếu nhập" và "Phiếu xuất" có bảng "Dòng hàng" với nút thêm dòng.
-  - Biểu mẫu "Lập phiếu nhập", "Lập phiếu xuất" chỉ quản trị thấy. Danh mục chưa có nút thêm dòng cấp đầu (ADR 0054).
+  - Biểu mẫu "Lập phiếu nhập", "Lập phiếu xuất" chỉ quản trị thấy. Danh sách phiếu mở hai biểu mẫu
+    này bằng nút tạo mới (`actions`, [ADR 0078](0078-app-switcher-and-per-app-sidebar.md)).
 - **Dữ liệu demo:** `seed/demo.yaml` cho hai xã. `seed/dien-mat-troi.yaml` cho tenant `dmt` của mẫu cài doanh
   nghiệp (#244), cùng định dạng. `make check-fast` kiểm mọi `seed/*.yaml` của gói khai báo.
 
