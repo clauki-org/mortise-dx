@@ -10,7 +10,8 @@
 #   accounts <mẫu>   mỗi dòng: tài khoản, tenant, vai trò (`-` là không có), `-`; như danh sách users của
 #                    seed.sh
 #   plan <mẫu>       các dòng `branding <thư mục>`, `sample_menu shown|hidden`, `package <gói>`,
-#                    `demo <gói> [<tệp>]` cho install.sh
+#                    `demo <gói> [<tệp>]`, và `setup <tenant gốc>` khi mẫu chờ thiết lập (ADR 0109) cho
+#                    install.sh
 
 import json
 import sys
@@ -69,8 +70,12 @@ def problems(name: str, preset: dict) -> list[str]:
         folder = data_dir(base, step)
         if "data" in step and not (folder / step["data"]).is_file():
             found.append(f"tệp dữ liệu demo {step['data']} không có trong {folder.relative_to(ROOT)}")
-    usernames = [a["username"] for t in preset.get("tenants", []) for a in t["accounts"]]
+    usernames = [a["username"] for t in preset.get("tenants", []) for a in t.get("accounts", [])]
     found += [f"tài khoản {u} khai hai lần" for u in sorted({u for u in usernames if usernames.count(u) > 1})]
+    if preset.get("setup"):
+        tenants = preset.get("tenants", [])
+        if len(tenants) != 1 or tenants[0].get("accounts"):
+            found.append("setup: true cần đúng một tenant gốc, không tài khoản (trang /setup tạo quản trị)")
     return found + config_problems(preset)
 
 
@@ -89,7 +94,7 @@ def main() -> int:
             print(f"{tenant['id']}\t{tenant['name']}")
     elif command == "accounts":
         for tenant in preset.get("tenants", []):
-            for account in tenant["accounts"]:
+            for account in tenant.get("accounts", []):
                 print(account["username"], tenant["id"], account.get("role", "-"), "-")
     else:
         print("branding", f"./presets/{names[0]}/{preset['branding']}")
@@ -100,6 +105,8 @@ def main() -> int:
             folder = f"apps/{step['package']}" if step.get("from") == "package" else f"presets/{names[0]}"
             data = f" ./{folder}/{step['data']}" if "data" in step else ""
             print(f"demo {step['package']}{data}")
+        if preset.get("setup"):
+            print("setup", preset["tenants"][0]["id"])
     return 0
 
 

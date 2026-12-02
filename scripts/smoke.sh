@@ -865,6 +865,31 @@ check "Bật, tắt gói: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca ki�
 [[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
 scripts/app-states-smoke.sh || fail=1
 
+# Thiết lập lần đầu (ADR 0109): ở mức CSDL (tệp chạy trong giao dịch rồi ROLLBACK, kể cả trên bản cài đang chờ thiết
+# lập), rồi qua cổng: ba đường /v1/setup không cần token nhưng chỉ trả open trên bản cài đang chờ; bản cài khác nhận 404
+# (không có bước này) hay 410 (đã xong), đường lân cận vẫn 404 và /v1/graphql vẫn 401.
+result=$(sql -f - <core/postgres/tests/setup.sql 2>&1 >/dev/null) && status=qua || status=lỗi
+check "Thiết lập lần đầu: $(grep -c 'NOTICE:  PASS' <<<"$result" || true) ca kiểm ở CSDL" "$status" qua
+[[ "$status" == qua ]] || grep -m1 -E 'FAIL|ERROR' <<<"$result" || true
+setup_state=$(sql -c "SELECT core.setup_status()")
+case "$setup_state" in
+  none) setup_wanted=404 ;;
+  done) setup_wanted=410 ;;
+  *) setup_wanted=200 ;;
+esac
+check "Trang thiết lập qua cổng không cần token, đúng trạng thái $setup_state" \
+  "$(curl -s -o /dev/null -w '%{http_code}' "$base/v1/setup")" "$setup_wanted"
+if [[ "$setup_state" != open ]]; then
+  check "Trang thiết lập: nhập mã trên bản cài $setup_state bị từ chối" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"code":"SAI"}' \
+      "$base/v1/setup/code")" "$setup_wanted"
+fi
+check "Đường lạ cạnh /v1/setup không mở thêm gì" \
+  "$(curl -s -o /dev/null -w '%{http_code}' "$base/v1/setup/other")" 404
+check "Sau khi mở /v1/setup, /v1/graphql không token vẫn bị chặn" \
+  "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' \
+    "$base/v1/graphql")" 401
+
 # Nguồn dữ liệu của con số (ADR 0081): chỉ quan hệ của gói đã cài, đang bật, theo đúng catalog; tệp chạy trong giao
 # dịch rồi ROLLBACK. Quyền qua cổng kiểm trong smoke của gói facilities-commune (tests/lineage.sh).
 result=$(sql -f - <platform/schema/tests/lineage.sql 2>&1 >/dev/null) && status=qua || status=lỗi

@@ -129,6 +129,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0105](0105-devices-screen.md) | Số đo thiết bị trên web: màn hình "Thiết bị" của lõi và khối số đo trên chi tiết một dòng | Chấp nhận |
 | [0106](0106-correspondence-package.md) | Gói Công văn: sổ văn bản đến, đi ghép từ thành phần đã có | Chấp nhận |
 | [0107](0107-electrical-work-permits.md) | Phiếu công tác an toàn điện: phần cấp phiếu là dòng không sửa được, các phần sau là bước của hồ sơ niêm phong | Chấp nhận |
+| [0109](0109-first-run-setup.md) | Bản cài trắng thiết lập lần đầu trên trang /setup bằng mã dùng một lần | Chấp nhận |
 
 ## Quyết định còn mở
 

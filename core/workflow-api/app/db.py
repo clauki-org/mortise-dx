@@ -178,9 +178,10 @@ def _read[T](query: Callable[[pg8000.native.Connection], T], what: str) -> T:
     return _use(query, "đọc", what)
 
 
-def _use[T](query: Callable[[pg8000.native.Connection], T], verb: str, what: str) -> T:
+def connect(verb: str, what: str) -> pg8000.native.Connection:
+    """Mở một kết nối bằng vai trò workflow_api; lỗi thành Denied 503 có cách khắc phục. Người gọi tự đóng."""
     try:
-        connection = pg8000.native.Connection(
+        return pg8000.native.Connection(
             settings.db_user,
             host=settings.db_host,
             database=settings.db_name,
@@ -190,6 +191,10 @@ def _use[T](query: Callable[[pg8000.native.Connection], T], verb: str, what: str
     except (InterfaceError, DatabaseError) as error:
         log.error("Không kết nối được CSDL để %s %s: %s", verb, what, error)
         raise Denied(503, f"Không {verb} được {what}; báo người vận hành kiểm tra `make ps`.") from error
+
+
+def _use[T](query: Callable[[pg8000.native.Connection], T], verb: str, what: str) -> T:
+    connection = connect(verb, what)
     try:
         return query(connection)
     except (InterfaceError, DatabaseError) as error:
@@ -200,10 +205,10 @@ def _use[T](query: Callable[[pg8000.native.Connection], T], verb: str, what: str
             "workflow_api.",
         ) from error
     finally:
-        _close(connection)
+        close(connection)
 
 
-def _close(connection: pg8000.native.Connection) -> None:
+def close(connection: pg8000.native.Connection) -> None:
     # Lỗi khi đóng không được đè lên kết quả đã đọc xong.
     try:
         connection.close()

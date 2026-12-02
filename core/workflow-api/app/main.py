@@ -39,6 +39,7 @@ from .policy import (
     delegated_to,
 )
 from .schemas import InstanceStatus, ProcessStarted, Task, VariablesBody, error_responses
+from .setup_routes import router as setup_router
 from .user_routes import router as user_router
 
 
@@ -115,6 +116,8 @@ app.include_router(count_router)
 app.include_router(design_router)
 app.include_router(login_router)
 app.include_router(user_router)
+# Trang thiết lập lần đầu (ADR 0109): không cần token, cổng mở riêng các đường này.
+app.include_router(setup_router)
 app.include_router(channel_router)
 
 

@@ -12,7 +12,7 @@ export MORTISE_VENVS ?= $(HOME)/.cache/mortise-dx
 
 .PHONY: help env up down reset ps logs seed smoke migrate-new migrate-status backup restore lint test contracts \
   check-fast deps-check web-check overrides-check e2e audit-verify seal-verify backup-under-load files-verify hooks heal-check restore-drill app-install app-check app-uninstall app-status app-smoke otp device-add device-remove simulate archive cold-query cold-verify seed-demo ai-up assistant-eval assistant-eval-intents basemap install preset-export assistant-embed assistant-embed-compare knowledge-fetch knowledge-find knowledge-check cold-run lake-build \
-  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync docs-screens
+  model-gen model-check obs-up obs-down obs-check tenant-login mail-up ocr-up secrets-scan vuln-scan users-sync docs-screens setup-code
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-15s %s\n", $$1, $$2}'
@@ -40,6 +40,11 @@ logs: ## Theo dõi log
 
 install: ## Dựng bản cài theo mẫu presets/<mẫu>: env, up, seed, cài gói, dữ liệu demo, thương hiệu: make install PRESET=<mẫu> [CONFIRM=yes]
 	@CONFIRM="$(CONFIRM)" scripts/install.sh "$(PRESET)"
+
+# Mã thiết lập mới cho trang /setup của bản cài chờ thiết lập (mẫu `trong`, ADR 0109), khi mã cũ hết hạn, bị khóa vì
+# nhập sai quá lượt hay bị mất; mã cũ hết dùng được.
+setup-code: ## Cấp lại mã thiết lập dùng một lần cho trang /setup (bản cài theo mẫu trong, chưa thiết lập xong)
+	@scripts/setup-code.sh
 
 # Ghi vào preset.yaml của thư mục OUT phần chỉnh cấu hình, định nghĩa trường tùy chỉnh và gói bật tắt của một tenant
 # gốc trên bản cài đang chạy (ADR 0075); giữ nguyên các khóa khác của tệp.

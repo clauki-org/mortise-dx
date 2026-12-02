@@ -537,6 +537,34 @@ curl -fsS -X PUT http://localhost:9080/v1/workflow/notification-settings -H "Aut
   -H 'Content-Type: application/json' -d '{"email":false}'
 ```
 
+## Thiết lập lần đầu: `/v1/setup`
+
+Chỉ bản cài theo mẫu `trong` đang chờ thiết lập nhận các đường này; không cần token, nhưng đòi mã thiết lập dùng một
+lần mà `make install PRESET=trong` hay `make setup-code` in ra ([ADR 0109](adr/0109-first-run-setup.md)). Trang
+`/setup` của giao diện gọi chúng. Cổng giới hạn 30 lần mỗi phút theo địa chỉ.
+
+```bash
+curl -sS http://localhost:9080/v1/setup
+curl -sS -X POST http://localhost:9080/v1/setup/code -H 'Content-Type: application/json' -d "{\"code\":\"$CODE\"}"
+curl -sS -X POST http://localhost:9080/v1/setup/complete -H 'Content-Type: application/json' -d "{
+  \"code\": \"$CODE\", \"org_name\": \"Công ty Điện lạnh Bắc Hà\", \"apps\": [\"supplies-commune\"],
+  \"admin\": {\"username\": \"admin.bacha\", \"display_name\": \"Quản trị Bắc Hà\"}}"
+```
+
+`/code` trả gói đã cài (`apps`) khi mã đúng. `/complete` đặt tên tenant gốc, bật đúng các gói trong `apps` (gói khác
+tắt), tạo quản trị org (`tenant_admin`) và trả `password`: mật khẩu tạm, chỉ một lần, phải đổi ở lần đăng nhập đầu.
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` / `201` | Đang chờ thiết lập, mã đúng / đã thiết lập xong |
+| `400` | Tên org, tên đăng nhập hay email sai dạng; gói không có hay thiếu gói nó cần (không tốn lượt) |
+| `403` | Mã sai (báo số lần còn), hết hạn hay đã khóa vì sai quá lượt: `make setup-code` cấp mã mới |
+| `404` | Bản cài không có bước thiết lập |
+| `409` | Một lần hoàn tất khác đang chạy; tên đăng nhập đã có (không tốn lượt) |
+| `410` | Đã thiết lập xong: trang khóa vĩnh viễn |
+| `422` | Thân sai định dạng hay có khóa lạ |
+| `429` | Quá 30 lần mỗi phút từ một địa chỉ |
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước

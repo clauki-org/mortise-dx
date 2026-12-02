@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Điểm vào sau khi khởi động: chưa đăng nhập thì hiện trang chào của bản cài (Welcome.tsx), có nút đăng nhập qua
-// Keycloak; đã đăng nhập thì dựng các màn hình theo đường dẫn (React Router) trong khung trang, với client GraphQL và
-// bộ nhớ đệm REST dùng chung.
+// Điểm vào sau khi khởi động: /setup là trang thiết lập lần đầu (SetupPage.tsx), không cần đăng nhập; chưa đăng nhập
+// thì hiện trang chào của bản cài (Welcome.tsx), có nút đăng nhập qua Keycloak; đã đăng nhập thì dựng các màn hình
+// theo đường dẫn (React Router) trong khung trang, với client GraphQL và bộ nhớ đệm REST dùng chung.
 
 import { Button, Center, Loader, Paper, Stack } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -29,10 +29,12 @@ import { PackageDraftPage } from "./PackageDraftPage";
 import { PackagePage } from "./PackagePage";
 import { ProcessDesignerPage } from "./ProcessDesignerPage";
 import { SearchPage } from "./SearchPage";
+import { SetupPage } from "./SetupPage";
 import { Shell } from "./Shell";
 import { SimulatorPage } from "./SimulatorPage";
 import { ErrorNotice } from "./States";
 import { type Session, SessionContext } from "./session";
+import { SETUP_PATH } from "./setup";
 import { TaskList } from "./TaskList";
 import { TaskScreen } from "./TaskScreen";
 import { UsersPage } from "./UsersPage";
@@ -115,6 +117,13 @@ function Gate({ children }: { children: ReactNode }) {
 }
 
 export function App() {
+  // Trang thiết lập lần đầu (ADR 0109) mở khi bản cài chưa có tài khoản nào, nên chọn trước khi useAuth chạy: không
+  // chuyển sang Keycloak, không đọc phiên đăng nhập.
+  if (window.location.pathname === SETUP_PATH) return <SetupPage />;
+  return <SignedApp />;
+}
+
+function SignedApp() {
   const auth = useAuth();
   switch (auth.status) {
     case "loading":

@@ -24,6 +24,10 @@
       "description": "Nhóm \"Mẫu thử\" của lõi (scripts/core-menu.yaml) có lên thanh bên không; bỏ trống là có. false: bộ cài ghi MORTISE_SAMPLE_MENU=hidden vào .env, `make seed` nạp các mục đó ngoài menu (vẫn mở được theo địa chỉ, smoke vẫn dùng được)",
       "type": "boolean"
     },
+    "setup": {
+      "description": "Bản cài chờ thiết lập trên trình duyệt (ADR 0109): true thì bộ cài cấp mã thiết lập dùng một lần cho tenant gốc duy nhất của mẫu và in địa chỉ /setup; trang đó đặt tên org, chọn gói và tạo tài khoản quản trị đầu tiên. Mẫu có setup phải có đúng một tenant và không khai tài khoản",
+      "type": "boolean"
+    },
     "tenants": {
       "description": "Tenant gốc (không có cha) và tài khoản demo của org, tạo ở `make seed` trước khi cài gói, để gói deploy quy trình và menu cho cả tenant này",
       "type": "array",
@@ -70,12 +74,12 @@
     "tenant": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "accounts"],
+      "required": ["id", "name"],
       "properties": {
         "id": { "description": "Mã tenant, cũng là tên group trong Keycloak", "$ref": "#/$defs/slug" },
         "name": { "description": "Tên tenant trong core.tenants", "type": "string", "pattern": "\\S" },
         "accounts": {
-          "description": "Tài khoản demo của tenant, mật khẩu chung DEMO_USER_PASSWORD; manager phải nhập OTP như manager của lõi",
+          "description": "Tài khoản demo của tenant, mật khẩu chung DEMO_USER_PASSWORD; manager phải nhập OTP như manager của lõi. Bỏ trống là tenant không có tài khoản nào (mẫu có setup)",
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/account" }

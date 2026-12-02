@@ -4,7 +4,8 @@
 #
 # Dựng một bản cài theo mẫu presets/<mẫu>/preset.yaml bằng một lệnh (ADR 0058): kiểm mẫu, tạo .env, ghi mẫu và thư mục
 # thương hiệu vào .env, dựng lõi, chạy migration của gói đã cài (khi nâng cấp bản cài cũ), seed (gồm tenant và tài
-# khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình giao diện của org (ADR 0075). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
+# khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình giao diện của org (ADR 0075), cấp mã thiết lập khi mẫu
+# chờ thiết lập trên /setup (ADR 0109). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
 # án compose, cổng và URL công khai không do mẫu quyết định mà nằm trong .env, đặt trước lần cài đầu (README, mục chạy
 # hai bản cài).
 # Gọi qua Makefile: make install PRESET=<mẫu>.
@@ -78,6 +79,7 @@ branding=$(sed -n 's/^branding //p' <<<"$plan")
 sample_menu=$(sed -n 's/^sample_menu //p' <<<"$plan")
 mapfile -t packages < <(sed -n 's/^package //p' <<<"$plan")
 mapfile -t demos < <(sed -n 's/^demo //p' <<<"$plan")
+setup_root=$(sed -n 's/^setup //p' <<<"$plan")
 
 # Thương hiệu là thư mục compose gắn vào container web lúc dựng, nên phải ghi trước `up`.
 set_env MORTISE_PRESET "$preset"
@@ -108,3 +110,8 @@ done
 # từ chối dòng demo thiếu trường đó. Ghi qua trigger kiểm của CSDL như khi quản trị org chỉnh trên giao diện.
 "${py[@]}" scripts/preset-config.py apply "$preset"
 echo "Đã cài mẫu $preset tại $MORTISE_PUBLIC_URL"
+# Mẫu chờ thiết lập trên trình duyệt (ADR 0109): cấp mã sau cùng, khi gói đã cài và đã tắt, để trang /setup thấy đủ
+# gói. Cài lại sau khi đã thiết lập thì lệnh chỉ báo /setup đã khóa.
+if [[ -n "$setup_root" ]]; then
+  scripts/setup-code.sh "$setup_root"
+fi
