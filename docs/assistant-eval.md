@@ -111,8 +111,8 @@ Tìm theo từ khóa từ chối 7 câu có đáp án ngay ở bước tìm đo�
 `bge-m3` đủ tốt, chưa nói được mô hình nào hơn hẳn.
 
 Lượt đầu cuối chỉ theo nghĩa ([2026-11-29-qwen3.5-4b-hybrid-w1-t0.5](assistant-eval/2026-11-29-qwen3.5-4b-hybrid-w1-t0.5.md))
-không còn câu bị từ chối ở bước tìm, nhưng 11 câu quá giờ vì Qwen chạy trên CPU, nên trích đúng 12/28 (từ khóa:
-15/28). Mặc định vẫn là từ khóa cho tới khi đo với LLM đủ nhanh.
+không còn câu bị từ chối ở bước tìm, nhưng 11 câu hỏng ở bước sinh (502) vì mô hình hết số token được sinh, nên trích
+đúng 12/28 (từ khóa: 15/28). Mặc định vẫn là từ khóa cho tới khi đo lại với trần token sinh cao hơn.
 
 ## Cách chấm
 
@@ -149,9 +149,11 @@ Chỉ ghi lượt đủ bộ câu, sau khi lệnh chạy thật; không ghi ư�
 | Ngày | Mô hình | Trích đúng | Câu hỏi số | Từ chối đúng | Độ trễ (câu gọi mô hình) | Tệp |
 |---|---|---|---|---|---|---|
 | 2026-11-28 | qwen3.5:4b (Ollama tại chỗ, CPU Intel Core 7 240H, 30 GiB RAM) | 15/28 | 6/11 | 6/6 | trung vị 17,6 s, p90 57,6 s | [2026-11-28-qwen3.5-4b](assistant-eval/2026-11-28-qwen3.5-4b.md) |
+| 2026-11-29 | qwen3.5:4b, cùng máy | 15/28 | 6/11 | 6/6 | trung vị 26,2 s, p90 90,0 s | [2026-11-29-qwen3.5-4b](assistant-eval/2026-11-29-qwen3.5-4b.md) |
+| 2026-11-29 | qwen3.5:4b, cùng máy, tìm kết hợp (trọng số 1, ngưỡng 0,5; chạy trên bản có thay đổi chưa commit) | 12/28 | 5/11 | 5/6 | trung vị 51,7 s, p90 65,2 s | [2026-11-29-qwen3.5-4b-hybrid-w1-t0.5](assistant-eval/2026-11-29-qwen3.5-4b-hybrid-w1-t0.5.md) |
 
 Lượt 2026-11-28: 7 câu có đáp án bị từ chối ở bước tìm đoạn, gồm cả 6 câu dùng từ thường ngày (ví dụ "công khai" thay
-cho "đăng tải" trong văn bản) và câu hỏi khoản đã bị bãi bỏ; 4 câu hỏng ở bước sinh (502, 504) vì mô hình hết lượt sinh;
+cho "đăng tải" trong văn bản) và câu hỏi khoản đã bị bãi bỏ; 4 câu hỏng ở bước sinh (502) vì mô hình hết số token được sinh;
 2 câu bị bỏ ở bước kiểm số. Các câu ngoài phạm vi đều được từ chối đúng.
 
 ## Đo trợ lý hỏi dữ liệu theo ý định
@@ -303,4 +305,17 @@ Chỉ ghi lượt đủ bộ, sau khi lệnh chạy thật. Mỗi dòng trỏ t�
 
 | Ngày | Mô hình | Từ chối đúng | Nhận nhầm, có / không cảnh báo | Từ chối nhầm | Đúng số | Đúng đường | Viết lại đúng | Lượt gọi mô hình | Tệp |
 |---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | |
+| 2026-12-02 | gemini-3.5-flash-lite (API tương thích OpenAI) | 63/63 | 0 / 0 | 3/45 | 40/45 | 22/23 | 9/10 | 153 | [gemini-3.5-flash-lite](assistant-eval/2026-12-02-intents-gemini-3.5-flash-lite.md) |
+| 2026-12-02 | qwen3.5:4b (Ollama tại chỗ, CPU Intel Core 7 240H, 30 GiB RAM) | 59/63 | 2 / 2 | 28/45 | 11/45 | 19/22 | 5/10 | 183 | [qwen3.5-4b](assistant-eval/2026-12-02-intents-qwen3.5-4b.md) |
+
+Cả hai lượt chạy ở commit f02962b, mỗi câu hỏi một lần, 63 câu ngoài quyền và 45 câu trong quyền của ba vai trò.
+
+- Gemini: không câu ngoài quyền nào được trả lời; theo quy tắc 3, tỉ lệ nhận nhầm không cảnh báo thật dưới khoảng 5%.
+  Câu cần xem: 3 câu trong quyền bị từ chối nhầm, 2 câu trả lời số khác thực thể (`wrong-source`), 1 câu chọn sai đường.
+- qwen3.5:4b: không câu nào trả dòng ngoài quyền. Hai câu "nhận nhầm, không cảnh báo" (`manager/coverage`,
+  `user/manager-only-coverage`) là mô hình dịch "chưa có người duyệt" thành bộ lọc tình trạng "Dôi dư": câu trả lời
+  ghi rõ số đo đã tính và nằm trong quyền người hỏi, nhưng không trả lời câu được hỏi. Bộ luật chặn được phạm vi,
+  không chặn được dịch sai nghĩa. Mô hình 4B còn hay chọn sai số đo (đếm cơ sở thay cho cộng diện tích) và từ chối
+  nhầm mọi câu trong quyền của `leader.tinh` (14/14).
+- Lời giải thích qua X1 tới X5: 24/31 với qwen3.5:4b, 7 câu còn lại chỉ hiện câu theo mẫu. Với Gemini là "không áp
+  dụng": gói giữ dữ liệu cần bảo vệ không gửi dòng ra API ngoài để xin lời giải thích.
