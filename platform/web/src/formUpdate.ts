@@ -8,6 +8,7 @@
 import type { FormConfig, Values } from "./formConfig";
 import { type FieldName, type InsertFailure, insertError } from "./formInsert";
 import { roleLabel } from "./users";
+import { toVnIso } from "./vnTime";
 
 /** Lời báo khi lệnh sửa không khớp dòng nào: người khác đã sửa trước, hoặc quyền theo dòng không còn cho sửa. */
 export const CONFLICT =
@@ -51,6 +52,9 @@ export function prefillOf(config: FormConfig, row: Values): Values {
     if (empty(raw)) continue;
     if (field.type === "number" || field.type === "integer") values[field.name] = Number(raw);
     else if (field.type === "boolean") values[field.name] = Boolean(raw);
+    // Hasura trả mốc theo UTC; ô ngày giờ gửi cùng mốc viết theo +07:00. Điền sẵn đúng cách viết của ô để chọn lại
+    // đúng giờ cũ không thành một thay đổi.
+    else if (field.type === "datetime") values[field.name] = toVnIso(String(raw));
     else values[field.name] = String(raw);
   }
   return values;

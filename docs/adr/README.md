@@ -133,6 +133,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0109](0109-first-run-setup.md) | Bản cài trắng thiết lập lần đầu trên trang /setup bằng mã dùng một lần | Chấp nhận |
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc | Chấp nhận |
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc, giao việc cho một người cụ thể | Chấp nhận |
+| [0110](0110-datetime-field-and-case-status-column.md) | Ô ngày giờ theo giờ Việt Nam cho biểu mẫu | Chấp nhận |
 
 ## Quyết định còn mở
 

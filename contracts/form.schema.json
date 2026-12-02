@@ -67,7 +67,10 @@
           "description": "Một dòng gợi ý hiện dưới nhãn của trường, dạng chữ; trình đọc màn hình đọc nó cùng ô nhập (ADR 0050)",
           "$ref": "#/$defs/text"
         },
-        "type": { "enum": ["string", "number", "integer", "boolean", "date", "choice"] },
+        "type": {
+          "description": "datetime: ô chọn ngày kèm giờ theo giờ Việt Nam, gửi mốc ISO 8601 có độ lệch +07:00 cho cột timestamptz (ADR 0110)",
+          "enum": ["string", "number", "integer", "boolean", "date", "datetime", "choice"]
+        },
         "required": {
           "description": "Bắt buộc nhập; với boolean là bắt buộc đánh dấu",
           "type": "boolean"
@@ -121,7 +124,7 @@
           "if": {
             "anyOf": [
               { "required": ["source"] },
-              { "required": ["type"], "properties": { "type": { "enum": ["number", "integer", "boolean", "date"] } } }
+              { "required": ["type"], "properties": { "type": { "enum": ["number", "integer", "boolean", "date", "datetime"] } } }
             ]
           },
           "then": { "properties": { "widget": false } }

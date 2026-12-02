@@ -163,8 +163,8 @@ permit='mutation($code: String!, $site: String!, $issuer: String!, $allower: Str
   insert_app_field_ops_work_permits_one(object: {code: $code, site_code: $site, device_code: "CT",
     work_content: "Kiểm tra công tơ", scope: "Hộp công tơ", work_condition: "near_live",
     safety_measures: "Cắt áp tô mát sau công tơ, treo biển", work_unit: "Tổ thử", issuer_name: $issuer,
-    allower_name: $allower, leader_name: "Người chỉ huy thử", members: "Người thử", planned_from: "2026-12-15",
-    planned_to: "2026-12-15"}) { id tenant_id } }'
+    allower_name: $allower, leader_name: "Người chỉ huy thử", members: "Người thử", planned_from: "2026-12-15T07:30:00+07:00",
+    planned_to: "2026-12-15T11:30:00+07:00"}) { id tenant_id } }'
 pct="$code-pct"
 out=$(gql "$manager_t" "$permit" "{\"code\":\"$pct\",\"site\":\"$code\",\"issuer\":\"Người cấp\",\"allower\":\"Người cho\"}" manager)
 permit_id=$(jq -r '.data.insert_app_field_ops_work_permits_one.id' <<<"$out")

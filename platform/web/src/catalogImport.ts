@@ -9,6 +9,7 @@
 import type { Cell, Grid } from "./catalogImportFile";
 import { type FormConfig, type FormField, formSchema, payloadOf, type Values } from "./formConfig";
 import { formValidator } from "./formValidator";
+import { fromVnWall } from "./vnTime";
 
 /** Một dòng dữ liệu của tệp: số dòng như bảng tính hiện, giá trị đã đổi kiểu, chữ hiện ở xem trước, lỗi theo trường. */
 export type ImportRow = {
@@ -61,6 +62,21 @@ export function parseDate(text: string): string | undefined {
   return isoDate(date);
 }
 
+/**
+ * Ngày giờ gõ dạng chữ, hiểu là giờ Việt Nam (ADR 0110): "ngày/tháng/năm giờ:phút", "giờ:phút ngày/tháng/năm" như
+ * danh mục hiện ra, hay "năm-tháng-ngày giờ:phút". Trả mốc có độ lệch +07:00 như ô ngày giờ gửi; sai dạng thì undefined.
+ */
+export function parseDateTime(text: string): string | undefined {
+  const compact = text.replace(/\s+/g, " ").trim();
+  const time = /(?:^| )(\d{1,2}):(\d{2})(?: |$)/.exec(compact);
+  if (!time || Number(time[1]) > 23 || Number(time[2]) > 59) return undefined;
+  const day = parseDate(compact.replace(time[0], " ").trim());
+  return day ? (fromVnWall(`${day} ${pad(Number(time[1]))}:${time[2]}`) ?? undefined) : undefined;
+}
+
+/** Ô ngày giờ của Excel mang giờ như đã gõ trong các trường UTC của Date, như ô ngày (isoDate). */
+const wallOf = (date: Date) => `${isoDate(date)} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}`;
+
 type Coerced = { value?: unknown; error?: string };
 
 function coerceNumber(field: FormField, cell: Cell): Coerced {
@@ -88,6 +104,10 @@ export function coerce(field: FormField, cell: Cell | undefined): Coerced {
     case "date": {
       const value = cell instanceof Date ? isoDate(cell) : parseDate(cellText(cell));
       return value ? { value } : { error: "Cần ngày dạng ngày/tháng/năm" };
+    }
+    case "datetime": {
+      const value = cell instanceof Date ? fromVnWall(wallOf(cell)) : parseDateTime(cellText(cell));
+      return value ? { value } : { error: "Cần ngày giờ dạng ngày/tháng/năm giờ:phút" };
     }
     case "choice":
       return coerceChoice(field, cell);

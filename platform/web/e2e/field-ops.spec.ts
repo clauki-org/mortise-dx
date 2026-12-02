@@ -205,7 +205,8 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
       code: $code, site_code: $site, device_code: "CT", work_content: $work, scope: "Hộp công tơ",
       work_condition: "near_live", safety_measures: "Cắt áp tô mát sau công tơ, treo biển", work_unit: "Tổ thử",
       issuer_name: "Người cấp thử", allower_name: "Người cho phép thử", leader_name: "Người chỉ huy thử",
-      members: "Người thử", planned_from: "2026-12-15", planned_to: "2026-12-15"}) { id } }`,
+      members: "Người thử", planned_from: "2026-12-15T07:30:00+07:00",
+      planned_to: "2026-12-15T11:30:00+07:00"}) { id } }`,
     { code, site: PERMIT_SITE, work },
     "manager",
   );

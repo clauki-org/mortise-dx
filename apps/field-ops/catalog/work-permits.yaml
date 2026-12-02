@@ -32,8 +32,8 @@ fields:
   - { name: work_lead_name, label: Người lãnh đạo công việc }
   - { name: supervisor_name, label: Người giám sát an toàn điện }
   - { name: members, label: Nhân viên đơn vị công tác }
-  - { name: planned_from, label: Từ ngày, type: date }
-  - { name: planned_to, label: Đến ngày, type: date }
+  - { name: planned_from, label: Bắt đầu, type: datetime }
+  - { name: planned_to, label: Kết thúc, type: datetime }
   - { name: reading_device, label: Thiết bị có số đo }
   - { name: created_at, label: Lúc cấp, type: datetime }
 list:

@@ -108,6 +108,13 @@ describe("schema cho rjsf", () => {
     expect(date.schema.properties?.due).toEqual({ type: "string", format: "date", title: "Hạn" });
   });
 
+  it("trường ngày giờ là chuỗi date-time vẽ bằng ô vnDateTime, giữ dòng gợi ý", () => {
+    const at = formSchema({ ...config, fields: [{ name: "start", label: "Bắt đầu", type: "datetime", help: "Giờ" }] });
+    expect(at.schema.properties?.start).toEqual({ type: "string", format: "date-time", title: "Bắt đầu" });
+    expect(at.uiSchema.start).toEqual({ "ui:widget": "vnDateTime", "ui:description": "Giờ" });
+    expect(formProblems({ ...config, fields: [{ name: "start", label: "Bắt đầu", type: "datetime" }] })).toEqual([]);
+  });
+
   it("danh sách đọc từ bảng dùng ô sourceChoice kèm nhãn của trường cha", () => {
     expect(uiSchema.item).toEqual({
       "ui:widget": "sourceChoice",

@@ -9,6 +9,7 @@ import { Box, Fieldset, SimpleGrid, Stack } from "@mantine/core";
 import { Form as MantineForm } from "@rjsf/mantine";
 import type { ObjectFieldTemplateProps, RJSFValidationError } from "@rjsf/utils";
 import { type ReactNode, useMemo } from "react";
+import { DateTimeField } from "./DateTimeField";
 import {
   clearDependents,
   type FormConfig,
@@ -60,7 +61,7 @@ function LayoutTemplate({ properties, uiSchema }: ObjectFieldTemplateProps) {
   );
 }
 const LAYOUT_TEMPLATES = { ...TEMPLATES, ObjectFieldTemplate: LayoutTemplate };
-const WIDGETS = { sourceChoice: SourceChoice };
+const WIDGETS = { sourceChoice: SourceChoice, vnDateTime: DateTimeField };
 
 // Ô đánh dấu bắt buộc mang luật const: true; thông điệp chung "Giá trị không đúng" không nói phải làm gì.
 const transformErrors = (errors: RJSFValidationError[]) =>
