@@ -13,15 +13,15 @@ kiểm chứng: [docs/status.md](docs/status.md).
 
 Mortise DX tách hệ thống của một tổ chức thành ba tầng. **Tầng 1** là lõi chạy ngầm, không có giao diện: đăng nhập
 một lần, một cổng API duy nhất, dữ liệu có cấu trúc và tệp, quy trình BPMN, dữ liệu thiết bị. **Tầng 2** là các thành
-phần dùng chung có giao diện (danh mục, biểu mẫu, bảng việc, theo dõi hồ sơ, bảng điều hành, bản đồ, trợ lý), không
+phần dùng chung có giao diện (danh mục, biểu mẫu, theo dõi hồ sơ, bảng điều hành, bản đồ, trợ lý, báo cáo), không
 chứa từ ngữ của ngành nào. **Tầng 3** là gói nghiệp vụ: phần lớn là tệp khai báo nói thành phần nào hiện bảng nào, quy
 trình nào, ai được làm gì; cài vào hay gỡ ra mà lõi vẫn chạy.
 
 Mỗi tổ chức lắp hệ thống của mình từ cùng một mã nguồn. Thương hiệu là dữ liệu (`branding.json` của bản cài). Trang là
 các khối ghép từ thành phần. Gói bật, tắt được cho cả org trên trang "Ứng dụng". Quản trị org đổi nhãn, kiểu trình
 bày, khối và thêm trường tùy chỉnh trong chế độ "Chỉnh sửa", không cần dựng lại. Hai mẫu cài minh họa điều đó trên
-cùng một mã nguồn: một chính quyền tỉnh hư cấu với các xã (gói cơ sở vật chất xã và gói Kho), và một công ty điện mặt
-trời hư cấu (gói Kho và gói vận hành hiện trường). Dữ liệu và mã nguồn nằm trên máy chủ của tổ chức.
+cùng một mã nguồn: một chính quyền tỉnh hư cấu với các xã (gói cơ sở vật chất xã, gói Kho và ba gói văn phòng), và một
+công ty điện mặt trời hư cấu (gói Kho, gói vận hành hiện trường và ba gói văn phòng). Dữ liệu và mã nguồn nằm trên máy chủ của tổ chức.
 
 Hướng dẫn: [quản trị org](docs/guides/quan-tri-org.md), [người dùng](docs/guides/nguoi-dung.md), [kịch bản demo 15
 phút](docs/demo.md). Năng lực chưa có và hướng làm: [docs/roadmap.md](docs/roadmap.md).
@@ -35,6 +35,7 @@ phút](docs/demo.md). Năng lực chưa có và hướng làm: [docs/roadmap.md]
 | Gói | Ứng dụng nghiệp vụ Tầng 3 ở `apps/<gói>/`; trên giao diện là một ứng dụng trên ô "Chọn ứng dụng" của menu và một thẻ trên trang "Ứng dụng" |
 | Thành phần | Khả năng dùng chung Tầng 2 (danh mục, biểu mẫu, bảng điều hành, bản đồ, theo dõi hồ sơ, trợ lý, báo cáo), cấu hình theo schema ở `contracts/` |
 | Khối, trang | Khối là một thành phần đặt trên một trang; trang (thành phần `page`) xếp nhiều khối, mỗi khối một kiểu trình bày |
+| Guard | Bộ lọc câu GraphQL của trợ lý hỏi dữ liệu: chỉ một câu đọc, chỉ bảng và cột gói khai, có giới hạn số dòng ([ADR 0027](docs/adr/0027-data-assistant-guarded-graphql.md)) |
 | Công thức cài (preset) | Tệp `presets/<mẫu>/preset.yaml`: gói, thương hiệu, tenant và dữ liệu demo của một org; `make install PRESET=<mẫu>` dựng theo tệp đó |
 
 Bản cài chính quyền có hai tenant gốc: `tinh-mau` (tỉnh và ba xã) và `tinh-khac`. `tinh-khac` chỉ là tenant thử chính
@@ -54,11 +55,24 @@ org đổi được mà không phải chuyển dữ liệu. Tên của các tena
 
 ## Đề yêu cầu và bằng chứng
 
-Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). [H], [P], [D], [I] là bốn không gian
-năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ liệu số, Trí tuệ số.
+Các yêu cầu lấy từ đề thi Phần mềm nguồn mở OLP 2026 (kiến trúc DX-OS Open-Core). Đề bắt buộc ba phần (mục 3 và 4 của
+đề): lõi Tầng 1 chạy ngầm, ít nhất một ứng dụng có giao diện ở Tầng 2, và bốn nguyên lý thiết kế. Các năng lực kể trong
+bốn không gian [H] Con người số, [P] Quy trình số, [D] Dữ liệu số, [I] Trí tuệ số là khung kiến trúc để tham chiếu,
+không bắt buộc làm hết.
 
-"Đã chạy" là có kiểm tra tự động chạy trong CI, trừ khi ghi khác: kiểm nhanh (`make check-fast`, `make test`, `make web-check`) và quét bí mật (gitleaks) chạy trên mỗi pull request và commit vào `main`; quét lỗ hổng image (Trivy) chạy trước mỗi bản phát hành; e2e, cài mẫu và diễn tập khôi phục trên máy trắng chạy khi gọi tay và trước mỗi bản phát hành. "Bản chưa phát hành" là đã ở `main`, chưa ở tag nào. Tên bài `*.spec.ts` ở
-`platform/web/e2e/`.
+Nhãn trạng thái, dùng chung với [docs/status.md](docs/status.md):
+
+- **Đã chạy**: kiểm tra tự động ở cột bằng chứng đã qua trong CI. Kiểm nhanh (`make check-fast`, `make test`, quét bí
+  mật) chạy trên mỗi pull request và commit vào `main`; `make web-check` chạy trên mỗi commit vào `main` và khi pull
+  request đổi giao diện, gói, hợp đồng, script hay CI. Bài trên máy trắng (`make smoke`, `make e2e`, smoke gói, cài mẫu, diễn tập khôi phục) chạy khi
+  gọi tay và trước mỗi bản phát hành.
+- **Một phần**: phần kể trong dòng đã chạy; phần sau "Chưa có" chưa làm, hướng làm ở [docs/roadmap.md](docs/roadmap.md).
+- **Viết xong**: có mã và kiểm tra tự động, nhưng bài cần lõi đang chạy chưa qua trong CI.
+- **Chưa có**: hướng làm ở [docs/roadmap.md](docs/roadmap.md).
+
+Tên bài `*.spec.ts` ở `platform/web/e2e/`; smoke gói là `make app-smoke APP=<gói>`.
+
+### Yêu cầu bắt buộc
 
 | Yêu cầu | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -66,20 +80,35 @@ năng lực của Tầng 2 trong đề: Con người số, Quy trình số, Dữ
 | Định danh, đăng nhập một lần (Keycloak, OIDC), OTP cho người duyệt, Passkey theo tenant | Đã chạy | `make smoke`, `make e2e` (`passkey.spec.ts`) |
 | Cổng API duy nhất (APISIX): không token hay token giả bị chặn, giới hạn tần suất | Đã chạy | `make smoke` |
 | Dữ liệu có cấu trúc: PostgreSQL, API GraphQL tự sinh (Hasura CE), quyền theo dòng lọc theo tenant | Đã chạy | `make smoke`, `make check-fast` (mọi quyền lọc theo tenant) |
-| Cỗ máy đánh chỉ mục toàn văn: chỉ mục toàn văn của PostgreSQL trên bảng gói khai, gõ không dấu vẫn khớp; ô tìm chung trên thanh trên cùng chỉ trả dòng người hỏi được xem, theo quyền Hasura của chính bảng; tìm thêm hồ sơ quy trình người hỏi đã lập và tên tệp, chữ nhận dạng của tệp người hỏi mở được ([ADR 0093](docs/adr/0093-full-text-search.md)). Chưa tìm trong bảng con và tệp văn phòng chưa qua nhận dạng chữ | Một phần | `make check-fast` (cột tìm khớp chỉ mục và quyền đọc của mọi vai trò), `make test` (`test_case_search.py`), `make e2e` (`search.spec.ts`, `search-cases.spec.ts`), `make smoke` (chữ nhận dạng, khi chạy `make ocr-up`) |
-| Động cơ rà soát và che giấu thông tin định danh cá nhân: gói khai cột dữ liệu cá nhân và vai trò được đọc bản gốc, vai trò khác chỉ nhận bản che do CSDL tính qua Hasura, nên danh mục, tệp xuất và API nhận bản che, trợ lý không đọc được bản gốc; kiểm nhanh chặn cột lộ qua quyền đọc, view, danh mục, tìm kiếm chung, lớp ngữ nghĩa ([ADR 0094](docs/adr/0094-personal-data-masking.md)). Rà soát là khai báo của gói, chưa tự dò cột có dạng dữ liệu cá nhân | Một phần | `make check-fast` (`check-personal-data.py`), `make e2e` (`personal-data.spec.ts`) |
 | Dữ liệu phi cấu trúc: tệp qua `/v1/files` (SeaweedFS), quét mã độc trước khi lưu (ClamAV) | Đã chạy | `make smoke` (tệp thử EICAR bị từ chối), `make e2e` (`documents.spec.ts`) |
 | Động cơ quy trình: BPMN (Flowable sau workflow-api), cách ly tenant, vai trò, bốn mắt, bảng phân cấp thẩm quyền | Đã chạy | `make smoke`, `make test`, `make e2e` (`tasks.spec.ts`) |
-| Ít nhất một ứng dụng có giao diện ở Tầng 2 | Đã chạy | `make e2e`, `make web-check` |
-| [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo kèm email và thông báo đẩy của trình duyệt theo lựa chọn của từng người (demo gửi vào Mailpit tại chỗ), ba gói văn phòng: "Giao việc" (Kanban, kéo thẻ là nhận việc), "Bảng tin nội bộ" (tin phải đọc, mỗi người xác nhận một lần, sổ tay), "Ổ đĩa đơn vị" (thư mục, bản hiệu lực, quét mã độc); giao diện dùng được trên điện thoại và cài được lên màn hình chính theo thương hiệu của bản cài, cần HTTPS ([ADR 0090](docs/adr/0090-installable-web-app.md)); mất mạng chỉ hiện trang báo, không làm việc ngoại tuyến. Chưa có: trao đổi hai chiều | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `notification-settings.spec.ts`, `tasks-app.spec.ts`, `bulletin.spec.ts`, `drive.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại; `pwa.spec.ts`, `users.spec.ts`), smoke ba gói, `make smoke` (một email trong Mailpit khi chạy `make mail-up`) |
-| [P] Quy trình số: lập hồ sơ từ một dòng danh mục, bốn mắt, bảng phân cấp, tin công khai và đăng ký nhận, theo dõi hồ sơ, niêm phong bằng băm; chỉnh trang và trường tùy chỉnh trên giao diện; trình thiết kế biểu mẫu kéo thả cho quản trị org (phần, hai trường một dòng, bắt buộc, kiểu ô, trường tùy chỉnh, xem trước), lưu ở lớp ghi đè ([ADR 0096](docs/adr/0096-form-designer.md)); trình thiết kế quy trình dạng danh sách bước kèm sơ đồ chỉ xem: thêm, bớt, sắp lại bước, người làm theo vai trò hay bảng phân cấp, nút duyệt, một nhánh rẽ, bước chờ, lưu là deploy phiên bản mới, hồ sơ đang chạy giữ bản cũ; quy trình viết tay ngoài tập con chỉ xem ([ADR 0102](docs/adr/0102-process-designer.md)). Chưa có: thanh toán, hóa đơn, nhân sự | Một phần | `make e2e` (`record.spec.ts`, `notices.spec.ts`, `cases.spec.ts`, `edit-mode.spec.ts`, `form-designer.spec.ts`, `process-designer.spec.ts`), `make smoke` (`core-sealed`), `make test` (`test_design_bpmn.py`) |
-| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn, trang "Nhật ký thay đổi" có nút kiểm chuỗi băm; trang "Kho dữ liệu": số tổng hợp theo ngày, tháng dựng mỗi đêm từ kho lạnh và CSDL, tỉnh xem số của các xã, quản trị đơn vị đọc dòng gốc đã lưu trữ kèm kiểm băm ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)); báo cáo theo mẫu của gói điền số bằng quyền người xuất, xem trước, tải PDF để trình ký, thiếu số thì không ra PDF; viết xong, chưa chạy trên lõi ([ADR 0103](docs/adr/0103-report-templates.md)). Chưa có: bảng tổng hợp do gói khai, xuất báo cáo ra Word | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`, `audit.spec.ts`, `lake.spec.ts`, `report.spec.ts`), `make check-fast` (`check-report-config.py`), `make test` (`test_lake.py`, `test_api.py` của cold-archive) |
+| Ít nhất một ứng dụng có giao diện ở Tầng 2, trong không gian H-P-D-I: các dòng [H], [P], [D], [I] ở bảng dưới | Đã chạy | `make e2e`, `make web-check` |
+| Nguyên lý (i) tách dữ liệu theo vòng đời: mỗi đêm nhật ký cũ, bản ghi đã đóng theo khai báo của gói và số đo thiết bị cũ xuất sang Parquet (kho lạnh) có kiểm băm, truy vấn gộp nóng và lạnh bằng DuckDB ([ADR 0087](docs/adr/0087-scheduled-cold-archive.md)). Nhật ký bị xóa khỏi CSDL sau khi kiểm; bản ghi đã đóng chỉ khi gói khai. Chưa có: xóa số đo cũ khỏi Scorpio sau khi xuất | Một phần | `make smoke` (kho lạnh theo lịch), `make test`, `make cold-run`, `make cold-verify`, `make cold-query` |
+| Nguyên lý (ii) hội tụ IT/OT: số đo qua MQTT → NGSI-LD → luật ngưỡng của gói mở hồ sơ BPMN cho đúng đơn vị; cả hai gói ngành dùng (độ ẩm kho lưu trữ, sản lượng thấp). Chạy với thiết bị giả lập. Bản sao số ở mức thiết bị: mỗi thiết bị là một thực thể NGSI-LD giữ số đo mới nhất, màn hình "Thiết bị" và trang phòng hiện số đo | Đã chạy | `make smoke` (bộ giả lập, luật mẫu), smoke gói `facilities-commune` và `field-ops`, `make e2e` (`devices.spec.ts`, `room-device.spec.ts`) |
+| Nguyên lý (iii) quản trị dữ liệu: số trên bảng điều hành kèm cách tính và câu truy vấn, bấm số mở dòng nguồn, nguồn dữ liệu từ view tới bảng gốc đọc từ catalog của PostgreSQL, chỉ số chất lượng dữ liệu của gói, tệp xuất ghi nguồn, nhật ký có chuỗi băm. Chưa có: nguồn dữ liệu theo cột, qua hàm SQL và trước khi vào bảng của gói (biểu mẫu, bộ nạp) | Một phần | `make e2e` (`drilldown.spec.ts`, `lineage.spec.ts`, `catalog.spec.ts`, `audit.spec.ts`), `make smoke` (`lineage.sql`, `audit_reader.sql`), smoke gói (`tests/data-quality.sh`, `tests/lineage.sh`), `make audit-verify` |
+| Nguyên lý (iv) zero-trust gắn GitOps: mọi yêu cầu qua cổng kiểm token, quét mã độc mọi tệp tải lên trước khi lưu, tự dựng lại dịch vụ khi tiến trình thoát, diễn tập khôi phục trên máy trắng, phát hành theo tag. Máy chủ tự kéo tag mới đã viết, chưa cài trên máy chủ nào | Một phần | `make smoke`, CI: `make heal-check`, `make restore-drill`; `.github/workflows/release.yml` |
+
+### Năng lực khác đề nêu (tham chiếu, không bắt buộc)
+
+Gồm năng lực của Tầng 1, của bốn không gian H-P-D-I và Tầng 3 cắm vào, rút ra.
+
+| Năng lực | Trạng thái | Bằng chứng |
+|---|---|---|
+| Tầng 1, tìm toàn văn: chỉ mục toàn văn của PostgreSQL trên bảng gói khai, gõ không dấu vẫn khớp; ô tìm chung chỉ trả dòng, hồ sơ, tệp người hỏi được xem ([ADR 0093](docs/adr/0093-full-text-search.md)). Chưa có: tìm trong bảng con, tệp văn phòng chưa qua nhận dạng chữ | Một phần | `make check-fast`, `make test` (`test_case_search.py`), `make e2e` (`search.spec.ts`, `search-cases.spec.ts`), smoke gói `drive` |
+| Tầng 1, che dữ liệu cá nhân: gói khai cột và vai trò được đọc bản gốc, vai trò khác nhận bản che ở danh mục, tệp xuất, API và trợ lý; kiểm nhanh chặn cột lộ ([ADR 0094](docs/adr/0094-personal-data-masking.md)). Chưa có: tự dò cột có dạng dữ liệu cá nhân | Một phần | `make check-fast` (`check-personal-data.py`), `make e2e` (`personal-data.spec.ts`) |
+| Tầng 1, có một phần: đóng băng số liệu theo chuỗi thời gian (số tổng hợp dựng lại mỗi đêm, chưa chốt theo kỳ), nạp dữ liệu theo lô (nạp từ tệp trên giao diện, chưa có API), hàng đợi (thông báo đi qua hàng đợi trong CSDL, chưa có hàng đợi chung chống chối bỏ), sinh báo cáo từ mẫu (PDF, chưa có Word) | Một phần | [docs/roadmap.md](docs/roadmap.md) |
+| Tầng 1, chưa có: két sắt khóa và bí mật, chữ ký số (PKI, HSM), tường lửa ứng dụng web (WAF) tại cổng, đa ngôn ngữ, kịch bản tự động hóa ngầm (serverless), trục truyền phát sự kiện | Chưa có | [docs/roadmap.md](docs/roadmap.md) |
+| [H] Con người số: "Việc của tôi", Kanban và Lịch, chuông thông báo; email và thông báo đẩy của trình duyệt theo lựa chọn từng người (gửi thư vào Mailpit chỉ kiểm khi chạy `make mail-up`, chưa chạy trong CI); ba gói văn phòng "Giao việc", "Bảng tin nội bộ", "Ổ đĩa đơn vị"; giao diện dùng được trên điện thoại, cài được lên màn hình chính khi có HTTPS, chưa kiểm trên điện thoại thật ([ADR 0090](docs/adr/0090-installable-web-app.md)). Chưa có: trao đổi hai chiều, làm việc ngoại tuyến | Một phần | `make e2e` (`catalog-views.spec.ts`, `notifications.spec.ts`, `notification-settings.spec.ts`, `tasks-app.spec.ts`, `bulletin.spec.ts`, `drive.spec.ts`, `field-ops.spec.ts` ở cỡ điện thoại, `pwa.spec.ts`), smoke ba gói |
+| [H] Kho tri thức: loại tin "Sổ tay" của gói Bảng tin nội bộ; văn bản pháp quy gói đưa cho trợ lý (`apps/<gói>/knowledge/`). Chưa có: trang tri thức có mục lục, liên kết giữa các trang và lịch sử sửa | Một phần | `make e2e` (`bulletin.spec.ts`), `make smoke` (văn bản của trợ lý đọc theo tenant) |
+| [P] Quy trình số: lập hồ sơ từ một dòng danh mục, bốn mắt, bảng phân cấp, tin công khai và đăng ký nhận, theo dõi hồ sơ, niêm phong bằng băm; trình thiết kế biểu mẫu kéo thả ([ADR 0096](docs/adr/0096-form-designer.md)) và trình thiết kế quy trình dạng danh sách bước kèm sơ đồ chỉ xem ([ADR 0102](docs/adr/0102-process-designer.md)) cho quản trị org. Chưa có: thanh toán, hóa đơn, nhân sự và KPI, giải mã tài liệu chỉ trên RAM; quản lý dự án mới có bảng việc của gói "Giao việc" | Một phần | `make e2e` (`record.spec.ts`, `notices.spec.ts`, `cases.spec.ts`, `edit-mode.spec.ts`, `form-designer.spec.ts`, `process-designer.spec.ts`), `make smoke` (`core-sealed`), `make test` (`test_design_bpmn.py`) |
+| [P] Văn phòng điện tử (e-Office): ba gói văn phòng (giao việc, bảng tin có xác nhận đã đọc, ổ đĩa giữ một bản hiệu lực cho mỗi số văn bản), quy trình duyệt có bốn mắt và OTP. Chưa có: sổ văn bản đến, đi, trình ký số | Một phần | smoke gói `tasks`, `bulletin`, `drive`, `make e2e` (`tasks-app.spec.ts`, `bulletin.spec.ts`, `drive.spec.ts`) |
+| [D] Dữ liệu số: dữ liệu thiết bị theo NGSI-LD, bản đồ WebGIS (MapLibre, nền OpenStreetMap tự lưu trữ, nền kiểm tay), bảng điều hành có "Xem cách tính", bấm số mở đúng các dòng nguồn; trang "Kho dữ liệu": số tổng hợp theo ngày, tháng dựng mỗi đêm ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)); báo cáo theo mẫu của gói điền số bằng quyền người xuất, tải PDF để trình ký ([ADR 0103](docs/adr/0103-report-templates.md)). Chưa có: bảng tổng hợp do gói khai, xuất báo cáo ra Word, cổng dịch vụ dữ liệu (DaaS) cho ứng dụng bên ngoài | Một phần | `make smoke`, `make e2e` (`map.spec.ts`, `dashboard.spec.ts`, `drilldown.spec.ts`, `lake.spec.ts`, `report.spec.ts`), `make check-fast` (`check-report-config.py`), `make test` (`test_lake.py`, `test_api.py` của cold-archive) |
+| [D] Phòng đọc ảo chống sửa xóa: quản trị đơn vị đọc dòng gốc đã lưu trữ trong kho lạnh qua `/v1/lake`, chỉ đọc, kèm kiểm băm của tệp. Chưa có: xem tài liệu lưu trữ trên trình duyệt mà không tải về, khóa chống xóa trên kho lạnh (sửa tệp chỉ bị phát hiện khi kiểm băm) | Một phần | `make e2e` (`lake.spec.ts`), `make test` (`test_api.py` của cold-archive) |
+| [D] Cổng đối soát sổ cái bất biến: nhật ký thay đổi nối chuỗi băm, hồ sơ niêm phong bằng băm, tệp kho lạnh kiểm băm; quản trị đơn vị tự kiểm chuỗi băm và hồ sơ đã niêm phong trên giao diện ([ADR 0089](docs/adr/0089-audit-log-screen-and-verification.md)). Chưa có: sổ cái tách khỏi CSDL, cổng cho bên ngoài đối soát | Một phần | `make smoke` (`audit_reader.sql`, `core-sealed`), `make audit-verify`, `make e2e` (`audit.spec.ts`) |
+| [D] Bản sao số: mỗi thiết bị là một thực thể NGSI-LD giữ số đo mới nhất, màn hình "Thiết bị" và trang phòng hiện số đo. Chưa có: thực thể cho phòng, trạm hay tài sản, lịch sử số đo trên giao diện | Một phần | `make e2e` (`devices.spec.ts`, `room-device.spec.ts`) |
 | [I] Trí tuệ số: trợ lý hỏi văn bản trả lời bằng câu trích nguyên văn đã kiểm, từ chối khi không đủ căn cứ; trợ lý hỏi dữ liệu chạy câu GraphQL chỉ đọc qua guard bằng quyền người hỏi; có lượt đo. Hỏi dữ liệu theo ý định viết xong, bật bằng `ASSISTANT_DATA_MODE=intents`: mô hình chỉ dịch câu hỏi, bộ luật trong mã trả lời kèm dòng phạm vi hay từ chối câu ngoài quyền kèm mã luật; đo ngày 2026-12-02: Gemini từ chối 63/63 câu ngoài quyền, đúng số 40/45 câu trong quyền, qwen3.5:4b tại chỗ không trả dòng ngoài quyền nhưng dịch sai nhiều ([ADR 0084](docs/adr/0084-data-assistant-intents.md)). Tìm kết hợp từ khóa và véc-tơ (pgvector, bge-m3) trong quyền người hỏi viết xong, bật bằng `.env`; đo bước tìm ngày 2026-11-29, mặc định vẫn là từ khóa ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)). Nhận dạng chữ (OCR) ảnh và PDF scan tải lên bằng Tesseract tiếng Việt tại chỗ, profile `ocr`: nhãn "Đã nhận dạng chữ" trên tệp, trợ lý trích nguyên văn từ chữ nhận dạng và ghi rõ nguồn đó ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)); chưa đo trên văn bản scan thật. Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt theo ngày và kết quả, lý do, mô hình, thời gian, không có câu hỏi ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)) | Một phần | `make e2e` (`assistant-routed.spec.ts`, `assistant-runs.spec.ts`), `make test` (bộ luật ý định trên bộ câu theo vai trò; Tesseract thật trên ảnh và PDF vẽ lúc kiểm), `make smoke` (tìm theo nghĩa không trả đoạn của tenant khác; nhận dạng chữ khi chạy `make ocr-up`); lượt đo ngày 2026-11-28 và 2026-12-02: [docs/assistant-eval.md](docs/assistant-eval.md) |
-| Nguyên lý tách dữ liệu theo vòng đời: mỗi đêm nhật ký cũ, bản ghi đã đóng theo khai báo của gói và số đo thiết bị cũ xuất sang Parquet (kho lạnh) có kiểm băm, truy vấn gộp nóng và lạnh bằng DuckDB ([ADR 0087](docs/adr/0087-scheduled-cold-archive.md)). Nhật ký bị xóa khỏi CSDL sau khi kiểm; bản ghi đã đóng chỉ khi gói khai; số đo vẫn ở lại Scorpio. Lịch và bài smoke của nó chưa chạy trên lõi thật | Một phần | `make smoke`, `make test`, `make cold-run`, `make cold-verify`, `make cold-query` |
-| Nguyên lý hội tụ IT/OT: số đo qua MQTT → NGSI-LD → luật ngưỡng của gói mở hồ sơ BPMN cho đúng đơn vị; cả hai gói ngành dùng (độ ẩm kho lưu trữ, sản lượng thấp). Chạy với thiết bị giả lập | Đã chạy | `make smoke` (bộ giả lập, luật mẫu), smoke gói `facilities-commune` và `field-ops` |
-| Nguyên lý quản trị dữ liệu: số trên bảng điều hành kèm cách tính và câu truy vấn, bấm số mở dòng nguồn, nguồn dữ liệu từ view tới bảng gốc đọc từ catalog của PostgreSQL, chỉ số chất lượng dữ liệu của gói, tệp xuất ghi nguồn, nhật ký có chuỗi băm; quản trị đơn vị xem nhật ký và tự kiểm chuỗi băm, hồ sơ đã niêm phong kiểm lại được trên giao diện. Chưa có: nguồn dữ liệu theo cột, qua hàm SQL và trước khi vào bảng của gói (biểu mẫu, bộ nạp) | Một phần | `make e2e` (`drilldown.spec.ts`, `lineage.spec.ts`, `catalog.spec.ts`, `audit.spec.ts`), `make smoke` (`lineage.sql`, `audit_reader.sql`), smoke gói (`tests/data-quality.sh`, `tests/lineage.sh`), `make audit-verify` |
-| Nguyên lý zero-trust gắn GitOps: mọi yêu cầu qua cổng kiểm token, quét mã độc tại cửa ngõ, tự dựng lại dịch vụ khi tiến trình thoát, diễn tập khôi phục trên máy trắng, phát hành theo tag. Máy chủ tự kéo tag mới đã viết, chưa cài trên máy chủ | Một phần | `make smoke`, CI: `make heal-check`, `make restore-drill`; `.github/workflows/release.yml` |
-| Tầng 3 cắm vào, rút ra | Đã chạy | CI: cài sáu gói, gỡ lần lượt, `make smoke` sau mỗi lần gỡ |
+| [I] Quản trị và giám sát tác tử AI: trang "Giám sát trợ lý" (số lượt theo ngày và kết quả, lý do, mô hình, thời gian); trợ lý chạy bằng quyền người hỏi; gói giữ dữ liệu cần bảo vệ không gửi dòng ra API mô hình ngoài. Chưa có: tác tử tự làm việc thay người, trang bật tắt và đặt quyền, hạn mức cho từng tác tử | Một phần | `make e2e` (`assistant-runs.spec.ts`), `make test` (`test_runs.py`) |
+| Tầng 3 cắm vào, rút ra | Đã chạy | CI: cài sáu gói; gỡ ba gói văn phòng rồi `make smoke`; gỡ từng gói còn lại, `make smoke` sau mỗi lần gỡ |
 
 ## Chỉnh ở đâu
 
@@ -100,17 +129,17 @@ việc.
 | Vai trò nhận từng bước ở đơn vị con, trong các vai trò gói cho chọn (trang "Phân cấp thẩm quyền", quản trị tenant cha) | `choices` của bảng phân cấp: vai trò được chọn ở từng dòng | |
 | Tài khoản của đơn vị: tạo, vai trò, khóa, mật khẩu tạm (trang "Người dùng", mọi quản trị đơn vị) | | Đồng bộ lại danh bạ sau khi sửa trên Keycloak: `make users-sync` |
 
-Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile: `supplies-commune`, `field-ops`) không có mã chạy,
+Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile, ví dụ `supplies-commune`, `field-ops`, `tasks`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu
-demo bằng Python nên không nằm trong danh sách đó. Quản trị tenant cha đổi bảng phân cấp thẩm quyền của từng xã trên
-trang "Phân cấp thẩm quyền", trong các vai trò gói cho chọn. Cách làm từng việc trên giao diện:
+demo bằng Python nên không nằm trong danh sách đó. Cách làm từng việc trên giao diện:
 [docs/guides/quan-tri-org.md](docs/guides/quan-tri-org.md).
 
 ## Chạy từ mã nguồn
 
 Yêu cầu: Linux hoặc macOS, Docker Engine 24+ với Compose v2, `make`, `curl`, `jq`, `openssl` và
-[`uv`](https://docs.astral.sh/uv/) (`make smoke` dùng nó để kiểm token theo hợp đồng). Khuyến nghị 8 GB RAM trở lên;
-riêng ClamAV dùng khoảng 1 GB. Phát triển giao diện cần thêm Node.js 26.
+[`uv`](https://docs.astral.sh/uv/) (`make smoke` dùng nó để kiểm token theo hợp đồng). RAM đã đo ở mục
+[Mẫu cài và hai bản cài trên một máy](#mẫu-cài-và-hai-bản-cài-trên-một-máy); riêng ClamAV cần khoảng 1 GB theo tài liệu
+của ClamAV ([ADR 0010](docs/adr/0010-upload-malware-scan.md)). Phát triển giao diện cần thêm Node.js 26.
 
 ```bash
 make up      # tạo .env với bí mật ngẫu nhiên, dựng lõi, chờ sẵn sàng
@@ -159,8 +188,9 @@ Trong lúc sao lưu, các dịch vụ ghi dữ liệu dừng, kể cả cổng: 
 lưu xong. Nhờ vậy CSDL, CSDL của Scorpio và kho tệp trong bản sao lưu cùng một thời điểm. Diễn tập khôi phục trên máy
 trắng và kết quả đo: [docs/restore-drill.md](docs/restore-drill.md).
 
-Bản phát hành là một tag `vX.Y.Z`; máy chủ demo chạy image CI đã dựng cho tag đó và tự kéo bản mới về: cài đặt, ghim
-bản, quay về và khôi phục ở [deploy/README.md](deploy/README.md), kể cả cách chạy sau HTTPS bằng Caddy.
+Bản phát hành là một tag `vX.Y.Z`. Máy chủ demo có thể chạy image CI đã dựng cho tag đó và tự kéo bản mới về (đã viết,
+chưa cài trên máy chủ nào): cài đặt, ghim bản, quay về và khôi phục ở [deploy/README.md](deploy/README.md), kể cả cách
+chạy sau HTTPS bằng Caddy.
 
 Tài khoản demo: `user.a`, `manager.a`, `admin.a` (tenant `xa-a`), tương tự `.b` cho `xa-b` và `.c` cho `xa-c`, ba xã
 của "Tỉnh Thanh Lam", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của ba xã), `admin.tinh` (quản
@@ -183,7 +213,7 @@ Ollama, tải mô hình đã ghim (lần đầu cần mạng) và dừng nếu t
 ([ADR 0021](docs/adr/0021-document-assistant.md)). Trợ lý chạy cùng lõi; chưa bật profile thì câu hỏi cần mô hình
 nhận 503 kèm cách bật. Muốn gọi một API tương thích OpenAI thay cho Ollama, khai
 `ASSISTANT_LLM_PROVIDER=openai-compatible` cùng `ASSISTANT_LLM_BASE_URL`, `ASSISTANT_LLM_MODEL`, `ASSISTANT_LLM_API_KEY`
-trong `.env` rồi chạy `make up`; câu hỏi và các câu đã tìm khi đó rời máy chủ (bổ sung của ADR 0021). Tìm đoạn theo
+trong `.env` rồi chạy `make up`; câu hỏi và các câu đã tìm khi đó rời máy chủ ([ADR 0021](docs/adr/0021-document-assistant.md)). Tìm đoạn theo
 nghĩa cùng từ khóa bật bằng `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; véc-tơ của đoạn tính bằng
 `bge-m3` trên Ollama khi nạp văn bản hay bằng `make assistant-embed`, thiếu mô hình thì trợ lý tìm theo từ khóa
 ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)).
@@ -202,11 +232,12 @@ profile này cần chưa được đo. Truy vết phân tán mặc định tắt
 
 `make install PRESET=<mẫu>` dựng một org bằng một lệnh: tạo `.env`, dựng lõi, seed, cài các gói, nạp dữ liệu demo và
 đặt thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)). Có
-hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune` và `supplies-commune`) và `dien-mat-troi` ("Công ty
-Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune` và
-`field-ops`, dữ liệu demo do hai gói mang theo; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người
-duyệt). Tài khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi`
-trên máy trắng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.
+hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune`, `supplies-commune`) và `dien-mat-troi` ("Công ty
+Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune`,
+`field-ops`; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người duyệt). Cả hai mẫu cài thêm ba gói văn
+phòng `tasks`, `bulletin`, `drive`; danh sách đủ ở `packages` của `preset.yaml`. Tài khoản demo của lõi có ở mọi bản
+cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi` trên máy trắng, xuất lại cấu hình và đòi
+`git diff` rỗng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.
 
 Nâng cấp một bản cài đã dựng bằng mẫu: kéo code mới rồi chạy lại `make install PRESET=<mẫu>`. Lệnh chạy migration của
 mọi gói đã cài trước seed, rồi cài lại từng gói. `make seed` chạy riêng không có bước này: sau khi kéo code mới thì chạy
@@ -217,8 +248,7 @@ Mẫu cài cũng mang cấu hình giao diện của org: phần chỉnh nhãn, c
 (`custom_fields`) và gói bật tắt (`apps`), theo tenant gốc. `make install` áp chúng sau dữ liệu demo qua trigger kiểm
 của CSDL, dòng sai thì dừng và chỉ đúng dòng. `make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>` ghi lại phần
 quản trị org đã chỉnh trên bản cài đang chạy vào mẫu, giữ nguyên khóa khác của tệp. Không xuất dữ liệu, giá trị của
-trường tùy chỉnh hay tài khoản ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)). CI cài mẫu `dien-mat-troi`
-trên máy trắng, xuất lại cấu hình và đòi `git diff` rỗng.
+trường tùy chỉnh hay tài khoản ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)).
 
 Hai bản cài chạy cạnh nhau từ hai checkout, mỗi checkout một `.env` với tên dự án, cổng và tên máy riêng. Tên
 `*.localhost` trỏ về máy mình, và hai tên máy khác nhau giữ cookie đăng nhập của hai bản tách nhau:
@@ -243,7 +273,8 @@ cổng trong `MORTISE_PUBLIC_URL`. `make install` dừng khi dự án compose c�
 ở hai commit khác nhau thì đặt `MORTISE_VERSION` khác nhau (ví dụ `dev-dmt`) để mỗi bản dựng image riêng. RAM đo ngày
 2026-11-27 bằng tổng cột bộ nhớ của `docker stats --no-stream` theo từng dự án, hai bản chạy cùng lúc, không bật
 profile `ai` hay `observability`: bản `mortise` (Tỉnh Thanh Lam, hai gói) 2,5 GiB, bản `dmt` (một gói, vừa khởi động)
-3,8 GiB; bản vừa dựng chưa ổn định bộ đệm nên số của nó còn đổi.
+3,8 GiB; bản vừa dựng chưa ổn định bộ đệm nên số của nó còn đổi. Lúc đo, hai mẫu cài chưa có ba gói văn phòng; chưa
+đo lại với danh sách gói hiện tại.
 
 ## Kiến trúc
 
@@ -349,12 +380,14 @@ core/                 Tầng 1: cấu hình lõi và dịch vụ tự viết c�
 platform/             Tầng 2
   web/                khung giao diện (React, Vite), phục vụ bằng nginx sau cổng
   services/assistant/ trợ lý: hỏi văn bản (tìm đoạn theo quyền người hỏi, sinh tại chỗ hay qua API, kiểm câu trích)
-                      và hỏi dữ liệu (câu GraphQL chỉ đọc qua guard) (Python)
+                      và hỏi dữ liệu (câu GraphQL chỉ đọc qua guard), soạn bản nháp gói (Python)
   services/ocr/       nhận dạng chữ ảnh và PDF scan đã tải lên bằng Tesseract tiếng Việt, profile `ocr` (Python)
   schema/migrations/  migration lược đồ `platform` (dbmate): khai báo bước, menu của gói, phần chỉnh, trường tùy chỉnh
 apps/facilities-commune/  Tầng 3: gói cơ sở vật chất xã (app.yaml, migration, quyền Hasura, smoke của gói)
 apps/supplies-commune/    Tầng 3: gói Kho dùng chung, chỉ gồm tệp khai báo (ADR 0022, ADR 0062)
 apps/field-ops/           Tầng 3: gói vận hành hiện trường, chỉ gồm tệp khai báo (ADR 0067)
+apps/tasks/ bulletin/ drive/  Tầng 3: ba gói văn phòng "Giao việc", "Bảng tin nội bộ", "Ổ đĩa đơn vị" (ADR 0074)
+apps/equipment-register/  Tầng 3: gói mẫu sinh từ mô hình dữ liệu khai báo (ADR 0088)
 presets/<mẫu>/        mẫu cài: gói, thương hiệu, tenant và dữ liệu demo của một org (ADR 0058)
 devices/simulator/    bộ giả lập và danh sách thiết bị demo (Python)
 deploy/               máy chủ demo: script kéo tag phát hành mới, unit systemd, hướng dẫn
@@ -371,8 +404,8 @@ docs/                 quyết định kiến trúc (adr/), trạng thái (status
 ## Giấy phép
 
 Mã nguồn của dự án phát hành theo [Apache-2.0](LICENSE). Mỗi tệp có header SPDX; kiểm tra bằng `make check-fast`
-(công cụ [REUSE](https://reuse.software)). Thành phần bên thứ ba chạy dưới dạng container chính thức, không sửa mã,
-và giữ giấy phép riêng (bảng trên và ADR 0002); `make check-fast` đối chiếu bảng với image trong `compose.yaml`.
+(công cụ [REUSE](https://reuse.software)). Thành phần bên thứ ba dùng bản phát hành chính thức (image, gói, thư viện),
+không sửa mã, và giữ giấy phép riêng (bảng trên và ADR 0002); `make check-fast` đối chiếu bảng với image trong `compose.yaml`.
 
 ## Đóng góp
 
