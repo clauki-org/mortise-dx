@@ -48,9 +48,10 @@ setup-code: ## Cấp lại mã thiết lập dùng một lần cho trang /setup 
 
 # Ghi vào preset.yaml của thư mục OUT phần chỉnh cấu hình, định nghĩa trường tùy chỉnh và gói bật tắt của một tenant
 # gốc trên bản cài đang chạy (ADR 0075); giữ nguyên các khóa khác của tệp.
-preset-export: ## Xuất cấu hình giao diện của một org đang chạy vào mẫu cài: make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>
+preset-export: ## Xuất cấu hình giao diện và thương hiệu đã chỉnh của một org đang chạy vào mẫu cài: make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>
 	@test -n "$(TENANT)" && test -n "$(OUT)" || { echo "Cách dùng: make preset-export TENANT=<tenant gốc> OUT=presets/<mẫu>" >&2; exit 2; }
 	@MORTISE_BRANDING_DIR="$$(sed -n 's/^MORTISE_BRANDING_DIR=//p' .env 2>/dev/null | tail -1)" \
+	  MORTISE_PUBLIC_URL="$$(sed -n 's/^MORTISE_PUBLIC_URL=//p' .env 2>/dev/null | tail -1)" \
 	  uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset-config.py export "$(TENANT)" "$(OUT)"
 
 seed: env ## Nạp tài khoản demo, metadata Hasura và quy trình mẫu
