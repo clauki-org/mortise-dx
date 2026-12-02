@@ -12,8 +12,8 @@
 import model_validate
 
 SEMANTICS = "assistant/semantics.yaml"
-CONFIG = "assistant/ask-data.yaml"
-MENU_ID = "ask-data"
+CONFIG = "assistant/ask.yaml"
+MENU_ID = "ask"
 ROWSET = {"own": "assigned_to_me", "unit": "whole_unit"}
 MAX_ROWS = 50
 # Trần số nguồn và câu mẫu của contracts/assistant.schema.json.

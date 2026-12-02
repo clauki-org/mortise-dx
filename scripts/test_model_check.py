@@ -227,7 +227,7 @@ class BrokenOutputs(unittest.TestCase):
         }
         self.caught(
             "nguồn app_equipment_register_bao_hong_theo_thang mà vai trò user không đọc được",
-            yaml_edit("assistant/ask-data.yaml", lambda d: d["data"]["sources"].append(source)),
+            yaml_edit("assistant/ask.yaml", lambda d: d["data"]["sources"].append(source)),
         )
 
     def test_semantics_own_as_whole_unit(self):

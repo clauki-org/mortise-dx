@@ -12,7 +12,7 @@ SYSTEM_COLUMNS = {"id", "tenant_id", "created_by", "created_by_name", "created_a
 NUMERIC = {"integer", "decimal"}
 TITLE_TYPES = {"text", "code"}
 # Mục menu của bảng điều hành và trợ lý hỏi dữ liệu (scripts/model_dashboard.py, scripts/model_assistant.py).
-MENU_IDS = {"dashboard", "ask-data"}
+MENU_IDS = {"dashboard", "ask"}
 MAX_LABEL = 100
 # Từ khóa dành riêng của PostgreSQL, chép tay nên có thể thiếu. Mã trùng từ khóa phải đặt trong ngoặc kép ở
 # mọi câu SQL; bộ sinh từ chối thay vì trích dẫn, để câu viết tay về sau vẫn đúng. Từ bị thiếu làm migration

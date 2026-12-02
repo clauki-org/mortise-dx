@@ -40,10 +40,10 @@ menu:
   component: dashboard
   config: dashboards/overview.yaml
   icon: chart
-- id: ask-data
+- id: ask
   label: Hỏi dữ liệu
   component: assistant
-  config: assistant/ask-data.yaml
+  config: assistant/ask.yaml
   icon: chat
 - id: phong-new
   label: Thêm phòng
