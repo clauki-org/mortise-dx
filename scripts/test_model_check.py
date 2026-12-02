@@ -67,6 +67,21 @@ def hasura_edit(change):
     return edit
 
 
+def yaml_edit(path: str, change):
+    """Sửa một tệp YAML sinh ra (bảng điều hành, trợ lý, lớp ngữ nghĩa) như một lỗi của bộ sinh."""
+
+    def edit(files: dict) -> None:
+        data = yaml.safe_load(files[path])
+        change(data)
+        files[path] = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+
+    return edit
+
+
+def panel(data: dict, panel_id: str) -> dict:
+    return next(p for p in data["panels"] if p["id"] == panel_id)
+
+
 class BrokenTemplates(unittest.TestCase):
     def setUp(self):
         self.templates = model_gen.load_templates()
@@ -173,6 +188,66 @@ class BrokenTemplates(unittest.TestCase):
         )
 
 
+class BrokenOutputs(unittest.TestCase):
+    """Bảng điều hành, trợ lý, lớp ngữ nghĩa sinh sai: bộ kiểm so với mô hình, không với quyền Hasura."""
+
+    def caught(self, expected: str, edit) -> None:
+        report = check(model_gen.load_templates(), edit)
+        self.assertIn(expected, report, f"bộ kiểm phải báo '{expected}'. Đang nhận:\n{report or 'qua'}")
+
+    def test_dashboard_panel_for_own_reader(self):
+        self.caught(
+            "vai trò user không đọc được app_equipment_register_bao_hong_theo_thang theo mô hình",
+            yaml_edit("dashboards/overview.yaml", lambda d: panel(d, "bao-hong-theo-thang").pop("role")),
+        )
+
+    def test_dashboard_menu_without_user_panel(self):
+        def keep_manager(data):
+            data["panels"] = [p for p in data["panels"] if p.get("role") == "manager"]
+
+        self.caught(
+            "mục hiện cho user mà không khối nào user đọc được",
+            yaml_edit("dashboards/overview.yaml", keep_manager),
+        )
+
+    def test_dashboard_column_outside_view(self):
+        def widen(data):
+            panel(data, "thiet-bi-theo-tinh-trang")["chart"]["details"] = [
+                {"column": "gia_tri", "label": "x"}
+            ]
+
+        self.caught("cột gia_tri không có trong", yaml_edit("dashboards/overview.yaml", widen))
+
+    def test_assistant_reads_manager_view(self):
+        source = {
+            "field": "app_equipment_register_bao_hong_theo_thang",
+            "label": "x",
+            "description": "x",
+            "columns": [{"name": "value", "label": "x", "description": "x"}],
+        }
+        self.caught(
+            "nguồn app_equipment_register_bao_hong_theo_thang mà vai trò user không đọc được",
+            yaml_edit("assistant/ask-data.yaml", lambda d: d["data"]["sources"].append(source)),
+        )
+
+    def test_semantics_own_as_whole_unit(self):
+        def widen(data):
+            next(e for e in data["entities"] if e["id"] == "bao-hong")["rowsets"]["user"] = "whole_unit"
+
+        self.caught(
+            "user khai whole_unit, mô hình cho app_equipment_register_bao_hong mức đọc own",
+            yaml_edit("assistant/semantics.yaml", widen),
+        )
+
+    def test_semantics_view_for_own_reader(self):
+        def widen(data):
+            next(e for e in data["entities"] if e["id"] == "bao-hong-theo-thang")["rowsets"]["user"] = (
+                "whole_unit"
+            )
+
+        self.caught("user khai whole_unit, mô hình cho", yaml_edit("assistant/semantics.yaml", widen))
+
+
 class RejectedModels(unittest.TestCase):
     def rejected(self, change, expected: str) -> None:
         model = copy.deepcopy(read_model())
@@ -200,6 +275,24 @@ class RejectedModels(unittest.TestCase):
 
     def test_relation_to_later_entity(self):
         self.rejected(lambda m: m["entities"].reverse(), "chưa khai ở trên")
+
+    def test_group_by_optional_choice(self):
+        def change(model):
+            next(f for f in model["entities"][1]["fields"] if f["id"] == "tinh_trang")["required"] = False
+
+        self.rejected(change, "group_by.field phải là trường bắt buộc")
+
+    def test_code_reserved_for_menu(self):
+        self.rejected(lambda m: m["entities"][0].update(id="dashboard"), "trùng mục menu bộ sinh dành riêng")
+
+
+class NoMeasures(unittest.TestCase):
+    def test_no_dashboard_without_measures(self):
+        model = read_model()
+        del model["measures"]
+        files = model_gen.generate(model, model_gen.load_templates(), "20261205140000")
+        self.assertNotIn("dashboards/overview.yaml", files)
+        self.assertNotIn("component: dashboard", files["app.yaml"])
 
 
 def run_checker(target: str) -> str:

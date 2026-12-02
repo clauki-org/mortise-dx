@@ -84,11 +84,15 @@ sql:
     FROM core.tenants n
     LEFT JOIN {schema}.{table} t ON t.tenant_id = n.id
     GROUP BY n.id;
+  # Theo trường choice: mỗi cặp tenant và lựa chọn một dòng kể cả khi đếm được 0 (ADR 0033), để biểu đồ luôn đủ
+  # nhóm. Trường nhóm luôn bắt buộc (scripts/model_validate.py) nên không dòng nào rơi ra ngoài các lựa chọn.
   measure_field: |-
     CREATE VIEW {schema}.{view} AS
-    SELECT t.tenant_id, t.{group} AS {group}, {aggregate} AS value
-    FROM {schema}.{table} t
-    GROUP BY t.tenant_id, t.{group};
+    SELECT n.id AS tenant_id, g.{group} AS {group}, {aggregate} AS value
+    FROM core.tenants n
+    CROSS JOIN (VALUES {choices}) AS g ({group})
+    LEFT JOIN {schema}.{table} t ON t.tenant_id = n.id AND t.{group} = g.{group}
+    GROUP BY n.id, g.{group};
   measure_month: |-
     CREATE VIEW {schema}.{view} AS
     SELECT t.tenant_id, date_trunc('month', t.{group})::date AS month, {aggregate} AS value

@@ -1,0 +1,92 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+title: Số liệu sổ thiết bị
+description: Số của cả đơn vị, tính sẵn trong cơ sở dữ liệu từ số đo khai trong mô hình dữ liệu.
+panels:
+- id: tong-gia-tri-thiet-bi
+  title: Tổng giá trị thiết bị
+  description: Tổng giá trị (đồng) của thiết bị trong cả đơn vị.
+  method: 'View app_equipment_register.tong_gia_tri_thiet_bi, số đo khai trong model.yaml: tổng cột gia_tri của
+    bảng thiet_bi, mỗi đơn vị một dòng kể cả khi chưa có dữ liệu.'
+  size: quarter
+  graphql:
+    field: app_equipment_register_tong_gia_tri_thiet_bi
+  cards:
+  - column: value
+    label: Tổng giá trị thiết bị
+    description: Tổng giá trị (đồng) của thiết bị trong cả đơn vị.
+  link:
+    menu: thiet-bi
+    label: Xem danh mục thiết bị
+- id: chi-phi-sua-trung-binh
+  title: Chi phí sửa trung bình
+  description: Trung bình chi phí (đồng) của lần sửa chữa trong cả đơn vị; dòng chưa ghi số không tính.
+  method: 'View app_equipment_register.chi_phi_sua_trung_binh, số đo khai trong model.yaml: trung bình cột chi_phi,
+    làm tròn hai chữ số của bảng sua_chua, mỗi đơn vị một dòng kể cả khi chưa có dữ liệu.'
+  size: quarter
+  role: manager
+  graphql:
+    field: app_equipment_register_chi_phi_sua_trung_binh
+  cards:
+  - column: value
+    label: Chi phí sửa trung bình
+    description: Trung bình chi phí (đồng) của lần sửa chữa trong cả đơn vị; dòng chưa ghi số không tính.
+  link:
+    menu: sua-chua
+    label: Xem danh mục lần sửa chữa
+- id: thiet-bi-theo-tinh-trang
+  title: Thiết bị theo tình trạng
+  description: Số thiết bị của cả đơn vị, chia theo tình trạng.
+  method: 'View app_equipment_register.thiet_bi_theo_tinh_trang, số đo khai trong model.yaml: đếm dòng của bảng
+    thiet_bi, nhóm theo cột tinh_trang, mỗi lựa chọn một dòng kể cả khi bằng 0.'
+  size: half
+  graphql:
+    field: app_equipment_register_thiet_bi_theo_tinh_trang
+  chart:
+    type: bar
+    x:
+      column: tinh_trang
+      label: Tình trạng
+      choices:
+      - value: dang_dung
+        label: Đang dùng
+      - value: hong
+        label: Hỏng
+      - value: thanh_ly
+        label: Đã thanh lý
+    y:
+    - column: value
+      label: Thiết bị theo tình trạng
+      color: blue
+  link:
+    menu: thiet-bi
+    label: Xem danh mục thiết bị
+- id: bao-hong-theo-thang
+  title: Phiếu báo hỏng theo tháng
+  description: Số phiếu báo hỏng của cả đơn vị, chia theo tháng của ngày báo.
+  method: 'View app_equipment_register.bao_hong_theo_thang, số đo khai trong model.yaml: đếm dòng của bảng bao_hong,
+    nhóm theo tháng của cột ngay_bao, bỏ dòng chưa có ngày, 24 tháng mới nhất.'
+  size: half
+  role: manager
+  graphql:
+    field: app_equipment_register_bao_hong_theo_thang
+    order_by:
+    - column: month
+      direction: desc
+    limit: 24
+  chart:
+    type: bar
+    x:
+      column: month
+      label: Tháng
+    y:
+    - column: value
+      label: Phiếu báo hỏng theo tháng
+      color: blue
+  link:
+    menu: bao-hong
+    label: Xem danh mục phiếu báo hỏng

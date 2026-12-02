@@ -7,6 +7,8 @@
 # package). Vai trò của biểu mẫu là vai trò thấp nhất có quyền ghi, để Hasura quyết định dòng nào, như quyền
 # sinh ở scripts/model_gen.py.
 
+import model_assistant
+import model_dashboard
 import model_validate
 
 ROLES = ("user", "manager", "tenant_admin")
@@ -194,6 +196,7 @@ def menu(model: dict) -> list[dict]:
                 "icon": "list",
             }
         )
+    items += model_dashboard.menu_items(model) + model_assistant.menu_items(model)
     for entity in model["entities"]:
         item = {
             "id": slug(entity["id"]) + "-new",
@@ -219,12 +222,13 @@ def app(model: dict) -> dict:
     return result | {
         "database": {"schema": schema_of(model), "migrations": "schema/migrations"},
         "hasura": "hasura",
+        "semantics": model_assistant.SEMANTICS,
         "menu": menu(model),
     }
 
 
 def configs(model: dict) -> dict[str, dict]:
-    files = {"app.yaml": app(model)}
+    files = {"app.yaml": app(model)} | model_dashboard.configs(model) | model_assistant.configs(model)
     for entity in model["entities"]:
         files[f"catalog/{entity['id']}.yaml"] = catalog(model, entity)
         role = writer(model, entity)

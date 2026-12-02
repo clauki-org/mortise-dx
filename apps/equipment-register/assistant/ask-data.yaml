@@ -1,0 +1,127 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 1.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+
+intro: 'Hỏi về dữ liệu của sổ thiết bị: danh sách và số liệu, trong phạm vi tài khoản của bạn.'
+data:
+  max_rows: 50
+  sources:
+  - field: app_equipment_register_phong
+    label: Phòng
+    description: Mỗi phòng một dòng, trong phạm vi bạn được xem.
+    columns:
+    - name: ma
+      label: Mã phòng
+      description: Mã phòng
+    - name: ten
+      label: Tên phòng
+      description: Tên phòng
+    - name: tang
+      label: Tầng
+      description: Tầng
+    - name: dien_tich
+      label: Diện tích (m2)
+      description: Diện tích (m2)
+  - field: app_equipment_register_thiet_bi
+    label: Thiết bị
+    description: Mỗi thiết bị một dòng, trong phạm vi bạn được xem.
+    columns:
+    - name: ma
+      label: Mã thiết bị
+      description: Mã thiết bị
+    - name: ten
+      label: Tên thiết bị
+      description: Tên thiết bị
+    - name: ngay_mua
+      label: Ngày mua
+      description: Ngày mua, dạng năm-tháng-ngày
+    - name: gia_tri
+      label: Giá trị (đồng)
+      description: Giá trị (đồng)
+    - name: con_bao_hanh
+      label: Còn bảo hành
+      description: Còn bảo hành
+    - name: tinh_trang
+      label: Tình trạng
+      description: 'Tình trạng. Giá trị: dang_dung là Đang dùng, hong là Hỏng, thanh_ly là Đã thanh lý'
+    relations:
+    - name: phong
+      label: Phòng
+      source: app_equipment_register_phong
+  - field: app_equipment_register_bao_hong
+    label: Phiếu báo hỏng
+    description: Mỗi phiếu báo hỏng một dòng, trong phạm vi bạn được xem.
+    columns:
+    - name: tieu_de
+      label: Tiêu đề
+      description: Tiêu đề
+    - name: ngay_bao
+      label: Ngày báo
+      description: Ngày báo, dạng năm-tháng-ngày
+    - name: trang_thai
+      label: Trạng thái
+      description: 'Trạng thái. Giá trị: moi là Mới báo, dang_sua là Đang sửa, xong là Đã sửa xong'
+    relations:
+    - name: thiet_bi
+      label: Thiết bị
+      source: app_equipment_register_thiet_bi
+  - field: app_equipment_register_sua_chua
+    label: Lần sửa chữa
+    description: Mỗi lần sửa chữa một dòng, trong phạm vi bạn được xem.
+    columns:
+    - name: noi_dung
+      label: Nội dung
+      description: Nội dung
+    - name: ngay_sua
+      label: Ngày sửa
+      description: Ngày sửa, dạng năm-tháng-ngày
+    - name: chi_phi
+      label: Chi phí (đồng)
+      description: Chi phí (đồng)
+    relations:
+    - name: bao_hong
+      label: Phiếu báo hỏng
+      source: app_equipment_register_bao_hong
+  - field: app_equipment_register_thiet_bi_theo_tinh_trang
+    label: Thiết bị theo tình trạng
+    description: Thiết bị theo tình trạng, tính sẵn cho cả đơn vị.
+    columns:
+    - name: tinh_trang
+      label: Tình trạng
+      description: 'Tình trạng. Giá trị: dang_dung là Đang dùng, hong là Hỏng, thanh_ly là Đã thanh lý'
+    - name: value
+      label: Thiết bị theo tình trạng
+      description: Thiết bị theo tình trạng của cả đơn vị
+  - field: app_equipment_register_tong_gia_tri_thiet_bi
+    label: Tổng giá trị thiết bị
+    description: Tổng giá trị thiết bị, tính sẵn cho cả đơn vị.
+    columns:
+    - name: value
+      label: Tổng giá trị thiết bị
+      description: Tổng giá trị thiết bị của cả đơn vị
+  examples:
+  - id: phong
+    question: Có những phòng nào?
+    query: "{\n  app_equipment_register_phong(order_by: {ten: asc}, limit: 50) {\n    ma\n    ten\n    tang\n  \
+      \  dien_tich\n  }\n}\n"
+  - id: thiet-bi
+    question: Có những thiết bị nào?
+    query: "{\n  app_equipment_register_thiet_bi(order_by: {ten: asc}, limit: 50) {\n    ma\n    ten\n    ngay_mua\n\
+      \    gia_tri\n    con_bao_hanh\n    tinh_trang\n  }\n}\n"
+  - id: bao-hong
+    question: Có những phiếu báo hỏng nào?
+    query: "{\n  app_equipment_register_bao_hong(order_by: {tieu_de: asc}, limit: 50) {\n    tieu_de\n    ngay_bao\n\
+      \    trang_thai\n  }\n}\n"
+  - id: sua-chua
+    question: Có những lần sửa chữa nào?
+    query: "{\n  app_equipment_register_sua_chua(order_by: {noi_dung: asc}, limit: 50) {\n    noi_dung\n    ngay_sua\n\
+      \    chi_phi\n  }\n}\n"
+  - id: thiet-bi-theo-tinh-trang
+    question: Thiết bị theo tình trạng là bao nhiêu?
+    query: "{\n  app_equipment_register_thiet_bi_theo_tinh_trang(limit: 50) {\n    tinh_trang\n    value\n  }\n\
+      }\n"
+  - id: tong-gia-tri-thiet-bi
+    question: Tổng giá trị thiết bị là bao nhiêu?
+    query: "{\n  app_equipment_register_tong_gia_tri_thiet_bi(limit: 50) {\n    value\n  }\n}\n"

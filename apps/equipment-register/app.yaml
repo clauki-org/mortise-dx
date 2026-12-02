@@ -13,6 +13,7 @@ database:
   schema: app_equipment_register
   migrations: schema/migrations
 hasura: hasura
+semantics: assistant/semantics.yaml
 menu:
 - id: phong
   label: Phòng
@@ -34,6 +35,16 @@ menu:
   component: catalog
   config: catalog/sua_chua.yaml
   icon: list
+- id: dashboard
+  label: Bảng điều hành
+  component: dashboard
+  config: dashboards/overview.yaml
+  icon: chart
+- id: ask-data
+  label: Hỏi dữ liệu
+  component: assistant
+  config: assistant/ask-data.yaml
+  icon: chat
 - id: phong-new
   label: Thêm phòng
   component: form

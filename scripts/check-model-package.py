@@ -10,7 +10,9 @@
 #     GRANT, REVOKE, DROP hay ALTER ... OWNER;
 #   - gói có model.yaml, thêm: mức quyền của từng vai trò đúng mô hình (điều kiện "của tôi" còn nguyên, kể cả
 #     qua dòng cha), chỉ tenant_admin xóa, view số đo chỉ cho vai trò đọc cả đơn vị, khóa ngoại chỉ tới
-#     core.tenants và bảng của gói, bảng có tenant_id NOT NULL và UNIQUE (tenant_id, id).
+#     core.tenants và bảng của gói, bảng có tenant_id NOT NULL và UNIQUE (tenant_id, id); bảng điều hành, mục
+#     trợ lý và lớp ngữ nghĩa không đưa bảng, view hay cột tới vai trò mà mô hình không cho đọc
+#     (scripts/check_model_outputs.py).
 #   - gói có model.yaml, chuỗi migration: bản chụp liền nhau, migration đã sinh không bị sửa (băm),
 #     migration nối tiếp chỉ gồm đúng các câu mà hiệu hai bản chụp cần (scripts/check_model_chain.py).
 # Lỗi đã có ở gói viết tay trước luật này nằm nguyên văn trong KNOWN và chỉ in thành cảnh báo; lỗi mới thì
@@ -20,6 +22,7 @@ import glob
 import os
 import sys
 
+import check_model_outputs
 import yaml
 from check_model_chain import chain_problems
 from check_model_sql import foreign_keys, package_ups, sql_problems
@@ -209,7 +212,7 @@ def model_problems(package: str, schema: str, entries: dict) -> list[str]:
                 problems.append(
                     f"{name}: {role} không đọc được mọi dòng của {measure['entity']}, không được đọc số đo"
                 )
-    return problems
+    return problems + check_model_outputs.problems(package, schema, model, levels)
 
 
 def package_problems(package: str) -> list[str]:
