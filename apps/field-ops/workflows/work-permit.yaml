@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Khai báo bước của quy trình bpmn/work-permit.bpmn20.xml theo contracts/workflow.schema.json. Biến trong details do
+# nút "Giao phiếu cho người cho phép" của catalog/work-permits.yaml chép từ dòng phiếu lúc lập hồ sơ; người làm bước
+# đối chiếu với phiếu ở mục "Phiếu công tác", nơi có cả số đo mới nhất của thiết bị tại nơi làm việc (ADR 0105).
+
+process: work-permit
+steps:
+  allow:
+    title: title
+    details: &permit_details
+      - { variable: permitCode, label: Số phiếu }
+      - { variable: siteName, label: Địa điểm làm việc }
+      - { variable: deviceCode, label: Thiết bị }
+      - { variable: workContent, label: Nội dung công việc }
+      - { variable: scope, label: Phạm vi làm việc }
+      - { variable: safetyMeasures, label: Biện pháp an toàn phải làm }
+      - { variable: issuerName, label: Người cấp phiếu }
+      - { variable: allowerName, label: Người cho phép }
+      - { variable: leaderName, label: Người chỉ huy trực tiếp }
+      - { variable: readingDevice, label: Thiết bị có số đo tại nơi làm việc }
+    form:
+      type: object
+      required: [allow_note]
+      properties:
+        allow_note:
+          type: string
+          title: Biện pháp an toàn đã làm, phần đã cắt điện, phần còn điện
+          description: >-
+            Mở phiếu ở mục "Phiếu công tác" để xem số đo mới nhất của thiết bị tại nơi làm việc và đối chiếu trước khi
+            cho phép.
+    ui:
+      allow_note:
+        ui:widget: textarea
+    actions:
+      - id: allow
+        label: Cho phép vào làm việc
+        variables:
+          allowed: true
+      - id: refuse
+        label: Không cho phép
+        variables:
+          allowed: false
+    record: &permit_record
+      menu: work-permits
+      variable: permitId
+  receive:
+    title: title
+    details: *permit_details
+    form:
+      type: object
+      required: [receive_note]
+      properties:
+        receive_note:
+          type: string
+          title: Đã nhận nơi làm việc, đã phổ biến biện pháp an toàn cho nhân viên
+    ui:
+      receive_note:
+        ui:widget: textarea
+    actions:
+      - id: receive
+        label: Nhận nơi làm việc, bắt đầu làm
+        variables:
+          received: true
+    record: *permit_record
+  finish:
+    title: title
+    details: *permit_details
+    form:
+      type: object
+      required: [finish_note]
+      properties:
+        finish_note:
+          type: string
+          title: Đã rút hết người, dụng cụ, tháo biện pháp an toàn của đơn vị công tác
+    ui:
+      finish_note:
+        ui:widget: textarea
+    actions:
+      - id: finish
+        label: Kết thúc công tác, trả nơi làm việc
+        variables:
+          withdrawn: true
+    record: *permit_record
+  lock:
+    title: title
+    details: *permit_details
+    form:
+      type: object
+      required: [lock_note]
+      properties:
+        lock_note:
+          type: string
+          title: Đã tiếp nhận và kiểm tra nơi làm việc
+    ui:
+      lock_note:
+        ui:widget: textarea
+    actions:
+      - id: lock
+        label: Khóa phiếu
+        variables:
+          locked: true
+    record: *permit_record
+  review:
+    title: title
+    details: *permit_details
+    form:
+      type: object
+      properties:
+        review_note:
+          type: string
+          title: Ý kiến của người cấp phiếu
+    ui:
+      review_note:
+        ui:widget: textarea
+    actions:
+      - id: review
+        label: Đã kiểm tra hoàn thành phiếu
+        variables:
+          reviewed: true
+    record: *permit_record

@@ -48,3 +48,44 @@ dmt:
             due_on: "2026-11-20", status: in_progress, note: Khách hàng báo sản lượng giảm }
         - { code: PCV-004, site_code: D01, kind: install, title: Lắp thêm công tơ dự phòng, due_on: "2026-12-20",
             status: open }
+    # Phiếu công tác an toàn điện (ADR 0107): họ tên, đơn vị là hư cấu. Phiếu chỉ là phần đã cấp; hồ sơ cho phép, tiếp
+    # nhận, khóa phiếu do người dùng lập trên giao diện. Bộ biến tần BT-01 không gửi số đo nên khối số đo của phiếu
+    # PCT-001 hiện công tơ meter-d01 của cùng điểm.
+    - table: work_permits
+      key: [code]
+      rows:
+        - code: PCT-001
+          site_code: D01
+          device_code: BT-01
+          work_content: Thay quạt làm mát bộ biến tần BT-01
+          scope: Bộ biến tần BT-01 và tủ đấu nối phía một chiều của nó; không làm ở tủ hòa lưới
+          work_condition: no_voltage
+          safety_measures: >-
+            Cắt áp tô mát phía xoay chiều và cầu dao phía một chiều của BT-01; tiếp đất đầu ra xoay chiều; treo biển
+            "Cấm đóng điện! Có người đang làm việc" tại hai điểm cắt; rào chắn quanh tủ.
+          hazards: Dãy tấm pin vẫn có điện áp một chiều khi trời sáng
+          work_unit: Tổ kỹ thuật hiện trường số 1
+          issuer_name: Lạc Văn Nguyên
+          allower_name: Đinh Thị Lam Khê
+          leader_name: Vũ Quang Lục
+          members: |-
+            Vũ Quang Lục
+            Hà Minh Thạch
+          planned_from: "2026-12-15"
+          planned_to: "2026-12-15"
+        - code: PCT-002
+          site_code: D03
+          device_code: CT-01
+          work_content: Kiểm tra đấu nối công tơ CT-01
+          scope: Hộp công tơ CT-01 và dây dẫn tới áp tô mát tổng của nhà
+          work_condition: near_live
+          safety_measures: Cắt áp tô mát tổng phía sau công tơ; treo biển cấm đóng điện; dùng găng cách điện.
+          work_unit: Tổ kỹ thuật hiện trường số 2
+          issuer_name: Lạc Văn Nguyên
+          allower_name: Đinh Thị Lam Khê
+          leader_name: Hà Minh Thạch
+          members: |-
+            Hà Minh Thạch
+            Tạ Văn Bến
+          planned_from: "2026-12-18"
+          planned_to: "2026-12-19"

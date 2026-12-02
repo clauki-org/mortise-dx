@@ -5,6 +5,7 @@
 # make app-install áp khi cài gói, bỏ đăng ký khi gỡ. Mọi quyền lọc theo tenant trong token:
 #   user, manager  đọc toàn đơn vị; mọi nhân viên (user) lập, sửa phiếu công việc và đính kèm ảnh, biên bản
 #   tenant_admin   thêm, sửa, xóa khách hàng, điểm lắp đặt, thiết bị; xóa phiếu
+#   manager        cấp phiếu công tác an toàn điện; không ai sửa, xóa phiếu công tác đã cấp
 # Mã và cột nối về bảng cha bằng mã không sửa được: dòng con trỏ về bằng mã, và dữ liệu demo nhận ra dòng đã nạp
 # bằng mã. updated_at do CSDL đặt (platform.row_version_attach), không nằm trong cột ghi được của vai trò nào.
 
@@ -175,6 +176,48 @@
       permission: { columns: *by_kind_columns, filter: *tenant }
     - role: tenant_admin
       permission: { columns: *by_kind_columns, filter: *tenant }
+
+# Phiếu công tác an toàn điện (ADR 0107): người cấp phiếu (manager) lập; tenant_admin thêm được để nạp dữ liệu demo.
+# Không vai trò nào sửa hay xóa: phiếu đã cấp là hồ sơ, các phần sau của phiếu là bước của quy trình work-permit.
+# issued_by lấy từ token. Danh mục đọc view work_permit_list bên dưới.
+- table: { schema: app_field_ops, name: work_permits }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &permit_columns [id, tenant_id, code, site_code, device_code, work_content, scope, work_condition,
+                                  safety_measures, hazards, work_unit, issuer_name, allower_name, leader_name,
+                                  work_lead_name, supervisor_name, members, planned_from, planned_to, issued_by,
+                                  created_at]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *permit_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *permit_columns, filter: *tenant }
+  insert_permissions:
+    - role: manager
+      permission:
+        columns: &permit_input [code, site_code, device_code, work_content, scope, work_condition, safety_measures,
+                                hazards, work_unit, issuer_name, allower_name, leader_name, work_lead_name,
+                                supervisor_name, members, planned_from, planned_to]
+        check: *tenant
+        set: &permit_from_token { tenant_id: X-Hasura-Tenant-Id, issued_by: X-Hasura-User-Id }
+    - role: tenant_admin
+      permission: { columns: *permit_input, check: *tenant, set: *permit_from_token }
+
+# Phiếu công tác kèm tên điểm và thiết bị có số đo tại nơi làm việc, cho danh mục (view, chỉ đọc).
+- table: { schema: app_field_ops, name: work_permit_list }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &permit_list_columns [id, tenant_id, code, site_code, site_name, device_code, work_content, scope,
+                                       work_condition, safety_measures, hazards, work_unit, issuer_name, allower_name,
+                                       leader_name, work_lead_name, supervisor_name, members, planned_from,
+                                       planned_to, issued_by, created_at, reading_device]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *permit_list_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *permit_list_columns, filter: *tenant }
 
 # Chữ nhận dạng của tệp đính kèm (ADR 0092, 0093): quan hệ file_text ở trên là lối duy nhất tới platform.file_texts,
 # nên chữ đi theo quyền đọc dòng nối. Hàm tìm do migration 20261208*_document_file_texts.sql sinh, trả dòng nối.

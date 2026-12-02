@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+
+Thủ tục của một phiếu công tác an toàn điện theo QCVN 25:2025/BCT (ADR 0107). Người cấp phiếu lập phiếu
+(bảng work_permits) rồi bấm "Giao phiếu cho người cho phép" trên chi tiết phiếu (catalog/work-permits.yaml): đó là
+lúc lập hồ sơ này, và người bấm là người lập hồ sơ. Các bước theo Phụ lục A của quy chuẩn:
+
+  allow    Thủ tục cho phép (phần 2; mục 50.3): người cho phép xác nhận biện pháp an toàn đã làm, cho phép vào làm.
+  receive  Tiếp nhận nơi làm việc (phần 3; mục 44.1, 52.3): người chỉ huy trực tiếp ký nhận, phiếu bắt đầu hiệu lực.
+  finish   Kết thúc công tác (phần 6.1; mục 63, 64): người chỉ huy trực tiếp rút người, tháo biện pháp của đơn vị
+           công tác, trả nơi làm việc; phiếu hết hiệu lực.
+  lock     Khóa phiếu (phần 6.2; mục 50.4): người cho phép tiếp nhận lại nơi làm việc và khóa phiếu.
+  review   Kiểm tra hoàn thành phiếu (phần 6; mục 48.3): người cấp phiếu xác nhận.
+
+Người lập hồ sơ không làm được bước cho phép và bước khóa phiếu (category four-eyes, workflow-api chặn). Ai làm bước
+nào là tài khoản đã hoàn thành bước đó; vai trò chỉ giới hạn nhóm người được nhận. Quy chuẩn không quy định cấm kiêm
+nhiệm giữa người cho phép và người chỉ huy trực tiếp, và workflow-api cũng không chặn một người làm hai bước khác nhau.
+
+mortise:seal="true": hồ sơ kết thúc thì workflow-api niêm phong nó (ADR 0053): ý kiến, nút đã bấm, người nhận và thời
+điểm của mỗi bước vào băm. Biến người lập gửi lúc khởi tạo (nội dung phiếu chép từ dòng) không vào băm; nội dung gốc
+nằm ở bảng work_permits, không sửa được.
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:mortise="https://mortise-dx/bpmn"
+             targetNamespace="https://mortise-dx/apps/field-ops">
+  <process id="work-permit" name="Phiếu công tác an toàn điện" isExecutable="true" mortise:seal="true">
+    <startEvent id="issued"/>
+    <sequenceFlow id="toAllow" sourceRef="issued" targetRef="allow"/>
+
+    <userTask id="allow" name="Cho phép làm việc" flowable:candidateGroups="user" flowable:category="four-eyes">
+      <extensionElements>
+        <flowable:formProperty id="allow_note"/>
+        <flowable:formProperty id="allowed"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toAllowDecision" sourceRef="allow" targetRef="allow_decision"/>
+
+    <!-- Nhánh mặc định là không cho phép: thiếu allowed = true thì không ai được vào làm. Người lập không đặt sẵn được
+         allowed lúc khởi tạo vì cổng này đọc nó (ADR 0025). -->
+    <exclusiveGateway id="allow_decision" default="toRefused"/>
+    <sequenceFlow id="toReceive" sourceRef="allow_decision" targetRef="receive">
+      <conditionExpression xsi:type="tFormalExpression">${execution.getVariable("allowed") == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="toRefused" sourceRef="allow_decision" targetRef="refused"/>
+    <endEvent id="refused" name="Không cho phép làm việc"/>
+
+    <userTask id="receive" name="Tiếp nhận nơi làm việc" flowable:candidateGroups="user">
+      <extensionElements>
+        <flowable:formProperty id="receive_note"/>
+        <flowable:formProperty id="received"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toFinish" sourceRef="receive" targetRef="finish"/>
+
+    <userTask id="finish" name="Kết thúc công tác, trả nơi làm việc" flowable:candidateGroups="user">
+      <extensionElements>
+        <flowable:formProperty id="finish_note"/>
+        <flowable:formProperty id="withdrawn"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toLock" sourceRef="finish" targetRef="lock"/>
+
+    <userTask id="lock" name="Khóa phiếu" flowable:candidateGroups="user" flowable:category="four-eyes">
+      <extensionElements>
+        <flowable:formProperty id="lock_note"/>
+        <flowable:formProperty id="locked"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toReview" sourceRef="lock" targetRef="review"/>
+
+    <userTask id="review" name="Kiểm tra hoàn thành phiếu" flowable:candidateGroups="manager">
+      <extensionElements>
+        <flowable:formProperty id="review_note"/>
+        <flowable:formProperty id="reviewed"/>
+      </extensionElements>
+    </userTask>
+    <sequenceFlow id="toClosed" sourceRef="review" targetRef="closed"/>
+    <endEvent id="closed" name="Đã khóa phiếu"/>
+  </process>
+</definitions>
