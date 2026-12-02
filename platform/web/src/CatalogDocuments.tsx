@@ -40,6 +40,7 @@ import {
 import { rolesOf } from "./menu";
 import { Empty, ErrorNotice } from "./States";
 import { useSession } from "./session";
+import { TableScroll } from "./TableScroll";
 
 type Props = { config: DocumentsConfig; recordKey: unknown };
 
@@ -188,34 +189,38 @@ export function CatalogDocuments({ config, recordKey }: Props) {
       )}
       {shown.length > 0 && (
         <Paper withBorder radius="md">
-          <Table verticalSpacing="sm" horizontalSpacing="md">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Tệp</Table.Th>
-                {fields.map((field) => (
-                  <Table.Th key={field.name}>{field.label}</Table.Th>
-                ))}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {shown.map((row, index) => (
-                <Table.Tr key={ids[index]}>
-                  <Table.Td>
-                    <FileCell
-                      info={files[index]?.data}
-                      failed={files[index]?.isError ?? false}
-                      id={ids[index] ?? ""}
-                      text={texts.get(ids[index] ?? "")}
-                      source={config.source}
-                    />
-                  </Table.Td>
+          {/* Mỗi cột gói khai thêm một cột: trên điện thoại bảng rộng hơn màn hình, cuộn ngang trong khung thay vì
+              đẩy cả trang tràn ngang. */}
+          <TableScroll label={config.title} minWidth={200 + fields.length * 140}>
+            <Table verticalSpacing="sm" horizontalSpacing="md">
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Tệp</Table.Th>
                   {fields.map((field) => (
-                    <Table.Td key={field.name}>{display(field, row[field.name])}</Table.Td>
+                    <Table.Th key={field.name}>{field.label}</Table.Th>
                   ))}
                 </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+              </Table.Thead>
+              <Table.Tbody>
+                {shown.map((row, index) => (
+                  <Table.Tr key={ids[index]}>
+                    <Table.Td>
+                      <FileCell
+                        info={files[index]?.data}
+                        failed={files[index]?.isError ?? false}
+                        id={ids[index] ?? ""}
+                        text={texts.get(ids[index] ?? "")}
+                        source={config.source}
+                      />
+                    </Table.Td>
+                    {fields.map((field) => (
+                      <Table.Td key={field.name}>{display(field, row[field.name])}</Table.Td>
+                    ))}
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </TableScroll>
         </Paper>
       )}
       {rows.length > shown.length && (
