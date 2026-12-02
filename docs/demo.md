@@ -5,9 +5,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Kịch bản demo 15 phút
 
-Kịch bản đi theo bốn không gian năng lực của Tầng 2 trong đề ([H] Con người số, [P] Quy trình số, [D] Dữ liệu số, [I]
-Trí tuệ số) và bốn nguyên lý (tách dữ liệu theo vòng đời, hội tụ IT/OT, quản trị dữ liệu, zero-trust gắn GitOps), đúng
-thứ tự của bảng "Đề yêu cầu và bằng chứng" trong [README](../README.md#đề-yêu-cầu-và-bằng-chứng). Mỗi bước ghi: ai đăng
+Kịch bản đi theo bốn không gian năng lực [H] [P] [D] [I] và bốn nguyên lý của Tầng 2, đúng thứ tự của bảng "Đề yêu
+cầu và bằng chứng" trong [README](../README.md#đề-yêu-cầu-và-bằng-chứng). Bốn không gian là Con người số, Quy trình số,
+Dữ liệu số, Trí tuệ số. Bốn nguyên lý là tách dữ liệu theo vòng đời, hội tụ IT/OT, quản trị dữ liệu, zero-trust gắn
+GitOps. Mỗi bước ghi: ai đăng
 nhập, bấm gì, người xem cần thấy gì, bài kiểm tự động đi đúng bước đó, và "Nếu hỏng" để đi tiếp mà không sửa lỗi trước
 người xem. Tên bài `*.spec.ts` ở `platform/web/e2e/`, chạy bằng `make e2e`. Màn hình thêm cho lúc còn thời gian nằm ở
 mục cuối.
@@ -166,11 +167,8 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
     - Nếu hỏng: ở terminal của checkout chính quyền chạy `make simulate ARGS="--set xa-a/archive-01:humidity=78"`.
 17. **Hai nguyên lý còn lại**, nói bằng bảng của README: tách dữ liệu theo vòng đời (kho lạnh Parquet có kiểm băm, ghi rõ
     lịch chạy mỗi đêm chưa chạy trên lõi thật); quản trị dữ liệu (bước 9 tới 11).
-18. **Định hướng phát triển**, theo [roadmap.md](roadmap.md): két sắt quản lý khóa và bí mật (hiện là `.env` do
-    `make env` sinh); chữ ký số, PKI, HSM (hiện niêm phong bằng băm); chốt số liệu thống kê theo kỳ; xuất báo cáo ra
-    Word và trộn dữ liệu; tự động hóa ngầm và API nạp theo lô; trục sự kiện; tường lửa ứng dụng web tại cổng; đa ngôn
-    ngữ; thanh toán, hóa đơn điện tử, nhân sự; cổng dịch vụ dữ liệu và bảng tổng hợp do gói khai; chạy trên
-    Kubernetes. Mỗi dòng ghi phần đã có hôm nay và hướng làm.
+18. **Định hướng phát triển**: mở [roadmap.md](roadmap.md), chọn hai, ba dòng gần đề nhất. Mỗi dòng ghi phần đã có
+    hôm nay và hướng làm.
     - Nếu hỏng: mở `docs/roadmap.md` trên trang repo.
 
 ## Nếu còn thời gian
@@ -194,7 +192,7 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
 
 ## Sau buổi demo
 
-Cửa sổ C (`admin.tinh`): ở "Cơ sở nhà, đất", bấm "Chỉnh sửa", "Về mặc định", "Lưu"; ở nhóm "Trường tùy chỉnh", bấm
+Cửa sổ C: đăng xuất, đăng nhập lại `admin.tinh`; ở "Cơ sở nhà, đất", bấm "Chỉnh sửa", "Về mặc định", "Lưu"; ở nhóm "Trường tùy chỉnh", bấm
 "Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Ở "Đăng nhập", chọn lại "OTP chỉ cho người duyệt (mặc
 định)" cho Xã Thanh Đông rồi áp dụng; không trả lại thì `user.a` gặp trang cài OTP ở lần đăng nhập sau. Cửa sổ D: kiểm
 mọi gói trên "Ứng dụng" đang bật.
