@@ -539,8 +539,8 @@ curl -fsS -X PUT http://localhost:9080/v1/workflow/notification-settings -H "Aut
 
 ## Thiết lập lần đầu: `/v1/setup`
 
-Chỉ bản cài theo mẫu `trong` đang chờ thiết lập nhận các đường này; không cần token, nhưng đòi mã thiết lập dùng một
-lần mà `make install PRESET=trong` hay `make setup-code` in ra ([ADR 0109](adr/0109-first-run-setup.md)). Trang
+Chỉ bản cài theo mẫu `blank` đang chờ thiết lập nhận các đường này; không cần token, nhưng đòi mã thiết lập dùng một
+lần mà `make install PRESET=blank` hay `make setup-code` in ra ([ADR 0109](adr/0109-first-run-setup.md)). Trang
 `/setup` của giao diện gọi chúng. Cổng giới hạn 30 lần mỗi phút theo địa chỉ.
 
 ```bash

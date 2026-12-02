@@ -28,7 +28,7 @@ Ràng buộc:
 
 ## Quyết định
 
-**Mẫu cài `trong`.** `presets/trong/preset.yaml` có một tenant gốc mã `org` không tài khoản, không dữ liệu demo, cài
+**Mẫu cài `blank`.** `presets/blank/preset.yaml` có một tenant gốc mã `org` không tài khoản, không dữ liệu demo, cài
 đúng sáu gói đã kiểm trên một tenant gốc như mẫu `dien-mat-troi` (`supplies-commune`, `field-ops`, `tasks`,
 `bulletin`, `drive`, `correspondence`), cả sáu ở trạng thái tắt bằng khóa `apps` đã có
 ([ADR 0075](0075-preset-carries-org-ui-config.md)). Thương hiệu là bản trung tính "Bản cài mới". Hợp đồng
@@ -42,7 +42,7 @@ bản cài đã có không mở gì khi nâng cấp. Dòng đã xong không sử
 `make setup-code` không mở lại `/setup`. Bảng gắn nhật ký thay đổi ([ADR 0009](0009-tamper-evident-audit-log.md)): cấp mã, mỗi lần
 sai, lần xong đều có dòng.
 
-**Mã dùng một lần.** `scripts/setup-code.sh` (bộ cài gọi ở bước cuối của `make install PRESET=trong`; `make
+**Mã dùng một lần.** `scripts/setup-code.sh` (bộ cài gọi ở bước cuối của `make install PRESET=blank`; `make
 setup-code` cấp lại) sinh 20 ký tự từ 31 chữ, số dễ đọc (khoảng 99 bit), in mã và địa chỉ `/setup` ra terminal, chỉ
 ghi băm vào CSDL. Mặc định hết hạn sau 24 giờ và khóa sau 10 lần sai (`SETUP_CODE_HOURS`, `SETUP_CODE_ATTEMPTS`). Cấp
 lại thì mã cũ hết dùng được và số lần sai về 0.

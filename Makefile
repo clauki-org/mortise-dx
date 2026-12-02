@@ -41,7 +41,7 @@ logs: ## Theo dõi log
 install: ## Dựng bản cài theo mẫu presets/<mẫu>: env, up, seed, cài gói, dữ liệu demo, thương hiệu: make install PRESET=<mẫu> [CONFIRM=yes]
 	@CONFIRM="$(CONFIRM)" scripts/install.sh "$(PRESET)"
 
-# Mã thiết lập mới cho trang /setup của bản cài chờ thiết lập (mẫu `trong`, ADR 0109), khi mã cũ hết hạn, bị khóa vì
+# Mã thiết lập mới cho trang /setup của bản cài chờ thiết lập (mẫu `blank`, ADR 0109), khi mã cũ hết hạn, bị khóa vì
 # nhập sai quá lượt hay bị mất; mã cũ hết dùng được.
 setup-code: ## Cấp lại mã thiết lập dùng một lần cho trang /setup (bản cài theo mẫu trong, chưa thiết lập xong)
 	@scripts/setup-code.sh

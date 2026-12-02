@@ -2,12 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Mẫu cài trắng cho một org mới (ADR 0109): một tenant gốc `org` không tài khoản, không dữ liệu demo, sáu gói đã kiểm
-# trên một tenant gốc (như mẫu dien-mat-troi) cài sẵn ở trạng thái tắt. `make install PRESET=trong` in địa chỉ /setup
+# trên một tenant gốc (như mẫu dien-mat-troi) cài sẵn ở trạng thái tắt. `make install PRESET=blank` in địa chỉ /setup
 # và một mã thiết lập dùng một lần; trang đó đặt tên org, bật gói đã chọn và tạo tài khoản quản trị đầu tiên. Thương
 # hiệu ở brand/ là thương hiệu trung tính đến khi org tự đặt. Tài khoản demo của lõi vẫn được tạo vì `make smoke` đăng
 # nhập bằng chúng; bản cài thật đặt MORTISE_DEMO_ACCOUNTS=off trong .env trước khi cài (README).
 
-name: trong
+name: blank
 title: Bản cài mới (chờ thiết lập trên /setup)
 branding: brand
 sample_menu: false

@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
-- Bổ sung bởi: [ADR 0109](0109-first-run-setup.md) (mẫu cài trắng `trong`, thiết lập lần đầu trên /setup)
+- Bổ sung bởi: [ADR 0109](0109-first-run-setup.md) (mẫu cài trắng `blank`, thiết lập lần đầu trên /setup)
 
 ## Bối cảnh
 

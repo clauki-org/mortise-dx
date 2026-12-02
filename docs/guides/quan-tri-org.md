@@ -27,7 +27,7 @@ Ai thấy mục nào trong nhóm "Chung" của menu bên:
 
 ## Thiết lập bản cài trắng
 
-Bản cài dựng bằng `make install PRESET=trong` chưa có tài khoản nào. Người vận hành nhận từ lệnh cài địa chỉ `/setup`
+Bản cài dựng bằng `make install PRESET=blank` chưa có tài khoản nào. Người vận hành nhận từ lệnh cài địa chỉ `/setup`
 và một mã thiết lập dùng một lần ([ADR 0109](../adr/0109-first-run-setup.md)):
 
 1. Mở `/setup`, nhập mã (gõ có gạch hay không, chữ thường hay hoa đều được), bấm "Tiếp tục". Mã sai thì trang báo còn

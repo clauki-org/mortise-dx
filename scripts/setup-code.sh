@@ -32,7 +32,7 @@ if [[ -z "$root" ]]; then
     if [[ "$state" == "done" ]]; then
       echo "Bản cài đã thiết lập xong; trang /setup đã khóa, không cấp mã mới."
     else
-      echo "Bản cài này không có bước thiết lập: chỉ mẫu có setup: true (make install PRESET=trong) mới có." >&2
+      echo "Bản cài này không có bước thiết lập: chỉ mẫu có setup: true (make install PRESET=blank) mới có." >&2
     fi
     exit 1
   fi

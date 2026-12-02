@@ -130,7 +130,7 @@ việc.
 | Cách đăng nhập của từng đơn vị: OTP cho mọi người hay chỉ người duyệt, Passkey (trang "Đăng nhập") | `protected_data` trong `app.yaml`: gói giữ dữ liệu cần bảo vệ | |
 | Vai trò nhận từng bước ở đơn vị con, trong các vai trò gói cho chọn (trang "Phân cấp thẩm quyền", quản trị tenant cha) | `choices` của bảng phân cấp: vai trò được chọn ở từng dòng | |
 | Tài khoản của đơn vị: tạo, vai trò, khóa, mật khẩu tạm (trang "Người dùng", mọi quản trị đơn vị) | | Đồng bộ lại danh bạ sau khi sửa trên Keycloak: `make users-sync` |
-| Tên org, gói bật và quản trị đầu tiên của bản cài trắng (trang `/setup`, một lần, cần mã thiết lập) | | Mã thiết lập cho `/setup`: `make install PRESET=trong` in mã, `make setup-code` cấp lại |
+| Tên org, gói bật và quản trị đầu tiên của bản cài trắng (trang `/setup`, một lần, cần mã thiết lập) | | Mã thiết lập cho `/setup`: `make install PRESET=blank` in mã, `make setup-code` cấp lại |
 
 Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile, ví dụ `supplies-commune`, `field-ops`, `tasks`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu
@@ -243,7 +243,7 @@ phòng `tasks`, `bulletin`, `drive` và gói Công văn `correspondence`; danh s
 khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi` trên máy trắng, xuất lại cấu hình và đòi
 `git diff` rỗng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.
 
-Bản cài trắng cho một org mới, không viết `preset.yaml`: `make install PRESET=trong` dựng tenant gốc `org` không tài
+Bản cài trắng cho một org mới, không viết `preset.yaml`: `make install PRESET=blank` dựng tenant gốc `org` không tài
 khoản, cài sáu gói của mẫu `dien-mat-troi` ở trạng thái tắt, rồi in địa chỉ `/setup` và một mã thiết lập dùng một lần
 (hết hạn sau 24 giờ, khóa sau 10 lần nhập sai; đổi bằng `SETUP_CODE_HOURS`, `SETUP_CODE_ATTEMPTS`). Trên `/setup`, không
 cần đăng nhập: nhập mã, đặt tên org, chọn gói để bật, tạo tài khoản quản trị org đầu tiên (mật khẩu tạm, đổi ở lần
@@ -251,7 +251,7 @@ cần đăng nhập: nhập mã, đặt tên org, chọn gói để bật, tạo
 lõi vẫn có vì `make smoke` cần; bản cài thật đặt `MORTISE_DEMO_ACCOUNTS=off` trong `.env` trước khi cài (hay rồi chạy
 `make seed`) để khóa chúng và bỏ client kiểm thử `mortise-test`, khi đó `make smoke` không chạy được
 ([ADR 0109](docs/adr/0109-first-run-setup.md)). Thương hiệu của bản cài trắng là bản trung tính trong
-`presets/trong/brand/`. Mẫu này chưa chạy trong CI: bài `setup.spec.ts` đi hết trang thiết lập trên bản cài trắng đã viết, chưa chạy trên
+`presets/blank/brand/`. Mẫu này chưa chạy trong CI: bài `setup.spec.ts` đi hết trang thiết lập trên bản cài trắng đã viết, chưa chạy trên
 máy trắng nào.
 
 Nâng cấp một bản cài đã dựng bằng mẫu: kéo code mới rồi chạy lại `make install PRESET=<mẫu>`. Lệnh chạy migration của

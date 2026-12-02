@@ -3,7 +3,7 @@
 //
 // Trang thiết lập lần đầu /setup trên trình duyệt (ADR 0109). Mọi bản cài: /setup mở mà không chuyển sang đăng nhập,
 // bản cài không chờ thiết lập hay đã xong thì trang báo đóng; /v1/graphql không token vẫn 401. Bản cài đang chờ thiết
-// lập (`make install PRESET=trong`, chạy riêng bài này: `npx playwright test setup.spec.ts` qua `make e2e`): lấy mã mới
+// lập (`make install PRESET=blank`, chạy riêng bài này: `npx playwright test setup.spec.ts` qua `make e2e`): lấy mã mới
 // bằng scripts/setup-code.sh như người vận hành, nhập sai một lần (báo số lượt còn), nhập đúng, đặt tên org, chọn ba
 // gói, tạo quản trị; cùng lúc gửi một lần hoàn tất khác qua API, chỉ một lần thành công. Người thắng đăng nhập bằng
 // mật khẩu tạm, đặt mật khẩu mới, thấy đúng ba gói; /setup khóa hẳn. Bài làm bản cài khóa vĩnh viễn nên chỉ chạy được
@@ -45,7 +45,7 @@ test("bản cài trắng: thiết lập trên /setup, quản trị đầu tiên 
 }) => {
   test.skip(
     (await request.get("/v1/setup")).status() !== 200,
-    "bản cài không chờ thiết lập (cần make install PRESET=trong)",
+    "bản cài không chờ thiết lập (cần make install PRESET=blank)",
   );
   const code = freshCode();
 

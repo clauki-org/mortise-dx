@@ -1,7 +1,7 @@
 -- SPDX-FileCopyrightText: 2026 Mortise DX contributors
 -- SPDX-License-Identifier: Apache-2.0
 --
--- Trạng thái thiết lập lần đầu của bản cài (ADR 0109). Bản cài theo mẫu có `setup: true` (presets/trong) mở trang
+-- Trạng thái thiết lập lần đầu của bản cài (ADR 0109). Bản cài theo mẫu có `setup: true` (presets/blank) mở trang
 -- /setup: scripts/setup-code.sh ghi một dòng với băm SHA-256 của mã thiết lập dùng một lần, hạn dùng và số lần nhập sai
 -- tối đa; workflow-api (core/workflow-api/app/setup_routes.py) gọi các hàm dưới đây để kiểm mã và hoàn tất. Không có
 -- dòng là bản cài không có bước thiết lập: mọi lời gọi bị từ chối, nên migration này không mở gì trên bản cài đã có.

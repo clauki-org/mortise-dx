@@ -187,7 +187,7 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
 - **Người dùng, giám sát trợ lý** (đăng nhập `admin.a` ở B): "Người dùng" tạo tài khoản với mật khẩu tạm hiện một lần
   (`users.spec.ts`); "Giám sát trợ lý" có lượt bị từ chối ở bước 12 với lý do "Ngoài phạm vi tài khoản"
   (`assistant-runs.spec.ts`).
-- **Dựng doanh nghiệp mới** (máy trắng riêng, chuẩn bị trước): `make install PRESET=trong` in địa chỉ `/setup` và mã
+- **Dựng doanh nghiệp mới** (máy trắng riêng, chuẩn bị trước): `make install PRESET=blank` in địa chỉ `/setup` và mã
   thiết lập. Mở `/setup`, nhập mã, đặt tên "Công ty Điện lạnh Bắc Hà", chọn "Kho", "Vận hành hiện trường", "Công
   văn", tạo `admin.bacha`, bấm "Hoàn tất"; đăng nhập bằng mật khẩu tạm, đặt mật khẩu mới, thấy đúng ba gói. Mở lại
   `/setup` thì trang báo đã khóa. Mỗi bản cài trắng chỉ thiết lập được một lần (`setup.spec.ts`).
