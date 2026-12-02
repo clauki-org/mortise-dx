@@ -98,7 +98,7 @@ function Aggregates({ catalog }: { catalog: Catalog }) {
           <AggregateTable info={info} rows={found.data.rows} withUnit={scope === "children"} />
           <Text size="sm" c="gray.7">
             Dựng lúc {found.data.files.map((file) => `${formatDateTime(file.built_at)} (${file.tenant})`).join(", ")},
-            từ dữ liệu trong kho lạnh và CSDL tới lần dựng đó.
+            từ dữ liệu trong kho lạnh và cơ sở dữ liệu tới lần dựng đó.
           </Text>
         </>
       )}
@@ -169,7 +169,7 @@ export function LakePage() {
     <Stack gap="xl">
       <PageHeader
         title="Kho dữ liệu"
-        description="Số tổng hợp theo ngày, theo tháng dựng từ kho lạnh và CSDL, kể cả tháng đã chuyển sang kho lạnh. Đọc từ tệp đã lưu trữ, không đụng CSDL đang chạy."
+        description="Số tổng hợp theo ngày, theo tháng dựng từ kho lạnh và cơ sở dữ liệu, kể cả tháng đã chuyển sang kho lạnh. Đọc từ tệp đã lưu trữ, không đụng cơ sở dữ liệu đang chạy."
       />
       {catalog.error && <ErrorNotice title="Không đọc được kho dữ liệu" error={catalog.error} />}
       {!catalog.data && !catalog.error && <Loading what="kho dữ liệu" />}

@@ -48,7 +48,7 @@ function otpRules(facts: AdviceFacts): Rule[] {
   if (facts.protectedApps.length > 0) {
     rules.push({
       id: "protected-data",
-      reason: `Đang bật ứng dụng giữ dữ liệu cần bảo vệ (${facts.protectedApps.join(", ")}); tài khoản nào có vai trò của ứng dụng đó, ở đơn vị nào, cũng đọc, sửa được dữ liệu đó.`,
+      reason: `Đang bật ứng dụng giữ dữ liệu cần bảo vệ (${facts.protectedApps.join(", ")}); tài khoản nào có vai trò của ứng dụng đó cũng đọc, sửa được dữ liệu đó.`,
       tradeoff: OTP_TRADEOFF,
       suggests: { otp: "all" },
     });

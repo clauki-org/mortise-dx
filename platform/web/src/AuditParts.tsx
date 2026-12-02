@@ -30,8 +30,8 @@ export function VerifyChain() {
       {check.error && <ErrorNotice title="Không kiểm được chuỗi băm" error={check.error} />}
       {result?.intact && (
         <Alert color="green" title={`Nguyên vẹn, ${formatNumber(result.rows)} dòng`} role="status">
-          Chuỗi băm khớp lúc {formatDateTime(result.checked_at)}. Số dòng là các dòng của đơn vị còn trong CSDL; dòng đã
-          chuyển sang kho lạnh do bộ phận kỹ thuật kiểm.
+          Chuỗi băm khớp lúc {formatDateTime(result.checked_at)}. Số dòng là các dòng của đơn vị còn trong cơ sở dữ
+          liệu; dòng đã chuyển sang kho lạnh do bộ phận kỹ thuật kiểm.
         </Alert>
       )}
       {result && !result.intact && result.first && (

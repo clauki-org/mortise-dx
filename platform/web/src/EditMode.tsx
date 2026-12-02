@@ -95,7 +95,7 @@ export function EditPanel({ entry, items, saved, draft, setDraft, refusals, busy
         {/* Chỉ lỗi của hàm kiểm: phần chỉnh bị bỏ qua (thứ tự của phần tử đang ẩn chẳng hạn) không làm trang về bản gốc. */}
         {problems.length > 0 && (
           <Alert color="yellow" title="Các thay đổi này chưa dùng được">
-            {problems.join("; ")}. Lưu thì trang vẫn hiện theo cấu hình gốc cho tới khi sửa lại.
+            Lưu thì trang vẫn hiện theo cấu hình gốc cho tới khi sửa lại. Chi tiết: {problems.join("; ")}.
           </Alert>
         )}
         <Stack gap={4}>

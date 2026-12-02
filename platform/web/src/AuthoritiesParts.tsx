@@ -54,7 +54,7 @@ function RuleRow({ row, busy, onChange }: RowProps) {
           onChange={(event) => setRole(event.currentTarget.value)}
           data={options.map((value) => ({ value, label: roleLabel(value, row.scope) }))}
           disabled={busy || fixed}
-          description={fixed ? "Gói chưa khai vai trò được chọn" : undefined}
+          description={fixed ? "Ứng dụng chưa khai vai trò được chọn" : undefined}
         />
       </Table.Td>
       <Table.Td>

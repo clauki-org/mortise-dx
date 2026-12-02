@@ -156,16 +156,16 @@ export function fillText(
 
 /** Dòng của một nguồn, hoặc lời báo vì sao nguồn không dùng được cho mẫu. */
 function sourceRows(source: ReportSource, result: SourceResult | undefined): Row[] | string {
-  if (!result) return `Chưa đọc được nguồn "${source.id}".`;
+  if (!result) return `Chưa đọc được số liệu của báo cáo. Tải lại trang rồi thử lại. Chi tiết: nguồn "${source.id}".`;
   if ("error" in result) return result.error;
   if (source.rows === "one" && result.rows.length !== 1) {
     return result.rows.length === 0
-      ? `Nguồn "${source.id}" không có dòng nào cho đơn vị của bạn, nên không có số để điền.`
-      : `Nguồn "${source.id}" trả nhiều hơn một dòng; mẫu cần đúng một dòng. Báo bộ phận kỹ thuật sửa mẫu báo cáo.`;
+      ? `Chưa có số liệu của đơn vị bạn để điền vào báo cáo. Nhập số liệu trước; đã nhập mà vẫn báo thì báo bộ phận kỹ thuật. Chi tiết: nguồn "${source.id}" không có dòng nào.`
+      : `Mẫu báo cáo cần đúng một dòng số liệu mà nhận được nhiều dòng. Báo bộ phận kỹ thuật sửa mẫu báo cáo. Chi tiết: nguồn "${source.id}".`;
   }
   const limit = source.limit ?? DEFAULT_LIMIT;
   if (source.rows === "many" && result.rows.length > limit) {
-    return `Bảng trong báo cáo chỉ hiện ${limit} dòng đầu nên thiếu dòng. Báo bộ phận kỹ thuật tăng số dòng của mẫu báo cáo. Chi tiết: nguồn "${source.id}", limit ${limit}.`;
+    return `Số liệu có hơn ${limit} dòng nên chưa lập được báo cáo đủ dòng. Báo bộ phận kỹ thuật tăng số dòng của mẫu báo cáo. Chi tiết: nguồn "${source.id}", limit ${limit}.`;
   }
   return result.rows;
 }

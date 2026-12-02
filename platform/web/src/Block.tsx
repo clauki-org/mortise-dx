@@ -45,7 +45,7 @@ function BlockBody({ entry, variant }: { entry: MenuItem; variant?: string }) {
   if (!render) {
     return (
       <Alert color="yellow" title="Chưa mở được khối này">
-        Giao diện chưa có thành phần "{entry.component}" cho khối trên trang.
+        Giao diện chưa hỗ trợ loại khối này. Báo bộ phận kỹ thuật. Chi tiết: thành phần "{entry.component}".
       </Alert>
     );
   }

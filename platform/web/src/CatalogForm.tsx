@@ -221,7 +221,7 @@ function UpdateBody(props: BodyProps & { target: Extract<Target, { kind: "update
     return (
       <Alert color="yellow" title="Không sửa được dòng này">
         Tài khoản không đọc được dòng này với vai trò {roleLabel(formRole(form))}: dòng đã bị xóa, hoặc bạn không còn
-        quyền sửa.
+        quyền sửa. Tải lại danh sách để kiểm; cần quyền thì báo quản trị đơn vị.
       </Alert>
     );
   }

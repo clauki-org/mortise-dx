@@ -156,7 +156,9 @@ describe("điền mẫu", () => {
   it("nguồn thiếu hẳn trong kết quả thì không ra văn bản", () => {
     const filled = fillReport(CONFIG, { items: RESULTS.items }, INPUTS);
     expect(filled.report).toBeUndefined();
-    expect(filled.problems).toEqual(['Chưa đọc được nguồn "summary".']);
+    expect(filled.problems).toEqual([
+      'Chưa đọc được số liệu của báo cáo. Tải lại trang rồi thử lại. Chi tiết: nguồn "summary".',
+    ]);
   });
 
   it("nguồn một dòng không có dòng nào thì không ra văn bản", () => {

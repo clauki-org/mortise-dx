@@ -46,7 +46,7 @@ export function FormDesigner({ app, item }: { app: string; item: string }) {
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình biểu mẫu của ứng dụng sai">
-        {problems.join("; ")}. Báo bộ phận kỹ thuật sửa trước khi thiết kế.
+        Báo bộ phận kỹ thuật sửa trước khi thiết kế. Chi tiết: {problems.join("; ")}.
       </Alert>
     );
   }

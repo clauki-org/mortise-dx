@@ -140,7 +140,7 @@ export function Catalog({ config, basePath, app, item }: Props) {
   if (!steps) {
     return (
       <Alert color="yellow" title="Không có trang này">
-        Đường dẫn không khớp với cấu hình của danh mục.
+        Đường dẫn không khớp với cấu hình của danh mục. Mở lại danh mục từ menu.
       </Alert>
     );
   }

@@ -162,7 +162,7 @@ export function Cases({ config, basePath, app }: Props) {
     <Stack>
       <PageHeader title={config.title} description={config.description} />
       <Alert color="yellow" title="Không có trang này">
-        Đường dẫn không khớp với trang theo dõi hồ sơ.
+        Đường dẫn không khớp với trang theo dõi hồ sơ. Mở lại trang từ menu.
       </Alert>
     </Stack>
   );

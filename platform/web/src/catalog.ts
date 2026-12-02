@@ -309,7 +309,7 @@ export function configProblems(config: CatalogNode): string[] {
 
 /** Câu báo lỗi cấu hình cho người dùng: họ không sửa được, nên câu nói rõ phải báo ai. */
 export const problemText = (problems: string[]) =>
-  `${problems.join("; ")}. Báo bộ phận kỹ thuật sửa cấu hình của ứng dụng.`;
+  `Danh mục này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết: ${problems.join("; ")}.`;
 
 /** Một chặng trên đường từ đối tượng ngoài cùng tới dòng đang xem. */
 export type Step = {

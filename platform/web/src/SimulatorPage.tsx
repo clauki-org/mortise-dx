@@ -223,7 +223,10 @@ export function SimulatorPage() {
       {note}
       {found.isPending && <Loading what="thiết bị giả lập" />}
       {off && (
-        <Empty title="Bản cài này không bật bộ giả lập thiết bị" hint="Người vận hành bật bằng SIMULATOR_CONTROL=on." />
+        <Empty
+          title="Bản cài này không bật bộ giả lập thiết bị"
+          hint="Báo bộ phận kỹ thuật nếu cần bật. Chi tiết: SIMULATOR_CONTROL=on."
+        />
       )}
       {found.error && !off && <ErrorNotice title="Không đọc được bộ giả lập" error={found.error} />}
       {found.data && <Devices snapshot={found.data} />}
