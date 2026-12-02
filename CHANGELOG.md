@@ -34,6 +34,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Chữ trên giao diện: gói hiện là "ứng dụng" ở mọi màn hình, quản trị org là "quản trị đơn vị gốc", không còn chữ
   "org"; thông báo lỗi chỉ nhắc hai nơi cần báo ("quản trị đơn vị" cho việc trên giao diện, "bộ phận kỹ thuật" cho
   việc trên máy chủ); lệnh `make`, tên dịch vụ bỏ khỏi câu, mã quy trình dồn về phần "Chi tiết".
+- Tên nhóm trên thanh bên không còn bị cắt chữ đầu (thanh bên chỉ cuộn dọc). Biểu mẫu có phần hay hai trường một
+  dòng rộng theo khung nội dung tới 1040px, cả trong hộp thoại của danh mục; biểu mẫu của bước quy trình nhận
+  `"ui:width": "half"`. Hai trường chia đôi theo bề rộng của biểu mẫu, một cột trên điện thoại.
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).

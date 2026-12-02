@@ -21,7 +21,7 @@ import {
 } from "./customFields";
 import { ReadableError } from "./errorText";
 import { FormFields } from "./FormFields";
-import { type FormConfig, formRole, payloadOf, type Values } from "./formConfig";
+import { type FormConfig, formMaxWidth, formRole, payloadOf, type Values } from "./formConfig";
 import { insertError, insertMutation } from "./formInsert";
 import {
   CONFLICT,
@@ -279,7 +279,8 @@ export function CatalogForm({ label, form, target, onSaved, primary = false }: P
         opened={open}
         onClose={() => setOpen(false)}
         title={form.title}
-        size="lg"
+        // Cùng bề rộng với trang biểu mẫu (formMaxWidth): biểu mẫu có hai trường một dòng không bị ép về một cột hẹp.
+        size={formMaxWidth(form)}
         closeButtonProps={{ "aria-label": "Đóng biểu mẫu" }}
       >
         {form.description && (

@@ -24,19 +24,25 @@ import { type FormContext, SourceChoice } from "./SourceChoice";
 
 // Ô nhập của Mantine đã tự hiện lỗi dưới ô; danh sách lỗi riêng của rjsf dưới mỗi trường sẽ lặp lại cùng lỗi đó.
 const NoFieldErrorList = () => null;
-const TEMPLATES = { FieldErrorTemplate: NoFieldErrorList };
+export const TEMPLATES = { FieldErrorTemplate: NoFieldErrorList };
+
+// Bề rộng của phần chứa dòng (khung phần hay biểu mẫu) từ đó hai trường mới chia đôi: mỗi ô còn khoảng 170px, đủ cho
+// nhãn ngắn và ô ngày. Máy tính bảng dọc chia đôi, điện thoại 390px xếp chồng. Đo theo phần chứa (container query),
+// không theo màn hình: cùng một biểu mẫu nằm ở trang riêng, trong hộp thoại hay ở cột hẹp của màn hình xử lý việc; đo
+// theo màn hình thì cột hẹp cũng chia đôi và ô bị ép còn quá nhỏ.
+const TWO_COLUMNS_FROM = "360px";
 
 /**
  * Phần và dòng của biểu mẫu (formLayout trong formConfig.ts): phần có tên là một khung có tiêu đề, dòng hai trường
- * chia đôi trên màn hình rộng và xếp chồng trên điện thoại. Chỉ dùng khi cấu hình có phần hay nửa dòng; biểu mẫu khác
- * giữ đúng cách vẽ một cột của rjsf.
+ * chia đôi khi biểu mẫu đủ rộng và xếp chồng trên điện thoại. Chỉ dùng khi cấu hình có phần hay nửa dòng; biểu mẫu
+ * khác giữ đúng cách vẽ một cột của rjsf. Biểu mẫu của bước quy trình (TaskScreen.tsx) dùng chung template này.
  */
 function LayoutTemplate({ properties, uiSchema }: ObjectFieldTemplateProps) {
   const layout = (uiSchema?.["ui:options"]?.layout ?? []) as LayoutSection[];
   const content = new Map(properties.filter((p) => !p.hidden).map((p) => [p.name, p.content]));
   const rows = (section: LayoutSection) =>
     section.rows.map((row) => (
-      <SimpleGrid key={row.join(" ")} cols={{ base: 1, sm: row.length }}>
+      <SimpleGrid key={row.join(" ")} type="container" cols={{ base: 1, [TWO_COLUMNS_FROM]: row.length }}>
         {row.map((name) => (
           <Box key={name}>{content.get(name)}</Box>
         ))}
@@ -60,7 +66,7 @@ function LayoutTemplate({ properties, uiSchema }: ObjectFieldTemplateProps) {
     </Stack>
   );
 }
-const LAYOUT_TEMPLATES = { ...TEMPLATES, ObjectFieldTemplate: LayoutTemplate };
+export const LAYOUT_TEMPLATES = { ...TEMPLATES, ObjectFieldTemplate: LayoutTemplate };
 const WIDGETS = { sourceChoice: SourceChoice, vnDateTime: DateTimeField };
 
 // Ô đánh dấu bắt buộc mang luật const: true; thông điệp chung "Giá trị không đúng" không nói phải làm gì.

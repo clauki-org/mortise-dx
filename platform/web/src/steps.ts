@@ -8,7 +8,7 @@
 import { useMemo } from "react";
 import { useQuery } from "urql";
 import { formatNumber } from "./format";
-import type { Source, Values } from "./formConfig";
+import type { LayoutSection, Source, Values } from "./formConfig";
 import type { StepConfig, Task } from "./workflow";
 
 const STEPS = "query { platform_workflow_steps { process step config } }";
@@ -82,6 +82,17 @@ export const CASE_FIELD = "@case";
 export function stepUi(step: StepConfig): Record<string, unknown> {
   const ui: Record<string, unknown> = { ...(step.ui ?? {}) };
   const properties = (step.form?.properties ?? {}) as Record<string, { description?: unknown }>;
+  // rjsf gom mọi khóa "ui:" của trường vào options và giao diện Mantine đặt chúng thành thuộc tính của ô nhập: để lại
+  // "ui:width" thì ô nhận width="half". Bố cục đã đọc nó (stepLayout), nên bỏ khỏi uiSchema của từng trường.
+  for (const name of Object.keys(properties)) {
+    const field = ui[name];
+    if (isRecord(field) && WIDTH in field) {
+      const { [WIDTH]: _width, ...rest } = field;
+      ui[name] = rest;
+    }
+  }
+  const layout = stepLayout(step);
+  if (layout) ui["ui:options"] = { ...(isRecord(ui["ui:options"]) ? ui["ui:options"] : {}), layout };
   for (const [name, source] of Object.entries(step.sources ?? {})) {
     if (!(name in properties)) continue;
     const query: Source = {
@@ -105,6 +116,33 @@ export function stepUi(step: StepConfig): Record<string, unknown> {
     };
   }
   return ui;
+}
+
+const WIDTH = "ui:width";
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Dòng của biểu mẫu bước, cùng quy ước với biểu mẫu của gói (formLayout): hai trường liền nhau cùng khai
+ * `"ui:width": "half"` trong ui của bước đứng chung một dòng khi biểu mẫu đủ rộng. Không trường nào khai, hay bước tự
+ * đặt "ui:order", thì trả null và biểu mẫu giữ cách vẽ một cột của rjsf: thứ tự trong bố cục là thứ tự của schema.
+ */
+export function stepLayout(step: StepConfig): LayoutSection[] | null {
+  const ui = step.ui ?? {};
+  if ("ui:order" in ui) return null;
+  const names = Object.keys((step.form?.properties ?? {}) as Record<string, unknown>);
+  const half = (name: string) => {
+    const field = ui[name];
+    return isRecord(field) && field[WIDTH] === "half";
+  };
+  if (!names.some(half)) return null;
+  const rows: string[][] = [];
+  for (const name of names) {
+    const row = rows.at(-1);
+    if (row?.length === 1 && half(name) && half(row[0] as string)) row.push(name);
+    else rows.push([name]);
+  }
+  return [{ rows }];
 }
 
 /** Giá trị formContext cho SourceChoice: mã hồ sơ của việc ở khóa CASE_FIELD. */

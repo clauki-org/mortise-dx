@@ -20,8 +20,10 @@ capabilities:
   - datetime là ô chọn ngày trên lịch kèm giờ, phút, hiện và nhập theo giờ Việt Nam; giá trị gửi đi là mốc ISO 8601 có
     độ lệch +07:00, dùng cho cột timestamptz (ADR 0110).
   - help của trường hiện thành một dòng gợi ý dưới nhãn, gắn vào ô nhập bằng aria-describedby, ở mọi kiểu trường (ADR 0050).
-  - Các trường xếp một cột, rộng tối đa 640px. Trường có section liền nhau cùng tên vào một khung có tiêu đề; hai trường
-    width half liền nhau đứng chung một dòng trên màn hình rộng, xếp chồng trên điện thoại (ADR 0096).
+  - Biểu mẫu không có section hay width half xếp một cột, rộng tối đa 640px; có thì rộng theo khung nội dung, tối đa
+    1040px, ở trang riêng cũng như trong hộp thoại của danh mục. Trường có section liền nhau cùng tên vào một khung có
+    tiêu đề; hai trường width half liền nhau đứng chung một dòng khi phần chứa chúng rộng từ 360px, xếp chồng khi hẹp
+    hơn (điện thoại) (ADR 0096).
   - widget đổi kiểu ô, text hay textarea với string (thắng multiline), select hay radio với choice có choices.
   - custom_fields đổi nhãn, gợi ý, phần, độ rộng, kiểu ô, thêm bắt buộc, ẩn và vị trí của ô trường tùy chỉnh trên biểu
     mẫu thêm dòng; trường bắt buộc theo định nghĩa không ẩn được. Quản trị org đặt các khóa này và các khóa trên bằng

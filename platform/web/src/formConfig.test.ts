@@ -10,6 +10,7 @@ import {
   clearDependents,
   type FormConfig,
   type FormField,
+  formMaxWidth,
   formProblems,
   formRole,
   formSchema,
@@ -257,5 +258,14 @@ describe("lệnh thêm dòng", () => {
       ],
     };
     expect(insertError(trigger, "user")).toBe("Đã hết thời hạn nhận.");
+  });
+});
+
+describe("bề rộng biểu mẫu", () => {
+  it("một cột giữ hẹp, có hai trường một dòng hay phần thì rộng theo khung nội dung", () => {
+    expect(formMaxWidth(config)).toBe(640);
+    const wide = { ...config, fields: config.fields.map((field) => ({ ...field, width: "half" as const })) };
+    expect(formMaxWidth(wide)).toBe(1040);
+    expect(formMaxWidth({ ...config, fields: [{ ...title, section: "Chung" }] })).toBe(1040);
   });
 });
