@@ -23,6 +23,8 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   hai ô một dòng; biểu mẫu văn bản đến, văn bản đi đặt số, ngày, loại văn bản hai ô một dòng.
 - Màn hình một việc hiện ngay chi tiết bản ghi gắn với việc khi gói khai `record.show`: người cho phép thấy phiếu công
   tác và số đo tại nơi làm việc, lãnh đạo bút phê thấy văn bản đến và bản quét ([ADR 0111](docs/adr/0111-task-record-and-person-assignment.md)).
+- Việc của quy trình giao được cho một người cụ thể trong đơn vị có vai trò của bước: phần "Người làm" trên màn hình
+  việc có "Giao cho", "Nhận việc", "Trả về nhóm"; người gửi không chọn được người duyệt hồ sơ của mình (ADR 0111).
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).

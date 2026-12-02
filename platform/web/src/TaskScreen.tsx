@@ -21,6 +21,7 @@ import { type FormContext, SourceChoice } from "./SourceChoice";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { caseContext, detailRows, recordTitle, stepOf, stepUi, useSteps } from "./steps";
+import { TaskAssign } from "./TaskAssign";
 import { DelegatedBadge, DueBadge } from "./TaskList";
 import { TaskRecord } from "./TaskRecord";
 import { completeTask, fetchTasks, type StepConfig, type Task } from "./workflow";
@@ -230,13 +231,16 @@ export function TaskScreen() {
           </Stack>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 7 }}>
-          <Paper withBorder radius="md" p="md">
-            <Title order={2} size="h5" mb="xs">
-              Xử lý
-            </Title>
-            {/* key theo task: chuyển sang việc khác bằng nút lùi của trình duyệt thì biểu mẫu và lỗi của việc trước không sót lại. */}
-            <StepPanel key={task.id} task={task} step={step} fetching={fetching} error={error} />
-          </Paper>
+          <Stack>
+            <Paper withBorder radius="md" p="md">
+              <Title order={2} size="h5" mb="xs">
+                Xử lý
+              </Title>
+              {/* key theo task: chuyển sang việc khác bằng nút lùi của trình duyệt thì biểu mẫu và lỗi của việc trước không sót lại. */}
+              <StepPanel key={task.id} task={task} step={step} fetching={fetching} error={error} />
+            </Paper>
+            <TaskAssign key={task.id} task={task} />
+          </Stack>
         </Grid.Col>
       </Grid>
     </Stack>

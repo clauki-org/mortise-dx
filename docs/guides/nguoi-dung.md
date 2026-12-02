@@ -76,6 +76,11 @@ Bước gắn với một bản ghi của ứng dụng có liên kết mở bả
 thông tin hồ sơ, ví dụ phiếu công tác cùng số đo mới nhất của thiết bị tại nơi làm việc ở bước cho phép, hay văn bản
 đến cùng bản quét ở bước bút phê; "Mở trang đầy đủ" mở trang của bản ghi.
 
+Phần "Người làm" cho biết ai đang giữ việc. Người có vai trò của bước bấm "Nhận việc" để giữ việc cho mình, hay chọn
+một người trong đơn vị ở ô "Giao cho" rồi bấm "Giao"; việc khi đó chỉ hiện ở "Việc của tôi" của người được giao.
+"Trả về nhóm" đưa việc lại cho mọi người có vai trò của bước. Lãnh đạo đơn vị giao lại được việc đã giao. Người gửi
+hồ sơ không chọn được người duyệt hồ sơ của mình.
+
 ![Việc của tôi của `manager.a`: việc đang chờ, bộ lọc theo hạn](../assets/screens/viec-cua-toi.png)
 
 ![Màn hình xử lý một việc: thông tin hồ sơ, ô "Ý kiến" và các nút của bước](../assets/screens/xu-ly-viec.png)

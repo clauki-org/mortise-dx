@@ -50,6 +50,20 @@ export const completeTask = (token: string | undefined, taskId: string, variable
     body: JSON.stringify({ variables }),
   });
 
+/** Người trong đơn vị nhận được một việc (GET /v1/workflow/tasks/{id}/people, ADR 0111). */
+export type TaskPeople = { assignee: string | null; people: { sub: string; name: string }[] };
+
+/** Người nhận được việc; workflow-api trả 403 cho người không được giao việc này. */
+export const fetchTaskPeople = (token: string | undefined, taskId: string) =>
+  callApi<TaskPeople>(`/v1/workflow/tasks/${encodeURIComponent(taskId)}/people`, token);
+
+/** Giao việc cho `assignee` (sub), hay trả về nhóm theo vai trò khi null. */
+export const assignTask = (token: string | undefined, taskId: string, assignee: string | null) =>
+  callApi<void>(`/v1/workflow/tasks/${encodeURIComponent(taskId)}/assignee`, token, {
+    method: "PUT",
+    body: JSON.stringify({ assignee }),
+  });
+
 /**
  * Khởi tạo quy trình `process` của tenant mình. Cùng người gửi lại cùng `idempotencyKey` thì workflow-api trả quy
  * trình đã tạo thay vì tạo thêm, nên bấm đúp hay gửi lại sau lỗi mạng không sinh hai hồ sơ.

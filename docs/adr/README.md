@@ -132,6 +132,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0108](0108-org-branding-page.md) | Quản trị org đổi thương hiệu trên giao diện: bản ghi trong CSDL thắng `branding.json`, đọc qua route công khai hẹp | Chấp nhận |
 | [0109](0109-first-run-setup.md) | Bản cài trắng thiết lập lần đầu trên trang /setup bằng mã dùng một lần | Chấp nhận |
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc | Chấp nhận |
+| [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc, giao việc cho một người cụ thể | Chấp nhận |
 
 ## Quyết định còn mở
 

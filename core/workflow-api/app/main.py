@@ -14,6 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 
 from . import db, delegation, deliver, flowable, sealing, sweep
+from .assign_routes import router as assign_router
 from .audit_routes import router as audit_router
 from .auth import caller_from_token
 from .authority import group, pick
@@ -28,7 +29,6 @@ from .policy import (
     RESERVED_PREFIX,
     Caller,
     Denied,
-    TaskView,
     check_can_complete,
     check_idempotency_key,
     check_not_preset,
@@ -111,6 +111,7 @@ QUERY_HINT = (
     "trình, tối đa 20 khóa."
 )
 
+app.include_router(assign_router)
 app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
@@ -197,7 +198,7 @@ def complete_task(task_id: str, caller: CallerDep, body: VariablesIn = None) -> 
     raw = flowable.task(task_id)
     if raw is None:
         raise Denied(404, "Không tìm thấy task.")
-    task = _task_view(raw)
+    task = flowable.task_view(raw)
     # Task của tenant khác chỉ được xét tiếp khi nhóm ứng viên là nhóm tenant của người gọi; chỉ khi đó mới
     # đọc CSDL, để người lạ thử mã task nhận 404 ngay cả khi CSDL lỗi (ADR 0029).
     if delegated_to(caller, task):
@@ -268,19 +269,6 @@ def _variables_in(body: VariablesBody | None) -> dict[str, object]:
 
 def _variables(raw: dict) -> dict[str, object]:
     return {v["name"]: v.get("value") for v in raw.get("variables", [])}
-
-
-def _task_view(raw: dict) -> TaskView:
-    variables = _variables(raw)
-    return TaskView(
-        tenant=raw.get("tenantId") or "",
-        assignee=raw.get("assignee"),
-        candidate_groups=flowable.candidate_groups(raw["id"]),
-        category=raw.get("category"),
-        initiator=variables.get("initiator"),
-        # Biến chỉ lõi đặt được (check_variables), nên có biến là bước này lấy vai trò từ bảng phân cấp.
-        authority=f"{RESERVED_PREFIX}{raw.get('taskDefinitionKey')}" in variables,
-    )
 
 
 def _task_out(raw: dict) -> dict:

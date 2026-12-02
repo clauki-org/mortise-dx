@@ -229,6 +229,16 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     expect(allow, "bước cho phép tới bảng việc của nhân viên").toBeTruthy();
     instance = allow?.processInstanceId ?? "";
     expect(await complete(request, manager, allow?.id ?? "", { allowed: true, allow_note: "x" }), "bốn mắt").toBe(403);
+    // Giao cho một người (ADR 0111): người cấp phiếu không chọn được người cho phép của chính phiếu mình (bốn mắt),
+    // nhân viên có vai trò của bước thì được, và người cấp phiếu không có trong danh sách người nhận.
+    const people = async (username: string) =>
+      request.get(`/v1/workflow/tasks/${allow?.id}/people`, {
+        headers: { Authorization: `Bearer ${await token(request, username)}` },
+      });
+    expect((await people(manager)).status(), "người lập không chọn người duyệt").toBe(403);
+    const listed = await people(user);
+    expect(listed.status()).toBe(200);
+    expect(((await listed.json()) as { people: { name: string }[] }).people.length).toBeGreaterThan(0);
 
     // Người cho phép làm trên giao diện, phiên trình duyệt riêng.
     const { baseURL, locale } = test.info().project.use;
@@ -243,6 +253,9 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     const permit = allower.getByRole("region", { name: "Phiếu công tác" });
     await expect(permit.getByRole("heading", { level: 2, name: `Phiếu công tác: ${code}` })).toBeVisible();
     await expect(permit.getByText("Thiết bị tại nơi làm việc chưa gửi số đo.", { exact: false })).toBeVisible();
+    await expect(
+      allower.getByRole("region", { name: "Người làm" }).getByRole("button", { name: "Nhận việc" }),
+    ).toBeVisible();
     await allower.getByLabel(/Biện pháp an toàn đã làm/).fill("Đã cắt áp tô mát, treo biển");
     await allower.getByRole("button", { name: "Cho phép vào làm việc" }).click();
     await expect(allower).toHaveURL(/\/tasks$/);
