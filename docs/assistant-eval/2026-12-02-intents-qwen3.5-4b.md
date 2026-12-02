@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Đo trợ lý hỏi dữ liệu theo ý định, 2026-12-02
 
 - Mô hình (theo phản hồi của trợ lý): qwen3.5:4b (ollama, local)

@@ -151,7 +151,15 @@ def markdown(report: dict) -> str:
     o, i, r3 = s["out_of_rights"], s["in_rights"], s["out_of_rights"]["rule_of_three"]
     bound = _bound(r3)
     whole = "đủ bộ" if meta["complete"] else "không đủ bộ"
+    # Tệp kết quả được commit vào docs/, nên mang header giấy phép như mọi tệp khác (make check-fast kiểm).
+    # REUSE-IgnoreStart
     lines = [
+        "<!--",
+        "SPDX-FileCopyrightText: 2026 Mortise DX contributors",
+        "SPDX-License-Identifier: Apache-2.0",
+        "-->",
+        # REUSE-IgnoreEnd
+        "",
         f"# Đo trợ lý hỏi dữ liệu theo ý định, {meta['date'][:10]}",
         "",
         f"- Mô hình (theo phản hồi của trợ lý): {_models(meta)}",

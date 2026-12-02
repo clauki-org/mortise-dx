@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Đo trợ lý hỏi dữ liệu theo ý định, 2026-12-02
 
 - Mô hình (theo phản hồi của trợ lý): gemini-3.5-flash-lite (openai-compatible, api, generativelanguage.googleapis.com)
