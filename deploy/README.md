@@ -37,7 +37,7 @@ make up && make seed && make smoke
 make app-install APP=facilities-commune && make app-install APP=supplies-commune && make seed-demo
 ```
 
-Ba dòng thêm vào `.env` trỏ tám dịch vụ tự viết sang image CI đã đẩy cho tag ghi ở `MORTISE_VERSION`, và
+Ba dòng thêm vào `.env` trỏ mọi dịch vụ tự viết sang image CI đã đẩy cho tag ghi ở `MORTISE_VERSION`, và
 `MORTISE_NO_BUILD=1` làm mọi lệnh `make` (qua `scripts/compose.sh`) từ chối dựng image tại chỗ: image thiếu thì kéo,
 kéo không được thì dừng. Từ đó `pull-deploy.sh` tự ghi lại ba dòng này mỗi lần đổi bản. Đừng gọi thẳng
 `docker compose run --build` hay `docker compose build` trên máy chủ: chúng dựng đè image phát hành.
@@ -54,7 +54,7 @@ sudo systemctl enable --now mortise-deploy.timer
 sudo systemctl start mortise-deploy.service      # chạy ngay một lần, không chờ lịch
 ```
 
-Unit được chép vào `/etc/systemd/system/`, không trỏ thẳng vào repo, vì thư mục clone đổi theo mỗi tag. Bản phát hành
+Unit được chép vào `/etc/systemd/system/`, không trỏ thẳng vào repo, vì nội dung thư mục clone đổi mỗi lần checkout tag mới. Bản phát hành
 đổi unit thì CHANGELOG ghi, chép lại như trên.
 
 Mỗi lần chạy, `pull-deploy.sh`:
@@ -110,14 +110,14 @@ sudo systemctl start mortise-deploy.timer
 
 Khôi phục cài lại `.env` của bản sao lưu, gồm `MORTISE_VERSION` lúc sao lưu, nên image khớp dữ liệu.
 
-Từ bản có [ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md), bản sao lưu được mã hóa bằng khóa
+Bản sao lưu được mã hóa ([ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md)) bằng khóa
 `/home/mortise/.config/mortise-dx/backup.key`, do lần `make backup` đầu tiên tạo. Chép khóa này ra nơi khác ngay sau
-lần triển khai đầu: mất máy chủ mà không còn khóa thì bản sao lưu vô dụng. Bản sao lưu cũ hơn, chưa mã hóa, vẫn khôi
-phục được.
+lần triển khai đầu: mất máy chủ mà không còn khóa thì bản sao lưu vô dụng. Bản sao lưu chưa mã hóa vẫn khôi phục
+được.
 
 ## Chạy sau HTTPS
 
-Áp dụng từ `v1.1.0` ([ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md)). Caddy chạy trên máy chủ, nhận HTTPS ở cổng 443, tự xin chứng chỉ, chuyển vào cổng APISIX
+Lý do ở [ADR 0083](../docs/adr/0083-https-proxy-and-encryption-at-rest.md). Caddy chạy trên máy chủ, nhận HTTPS ở cổng 443, tự xin chứng chỉ, chuyển vào cổng APISIX
 của từng bản cài. APISIX chỉ tin `X-Forwarded-*` từ địa chỉ ghi trong `MORTISE_TRUSTED_PROXIES`; thiếu nó thì Keycloak
 trả địa chỉ `http://...:9080` và trình duyệt báo "Failed to fetch" khi đăng nhập.
 

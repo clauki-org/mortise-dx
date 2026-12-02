@@ -64,7 +64,8 @@ tài liệu, tải bản mới gửi vai trò `user`; ở thư mục dùng chung
 mục" cho người có vai trò `manager`. Quản trị không có vai trò `manager` thì tạo thư mục trên giao diện, còn ghi tài
 liệu ở thư mục dùng chung qua GraphQL (bộ nạp demo làm vậy).
 
-Không làm: cây thư mục nhiều cấp, đổi tên, xem trước, liên kết chia sẻ, tìm trong nội dung tệp, nạp tệp vào trợ lý.
+Không làm: cây thư mục nhiều cấp, đổi tên, xem trước, liên kết chia sẻ. Tìm và hỏi trợ lý theo nội dung tệp cần bật
+profile `ocr`.
 
 ## Cài và dữ liệu demo
 
@@ -77,5 +78,3 @@ make app-uninstall APP=drive CONFIRM=yes       # XÓA dữ liệu của gói ở
 
 Dữ liệu demo không có tệp: bộ nạp chung chỉ gọi GraphQL, không gọi files-api, nên bản tệp tải lên trên giao diện.
 `seed/dien-mat-troi.yaml` cho tenant `dmt` chỉ nạp khi mẫu cài `dien-mat-troi` trỏ tới nó.
-
-Chưa chạy trên bản cài thật: smoke của gói, e2e `platform/web/e2e/drive.spec.ts`, nạp dữ liệu demo.

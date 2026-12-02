@@ -57,7 +57,7 @@ Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng"
 
 Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu", "Thiết bị"; quản trị có thêm các trang quản trị, xem
 [hướng dẫn quản trị org](quan-tri-org.md)), rồi chỉ các mục của ứng dụng đang mở, chia nhóm theo loại trang: "Trang",
-"Danh mục", "Theo dõi", "Bảng điều hành", "Bản đồ", "Trợ lý". "Trang
+"Danh mục", "Theo dõi", "Bảng điều hành", "Báo cáo", "Bản đồ", "Trợ lý". "Trang
 chủ", "Việc của tôi" và "Thiết bị" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
 
@@ -163,7 +163,7 @@ Chọn bảng và khoảng ngày; trang vẽ biểu đồ cột và bảng số.
 chọn thêm "Phạm vi: Các đơn vị con" để thấy số của từng xã cạnh nhau. Số được dựng mỗi đêm, nên số của hôm nay có từ
 ngày mai ([ADR 0095](../adr/0095-lakehouse-aggregates-and-cold-reader.md)).
 
-![Trang "Kho dữ liệu" của `admin.a`: số đo theo ngày và dòng đã lưu trữ kèm băm](../assets/screens/kho-du-lieu.png)
+![Trang "Kho dữ liệu" của `admin.a`: số đo theo ngày; phần dòng đã lưu trữ kèm băm chỉ quản trị đơn vị thấy](../assets/screens/kho-du-lieu.png)
 
 ## Biểu mẫu
 
@@ -203,10 +203,11 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
 
 - **Một ô hỏi cho cả văn bản và số liệu:** mục "Hỏi chung" (nếu gói của đơn vị có) nhận mọi câu hỏi. Dưới câu trả
   lời có dòng "Đã hỏi trong ..." nói trợ lý đã hỏi trong văn bản, dữ liệu hay cả hai, và vì sao (máy chủ chưa bật chọn
-  đường theo ý định thì trợ lý hỏi văn bản trước); bấm "Hỏi trong văn bản" hay "Hỏi trong dữ liệu" để hỏi lại đúng câu
-  đó ở đường kia. Phần "Số liệu" mở đầu bằng dòng phạm vi, ví dụ "Phạm vi: Xã Thanh Đông, toàn xã."; trợ lý chưa chắc bạn hỏi phạm vi nào thì hiện các nút lựa chọn, bấm một nút là hỏi lại.
-  "Cách quyết" (đóng sẵn) ghi các luật đã quyết định, nguồn, tập dòng và câu truy vấn đã chạy. Phần "Văn bản" đứng cạnh
-  số liệu có dòng "Đây là quy định chung, không phải số liệu của đơn vị bạn."
+  đường theo ý định thì trợ lý hỏi văn bản trước). Bấm "Hỏi trong văn bản" hay "Hỏi trong dữ liệu" để hỏi lại đúng câu
+  đó ở đường kia.
+- **Đọc câu trả lời chung:** "Cách quyết" (đóng sẵn) ghi các luật đã quyết định, nguồn, tập dòng và câu truy vấn đã
+  chạy. Phần "Văn bản" đứng cạnh số liệu có dòng "Đây là quy định chung, không phải số liệu của đơn vị bạn." Dòng
+  phạm vi của phần "Số liệu" như ở mục câu gõ tự do bên dưới.
 - **Hỏi văn bản:** gõ câu vào ô "Câu hỏi", bấm "Hỏi", hay bấm một câu mẫu. Trợ lý trả lời bằng câu trích nguyên văn
   kèm căn cứ; không đủ căn cứ thì hiện "Trợ lý không trả lời" kèm lý do. Trả lời cần mô hình đang chạy trên máy chủ
   và có thể mất hàng chục giây.
@@ -222,7 +223,7 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   phần nào, ví dụ chỉ các cơ sở giao cho bạn hay cả xã. Hỏi dữ liệu ngoài quyền của tài khoản, ví dụ cán bộ xã Thanh
   Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không trả lời phần dữ liệu" với lời "Câu hỏi
   cần dữ liệu ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không.
-  Trợ lý chưa chắc bạn hỏi phạm vi nào thì hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi
+  Trợ lý chưa chắc bạn hỏi phạm vi nào thì hiện các nút lựa chọn, bấm một nút là hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi
   này."
 - **Hỏi về bản scan:** khi máy chủ bật nhận dạng chữ, ảnh chụp và PDF scan đính kèm có nhãn "Đã nhận dạng chữ" sau ít
   giây (đang làm thì "Đang nhận dạng chữ", không đọc được thì "Chưa nhận dạng được chữ" kèm lý do). Bấm "Xem chữ" để

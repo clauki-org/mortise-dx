@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Gói Tầng 3 cho doanh nghiệp lắp đặt điện mặt trời: khách hàng, điểm lắp đặt trên bản đồ, thiết bị tại điểm, phiếu
 công việc (khảo sát, lắp đặt, nghiệm thu, sửa chữa) có ảnh và biên bản đính kèm, nghiệm thu cần người điều phối xác
-nhận, và hồ sơ sửa chữa tự mở khi sản lượng một điểm thấp quá lâu. Dữ liệu demo là của "Công ty Điện mặt trời Lam
+nhận, và hồ sơ sửa chữa tự mở khi sản lượng một điểm thấp quá lâu. Dữ liệu demo là của "Công ty Điện mặt trời Lục
 Nguyên" (tenant `dmt`, hư cấu). Gói chỉ gồm tệp khai báo, không có mã chạy
 ([ADR 0022](../../docs/adr/0022-declarative-packages.md)): `make check-fast` kiểm vì gói nằm trong `DECLARATIVE_APPS`
 của Makefile. Các quyết định riêng của gói ở [ADR 0067](../../docs/adr/0067-field-operations-package.md).
@@ -76,7 +76,7 @@ make app-uninstall APP=field-ops CONFIRM=yes           # XÓA dữ liệu của 
 
 Smoke chạy bằng `admin.dmt`, `user.dmt`, `manager.dmt` khi bản cài có các tài khoản đó, không thì bằng tài khoản xã
 Thanh Đông (bản cài chính quyền, CI). `seed/dien-mat-troi.yaml` không mang tên `demo.yaml` nên `make seed-demo` không
-nạp nó; nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai, cả hai đến từ mẫu cài hai bản cài (#244). Vị trí
+nạp nó; `make install PRESET=dien-mat-troi` tạo tenant `dmt` và nạp tệp này. Vị trí
 demo nằm trong vùng nền bản đồ ghim nhưng không được chọn theo công trình có thật nào; bản đồ luôn ghi chúng là hư cấu.
 
 Thiết bị demo của `dmt` ở `devices/simulator/dien-mat-troi.yaml` (công tơ `meter-d01` tới `meter-d04`, số đo `power`
@@ -86,5 +86,5 @@ và `energy`). `make seed` cấp tài khoản MQTT cho chúng khi tenant `dmt` �
 make simulate ARGS="--devices /srv/devices/dien-mat-troi.yaml --set dmt/meter-d03:power=0.2"
 ```
 
-Chưa chạy trên trình duyệt hay trên bản cài thật: e2e `platform/web/e2e/field-ops.spec.ts` (cỡ điện thoại), smoke của
-gói, nạp dữ liệu demo và lệnh giả lập trên.
+CI chạy smoke của gói, e2e `platform/web/e2e/field-ops.spec.ts` (cỡ điện thoại) và nạp dữ liệu demo qua mẫu cài.
+Lệnh giả lập trên chưa có bài kiểm tự động.

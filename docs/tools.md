@@ -20,8 +20,8 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   dùng cho tìm kiếm ngữ nghĩa.
 - **Trong dự án:** một máy chủ Postgres chứa ba CSDL tách quyền: `keycloak` (định danh), `flowable` (quy trình) và
   `mortise` (dữ liệu của nền tảng, Hasura cũng lưu metadata ở đây). Lược đồ `core` có bảng `core.tenants`, mỗi dòng
-  là một đơn vị dùng chung lõi. Phần mở rộng `vector` (pgvector) và `pgcrypto` đã được bật trong CSDL `mortise`
-  nhưng chưa có bảng nào dùng; `vector` dành cho trợ lý AI (kế hoạch).
+  là một đơn vị dùng chung lõi. Phần mở rộng `vector` (pgvector) và `pgcrypto` được bật trong CSDL `mortise`;
+  `vector` lưu véc-tơ của đoạn văn bản để trợ lý tìm theo nghĩa ([ADR 0080](adr/0080-semantic-retrieval-pgvector.md)).
 - **Cấu hình:** `core/postgres/init/` chạy một lần khi volume còn trống: tạo vai trò, CSDL và bật phần mở rộng.
   Đổi tệp này thì phải `make reset` để chạy lại. Bảng và lược đồ do migration tạo (mục dbmate bên dưới).
 - **Xem:** `127.0.0.1:55432`, tài khoản `postgres`, mật khẩu `POSTGRES_PASSWORD`.
@@ -34,7 +34,7 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   `migrate` (lõi) và `migrate-platform` (Tầng 2) chạy một lần mỗi khi `make up`, trước
   khi Hasura khởi động; áp các migration chưa chạy rồi thoát. Chạy bằng vai trò `hasura`, chủ sở hữu CSDL
   `mortise`. Lịch sử của lõi ghi trong bảng `core.schema_migrations`, của Tầng 2 trong
-  `platform.schema_migrations`; mỗi gói nghiệp vụ sẽ có thư mục và bảng theo dõi riêng.
+  `platform.schema_migrations`; mỗi gói nghiệp vụ có thư mục migration và bảng `public.<gói>_schema_migrations` riêng.
 - **Cấu hình:** tệp migration ở `core/postgres/migrations/` và `platform/schema/migrations/`, tên
   `YYYYMMDDHHMMSS_mo_ta.sql`, có phần `-- migrate:up` và `-- migrate:down`. `make migrate-new NAME=<ten_ngan>`
   tạo tệp mới cho lõi.
@@ -98,10 +98,12 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   - Chỉ các đường OIDC của realm `mortise` (đăng nhập, token, đăng xuất, khóa công khai, các bước của form đăng nhập)
     được chuyển tới Keycloak; mọi đường khác dưới `/auth`, gồm console quản trị, realm `master` và trang tài khoản, bị
     chặn (403) ([ADR 0007](adr/0007-login-page-exception.md)).
-  - `/v1/graphql` (Hasura), `/v1/workflow/*` (workflow-api) và `/v1/files` (files-api) bắt buộc access token. Cổng tự kiểm chữ ký token bằng
-    khóa công khai (JWKS) của Keycloak; không token hoặc token giả thì trả 401.
+  - Mọi API dưới `/v1` (`graphql`, `workflow`, `files`, `context`, `lake`, `assistant`, `simulator`) bắt buộc access
+    token. Cổng tự kiểm chữ ký token bằng khóa công khai (JWKS) của Keycloak; không token hoặc token giả thì trả 401.
+    Riêng websocket GraphQL không qua cổng kiểm token vì trình duyệt không gửi được header; Hasura tự kiểm token
+    trong tin mở kết nối.
   - Giới hạn tần suất theo token: 600 yêu cầu mỗi phút cho API dữ liệu, 300 cho API quy trình, 120 cho API tệp, 300
-    cho API thiết bị, 20 cho trợ lý. Đếm theo token, không theo IP, để nhiều người sau cùng một NAT không chặn lẫn
+    cho API thiết bị, 120 cho kho dữ liệu, 120 cho điều khiển bộ giả lập, 20 cho trợ lý. Đếm theo token, không theo IP, để nhiều người sau cùng một NAT không chặn lẫn
     nhau. Vượt giới hạn thì trả 429 dạng JSON `{"error": "..."}` (`error_page` trong `config.yaml`).
   - Plugin `prometheus` bật cho mọi route (`global_rules`): đếm yêu cầu theo route và mã trả về, đo độ trễ; số liệu
     chỉ đọc được ở cổng 9091 trong mạng nội bộ, cổng 9080 không trả ([ADR 0037](adr/0037-observability-profile.md)).
@@ -393,14 +395,15 @@ mở cổng, và chỉ ở `127.0.0.1`.
     `sessionStorage`, làm mới bằng refresh token, không dùng iframe theo dõi phiên.
   - GraphQL tới Hasura qua `/v1/graphql` bằng urql, gửi bằng POST; Hasura lọc dữ liệu theo tenant trong token.
   - Menu gồm màn hình dùng chung cộng mục của các gói đã cài, đọc từ `platform_menu_items`; mục của gói mở ở
-    `/apps/<gói>/<mục>` và vẽ thành phần Tầng 2 mà mục khai (`catalog`, `map`, `form`, `dashboard`, `assistant`) với
+    `/apps/<gói>/<mục>` và vẽ thành phần Tầng 2 mà mục khai (`page`, `catalog`, `cases`, `dashboard`, `report`, `map`, `assistant`, `form`) với
     cấu hình của gói. Mục khai `roles` chỉ hiện với người có vai trò đó. Lớp bản đồ không khai `role` không gửi
     `X-Hasura-Role` (Hasura dùng vai trò mặc định của token, `user`), lớp khai `role` gửi header đó khi token có vai
     trò ấy ([ADR 0024](adr/0024-map-component.md)). Biểu mẫu và khối bảng điều hành luôn gửi `X-Hasura-Role`, là
     `role` đã khai hoặc `user` khi bỏ trống, để Hasura dùng đúng vai trò mà `make check-fast` đã kiểm; token không có
     vai trò đó thì biểu mẫu không hiện, khối không được truy vấn ([ADR 0030](adr/0030-form-component.md),
     [ADR 0033](adr/0033-dashboard-component.md)).
-  - Menu chia nhóm theo gói, tên nhóm là `name` của gói; mỗi mục có biểu tượng theo ý nghĩa `icon` khai trong
+  - Ô "Chọn ứng dụng" liệt kê các gói theo `name`; thanh bên chia mục của gói đang mở theo loại thành phần
+    ([ADR 0078](adr/0078-app-switcher-and-per-app-sidebar.md)). Mỗi mục có biểu tượng theo ý nghĩa `icon` khai trong
     `app.yaml`, hình lấy từ Tabler Icons (`@tabler/icons-react` 3.51.0, MIT), nhập tĩnh từng hình nên bản build chỉ
     chứa các hình đã dùng ([ADR 0044](adr/0044-menu-groups-and-icons.md)). Dưới cỡ `sm` menu thu vào nút mở menu.
   - Chữ là Be Vietnam Pro (`@fontsource/be-vietnam-pro` 5.3.0, OFL-1.1), ba độ đậm 400, 600, 800, tệp phông nằm
@@ -450,14 +453,14 @@ hưởng tới mã Apache-2.0 của dự án. Những công cụ chạy qua `uvx
 |---|---|---|---|
 | Docker Engine, Docker Compose v2 | Chạy các dịch vụ lõi bằng image chính thức; lệnh `up`, `run` có thể dựng image tự viết đi qua `scripts/compose.sh` (máy chủ demo đặt `MORTISE_NO_BUILD=1` để không bao giờ dựng tại chỗ) | `make up`, `make down`, `make reset` | Apache-2.0 |
 | GNU Make | Lối vào chung cho mọi lệnh | `make help` | GPL-3.0-or-later |
-| uv | Quản lý Python và thư viện của workflow-api, files-api; chạy công cụ không cần cài | `make test`, `make check-fast` | MIT / Apache-2.0 |
+| uv | Quản lý Python và thư viện của các dịch vụ Python tự viết; chạy công cụ không cần cài | `make test`, `make check-fast` | MIT / Apache-2.0 |
 | REUSE | Kiểm mọi tệp có header bản quyền và giấy phép | `make lint` | GPL-3.0-or-later |
 | dbmate | Áp migration lược đồ CSDL (chạy như dịch vụ một lần trong compose) | `make up`, `make migrate-status` | MIT |
 | ShellCheck | Bắt lỗi trong script shell, gồm `deploy/*.sh` | `make check-fast` | GPL-3.0 |
 | yamllint | Kiểm cú pháp và định dạng YAML | `make check-fast` | GPL-3.0 |
 | Ruff | Kiểm lỗi và định dạng mã Python | `make check-fast` | MIT |
 | check-jsonschema | Kiểm hợp đồng trong `contracts/` và token thật theo JSON Schema | `make check-fast`, `make smoke` | Apache-2.0 |
-| pytest | Kiểm thử đơn vị workflow-api và files-api | `make test` | MIT |
+| pytest | Kiểm thử đơn vị các dịch vụ Python tự viết và bộ giả lập thiết bị | `make test` | MIT |
 | Playwright | Kiểm thử giao diện trên trình duyệt thật qua cổng; bài kiểm ở `platform/web/e2e/` | `make e2e` | Apache-2.0 |
 | axe-core cho Playwright (`@axe-core/playwright`) | Báo lỗi trợ năng của từng trang trong bài chụp giao diện `e2e/visual.spec.ts`, ghi thành tệp JSON kèm ảnh trong kết quả của Playwright; lỗi mức critical, serious theo WCAG 2.1 A, AA làm bài hỏng, mức khác chỉ ghi trong báo cáo | `make e2e` | MPL-2.0 |
 | Node.js, npm | Build và kiểm giao diện; Node chỉ có trong image build, không có khi chạy | `make web-check`, `npm run dev` | MIT / Artistic-2.0 |
@@ -471,6 +474,16 @@ hưởng tới mã Apache-2.0 của dự án. Những công cụ chạy qua `uvx
 | Poppler (`pdftotext`, `pdftoppm`), Tesseract và dữ liệu `vie` | Lấy chữ từ PDF có lớp chữ, dựng ảnh trang và OCR tiếng Việt cho bản quét khi tải văn bản cho trợ lý; công cụ của hệ thống, cài bằng gói của hệ điều hành, chạy thành tiến trình riêng ([ADR 0082](adr/0082-legal-documents-from-official-sources.md)) | `make knowledge-fetch` | GPL-2.0-or-later / Apache-2.0 |
 | Gemini API có Google Search | Gợi ý địa chỉ chính thức của văn bản và văn bản sửa đổi; chỉ câu tìm, tên và số hiệu văn bản rời máy chủ, địa chỉ lọc theo danh sách nguồn chính thức ([ADR 0082](adr/0082-legal-documents-from-official-sources.md)) | `make knowledge-find`, `make knowledge-check` | dịch vụ của Google |
 | curl, jq, openssl | Gọi API trong seed và smoke, đọc JSON, sinh bí mật ngẫu nhiên | `scripts/` | curl / MIT / Apache-2.0 |
-| GitHub Actions | CI: `make check-fast`, `make test` và `make secrets-scan` trên các commit mới với mọi pull request và push lên `main`; `make web-check` khi pull request đổi giao diện, cấu hình gói hay bộ kiểm, push lên `main` luôn chạy; dựng lõi trên máy trắng, `make smoke`, `make heal-check`, `make e2e`, cài mẫu và `make restore-drill` chỉ khi gọi tay và khi phát hành. Tag `v*`: quét Dockerfile, chạy lại toàn bộ CI, dựng image, quét lỗ hổng rồi mới đẩy (hai bước quét và job "Secret scan": đã cấu hình, chưa chạy trên CI), kéo lại không đăng nhập để smoke, tạo GitHub Release ([ADR 0036](adr/0036-pull-based-gitops-with-compose.md)). Thứ Hai hằng tuần: `make deps-check` và đăng báo cáo thành comment trong issue theo dõi (đã cấu hình, chưa chạy lần nào) | `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/workflows/deps-check.yml` | dịch vụ của GitHub |
-| GitHub Container Registry (GHCR) | Giữ image của tám dịch vụ tự viết theo từng tag phát hành, `ghcr.io/clauki-org/mortise-dx/<dịch vụ>:<tag>`; CI đẩy bằng `GITHUB_TOKEN`, máy chủ kéo không đăng nhập (gói phải ở chế độ Public) | `release.yml`, `MORTISE_IMAGE_PREFIX` trong `compose.yaml` | dịch vụ của GitHub |
+| GitHub Actions | CI, phát hành và kiểm phụ thuộc hằng tuần; các lượt chạy ở mục dưới bảng | `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/workflows/deps-check.yml` | dịch vụ của GitHub |
+| GitHub Container Registry (GHCR) | Giữ image của mọi dịch vụ có `build` trong `compose.yaml` theo từng tag phát hành, `ghcr.io/clauki-org/mortise-dx/<dịch vụ>:<tag>`; CI đẩy bằng `GITHUB_TOKEN`, máy chủ kéo không đăng nhập (gói phải ở chế độ Public) | `release.yml`, `MORTISE_IMAGE_PREFIX` trong `compose.yaml` | dịch vụ của GitHub |
 | systemd timer | Trên máy chủ demo, chạy `deploy/pull-deploy.sh` 5 phút sau khi khởi động rồi 15 phút một lần; log xem bằng `journalctl -u mortise-deploy.service` | `deploy/systemd/` ([deploy/README.md](../deploy/README.md)) | LGPL-2.1-or-later |
+
+GitHub Actions chạy các lượt sau:
+
+- Mỗi pull request và push lên `main`: `make check-fast`, `make test` và `make secrets-scan` trên các commit mới;
+  `make web-check` khi pull request đổi giao diện, cấu hình gói hay bộ kiểm, push lên `main` luôn chạy.
+- Khi gọi tay và khi phát hành: dựng lõi trên máy trắng, `make smoke`, `make heal-check`, cài và kiểm các gói,
+  `make e2e`, cài mẫu và `make restore-drill`.
+- Khi gắn tag `v*`: quét Dockerfile, chạy lại toàn bộ CI, dựng image, quét lỗ hổng rồi mới đẩy, kéo lại không đăng
+  nhập để smoke, tạo GitHub Release ([ADR 0036](adr/0036-pull-based-gitops-with-compose.md)).
+- Thứ Hai hằng tuần: `make deps-check`, đăng báo cáo thành comment trong issue theo dõi.

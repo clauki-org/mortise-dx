@@ -54,7 +54,7 @@ Khai báo bước của quy trình (`contracts/workflow.schema.json`) nằm ở 
 báo của gói từ `apps/<gói>/workflows/*.yaml`, cùng BPMN mà `app.yaml` khai ở `workflows`.
 
 Menu của các gói đã cài nằm ở `platform_menu_items`, một dòng mỗi mục của `menu` trong `app.yaml`: `app` là gói,
-`app_name` là tên hiển thị của gói (`name`, tên nhóm trên menu; `null` với dòng nạp trước khi có cột này), `item` là
+`app_name` là tên hiển thị của gói (`name`, tên trên ô "Chọn ứng dụng"; `null` thì giao diện hiện mã gói), `item` là
 id của mục, `position` là thứ tự gói khai, `config` là nội dung tệp cấu hình của thành phần (không phải đường dẫn),
 `roles` là vai trò thấy mục (`null` là mọi người), `icon` là ý nghĩa biểu tượng của mục (`null` là không khai,
 [ADR 0044](adr/0044-menu-groups-and-icons.md)).
@@ -131,7 +131,7 @@ curl -fsS -X POST http://localhost:9080/v1/graphql \
 Trợ lý hỏi dữ liệu (`contracts/assistant.openapi.json`, [ADR 0027](adr/0027-data-assistant-guarded-graphql.md))
 chạy một câu GraphQL chỉ đọc tại `POST /v1/assistant/data-queries`, không cần mô hình. Thân yêu cầu gồm câu hỏi, gói
 (`app`) và mục menu (`item`) có khối `data`, và câu truy vấn (`query`); bảng, cột được phép do dịch vụ đọc từ mục menu
-bằng token người hỏi, không nhận từ thân yêu cầu. Câu qua guard (một thao tác `query`, chỉ bảng, cột mục khai, mỗi danh
+bằng token người hỏi, không nhận từ thân yêu cầu. Câu qua bộ kiểm câu truy vấn (guard: một thao tác `query`, chỉ bảng, cột mục khai, mỗi danh
 sách có `limit` không quá `max_rows`, không introspection, biến, bí danh, fragment hay directive) được chạy đúng chữ qua
 Hasura bằng token người hỏi với vai trò `user`. Phản hồi có `outcome` `data` kèm `tables` (tiêu đề, cột kèm nhãn của gói,
 dòng), hoặc `refused` kèm `reason`; cả hai kèm `query` là câu đã chạy hay bị từ chối. Mục menu không có trong tenant
@@ -145,10 +145,10 @@ curl -fsS -X POST http://localhost:9080/v1/assistant/data-queries \
 
 Câu hỏi gõ tự do ([ADR 0034](adr/0034-model-written-guarded-graphql.md)) đi qua `POST /v1/assistant/data-questions` với
 thân chỉ gồm câu hỏi, `app` và `item`: mô hình viết một câu GraphQL từ câu hỏi và mô tả bảng, cột của mục (không thấy
-dòng dữ liệu nào), câu đó qua cùng guard rồi chạy như trên. Guard từ chối thì mô hình được viết lại một lần theo lý do
-của guard, trong cùng hạn `ASSISTANT_TIMEOUT_SECONDS`. Phản hồi cùng dạng như trên, thêm `model` (mô hình đã viết câu),
+dòng dữ liệu nào), câu đó qua cùng bộ kiểm rồi chạy như trên. Bộ kiểm từ chối thì mô hình được viết lại một lần theo lý do
+của bộ kiểm, trong cùng hạn `ASSISTANT_TIMEOUT_SECONDS`. Phản hồi cùng dạng như trên, thêm `model` (mô hình đã viết câu),
 `attempts` (1 hay 2) và `refused_by` khi từ chối: `model` (mô hình nói không trả lời được; `query` rỗng, không chạy gì),
-`guard` (câu cuối vẫn không qua guard, kèm lý do của guard), `hasura` (lý do chung). `/data-queries` trả ba trường đó là
+`guard` (câu cuối vẫn không qua bộ kiểm, kèm lý do của bộ kiểm), `hasura` (lý do chung). `/data-queries` trả ba trường đó là
 null. Mô hình chưa chạy, cấu hình sai hay đang bận là 503, lời gọi đầu quá giờ là 504, mô hình trả sai dạng hay dừng vì
 hết `ASSISTANT_NUM_PREDICT` token là 502.
 
@@ -215,7 +215,7 @@ yêu cầu. Không gửi `route` thì dịch vụ chọn: theo `kind` của ý �
 nghĩa, không thì văn bản trước. Phản hồi có `route` (`documents`, `data`, `both`, `unclear`), `routed_by` (`intent`,
 `fallback`, `user`, `item`), `documents` (cùng dạng phản hồi của `/questions`) và `data` (cùng dạng của
 `/data-questions`, kể cả `explanation`), null khi đường không gồm phần đó. `route` mà mục không có là 400; mục không
-có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở route riêng. Route này
+có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở đường dẫn riêng. Đường dẫn này
 cũng nhận `conversation_id` như `/data-questions`: câu hỏi tiếp được viết lại thành câu đầy đủ trước khi chọn đường, cả
 hai phần hỏi bằng câu đó, phản hồi có `understood_as`; lịch sử nằm ở loại `data` của gói. Câu kèm `pin` (nút hỏi lại)
 không được viết lại hay nhớ thêm; giao diện gửi lại câu đầy đủ của lượt trước.
@@ -297,9 +297,19 @@ không có đường vào trực tiếp từ bên ngoài.
 | `GET` | `/v1/workflow/tasks` | Các task giao cho mình hoặc cho vai trò của mình, trong tenant mình, cùng bước của tenant con mà workflow-api gán cho nhóm của tenant mình theo bảng phân cấp; mỗi task có `tenant` (tenant của hồ sơ), `process`, `step` (id của userTask) và `due` (hạn, có thể null) |
 | `POST` | `/v1/workflow/tasks/{id}/complete` | Hoàn thành task; thân `{"variables": {...}}` hoặc không có thân |
 | `GET` | `/v1/workflow/instances/{id}` | Trạng thái một quy trình của tenant mình; `seal` (`hash`, `sealed_at`, `version`) khi quy trình khai niêm phong và hồ sơ đã kết thúc ([ADR 0053](adr/0053-case-seals-and-timer-deadlines.md)) |
-| `GET` | `/v1/workflow/cases` | Hồ sơ do chính người gọi lập trong tenant mình, mới nhất trước: `process` (lặp được, tối đa 20), `state` (`open`, `ended`, `all`), `offset` (0–100000), `limit` (1–100, mặc định 20), `variable_name` cùng `variable_value` (chỉ hồ sơ có biến đó bằng giá trị đó, cần `process`, chỉ biến người lập thấy; [ADR 0068](adr/0068-blocks-in-record-detail.md)), `q` (2–200 ký tự, cần `process`: chỉ hồ sơ có tên hay dòng thông tin khai ở `title`, `details` của bước khớp mọi từ, không cần dấu, xét tối đa 1000 hồ sơ mới nhất; [ADR 0093](adr/0093-full-text-search.md)); trả `{total, items, partial}` (`partial` true khi `q` còn hồ sơ cũ hơn chưa xét), mỗi hồ sơ có bước đang chờ (`current`), kết quả (`outcome`, `outcomeName`) và biến người lập thấy |
+| `GET` | `/v1/workflow/cases` | Hồ sơ do chính người gọi lập trong tenant mình, mới nhất trước; tham số ở bảng dưới. Trả `{total, items, partial}`, mỗi hồ sơ có bước đang chờ (`current`), kết quả (`outcome`, `outcomeName`) và biến người lập thấy |
 | `GET` | `/v1/workflow/cases/{id}` | Một hồ sơ do chính người gọi lập, thêm `steps`: bước người làm và bước chờ, trạng thái `open`, `done`, `cancelled`, nhóm ứng viên, đã có người nhận chưa; `seal` như ở `/instances/{id}` |
 | `GET` | `/v1/workflow/processes/{key}/counts` | Số hồ sơ của quy trình trong tenant mình: `open`, `finished`, `overdue`, `steps` (mỗi bước người làm: `open`, `overdue`), `counted_at`; chỉ số, không biến, mã hồ sơ hay tên người |
+
+Tham số của `GET /v1/workflow/cases`:
+
+| Tham số | Ý nghĩa |
+|---|---|
+| `process` | Khóa quy trình; lặp được, tối đa 20 |
+| `state` | `open`, `ended` hay `all` |
+| `offset`, `limit` | `offset` 0–100000; `limit` 1–100, mặc định 20 |
+| `variable_name`, `variable_value` | Chỉ hồ sơ có biến đó bằng giá trị đó; cần `process`, chỉ biến người lập thấy ([ADR 0068](adr/0068-blocks-in-record-detail.md)) |
+| `q` | 2–200 ký tự, cần `process`: chỉ hồ sơ có tên hay dòng thông tin khai ở `title`, `details` của bước khớp mọi từ, không cần dấu; xét tối đa 1000 hồ sơ mới nhất, còn hồ sơ cũ hơn chưa xét thì `partial` là true ([ADR 0093](adr/0093-full-text-search.md)) |
 
 Ví dụ với quy trình mẫu `core-approval` (do `make seed` deploy cho từng tenant):
 
@@ -319,11 +329,15 @@ Bảng phân cấp thẩm quyền ([ADR 0028](adr/0028-step-authority-table.md))
 dòng có ngưỡng (`above`) cao nhất mà biến của dòng vượt hẳn; biến thiếu, không phải số hay âm thì coi như vượt mọi
 ngưỡng; không vượt dòng nào thì dùng dòng gốc. Vai trò được ghi vào biến `authority_<bước>` của hồ sơ, nên đổi bảng chỉ
 áp cho hồ sơ lập sau. Hoàn thành bước đó cần đăng nhập có OTP, với mọi vai trò: Keycloak chỉ hỏi OTP người có vai trò `otp_required` của
-client `mortise-web` (mọi `manager` có sẵn), nên người vận hành gán vai trò đó cho tài khoản nhận bước, như `admin2.a`
-của bản demo. Biến ngưỡng nên là dữ liệu người lập không tự khai được
+client `mortise-web` (mọi `manager` có sẵn), nên quản trị đơn vị bật `otp_required` cho tài khoản nhận bước trên trang
+"Người dùng" hay qua `PUT /v1/workflow/users/{sub}/roles` (mục "Tài khoản của đơn vị" bên dưới). Biến ngưỡng nên là
+dữ liệu người lập không tự khai được
 (do lõi hay hệ thống đặt, ví dụ iot-bridge, hay tính từ dữ liệu đã kiểm): người lập khai thấp là né được cấp duyệt
 cao. Dùng biến người lập gửi thì người duyệt cấp thấp phải đối chiếu với hồ sơ; kiểm chéo giá trị là việc sau. Quy
-trình mẫu `core-authority` dùng biến `amount` do người lập gửi, chỉ để kiểm thử; quản trị (`tenant_admin`) của tenant cha sửa vai trò và ngưỡng của tenant con trên trang "Phân cấp thẩm quyền" hay qua GraphQL; vai trò phải nằm trong `choices` gói khai cho dòng, không thì CSDL từ chối (ràng buộc `step_authorities_choices`, [ADR 0086](adr/0086-authority-table-page.md)):
+trình mẫu `core-authority` dùng biến `amount` do người lập gửi, chỉ để kiểm thử. Quản trị (`tenant_admin`) của tenant
+cha sửa vai trò và ngưỡng của tenant con trên trang "Phân cấp thẩm quyền" hay qua GraphQL. Vai trò phải nằm trong
+`choices` gói khai cho dòng, không thì CSDL từ chối (ràng buộc `step_authorities_choices`,
+[ADR 0086](adr/0086-authority-table-page.md)):
 
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/graphql \
@@ -355,7 +369,7 @@ hạn trước `counted_at`, không đếm hồ sơ. `steps` là các userTask c
 ở phiên bản cũ không thành dòng. Chỉ người có ít nhất một vai trò làm được một bước của quy trình xem được: vai trò
 viết trong `candidateGroups` của BPMN, hoặc vai trò của dòng cấp tenant (`scope: tenant`) trong bảng phân cấp của
 tenant cho quy trình đó. Người khác nhận đúng `404` như quy trình không có. Tenant cha không xem được số của tenant
-con qua route này.
+con qua đường dẫn này.
 
 ```bash
 curl -fsS http://localhost:9080/v1/workflow/processes/core-approval/counts -H "Authorization: Bearer $MANAGER"
@@ -377,7 +391,7 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/processes/core-approval/inst
 | Mã trả về | Khi nào |
 |---|---|
 | `201` / `204` | Khởi tạo / hoàn thành thành công |
-| `400` | Ghi đè biến dành riêng của lõi (`initiator`, `initiatorName`, `tenant`, `idempotencyKey`, mọi biến bắt đầu bằng `authority_`); khởi tạo kèm biến quyết định, tức tên dùng trong điều kiện rẽ nhánh sau một userTask của quy trình, ví dụ `approved` của `core-approval` ([ADR 0025](adr/0025-decision-variables.md)); khởi tạo kèm trường của một bước, tức `id` của một `flowable:formProperty` khai trong userTask, ví dụ `comment` của `core-approval`; hoàn thành một bước kèm trường của bước khác mà bước này không khai ([ADR 0031](adr/0031-step-fields.md)); `Idempotency-Key` sai định dạng (8–100 ký tự chữ, số, `-`, `_`); người dùng gửi `X-Mortise-Tenant`; tài khoản dịch vụ thiếu header đó; tham số của `/v1/workflow/cases` sai (`state` lạ, `limit` ngoài 1–100, `offset` ngoài 0–100000, `process` không phải khóa quy trình, `variable_name` thiếu `variable_value` hay ngược lại, lọc theo biến hay tìm theo `q` mà không có `process`, hay theo biến lõi đặt hoặc trường của một bước) |
+| `400` | Yêu cầu sai một trong các điều ở danh sách dưới bảng |
 | `401` | Thiếu hoặc sai token |
 | `403` | Tài khoản không thuộc đúng một tenant; tài khoản dịch vụ gọi đường khác ngoài khởi tạo quy trình; người duyệt (`manager`), hay người hoàn thành bước lấy vai trò từ bảng phân cấp, đăng nhập chưa qua bước OTP; task đã giao cho người khác; không có vai trò ứng viên; người gửi tự duyệt yêu cầu của mình |
 | `404` | Task hay quy trình không tồn tại hoặc thuộc tenant khác (không tiết lộ là tồn tại), trừ bước của tenant con được gán cho nhóm của tenant mình; tenant chưa có quy trình đó; hồ sơ ở `/v1/workflow/cases/{id}` không do người gọi lập; xem số hồ sơ của quy trình mà người gọi không có vai trò của bước nào (cùng câu với quy trình không có) |
@@ -386,10 +400,25 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/processes/core-approval/inst
 | `429` | Vượt giới hạn 300 yêu cầu mỗi phút cho mỗi token |
 | `502` / `503` | Flowable trả lỗi (thông điệp được chuyển lại), hay khi đếm hồ sơ trả dòng ngoài tenant, quy trình, bước đã hỏi / không kết nối được Flowable, hay không đọc được bảng phân cấp hoặc tenant con trong CSDL |
 
+Các lý do của `400`:
+
+- Ghi đè biến dành riêng của lõi: `initiator`, `initiatorName`, `tenant`, `idempotencyKey`, mọi biến bắt đầu bằng
+  `authority_`.
+- Khởi tạo kèm biến quyết định, tức tên dùng trong điều kiện rẽ nhánh sau một userTask của quy trình, ví dụ
+  `approved` của `core-approval` ([ADR 0025](adr/0025-decision-variables.md)).
+- Khởi tạo kèm trường của một bước, tức `id` của một `flowable:formProperty` khai trong userTask, ví dụ `comment` của
+  `core-approval`; hoàn thành một bước kèm trường của bước khác mà bước này không khai
+  ([ADR 0031](adr/0031-step-fields.md)).
+- `Idempotency-Key` sai định dạng (8–100 ký tự chữ, số, `-`, `_`).
+- Người dùng gửi `X-Mortise-Tenant`; tài khoản dịch vụ thiếu header đó.
+- Tham số của `/v1/workflow/cases` sai: `state` lạ, `limit` ngoài 1–100, `offset` ngoài 0–100000, `process` không
+  phải khóa quy trình, `variable_name` thiếu `variable_value` hay ngược lại, lọc theo biến hay tìm theo `q` mà không
+  có `process`, hay lọc theo biến lõi đặt hoặc trường của một bước.
+
 ### Cách đăng nhập của đơn vị: `/v1/workflow/login-policies`
 
 Chỉ quản trị org (`tenant_admin` của tenant gốc) gọi được; đổi được cách đăng nhập của tenant gốc và mọi tenant con
-([ADR 0079](adr/0079-login-policy-page.md)). Trang "Đăng nhập" của giao diện gọi hai route này.
+([ADR 0079](adr/0079-login-policy-page.md)). Trang "Đăng nhập" của giao diện gọi hai đường dẫn này.
 
 ```bash
 ADMIN=$(curl -fsS http://localhost:9080/auth/realms/mortise/protocol/openid-connect/token \
@@ -415,7 +444,7 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/login-policies/xa-b -H "Auth
 ### Thiết kế quy trình: `/v1/workflow/process-designs`
 
 Chỉ quản trị org (`tenant_admin` của tenant gốc) gọi được ([ADR 0102](adr/0102-process-designer.md)). Trang "Thiết
-kế quy trình" của giao diện gọi các route này. Thân là danh sách bước (`ProcessDesign` trong
+kế quy trình" của giao diện gọi các đường dẫn này. Thân là danh sách bước (`ProcessDesign` trong
 `contracts/workflow-api.openapi.json`), không phải XML: workflow-api sinh BPMN, kiểm rồi deploy.
 
 ```bash
@@ -441,7 +470,7 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/process-designs/supply-reque
 ### Tài khoản của đơn vị: `/v1/workflow/users`
 
 Chỉ người có `tenant_admin` gọi được, và chỉ với tài khoản của đơn vị trong token của mình
-([ADR 0097](adr/0097-unit-user-admin.md)). Trang "Người dùng" của giao diện gọi các route này.
+([ADR 0097](adr/0097-unit-user-admin.md)). Trang "Người dùng" của giao diện gọi các đường dẫn này.
 
 ```bash
 ADMIN=$(curl -fsS http://localhost:9080/auth/realms/mortise/protocol/openid-connect/token \
@@ -475,7 +504,7 @@ token: `core_users` (không có email); nhật ký `core_user_admin_changes` cho
 
 ### Kiểm nhật ký và niêm phong: `/v1/workflow/audit/verify`, `/v1/workflow/cases/{id}/seal-check`
 
-Hai route của trang "Nhật ký thay đổi" và khung "Niêm phong" ([ADR 0089](adr/0089-audit-log-screen-and-verification.md)).
+Hai đường dẫn của trang "Nhật ký thay đổi" và khung "Niêm phong" ([ADR 0089](adr/0089-audit-log-screen-and-verification.md)).
 `audit/verify` chỉ cho `tenant_admin`: kiểm chuỗi băm như `make audit-verify`, trả `intact`, `rows` (số dòng của đơn vị
 còn trong CSDL) và `first` (dòng hỏng đầu tiên; `id` rỗng khi dòng đó của đơn vị khác). `seal-check` cho người lập hồ
 sơ: dựng lại hồ sơ từ Flowable như `make seal-verify`, trả `intact`, `hash`, `problems`.
@@ -503,8 +532,10 @@ khóa công khai VAPID, `subscribed`: địa chỉ đẩy gửi ở `?endpoint=`
 đúng `PushSubscription.toJSON()` của trình duyệt; địa chỉ đẩy không thuộc `PUSH_HOSTS` nhận `400`. `DELETE` với
 `{"endpoint": ...}` gỡ đăng ký.
 
+```bash
 curl -fsS -X PUT http://localhost:9080/v1/workflow/notification-settings -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"email":false}'
+```
 
 ## Tệp: `/v1/files`
 
@@ -562,9 +593,11 @@ curl -fsS "http://localhost:9080/v1/lake/aggregates/closed_monthly?scope=childre
 | Mã trả về | Khi nào |
 |---|---|
 | `400` | `scope` hay `source` sai dạng, `from` sau `to` |
+| `401` | Thiếu hoặc sai token |
 | `403` | `scope=children` mà không có `rollup_reader`; `audit_daily` hay dòng gốc mà không có `tenant_admin` |
 | `404` | Bảng tổng hợp không có; tệp không có hay không có dòng của đơn vị (cùng một lời) |
 | `503` | Không đọc được CSDL hay tệp trong kho lạnh |
+| `429` | Vượt giới hạn 120 yêu cầu mỗi phút cho mỗi token |
 
 Nguồn có dòng riêng (`core.audit_concealed`) trả `row: null`: thấy khóa, thời điểm, băm và kết quả kiểm, không thấy nội
 dung.
