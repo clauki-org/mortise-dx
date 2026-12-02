@@ -65,9 +65,8 @@ Nhãn trạng thái, dùng chung với [docs/status.md](docs/status.md):
 
 - **Đã chạy**: kiểm tra tự động ở cột bằng chứng đã qua trong CI. Kiểm nhanh (`make check-fast`, `make test`, quét bí
   mật) chạy trên mỗi pull request và commit vào `main`; `make web-check` chạy trên mỗi commit vào `main` và khi pull
-  request đổi giao diện, gói, hợp đồng, script hay CI. Bài trên máy trắng (`make smoke`, `make e2e`, smoke gói, cài
-  mẫu) chạy trên mỗi commit vào `main` và khi pull request đổi thứ ngoài tài liệu; diễn tập khôi phục chạy trên mỗi
-  commit vào `main` và khi pull request đụng tới phần sao lưu dựa vào.
+  request đổi giao diện, gói, hợp đồng, script hay CI. Bài trên máy trắng (`make smoke`, `make e2e`, smoke gói, cài mẫu, diễn tập khôi phục) chạy khi
+  gọi tay và trước mỗi bản phát hành.
 - **Một phần**: phần kể trong dòng đã chạy; phần sau "Chưa có" chưa làm, hướng làm ở [docs/roadmap.md](docs/roadmap.md).
 - **Viết xong**: có mã và kiểm tra tự động, nhưng bài cần lõi đang chạy chưa qua trong CI.
 - **Chưa có**: hướng làm ở [docs/roadmap.md](docs/roadmap.md).

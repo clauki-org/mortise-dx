@@ -14,10 +14,8 @@ tự động thì ghi rõ là kiểm tay. Nhãn trạng thái:
 
 CI (`.github/workflows/ci.yml`) chạy kiểm nhanh (`make check-fast`, `make test`) và quét bí mật (`make secrets-scan`) trên
 mỗi pull request và commit vào `main`; `make web-check` chạy trên mỗi commit vào `main` và khi pull request đổi giao
-diện, gói, hợp đồng, script hay CI. `make smoke`, `make e2e`, smoke gói (`make app-smoke APP=<gói>`) và cài mẫu trên
-máy trắng chạy trên mỗi commit vào `main` và khi pull request đổi thứ ngoài tài liệu; diễn tập khôi phục chạy trên mỗi
-commit vào `main` và khi pull request đụng tới phần sao lưu dựa vào. Quét lỗ hổng image (`make vuln-scan`) chỉ chạy khi
-phát hành. Tên bài
+diện, gói, hợp đồng, script hay CI. `make smoke`, `make e2e`, smoke gói (`make app-smoke APP=<gói>`), cài mẫu và diễn tập khôi phục trên máy trắng chạy
+khi gọi tay và trước mỗi bản phát hành; quét lỗ hổng image (`make vuln-scan`) chỉ chạy khi phát hành. Tên bài
 `*.spec.ts` nằm ở `platform/web/e2e/`, tên `tests/*.sh` nằm ở `apps/<gói>/tests/`.
 
 Đề thi bắt buộc lõi Tầng 1, ít nhất một ứng dụng có giao diện ở Tầng 2 và bốn nguyên lý thiết kế; đối chiếu ở

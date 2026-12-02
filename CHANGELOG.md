@@ -30,8 +30,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
   thẳng ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ sung 2026-12-02). `make assistant-eval-intents` đo
   trợ lý theo vai trò (docs/assistant-eval.md).
-- CI lại dựng lõi trên máy trắng (e2e, cài mẫu, diễn tập khôi phục) với mỗi commit vào `main` và với pull request đổi
-  thứ ngoài tài liệu, như trước đợt gom lượt chạy cuối tháng 11.
 - Thông báo lỗi trên giao diện nói đúng người cần nhờ (quản trị đơn vị bật OTP riêng, người vận hành cài lại gói, bộ
   phận kỹ thuật sửa cấu hình gói), hiện nhãn vai trò thay cho mã và dồn chữ kỹ thuật về phần "Chi tiết" ở cuối.
 - Mô hình dữ liệu khai báo: `model.yaml` của gói sinh migration, quyền Hasura, danh mục, biểu mẫu, bảng điều hành và
