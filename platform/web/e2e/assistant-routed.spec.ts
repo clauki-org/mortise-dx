@@ -55,6 +55,8 @@ test("đổi sang dữ liệu: mô hình viết câu truy vấn, hay thông đi�
   // Mô hình trên CPU có thể mất tới ASSISTANT_TIMEOUT_SECONDS cho hai lượt viết; cổng chờ tối đa 200 giây.
   test.setTimeout(200_000);
   await askOutside(page);
+  // Cuộc hội thoại mới: câu đổi đường không thành câu hỏi tiếp, nên mô hình không phải viết lại câu trước khi hỏi.
+  await page.getByRole("button", { name: "Cuộc hội thoại mới" }).click();
   await page.getByRole("button", { name: "Hỏi trong dữ liệu" }).click();
 
   // Dòng "Câu truy vấn do ... viết" hiện với mọi kết quả có gọi mô hình, kể cả khi mô hình từ chối (không có khối câu).

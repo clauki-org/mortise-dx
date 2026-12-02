@@ -117,6 +117,8 @@ nào trong repo còn mục dạng đó, nên hai màn hình chỉ còn kiểm th
 GraphQL trên mục cũ" của #323 không còn việc để làm: mục cũ đã bỏ, dịch vụ không đổi.
 
 `make app-install` và `make seed` xóa mục menu của gói, của lõi không còn trong tệp khai báo (`scripts/app-deploy.py`,
-`MENU_SQL`), nên bản cài cũ mất hai mục sau khi chạy lại hai lệnh đó. Phần chỉnh của quản trị org trên mục đã bỏ
+`MENU_SQL`), nên bản cài cũ mất các mục đó sau khi chạy lại hai lệnh. Phần chỉnh của quản trị org trên mục đã bỏ
 (`platform.config_overrides` không có khóa ngoại tới menu) vẫn nằm trong bảng, không hiện ở đâu, nhưng `make
-preset-export` vẫn xuất nó và `make install` từ mẫu đó dừng ở dòng chỉnh mục chưa cài; xóa các dòng đó trước khi xuất.
+preset-export` vẫn xuất nó và `make install` từ mẫu đó dừng ở dòng chỉnh mục chưa cài. Vì vậy bấm "Về mặc định" trên
+mục cũ trước khi nâng cấp; đã nâng cấp rồi thì quản trị org xóa dòng đó qua `delete_platform_config_overrides`
+([docs/api.md](../api.md)), lệnh xóa không qua bộ kiểm của bảng.

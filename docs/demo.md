@@ -136,7 +136,8 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 13. **Hỏi văn bản có căn cứ** (A). Cũng ở "Hỏi chung", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo
     thiết kế hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
     - Thấy: dòng "Đã hỏi trong văn bản"; câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ; câu sau hiện "Trợ lý
-      không trả lời" kèm lý do, vì không tìm thấy đoạn nào làm căn cứ. Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
+      không trả lời" kèm lý do, vì không tìm thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
+      câu đi đường khác thì bấm "Hỏi trong văn bản". Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
     - Bài kiểm: `assistant-routed.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
     - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình) rồi mở
       [docs/assistant-eval.md](assistant-eval.md).
