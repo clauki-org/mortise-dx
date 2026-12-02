@@ -40,12 +40,13 @@ core/                 TẦNG 1: lõi không giao diện, không chứa nghiệp 
                       dịch vụ lake-api đọc kho lạnh theo tenant qua cổng (Python, uv)
   workflow/fixtures/  quy trình mẫu chỉ dùng để kiểm thử lõi
   ollama/             mô hình Ollama (profile `ai`) ghim theo digest trọng số
-  observability/      cấu hình giám sát (profile `observability`): Prometheus, Loki, Alloy, blackbox, nguồn dữ
-                      liệu và dashboard của Grafana
+  observability/      cấu hình giám sát (profile `observability`): Prometheus, Loki, Alloy, blackbox, Jaeger,
+                      nguồn dữ liệu và dashboard của Grafana
 platform/             TẦNG 2: thành phần dùng chung, không chứa từ nghiệp vụ
   web/                khung giao diện: đăng nhập, menu, thương hiệu theo bản cài, nạp thành phần và gói
   components/<tên>/   kế hoạch: mã của một thành phần khi tách khỏi web/; schema cấu hình ở contracts/ (ADR 0013)
-  services/<tên>/     dịch vụ dùng chung tự viết: assistant (trợ lý hỏi văn bản), ocr (nhận dạng chữ, profile `ocr`)
+  services/<tên>/     dịch vụ dùng chung tự viết: assistant (trợ lý hỏi văn bản, hỏi dữ liệu, soạn bản nháp
+                      gói), ocr (nhận dạng chữ, profile `ocr`)
   schema/             lược đồ CSDL của Tầng 2 (migration dbmate riêng) và quyền Hasura (`schema/hasura/`)
 apps/<gói>/           TẦNG 3: gói nghiệp vụ; `app.yaml` khai báo gói, phần còn lại ưu tiên là khai
                       báo (schema/, hasura/, bpmn/, forms/, rules/, map-layers/, dashboards/, knowledge/, seed/, tests/)
@@ -74,10 +75,10 @@ Ranh giới bắt buộc:
 - Không commit tệp mô hình AI, dữ liệu lớn hay bản sao lưu; chúng được tải hoặc sinh ra khi chạy.
 - Bảng chứa dữ liệu người dùng thay đổi được thì gắn nhật ký trong migration của nó: `SELECT core.audit_attach(...)`
   (ADR 0009).
-- Quyền dữ liệu của Hasura chỉ sửa trong tệp khai báo (`core/hasura/`, `platform/schema/hasura/`), không sửa trên
-  trang quản trị; mọi quyền phải lọc theo tenant trong token, `make check-fast` kiểm.
+- Quyền dữ liệu của Hasura chỉ sửa trong tệp khai báo (`core/hasura/`, `platform/schema/hasura/`,
+  `apps/<gói>/hasura/`), không sửa trên trang quản trị; mọi quyền phải lọc theo tenant trong token, `make check-fast` kiểm.
 - Hợp đồng giữa các tầng nằm trong `contracts/`. Đổi claim token, định dạng `app.yaml` hay API của dịch vụ thì sửa
-  hợp đồng trong cùng pull request; đổi route hay model của workflow-api hay files-api thì chạy `make contracts`.
+  hợp đồng trong cùng pull request; đổi route hay model của dịch vụ tự viết có OpenAPI thì chạy `make contracts`.
   Lý do: [ADR 0008](docs/adr/0008-shared-api-contracts.md). Thành phần Tầng 2 có schema cấu hình và bản mô tả
   (`contracts/<tên>.schema.json`, `contracts/<tên>.component.yaml`); đổi hành vi của thành phần thì sửa bản mô tả
   trong cùng pull request. Lý do: [ADR 0013](docs/adr/0013-component-config-contracts.md).
@@ -148,7 +149,7 @@ Ranh giới bắt buộc:
 
 Chạy `make hooks` một lần sau khi clone: hook pre-push chạy `make check-fast` mỗi lần push và chặn nếu lỗi.
 
-- [ ] `make check-fast` qua: giấy phép từng tệp, cú pháp compose, kiểm tra shell.
+- [ ] `make check-fast` qua (các bước kiểm: `make help`).
 - [ ] Thay đổi ở lõi: `make up && make seed && make smoke` qua trên dữ liệu trắng (`make reset` trước).
 - [ ] Đã tự chạy thử phần vừa đổi.
 - [ ] Người commit giải thích được mọi dòng mình thêm.

@@ -5,11 +5,11 @@ SPDX-License-Identifier: Apache-2.0
 
 # Chính sách bảo mật
 
-Mortise DX giữ định danh người dùng, token truy cập và dữ liệu của nhiều tenant, nên báo cáo lỗ hổng rất quan trọng.
+Mortise DX giữ định danh người dùng, token truy cập và dữ liệu của nhiều tenant.
 
 ## Phiên bản được hỗ trợ
 
-Chưa có bản phát hành. Báo cáo cho nhánh `main` đều được tiếp nhận.
+Bản phát hành mới nhất (hiện là `v1.1.0`) và nhánh `main`.
 
 ## Báo cáo lỗ hổng
 
@@ -26,5 +26,5 @@ kèm ghi nhận người báo nếu muốn.
 - Gọi được API dữ liệu mà không có token hợp lệ, hoặc vượt qua cổng APISIX
 - Người dùng một tenant đọc hoặc sửa được dữ liệu của tenant khác
 - Token, mật khẩu hay bí mật lọt vào log, phản hồi API hoặc repo
-- Trang quản trị (Keycloak, Hasura) truy cập được từ ngoài máy chủ
+- Trang quản trị hay API nội bộ (Keycloak, Hasura, Flowable, Scorpio, Grafana, Mailpit) truy cập được từ ngoài máy chủ
 - Tệp tải lên vượt qua bước quét mã độc

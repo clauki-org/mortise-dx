@@ -10,6 +10,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
+đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
+
 - Trợ lý hỏi dữ liệu theo ý định không còn hỏi lại câu đã tự thu hẹp như "Liệt kê tất cả cơ sở tôi phụ trách"; câu nêu
   "toàn tỉnh", "cả nước", tên tỉnh hay xã khác, thời gian ("quý trước") hay xếp hạng ("lớn nhất") mà trợ lý hiểu thiếu
   thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
@@ -17,36 +20,25 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   trợ lý theo vai trò (docs/assistant-eval.md).
 - Thông báo lỗi trên giao diện nói đúng người cần nhờ (quản trị đơn vị bật OTP riêng, người vận hành cài lại gói, bộ
   phận kỹ thuật sửa cấu hình gói), hiện nhãn vai trò thay cho mã và dồn chữ kỹ thuật về phần "Chi tiết" ở cuối.
-- Gói sinh từ mô hình dữ liệu có thêm "Bảng điều hành" (thẻ số và biểu đồ từ số đo, chỉ cho vai trò đọc được số) và
-  "Hỏi dữ liệu" kèm lớp ngữ nghĩa cho trợ lý; gói mẫu `equipment-register` có cả hai
-  ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
-- Gói sinh từ mô hình đổi được mô hình khi đã có dữ liệu: `make model-gen` ghi migration nối tiếp cho phần cộng thêm
-  hay nới, đòi `PLAN=1 CONFIRM=yes` cho phần siết, từ chối đổi mã, đổi kiểu hay bỏ cột; gói mẫu thêm trường Hạn bảo
-  hành và có smoke hai tenant. Gói đã cài chạy lại `make app-install` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
+- Mô hình dữ liệu khai báo: `model.yaml` của gói sinh migration, quyền Hasura, danh mục, biểu mẫu, bảng điều hành và
+  mục "Hỏi dữ liệu"; đổi mô hình khi đã có dữ liệu thì sinh migration nối tiếp, bỏ cột hay đổi kiểu bị từ chối; gói mẫu
+  `equipment-register` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
 - Gói cơ sở vật chất xã chỉ còn một mục trợ lý "Hỏi chung" cho cả số liệu và văn bản; bỏ "Hỏi dữ liệu cơ sở", "Hỏi
-  văn bản" và hai mục mẫu "Hỏi văn bản mẫu", "Hỏi dữ liệu mẫu" của lõi. Bản cài cũ chạy `make app-install
-  APP=facilities-commune` và `make seed` để xóa các mục đó; phần chỉnh trên chúng cần xóa trước khi `make preset-export`
+  văn bản" và hai mục mẫu "Hỏi văn bản mẫu", "Hỏi dữ liệu mẫu" của lõi. Nâng cấp: bấm "Về mặc định" trên các mục đó
+  nếu đã chỉnh, rồi chạy `make app-install APP=facilities-commune` và `make seed`
   ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
-- Trợ lý của gói cơ sở vật chất xã chỉ còn mục "Hỏi chung"; bỏ "Hỏi dữ liệu cơ sở", "Hỏi văn bản" và hai mục mẫu cũ
-  của lõi. Nâng cấp: bấm "Về mặc định" trên các mục đó nếu đã chỉnh, rồi chạy `make app-install APP=facilities-commune`
-  và `make seed` ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Báo cáo theo mẫu của gói: mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã điền số của xã bằng quyền người
-  xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF.
-  Bản cài cũ chạy `make app-install APP=facilities-commune` ([ADR 0103](docs/adr/0103-report-templates.md)).
+  xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF
+  ([ADR 0103](docs/adr/0103-report-templates.md)).
 - Bản demo (`SIMULATOR_CONTROL=on`): trang "Giả lập thiết bị" cho quản trị đơn vị ép số đo, ngắt hay trả thiết bị giả
   về bình thường; bộ giả lập theo nhịp ngày đêm, thỉnh thoảng mất tín hiệu, thêm thiết bị. Luật sản lượng thấp không
   mở hồ sơ ban đêm; bản cài đang chạy cần `make seed` lại ([ADR 0104](docs/adr/0104-simulator-demo-controls.md)).
 - Nâng `yaml` lên 2.8.4: tệp YAML lồng sâu bất thường khi nhập cấu hình org không còn làm treo trang (GHSA-48c2-rrv3-qjmp).
-- Chữ nhận dạng của tệp chỉ đọc và tìm được qua dòng chứa tệp mà bạn thấy: người cùng đơn vị không còn đọc chữ của
-  tệp trong thư mục riêng của người khác qua API. Bản cài cũ chạy `make up`, `make app-install` cho từng gói đã cài, rồi
-  `make seed` ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md), [ADR 0093](docs/adr/0093-full-text-search.md)).
-- Tìm chung thêm nhóm "Hồ sơ" (hồ sơ bạn đã lập, theo tên và dòng thông tin) và "Văn bản" (tên tệp và chữ nhận dạng,
-  kèm đoạn trích); chỉ hiện hồ sơ, tệp bạn mở được ([ADR 0093](docs/adr/0093-full-text-search.md)).
 - Tài liệu: kịch bản demo 15 phút theo bốn không gian và bốn nguyên lý của đề, hướng dẫn người dùng và quản trị org
   khớp giao diện hiện tại, có ảnh màn hình; `make docs-screens` chụp lại ảnh vào `docs/assets/screens/`.
 - Trang "Thiết kế quy trình" cho quản trị org: thêm, bớt, sắp lại bước của quy trình trên danh sách kèm sơ đồ chỉ xem;
-  lưu là triển khai phiên bản mới cho các đơn vị, hồ sơ đang chạy giữ bản cũ; quy trình viết tay ngoài tập con chỉ xem.
-  Bản cài cũ chạy `make up` để áp migration ([ADR 0102](docs/adr/0102-process-designer.md)).
+  lưu là triển khai phiên bản mới cho các đơn vị, hồ sơ đang chạy giữ bản cũ; quy trình viết tay ngoài tập con chỉ xem
+  ([ADR 0102](docs/adr/0102-process-designer.md)).
 - Trợ lý hỏi tiếp được: câu hỏi tiếp được viết lại thành câu đầy đủ từ các câu hỏi trước, hiện "Hiểu là: ..." và xét
   quyền như câu mới; chỉ nhớ câu hỏi của chính người hỏi, 7 ngày, có nút xem và xóa lịch sử
   ([ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
@@ -56,18 +48,18 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
-- Vận hành: container giao diện (web) chạy nginx bằng người dùng thường thay vì root; bước quét Dockerfile không còn
-  ngoại lệ nào ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
+- Vận hành: container giao diện (web) chạy nginx bằng người dùng thường thay vì root
+  ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
 - Trang "Người dùng" cho quản trị đơn vị: tạo tài khoản với mật khẩu tạm hiện một lần, gán vai trò, khóa, đặt mật
-  khẩu tạm, chỉ cho tài khoản của đơn vị mình; danh bạ người dùng theo đơn vị, bảng tin hiện tên người chưa xác nhận.
-  Bản cài cũ chạy `make env`, `make up`, `make seed` ([ADR 0097](docs/adr/0097-unit-user-admin.md)).
+  khẩu tạm, chỉ cho tài khoản của đơn vị mình; danh bạ người dùng theo đơn vị, bảng tin hiện tên người chưa xác nhận
+  ([ADR 0097](docs/adr/0097-unit-user-admin.md)).
 - Trợ lý hỏi dữ liệu theo ý định có thêm một đoạn giải thích của mô hình dưới câu theo mẫu, chỉ hiện khi mọi số và tên
   trong đoạn có trong câu trả lời; tắt bằng `ASSISTANT_EXPLAIN=off`. Gói giữ dữ liệu cần bảo vệ không gửi dòng ra API
   mô hình ngoài ([ADR 0100](docs/adr/0100-verified-data-explanation.md)).
 - Trợ lý hỏi dữ liệu theo ý định, bật bằng `ASSISTANT_DATA_MODE=intents`: mô hình chỉ dịch câu hỏi, bộ luật trong mã
   trả lời kèm dòng phạm vi đứng đầu, hỏi lại hay từ chối; nhật ký ghi ý định và mã luật. Mặc định chưa đổi
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md)).
-- Che dữ liệu cá nhân theo vai trò: danh mục cơ sở có điện thoại liên hệ, lãnh đạo và quản trị xã thấy đủ số, cán bộ
+- Che dữ liệu cá nhân theo vai trò: danh mục cơ sở có điện thoại liên hệ, người duyệt và quản trị xã thấy đủ số, cán bộ
   thấy `09** *** 678` trên danh sách, chi tiết và tệp xuất; trợ lý và API không trả bản gốc cho cán bộ. Gói đã cài chạy lại `make app-install`
   ([ADR 0094](docs/adr/0094-personal-data-masking.md)).
 - Trang "Kho dữ liệu": số tổng hợp theo ngày, tháng (số đo thiết bị, bản ghi đã đóng, thay đổi dữ liệu) dựng mỗi đêm từ
@@ -75,16 +67,16 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   ([ADR 0095](docs/adr/0095-lakehouse-aggregates-and-cold-reader.md)).
 - Trình thiết kế biểu mẫu cho quản trị org (nút "Thiết kế biểu mẫu" trên trang biểu mẫu): kéo thả trường, chia phần,
   hai trường chung một dòng, thêm bắt buộc, gợi ý, kiểu ô, đặt trường tùy chỉnh vào biểu mẫu, xem trước rồi lưu vào lớp
-  ghi đè. Gói đã cài chạy lại `make app-install APP=drive` ([ADR 0096](docs/adr/0096-form-designer.md)).
+  ghi đè ([ADR 0096](docs/adr/0096-form-designer.md)).
 - Trang "Giám sát trợ lý" cho quản trị đơn vị: số lượt hỏi văn bản, hỏi dữ liệu, soạn ứng dụng theo ngày và theo kết quả,
   danh sách lượt lọc theo loại, kết quả, ngày, kèm lý do, mô hình, thời gian; không lưu, không hiện câu hỏi hay câu
   trả lời ([ADR 0091](docs/adr/0091-assistant-monitoring-screen.md)).
 - Ô "Tìm trong mọi ứng dụng" trên thanh trên cùng: gõ không dấu vẫn tìm được cơ sở nhà, đất và tin của bảng tin, kết
-  quả nhóm theo danh mục, bấm là mở chi tiết; chỉ hiện dòng bạn được xem. Gói đã cài chạy lại `make app-install`
-  ([ADR 0093](docs/adr/0093-full-text-search.md)).
+  quả nhóm theo danh mục, bấm là mở chi tiết; nhóm "Hồ sơ" (hồ sơ bạn đã lập) và "Văn bản" (tên tệp và chữ nhận dạng,
+  kèm đoạn trích); chỉ hiện dòng, hồ sơ, tệp bạn được xem ([ADR 0093](docs/adr/0093-full-text-search.md)).
 - Nhận dạng chữ ảnh và PDF scan tải lên (Tesseract tiếng Việt, chạy tại chỗ, bật bằng `make ocr-up`): tệp đính kèm có
-  nhãn "Đã nhận dạng chữ", nút "Xem chữ" và ô hỏi trợ lý về tệp đó; câu trích ghi rõ lấy từ chữ nhận dạng
-  ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)).
+  nhãn "Đã nhận dạng chữ", nút "Xem chữ" và ô hỏi trợ lý về tệp đó; câu trích ghi rõ lấy từ chữ nhận dạng. Chữ nhận
+  dạng chỉ đọc và tìm được qua dòng chứa tệp mà bạn thấy ([ADR 0092](docs/adr/0092-ocr-for-scanned-uploads.md)).
 - Cài giao diện lên màn hình chính điện thoại: tên, màu, biểu tượng theo `branding.json`, mở thẳng "Việc của tôi",
   mất mạng thì hiện trang báo mất kết nối. Cần HTTPS hay `localhost` ([ADR 0090](docs/adr/0090-installable-web-app.md)).
 - Trang "Phân cấp thẩm quyền" cho quản trị tenant cha: chọn đơn vị con, đổi vai trò nhận từng bước trong các vai trò
@@ -93,9 +85,6 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Trang "Nhật ký thay đổi" cho quản trị đơn vị: dòng của đơn vị mình, lọc theo bảng, ngày, người sửa, trước và sau, nút
   "Kiểm chuỗi băm"; màn hình hồ sơ đã niêm phong hiện mã băm và nút "Kiểm lại"
   ([ADR 0089](docs/adr/0089-audit-log-screen-and-verification.md)).
-- **Mô hình dữ liệu khai báo:** `model.yaml` trong gói, `make model-gen` sinh migration, quyền Hasura theo mẫu đã review,
-  danh mục và biểu mẫu; bộ kiểm độc lập chạy trong `make check-fast`; gói mẫu `equipment-register`
-  ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
 - Thông báo qua email và thông báo đẩy của trình duyệt (Web Push): mỗi người bật, tắt ở trang "Cài đặt thông báo"
   (mở từ chuông); thư và tin đẩy chỉ có tên việc và liên kết. SMTP và khóa VAPID trong `.env` (`make env`), hộp thư
   demo Mailpit bằng `make mail-up` ([ADR 0085](docs/adr/0085-email-and-web-push-notifications.md)).
