@@ -26,18 +26,30 @@ kc config credentials --server http://localhost:8080/auth --realm master \
 # Keycloak bỏ qua defaultRole khi import realm nên gán ở đây.
 kc add-roles -r mortise --rname default-roles-mortise --rolename user >/dev/null
 
+# Bản cài thật đặt MORTISE_DEMO_ACCOUNTS=off (ADR 0109): không client nhận mật khẩu trực tiếp, tài khoản demo của lõi
+# bị khóa ở vòng lặp tài khoản bên dưới. Đọc ở đây để giá trị lạ dừng seed trước khi đổi gì.
+demo_accounts="${MORTISE_DEMO_ACCOUNTS:-on}"
+if [[ "$demo_accounts" != on && "$demo_accounts" != off ]]; then
+  echo "MORTISE_DEMO_ACCOUNTS trong .env phải là on hay off, đang là '$demo_accounts'" >&2
+  exit 1
+fi
+
 # Client chỉ dùng cho smoke và CI: còn bật password grant để lấy token bằng lệnh, không có redirect URI nên không
 # dùng được cho đăng nhập qua trình duyệt. Tạo ở seed chứ không nằm trong tệp realm, để bản cài thật không có client
 # nào nhận mật khẩu trực tiếp (ADR 0006). Mapper chép từ client giao diện để token mang cùng claim `tenant` và `amr`
 # (ADR 0011); tạo lại mỗi lần seed để luôn khớp khi mapper của client giao diện đổi.
 test_client=$(kc get clients -r mortise -q clientId=mortise-test --fields id --format csv --noquotes)
 [[ -z "$test_client" ]] || kc delete "clients/$test_client" -r mortise
-kc get clients -r mortise -q clientId=mortise-web | jq '.[0] | {
-    clientId: "mortise-test", name: "Mortise DX smoke and CI", enabled: true, publicClient: true,
-    standardFlowEnabled: false, implicitFlowEnabled: false, directAccessGrantsEnabled: true,
-    redirectUris: [], webOrigins: [], protocolMappers: (.protocolMappers | map(del(.id)))
-  }' | kc create clients -r mortise -f - -i >/dev/null
-echo "keycloak: client kiểm thử mortise-test"
+if [[ "$demo_accounts" == on ]]; then
+  kc get clients -r mortise -q clientId=mortise-web | jq '.[0] | {
+      clientId: "mortise-test", name: "Mortise DX smoke and CI", enabled: true, publicClient: true,
+      standardFlowEnabled: false, implicitFlowEnabled: false, directAccessGrantsEnabled: true,
+      redirectUris: [], webOrigins: [], protocolMappers: (.protocolMappers | map(del(.id)))
+    }' | kc create clients -r mortise -f - -i >/dev/null
+  echo "keycloak: client kiểm thử mortise-test"
+else
+  echo "keycloak: MORTISE_DEMO_ACCOUNTS=off, không có client kiểm thử mortise-test"
+fi
 
 # Tài khoản dịch vụ của iot-bridge (ADR 0017): mở hồ sơ khi số đo vượt ngưỡng, qua workflow-api, thay cho tenant ghi ở
 # header. Chỉ bật client credentials, nên chỉ ai giữ IOT_BRIDGE_CLIENT_SECRET mới lấy được token mang azp này. Tạo ở
@@ -211,6 +223,8 @@ passkey_tenants=(xa-c)
 # khoản của lõi chứ không thay: `make smoke` và smoke của gói đăng nhập bằng tài khoản Tỉnh Thanh Lam. Tạo ở đây, trước
 # khi deploy quy trình mẫu và trước khi cài gói, vì cả hai chỉ nạp cho tenant đã có trong core.tenants.
 preset_tenants=()
+# Số tài khoản của lõi ở đầu danh sách, trước tài khoản của mẫu: chỉ chúng bị khóa khi MORTISE_DEMO_ACCOUNTS=off.
+core_users=${#users[@]}
 if [[ -n "${MORTISE_PRESET:-}" ]]; then
   preset_py=(uv run --quiet --no-project --with pyyaml==6.0.3 python scripts/preset.py)
   accounts=$("${preset_py[@]}" accounts "$MORTISE_PRESET")
@@ -247,8 +261,14 @@ echo "keycloak: luồng đăng nhập hỏi OTP người có otp_required (mọi
 # Passkey là yếu tố đầu thay mật khẩu, trước bước OTP ở trên (ADR 0042); dựng bù trên realm đã dựng trước.
 scripts/passkey-flow.sh
 
-for entry in "${users[@]}"; do
-  read -r username tenant role otp <<<"$entry"
+for i in "${!users[@]}"; do
+  read -r username tenant role otp <<<"${users[$i]}"
+  if [[ "$demo_accounts" == off ]] && ((i < core_users)); then
+    user_id=$(kc get users -r mortise -q "username=$username" -q exact=true --fields id --format csv --noquotes)
+    [[ -z "$user_id" ]] || kc update "users/$user_id" -r mortise -s enabled=false
+    echo "keycloak: $username đã khóa (MORTISE_DEMO_ACCOUNTS=off)"
+    continue
+  fi
   if [[ -z "$(kc get users -r mortise -q "username=$username" -q exact=true --fields id --format csv --noquotes)" ]]; then
     kc create users -r mortise -s "username=$username" -s enabled=true \
       -s "email=$username@demo.invalid" -s emailVerified=true \
@@ -282,8 +302,11 @@ for entry in "${users[@]}"; do
 done
 # Sau vòng lặp trên vì group của tenant có thể vừa được tạo ở đó. Lệnh tự bỏ qua khi tenant đã có chính sách, và cũng là
 # đường áp chính sách cho realm đã dựng trước (tệp realm chỉ nạp lần đầu).
-for tenant in "${otp_tenants[@]}"; do scripts/tenant-login.sh "$tenant" otp; done
-for tenant in "${passkey_tenants[@]}"; do scripts/tenant-login.sh "$tenant" passkey; done
+# Tài khoản demo tắt thì group của tenant demo có thể chưa có; chính sách của chúng chỉ phục vụ smoke.
+if [[ "$demo_accounts" == on ]]; then
+  for tenant in "${otp_tenants[@]}"; do scripts/tenant-login.sh "$tenant" otp; done
+  for tenant in "${passkey_tenants[@]}"; do scripts/tenant-login.sh "$tenant" passkey; done
+fi
 
 # Tenant demo là dữ liệu, không phải lược đồ, nên nằm ở seed chứ không nằm trong migration:
 # bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo, là con của
@@ -301,11 +324,19 @@ SQL
 echo "postgres: tenant demo tinh-mau (cha), xa-a, xa-b, xa-c, tinh-khac"
 for entry in "${preset_tenants[@]}"; do
   IFS=$'\t' read -r tenant name <<<"$entry"
+  # Tên đặt trên trang /setup (ADR 0109) thắng tên trong mẫu: seed hay cài lại sau khi thiết lập không đổi tên org.
   docker compose exec -T postgres psql -qX -v ON_ERROR_STOP=1 --username hasura --dbname mortise \
     -v "id=$tenant" -v "name=$name" <<'SQL'
 INSERT INTO core.tenants (id, name, parent_id) VALUES (:'id', :'name', NULL)
-ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, parent_id = NULL;
+ON CONFLICT (id) DO UPDATE SET parent_id = NULL,
+    name = CASE WHEN EXISTS (SELECT FROM core.setup_state s WHERE s.root_tenant_id = EXCLUDED.id
+                             AND s.completed_at IS NOT NULL)
+                THEN core.tenants.name ELSE EXCLUDED.name END;
 SQL
+  # Tenant của mẫu không khai tài khoản (mẫu có setup) chưa có group từ vòng lặp tài khoản; trang /setup tạo quản trị
+  # đầu tiên trong group này.
+  group_id=$(kc get groups -r mortise -q "search=$tenant" --fields id,name --format csv --noquotes | awk -F, -v n="$tenant" '$2==n{print $1}')
+  [[ -n "$group_id" ]] || kc create groups -r mortise -s "name=$tenant" >/dev/null
   echo "postgres: tenant $tenant của mẫu cài $MORTISE_PRESET"
 done
 

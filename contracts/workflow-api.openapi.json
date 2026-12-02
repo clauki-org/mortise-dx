@@ -1503,6 +1503,197 @@
         "title": "SealCheck",
         "type": "object"
       },
+      "SetupAdmin": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "description": "Tên hiển thị, 1 đến 100 ký tự",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Email; bỏ trống được, chưa xác minh",
+            "title": "Email"
+          },
+          "username": {
+            "description": "Tên đăng nhập: 3 đến 50 ký tự a-z, 0-9, dấu chấm, gạch dưới, gạch ngang",
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "display_name"
+        ],
+        "title": "SetupAdmin",
+        "type": "object"
+      },
+      "SetupApp": {
+        "properties": {
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "enabled": {
+            "description": "Trạng thái hiện tại; mẫu blank cài mọi gói ở trạng thái tắt",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "requires": {
+            "description": "Gói phải chọn cùng thì gói này mới chạy",
+            "items": {
+              "type": "string"
+            },
+            "title": "Requires",
+            "type": "array"
+          }
+        },
+        "required": [
+          "app",
+          "name",
+          "requires",
+          "enabled"
+        ],
+        "title": "SetupApp",
+        "type": "object"
+      },
+      "SetupApps": {
+        "properties": {
+          "apps": {
+            "items": {
+              "$ref": "#/components/schemas/SetupApp"
+            },
+            "title": "Apps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "apps"
+        ],
+        "title": "SetupApps",
+        "type": "object"
+      },
+      "SetupCode": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Mã thiết lập in ra lúc cài; gạch và chữ thường đều nhận",
+            "maxLength": 64,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SetupCode",
+        "type": "object"
+      },
+      "SetupDone": {
+        "properties": {
+          "apps": {
+            "description": "Gói đang bật sau khi thiết lập",
+            "items": {
+              "type": "string"
+            },
+            "title": "Apps",
+            "type": "array"
+          },
+          "org_name": {
+            "title": "Org Name",
+            "type": "string"
+          },
+          "password": {
+            "description": "Mật khẩu tạm của quản trị đầu tiên, chỉ trả một lần, không lưu ở đâu; đổi ở lần đăng nhập đầu",
+            "title": "Password",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "required": [
+          "org_name",
+          "apps",
+          "user",
+          "password"
+        ],
+        "title": "SetupDone",
+        "type": "object"
+      },
+      "SetupRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "admin": {
+            "$ref": "#/components/schemas/SetupAdmin"
+          },
+          "apps": {
+            "description": "Gói bật cho org; gói khác tắt",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Apps",
+            "type": "array"
+          },
+          "code": {
+            "maxLength": 64,
+            "title": "Code",
+            "type": "string"
+          },
+          "org_name": {
+            "description": "Tên hiển thị của org (tenant gốc), 1 đến 100 ký tự",
+            "maxLength": 200,
+            "title": "Org Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "org_name",
+          "apps",
+          "admin"
+        ],
+        "title": "SetupRequest",
+        "type": "object"
+      },
+      "SetupState": {
+        "properties": {
+          "state": {
+            "description": "open: bản cài đang chờ thiết lập (đã khóa hay không có bước này thì trả lỗi)",
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "SetupState",
+        "type": "object"
+      },
       "StepCounts": {
         "properties": {
           "name": {
@@ -1972,6 +2163,333 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/setup": {
+      "get": {
+        "description": "Bản cài có đang chờ thiết lập không. Không có bước này thì 404, đã xong thì 410.",
+        "operationId": "setup_state_v1_setup_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Setup State"
+      }
+    },
+    "/v1/setup/code": {
+      "post": {
+        "description": "Kiểm mã (lần sai được tính) và trả gói đã cài để chọn. Danh sách gói chỉ trả sau khi mã đúng.",
+        "operationId": "setup_code_v1_setup_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupApps"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Setup Code"
+      }
+    },
+    "/v1/setup/complete": {
+      "post": {
+        "description": "Đặt tên org, bật gói đã chọn, tạo quản trị đầu tiên (tenant_admin ở tenant gốc, mật khẩu tạm) và khóa\n/setup vĩnh viễn, trong một giao dịch CSDL; hai lần gửi cùng lúc chỉ một lần thành công.",
+        "operationId": "setup_complete_v1_setup_complete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupDone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Gone"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Setup Complete"
+      }
+    },
     "/v1/workflow/audit/verify": {
       "get": {
         "description": "Kiểm chuỗi băm của nhật ký như `make audit-verify`, báo số dòng của đơn vị người gọi và dòng hỏng đầu\ntiên. Chỉ quản trị đơn vị.",

@@ -68,13 +68,13 @@ def account(sub: str, tenant: str) -> Account:
     )
 
 
-def create(username: str, name: str, email: str | None, tenant: str) -> str:
-    """Tạo tài khoản đã bật, nằm sẵn trong group của tenant (một lời gọi, nên không có lúc tài khoản thiếu
-    tenant); trả `sub`. Cả tên hiển thị vào firstName: tách họ, tên theo thứ tự của Keycloak sẽ đảo tên
-    tiếng Việt."""
+def create(username: str, name: str, email: str | None, tenant: str, enabled: bool = True) -> str:
+    """Tạo tài khoản (mặc định đã bật), nằm sẵn trong group của tenant (một lời gọi, nên không có lúc tài
+    khoản thiếu tenant); trả `sub`. Cả tên hiển thị vào firstName: tách họ, tên theo thứ tự của Keycloak sẽ
+    đảo tên tiếng Việt."""
     body = {
         "username": username,
-        "enabled": True,
+        "enabled": enabled,
         "firstName": name,
         "email": email,
         "emailVerified": False,

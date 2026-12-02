@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Bản cài trắng cho org mới: `make install PRESET=blank` in địa chỉ `/setup` và mã thiết lập dùng một lần; trang đó đặt
+  tên org, bật gói đã chọn, tạo quản trị org đầu tiên rồi khóa vĩnh viễn. Bản cài trắng khóa tài khoản demo của lõi
+  (`MORTISE_DEMO_ACCOUNTS=off`, đặt được cho bản cài thật khác) ([ADR 0109](docs/adr/0109-first-run-setup.md)).
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).

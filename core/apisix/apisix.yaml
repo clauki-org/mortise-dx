@@ -268,6 +268,22 @@ routes:
         key: http_authorization
         rejected_code: 429
 
+  # Trang thiết lập lần đầu của bản cài trắng (ADR 0109): người mở chưa có tài khoản nên không qua bearer-token; chỉ
+  # đúng ba đường này, workflow-api đòi mã thiết lập dùng một lần (băm, có hạn, giới hạn lượt sai trong CSDL) và từ
+  # chối mọi lời gọi khi bản cài không chờ thiết lập hay đã xong. Giới hạn theo địa chỉ vì chưa có token để đếm. Mọi
+  # đường khác dưới /v1 vẫn đòi token, kể cả /v1/graphql.
+  - id: setup
+    uris: ["/v1/setup", "/v1/setup/code", "/v1/setup/complete"]
+    methods: ["GET", "POST"]
+    upstream_id: workflow-api
+    plugins:
+      limit-count:
+        count: 30
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+
   # Đường dưới /v1 không khớp API nào trả 404 dạng JSON, không rơi xuống giao diện bên dưới (trả index.html với mã 200
   # sẽ làm lời gọi API sai đường trông như thành công).
   - id: api-unknown

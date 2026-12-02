@@ -130,6 +130,7 @@ việc.
 | Cách đăng nhập của từng đơn vị: OTP cho mọi người hay chỉ người duyệt, Passkey (trang "Đăng nhập") | `protected_data` trong `app.yaml`: gói giữ dữ liệu cần bảo vệ | |
 | Vai trò nhận từng bước ở đơn vị con, trong các vai trò gói cho chọn (trang "Phân cấp thẩm quyền", quản trị tenant cha) | `choices` của bảng phân cấp: vai trò được chọn ở từng dòng | |
 | Tài khoản của đơn vị: tạo, vai trò, khóa, mật khẩu tạm (trang "Người dùng", mọi quản trị đơn vị) | | Đồng bộ lại danh bạ sau khi sửa trên Keycloak: `make users-sync` |
+| Tên org, gói bật và quản trị đầu tiên của bản cài trắng (trang `/setup`, một lần, cần mã thiết lập) | | Mã thiết lập cho `/setup`: `make install PRESET=blank` in mã, `make setup-code` cấp lại |
 
 Gói "chỉ gồm tệp khai báo" (`DECLARATIVE_APPS` trong Makefile, ví dụ `supplies-commune`, `field-ops`, `tasks`) không có mã chạy,
 nhưng vẫn có migration SQL: bảng mới và số tính sẵn cần người viết SQL. `facilities-commune` còn một bộ nạp dữ liệu
@@ -155,6 +156,7 @@ make e2e     # kịch bản demo trên trình duyệt (cần Node và hai gói: 
 | `http://localhost:9080/` | Giao diện (đăng nhập bằng tài khoản demo bên dưới) |
 | `http://localhost:9080/auth/...` | Đăng nhập, cấp token (qua cổng) |
 | `http://localhost:9080/v1/graphql` | API dữ liệu, bắt buộc token |
+| `http://localhost:9080/v1/setup` | Thiết lập lần đầu của bản cài trắng: không token, đòi mã thiết lập, khóa sau khi xong ([ADR 0109](docs/adr/0109-first-run-setup.md)) |
 | `http://localhost:9080/v1/workflow/...` | API quy trình, bắt buộc token |
 | `http://localhost:9080/v1/files` | API tệp, bắt buộc token |
 | `http://localhost:9080/v1/context/entities` | Dữ liệu thiết bị (NGSI-LD), chỉ đọc, bắt buộc token |
@@ -240,6 +242,18 @@ hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune`, `supplies
 phòng `tasks`, `bulletin`, `drive` và gói Công văn `correspondence`; danh sách đủ ở `packages` của `preset.yaml`. Tài
 khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi` trên máy trắng, xuất lại cấu hình và đòi
 `git diff` rỗng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.
+
+Bản cài trắng cho một org mới, không viết `preset.yaml`: `make install PRESET=blank` dựng tenant gốc `org` không tài
+khoản, cài sáu gói của mẫu `dien-mat-troi` ở trạng thái tắt, rồi in địa chỉ `/setup` và một mã thiết lập dùng một lần
+(hết hạn sau 24 giờ; cứ 10 lần nhập sai thì tạm khóa 1, 2, 4... phút, trần 30 phút; đổi bằng `SETUP_CODE_HOURS`,
+`SETUP_CODE_ATTEMPTS`). Trên `/setup`, không
+cần đăng nhập: nhập mã, đặt tên org, chọn gói để bật, tạo tài khoản quản trị org đầu tiên (mật khẩu tạm, đổi ở lần
+đăng nhập đầu). Hoàn tất thì `/setup` khóa vĩnh viễn. Mã mất hay hết hạn: `make setup-code`. Bản cài trắng đặt
+`MORTISE_DEMO_ACCOUNTS=off`: tài khoản demo của lõi bị khóa, không có client kiểm thử `mortise-test`, nên `make smoke`,
+`make e2e` không chạy được trên đó (`make install PRESET=blank DEMO_ACCOUNTS=on` giữ chúng để kiểm thử). Bản cài thật
+theo mẫu khác cũng đặt `MORTISE_DEMO_ACCOUNTS=off` trong `.env` rồi `make seed` ([ADR 0109](docs/adr/0109-first-run-setup.md)). Thương hiệu của bản cài trắng là bản trung tính trong
+`presets/blank/brand/`. Mẫu này chưa chạy trong CI: bài `setup.spec.ts` đi hết trang thiết lập trên bản cài trắng đã viết, chưa chạy trên
+máy trắng nào.
 
 Nâng cấp một bản cài đã dựng bằng mẫu: kéo code mới rồi chạy lại `make install PRESET=<mẫu>`. Lệnh chạy migration của
 mọi gói đã cài trước seed, rồi cài lại từng gói. `make seed` chạy riêng không có bước này: sau khi kéo code mới thì chạy
