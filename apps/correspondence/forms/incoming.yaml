@@ -9,16 +9,18 @@ title: Vào sổ văn bản đến
 description: Sau khi vào sổ, mở văn bản ở danh sách để đính kèm bản quét và trình lãnh đạo.
 role: user
 fields:
-  - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999,
+  - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999, width: half,
       help: "Liên tiếp trong năm, không trùng số đã vào sổ." }
   - { name: received_on, label: Ngày đến, type: date, required: true, width: half }
+  - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100, width: half,
+      help: "Chép đúng như trên văn bản." }
   - { name: doc_date, label: Ngày văn bản, type: date, width: half }
-  - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300 }
-  - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100, help: "Chép đúng như trên văn bản." }
+  - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300, width: half }
   - name: type_code
     label: Loại văn bản
     type: choice
     source: { table: app_correspondence_doc_types, value: code, label: label }
+    width: half
   - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
 submit:
   label: Vào sổ

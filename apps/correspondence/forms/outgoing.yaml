@@ -14,11 +14,13 @@ fields:
     type: choice
     required: true
     source: { table: app_correspondence_doc_types, value: code, label: label }
+    width: half
   - name: drafting_unit
     label: Đơn vị soạn thảo
     type: string
     max_length: 20
     help: Chữ viết tắt, chỉ dùng trong ký hiệu công văn, như VP.
+    width: half
   - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
   - { name: recipients, label: Nơi nhận, type: string, required: true, multiline: true, max_length: 1000 }
   - { name: related_label, label: Trả lời văn bản, type: string, max_length: 200, help: "Số đến hay số và ký hiệu." }

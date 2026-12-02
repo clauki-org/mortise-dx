@@ -52,15 +52,16 @@ detail:
       description: Chỉ người đã vào sổ sửa được dòng này.
       role: user
       fields:
-        - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999 }
-        - { name: received_on, label: Ngày đến, type: date, required: true }
-        - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300 }
-        - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100 }
-        - { name: doc_date, label: Ngày văn bản, type: date }
+        - { name: arrival_no, label: Số đến, type: integer, required: true, min: 1, max: 999999, width: half }
+        - { name: received_on, label: Ngày đến, type: date, required: true, width: half }
+        - { name: doc_ref, label: Số và ký hiệu, type: string, max_length: 100, width: half }
+        - { name: doc_date, label: Ngày văn bản, type: date, width: half }
+        - { name: sender, label: Nơi gửi, type: string, required: true, max_length: 300, width: half }
         - name: type_code
           label: Loại văn bản
           type: choice
           source: { table: app_correspondence_doc_types, value: code, label: label }
+          width: half
         - { name: summary, label: Trích yếu, type: string, required: true, multiline: true, max_length: 1000 }
       submit: { label: Lưu, update: app_correspondence_incoming, version: updated_at }
       done: { message: Đã lưu. }
