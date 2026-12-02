@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm tra đầu-cuối qua cổng APISIX: zero-trust, SSO và cách ly tenant.
+# Kiểm tra đầu-cuối mọi đường của lõi qua cổng APISIX: đăng nhập, cách ly tenant, quy trình, tệp, nhật ký thay
+# đổi, thiết bị, kho lạnh, trợ lý. Mỗi nhóm kiểm có chú thích riêng ở đầu đoạn.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.

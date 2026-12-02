@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Tầng 1 – lõi headless của DX-OS. Chỉ APISIX mở ra ngoài (cổng MORTISE_PORT, mặc định 9080);
-# các cổng còn lại chỉ bind 127.0.0.1 để quản trị khi phát triển.
+# Tầng 1: lõi headless của DX-OS. Chỉ APISIX mở được ra ngoài (cổng MORTISE_PORT, mặc định 9080, trên địa chỉ
+# MORTISE_BIND, mặc định 127.0.0.1); các cổng còn lại luôn bind 127.0.0.1 để quản trị khi phát triển.
 #
 # Dịch vụ tự viết có cả `build` và `image` (ADR 0036). Máy phát triển dựng từ mã nguồn, image mang tên
 # `mortise.invalid/<dịch vụ>:dev`: miền `.invalid` không bao giờ phân giải được, nên lần Compose thử kéo trước khi dựng

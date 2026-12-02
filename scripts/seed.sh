@@ -2,8 +2,13 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Nạp dữ liệu demo: 3 xã của "Tỉnh Thanh Lam" (tenant), tài khoản Keycloak cho từng xã, metadata Hasura
-# (track bảng + quyền theo tenant). Chạy lại nhiều lần không lỗi.
+# Nạp dữ liệu demo và cấu hình cần cho lõi chạy, theo thứ tự:
+# - Keycloak: client kiểm thử, các tài khoản dịch vụ, địa chỉ của giao diện, tên và theme trang đăng nhập, luồng
+#   OTP, tài khoản demo, chính sách đăng nhập theo tenant.
+# - Tenant demo: 3 xã của "Tỉnh Thanh Lam" và tỉnh tinh-khac, cộng tenant của mẫu cài.
+# - Quyền Hasura, bảng phân cấp và quy trình mẫu, luật ngưỡng, văn bản và mục menu mẫu của lõi.
+# - Tài khoản MQTT của thiết bị demo, danh bạ người dùng (users-sync), danh sách ứng dụng của trang chào.
+# Chạy lại nhiều lần không lỗi.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.

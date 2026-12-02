@@ -20,8 +20,9 @@ from knowledge_sources import OFFICIAL_DOMAINS, USER_AGENT, refusal, suggest_id
 
 GROUNDING_HOST = "vertexaisearch.cloud.google.com"
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-# Bản mà API gợi ý ngày 2026-11-29 khi gemini-2.5-flash trả 404. Ngày đó mọi lời gọi có Google Search trả 429
-# (hết hạn mức), nên chưa thấy groundingChunks thật từ mô hình này.
+# Bản mà API gợi ý khi gemini-2.5-flash trả 404. Chưa kiểm groundingChunks thật từ mô hình này: thử ngày
+# 2026-11-29 thì mọi lời gọi có Google Search trả 429 (hết hạn mức), nên make knowledge-find có thể chưa trả địa
+# chỉ nào.
 DEFAULT_MODEL = "gemini-3.8-flash"
 TIMEOUT_SECONDS = 120
 RESOLVE_TIMEOUT_SECONDS = 20

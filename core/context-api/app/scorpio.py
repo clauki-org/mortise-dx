@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Đọc entity từ Scorpio (broker NGSI-LD, ADR 0012) trong một tenant. Chỉ module này biết đường dẫn
-# và lỗi của Scorpio; Scorpio không có cổng ra ngoài trừ qua lớp này.
+# và lỗi của Scorpio. Người dùng chỉ tới được Scorpio qua lớp này: APISIX không có route tới Scorpio.
 
 import logging
 

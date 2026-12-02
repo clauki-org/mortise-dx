@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Bộ luật của trợ lý hỏi dữ liệu theo ý định (ADR 0084): quyết định trả lời, hỏi lại (K1), từ chối vì ngoài
-# phạm vi (K2) hay chưa hỗ trợ (K3), theo thứ tự V1, V2, V3, U1, U2, R1, R2, W1, W2, T1 rồi A1, A2, A3; dừng ở
+# phạm vi (K2) hay chưa hỗ trợ (K3), theo thứ tự V1, V3, V2, U1, U2, R1, R2, W1, W2, T1 rồi A1, A2, A3; dừng ở
 # luật đầu tiên khớp. Phần V2 đọc chữ câu hỏi (thời gian, xếp hạng) xét sau U2: câu ngoài phạm vi vẫn là K2.
 # Hàm thuần: chỉ đọc lớp ngữ nghĩa, vai trò trong token, câu hỏi và tên đơn vị người hỏi đọc được, không đọc
 # dòng dữ liệu, nên lời từ chối không phụ thuộc dòng bị che.
