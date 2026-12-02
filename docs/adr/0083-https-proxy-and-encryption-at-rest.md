@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0083. Chạy sau proxy HTTPS, mã hóa tệp và bản sao lưu lúc lưu
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-30
 
 ## Bối cảnh
@@ -74,4 +74,4 @@ thành một tệp mã hóa: diễn tập khôi phục và `audit-verify` sẽ p
 - Mã hóa bản sao lưu không có xác thực; checksum trong `SHA256SUMS` chỉ phát hiện hỏng, không chống người sửa được cả
   thư mục.
 - Chưa chạy trên lõi đầy đủ: luồng đăng nhập qua Caddy, sao lưu rồi khôi phục bản mã hóa, và khối tệp do files-api
-  ghi chờ người tích hợp kiểm.
+  ghi.

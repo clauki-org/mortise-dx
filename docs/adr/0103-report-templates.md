@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0103. Mẫu văn bản báo cáo do gói khai, số đọc bằng token người xuất, PDF dựng trên trình duyệt
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-02
 
 ## Bối cảnh

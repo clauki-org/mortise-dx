@@ -66,8 +66,6 @@ Các lựa chọn đã xét:
   chạy sẽ không có hiệu lực ở nơi đã áp. Muốn đổi thì viết migration mới.
 - `dbmate rollback` lùi một migration mỗi lần; bộ gỡ gói phải lặp tới khi gói không còn migration nào được áp.
 - Phần `down` của lõi dùng khi phát triển; bản cài có dữ liệu thật quay lại bằng bản sao lưu, không bằng `down`.
-- Thêm một thành phần bên thứ ba: README, `docs/tools.md` và bảng giấy phép cập nhật trong pull request chuyển lược
-  đồ lõi sang migration.
 - Metadata Hasura của lõi và Tầng 2 nằm trong tệp khai báo (`core/hasura/`, `platform/schema/hasura/`), cùng định
   dạng với tệp của gói; `make seed` áp theo kiểu ghi đè và `make smoke` kiểm lệch (bổ sung ngày 2026-11-16).
 - CI cần kiểm: áp migration trên CSDL trắng; vòng sao lưu và khôi phục vẫn qua; khi đã có gói, cài gói, chạy smoke,

@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-25
+- Bổ sung bởi: [ADR 0079](0079-login-policy-page.md) (trang đổi chính sách)
 
 ## Bối cảnh
 

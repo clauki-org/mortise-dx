@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0097. Quản trị đơn vị quản lý tài khoản của đơn vị mình; danh bạ người dùng core.users
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
+- Bổ sung: [ADR 0074](0074-general-office-packages.md) (danh bạ cho bảng tin)
 
 ## Bối cảnh
 

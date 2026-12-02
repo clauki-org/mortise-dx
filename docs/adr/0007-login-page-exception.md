@@ -46,7 +46,8 @@ Giữ trang đăng nhập của Keycloak, coi đó là ngoại lệ có chủ đ
   của trang đăng nhập. Mọi đường khác dưới `/auth`, gồm console quản trị, realm `master`, trang tài khoản,
   introspection, đăng ký client động, device, CIBA, PAR và iframe kiểm phiên, trả 403.
 - Giao diện của trang đăng nhập (logo, màu, câu chữ) là theme do Tầng 2 thiết kế theo thương hiệu bản cài; Keycloak
-  chỉ nạp và hiển thị. Vị trí theme trong bố cục quyết định khi làm.
+  chỉ nạp và hiển thị. Theme nằm ở `core/keycloak/themes/mortise/`
+  ([ADR 0076](0076-branded-vietnamese-login-page.md)).
 - `make smoke` kiểm cả hai phía: các đường bị chặn trả 403, và một lần đăng nhập Authorization Code + PKCE đi trọn qua
   cổng (trang đăng nhập, gửi form, đổi mã lấy token, gọi API).
 

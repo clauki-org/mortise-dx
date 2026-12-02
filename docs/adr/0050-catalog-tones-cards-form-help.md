@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Bổ sung bởi: [ADR 0066](0066-catalog-kanban-and-calendar.md) (Kanban, Lịch)
 
 ## Bối cảnh
 

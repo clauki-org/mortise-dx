@@ -26,9 +26,9 @@ số thành phần phổ biến cho các vai trò này đã đổi sang giấy p
 | Lưu trữ đối tượng | SeaweedFS | Apache-2.0 |
 | Workflow | Flowable (`flowable-rest`, chỉ engine và REST API) | Apache-2.0 |
 | Dịch vụ tự viết (workflow-api, [ADR 0004](0004-workflow-access-control.md)) | FastAPI, Uvicorn, HTTPX, PyJWT | MIT / BSD-3-Clause / BSD-3-Clause / MIT |
-| NGSI-LD (dự kiến) | Scorpio Broker (chạy trên PostgreSQL) | BSD-3-Clause |
-| MQTT (dự kiến) | Eclipse Mosquitto | EPL-2.0 / EDL-1.0 |
-| Quét mã độc (dự kiến) | ClamAV | GPL-2.0 (chạy như dịch vụ riêng) |
+| NGSI-LD | Scorpio Broker (chạy trên PostgreSQL) | BSD-3-Clause |
+| MQTT | Eclipse Mosquitto | EPL-2.0 / EDL-1.0 |
+| Quét mã độc | ClamAV | GPL-2.0 (chạy như dịch vụ riêng) |
 | Bí mật (dự kiến) | SOPS + age | MPL-2.0 / BSD-3-Clause |
 
 Thành phần **không dùng** dù phổ biến cho cùng vai trò:
@@ -45,4 +45,4 @@ Thành phần **không dùng** dù phổ biến cho cùng vai trò:
 
 - Mọi thành phần chạy bằng image chính thức, không sửa mã, không đóng gói kèm mã nguồn bên thứ ba vào repo.
 - Phiên bản image được ghim cụ thể, không dùng `latest`.
-- Thêm thành phần mới phải bổ sung vào bảng trên trong cùng pull request.
+- Thêm thành phần mới phải bổ sung vào bảng "Thành phần đang chạy" của `README.md` trong cùng pull request.

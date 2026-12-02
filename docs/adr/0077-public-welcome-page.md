@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0077. Trang chào công khai dựng từ thương hiệu của bản cài, danh sách ứng dụng là tệp tĩnh
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
 
 ## Bối cảnh

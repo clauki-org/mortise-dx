@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0101. Trí nhớ hội thoại của trợ lý: câu hỏi tiếp viết lại thành câu đầy đủ, xét như câu mới
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh

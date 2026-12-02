@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-21
+- Sửa đổi bởi: [ADR 0056](0056-self-hosted-osm-basemap.md) (phần nền trơn)
 
 ## Bối cảnh
 
@@ -54,7 +55,7 @@ Nguồn nền đã xét:
   - `graphql.ts` thêm header bằng một exchange của urql đọc `context.role`, để giữ header `Authorization` của client.
     Truy vấn không có `role` gửi như trước.
   - Bộ nhớ đệm của urql không phân biệt vai trò, nên truy vấn của bản đồ luôn đọc lại từ máy chủ.
-  - Các trang khác vẫn như ADR 0023: chưa có cách chọn vai trò chung cho mọi thành phần.
+  - Chưa có cách chọn vai trò chung cho mọi thành phần; thành phần nào cần thì tự khai vai trò, như lớp bản đồ.
 
 Đã chạy thử ngày 2026-11-21 với bản build thật, phục vụ bằng nginx 1.30.6 với `security-headers.conf` của repo. Riêng
 `connect-src` có thêm địa chỉ cổng, vì bản thử chạy ở một origin khác cổng. Kết quả:
@@ -66,8 +67,8 @@ Nguồn nền đã xét:
 
 ## Hệ quả
 
-- Bản đồ chạy được không cần internet, nhưng không cho thấy đường, địa danh hay ranh giới. Người xem định hướng nhờ
-  vị trí tương đối giữa các điểm và danh sách điểm.
+- Bản đồ chạy được không cần internet. Chưa chạy `make basemap` thì nền trơn, không có đường, địa danh hay ranh giới;
+  người xem định hướng nhờ vị trí tương đối giữa các điểm và danh sách điểm.
 - Gói khai vai trò ở lớp là mở một cách đọc dữ liệu bằng vai trò khác `user` trên giao diện. Review như đổi quyền.
 - Cấu hình bản đồ của gói được `make check-fast` kiểm theo `contracts/map.schema.json`, như cấu hình danh mục.
 - MapLibre làm phần mã của trang bản đồ lớn thêm, nhưng chỉ tải khi mở trang đó.

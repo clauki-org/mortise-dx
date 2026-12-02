@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0089. Màn hình nhật ký thay đổi cho quản trị đơn vị, kiểm chuỗi băm và niêm phong qua workflow-api
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -60,8 +60,8 @@ Các lựa chọn cho nơi kiểm:
 ## Hệ quả
 
 - Quản trị đơn vị tự xem và tự kiểm, không cần quyền trên máy chủ.
-- Người sửa hiện bằng `sub` của token hay tên tài khoản CSDL; chưa đổi thành tên người vì lõi chưa có danh bạ đọc được
-  từ giao diện.
+- Người sửa hiện bằng `sub` của token hay tên tài khoản CSDL; chưa đổi thành tên người; danh bạ của
+  [ADR 0097](0097-unit-user-admin.md) chưa được nối vào trang.
 - Số dòng chỉ tính dòng còn trong CSDL. Dòng đã chuyển sang kho lạnh ([ADR 0014](0014-cold-audit-archive.md)) và băm
   neo trong bản sao lưu vẫn chỉ kiểm được bằng `make cold-verify`, `make audit-verify ANCHOR=...`.
 - Mỗi lần bấm "Kiểm chuỗi băm" quét cả bảng nhật ký. Chưa đo thời gian khi bảng lớn; kết nối CSDL của workflow-api có

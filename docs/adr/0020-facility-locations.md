@@ -49,8 +49,8 @@ Cách cho tỉnh thấy vị trí đã xét:
   - Chỉ vai trò `rollup_reader` đọc, lọc `parent_tenant_id` bằng tenant trong token, như `area_rollup`.
   - Không có tòa, phòng, diện tích từng cơ sở, phân công, hay cơ sở dôi dư.
   - Cơ sở chưa có tọa độ vẫn có dòng, để tỉnh biết xã nào còn thiếu.
-- **Dữ liệu demo hư cấu cả vị trí.** Ban đầu mọi cơ sở nằm trong vài km quanh điểm vĩ độ 0, kinh độ 0, giữa biển.
-  Sửa ngày 2026-11-27 (#226), khi bản đồ có nền OpenStreetMap thật ([ADR 0056](0056-self-hosted-osm-basemap.md)):
+- **Dữ liệu demo hư cấu cả vị trí**, đặt trên nền OpenStreetMap thật ([ADR 0056](0056-self-hosted-osm-basemap.md),
+  #226):
   - Nền là một vùng nông thôn đồng bằng có thật, khung `106.37,20.405,106.46,20.475` ghim trong
     `platform/web/basemap.pins`; lý do chọn vùng ở ADR 0056. Bản đồ của bản demo không có chữ địa danh nào.
   - Ranh giới và tên ba xã của "Tỉnh Thanh Lam" là đa giác tự vẽ trong cấu hình bản đồ của gói
@@ -73,7 +73,7 @@ Cách cho tỉnh thấy vị trí đã xét:
   thì phải quyết định lại về PostGIS bằng một bản ghi mới.
 - **Bản cài đã nạp demo trước đây** nhận tọa độ khi chạy lại `make seed-demo`: `seed/load.py` ghi tọa độ cho cơ sở đã
   có khi khác `demo.yaml`.
-- **Chưa có bản đồ trên giao diện.** Thành phần bản đồ Tầng 2 đọc các cột và view này là bước sau của #113.
+- **Bản đồ trên giao diện** đọc các cột và view này qua thành phần bản đồ ([ADR 0024](0024-map-component.md)).
 - **"Chỗ trống" chỉ đúng theo dữ liệu OpenStreetMap.** Vùng nông thôn này có rất ít nhà được vẽ trên OpenStreetMap,
   nên một vị trí không có nhà trong dữ liệu vẫn có thể trùng nhà hay công trình có thật ngoài thực địa. Hình sông,
   đường của vùng cũng có thể được người quen vùng nhận ra (ADR 0056); vì vậy mọi tên và vị trí demo trên nền chỉ là

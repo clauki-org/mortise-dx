@@ -28,7 +28,7 @@ Các cách đã xét:
 |---|---|
 | Token của tỉnh mang cả tenant của các xã | ADR 0016 đã loại: tỉnh đọc được mọi dữ liệu gốc của xã |
 | Flowable gán task sang tenant cha, hay tạo task con ở tenant cha | Phải có listener hay bước chạy mã trong BPMN của gói ([ADR 0022](0022-declarative-packages.md)); hồ sơ tách làm hai nơi |
-| workflow-api tìm task theo nhóm `<tenant của người gọi>/<vai trò>` ở mọi tenant, rồi kiểm tenant của task là con trực tiếp của người gọi lúc này | Không đổi token, BPMN hay Flowable; chỉ bước có nhóm đó lộ ra; quan hệ cha–con đọc lúc gọi |
+| workflow-api tìm task theo nhóm `<tenant của người gọi>/<vai trò>` ở mọi tenant, rồi kiểm tenant của task là con trực tiếp của người gọi lúc này | Không đổi token, BPMN hay Flowable; chỉ bước có nhóm đó lộ ra; quan hệ cha con đọc lúc gọi |
 
 ## Quyết định
 
@@ -70,8 +70,8 @@ Chọn cách cuối.
 ## Hệ quả
 
 - **Tenant cha có việc mà không có quyền dữ liệu gốc.** Màn hình xử lý hiện biểu mẫu và biến của hồ sơ. Tenant cha
-  không mở được bản ghi của tenant con qua Hasura; giao diện chưa có liên kết tới bản ghi (`record` của khai báo bước)
-  nên không có nút hỏng.
+  không mở được bản ghi của tenant con qua Hasura; giao diện chưa có liên kết tới bản ghi (`record` của khai báo bước),
+  nên tenant cha không gặp liên kết mở ra lỗi quyền.
 - **Tenant cha cần khai báo bước của gói**, đọc theo tenant mình (`platform.workflow_steps`). Bộ cài nạp cho mọi
   tenant nên đã có. Tenant cha tạo sau khi cài gói thì thấy task nhưng màn hình báo bước chưa có khai báo, cho tới khi
   chạy lại `make app-install`.

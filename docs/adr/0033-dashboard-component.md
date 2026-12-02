@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-23
+- Sửa đổi bởi: [ADR 0035](0035-case-counts-and-device-readings-on-dashboards.md) (nguồn `workflow`, `context`),
+  [ADR 0045](0045-readable-dashboard.md) (cách hiện), [ADR 0049](0049-bento-dashboard.md) (lưới, mức độ thẻ)
 
 ## Bối cảnh
 
@@ -46,9 +48,8 @@ Các lựa chọn đã xét:
 - **Vai trò** như biểu mẫu ([ADR 0030](0030-form-component.md)): `role` của khối, bỏ trống là `user`, luôn gửi kèm
   header `X-Hasura-Role`; token không có vai trò đó thì khối không được truy vấn và không hiện. Truy vấn luôn đọc lại
   từ máy chủ, vì bộ nhớ đệm của urql không phân biệt vai trò.
-- **Nguồn `workflow` và `context`** có tên trong schema để gói biết chỗ của chúng, nhưng chưa được hỗ trợ:
-  `make check-fast` từ chối, giao diện báo chưa hỗ trợ. Hai nguồn này nay được hỗ trợ theo
-  [ADR 0035](0035-case-counts-and-device-readings-on-dashboards.md).
+- **Nguồn `workflow` và `context`** được hỗ trợ theo [ADR 0035](0035-case-counts-and-device-readings-on-dashboards.md);
+  trong quyết định này chúng chỉ có tên trong schema.
 - **Kiểm theo gói lúc `make check-fast`** (`scripts/check-dashboard-config.py`): bảng của nguồn thuộc quyền Hasura
   của gói; vai trò của khối có quyền đọc bảng đó và mọi cột khối nhắc tới (thẻ, trục, cột số, chi tiết, `where`,
   `order_by`); `link.menu` là mục menu khác của gói; không trùng tên khối hay cột số. Thành phần kiểm lại lúc chạy

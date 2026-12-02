@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Đề xuất
 - Ngày: 2026-12-01
+- Sửa đổi bởi: [ADR 0100](0100-verified-data-explanation.md) (bảng X)
 
 ## Bối cảnh
 

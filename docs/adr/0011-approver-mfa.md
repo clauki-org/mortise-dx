@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-16
+- Bổ sung bởi: [ADR 0040](0040-tenant-login-policy.md) (chính sách theo tenant), [ADR 0042](0042-passkey-login.md)
+  (Passkey)
 
 ## Bối cảnh
 
@@ -67,8 +69,9 @@ token có `amr` `["pwd","otp"]`, giữ nguyên sau khi làm mới token; mã dù
   sai mã OTP cũng tính. Smoke chỉ thử sai một lần mỗi tài khoản.
 - Người duyệt chưa cài OTP gọi luồng lấy token bằng mật khẩu thì Keycloak trả lỗi chung `unknown_error` thay vì lý
   do rõ; chỉ client kiểm thử dùng luồng này.
-- Trang đăng nhập và trang cài OTP hiện bằng tiếng Anh (giao diện mặc định của Keycloak).
-- Realm chỉ nạp khi Keycloak khởi động lần đầu: bản cài đã dựng cần `make reset` để có luồng mới.
+- Trang đăng nhập và trang cài OTP dùng theme `mortise` với ngôn ngữ mặc định `vi`
+  ([ADR 0076](0076-branded-vietnamese-login-page.md)).
+- Realm chỉ nạp khi Keycloak khởi động lần đầu; `make seed` sửa luồng trên realm đang chạy (phần bổ sung dưới).
 - Ngoài phạm vi: chính sách đăng nhập riêng theo tenant; Passkey; mã dự phòng.
 
 ## Bổ sung 2026-11-22: điều kiện OTP là vai trò `otp_required`
@@ -86,7 +89,7 @@ hỏi OTP, nên không hoàn thành được bước.
 - Người vận hành gán `otp_required` cho tài khoản cần OTP mà không phải `manager`. `make seed` tạo vai trò, gộp vào
   `manager` và đổi điều kiện trên realm đang chạy, nên bản cài đã dựng không phải `make reset`; tài khoản demo
   `admin2.a` (`tenant_admin` của xã Thanh Đông) có vai trò này và khóa OTP như `manager.*`.
-- workflow-api vẫn tự kiểm `manager` cần `otp` như trước, không đọc `otp_required`.
+- workflow-api vẫn tự kiểm `manager` cần `otp`, không đọc `otp_required`.
 
 Đã thử ngày 2026-11-22 trên Keycloak 26.7.5, cả realm nạp mới từ tệp lẫn realm cũ được `make seed` sửa: `manager.a`
 và `admin2.a` thiếu mã bị `invalid_grant`, có mã thì `amr` là `["pwd","otp"]` và `realm_access` không có

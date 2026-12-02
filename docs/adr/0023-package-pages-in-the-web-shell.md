@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-21
+- Sửa đổi bởi: [ADR 0024](0024-map-component.md) (vai trò khi truy vấn)
 
 ## Bối cảnh
 
@@ -21,9 +22,9 @@ diện và cách cấu hình của gói tới giao diện, quyết định khi r
 - Đường dẫn: mỗi mục menu của gói mở ở `/apps/<gói>/<mục>` (`itemPath` trong `menu.ts`), route
   `apps/:app/:item/*` trong `App.tsx`. Phần đường dẫn sau mục thuộc về thành phần của mục, ví dụ dòng chi tiết của
   danh mục. Cấu hình của thành phần đến giao diện cùng mục menu, qua truy vấn GraphQL `platform_menu_items`.
-- Bảng tra thành phần: `PackagePage.tsx` tra tên thành phần của mục trong một `Map` từ tên tới hàm vẽ. Hiện bảng chỉ
-  có `catalog`; bảy tên còn lại mà `contracts/app.schema.json` cho phép thì trang hiện cảnh báo "Chưa mở được mục
-  này" thay vì vẽ. Thêm thành phần là thêm một dòng vào bảng, không thêm trang cho từng gói.
+- Bảng tra thành phần: `PackagePage.tsx` tra tên thành phần của mục trong một `Map` từ tên tới hàm vẽ. Tên mà
+  `contracts/app.schema.json` cho phép nhưng chưa có trong bảng thì trang hiện cảnh báo "Chưa mở được mục này" thay vì
+  vẽ. Thêm thành phần là thêm một dòng vào bảng, không thêm trang cho từng gói.
 - Menu theo vai trò: trình duyệt đọc `realm_access.roles` trong access token (`rolesOf`) và chỉ hiện mục không khai
   vai trò, hoặc có ít nhất một vai trò trùng (`visibleItems`). Đây chỉ là hiện hay ẩn: quyền đọc
   `platform.menu_items` chỉ lọc theo tenant, nên mọi mục của tenant, kể cả `config` và `roles`, đều tới trình duyệt

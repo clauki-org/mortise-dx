@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-20
+- Bổ sung bởi: [ADR 0020](0020-facility-locations.md) (vị trí trụ sở cho tenant cha)
 
 ## Bối cảnh
 
@@ -55,7 +56,7 @@ Chọn cách thứ ba.
 - **Thêm một tenant là thêm một nhóm Keycloak cùng một dòng `core.tenants` có `parent_id`.** Seed tạo bù vai trò và
   nhóm còn thiếu cho bản cài dựng trước, không cần `make reset`.
 - **Tenant cha cũng là một tenant bình thường**, có dữ liệu, quy trình và thiết bị riêng như mọi tenant khác.
-- **Giao diện web chưa gửi `X-Hasura-Role`**, nên `leader.tinh` chưa thấy tổng hợp trên giao diện; hiện chỉ đọc
-  được qua GraphQL.
+- **Giao diện đọc tổng hợp bằng vai trò `rollup_reader`** ở lớp bản đồ ([ADR 0024](0024-map-component.md)) và khối của
+  bảng điều hành khai `role: rollup_reader`.
 - **Tenant cha hoàn thành bước được phân cấp của tenant con** theo [ADR 0029](0029-parent-completes-delegated-step.md),
   cùng quy tắc "chỉ con trực tiếp" và cùng cột `parent_id`.

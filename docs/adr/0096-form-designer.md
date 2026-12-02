@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0096. Trình thiết kế biểu mẫu: lưu ở lớp ghi đè, thêm năm loại phần chỉnh trên trường
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
+- Sửa đổi: [ADR 0060](0060-config-overrides.md) (danh sách `kind`)
 
 ## Bối cảnh
 
@@ -60,10 +61,11 @@ Chọn cách thứ ba.
   - "Lưu" so phần chỉnh bản thiết kế cần với phần đã lưu, rồi xóa, ghi từng dòng qua câu lệnh của chế độ Chỉnh sửa.
   - "Về mặc định" đưa bản thiết kế về cấu hình của gói; "Lưu" sau đó xóa mọi phần chỉnh trên trường của mục. Nhãn, ẩn,
     thứ tự của chính mục trên menu giữ nguyên.
-- **Kéo thả bằng `@dnd-kit`** (`core`, `sortable`, `utilities`, MIT, ghim đúng phiên bản). Kanban dùng kéo thả gốc
-  của trình duyệt (HTML5 drag and drop); cách đó không nhận thao tác cảm ứng và không kéo được bằng bàn phím. Thư viện này có cả chuột, cảm ứng và bàn phím
-  (phím cách nhấc, mũi tên di chuyển), lời đọc cho trình đọc màn hình đặt bằng tiếng Việt. Mỗi thẻ còn có nút lên,
-  xuống, thêm; ô thuộc tính có "Phần", "Nửa dòng", "Bỏ khỏi biểu mẫu", nên mọi việc làm được mà không cần kéo.
+- **Kéo thả bằng `@dnd-kit`** (`core`, `sortable`, `utilities`, MIT, ghim đúng phiên bản). Kanban dùng kéo thả gốc của
+  trình duyệt (HTML5 drag and drop); cách đó không nhận thao tác cảm ứng và không kéo được bằng bàn phím. Thư viện này
+  có cả chuột, cảm ứng và bàn phím (phím cách nhấc, mũi tên di chuyển), lời đọc cho trình đọc màn hình đặt bằng tiếng
+  Việt. Mỗi thẻ còn có nút lên, xuống, thêm; ô thuộc tính có "Phần", "Nửa dòng", "Bỏ khỏi biểu mẫu", nên mọi việc làm
+  được mà không cần kéo.
 - **Xuất, nhập cấu hình** (ADR 0075): năm loại mới và đích `custom.<mã>` là dòng phần chỉnh như mọi dòng khác. Định
   nghĩa trường tùy chỉnh được ghi trước phần chỉnh, nên đích của nó đã có khi trigger kiểm.
 - Gói Ổ đĩa đơn vị mở trường tùy chỉnh cho bảng thư mục, để biểu mẫu "Tạo thư mục của tôi" của vai trò user có trường

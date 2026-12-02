@@ -67,13 +67,11 @@ Người xem trả lời trong issue, nâng cấp bằng pull request riêng.
 
 - Đo ngày 2026-11-25 trên máy phát triển, môi trường ảo của bảy dịch vụ đã cài sẵn, bằng `time`: phần `--offline`
   mất 0,4 giây; bản đầy đủ mất khoảng 1 phút, phần lớn là hỏi registry danh sách tag. Lần đầu trên máy trắng, phần
-  `--offline` phải cài thư viện của bảy dịch vụ như `make test`.
-- Lần kiểm đầu tiên (2026-11-25) tìm ra và cùng pull request này sửa: `python:3.13-slim-trixie` trong bảy
-  Dockerfile trôi theo bản vá, nay ghim `python:3.13.18-slim-trixie`; ruff, yamllint, REUSE, shellcheck-py chạy qua
-  `uvx` không ghim, nay ghim đúng bản uvx đang dùng; `typing-extensions` 4.16.0 ghi `PSF-2.0` (danh sách SPDX không
-  đánh dấu OSI) trong METADATA, còn tệp LICENSE đóng kèm là trọn bộ giấy phép của CPython, trùng 99,5% LICENSE.txt
-  của CPython 3.13, tức SPDX `Python-2.0.1`, được OSI công nhận; `python-dateutil` 2.9.0.post0 chỉ có classifier, tệp
-  LICENSE ghi BSD-3-Clause áp cho mọi mã. Bảng README nay ghi đủ giấy phép thư viện của từng dịch vụ tự viết.
+  `--offline` phải cài thư viện của mọi dịch vụ Python như `make test`.
+- Image nền Python của các Dockerfile và công cụ chạy qua `uvx` (ruff, yamllint, REUSE, shellcheck-py) ghim đúng bản.
+  Ngoại lệ giấy phép xác định theo tệp LICENSE đóng kèm (ví dụ `typing-extensions`, `python-dateutil`) ghi ở
+  `[licenses.packages]` của `scripts/deps-policy.toml` kèm lý do. Bảng README ghi đủ giấy phép thư viện của từng dịch
+  vụ tự viết.
 - Giấy phép thư viện Python tin vào điều gói tự khai trong METADATA, trừ bản ghi trong `[licenses.packages]`. Gói chỉ
   khai classifier chung "BSD License" không được nhận vì không rõ điều khoản; gói khai nhiều classifier thì mọi giấy
   phép khai đều phải được nhận, vì classifier không nói là chọn một hay theo cả hai.

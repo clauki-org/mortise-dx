@@ -45,8 +45,8 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
   không phải chỉ dẫn, như [ADR 0034](0034-model-written-guarded-graphql.md).
 - **Chữ cho máy không dấu, chữ cho người có dấu.** Prompt nêu lý do của từng loại theo mục "Chữ cho máy và chữ cho
   người" của tài liệu nền tảng: id, đường dẫn, bảng, cột, khóa quy trình nằm trong đường dẫn, câu truy vấn và CSDL nên
-  là ASCII; `name`, `description`, `label`, `title`, `message` hiện trên màn hình nên là tiếng Việt chuẩn có dấu. Bản
-  đầu của prompt chỉ đưa ví dụ không dấu, và mô hình viết cả tên gói không dấu.
+  là ASCII; `name`, `description`, `label`, `title`, `message` hiện trên màn hình nên là tiếng Việt chuẩn có dấu.
+  Prompt chỉ đưa ví dụ không dấu thì mô hình viết cả tên gói không dấu.
 - **Mỗi tệp là chuỗi YAML trong JSON** `{answerable, files[{path, content}], choices[{item, arguments}], reason}`: chế
   độ strict của API tương thích OpenAI không nhận đối tượng có khóa tự do.
 - **Kiểm theo luật của bộ kiểm gói (`scripts/contracts.sh package`) áp được cho một gói chỉ gồm app.yaml và cấu hình
@@ -90,7 +90,7 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
   như `need` của lập luận; nhận xét không đủ đoạn bị bỏ, `explanation` của mô hình ghi rõ là chưa kiểm. Prompt dặn nêu
   `concerns` không thay cho việc soạn, và dịch vụ gộp nhận xét của cả hai lượt vì lượt sửa chỉ được nhắc lỗi của bước
   kiểm. Mô hình từ chối mà không có nhận xét nào qua kiểm thì `reason` ghi đó là nhận định chưa kiểm của trợ lý (nhu
-  cầu không phải dựng màn hình, hay cần điều component không làm được), đúng cả khi nhu cầu ngoài phạm vi lẫn khi trợ
+  cầu không phải dựng màn hình, hay cần điều thành phần không làm được), đúng cả khi nhu cầu ngoài phạm vi lẫn khi trợ
   lý nhầm, thay cho câu bảo người dùng mô tả cụ thể hơn. Kết quả đo với nhu cầu rõ và nhu cầu mâu thuẫn:
   [docs/assistant-eval/](../assistant-eval/2026-11-29-package-draft-concerns-gemini-3.5-flash-lite.md). Để mô hình tự
   viết lời giải thích thì lời đó không kiểm được, và mô hình có thể đổ lỗi cho nhu cầu khi nhu cầu đúng.
@@ -99,15 +99,15 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
   hai đầu); `capability` là câu chép nguyên văn từ bản mô tả của thành phần mà `app.yaml` khai cho mục đó, theo mã mô
   hình chỉ ra; `why` là câu mô hình viết, nói công dụng đó đáp ứng đoạn nhu cầu thế nào. Lập luận có đoạn nhu cầu
   không có thật hay mã không có thì bị bỏ. `why` không kiểm được và có thể sai (demo có câu nói "thêm mặt hàng" khi
-  cấu hình chỉ có nút sửa); phản hồi và tài liệu API ghi rõ điều đó. Bản đầu chỉ trả câu chép từ hợp đồng: đúng nhưng
-  không nói vì sao câu đó hợp với nhu cầu.
+  cấu hình chỉ có nút sửa); phản hồi và tài liệu API ghi rõ điều đó. Chỉ trả câu chép từ hợp đồng thì đúng nhưng không
+  nói vì sao câu đó hợp với nhu cầu.
 - **Nhật ký mỗi lần soạn** ở `platform.assistant_package_drafts` (migration riêng của Tầng 2): người gọi, nhu cầu,
   `outcome` (thêm `failed` khi lỗi từ 500 trở lên chặn trả lời), lý do, đường dẫn tệp, số lỗi, mô hình theo cấu hình,
   số lượt, thời gian; không lưu nội dung tệp. Yêu cầu bị chặn trước khi mô hình chạy (403, 400) không ghi. Không ghi
   được dòng thì trả 503, không trả bản nháp, như hỏi văn bản và hỏi dữ liệu. Bảng `platform.assistant_questions` không
   dùng lại được: nó bắt buộc cột `app` và chỉ nhận `answered`, `refused`, `failed`. Chỉ `tenant_admin` đọc qua Hasura,
   lọc theo tenant; bảng gắn `core.audit_attach` ([ADR 0009](0009-tamper-evident-audit-log.md)).
-- **Dùng mô hình qua API, theo quyết định của người phụ trách dự án**, khác chữ "tại chỗ" của epic #47: với mô hình
+- **Dùng mô hình qua API**, khác chữ "tại chỗ" của epic #47: với mô hình
   tại chỗ đã ghim, một bản nháp vượt hạn hơn hai lần (số đo ở trên), và không nới hạn chung vì mỗi lượt sinh giữ chỗ
   của mọi người hỏi khác. Đường này vẫn chạy với Ollama khi người vận hành chọn.
 
@@ -133,12 +133,13 @@ của dịch vụ (`assistant.model`) và trường thời gian của phản h�
 quản trị đơn vị con, không chỉ quản trị org như trang "Ứng dụng": dịch vụ cho mọi `tenant_admin` soạn. Mở thẳng đường
 dẫn mà không có vai trò thì màn hình báo không có quyền; dịch vụ vẫn tự trả 403.
 
-Màn hình là một khung chat: luồng tin cuộn riêng, ô nhập dính đáy. Dịch vụ chưa nhớ hội thoại (#288), nên mỗi lần gửi
-màn hình gửi tin vừa gõ trong `need` và mọi tin trước trong lượt mở trang trong `earlier`, tin cũ trước. Dịch vụ giới
-hạn tin vừa gõ (`ASSISTANT_DRAFT_MAX_MESSAGE_CHARS`, 2.000 ký tự) riêng với các tin trước
-(`ASSISTANT_DRAFT_MAX_EARLIER_CHARS`, 4.000 ký tự, tin cũ nhất bỏ trước), rồi ghép thành nhu cầu gửi mô hình và ghi
-nhật ký. Bản đầu ghép mọi tin rồi kiểm theo giới hạn 500 ký tự của câu hỏi văn bản, nên vài tin là bị từ chối dù tin
-cuối rất ngắn. Hai yêu cầu không liên quan gửi liền nhau thì yêu cầu sau mang theo yêu cầu trước. Màn hình không cài hay xem trước bản nháp trong component.
+Màn hình là một khung chat: luồng tin cuộn riêng, ô nhập dính đáy. Đường soạn bản nháp không dùng trí nhớ hội thoại của
+[ADR 0101](0101-assistant-conversation-memory.md) (#288), nên mỗi lần gửi màn hình gửi tin vừa gõ trong `need` và mọi
+tin trước trong lượt mở trang trong `earlier`, tin cũ trước. Dịch vụ giới hạn tin vừa gõ
+(`ASSISTANT_DRAFT_MAX_MESSAGE_CHARS`, 2.000 ký tự) riêng với các tin trước (`ASSISTANT_DRAFT_MAX_EARLIER_CHARS`, 4.000
+ký tự, tin cũ nhất bỏ trước), rồi ghép thành nhu cầu gửi mô hình và ghi nhật ký. Ghép mọi tin rồi kiểm theo giới hạn 500
+ký tự của câu hỏi văn bản thì vài tin là bị từ chối dù tin cuối rất ngắn. Hai yêu cầu không liên quan gửi liền nhau thì
+yêu cầu sau mang theo yêu cầu trước. Màn hình không cài và không xem trước bản nháp.
 Mỗi câu trả lời gồm lời của trợ lý (`reply`, phần dưới), các tệp đã tạo, nút tải mọi tệp, một câu nói bản nháp chưa
 cài được ngay, dòng ghi mô hình nào soạn và qua đâu, và nút sửa nhanh điền sẵn đầu câu vào ô nhập. Mỗi tệp là một thẻ
 có loại màn hình, đường dẫn và câu `why` của lập luận đã qua kiểm của đúng mục trỏ tới tệp đó (trường `item` của
@@ -151,8 +152,8 @@ Tên tệp tải về giữ thư mục (`catalog__requests.yaml`) vì hai tệp 
 
 ## Bổ sung: lời trả lời tự do của mô hình
 
-Bản đầu của màn hình ghép câu trả lời từ câu soạn sẵn và các trường đã kiểm; người dùng thử ngày 2026-11-29 thấy nó
-máy móc, cùng một khuôn cho mọi câu hỏi, và không trả lời được câu như "bạn gợi ý thêm đi" hay "bạn làm được gì?".
+Câu trả lời ghép từ câu soạn sẵn và các trường đã kiểm thì máy móc, cùng một khuôn cho mọi câu hỏi, và không trả lời
+được câu như "bạn gợi ý thêm đi" hay "bạn làm được gì?" (người dùng thử ngày 2026-11-29).
 
 - **Mô hình viết thêm `reply`**, một lời nói với người dùng trong khung chat (`app/draft_reply.py`). Lời dặn nêu các ý
   nên có khi hợp với điều người dùng vừa nói (kết quả ở đoạn đầu, điều đã hiểu, người dùng sẽ thấy gì, phần còn phải

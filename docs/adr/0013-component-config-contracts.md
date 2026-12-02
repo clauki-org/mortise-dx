@@ -82,9 +82,7 @@ Trang thử và các bảng thử không nằm trong repo.
 - Thêm một thành phần Tầng 2 thì thêm `contracts/<tên>.schema.json`, ví dụ, ví dụ sai và
   `contracts/<tên>.component.yaml` trong cùng pull request với mã của nó.
 - Đổi cột, nhãn, ô lọc hay thêm một cấp đối tượng con là sửa tệp cấu hình, không sửa mã.
-- Chưa có trang nào gọi thành phần danh mục. Việc đưa cấu hình của gói tới giao diện và chọn chỗ mở thành phần thuộc
-  về bước ráp gói vào khung giao diện, quyết định khi làm bước đó.
+- Trang của gói mở thành phần qua mục menu ([ADR 0023](0023-package-pages-in-the-web-shell.md)).
 - Thành phần phải chịu được cấu hình sai: báo lý do trên màn hình thay vì gửi câu truy vấn hỏng.
-- Giới hạn hiện tại của thành phần danh mục ghi trong `contracts/catalog.component.yaml`: chỉ đọc, mỗi danh sách một
-  bảng, không hiện tổng số dòng, quan hệ cha–con theo một cột.
+- Giới hạn hiện tại của thành phần danh mục ghi trong `contracts/catalog.component.yaml`.
 - Mã của thành phần ở trong `platform/web/src/` cho tới khi có lý do tách thành `platform/components/<tên>/`.

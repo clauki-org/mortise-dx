@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-15
+- Sửa đổi bởi: [ADR 0013](0013-component-config-contracts.md) (chỗ của schema cấu hình)
 
 ## Bối cảnh
 
@@ -16,7 +17,7 @@ bảng ([ADR 0003](0003-three-tier-layout.md)). Ràng buộc:
 
 - Đăng nhập bằng Keycloak theo Authorization Code + PKCE; ứng dụng không bao giờ nhận mật khẩu (RFC 9700 không cho
   dùng password grant).
-- Chỉ gọi lõi qua cổng: GraphQL của Hasura (`/v1/graphql`) và các REST tự viết (`/v1/workflow`, sau này `/v1/files`).
+- Chỉ gọi lõi qua cổng: GraphQL của Hasura (`/v1/graphql`) và các REST tự viết (`/v1/workflow`, `/v1/files`).
 - Biểu mẫu sinh từ JSON Schema do gói khai báo.
 - Bản đồ tự lưu trữ được, không phụ thuộc dịch vụ bản đồ thương mại.
 - Thương hiệu (tên, logo, màu) theo bản cài, đổi không cần build lại.
@@ -44,14 +45,14 @@ Mã giao diện nằm ở `platform/web/`, là ứng dụng trang đơn (SPA) bu
 | Nền | React, React DOM | 19 | MIT |
 | Ngôn ngữ | TypeScript | 7 | Apache-2.0 |
 | Build và máy chủ phát triển | Vite | 8 | MIT |
-| Bộ component, theme | Mantine (`core`, `hooks`, `dates`, `notifications`) | 9 | MIT |
+| Bộ component, theme | Mantine (`core`, `hooks`, `dates`) | 9 | MIT |
 | Đăng nhập OIDC + PKCE | oidc-client-ts | 3 | Apache-2.0 |
 | GraphQL tới Hasura | urql, graphql | 5, 17 | MIT |
 | REST tới `/v1/*` | TanStack Query | 5 | MIT |
 | Điều hướng | React Router | 8 | MIT |
 | Biểu mẫu từ JSON Schema | rjsf (`core`, `utils`, `mantine`) | 6 | Apache-2.0 |
 | Kiểm dữ liệu biểu mẫu | `@cfworker/json-schema` | 4 | MIT |
-| Bản đồ | MapLibre GL JS, react-map-gl | 6, 8 | BSD-3-Clause, MIT |
+| Bản đồ | MapLibre GL JS, pmtiles | 6, 4 | BSD-3-Clause, BSD-3-Clause |
 | Kiểm lỗi và định dạng mã | Biome (`@biomejs/biome`) | 2 | MIT hoặc Apache-2.0 |
 | Kiểm thử đơn vị | Vitest | 5 | MIT |
 | Kiểm thử trên trình duyệt | Playwright | 1 | Apache-2.0 |
@@ -80,7 +81,8 @@ Cách dùng:
   khung của site khác.
 - Thương hiệu đọc từ một tệp cấu hình của bản cài lúc trang khởi động, áp vào theme Mantine.
 - Mỗi component Tầng 2 có schema cấu hình nằm cạnh mã của nó (`platform/components/<tên>/`, theo bố cục ở `AGENTS.md`);
-  mã component không chứa từ nghiệp vụ.
+  mã component không chứa từ nghiệp vụ. [ADR 0013](0013-component-config-contracts.md) đổi chỗ của schema sang
+  `contracts/`.
 - Biểu mẫu dùng theme Mantine của rjsf để cùng giao diện với phần còn lại; trường đặc thù (chọn đơn vị, chọn vị trí trên
   bản đồ, đính kèm tệp) viết thành widget riêng của rjsf.
 - Dữ liệu biểu mẫu kiểm bằng `@cfworker/json-schema` qua một bộ nối nhỏ (`platform/web/src/formValidator.ts`), không
@@ -94,17 +96,12 @@ Cách dùng:
 
 - Thêm Node vào công cụ phát triển và CI. Bước kiểm giao diện (Biome, kiểu TypeScript, Vitest, giấy phép, build)
   chỉ chạy khi thay đổi chạm `platform/web/`, theo cơ chế phát hiện vùng thay đổi đã có.
-- Cấu hình hiện tại chưa khớp quyết định: client `mortise-web` trong `core/keycloak/realm-mortise.json` còn bật
-  password grant, redirect URI là `http://localhost:3000/*`, web origin là `+`, và `scripts/smoke.sh` lấy token
-  bằng password grant qua client này. Pull request dựng khung giao diện sửa realm, thêm client kiểm thử và chuyển
-  smoke sang client đó.
 - Token nằm trong bộ nhớ mà JavaScript của trang đọc được: một lỗ hổng XSS hoặc một phụ thuộc bị chèn mã độc có thể
   lấy token. CSP, kiểm giấy phép và khóa phiên bản phụ thuộc giảm rủi ro này nhưng không loại bỏ; cách loại bỏ là một
   lớp backend giữ token thay trình duyệt (mô hình BFF), chưa làm vì thêm một dịch vụ phải vận hành.
-- README, `docs/tools.md` và bảng thành phần cập nhật trong pull request dựng khung giao diện, khi mã thật sự có mặt.
 - `package-lock.json` không chứa được chú thích SPDX: thêm vào `REUSE.toml` như `uv.lock`.
 - Lớp đọc cấu hình là mã của nhóm, phải tự viết và tự kiểm: danh mục cần sinh câu GraphQL từ cấu hình cột và quan hệ.
 - Nguồn nền bản đồ chọn khi làm thành phần bản đồ: không tải tile trực tiếp khối lượng lớn từ máy chủ của
   OpenStreetMap, ghi nguồn dữ liệu theo ODbL.
-- Trang đăng nhập vẫn do Keycloak hiển thị; theme đăng nhập theo thương hiệu bản cài là việc riêng, vị trí trong
-  bố cục quyết định khi làm.
+- Trang đăng nhập vẫn do Keycloak hiển thị; theme đăng nhập theo thương hiệu bản cài ở
+  [ADR 0076](0076-branded-vietnamese-login-page.md).

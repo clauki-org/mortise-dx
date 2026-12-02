@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0078](0078-app-switcher-and-per-app-sidebar.md) (ô chuyển app)
 
 ## Bối cảnh
 
@@ -36,7 +37,7 @@ hai: người duyệt bấm thẳng vào việc trên trang mở đầu; cán b�
 - Một ô cho mỗi nhóm menu của gói, theo đúng thứ tự và chữ của thanh bên: tiêu đề cấp 2 là tên nhóm (tên gói),
   mỗi mục là một lối tắt cùng nhãn, địa chỉ và biểu tượng như mục menu. Ô đọc từ menu mà thanh bên đã tải
   (`usePackageMenu`), gom bằng cùng một hàm (`packageGroups` trong `menu.ts`), nên Tầng 2 không có chữ hay biểu tượng
-  riêng của gói nào. Nhóm dùng chung và nhóm mẫu của lõi (thu gọn trên thanh bên) không có ô.
+  riêng của gói nào. Nhóm dùng chung và nhóm mẫu của lõi không có ô.
 - Ô của gói đứng trên khối việc: ô có chiều cao cố định, còn danh sách việc không cắt bớt và có thể dài hàng trăm
   việc; đặt ô dưới thì lối tắt bị đẩy xuống cuối trang. Màn hình rộng: ô xếp hai cột. Màn hình hẹp: các ô xếp chồng.
 - Menu: nhóm "Chung" có "Trang chủ" đứng đầu, rồi "Việc của tôi". Sửa [ADR 0044](0044-menu-groups-and-icons.md): danh

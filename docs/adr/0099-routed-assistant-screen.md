@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0099. Một màn hình trợ lý cho văn bản và dữ liệu, chọn đường theo ý định
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -91,12 +91,11 @@ hay nhớ thêm lần nữa. Phần dữ liệu theo ý định mang lời giả
 
 ## Hệ quả
 
-- Một mục hỏi được cả hai loại câu; hai mục cũ vẫn chạy cho tới bước 5 của ADR 0084.
+- Một mục hỏi được cả hai loại câu.
 - Ở chế độ mặc định không có chọn đường thật: câu hỏi số liệu gõ tay cần một lần bấm. Chọn đường theo ý định cần
   `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ nghĩa; mục mẫu của lõi không có lớp đó nên luôn đi văn bản trước.
 - Đúng đường chưa đo: bộ câu hỏi theo vai trò (ADR 0084) chưa ghi đường đúng cho từng câu. Chọn đường theo ý định mới
   chạy với mô hình giả trong kiểm thử đơn vị, chưa chạy với mô hình thật.
-- Khối `data` của mục hỏi chung chép từ mục hỏi dữ liệu của gói; sửa một bên phải sửa bên kia.
 - Câu trả lời một con số chưa có nút mở dòng nguồn; "Cách quyết" ghi nguồn, tập dòng và câu truy vấn.
 - Theo ý định, câu hỏi văn bản chịu thêm một lượt dịch trước khi tìm đoạn.
 - Lịch sử của màn hình hỏi chung lẫn với hội thoại hỏi dữ liệu gõ qua API của cùng gói trong danh sách "Xem lịch sử";

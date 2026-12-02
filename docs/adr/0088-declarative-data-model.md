@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0088. Mô hình dữ liệu khai báo: bộ sinh ghi tệp của gói, quyền từ mẫu đã review
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -73,9 +73,9 @@ Ba điều quyết định cách làm:
 - Đổi mô hình khi đã có dữ liệu: xem phần bổ sung ngày 2026-12-02.
 - Danh mục đọc bằng vai trò `user`, nên mô hình đòi `user` đọc được mọi thực thể; `none` chỉ dùng cho quyền ghi của
   `user` và cho `manager`.
-- Chưa có: "giao cho người khác" (cần danh bạ tài khoản), tệp đính kèm (`core.files` chưa có `UNIQUE (tenant_id, id)`),
-  nhiều với nhiều, tham chiếu bảng của gói khác, thẻ số trên bảng điều hành từ view số đo, lớp ngữ nghĩa cho trợ lý. Hai việc
-  sau đã làm theo phần bổ sung về bảng điều hành và lớp ngữ nghĩa.
+- Chưa có: "giao cho người khác" (cần nối danh bạ của [ADR 0097](0097-unit-user-admin.md)), tệp đính kèm (`core.files`
+  chưa có `UNIQUE (tenant_id, id)`), nhiều với nhiều, tham chiếu bảng của gói khác. Thẻ số trên bảng điều hành từ view
+  số đo và lớp ngữ nghĩa cho trợ lý: phần bổ sung về bảng điều hành và lớp ngữ nghĩa.
 - Bộ kiểm đọc SQL bằng biểu thức chính quy, không phân tích cú pháp; đủ cho dạng lệnh của gói khai báo.
 - Migration và quyền sinh ra chưa được cài thử trên PostgreSQL và Hasura; chỉ mới qua `make check-fast`. Bài kiểm cách
   ly hai tenant trên CSDL thật đã viết (`apps/equipment-register/tests/smoke.sh`), chưa chạy, chưa nằm trong CI.

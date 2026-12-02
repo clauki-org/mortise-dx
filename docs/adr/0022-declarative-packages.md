@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-21
+- Bổ sung bởi: [ADR 0062](0062-shared-warehouse-package.md) (hàm của nền tảng),
+  [ADR 0067](0067-field-operations-package.md), [ADR 0088](0088-declarative-data-model.md) (gói sinh từ mô hình)
 
 ## Bối cảnh
 
@@ -27,7 +29,8 @@ Ba việc phải quyết:
 ## Quyết định
 
 **Danh sách tệp được phép, không phải danh sách bị cấm.** `scripts/check-declarative.sh`, gọi từ `make check-fast`
-cho mỗi gói trong biến `DECLARATIVE_APPS` của Makefile, chỉ nhận:
+cho mỗi gói trong biến `DECLARATIVE_APPS` của Makefile và mỗi gói sinh từ `model.yaml` (`MODEL_APPS`,
+[ADR 0088](0088-declarative-data-model.md)), chỉ nhận:
 
 - `app.yaml` và tệp `*.yaml` khác (cấu hình thành phần, khai báo bước, luật, dữ liệu demo, quyền Hasura);
 - `*.md` (tài liệu);

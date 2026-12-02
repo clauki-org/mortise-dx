@@ -5,8 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0085. Thông báo qua email và Web Push: hàng đợi trong CSDL, luồng gửi trong workflow-api, mỗi người chọn kênh
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
+- Bổ sung: [ADR 0073](0073-in-app-notifications.md)
 
 ## Bối cảnh
 

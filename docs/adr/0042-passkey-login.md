@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Bổ sung bởi: [ADR 0079](0079-login-policy-page.md) (quản trị org bật Passkey)
 
 ## Bối cảnh
 
@@ -35,7 +36,7 @@ theo tenant đã là vai trò client gán cho group của tenant ([ADR 0040](004
 - Luồng `browser-mfa forms` (`core/keycloak/realm-mortise.json`) có ba bước theo thứ tự:
   1. `browser-mfa first factor` (REQUIRED): ô mật khẩu (amr `pwd`) hay `webauthn-authenticator-passwordless` (amr
      `hwk`, giữ 36000 giây như ADR 0011), hai lựa chọn ALTERNATIVE. Trang đăng nhập mở ô mật khẩu; Passkey chọn qua
-     "Try Another Way", không cần gõ tên.
+     nút "Đăng nhập bằng cách khác", không cần gõ tên.
   2. `browser-mfa passkey policy` (CONDITIONAL): đã dùng Passkey (`conditional-credential`) và không có vai trò client
      `mortise-web.passkey_allowed` (`conditional-user-role`, negate) thì từ chối (`deny-access-authenticator`) với lời
      báo tiếng Việt.
@@ -68,13 +69,13 @@ theo tenant đã là vai trò client gán cho group của tenant ([ADR 0040](004
   phục vụ HTTP thường. Passkey gắn với tên miền: đổi `MORTISE_PUBLIC_URL` sang tên miền khác thì phải đăng ký lại.
 - `hwk` là giá trị của RFC 8176 cho khóa giữ trong phần cứng; Passkey đồng bộ qua tài khoản đám mây không hẳn như vậy.
   Dự án dùng `hwk` để chỉ "đã qua bước WebAuthn", không dùng nó để phân quyền.
-- Gate mở khi vai trò `passkey_allowed` không còn trong realm: `conditional-user-role` coi vai trò không tìm thấy là
-  điều kiện không khớp (trước cả negate), nên luồng con bị bỏ qua và Passkey của mọi tenant được nhận. Không xóa vai
-  trò này; `make seed` tạo lại nếu thiếu, `make smoke` kiểm cấu hình.
+- Bước chặn Passkey mất tác dụng khi vai trò `passkey_allowed` không còn trong realm: `conditional-user-role` coi vai
+  trò không tìm thấy là điều kiện không khớp (trước cả negate), nên luồng con bị bỏ qua và Passkey của mọi tenant được
+  nhận. Không xóa vai trò này; `make seed` tạo lại nếu thiếu, `make smoke` kiểm cấu hình.
 - Luồng lấy token bằng mật khẩu (`direct-grant-mfa`) không có Passkey; client kiểm thử giữ nguyên.
-- Trang đăng nhập có thêm nút "Try Another Way" cho mọi người, kể cả tenant chưa bật Passkey; chọn Passkey ở tenant đó
-  chỉ nhận lời từ chối. Trang đăng nhập và trang đăng ký Passkey hiện bằng tiếng Anh (giao diện mặc định của
-  Keycloak), trừ lời từ chối.
+- Trang đăng nhập có thêm nút "Đăng nhập bằng cách khác" cho mọi người, kể cả tenant chưa bật Passkey; chọn Passkey ở
+  tenant đó chỉ nhận lời từ chối. Trang đăng nhập và trang đăng ký Passkey dùng theme `mortise` với ngôn ngữ mặc
+  định `vi` ([ADR 0076](0076-branded-vietnamese-login-page.md)).
 - Bản cài dựng trước bản ghi này giữ lại bước mật khẩu cũ ở `browser-mfa forms` dạng DISABLED: xóa bước đó thì
   Keycloak xóa luôn cấu hình `amr-pwd` dùng chung với luồng lấy token bằng mật khẩu.
 - Mỗi lượt `make e2e` thêm một Passkey cho `user.c`, `manager.c`, `user.b` (thiết bị giả mất khi bài kết thúc); chúng

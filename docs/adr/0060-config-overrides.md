@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0096](0096-form-designer.md) (thêm loại `kind`)
 
 ## Bối cảnh
 
@@ -60,8 +61,7 @@ Chọn cách thứ tư.
   - Mục ẩn không lên menu và trang chủ, đường dẫn của mục vẫn mở được.
 - **Bài kiểm CI** (`make overrides-check`): sinh phần chỉnh hợp lệ cho mọi mục menu của mọi gói, theo từng loại và gộp
   mọi loại, trộn bằng đúng hàm của trình duyệt, đưa kết quả qua bộ kiểm chung của gói
-  (`scripts/contracts.sh package <gói> --configs <thư mục>`). Bản `contracts.sh` chưa có lệnh `package` thì chỉ kiểm theo
-  schema của thành phần.
+  (`scripts/contracts.sh package <gói> --configs <thư mục>`).
 
 ## Hệ quả
 
@@ -74,8 +74,6 @@ Chọn cách thứ tư.
   - Không chỉnh được bảng con, biểu mẫu lồng trong danh mục, lớp bản đồ hay thành phần khác ngoài các đích ở trên.
   - Trigger không chạy được hàm `*Problems`: phần chỉnh qua được trigger mà làm cấu hình hỏng (ví dụ đổi thứ tự đưa
     một trường lên trước trường mà nó lọc theo) thì trang dùng cấu hình gốc, báo ở console.
-  - Kiểu (`variant`) và trang khối chưa có thành phần nào dùng trên `main`. Phần chỉnh của hai loại này được lưu và
-    kiểm dạng, có tác dụng khi thành phần khai chúng.
-- Chế độ Chỉnh sửa trên trang ghi và xóa qua API ở trên; giao diện của nó là việc tiếp theo.
+- Chế độ Chỉnh sửa trên trang ghi và xóa qua API ở trên; giao diện của nó ở [ADR 0070](0070-in-page-edit-mode.md).
 - `make smoke` chạy `platform/schema/tests/config_overrides.sql` (trong giao dịch rồi ROLLBACK) và
   `scripts/config-overrides-smoke.sh` (quyền qua cổng).

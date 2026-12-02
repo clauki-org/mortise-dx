@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0091. Màn hình giám sát trợ lý: bảng lượt chạy không có nội dung
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -70,7 +70,8 @@ Các lựa chọn:
 - Quản trị đơn vị thấy trợ lý từ chối nhiều vì đâu (thiếu văn bản, guard chặn, mô hình chưa chạy) mà không đọc câu hỏi
   của ai.
 - Mỗi lượt thêm một lần ghi CSDL. Chưa đo thời gian thêm vào mỗi lượt.
-- Người hỏi hiện bằng `sub` của token, như nhật ký thay đổi; chưa đổi thành tên người vì lõi chưa có danh bạ.
+- Người hỏi hiện bằng `sub` của token, như nhật ký thay đổi; chưa đổi thành tên người; danh bạ của
+  [ADR 0097](0097-unit-user-admin.md) chưa được nối vào trang.
 - Dòng ghi trước bản này không có: bảng bắt đầu trống, không chép lại từ nhật ký câu hỏi.
 - Bảng chưa có hạn giữ và chưa được kho lạnh ([ADR 0087](0087-scheduled-cold-archive.md)) xuất; mỗi lượt một dòng nhỏ,
   không có nội dung.

@@ -87,7 +87,7 @@ rồi dựng lại lõi với truy vết tắt.
 
 - **Chi phí khi bật chưa đo** (độ trễ, CPU, dung lượng vết); đo trước khi bật trên máy chủ thật hay trước khi ghi con
   số.
-- **Khi tắt, lõi gần như như cũ:** cổng vẫn tạo span không lưu, chuyển header `traceparent` cho dịch vụ phía sau, và
+- **Khi tắt, lõi gần như không đổi:** cổng vẫn tạo span không lưu, chuyển header `traceparent` cho dịch vụ phía sau, và
   log truy cập có `trace_id` của vết không được lưu. Dịch vụ tự viết không nạp instrumentation; chỉ span quanh CSDL
   gọi API OpenTelemetry, không làm gì khi không có SDK.
 - **Vẫn còn định danh trong vết:** `url.path` giữ id của task, tệp, thiết bị; tên tenant nằm trong id thiết bị. Không

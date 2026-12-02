@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0094. Che dữ liệu cá nhân theo vai trò ở CSDL
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -43,8 +43,8 @@ hàm che; `hasura/` đăng ký nó trong `computed_fields` của bảng. Cột g
 `raw_roles`; mọi vai trò đọc bảng có computed field trong `computed_fields`. Quyền thêm, sửa giữ nguyên; vai trò chỉ
 đọc bản che không được sửa cột qua biểu mẫu điền sẵn, để bản che không ghi đè bản gốc.
 
-**Quản lý computed field.** `scripts/hasura-metadata.py` trước đây từ chối `computed_fields`. Nay apply thêm computed
-field sau khi đăng ký bảng và trước khi tạo quyền, check báo lệch, computed field trỏ tới hàm ngoài lược đồ của gói bị
+**Quản lý computed field.** `scripts/hasura-metadata.py` apply thêm computed field sau
+khi đăng ký bảng và trước khi tạo quyền, check báo lệch, computed field trỏ tới hàm ngoài lược đồ của gói bị
 từ chối như hàm. Gỡ gói thì bỏ đăng ký bảng kéo theo computed field.
 
 **Danh mục.** Trường khai `masked: { field, roles }`, khớp `app.yaml`. Câu đọc của danh sách, chi tiết, Kanban và tệp

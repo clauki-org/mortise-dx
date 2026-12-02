@@ -31,7 +31,7 @@ Các lựa chọn đã xét:
 | | Script trong repo, systemd timer gọi | Dùng đúng `make seed`, `make app-install`, `make smoke` như CI; đọc được trong một tệp |
 | Dựng image | Máy chủ dựng từ mã nguồn của tag | Image phụ thuộc lúc dựng (bản vá của image nền), không phải image đã qua CI |
 | | CI dựng, đẩy lên GitHub Container Registry theo tag | Máy chủ chạy đúng image đã kiểm; registry đi kèm repo, không thêm tài khoản |
-| Đổi compose cho bản phát hành | Lớp chồng `deploy/compose.release.yaml` xóa `build` bằng `!reset` | Hành xử khác nhau giữa các bản Compose: trên runner CI (Compose v5.1.3, ngày 2026-11-24) cả tám dịch vụ vẫn còn `build`, trên v5.4.0 thì bị xóa; máy chủ có bản Compose khác sẽ lặng lẽ dựng tại chỗ |
+| Đổi compose cho bản phát hành | Lớp chồng `deploy/compose.release.yaml` xóa `build` bằng `!reset` | Hành xử khác nhau giữa các bản Compose: trên runner CI (Compose v5.1.3, ngày 2026-11-24) mọi dịch vụ vẫn còn `build`, trên v5.4.0 thì bị xóa; máy chủ có bản Compose khác sẽ lặng lẽ dựng tại chỗ |
 | | `image:` có biến cạnh `build:` trong compose.yaml, một cờ cấm dựng | Một tệp compose cho mọi nơi; tên image đổi theo biến, lệnh nào có thể dựng đều qua một lối gọi |
 
 Đã thử trên Docker 29.7.2 với container riêng (ngày 2026-11-24) cách làm một dịch vụ "sập" để kiểm tự phục hồi:
@@ -54,9 +54,10 @@ mới dựng; `up --no-build` kéo được thì kéo, không thì báo lỗi; `
   `ghcr.io/clauki-org/mortise-dx/<dịch vụ>:<tag>` bằng `GITHUB_TOKEN`, kèm nhãn OCI nguồn, phiên bản, commit → trên
   runner mới, không đăng nhập, với `MORTISE_NO_BUILD=1`, kéo đúng các image đó, `make up`, `make seed`, `make smoke`,
   `make heal-check`, kiểm mọi image tự viết mang nhãn revision của commit và có digest của registry → tạo GitHub
-  Release, đính kèm gói mã nguồn `mortise-dx-<tag>.tar.gz` (`git archive`, định dạng mở) và `SHA256SUMS`. Quyền mặc định chỉ đọc; chỉ job đẩy image có `packages: write`, chỉ job tạo Release có
+  Release, đính kèm gói mã nguồn `mortise-dx-<tag>.tar.gz` (`git archive`, định dạng mở) và `SHA256SUMS`.
+- Quyền mặc định của CI phát hành chỉ đọc; chỉ job đẩy image có `packages: write`, chỉ job tạo Release có
   `contents: write`.
-- **Tên image và cờ cấm dựng.** Tám dịch vụ tự viết có
+- **Tên image và cờ cấm dựng.** Mọi dịch vụ tự viết có
   `image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/<dịch vụ>:${MORTISE_VERSION:-dev}` cạnh `build`. Máy phát triển
   dựng như trước; tiền tố mặc định thuộc miền `.invalid` không bao giờ phân giải được, nên lần Compose thử kéo trước khi
   dựng không thể lấy image của người khác (trên Docker Hub đã có tài khoản tên `mortise`). Máy chủ đặt

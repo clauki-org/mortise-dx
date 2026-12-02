@@ -14,7 +14,7 @@ Ba tầng được làm song song và chỉ nói chuyện với nhau qua giao th
 Có ba thứ mà nhiều bên cùng dựa vào:
 
 - claim trong access token: cổng, Hasura, workflow-api, giao diện và trợ lý AI đọc để xác định người gọi;
-- định dạng `apps/<gói>/app.yaml`: người viết gói viết ra, bộ cài gói (kế hoạch) và khung giao diện đọc vào;
+- định dạng `apps/<gói>/app.yaml`: người viết gói viết ra, bộ cài gói và khung giao diện đọc vào;
 - API của workflow-api: giao diện Tầng 2 và gói gọi tới.
 
 Trước quyết định này, hình dạng của cả ba chỉ nằm trong mã và trong văn xuôi ở `docs/api.md`. Máy không kiểm được
@@ -34,9 +34,10 @@ Các lựa chọn đã xét:
 - Hợp đồng giữa các tầng nằm trong `contracts/` ở gốc repo, không thuộc tầng nào:
   - `token-claims.schema.json`, `app.schema.json` và `workflow.schema.json` (khai báo bước của quy trình): JSON
     Schema, bản 2020-12;
-  - `workflow-api.openapi.json`: sinh từ mã của workflow-api bằng `make contracts`, không sửa tay.
+  - `workflow-api.openapi.json` và OpenAPI của các dịch vụ tự viết khác: sinh từ mã của dịch vụ bằng `make contracts`,
+    không sửa tay.
 - Đổi claim token, định dạng `app.yaml` hay API của dịch vụ thì sửa hợp đồng trong cùng pull request. Đổi route hay
-  model của workflow-api thì chạy `make contracts` và commit tệp OpenAPI.
+  model của dịch vụ tự viết thì chạy `make contracts` và commit tệp OpenAPI.
 - Mỗi schema có ví dụ hợp lệ trong `contracts/examples/` và ví dụ sai trong `contracts/examples/invalid/`:
   - tệp ví dụ sai đặt tên `token-claims.<lỗi>.json`, `app.<lỗi>.yaml` hoặc `workflow.<lỗi>.yaml`; tên quyết định
     schema nào kiểm nó;

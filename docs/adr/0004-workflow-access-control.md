@@ -34,13 +34,14 @@ Các lựa chọn đã xét:
     đè được các biến này;
   - chỉ cho hoàn thành task nếu cùng tenant và người gọi là người được giao hoặc thuộc nhóm ứng viên (vai trò);
   - task có `flowable:category="four-eyes"` không cho người khởi tạo tự hoàn thành (quy tắc bốn mắt).
-- Sơ đồ BPMN nằm trong repo dưới dạng XML và được deploy theo từng tenant bằng `make seed`; không dùng công cụ vẽ
-  BPMN chạy trong lõi.
+- Sơ đồ BPMN nằm trong repo dưới dạng XML và được deploy theo từng tenant: quy trình mẫu của lõi bằng `make seed`, quy
+  trình của gói bằng `make app-install`; không dùng công cụ vẽ BPMN chạy trong lõi.
 
 ## Hệ quả
 
-- Ứng dụng Tầng 2 dùng workflow qua bốn endpoint: khởi tạo quy trình, liệt kê task của mình, hoàn thành task, xem
-  trạng thái quy trình.
+- Ứng dụng Tầng 2 dùng workflow qua các endpoint của workflow-api: khởi tạo quy trình, liệt kê task của mình, hoàn
+  thành task, xem trạng thái quy trình và các route các ADR sau thêm. Danh sách đầy đủ ở
+  `contracts/workflow-api.openapi.json`.
 - Quy tắc quyền là hàm thuần trong `app/policy.py`, có kiểm thử đơn vị; `make smoke` kiểm tra đầu-cuối cách ly
   tenant, vai trò và quy tắc bốn mắt.
 - Flowable ghi người hoàn thành task là `sub` của người dùng; người khởi tạo lưu trong biến `initiator` vì REST API

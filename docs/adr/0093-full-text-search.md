@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0093. Tìm toàn văn chung trong quyền của người hỏi
 
-- Trạng thái: Đề xuất
+- Trạng thái: Chấp nhận
 - Ngày: 2026-12-01
 
 ## Bối cảnh
@@ -48,7 +48,7 @@ từ là một tiền tố và mọi từ phải có, tối đa 8 từ.
 Chỉ nhận bảng thật và cột kiểu chữ. Migration down gọi `platform.search_detach`.
 
 **Quyền.** Gói đăng ký hàm trong `hasura/*.yaml` với `session_argument: hasura_session`.
-`scripts/hasura-metadata.py` nay cho tệp của gói khai hàm, chỉ trong lược đồ của gói như bảng; gỡ gói thì bỏ đăng ký
+`scripts/hasura-metadata.py` cho tệp của gói khai hàm, chỉ trong lược đồ của gói như bảng; gỡ gói thì bỏ đăng ký
 hàm trước bảng. Hasura cho vai trò gọi hàm khi vai trò đọc được bảng kết quả (suy quyền hàm, mặc định), và áp bộ lọc
 dòng, cột của vai trò đó lên kết quả. Lọc tenant trong hàm là lớp thứ hai, để giới hạn số dòng của Hasura không bị
 dòng của tenant khác chiếm chỗ.
@@ -109,15 +109,14 @@ chữ gốc quanh từ khớp đầu tiên trên trang khớp nhiều từ nhấ
 chữ không dấu, còn trên chữ gốc thì câu không dấu không khớp. Trang kết quả không đọc `pages`, và chỉ hỏi đoạn trích
 cho các tệp nó hiện.
 
-Quyền đọc `file_texts` chỉ lọc theo tenant, như `/v1/files`, trong khi gói có thể giấu dòng gắn tệp với người khác
-(thư mục riêng của gói `drive`). Tìm theo từ khóa sẽ làm tệp đó dễ lộ hơn hẳn đọc theo mã tệp. Vì vậy trang kết quả chỉ
-hiện tệp khi tìm được chỗ của nó. Chỗ là các danh mục người xem thấy trên menu có phần tài liệu đính kèm
-(`detail.documents`, ADR 0041), ở mọi tầng con. Với mỗi chỗ, trang đọc dòng nối có các tệp khớp, rồi đọc dòng chứa tệp và
-mọi dòng cha tới dòng ngoài cùng bằng token người xem; dòng nào Hasura không trả thì tệp không có chỗ đó. Liên kết mở chi tiết của dòng gắn tệp, nơi
-có nút tải và "Xem chữ". Trang xin 50 tệp khớp rồi giữ 10 tệp đầu có chỗ, vì tệp bị bỏ sẽ chiếm chỗ của tệp mở được.
-Đây là lớp lọc của giao diện trên quyền đã có, không phải bảo đảm mới ở API: ai gọi thẳng hàm tìm vẫn nhận mọi tệp của
-tenant, như khi đọc thẳng `file_texts` hay `/v1/files` hôm nay. Đoạn trích kèm câu nhắc chữ máy nhận dạng có thể sai so
-với bản gốc.
+Quyền đọc `file_texts` chỉ lọc theo tenant, như `/v1/files`, trong khi gói có thể giấu dòng gắn tệp với người khác (thư
+mục riêng của gói `drive`). Tìm theo từ khóa sẽ làm tệp đó dễ lộ hơn hẳn đọc theo mã tệp. Vì vậy trang kết quả chỉ hiện
+tệp khi tìm được chỗ của nó. Chỗ là các danh mục người xem thấy trên menu có phần tài liệu đính kèm (`detail.documents`,
+ADR 0041), ở mọi tầng con. Với mỗi chỗ, trang đọc dòng nối có các tệp khớp, rồi đọc dòng chứa tệp và mọi dòng cha tới
+dòng ngoài cùng bằng token người xem; dòng nào Hasura không trả thì tệp không có chỗ đó. Liên kết mở chi tiết của dòng
+gắn tệp, nơi có nút tải và "Xem chữ". Trang xin 50 tệp khớp rồi giữ 10 tệp đầu có chỗ, vì tệp bị bỏ sẽ chiếm chỗ của tệp
+mở được. API cũng lọc tệp theo quyền của bảng nối (phần bổ sung "tìm trong tệp qua dòng nối" dưới). Đoạn trích kèm câu
+nhắc chữ máy nhận dạng có thể sai so với bản gốc.
 
 Hệ quả của phần bổ sung:
 
@@ -130,8 +129,8 @@ Hệ quả của phần bổ sung:
 
 ## Bổ sung 2026-12-02: tìm trong tệp qua dòng nối
 
-Phần "Văn bản" ở trên ghi rằng chỉ giao diện lọc tệp theo chỗ, còn ai gọi thẳng `platform_file_texts_search` vẫn nhận
-mọi tệp của tenant. Phần này thay đoạn đó: lọc nay ở API, theo quyền của bảng nối (ADR 0092, bổ sung cùng ngày).
+Lọc tệp nằm ở API, theo quyền của bảng nối (ADR 0092, bổ sung cùng ngày), không chỉ ở giao diện: gọi thẳng hàm tìm
+không nhận tệp của dòng người gọi không thấy.
 
 - `platform.file_texts_search` không còn đăng ký trong Hasura; `scripts/hasura-metadata.py apply` bỏ đăng ký hàm của
   lược đồ `core`, `platform` mà tệp khai báo của lõi không khai, nên bản cài nâng cấp không giữ hàm cũ trên API.

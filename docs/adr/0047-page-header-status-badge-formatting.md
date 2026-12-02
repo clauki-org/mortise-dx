@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0048](0048-bento-tokens-status-tones-font.md) (bộ nghĩa màu),
+  [ADR 0050](0050-catalog-tones-cards-form-help.md) (`tone` của danh mục)
 
 ## Bối cảnh
 
@@ -24,11 +26,10 @@ nên mã kỹ thuật chiếm chỗ ngang bảng.
   hồ sơ chuyển lên chỗ việc chính như bộ lọc hạn của bảng việc. Nút đầu tiên của màn hình chi tiết là nút chính
   (kiểu filled), nút sau là nút phụ, như các nút quyết định của màn hình xử lý việc.
 - `StatusBadge.tsx` cho trạng thái mà Tầng 2 tự biết: hạn của việc, bước và kết quả của hồ sơ. Trang chọn nghĩa, không
-  chọn màu: đỏ là quá hạn, xanh dương là đang diễn ra (còn hạn, đang chờ, đang xử lý), xanh lá là đã xong, xám là không
-  có hạn hay đã dừng. Được sửa theo [ADR 0048](0048-bento-tokens-status-tones-font.md): nghĩa lấy từ bộ nghĩa chung `bad | warn | info | ok | neutral`
-  (`tones.ts`); quá hạn là `bad`, đang diễn ra là `info`, đã xong là `ok`, không có hạn hay đã dừng là `neutral`. Cột trạng thái của danh mục vẫn là chữ theo `choices` của gói; hợp đồng danh mục không thêm trường
-  màu cho từng giá trị. Được sửa theo [ADR 0050](0050-catalog-tones-cards-form-help.md): lựa chọn của `choices` nhận
-  `tone` trong bộ nghĩa chung và hiện thành `StatusBadge` có chữ.
+  chọn màu. Nghĩa lấy từ bộ nghĩa chung `bad | warn | info | ok | neutral` (`tones.ts`,
+  [ADR 0048](0048-bento-tokens-status-tones-font.md)): quá hạn là `bad`, đang diễn ra (còn hạn, đang chờ, đang xử lý) là
+  `info`, đã xong là `ok`, không có hạn hay đã dừng là `neutral`. Giá trị trong cột trạng thái của danh mục hiện thành
+  `StatusBadge` có chữ khi lựa chọn của `choices` khai `tone` ([ADR 0050](0050-catalog-tones-cards-form-help.md)).
 - `format.ts` định dạng ngày giờ và số theo vi-VN cho các trang kể trên: năm bốn chữ số, ngày không giờ đọc theo UTC,
   chuỗi không đọc được hiện nguyên. Danh mục, bản đồ, bảng việc, hồ sơ, cỡ tệp đính kèm đọc từ đây; `steps.ts` đưa lại
   `dateTime` cho bảng điều hành. Số của bảng điều hành (`dashboardConfig.ts`, ba chữ số thập phân) chưa chuyển sang.
@@ -44,7 +45,6 @@ nên mã kỹ thuật chiếm chỗ ngang bảng.
 - Các trang của kịch bản demo cùng bố cục đầu trang, cùng kiểu nhãn và ngày giờ. Ngày giờ trên bảng việc, hồ sơ và
   dòng "đếm lúc" của bảng điều hành đổi từ năm hai chữ số sang bốn chữ số.
 - e2e của trợ lý dữ liệu mở "Xem câu truy vấn" trước khi kiểm câu đã chạy.
-- Màu của trạng thái nghiệp vụ trong danh mục (ví dụ "Đang dùng") chưa thống nhất được vì Tầng 2 không biết nghĩa của
-  giá trị; muốn có thì cần một trường mới trong hợp đồng danh mục, quyết định riêng. Trường đó sẽ chọn trong bộ nghĩa
-  chung của [ADR 0048](0048-bento-tokens-status-tones-font.md). Đã làm ở [ADR 0050](0050-catalog-tones-cards-form-help.md) (`tone` của từng lựa chọn).
-- Khung trang và bảng điều hành chưa dùng `PageHeader`; chúng chuyển sang ở thay đổi sau.
+- Màu của trạng thái nghiệp vụ trong danh mục (ví dụ "Đang dùng") do gói khai bằng `tone` của từng lựa chọn
+  ([ADR 0050](0050-catalog-tones-cards-form-help.md)), vì Tầng 2 không biết nghĩa của giá trị.
+- Khung trang chưa dùng `PageHeader`.

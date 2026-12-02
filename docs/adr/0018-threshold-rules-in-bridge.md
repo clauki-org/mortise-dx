@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-20
+- Sửa đổi bởi: [ADR 0104](0104-simulator-demo-controls.md) (luật dạng dải)
 
 ## Bối cảnh
 

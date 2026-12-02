@@ -7,6 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
+- Sửa đổi bởi: [ADR 0063](0063-install-theme-tokens.md) (biến giao diện theo bản cài)
 
 ## Bối cảnh
 
@@ -79,6 +80,5 @@ chữ của nhãn đạt 4,5:1 trên nền nhạt của nhãn, nền trắng và
 - Độ đậm khác 400, 600, 800 trình duyệt lấy tệp gần nhất; vài trang bảng điều hành, danh mục còn đặt `fw` 500, 700 và
   sẽ đổi cùng thay đổi riêng của các trang đó.
 - Viền của ô đánh dấu, nút chọn một và công tắc chưa đổi, vẫn là mặc định của Mantine.
-- Kế hoạch: thẻ số của bảng điều hành và giá trị của danh mục dùng bộ nghĩa này qua khai báo của gói, quyết định ở ADR
-  riêng. Giá trị của danh mục đã dùng, qua `tone` của từng lựa chọn
-  ([ADR 0050](0050-catalog-tones-cards-form-help.md)).
+- Thẻ số của bảng điều hành ([ADR 0049](0049-bento-dashboard.md)) và giá trị của danh mục
+  ([ADR 0050](0050-catalog-tones-cards-form-help.md)) dùng bộ nghĩa này qua `tone` do gói khai.
