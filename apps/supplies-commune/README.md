@@ -7,13 +7,13 @@ SPDX-License-Identifier: Apache-2.0
 
 Gói Tầng 3 dùng chung, không gắn ngành: mỗi đơn vị là một tenant quản lý các kho của mình, mặt hàng trong từng kho,
 phiếu nhập, phiếu xuất và tồn kho do CSDL tính; đề nghị cấp vật tư cần người duyệt của đơn vị. Cùng gói cài cho chính
-quyền (các xã của "Tỉnh Thanh Lam") và cho doanh nghiệp (mẫu cài `dien-mat-troi` của #244). Gói chỉ gồm tệp khai báo,
+quyền (các xã của "Tỉnh Thanh Lam") và cho doanh nghiệp (mẫu cài `dien-mat-troi`). Gói chỉ gồm tệp khai báo,
 không có mã chạy ([ADR 0022](../../docs/adr/0022-declarative-packages.md)): `make check-fast` kiểm vì gói nằm trong
 `DECLARATIVE_APPS` của Makefile. Trang danh mục và các biểu mẫu trên giao diện dựng từ cấu hình của gói
 ([ADR 0023](../../docs/adr/0023-package-pages-in-the-web-shell.md)).
 
-Mã gói, lược đồ và tên bảng giữ như bản đầu (gói kho vật tư xã) để bản cài, mẫu cài và kiểm thử đang trỏ tới chúng
-không phải đổi; lý do ở [ADR 0062](../../docs/adr/0062-shared-warehouse-package.md).
+Mã gói, lược đồ và tên bảng mang chữ `commune` để bản cài, mẫu cài và kiểm thử đang trỏ tới chúng không phải đổi;
+lý do ở [ADR 0062](../../docs/adr/0062-shared-warehouse-package.md).
 
 ## Bố cục
 
@@ -94,8 +94,8 @@ make app-smoke APP=supplies-commune                    # kiểm qua cổng
 make app-uninstall APP=supplies-commune CONFIRM=yes    # XÓA dữ liệu của gói ở mọi tenant
 ```
 
-CI cài gói này cùng gói `facilities-commune`, chạy smoke của cả hai, `make seed`, `make smoke` và bài kiểm trên trình
-duyệt khi hai gói đang cài, rồi gỡ gói này và chạy lại `make smoke` và smoke của gói xã.
+CI cài gói này cùng các gói khác, chạy smoke của từng gói, `make seed`, `make smoke` và bài kiểm trên trình duyệt,
+rồi gỡ gói này và chạy lại `make smoke` và smoke của gói xã.
 
 ## Dữ liệu demo
 
@@ -105,5 +105,4 @@ KHO-A1.
 
 `seed/dien-mat-troi.yaml` là dữ liệu hư cấu của "Công ty Điện mặt trời Lục Nguyên" (tenant `dmt`, tài khoản `admin.dmt`
 do mẫu cài `dien-mat-troi` tạo): hai kho, tấm pin, bộ biến tần, cáp điện một chiều, một phiếu nhập và một phiếu xuất.
-Tệp không nằm trong `make seed-demo`. Nạp nó cần tenant `dmt` và bộ nạp nhận tệp dữ liệu thứ hai; cả hai đến từ mẫu cài
-hai bản cài (#244), chưa có trên nhánh này.
+Tệp không nằm trong `make seed-demo`; `make install PRESET=dien-mat-troi` nạp tệp này.

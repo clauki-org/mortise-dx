@@ -6,8 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 # Gói cơ sở vật chất xã (`facilities-commune`)
 
 Gói Tầng 3 minh họa: mỗi xã là một tenant quản lý các cơ sở nhà, đất (trụ sở) của mình, gồm cơ sở → tòa → phòng,
-với diện tích thông thủy và loại diện tích của từng phòng để tính tiêu chuẩn, định mức. Gói chỉ gồm khai báo: tệp
-`app.yaml`, lược đồ CSDL và metadata Hasura; không có mã chạy riêng.
+với diện tích thông thủy và loại diện tích của từng phòng để tính tiêu chuẩn, định mức. Gói gồm các tệp khai báo
+(mục Bố cục) và một bộ nạp dữ liệu demo `seed/load.py`; không có mã chạy trong lõi.
 
 ## Bố cục
 
@@ -31,10 +31,9 @@ bpmn/                quy trình BPMN của gói, deploy cho từng tenant khi c�
 workflows/           khai báo bước của từng quy trình theo contracts/workflow.schema.json
 authorities/         bảng phân cấp mặc định của bước quyết định theo contracts/authority.schema.json (ADR 0028)
 rules/               luật ngưỡng của số đo thiết bị theo contracts/threshold-rule.schema.json
-tests/smoke.sh       kiểm qua cổng: cách ly tenant, tenant lấy từ token, phân công, khóa ngoại ghép, RESTRICT,
-                     nhật ký, phần vượt, tọa độ, tổng hợp cho tỉnh, trợ lý hỏi dữ liệu; mở việc kiểm tra kho khi độ ẩm vượt ngưỡng
-                     (số đo gửi qua MQTT); gọi tests/workflow.sh kiểm quy trình rà soát, tests/notices.sh kiểm tin
-                     công khai và đăng ký nhận
+pages/               trang tổng quan của gói
+seed/                dữ liệu demo (demo.yaml) và bộ nạp seed/load.py
+tests/               smoke.sh kiểm qua cổng và gọi các bài kiểm khác trong thư mục; câu hỏi mẫu cho trợ lý
 ```
 
 ## Dữ liệu
@@ -170,12 +169,8 @@ Căn cứ: Nghị định 155/2025/NĐ-CP, sửa đổi, bổ sung bởi Nghị 
   tổng các trụ sở). Cơ sở `surplus` cộng riêng vào `surplus_m2`.
 - Phần vượt: đang dùng trừ được phép, không âm.
 
-Bản gốc đã đối chiếu (tải ngày 2026-11-19 từ cổng văn bản của Chính phủ; không lưu trong repo):
-
-| Văn bản | Tệp | SHA-256 |
-|---|---|---|
-| NĐ 155/2025/NĐ-CP | https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/155-cp.signed.pdf | `b5cf65d96ea278c83150db0490d57b9522dd0a505a6c6e369c650499fff4765b` |
-| NĐ 369/2026/NĐ-CP | https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/369_2026_nd-cp_25092026-signed.signed.pdf | `83bb37181f6a8f2c3bcc9a7824321a6501817af8b19e146a18edf6949c918500` |
+Địa chỉ và SHA-256 của bản gốc hai văn bản ghi ở `source` của `knowledge/nd-155-2025.yaml` và
+`knowledge/nd-369-2026.yaml` (mục Trợ lý).
 
 ## Quy trình rà soát
 
