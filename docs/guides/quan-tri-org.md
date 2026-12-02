@@ -216,7 +216,8 @@ vị con, đúng luật quyền của Hasura; ở bản cài demo là `admin.tin
 
 Hệ thống từ chối vai trò ngoài danh sách gói cho chọn, kể cả khi gọi thẳng GraphQL. Mỗi lần lưu có một dòng trong nhật ký
 thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sau. Người nhận bước có vai trò khác `manager` vẫn phải
-đăng nhập có OTP mới hoàn thành được bước, nên nhờ người vận hành bật OTP riêng cho người đó.
+đăng nhập có OTP mới hoàn thành được bước, nên quản trị đơn vị của người đó bật ô "Bắt tài khoản này nhập OTP khi
+đăng nhập" ở trang "Người dùng" (mục dưới).
 
 Dòng có cột mặc định ghi "Chưa ghi (cài lại gói)" thì chưa có "Về mặc định": người vận hành chạy lại `make app-install
 APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
@@ -237,7 +238,8 @@ vị mình, không sửa được tài khoản của chính mình ([ADR 0097](..
 2. Tạo tài khoản: bấm "Tạo tài khoản", điền "Tên đăng nhập" (chữ thường không dấu, ví dụ `nguyen.an`), "Tên hiển
    thị", email nếu có, chọn vai trò, bấm "Tạo". Hộp "Mật khẩu tạm" hiện mật khẩu một lần: bấm "Chép", đưa cho người
    dùng bằng kênh an toàn, rồi "Đã chép, đóng". Lần đăng nhập đầu họ phải đặt mật khẩu mới.
-3. Đổi vai trò: bấm "Vai trò" trên dòng, chọn vai trò, bấm "Lưu vai trò". Người duyệt luôn nhập OTP. "Đọc số tổng hợp"
+3. Đổi vai trò: bấm "Vai trò" trên dòng, chọn vai trò, bấm "Lưu vai trò". Người duyệt luôn nhập OTP; với vai trò khác, bật ô "Bắt
+   tài khoản này nhập OTP khi đăng nhập" để bắt riêng người đó. "Đọc số tổng hợp"
    chỉ có ở đơn vị có đơn vị con. Vai trò mới có trong token từ lần đăng nhập sau của người đó.
 4. Người nghỉ việc: bấm "Khóa" rồi xác nhận; họ không đăng nhập được nữa, phiên đang mở bị đóng, dữ liệu giữ nguyên.
    "Mở khóa" trả lại như cũ.

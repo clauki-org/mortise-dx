@@ -329,8 +329,9 @@ Bảng phân cấp thẩm quyền ([ADR 0028](adr/0028-step-authority-table.md))
 dòng có ngưỡng (`above`) cao nhất mà biến của dòng vượt hẳn; biến thiếu, không phải số hay âm thì coi như vượt mọi
 ngưỡng; không vượt dòng nào thì dùng dòng gốc. Vai trò được ghi vào biến `authority_<bước>` của hồ sơ, nên đổi bảng chỉ
 áp cho hồ sơ lập sau. Hoàn thành bước đó cần đăng nhập có OTP, với mọi vai trò: Keycloak chỉ hỏi OTP người có vai trò `otp_required` của
-client `mortise-web` (mọi `manager` có sẵn), nên người vận hành gán vai trò đó cho tài khoản nhận bước, như `admin2.a`
-của bản demo. Biến ngưỡng nên là dữ liệu người lập không tự khai được
+client `mortise-web` (mọi `manager` có sẵn), nên quản trị đơn vị bật `otp_required` cho tài khoản nhận bước trên trang
+"Người dùng" hay qua `PUT /v1/workflow/users/{sub}/roles` (mục "Tài khoản của đơn vị" bên dưới). Biến ngưỡng nên là
+dữ liệu người lập không tự khai được
 (do lõi hay hệ thống đặt, ví dụ iot-bridge, hay tính từ dữ liệu đã kiểm): người lập khai thấp là né được cấp duyệt
 cao. Dùng biến người lập gửi thì người duyệt cấp thấp phải đối chiếu với hồ sơ; kiểm chéo giá trị là việc sau. Quy
 trình mẫu `core-authority` dùng biến `amount` do người lập gửi, chỉ để kiểm thử. Quản trị (`tenant_admin`) của tenant
