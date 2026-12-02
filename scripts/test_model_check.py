@@ -9,6 +9,7 @@
 # tệp này từ gốc repo.
 
 import copy
+import datetime
 import os
 import shutil
 import subprocess
@@ -20,6 +21,7 @@ from unittest import mock
 import model_evolve
 import model_gen
 import model_hasura
+import model_snapshot
 import model_validate
 import yaml
 
@@ -220,6 +222,35 @@ def edit_text(path: str, old: str, new: str) -> None:
         file.write(text.replace(old, new, 1))
 
 
+def by_id(items: list[dict], code: str) -> dict:
+    return next(item for item in items if item["id"] == code)
+
+
+def entity(model: dict, code: str) -> dict:
+    return by_id(model["entities"], code)
+
+
+def field(model: dict, entity_id: str, code: str) -> dict:
+    return by_id(entity(model, entity_id)["fields"], code)
+
+
+def choice(model: dict, entity_id: str, field_id: str, code: str) -> dict:
+    return by_id(field(model, entity_id, field_id)["choices"], code)
+
+
+def drop(items: list[dict], code: str) -> None:
+    items.remove(by_id(items, code))
+
+
+def chain_tip(package: str) -> tuple[int, str]:
+    """Phiên bản mô hình cuối và một dấu thời gian sau migration cuối của gói. Bài kiểm không gắn với mô hình
+    2, nên gói mẫu có thêm mô hình mới thì bài vẫn đúng."""
+    snaps = model_snapshot.load(package)
+    stamp = max(s["migration"][:14] for s in snaps if s["migration"])
+    after = datetime.datetime.strptime(stamp, "%Y%m%d%H%M%S") + datetime.timedelta(hours=1)
+    return snaps[-1]["model"]["model_version"], after.strftime("%Y%m%d%H%M%S")
+
+
 V1 = "schema/migrations/20261205140000_model_v1.sql"
 V2 = "schema/migrations/20261205150000_model_v2.sql"
 ADDED = "ALTER TABLE app_equipment_register.thiet_bi ADD COLUMN han_bao_hanh date;\n"
@@ -277,25 +308,31 @@ class TamperedChain(unittest.TestCase):
         self.caught("phần up có 'DROP'", lambda t: edit_text(os.path.join(t, V2), ADDED, drop))
 
     def test_orphan_migration(self):
+        version, stamp = chain_tip(PACKAGE)
+
         def edit(target):
             shutil.copy(
                 os.path.join(target, V2),
-                os.path.join(target, "schema/migrations/20261205160000_model_v3.sql"),
+                os.path.join(target, "schema/migrations", model_snapshot.migration_name(stamp, version + 1)),
             )
 
         self.caught("không có bản chụp nào trỏ tới", edit)
 
     def test_refused_in_snapshot(self):
         cases = {
-            "bỏ hay đổi mã thực thể sua_chua": lambda m: m["entities"][3].update(id="sua"),
-            "bỏ hay đổi mã trường phong.ghi_chu": lambda m: m["entities"][0]["fields"].pop(),
-            "bỏ hay đổi mã quan hệ thiet_bi.phong": lambda m: m["entities"][1]["relations"].pop(),
-            "đổi kiểu trường phong.tang": lambda m: m["entities"][0]["fields"][2].update(type="decimal"),
-            "thêm part_of thiet_bi.cha": lambda m: m["entities"][1]["relations"].append(
+            "bỏ hay đổi mã thực thể sua_chua": lambda m: entity(m, "sua_chua").update(id="sua"),
+            "bỏ hay đổi mã trường phong.ghi_chu": lambda m: drop(entity(m, "phong")["fields"], "ghi_chu"),
+            "bỏ hay đổi mã quan hệ thiet_bi.phong": lambda m: drop(
+                entity(m, "thiet_bi")["relations"], "phong"
+            ),
+            "đổi kiểu trường phong.tang": lambda m: field(m, "phong", "tang").update(type="decimal"),
+            "thêm part_of thiet_bi.cha": lambda m: entity(m, "thiet_bi")["relations"].append(
                 {"id": "cha", "label": "x", "kind": "part_of", "entity": "phong"}
             ),
-            "bỏ hay đổi mã số đo chi_phi_sua_trung_binh": lambda m: m["measures"].pop(),
-            "đổi cách tính số đo": lambda m: m["measures"][1].update(kind="avg"),
+            "bỏ hay đổi mã số đo chi_phi_sua_trung_binh": lambda m: drop(
+                m["measures"], "chi_phi_sua_trung_binh"
+            ),
+            "đổi cách tính số đo": lambda m: by_id(m["measures"], "tong_gia_tri_thiet_bi").update(kind="avg"),
         }
         for expected, change in cases.items():
             with self.subTest(expected):
@@ -305,7 +342,7 @@ class TamperedChain(unittest.TestCase):
         # Bản chụp đổi mã lựa chọn và migration thay CHECK theo danh sách khác: CHECK phải khớp mô hình. Bộ
         # sinh thì từ chối đổi mã ngay từ đầu (RefusedChanges).
         def edit(target):
-            self.snapshot(lambda m: m["entities"][1]["fields"][6]["choices"][2].update(id="tl"))(target)
+            self.snapshot(lambda m: choice(m, "thiet_bi", "tinh_trang", "thanh_ly").update(id="tl"))(target)
             bad = ADDED + (
                 "ALTER TABLE app_equipment_register.thiet_bi DROP CONSTRAINT thiet_bi_tinh_trang_check, "
                 "ADD CONSTRAINT thiet_bi_tinh_trang_check CHECK (tinh_trang IN ('dang_dung', 'hong'));\n"
@@ -331,23 +368,22 @@ class RefusedChanges(unittest.TestCase):
         )
 
     def test_refused(self):
-        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
         cases = [
-            (lambda m: m["entities"][3].update(id="sua"), "Đổi mã thực thể"),
-            (lambda m: m["entities"][0]["fields"][4].update(id="note"), "Đổi mã trường"),
-            (lambda m: thiet_bi(m)["fields"][6]["choices"][2].update(id="tl"), "Đổi mã lựa chọn"),
-            (lambda m: m["entities"][0]["fields"][2].update(type="decimal"), "Đổi kiểu trường"),
-            (lambda m: m["entities"].pop(), "Bỏ thực thể"),
-            (lambda m: m["entities"][0]["fields"].pop(), "Bỏ trường"),
-            (lambda m: thiet_bi(m)["relations"].pop(), "Bỏ quan hệ"),
-            (lambda m: m["measures"].pop(), "Bỏ số đo"),
+            (lambda m: entity(m, "sua_chua").update(id="sua"), "Đổi mã thực thể"),
+            (lambda m: field(m, "phong", "ghi_chu").update(id="note"), "Đổi mã trường"),
+            (lambda m: choice(m, "thiet_bi", "tinh_trang", "thanh_ly").update(id="tl"), "Đổi mã lựa chọn"),
+            (lambda m: field(m, "phong", "tang").update(type="decimal"), "Đổi kiểu trường"),
+            (lambda m: drop(m["entities"], "sua_chua"), "Bỏ thực thể"),
+            (lambda m: drop(entity(m, "phong")["fields"], "ghi_chu"), "Bỏ trường"),
+            (lambda m: drop(entity(m, "thiet_bi")["relations"], "phong"), "Bỏ quan hệ"),
+            (lambda m: drop(m["measures"], "chi_phi_sua_trung_binh"), "Bỏ số đo"),
         ]
         for change, words in cases:
             with self.subTest(words):
                 self.assert_kind(change, model_evolve.REFUSE, words)
 
     def test_needs_plan(self):
-        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        thiet_bi = lambda m: entity(m, "thiet_bi")  # noqa: E731
         cases = [
             (
                 lambda m: thiet_bi(m)["fields"].append(
@@ -355,27 +391,27 @@ class RefusedChanges(unittest.TestCase):
                 ),
                 "Thêm trường bắt buộc",
             ),
-            (lambda m: thiet_bi(m)["fields"][6]["choices"].pop(), "bỏ lựa chọn"),
-            (lambda m: m["entities"][0]["fields"][2].update(required=True), "đổi sang bắt buộc"),
-            (lambda m: m["entities"][0]["fields"][4].update(type="text"), "đổi long_text sang text"),
+            (lambda m: drop(field(m, "thiet_bi", "tinh_trang")["choices"], "thanh_ly"), "bỏ lựa chọn"),
+            (lambda m: field(m, "phong", "tang").update(required=True), "đổi sang bắt buộc"),
+            (lambda m: field(m, "phong", "ghi_chu").update(type="text"), "đổi long_text sang text"),
         ]
         for change, words in cases:
             with self.subTest(words):
                 self.assert_kind(change, model_evolve.PLAN, words)
 
     def test_generated(self):
-        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
+        thiet_bi = lambda m: entity(m, "thiet_bi")  # noqa: E731
         cases = [
             (
                 lambda m: thiet_bi(m)["fields"].append({"id": "so", "label": "Số", "type": "text"}),
                 "Thêm trường",
             ),
             (
-                lambda m: thiet_bi(m)["fields"][6]["choices"].append({"id": "mat", "label": "Mất"}),
+                lambda m: field(m, "thiet_bi", "tinh_trang")["choices"].append({"id": "mat", "label": "Mất"}),
                 "thêm lựa chọn",
             ),
-            (lambda m: m["entities"][0]["fields"][1].update(required=False), "bỏ bắt buộc"),
-            (lambda m: m["entities"][0]["fields"][1].update(type="long_text"), "đổi text sang long_text"),
+            (lambda m: field(m, "phong", "ten").update(required=False), "bỏ bắt buộc"),
+            (lambda m: field(m, "phong", "ten").update(type="long_text"), "đổi text sang long_text"),
         ]
         for change, words in cases:
             with self.subTest(words):
@@ -397,15 +433,16 @@ class FollowOnRoundTrip(unittest.TestCase):
         with open(path, "w", encoding="utf-8") as file:
             yaml.safe_dump(model, file, sort_keys=False, allow_unicode=True)
         with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
-            code = model_gen.write(target, "20261205160000", plan, confirm)
+            code = model_gen.write(target, chain_tip(PACKAGE)[1], plan, confirm)
         return target, code
 
     def new_migration(self, target: str) -> str:
-        return os.path.join(target, "schema/migrations/20261205160000_model_v3.sql")
+        version, stamp = chain_tip(PACKAGE)
+        return os.path.join(target, "schema/migrations", model_snapshot.migration_name(stamp, version + 1))
 
     def test_generated_changes_pass_checker(self):
-        thiet_bi = lambda m: m["entities"][1]  # noqa: E731
-        entity = {
+        thiet_bi = lambda m: entity(m, "thiet_bi")  # noqa: E731
+        kho = {
             "id": "kho",
             "label": "Kho",
             "access": {"user": {"read": "unit", "write": "none"}},
@@ -413,18 +450,18 @@ class FollowOnRoundTrip(unittest.TestCase):
             "fields": [{"id": "ten", "label": "Tên", "type": "text", "required": True}],
         }
         cases = {
-            "thêm lựa chọn": lambda m: thiet_bi(m)["fields"][6]["choices"].append(
+            "thêm lựa chọn": lambda m: field(m, "thiet_bi", "tinh_trang")["choices"].append(
                 {"id": "mat", "label": "Mất"}
             ),
-            "nới": lambda m: m["entities"][0]["fields"][1].update(required=False, type="long_text"),
+            "nới": lambda m: field(m, "phong", "ten").update(required=False, type="long_text"),
             "quan hệ": lambda m: thiet_bi(m)["relations"].append(
                 {"id": "kho_cu", "label": "Phòng cũ", "kind": "belongs_to", "entity": "phong"}
             ),
-            "thực thể": lambda m: m["entities"].append(entity),
+            "thực thể": lambda m: m["entities"].append(kho),
             "số đo": lambda m: m["measures"].append(
                 {"id": "dem_phong", "label": "Số phòng", "entity": "phong", "kind": "count"}
             ),
-            "mặc định": lambda m: thiet_bi(m)["fields"][6].update(default="hong"),
+            "mặc định": lambda m: field(m, "thiet_bi", "tinh_trang").update(default="hong"),
         }
         for name, change in cases.items():
             with self.subTest(name):
@@ -435,7 +472,7 @@ class FollowOnRoundTrip(unittest.TestCase):
 
     def test_plan_needs_preview_then_confirm(self):
         def change(model):
-            model["entities"][1]["fields"][6]["choices"].pop()
+            drop(field(model, "thiet_bi", "tinh_trang")["choices"], "thanh_ly")
 
         target, code = self.write(change)
         self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))
@@ -452,16 +489,19 @@ class FollowOnRoundTrip(unittest.TestCase):
         target = copy_package(root)
         path = os.path.join(target, "model.yaml")
         edit_text(path, "label: Phòng\n", "label: Phòng làm việc\n")
-        edit_text(path, "model_version: 2", "model_version: 3")
+        version = chain_tip(PACKAGE)[0]
+        edit_text(path, f"model_version: {version}", f"model_version: {version + 1}")
+        migrations = os.path.join(target, "schema/migrations")
+        before = len(os.listdir(migrations))
         with mock.patch("sys.stdout"), mock.patch("sys.stderr"):
             self.assertEqual(model_gen.write(target, None), 0)
-        with open(os.path.join(target, "schema/model/v3.yaml"), encoding="utf-8") as file:
+        with open(os.path.join(target, f"schema/model/v{version + 1}.yaml"), encoding="utf-8") as file:
             self.assertIsNone(yaml.safe_load(file)["migration"])
-        self.assertEqual(len(os.listdir(os.path.join(target, "schema/migrations"))), 2)
+        self.assertEqual(len(os.listdir(migrations)), before)
         self.assertEqual(run_checker(target), "")
 
     def test_refused_writes_nothing(self):
-        target, code = self.write(lambda m: m["entities"][0]["fields"].pop())
+        target, code = self.write(lambda m: drop(entity(m, "phong")["fields"], "ghi_chu"))
         self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))
 
 
