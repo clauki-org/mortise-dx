@@ -217,19 +217,21 @@ Kiểm chứng: `make e2e` (`platform/web/e2e/login-policy.spec.ts`), `make smok
 ## Đổi tên, logo, màu của bản cài
 
 Thương hiệu áp cho cả bản cài, nên chỉ quản trị của đơn vị gốc chạy bản cài (`MORTISE_ORG_TENANT` trong `.env`, ví
-dụ `tinh-mau` hay `dmt`) đổi được. Quản trị đơn vị gốc khác trên cùng bản cài mở trang thì thấy lời báo "Thương hiệu do
+dụ `tinh-mau` hay `dmt`) đổi được. Biến trống thì trang báo bản cài chưa khai org; người vận hành đặt biến rồi `make
+up`. Quản trị đơn vị gốc khác trên cùng bản cài mở trang thì thấy lời báo "Thương hiệu do
 đơn vị gốc khác quản lý" ([ADR 0108](../adr/0108-org-branding-page.md)).
 
 1. Trên menu bên, nhóm "Chung", bấm "Thương hiệu". Dòng đầu trang cho biết đang dùng tệp `branding.json` của bản cài
    hay thương hiệu đã chỉnh trên trang, và ai sửa lần cuối.
 2. Sửa "Tên đầy đủ" (tối đa 80 ký tự), "Tên ngắn" (24 ký tự, hiện trên màn hình hẹp), "Khẩu hiệu" (bỏ trống được).
-3. "Chọn logo": ảnh PNG hay WebP, tối đa 512 KB. Tệp được quét mã độc khi tải lên; SVG không nhận.
+3. "Chọn logo": ảnh PNG hay WebP, tối đa 512 KB, chọn từ máy của mình. Tệp được quét mã độc khi tải lên; SVG không
+   nhận.
 4. "Màu chính": một trong sáu bảng màu, hay "Màu tự chọn" rồi chọn một màu; nút dùng sắc đậm hơn màu đó. "Nền trang":
    xám nhạt, trắng hay nhạt theo màu chính.
 5. Khung bên phải xem trước bìa trang chào và một thẻ. Ô dưới báo "Đạt độ tương phản AA" hay liệt kê lý do chưa đạt; khi
    chưa đạt, nút "Lưu" bị khóa.
-6. Bấm "Lưu". Trang chào, giao diện và trang đăng nhập đổi ở lần tải trang sau. Trang báo nếu tên trên trang đăng nhập
-   chưa đổi được; khi đó người vận hành chạy `make env` rồi `make seed`.
+6. Bấm "Lưu". Trang chào, giao diện và màu, logo, khẩu hiệu của trang đăng nhập đổi ở lần tải trang sau. Tên trên
+   trang đăng nhập đổi khi người vận hành chạy `make seed` (máy chủ tự kéo bản mới chạy lệnh này mỗi lần dựng).
 
 Giới thiệu, liên hệ, màu phụ, phông chữ của `branding.json` không sửa trên trang và giữ giá trị đang dùng. "Dùng lại tệp
 branding.json" bỏ thương hiệu đã chỉnh; mỗi lần lưu hay bỏ có dòng trong nhật ký thay đổi. Biểu tượng tab của trang

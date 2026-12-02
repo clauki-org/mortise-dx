@@ -455,14 +455,13 @@ curl -fsS -X PUT http://localhost:9080/v1/workflow/branding -H "Authorization: B
 curl -fsS -X DELETE http://localhost:9080/v1/workflow/branding -H "Authorization: Bearer $ADMIN"
 ```
 
-`login_name` trong kết quả là `ok` (tên trên trang đăng nhập đã đổi), `not_configured` (thiếu
-`BRAND_ADMIN_CLIENT_SECRET`: `make env`, `make seed`) hay `failed` (Keycloak lỗi; thương hiệu vẫn đã lưu).
+Màu, logo, khẩu hiệu trên trang đăng nhập đổi ngay; tên org trên trang đăng nhập đổi ở lần `make seed` sau.
 
 | Mã trả về | Khi nào |
 |---|---|
 | `200` | Đọc, lưu hay bỏ thành công |
 | `403` | Người gọi không phải quản trị org của tenant gốc chạy bản cài |
-| `422` | Thân sai hợp đồng; chữ trắng trên nút chính dưới 4,5:1; logo tải lên không có, chưa quét sạch, không phải PNG hay WebP, quá 512 KB hay của tenant khác |
+| `422` | Thân sai hợp đồng; chữ trắng trên nút chính dưới 4,5:1; logo tải lên không có, chưa quét sạch, không phải PNG hay WebP, quá 512 KB, của tenant khác hay do người khác tải lên (trừ logo đang dùng) |
 | `503` | Không kết nối được CSDL; bản cài chưa đặt `MORTISE_ORG_TENANT` |
 
 Hai đường không cần token, chỉ `GET`, cho trang chào và trang đăng nhập: `/v1/branding` trả thương hiệu đã chỉnh (404
