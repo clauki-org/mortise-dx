@@ -57,8 +57,8 @@ test("bản cài trắng: thiết lập trên /setup, quản trị đầu tiên 
   await page.getByLabel("Mã thiết lập").fill(code.toLowerCase());
   await page.getByRole("button", { name: "Tiếp tục" }).click();
 
-  await expect(page.getByText("Bước 2/3: Tên org và gói")).toBeVisible();
-  await page.getByLabel("Tên org").fill(ORG);
+  await expect(page.getByText("Bước 2/3: Tên tổ chức và ứng dụng")).toBeVisible();
+  await page.getByLabel("Tên tổ chức").fill(ORG);
   for (const name of CHOSEN) await page.getByRole("checkbox", { name, exact: true }).check();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
 

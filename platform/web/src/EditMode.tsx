@@ -84,7 +84,8 @@ export function EditPanel({ entry, items, saved, draft, setDraft, refusals, busy
     <Paper component="section" aria-label="Chỉnh sửa trang" withBorder radius="md" p="md" mb="md">
       <Stack gap="md">
         <Text size="sm">
-          Phần chỉnh áp cho đơn vị gốc và mọi đơn vị trực thuộc. Mỗi thay đổi vào danh sách chờ lưu; "Hoàn tác" bỏ thay đổi sau cùng.
+          Phần chỉnh áp cho đơn vị gốc và mọi đơn vị trực thuộc. Mỗi thay đổi vào danh sách chờ lưu; "Hoàn tác" bỏ thay
+          đổi sau cùng.
         </Text>
         {/* Khóa mọi nút trong lúc lưu: thay đổi thêm giữa chừng không có trong danh sách đang ghi và sẽ mất. */}
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>

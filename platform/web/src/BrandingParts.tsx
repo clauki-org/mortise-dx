@@ -88,8 +88,8 @@ export function SavedNotice({ reset }: { reset: boolean }) {
   return (
     <Alert color="green" title={reset ? "Đã dùng lại tệp" : "Đã lưu"}>
       {reset ? "Giao diện dùng lại thương hiệu trong branding.json của bản cài." : "Thương hiệu mới đã lưu."} Tải lại
-      trang để thấy thay đổi. Trang đăng nhập đổi màu, logo và khẩu hiệu ngay; tên trên trang đăng nhập đổi khi người
-      vận hành chạy make seed.
+      trang để thấy thay đổi. Trang đăng nhập đổi màu, logo và khẩu hiệu ngay; tên trên trang đăng nhập đổi khi bộ phận
+      kỹ thuật cập nhật lại bản cài.
     </Alert>
   );
 }

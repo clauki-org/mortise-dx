@@ -38,10 +38,10 @@ describe("trang Thương hiệu", () => {
     expect(html(<DraftCheck problems={["Tên ngắn: tối đa 24 ký tự."]} />)).toContain("Tên ngắn: tối đa 24 ký tự.");
   });
 
-  it("sau khi lưu báo tên trên trang đăng nhập đổi ở lần make seed sau", () => {
+  it("sau khi lưu báo tên trên trang đăng nhập đổi khi bộ phận kỹ thuật cập nhật bản cài", () => {
     const out = html(<SavedNotice reset={false} />);
     expect(out).toContain("Đã lưu");
-    expect(out).toContain("make seed");
+    expect(out).toContain("bộ phận kỹ thuật");
     expect(html(<SavedNotice reset />)).toContain("Đã dùng lại tệp");
   });
 });

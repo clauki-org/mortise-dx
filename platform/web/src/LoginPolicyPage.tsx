@@ -174,7 +174,8 @@ export function LoginPolicyPage() {
       <>
         {header}
         <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho đơn vị gốc và mọi đơn vị trực thuộc.
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho đơn vị gốc và mọi đơn
+          vị trực thuộc.
         </Alert>
       </>
     );

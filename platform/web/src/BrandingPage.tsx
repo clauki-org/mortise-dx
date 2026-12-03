@@ -323,8 +323,8 @@ export function BrandingPage() {
       {orgAdmin ? (
         <Board />
       ) : (
-        <Alert color="yellow" title="Chỉ quản trị org mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc của org.
+        <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng).
         </Alert>
       )}
     </>

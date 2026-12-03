@@ -9,7 +9,7 @@ import { Alert, Button, Checkbox, CopyButton, Group, Stack, Text, TextInput, Tit
 import type { FormEvent, ReactNode } from "react";
 import { requiredNames, type SetupApp, type SetupDone } from "./setup";
 
-export const STEPS = ["Mã thiết lập", "Tên org và gói", "Tài khoản quản trị"] as const;
+export const STEPS = ["Mã thiết lập", "Tên tổ chức và ứng dụng", "Tài khoản quản trị"] as const;
 
 export function StepHeader({ step }: { step: number }) {
   return (
@@ -74,7 +74,7 @@ export function OrgStep(props: {
   return (
     <Form onSubmit={props.onNext}>
       <TextInput
-        label="Tên org"
+        label="Tên tổ chức"
         description="Tên hiện trên giao diện; đổi lại được sau này."
         placeholder="Công ty Điện lạnh Bắc Hà"
         value={props.orgName}
@@ -84,7 +84,7 @@ export function OrgStep(props: {
       />
       <Stack gap={4}>
         <Text size="sm" fw={600} id="setup-apps">
-          Gói bật cho org
+          Ứng dụng bật cho tổ chức
         </Text>
         <Text size="xs" c="dimmed">
           Gói không chọn vẫn được cài, bật sau trên trang Ứng dụng.
@@ -97,7 +97,7 @@ export function OrgStep(props: {
                 key={app.app}
                 value={app.app}
                 label={app.name}
-                description={[app.description, needs.length ? `Cần gói ${needs.join(", ")}` : null]
+                description={[app.description, needs.length ? `Cần ứng dụng ${needs.join(", ")}` : null]
                   .filter(Boolean)
                   .join(". ")}
                 checked={props.chosen.includes(app.app)}
@@ -107,7 +107,7 @@ export function OrgStep(props: {
           })}
         </Stack>
       </Stack>
-      {props.apps.length === 0 && <Text size="sm">Bản cài chưa có gói nào; cài gói sau bằng make app-install.</Text>}
+      {props.apps.length === 0 && <Text size="sm">Bản cài chưa có ứng dụng nào; bộ phận kỹ thuật cài thêm sau.</Text>}
       <Group justify="space-between">
         <Button variant="default" onClick={props.onBack}>
           Quay lại
@@ -133,8 +133,8 @@ export function AdminStep(props: {
   return (
     <Form onSubmit={props.onFinish}>
       <Text size="sm">
-        Tài khoản này quản trị cả org: bật tắt gói, tạo tài khoản cho người khác. Mật khẩu tạm hiện ở bước sau; lần đăng
-        nhập đầu phải đặt mật khẩu mới.
+        Tài khoản này quản trị đơn vị gốc: bật tắt ứng dụng, tạo tài khoản cho người khác. Mật khẩu tạm hiện ở bước sau;
+        lần đăng nhập đầu phải đặt mật khẩu mới.
       </Text>
       <TextInput
         label="Tên đăng nhập"
@@ -169,8 +169,8 @@ export function DoneView({ done, onSignIn }: { done: SetupDone; onSignIn: () => 
         Đã thiết lập xong
       </Title>
       <Text size="sm">
-        <b>{done.org_name}</b> đã sẵn sàng với {done.apps.length} gói. Tài khoản quản trị <b>{done.user.username}</b>{" "}
-        dùng mật khẩu tạm dưới đây; lần đăng nhập đầu phải đặt mật khẩu mới.
+        <b>{done.org_name}</b> đã sẵn sàng với {done.apps.length} ứng dụng. Tài khoản quản trị{" "}
+        <b>{done.user.username}</b> dùng mật khẩu tạm dưới đây; lần đăng nhập đầu phải đặt mật khẩu mới.
       </Text>
       <Group gap="sm" wrap="nowrap">
         <TextInput
@@ -189,12 +189,12 @@ export function DoneView({ done, onSignIn }: { done: SetupDone; onSignIn: () => 
         </CopyButton>
       </Group>
       <Alert color="yellow" title="Mật khẩu chỉ hiện một lần">
-        Rời trang này là không xem lại được. Quên mật khẩu thì người vận hành đặt lại trên trang quản trị Keycloak.
+        Rời trang này là không xem lại được. Quên mật khẩu thì báo bộ phận kỹ thuật đặt lại.
       </Alert>
       {!done.user.enabled && (
         <Alert color="red" title="Tài khoản chưa bật được">
-          Thiết lập đã lưu nhưng Keycloak chưa bật tài khoản {done.user.username}. Chép mật khẩu tạm, rồi nhờ người vận
-          hành bật tài khoản trên trang quản trị Keycloak trước khi đăng nhập.
+          Thiết lập đã lưu nhưng tài khoản {done.user.username} chưa bật được. Chép mật khẩu tạm, rồi báo bộ phận kỹ
+          thuật bật tài khoản trước khi đăng nhập.
         </Alert>
       )}
       <Group justify="flex-end">
