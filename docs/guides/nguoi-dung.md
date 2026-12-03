@@ -164,6 +164,17 @@ bảng các cơ sở đang dùng mà bạn được xem.
 Nếu tài khoản không đọc được một số liệu (chưa có quyền, chưa có dữ liệu), trang báo nguồn nào bị thiếu, không có bản
 xem trước và không có nút tải: văn bản không bao giờ in ra với số trống. Chưa xuất được tệp Word.
 
+## Bản đồ
+
+Trang bản đồ của một ứng dụng vẽ mỗi bản ghi có tọa độ thành một chấm màu; chú giải dưới bản đồ nói màu nghĩa là gì,
+danh sách điểm của từng lớp nằm ngay dưới. Bấm một chấm để chọn nó: dòng của nó được tô trong danh sách. Kéo để di
+chuyển, dùng nút "Phóng to", "Thu nhỏ" để đổi mức phóng.
+
+Lớp có số liệu chiều cao, ví dụ số tầng của tòa cao nhất ở "Bản đồ trụ sở", có thêm nút "2D", "3D" ở đầu trang. Chọn
+"3D" thì bản đồ nghiêng và mỗi điểm có số liệu thành một khối cùng màu, càng cao số càng lớn; điểm chưa có số liệu vẫn
+là chấm phẳng. Khối không phải hình công trình thật: chú giải ghi mỗi đơn vị cao bao nhiêu mét trên bản đồ. Kéo chuột
+phải, hay giữ Ctrl rồi kéo, để xoay và nghiêng; chọn "2D" để về bản đồ phẳng hướng bắc.
+
 ## Kho dữ liệu
 
 Trang "Kho dữ liệu" (nhóm "Chung" trên menu) hiện số tổng hợp theo ngày, theo tháng của đơn vị, kể cả tháng đã chuyển

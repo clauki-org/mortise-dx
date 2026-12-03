@@ -73,6 +73,9 @@ layers:
       steps:
         - { color: teal, label: Không vượt }
         - { above: 0, color: red, label: "Vượt tiêu chuẩn, định mức" }
+    # Xem 3D (ADR 0114): khối cao theo số tầng của tòa cao nhất trong cơ sở; cơ sở chưa khai tòa giữ chấm phẳng. Mỗi
+    # tầng 60 m là tỉ lệ phóng đại có chủ ý: ở mức phóng thấy cả xã, một tầng thật vài mét chỉ dưới một điểm ảnh.
+    extrude: { by: buildings_aggregate.aggregate.max.floors, meters: 60, label: Số tầng của tòa cao nhất }
   - id: surplus
     label: Cơ sở dôi dư
     source: app_facilities_commune_facilities
@@ -85,7 +88,9 @@ layers:
       - { name: code, label: Mã }
       - { name: address, label: Địa chỉ }
     color: { fixed: gray }
-  # Tỉnh (tenant cha): trụ sở đang dùng của các xã con qua view facility_rollup, không đọc được bảng gốc của xã.
+    extrude: { by: buildings_aggregate.aggregate.max.floors, meters: 60, label: Số tầng của tòa cao nhất }
+  # Tỉnh (tenant cha): trụ sở đang dùng của các xã con qua view facility_rollup, không đọc được bảng gốc của xã. View
+  # không có số tầng, nên lớp này không khai extrude và giữ chấm phẳng khi xem 3D.
   - id: communes
     label: Trụ sở đang dùng của các xã
     source: app_facilities_commune_facility_rollup
