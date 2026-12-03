@@ -19,7 +19,9 @@ import {
   UnstyledButton,
 } from "@mantine/core";
 import { Link } from "react-router";
+import type { RowStatus } from "./CatalogStatus";
 import { type CatalogNode, display, type Field, keyOf, type Row, type Sort, toneOf } from "./catalog";
+import type { StatusLabel } from "./catalogStatus";
 import { VIEW_LABELS, type View } from "./catalogViews";
 import { type CustomField, customValue, displayField } from "./customFields";
 import { rowPath } from "./menu";
@@ -32,6 +34,23 @@ export function CellValue({ field, value }: { field: Field; value: unknown }) {
   if (text === "") return <Blank />;
   const tone = toneOf(field, value);
   return tone ? <StatusBadge tone={tone}>{text}</StatusBadge> : text;
+}
+
+/**
+ * Ô tiến độ hồ sơ (ADR 0110): nhãn có màu. Lúc đang tải hay tải lỗi thì nói rõ như vậy: ô trống lúc đó đọc thành
+ * "chưa có hồ sơ", sai với dòng đã có.
+ */
+function StatusCell({ status, rowKey }: { status: RowStatus; rowKey: string }) {
+  if (!status.labels) {
+    return (
+      <Text span size="sm" c="dimmed">
+        {status.failed ? "Không rõ" : "Đang tải"}
+      </Text>
+    );
+  }
+  const found: StatusLabel | undefined = status.labels.get(rowKey);
+  if (!found) return <Blank />;
+  return found.tone ? <StatusBadge tone={found.tone}>{found.label}</StatusBadge> : found.label;
 }
 
 type RowsProps = {
@@ -48,6 +67,8 @@ type RowsProps = {
    * ADR 0072): liên kết lúc đó mở ra "không tìm thấy" với dòng người xem không được giao.
    */
   linked?: boolean;
+  /** Cột tiến độ hồ sơ, đứng ngay sau cột đầu; không tìm, lọc hay sắp theo nó (ADR 0110) */
+  status?: RowStatus;
 };
 
 // Khóa React của cột tùy chỉnh: mã có thể trùng tên một cột của gói (ví dụ "name").
@@ -83,29 +104,40 @@ type TableProps = RowsProps & {
 };
 
 export function RowsTable(props: TableProps) {
-  const { config, columns, rows, path, label, sort, onSort, custom = [], linked = true } = props;
+  const { config, columns, rows, path, label, sort, onSort, custom = [], linked = true, status } = props;
+  const [head, ...tail] = columns;
+  const sortHeader = (field: Field) => {
+    const sorted = sort.field === field.name;
+    return (
+      <Table.Th
+        key={field.name}
+        ta={field.type === "number" ? "right" : undefined}
+        aria-sort={sorted ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}
+      >
+        {/* Nút không viền, không đệm: tiêu đề thẳng hàng với giá trị trong cột. */}
+        <UnstyledButton fw={600} fz="sm" onClick={() => onSort(field)} title="Sắp xếp theo cột này">
+          {field.label}
+          {/* Mũi tên chỉ lặp lại điều aria-sort đã nói cho trình đọc màn hình. */}
+          {sorted && <span aria-hidden="true">&nbsp;{sort.direction === "asc" ? "↑" : "↓"}</span>}
+        </UnstyledButton>
+      </Table.Th>
+    );
+  };
   return (
     <TableScroll label={label} minWidth={480}>
       <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
         <Table.Thead>
           <Table.Tr>
-            {columns.map((field) => {
-              const sorted = sort.field === field.name;
-              return (
-                <Table.Th
-                  key={field.name}
-                  ta={field.type === "number" ? "right" : undefined}
-                  aria-sort={sorted ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}
-                >
-                  {/* Nút không viền, không đệm: tiêu đề thẳng hàng với giá trị trong cột. */}
-                  <UnstyledButton fw={600} fz="sm" onClick={() => onSort(field)} title="Sắp xếp theo cột này">
-                    {field.label}
-                    {/* Mũi tên chỉ lặp lại điều aria-sort đã nói cho trình đọc màn hình. */}
-                    {sorted && <span aria-hidden="true">&nbsp;{sort.direction === "asc" ? "↑" : "↓"}</span>}
-                  </UnstyledButton>
-                </Table.Th>
-              );
-            })}
+            {head && sortHeader(head)}
+            {status && (
+              // Không sắp theo tiến độ: cột không có trong bảng của gói, tiêu đề là chữ, không phải nút.
+              <Table.Th>
+                <Text component="span" fw={600} fz="sm">
+                  {status.title}
+                </Text>
+              </Table.Th>
+            )}
+            {tail.map(sortHeader)}
             {/* Không sắp theo trường tùy chỉnh (ADR 0059): tiêu đề là chữ, không phải nút. */}
             {custom.map((field) => (
               <Table.Th key={customKey(field)} ta={field.kind === "number" ? "right" : undefined}>
@@ -129,6 +161,11 @@ export function RowsTable(props: TableProps) {
                 >
                   <FirstText to={rowPath(path, key)} text={text} linked={linked} />
                 </Table.Td>
+                {status && (
+                  <Table.Td style={{ whiteSpace: "nowrap" }}>
+                    <StatusCell status={status} rowKey={key} />
+                  </Table.Td>
+                )}
                 {rest.map((field) => {
                   const shown = display(field, row[field.name]);
                   return (
@@ -160,7 +197,7 @@ export function RowsTable(props: TableProps) {
  * các cột sau là cặp nhãn, giá trị. Thẻ là mục của một danh sách để trình đọc màn hình báo số thẻ; không có nút riêng
  * để mở, vì liên kết đã mở được và thêm nút là thêm một điểm dừng Tab cho mỗi dòng.
  */
-export function RowsCards({ config, columns, rows, path, custom = [], linked = true }: RowsProps) {
+export function RowsCards({ config, columns, rows, path, custom = [], linked = true, status }: RowsProps) {
   const [first, ...rest] = columns;
   if (!first) return null;
   return (
@@ -171,6 +208,16 @@ export function RowsCards({ config, columns, rows, path, custom = [], linked = t
           <Paper component="li" key={key} withBorder radius="md" p="md">
             <FirstText to={rowPath(path, key)} text={text} linked={linked} size="lg" />
             <Box component="dl" m={0} mt="sm">
+              {status && (
+                <Box mt="xs">
+                  <Text component="dt" size="sm" c="dimmed">
+                    {status.title}
+                  </Text>
+                  <Box component="dd" m={0}>
+                    <StatusCell status={status} rowKey={key} />
+                  </Box>
+                </Box>
+              )}
               {rest.map((field) => (
                 <Box key={field.name} mt="xs">
                   <Text component="dt" size="sm" c="dimmed">

@@ -23,6 +23,10 @@ ALLOWED_DROP = re.compile(
     r"\balter\s+column\s+\w+\s+drop\s+not\s+null\b|\bdrop\s+constraint\s+(\w+)\s*,\s*add\s+constraint\s+\1\b",
     re.I,
 )
+# Bỏ một view để dựng lại trong cùng migration (đổi kiểu cột view đang đọc), nhận ở mọi gói vì view không giữ
+# dữ liệu. Chỉ một view, không IF EXISTS, không CASCADE: câu phải kết thúc ngay sau tên, nên khi view khác còn
+# đọc view này thì PostgreSQL từ chối thay vì bỏ theo.
+ALLOWED_VIEW_DROP = re.compile(r"\bdrop\s+view\s+[a-z_][\w.]*\s*;", re.I)
 
 
 def up_section(text: str) -> str:
@@ -102,8 +106,9 @@ def fk_problems(keys: list, schema: str, generated: bool) -> list[str]:
 def sql_problems(package: str, schema: str, generated: bool) -> list[str]:
     problems, tables, audited = [], {}, set()
     for path, up in package_ups(package):
-        # Gói viết tay không có bản chụp để đối chiếu câu thay ràng buộc, nên vẫn cấm mọi DROP.
-        if match := FORBIDDEN.search(ALLOWED_DROP.sub(" ", up) if generated else up):
+        # Gói viết tay không có bản chụp để đối chiếu câu thay ràng buộc, nên chỉ nhận câu bỏ view.
+        up_checked = ALLOWED_VIEW_DROP.sub(" ", up)
+        if match := FORBIDDEN.search(ALLOWED_DROP.sub(" ", up_checked) if generated else up_checked):
             problems.append(
                 f"{path}: phần up có '{match.group(0)}'; quyền và xóa không đi qua migration của gói"
             )

@@ -17,6 +17,7 @@ import {
   markDuplicates,
   markExisting,
   parseDate,
+  parseDateTime,
   parseNumber,
 } from "./catalogImport";
 import type { FormConfig, FormField } from "./formConfig";
@@ -64,6 +65,17 @@ describe("đổi ô theo kiểu của trường", () => {
     expect(parseDate("5/3/2026")).toBe("2026-03-05");
     expect(parseDate("2026-03-05")).toBe("2026-03-05");
     expect(parseDate("31/02/2026")).toBeUndefined();
+  });
+
+  it("ngày giờ: giờ Việt Nam trước hay sau ngày, ô ngày giờ của Excel giữ giờ đã gõ", () => {
+    expect(parseDateTime("15/12/2026 7:30")).toBe("2026-12-15T07:30:00+07:00");
+    expect(parseDateTime("07:30 15/12/2026")).toBe("2026-12-15T07:30:00+07:00");
+    expect(parseDateTime("2026-12-15 13:05")).toBe("2026-12-15T13:05:00+07:00");
+    expect(parseDateTime("15/12/2026")).toBeUndefined();
+    expect(parseDateTime("15/12/2026 25:00")).toBeUndefined();
+    const at: FormField = { name: "start", label: "Bắt đầu", type: "datetime" };
+    expect(coerce(at, new Date(Date.UTC(2026, 11, 15, 7, 30)))).toEqual({ value: "2026-12-15T07:30:00+07:00" });
+    expect(coerce(at, "hôm nay")).toEqual({ error: "Cần ngày giờ dạng ngày/tháng/năm giờ:phút" });
   });
 
   it("ô ngày của Excel đọc theo UTC, không lệch theo múi giờ của máy", () => {

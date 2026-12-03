@@ -23,7 +23,7 @@ export type Source = {
 export type FormField = {
   name: string;
   label: string;
-  type: "string" | "number" | "integer" | "boolean" | "date" | "choice";
+  type: "string" | "number" | "integer" | "boolean" | "date" | "datetime" | "choice";
   required?: boolean;
   min?: number;
   max?: number;
@@ -79,7 +79,7 @@ export const formRole = (config: FormConfig) => config.role ?? "user";
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ROLE = /^[a-z][a-z0-9_]*$/;
-const TYPES = new Set(["string", "number", "integer", "boolean", "date", "choice"]);
+const TYPES = new Set(["string", "number", "integer", "boolean", "date", "datetime", "choice"]);
 // Biến lõi tự đặt (docs/api.md), và tiền tố authority_ lõi dành riêng cho biến chọn nhóm xử lý của bước theo bảng
 // phân cấp thẩm quyền. Người lập ghi được các tên này thì giả được người khởi tạo, đơn vị hay nhóm duyệt.
 const RESERVED = new Set(["initiator", "initiatorName", "tenant", "idempotencyKey"]);
@@ -172,6 +172,8 @@ function propertyOf(field: FormField): RJSFSchema {
       return { type: "boolean", title, default: false, ...(field.required ? { const: true } : {}) };
     case "date":
       return { type: "string", format: "date", title };
+    case "datetime":
+      return { type: "string", format: "date-time", title };
     case "choice":
       if (field.choices) {
         return { type: "string", title, oneOf: field.choices.map((c) => ({ const: c.value, title: c.label })) };
@@ -192,6 +194,8 @@ function uiOf(field: FormField, config: FormConfig): UiSchema {
   // Kiểu ô của phần chỉnh thắng multiline của gói; select là ô mặc định của trường chọn.
   const widget = field.widget ?? (field.multiline ? "textarea" : undefined);
   if (widget === "textarea" || widget === "radio") return { "ui:widget": widget, ...helpOf(field) };
+  // Ô ngày giờ riêng (DateTimeField.tsx): nhập và hiện theo giờ Việt Nam, gửi mốc có độ lệch +07:00.
+  if (field.type === "datetime") return { "ui:widget": "vnDateTime", ...helpOf(field) };
   if (!field.source) return helpOf(field);
   const parent = config.fields.find((candidate) => candidate.name === field.source?.where?.field);
   return {

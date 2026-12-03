@@ -14,6 +14,7 @@ const KINDS: Record<FormField["type"], string> = {
   integer: "Số nguyên",
   boolean: "Đúng/sai",
   date: "Ngày, dạng ngày/tháng/năm",
+  datetime: "Ngày giờ Việt Nam, dạng ngày/tháng/năm giờ:phút",
   choice: "Một giá trị trong danh sách",
 };
 

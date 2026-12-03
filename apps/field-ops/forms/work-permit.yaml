@@ -99,8 +99,8 @@ fields:
     max_length: 2000
     help: Họ tên mỗi người một dòng.
     section: Người tham gia
-  - { name: planned_from, label: Từ ngày, type: date, required: true, section: Thời gian, width: half }
-  - { name: planned_to, label: Đến ngày, type: date, required: true, section: Thời gian, width: half }
+  - { name: planned_from, label: Bắt đầu, type: datetime, required: true, section: Thời gian, width: half }
+  - { name: planned_to, label: Kết thúc, type: datetime, required: true, section: Thời gian, width: half }
 submit:
   label: Lập phiếu
   insert: app_field_ops_work_permits

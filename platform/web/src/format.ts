@@ -7,8 +7,17 @@
 // Năm đủ bốn chữ số: kiểu ngắn của vi-VN viết năm hai chữ số, nên 1820 và 2020 hiện giống nhau.
 const day = { day: "2-digit", month: "2-digit", year: "numeric" } as const;
 
-/** Ngày giờ theo múi giờ của trình duyệt, ví dụ "08:30 01/11/2026". */
-export const dateTime = new Intl.DateTimeFormat("vi-VN", { ...day, hour: "2-digit", minute: "2-digit" });
+/**
+ * Ngày giờ theo giờ Việt Nam, ví dụ "08:30 01/11/2026". Không theo múi giờ của máy: ô ngày giờ của biểu mẫu nhập theo
+ * giờ Việt Nam (ADR 0110), hiện theo máy thì người dùng máy đặt múi giờ khác thấy giờ khác với giờ đã nhập.
+ */
+export const TIME_ZONE = "Asia/Ho_Chi_Minh";
+export const dateTime = new Intl.DateTimeFormat("vi-VN", {
+  ...day,
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: TIME_ZONE,
+});
 // Cột ngày không có giờ: đọc theo UTC, nếu không thì ở múi giờ phía tây ngày hiện ra lùi một ngày.
 const date = new Intl.DateTimeFormat("vi-VN", { ...day, timeZone: "UTC" });
 const number = new Intl.NumberFormat("vi-VN");

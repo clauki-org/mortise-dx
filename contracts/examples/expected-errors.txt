@@ -105,7 +105,7 @@ form.min-on-string.yaml	$.fields[0]	False schema does not allow 1
 form.reserved-name.yaml	$.fields[0].name	'initiator' should not be valid under {'anyOf': [{'enum': ['initiator', 'initiatorName', 'tenant', 'idempotencyKey']}, {'pattern': '^authority_'}]}
 form.source-limit-too-large.yaml	$.fields[0].source.limit	501 is greater than the maximum of 500
 form.two-targets.yaml	$.submit	{'label': 'Gửi', 'process': 'core-approval', 'insert': 'app_x'} is valid under each of {'required': ['insert']}, {'required': ['process']}
-form.unknown-field-type.yaml	$.fields[0].type	'text' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'choice']
+form.unknown-field-type.yaml	$.fields[0].type	'text' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'datetime', 'choice']
 form.widget-on-date.yaml	$.fields[0]	False schema does not allow 'radio'
 service-token-claims.has-tenant.json	$.tenant	['xa-a'] should not be valid under {}
 service-token-claims.user-role.json	$.realm_access.roles	['default-roles-mortise', 'user'] should not be valid under {'contains': {'const': 'user'}}
@@ -144,7 +144,7 @@ branding.unknown-font.json	$.font	'Comic Sans MS' is not one of ['be-vietnam-pro
 branding.welcome-contact-without-value.json	$.welcome.contacts[0]	'value' is a required property
 branding.welcome-link-not-https.json	$.welcome.links[0].url	'javascript:alert(1)' does not match '^https://[^\\\\s]+$'
 branding.welcome-unknown-illustration.json	$.welcome.illustration	'quoc-huy' is not one of ['geometric', 'horizon', 'landscape']
-catalog.add-form-unknown-field-type.yaml	$.detail.children[0].add.form.fields[0].type	'no-such-type' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'choice']
+catalog.add-form-unknown-field-type.yaml	$.detail.children[0].add.form.fields[0].type	'no-such-type' is not one of ['string', 'number', 'integer', 'boolean', 'date', 'datetime', 'choice']
 catalog.edit-missing-label.yaml	$.detail.edit	'label' is a required property
 catalog.unknown-variant.yaml	$.variant	'timeline' is not one of ['table', 'cards', 'kanban', 'calendar']
 catalog.record-block-attach-without-column.yaml	$.detail.blocks[0].attach	'column' is a required property

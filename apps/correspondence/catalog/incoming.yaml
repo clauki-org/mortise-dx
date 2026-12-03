@@ -26,6 +26,19 @@ list:
   search: [sender, doc_ref, summary]
   sort: { field: received_on, direction: desc }
   actions: [{ form: incoming-new, label: Vào sổ văn bản đến }]
+  # Tiến độ của hồ sơ mở bằng nút "Trình lãnh đạo" (biến incomingId là khóa của dòng), theo các bước của
+  # bpmn/incoming-handling.bpmn20.xml.
+  status:
+    label: Tiến độ
+    process: incoming-handling
+    variable: incomingId
+    none: { label: Chưa trình, tone: neutral }
+    steps:
+      direct: { label: Chờ bút phê, tone: warn }
+      handle_staff: { label: Đang xử lý, tone: info }
+      handle_leader: { label: Đang xử lý, tone: info }
+    ended:
+      handled: { label: Đã xử lý, tone: ok }
 global_search:
   columns: [summary, sender, doc_ref]
   subtitle: sender

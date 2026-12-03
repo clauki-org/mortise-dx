@@ -106,7 +106,8 @@ giữ bản nào: quy chuẩn không nêu.
 - Một phiếu giao được nhiều lần, mỗi lần thành một hồ sơ riêng: gói không biết phiếu đã có hồ sơ chưa. Người cho phép
   thấy số phiếu trên bước và từ chối hồ sơ thừa.
 - Thời gian làm việc trên phiếu chỉ có ngày, trong khi mục 46.10 ghi "giờ, ngày, tháng và năm": biểu mẫu chưa có kiểu
-  ngày giờ. Giờ thật của từng bước nằm trong hồ sơ (lúc hoàn thành bước).
+  ngày giờ. Giờ thật của từng bước nằm trong hồ sơ (lúc hoàn thành bước). Đã có giờ từ
+  [ADR 0110](0110-datetime-field-and-case-status-column.md).
 - Chưa có: lệnh công tác, tạm ngừng, cho phép lại mỗi ngày khi làm nhiều ngày, đổi người trong đơn vị công tác, di
   chuyển nơi làm việc, in phiếu theo mẫu Phụ lục A. Họ tên chức danh là chữ tự do, chưa khai là dữ liệu cá nhân
   (ADR 0094), như người thực hiện của phiếu công việc.

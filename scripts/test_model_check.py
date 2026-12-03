@@ -18,6 +18,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import check_model_sql
 import model_evolve
 import model_gen
 import model_hasura
@@ -731,6 +732,27 @@ class FollowOnRoundTrip(unittest.TestCase):
     def test_refused_writes_nothing(self):
         target, code = self.write(lambda m: drop(entity(m, "phong")["fields"], "ghi_chu"))
         self.assertEqual((code, os.path.exists(self.new_migration(target))), (1, False))
+
+
+class ViewDrop(unittest.TestCase):
+    """Câu bỏ view được nhận khi chỉ bỏ đúng một view; câu kéo theo đối tượng khác vẫn bị chặn."""
+
+    def forbidden(self, sql: str) -> bool:
+        return bool(check_model_sql.FORBIDDEN.search(check_model_sql.ALLOWED_VIEW_DROP.sub(" ", sql)))
+
+    def test_plain_view_drop_passes(self):
+        sql = "DROP VIEW app_x.item_list;\nALTER TABLE app_x.items ADD COLUMN y int;"
+        self.assertFalse(self.forbidden(sql))
+
+    def test_cascade_if_exists_and_lists_blocked(self):
+        for sql in (
+            "DROP VIEW app_x.item_list CASCADE;",
+            "DROP VIEW IF EXISTS app_x.item_list;",
+            "DROP VIEW app_x.a, app_x.b;",
+            "DROP MATERIALIZED VIEW app_x.item_list;",
+            "DROP TABLE app_x.items;",
+        ):
+            self.assertTrue(self.forbidden(sql), sql)
 
 
 if __name__ == "__main__":

@@ -1747,6 +1747,70 @@
         "title": "PushSubscription",
         "type": "object"
       },
+      "RecordStatus": {
+        "properties": {
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã sự kiện kết thúc (id của endEvent) khi state là ended",
+            "title": "Outcome"
+          },
+          "state": {
+            "description": "open: hồ sơ còn mở; ended: đã tới một sự kiện kết thúc; stopped: bị dừng giữa chừng",
+            "enum": [
+              "open",
+              "ended",
+              "stopped"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Mã các bước người làm đang chờ (id của userTask); rỗng khi không còn mở",
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "value": {
+            "description": "Giá trị của biến, như đã gửi",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "state",
+          "steps",
+          "outcome"
+        ],
+        "title": "RecordStatus",
+        "type": "object"
+      },
+      "RecordStatusList": {
+        "properties": {
+          "items": {
+            "description": "Một mục cho mỗi giá trị có hồ sơ; giá trị chưa có hồ sơ thì không có mục",
+            "items": {
+              "$ref": "#/components/schemas/RecordStatus"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RecordStatusList",
+        "type": "object"
+      },
       "RolesChange": {
         "additionalProperties": false,
         "properties": {
@@ -5486,6 +5550,170 @@
           }
         },
         "summary": "Start Process"
+      }
+    },
+    "/v1/workflow/processes/{key}/record-status": {
+      "get": {
+        "description": "Tiến độ của hồ sơ mới nhất có biến `variable` bằng từng giá trị, trong tenant của người gọi.",
+        "operationId": "record_status_v1_workflow_processes__key__record_status_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,254}$",
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Biến của quy trình chứa khóa của dòng",
+            "in": "query",
+            "name": "variable",
+            "required": true,
+            "schema": {
+              "description": "Biến của quy trình chứa khóa của dòng",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+              "title": "Variable",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Các giá trị cần xem, tối đa 100",
+            "in": "query",
+            "name": "value",
+            "required": true,
+            "schema": {
+              "description": "Các giá trị cần xem, tối đa 100",
+              "items": {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Value",
+              "type": "array"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+            "in": "header",
+            "name": "X-Mortise-Tenant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Chỉ tài khoản dịch vụ gửi: tenant mà dịch vụ mở quy trình thay (ADR 0017)",
+              "title": "X-Mortise-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordStatusList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Record Status"
       }
     },
     "/v1/workflow/push-subscriptions": {

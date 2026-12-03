@@ -137,4 +137,16 @@ describe("FormPanel", () => {
     expect(html).toContain('id="root_code"');
     expect(html).toContain('type="radio"');
   });
+
+  it("trường ngày giờ có nhãn, dòng gợi ý và chữ mời chọn", () => {
+    const form: FormConfig = {
+      ...config,
+      fields: [{ name: "start", label: "Bắt đầu", type: "datetime", required: true, help: "Giờ Việt Nam" }],
+    };
+    const html = render(["user", "tenant_admin"], form);
+    expect(html).toContain('id="root_start"');
+    expect(html).toContain("Bắt đầu");
+    expect(html).toContain("Giờ Việt Nam");
+    expect(html).toContain("Chọn ngày và giờ");
+  });
 });

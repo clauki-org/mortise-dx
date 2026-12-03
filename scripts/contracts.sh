@@ -752,6 +752,21 @@ list: { columns: [name] }\ndetail:\n  blocks: [{ item: reviews, attach: { source
 cases_rejects initiator "là biến do lõi đặt"
 cases_rejects decision "là trường của bước trong 'facilities-review'"
 echo "ok -- 11 khối trong chi tiết dòng và liên kết sai bị check-record-blocks.py từ chối đúng luật"
+# Cột tiến độ hồ sơ (list.status, ADR 0110) trên danh mục phiếu công tác: biến không do nút nào chép khóa vào, bước và
+# kết thúc không có trong BPMN đều bị check-catalog-actions.py báo, mỗi lỗi một dòng đúng từng ký tự.
+status_result=$(sed -e 's/^    variable: permitId$/    variable: permitCode/' -e 's/^      lock: /      locked: /' \
+  -e 's/^      refused: /      denied: /' apps/field-ops/catalog/work-permits.yaml |
+  "${yaml[@]}" scripts/check-catalog-actions.py --bpmn apps/field-ops/bpmn/*.bpmn20.xml --catalog /dev/stdin 2>&1) &&
+  status_result="không bị từ chối"
+status_expected="/dev/stdin: list.status: không nút nào của loại đối tượng này mở 'work-permit' với biến 'permitCode' lấy \
+từ khóa 'id'
+/dev/stdin: list.status: 'locked' không phải bước người làm của 'work-permit'
+/dev/stdin: list.status: 'denied' không phải sự kiện kết thúc của 'work-permit'"
+if [[ "$status_result" != "$status_expected" ]]; then
+  echo "check-catalog-actions.py phải báo đúng lỗi của list.status. Đang nhận: $status_result" >&2
+  exit 1
+fi
+echo "ok -- cột tiến độ sai bị check-catalog-actions.py từ chối đúng luật"
 # Luật của scripts/check-drilldown.py (ADR 0072): danh mục mẫu với điều kiện có tên và bảng điều hành mẫu có thẻ trỏ
 # về bản ghi nguồn phải qua với bảng quyền mẫu dưới đây; mỗi cấu hình sai đọc từ stdin thay cho tệp của một mục, phạm
 # đúng một luật và lỗi đúng từng ký tự.

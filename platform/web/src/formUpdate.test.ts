@@ -67,6 +67,11 @@ describe("đọc lại dòng lúc mở", () => {
     const row = { id: "1", code: "A1", note: null, floors: "2", status: "a", updated_at: "t" };
     expect(prefillOf(edit, row)).toEqual({ code: "A1", floors: 2, status: "a" });
   });
+
+  it("ngày giờ Hasura trả theo UTC được viết lại theo +07:00 như ô ngày giờ gửi", () => {
+    const form = { ...edit, fields: [{ name: "start", label: "Bắt đầu", type: "datetime" as const }] };
+    expect(prefillOf(form, { start: "2026-12-15T01:00:00+00:00" })).toEqual({ start: "2026-12-15T08:00:00+07:00" });
+  });
 });
 
 describe("lệnh sửa", () => {

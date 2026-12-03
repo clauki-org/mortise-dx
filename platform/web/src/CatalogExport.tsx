@@ -26,6 +26,7 @@ import { mergeRaw, rawPlan, rawQuery, rawVariables } from "./catalogMask";
 import type { Drill } from "./catalogPresets";
 import { type ListState, rowsQuery } from "./catalogQuery";
 import { withCustomColumn } from "./customFields";
+import { TIME_ZONE } from "./format";
 import { rolesOf } from "./menu";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
@@ -77,7 +78,8 @@ export function CatalogExport({ config, state, drill }: Props) {
           tenant: tenantOf(user.profile),
           user: user.profile.preferred_username ?? user.profile.sub,
           exportedAt,
-          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          // Ngày giờ trong tệp viết bằng formatDateTime, theo giờ Việt Nam (ADR 0110), không theo múi giờ của máy.
+          timeZone: TIME_ZONE,
           conditions: describeConditions(config, state, drill?.label),
         },
         rows,

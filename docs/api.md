@@ -302,6 +302,7 @@ không có đường vào trực tiếp từ bên ngoài.
 | `GET` | `/v1/workflow/cases` | Hồ sơ do chính người gọi lập trong tenant mình, mới nhất trước; tham số ở bảng dưới. Trả `{total, items, partial}`, mỗi hồ sơ có bước đang chờ (`current`), kết quả (`outcome`, `outcomeName`) và biến người lập thấy |
 | `GET` | `/v1/workflow/cases/{id}` | Một hồ sơ do chính người gọi lập, thêm `steps`: bước người làm và bước chờ, trạng thái `open`, `done`, `cancelled`, nhóm ứng viên, đã có người nhận chưa; `seal` như ở `/instances/{id}` |
 | `GET` | `/v1/workflow/processes/{key}/counts` | Số hồ sơ của quy trình trong tenant mình: `open`, `finished`, `overdue`, `steps` (mỗi bước người làm: `open`, `overdue`), `counted_at`; chỉ số, không biến, mã hồ sơ hay tên người |
+| `GET` | `/v1/workflow/processes/{key}/record-status?variable=<biến>&value=<giá trị>` | Tiến độ hồ sơ mới nhất của từng giá trị (lặp `value`, tối đa 100) trong tenant mình: `state` (`open`, `ended`, `stopped`), `steps` đang chờ, `outcome`; chỉ mã bước và mã sự kiện kết thúc; biến lõi và trường của bước bị từ chối như lọc hồ sơ ([ADR 0110](adr/0110-datetime-field-and-case-status-column.md)) |
 
 Tham số của `GET /v1/workflow/cases`:
 

@@ -88,8 +88,8 @@ tác", mở phiếu và bấm "Giao phiếu cho người cho phép". Hồ sơ đ
 
 Hồ sơ kết thúc thì được niêm phong (ADR 0053). Chi tiết phiếu có khối số đo mới nhất của thiết bị tại nơi làm việc
 (chính thiết bị nếu nó gửi số đo, không thì công tơ của cùng điểm) để người cho phép đối chiếu; số đo không thay việc
-kiểm tra cắt điện tại chỗ. Giới hạn: trạng thái của phiếu chỉ có ở hồ sơ, không trên danh mục phiếu; chưa có lệnh công
-tác, tạm ngừng, cho phép lại mỗi ngày, đổi người; người cho phép và người chỉ huy trực tiếp có thể là một tài khoản.
+kiểm tra cắt điện tại chỗ. Danh mục phiếu có cột "Tiến độ" đọc từ hồ sơ (Chưa giao, Chờ cho phép, Đang làm, Đã khóa...).
+Giới hạn: chưa có lệnh công tác, tạm ngừng, cho phép lại mỗi ngày, đổi người; người cho phép và người chỉ huy trực tiếp có thể là một tài khoản.
 Demo ba tài khoản: `manager.dmt` cấp phiếu, `admin.dmt` cho phép và khóa phiếu, `user.dmt` chỉ huy trực tiếp.
 
 ## Cài, dữ liệu demo, giả lập

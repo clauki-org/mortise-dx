@@ -39,6 +39,7 @@ from .policy import (
     check_variables,
     delegated_to,
 )
+from .record_status import router as record_status_router
 from .schemas import InstanceStatus, ProcessStarted, Task, VariablesBody, error_responses
 from .setup_routes import router as setup_router
 from .user_routes import router as user_router
@@ -115,6 +116,7 @@ app.include_router(assign_router)
 app.include_router(audit_router)
 app.include_router(case_router)
 app.include_router(count_router)
+app.include_router(record_status_router)
 app.include_router(design_router)
 app.include_router(login_router)
 app.include_router(brand_router)

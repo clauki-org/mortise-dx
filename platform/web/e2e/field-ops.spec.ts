@@ -205,7 +205,8 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
       code: $code, site_code: $site, device_code: "CT", work_content: $work, scope: "Hộp công tơ",
       work_condition: "near_live", safety_measures: "Cắt áp tô mát sau công tơ, treo biển", work_unit: "Tổ thử",
       issuer_name: "Người cấp thử", allower_name: "Người cho phép thử", leader_name: "Người chỉ huy thử",
-      members: "Người thử", planned_from: "2026-12-15", planned_to: "2026-12-15"}) { id } }`,
+      members: "Người thử", planned_from: "2026-12-15T07:30:00+07:00",
+      planned_to: "2026-12-15T11:30:00+07:00"}) { id } }`,
     { code, site: PERMIT_SITE, work },
     "manager",
   );
@@ -217,6 +218,8 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     await openMenuItem(page, "Phiếu công tác");
     await page.getByRole("textbox", { name: "Tìm" }).fill(code);
     await page.getByRole("button", { name: "Tìm" }).click();
+    // Cột tiến độ đọc hồ sơ từ workflow-api (ADR 0110): phiếu vừa lập chưa có hồ sơ. Tìm theo số phiếu chỉ còn dòng này.
+    await expect(page.getByText("Chưa giao", { exact: true })).toBeVisible();
     await page.getByRole("link", { name: code }).click();
     await expect(page.getByRole("heading", { level: 1, name: code })).toBeVisible();
     // Thiết bị thử không gửi số đo: khối số đo hiện câu của gói, không lộ số đo của đơn vị khác.
@@ -275,6 +278,11 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     expect(status).toMatchObject({ ended: true, outcome: "closed" });
     expect((status as { seal?: { hash?: string } }).seal?.hash, "hồ sơ đã khóa có băm niêm phong").toBeTruthy();
     instance = "";
+    await openMenuItem(page, "Phiếu công tác");
+    await page.getByRole("textbox", { name: "Tìm" }).fill(code);
+    await page.getByRole("button", { name: "Tìm" }).click();
+    await expect(page.getByRole("link", { name: code })).toBeVisible();
+    await expect(page.getByText("Đã khóa", { exact: true })).toBeVisible();
   } finally {
     // Hồ sơ dừng giữa chừng thì xóa ở Flowable để bảng việc demo không tích việc; phiếu ở lại vì không xóa được.
     if (instance) await dropInstance(request, instance);
