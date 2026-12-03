@@ -49,6 +49,11 @@ Lần lưu thứ hai phải được báo, không được ghi đè. Ở bảng 
   thoại hiện một ô chỉ đọc mang giá trị của dòng cha (`add.parent`, bỏ trống là tiêu đề), nhãn là tên bảng cha.
 - **Vai trò:** mọi lệnh đọc, ghi của biểu mẫu gửi `X-Hasura-Role: form.role` (bỏ trống là `user`), như ADR 0030. Nút
   chỉ hiện khi token có vai trò đó. Đây chỉ là lối vào; Hasura vẫn là nơi chặn cuối.
+- **Quyền theo dòng (bổ sung 2026-12-03):** quyền update lọc theo người (người tạo, người được phân công) thì vai trò
+  chưa đủ để biết ai sửa được dòng nào: người khác cùng đơn vị thấy nút, mở hộp, lưu mà không dòng nào đổi. Nút sửa
+  khai được `when`, chép điều kiện dòng của quyền update (bỏ phần tenant); giao diện thay `X-Hasura-User-Id` bằng sub
+  của token, đọc dòng đang xem dưới điều kiện đó bằng `form.role`, không có dòng thì ẩn nút. `make check-fast` chưa
+  đối chiếu `when` với quyền update; gói không khai thì nút hiện như trước.
 - **Kiểm theo gói lúc `make check-fast`** (`scripts/check-form-config.py`, chạy cho mọi gói, đọc cả biểu mẫu trong
   danh mục):
   - Biểu mẫu sửa trỏ đúng bảng của danh sách. Mọi trường nằm trong cột của quyền update của vai trò, không trường nào

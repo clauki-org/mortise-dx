@@ -73,8 +73,9 @@ capabilities:
     trị đọc lại từ máy chủ lúc mở bằng vai trò của biểu mẫu; nút thêm dòng con (add của đối tượng con) đứng cạnh
     tiêu đề bảng con, mở biểu mẫu có submit.insert với cột via mang khóa của dòng cha, hiện một ô chỉ đọc mang giá trị
     của dòng cha (add.parent, bỏ trống là tiêu đề). Biểu mẫu theo contracts/form.schema.json, khai ngay trong cấu
-    hình danh mục. Nút chỉ hiện khi token có vai trò form.role (bỏ trống là user). Lưu được thì hộp đóng, hiện
-    done.message và đọc lại dòng hay bảng con (ADR 0054).
+    hình danh mục. Nút chỉ hiện khi token có vai trò form.role (bỏ trống là user). Nút sửa khai edit.when (điều kiện
+    dòng của quyền update, X-Hasura-User-Id thay bằng sub của token) thì chỉ hiện khi dòng đang xem, đọc bằng vai trò
+    của biểu mẫu, thỏa điều kiện đó. Lưu được thì hộp đóng, hiện done.message và đọc lại dòng hay bảng con (ADR 0054).
   - Nút nạp từ tệp (import của đối tượng con) đứng cạnh nút thêm dòng con, mở hộp thoại để tải tệp mẫu .xlsx sinh từ
     các trường của biểu mẫu (trang dữ liệu chỉ có dòng tiêu đề, trang hướng dẫn ghi kiểu, giới hạn, giá trị được nhận
     của từng cột); chọn tệp .xlsx hay CSV UTF-8 (có hoặc không BOM, dấu phẩy hay chấm phẩy). Tiêu đề cột khớp theo

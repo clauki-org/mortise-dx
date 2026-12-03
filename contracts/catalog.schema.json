@@ -292,13 +292,18 @@
           "items": { "$ref": "#/$defs/action" }
         },
         "edit": {
-          "description": "Nút sửa dòng đang xem (ADR 0054): mở biểu mẫu có submit.update trỏ tới bảng của loại đối tượng này, điền sẵn giá trị đọc lại từ máy chủ lúc mở. Nút chỉ hiện khi token có vai trò form.role (bỏ trống là user); Hasura vẫn quyết định ai sửa được dòng nào.",
+          "description": "Nút sửa dòng đang xem (ADR 0054): mở biểu mẫu có submit.update trỏ tới bảng của loại đối tượng này, điền sẵn giá trị đọc lại từ máy chủ lúc mở. Nút chỉ hiện khi token có vai trò form.role (bỏ trống là user), và khi dòng đang xem thỏa when nếu có khai; Hasura vẫn quyết định ai sửa được dòng nào.",
           "type": "object",
           "additionalProperties": false,
           "required": ["label", "form"],
           "properties": {
             "label": { "description": "Chữ trên nút", "$ref": "#/$defs/text" },
-            "form": { "$ref": "form.schema.json" }
+            "form": { "$ref": "form.schema.json" },
+            "when": {
+              "description": "Điều kiện bool_exp của Hasura mà dòng đang xem phải thỏa thì nút mới hiện: chép điều kiện dòng (filter) của quyền update của form.role ở hasura/tables.yaml, bỏ phần lọc theo tenant. Giá trị X-Hasura-User-Id được thay bằng mã người dùng (sub) trong token; biến phiên khác không dùng được. Giao diện đọc dòng đang xem dưới điều kiện này bằng vai trò form.role; không có dòng thì nút ẩn. Bỏ trống thì nút hiện cho mọi người có vai trò đó, kể cả người mà quyền update chặn. make check-fast chưa đối chiếu điều kiện này với quyền update.",
+              "type": "object",
+              "minProperties": 1
+            }
           }
         },
         "documents": {

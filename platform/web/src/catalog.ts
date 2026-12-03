@@ -12,6 +12,7 @@ import type { Preset } from "./catalogPresets";
 import { type StatusConfig, statusProblems } from "./catalogStatus";
 import type { CalendarConfig, KanbanConfig } from "./catalogViews";
 import { type DocumentsConfig, documentsProblems } from "./documents";
+import { whenProblems } from "./editGate";
 import { formatDate, formatDateTime, formatNumber } from "./format";
 import { type FormConfig, formProblems } from "./formConfig";
 import { TONES, type Tone } from "./tones";
@@ -62,8 +63,11 @@ export type CatalogNode = {
 /** Khối trong chi tiết dòng (ADR 0068): mục của chính gói, kiểu, và cách gắn với dòng đang xem. */
 export type RecordBlock = { item: string; variant?: string; attach?: Attach };
 
-/** Nút sửa dòng đang xem: biểu mẫu có submit.update trỏ tới bảng của chính loại đối tượng này (ADR 0054). */
-export type Edit = { label: string; form: FormConfig };
+/**
+ * Nút sửa dòng đang xem: biểu mẫu có submit.update trỏ tới bảng của chính loại đối tượng này (ADR 0054); `when` là
+ * điều kiện dòng của quyền update, nút chỉ hiện khi dòng đang xem thỏa nó (editGate.ts).
+ */
+export type Edit = { label: string; form: FormConfig; when?: Record<string, unknown> };
 
 /** Một trường chữ dài hiện nguyên dòng trên màn hình chi tiết, kèm nút tải về thành tệp .txt (tên tệp: download-khóa). */
 export type TextBlock = { field: string; title: string; download: string };
@@ -210,7 +214,7 @@ function editProblems(config: CatalogNode): string[] {
   const edit = config.detail?.edit;
   if (!edit) return [];
   const at = `nút "${edit.label}"`;
-  const problems = formProblems(edit.form).map((problem) => `${at}: ${problem}`);
+  const problems = [...formProblems(edit.form), ...whenProblems(edit.when)].map((problem) => `${at}: ${problem}`);
   if (edit.form.submit?.update !== writesOf(config)) {
     problems.push(`${at}: biểu mẫu phải sửa bảng ${writesOf(config)} của danh sách này (submit.update)`);
   }

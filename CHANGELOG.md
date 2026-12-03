@@ -13,6 +13,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Nút "Sửa" trên màn hình chi tiết của danh mục chỉ hiện khi người xem sửa được dòng đó, nếu gói khai `edit.when`
+  (điều kiện dòng của quyền sửa); Văn bản đến dùng nó, người không vào sổ dòng đó không còn thấy nút.
+- Chuông thông báo tự đánh dấu đã đọc thông báo "Việc mới" và "Sắp đến hạn" khi việc đó đã xong hay đã có người khác
+  nhận, nên chuông không còn báo việc mới cho việc không còn chờ người xem.
 - Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
   trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
   hình.
