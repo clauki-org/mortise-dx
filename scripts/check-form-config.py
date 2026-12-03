@@ -15,7 +15,9 @@
 # bước, quyền Hasura, mọi biểu mẫu trên menu và mọi biểu mẫu trong danh mục theo app.yaml, còn --bpmn,
 # --steps, --hasura, --form, --catalog thay từng phần để kiểm với tệp mẫu. Danh sách chọn của bước quy
 # trình (sources trong workflows/*.yaml, ADR 0069) cũng đọc bảng của gói: trường phải có trong biểu mẫu
-# của bước, bảng và các cột value, label, case, order nằm trong quyền đọc của vai trò khai ở nguồn.
+# của bước, bảng và các cột value, label, case, order nằm trong quyền đọc của vai trò khai ở nguồn. Ngoài
+# bảng của gói, danh sách chọn của biểu mẫu đọc được danh bạ core_users của lõi (ADR 0097), kiểm với quyền
+# ở core/hasura/tables.yaml.
 
 import argparse
 import glob
@@ -41,6 +43,16 @@ def load_decisions():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.decision_variables
+
+
+# Bảng của lõi mà danh sách chọn của biểu mẫu được đọc: danh bạ để chọn người trong đơn vị (ADR 0097).
+# Hasura chỉ trả người cùng tenant với token.
+SHARED_SOURCES = ("core_users",)
+
+
+def shared_tables() -> dict[str, dict]:
+    tables = tables_of([os.path.join(REPO, "core", "hasura", "tables.yaml")])
+    return {name: tables[name] for name in SHARED_SOURCES if name in tables}
 
 
 def read_yaml(path: str):
@@ -219,7 +231,7 @@ def form_problems(form: dict, entry: dict | None, context: dict, key: str | None
         if "min" in field and "max" in field and field["min"] > field["max"]:
             errors.append(f"trường '{field['name']}' có min lớn hơn max")
         if "source" in field:
-            errors += source_problems(field, names[:index], role, context["tables"])
+            errors += source_problems(field, names[:index], role, {**context["shared"], **context["tables"]})
     if "process" in form["submit"]:
         errors += process_problems(form, names, context)
     elif "update" in form["submit"]:
@@ -341,6 +353,7 @@ def main() -> int:
             "bpmn": bpmn_by_key(args.bpmn or [os.path.join(directory, p) for p in app.get("workflows", [])]),
             "steps": [read_yaml(p) for p in args.steps or sorted(glob.glob(f"{directory}/workflows/*.yaml"))],
             "tables": tables_of(args.hasura or (sorted(glob.glob(f"{hasura}/*.yaml")) if hasura else [])),
+            "shared": shared_tables(),
             "menu": {entry["id"] for entry in entries(app)},
             "decision_variables": load_decisions(),
         }

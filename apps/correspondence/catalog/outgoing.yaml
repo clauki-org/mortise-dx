@@ -48,8 +48,8 @@ detail:
         Văn bản đã phát hành không sửa được.
       role: manager
       fields:
-        - { name: number, label: Số, type: integer, required: true, min: 1, max: 999999 }
-        - { name: issued_on, label: Ngày ban hành, type: date, required: true }
+        - { name: number, label: Số, type: integer, required: true, min: 1, max: 999999, width: half }
+        - { name: issued_on, label: Ngày ban hành, type: date, required: true, width: half }
         - name: status
           label: Trạng thái
           type: choice
