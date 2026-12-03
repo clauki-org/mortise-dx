@@ -15,7 +15,16 @@ import { casesPathFor } from "./cases";
 import { insertCustom, withInputs } from "./customFields";
 import { ReadableError } from "./errorText";
 import { FormFields } from "./FormFields";
-import { type FormConfig, formProblems, formRole, type KeyState, keyFor, payloadOf, type Values } from "./formConfig";
+import {
+  type FormConfig,
+  formMaxWidth,
+  formProblems,
+  formRole,
+  type KeyState,
+  keyFor,
+  payloadOf,
+  type Values,
+} from "./formConfig";
 import { insertError, insertMutation } from "./formInsert";
 import { findItem, itemPath, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
@@ -154,8 +163,8 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
   const role = formRole(config);
   const allowed = rolesOf(getToken()).includes(role);
   return (
-    // Một cột hẹp (ADR 0050): mắt không phải đi ngang xa giữa nhãn, gợi ý và ô nhập.
-    <Stack maw={640}>
+    // Rộng theo bố cục của biểu mẫu (formMaxWidth): một cột thì hẹp, có phần hay hai trường một dòng thì rộng hơn.
+    <Stack maw={formMaxWidth(config)}>
       <PageHeader title={config.title} description={config.description} />
       {allowed ? (
         <Paper withBorder radius="md" p="md">

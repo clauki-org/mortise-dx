@@ -134,6 +134,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0110](0110-datetime-field-and-case-status-column.md) | Ô ngày giờ theo giờ Việt Nam cho biểu mẫu, cột tiến độ hồ sơ trên danh mục | Chấp nhận |
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc | Chấp nhận |
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc, giao việc cho một người cụ thể | Chấp nhận |
+| [0112](0112-form-width-by-layout.md) | Bề rộng biểu mẫu theo bố cục, hai trường một dòng đo theo phần chứa | Chấp nhận |
 
 ## Quyết định còn mở
 

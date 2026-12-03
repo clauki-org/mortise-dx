@@ -52,7 +52,7 @@
           }
         },
         "ui": {
-          "description": "Gợi ý cách vẽ biểu mẫu (uiSchema của react-jsonschema-form)",
+          "description": "Gợi ý cách vẽ biểu mẫu (uiSchema của react-jsonschema-form). Thêm \"ui:width\": \"half\" vào ui của một trường thì hai trường nửa dòng liền nhau đứng chung một dòng khi biểu mẫu đủ rộng, xếp chồng trên điện thoại",
           "type": "object"
         },
         "actions": {

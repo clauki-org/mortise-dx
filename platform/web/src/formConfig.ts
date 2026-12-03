@@ -231,6 +231,13 @@ export const hasLayout = (config: FormConfig) =>
   config.fields.some((field) => field.section !== undefined || field.width === "half");
 
 /**
+ * Bề rộng tối đa của biểu mẫu (px). Biểu mẫu có phần hay hai trường một dòng rộng theo khung nội dung tới mức trần, để
+ * màn hình rộng không còn một cột hẹp giữa trang; biểu mẫu một cột giữ cột hẹp (ADR 0050), vì ô nhập kéo dài hết màn
+ * hình làm mắt phải đi ngang xa giữa nhãn và ô mà không thêm chỗ cho trường nào.
+ */
+export const formMaxWidth = (config: FormConfig) => (hasLayout(config) ? 1040 : 640);
+
+/**
  * Bố cục vẽ: các trường liền nhau cùng tên phần vào một phần, trong phần thì hai trường nửa dòng liền nhau chung một
  * dòng. Hai đoạn cùng tên mà không liền nhau là hai phần: thứ tự trường là thứ tự người điền, không xếp lại.
  */

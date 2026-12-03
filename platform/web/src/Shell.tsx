@@ -246,7 +246,11 @@ export function Shell() {
         aria-busy={(!packages.loaded && !packages.error) || admin === undefined}
         inert={narrow && !opened}
       >
-        <AppShell.Section grow component={ScrollArea} p="xs">
+        {/* Thanh bên chỉ cuộn dọc. ScrollArea mặc định cuộn cả hai chiều và nội dung của nó rộng theo phần tử rộng nhất:
+            một nhãn hay mô tả không ngắt được làm vùng cuộn rộng hơn thanh bên, trình duyệt cuộn ngang khi đưa tiêu điểm
+            hay cuộn chuột, và tên nhóm ở mép trái mất chữ đầu ("CHUNG" thành "UNG"). Chỉ cuộn dọc thì phần thừa bị cắt
+            ở mép phải, nơi nhãn đã có dấu ba chấm; offsetScrollbars chừa chỗ cho thanh cuộn dọc để nó không đè lên mục. */}
+        <AppShell.Section grow component={ScrollArea} scrollbars="y" offsetScrollbars="y" p="xs">
           {/* Chọn app không đóng menu gập trên điện thoại: người dùng chọn app để thấy menu của nó ngay bên dưới. */}
           <AppSwitcher apps={apps} current={current} />
           <MenuNav groups={groups} pathname={pathname} onNavigate={close} />

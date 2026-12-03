@@ -5,7 +5,7 @@
 // lập điền, theo thứ tự khai, kể cả khi khai báo đọc từ CSDL sai dạng.
 
 import { describe, expect, it } from "vitest";
-import { CASE_FIELD, caseContext, detailRows, stepUi } from "./steps";
+import { CASE_FIELD, caseContext, detailRows, stepLayout, stepUi } from "./steps";
 import type { StepConfig, Task } from "./workflow";
 
 const task = {
@@ -85,5 +85,43 @@ describe("danh sách chọn của bước (sources)", () => {
       },
     });
     expect(caseContext(task)).toEqual({ [CASE_FIELD]: "p1" });
+  });
+});
+
+describe("hai trường một dòng ở biểu mẫu bước", () => {
+  const form = {
+    type: "object",
+    properties: {
+      start: { type: "string" },
+      end: { type: "string" },
+      note: { type: "string" },
+      lone: { type: "string" },
+    },
+  };
+  const step: StepConfig = {
+    form,
+    ui: {
+      start: { "ui:width": "half" },
+      end: { "ui:width": "half", "ui:placeholder": "x" },
+      lone: { "ui:width": "half" },
+    },
+    actions: [{ id: "send", label: "Gửi", variables: {} }],
+  };
+
+  it("hai trường half liền nhau chung một dòng, trường half đứng một mình giữ cả dòng", () => {
+    expect(stepLayout(step)).toEqual([{ rows: [["start", "end"], ["note"], ["lone"]] }]);
+  });
+
+  it("bỏ ui:width khỏi ui của trường để ô nhập không nhận thuộc tính width, bố cục nằm ở ui:options gốc", () => {
+    const ui = stepUi(step);
+    expect(ui.start).toEqual({});
+    expect(ui.end).toEqual({ "ui:placeholder": "x" });
+    expect(ui["ui:options"]).toEqual({ layout: [{ rows: [["start", "end"], ["note"], ["lone"]] }] });
+  });
+
+  it("không trường nào half, hay bước tự đặt ui:order, thì không có bố cục", () => {
+    expect(stepLayout({ ...step, ui: {} })).toBeNull();
+    expect(stepLayout({ ...step, ui: { ...step.ui, "ui:order": ["note", "*"] } })).toBeNull();
+    expect(stepUi({ ...step, ui: {} })).toEqual({});
   });
 });

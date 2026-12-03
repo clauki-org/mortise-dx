@@ -14,13 +14,14 @@ import type { RJSFSchema, UiSchema } from "@rjsf/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { LAYOUT_TEMPLATES, TEMPLATES } from "./FormFields";
 import { formatDateTime } from "./format";
 import { formValidator } from "./formValidator";
 import { PageHeader } from "./PageHeader";
 import { type FormContext, SourceChoice } from "./SourceChoice";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
-import { caseContext, detailRows, recordTitle, stepOf, stepUi, useSteps } from "./steps";
+import { caseContext, detailRows, recordTitle, stepLayout, stepOf, stepUi, useSteps } from "./steps";
 import { TaskAssign } from "./TaskAssign";
 import { DelegatedBadge, DueBadge } from "./TaskList";
 import { TaskRecord } from "./TaskRecord";
@@ -31,9 +32,6 @@ import { completeTask, fetchTasks, type StepConfig, type Task } from "./workflow
 const HIDDEN_VARIABLES = new Set(["initiator", "initiatorName", "tenant", "idempotencyKey"]);
 const HIDDEN_PREFIX = "authority_";
 
-// Ô nhập của Mantine đã tự hiện lỗi dưới ô; danh sách lỗi riêng của rjsf dưới mỗi trường sẽ lặp lại cùng lỗi đó.
-const NoFieldErrorList = () => null;
-const TEMPLATES = { FieldErrorTemplate: NoFieldErrorList };
 // Ô chọn của trường khai ở sources (stepUi); vai trò của truy vấn nằm trong ui:options của từng ô.
 const WIDGETS = { sourceChoice: SourceChoice };
 
@@ -125,7 +123,8 @@ function Decision({ task, step }: { task: Task; step: StepConfig }) {
           validator={formValidator}
           onSubmit={(event) => chosen.current && send(chosen.current, event.formData ?? {})}
           showErrorList={false}
-          templates={TEMPLATES}
+          // Bước khai hai trường một dòng ("ui:width": "half") thì vẽ theo dòng như biểu mẫu của gói (FormFields.tsx).
+          templates={stepLayout(step) ? LAYOUT_TEMPLATES : TEMPLATES}
           noHtml5Validate
         />
       )}

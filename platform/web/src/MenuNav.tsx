@@ -24,7 +24,17 @@ function MenuSection({ group, pathname, onNavigate }: { group: MenuGroup } & Omi
   return (
     <Box role="group" aria-labelledby={headingId} mt="sm">
       <Box px="sm" py={6}>
-        <Text component="span" size="xs" fw={800} tt="uppercase" c="gray.7" id={headingId}>
+        {/* Tên nhóm xuống dòng khi dài thay vì tràn: chữ tràn làm vùng cuộn của thanh bên rộng ra (Shell.tsx). */}
+        <Text
+          component="span"
+          size="xs"
+          fw={800}
+          tt="uppercase"
+          c="gray.7"
+          id={headingId}
+          display="block"
+          style={{ overflowWrap: "anywhere" }}
+        >
           {group.label}
         </Text>
       </Box>
