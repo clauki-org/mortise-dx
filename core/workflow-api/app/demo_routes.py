@@ -4,9 +4,10 @@
 # Danh sách tài khoản demo cho trang đăng nhập của bản demo (ADR 0113). Không cần token: theme đăng nhập của
 # Keycloak (resources/js/demo-accounts.js) gọi qua cổng trước khi có ai đăng nhập. Chỉ bật khi .env có
 # MORTISE_DEMO_PIN; danh sách và mật khẩu demo chỉ trả sau khi mã đúng (demo_pin.py khóa tạm khi sai nhiều
-# lần). Bấm một tài khoản vẫn đăng nhập qua Keycloak như thường, người duyệt vẫn nhập OTP. Tài khoản demo là
-# tài khoản `make seed` tạo (email <tên>@demo.invalid); tài khoản tạo trên trang "Người dùng" không bao giờ
-# vào danh sách. PIN và mật khẩu không vào log.
+# lần). Bản cài chỉ chạy trên máy này (settings.demo_local) không đặt mã thì danh sách mở luôn, không hỏi mã:
+# người duy nhất mở được trang là người ngồi ở máy đó. Bấm một tài khoản vẫn đăng nhập qua Keycloak như
+# thường, người duyệt vẫn nhập OTP. Tài khoản demo là tài khoản `make seed` tạo (email <tên>@demo.invalid);
+# tài khoản tạo trên trang "Người dùng" không bao giờ vào danh sách. PIN và mật khẩu không vào log.
 
 import math
 from typing import Annotated, Literal
@@ -37,11 +38,16 @@ WHERE u.enabled AND u.sub = ANY(CAST(:subs AS text[]))
 
 
 class DemoState(BaseModel):
-    enabled: bool = Field(description="Bản cài có mở danh sách tài khoản demo bằng mã PIN không")
+    enabled: bool = Field(description="Bản cài có mở danh sách tài khoản demo không")
+    pin: bool = Field(
+        description="Phải nhập mã PIN mới mở được danh sách (không, ở bản cài chỉ chạy trên máy này)"
+    )
 
 
 class DemoPin(Strict):
-    pin: str = Field(pattern=r"^[0-9]{4}$", description="Mã PIN 4 số của bản demo")
+    pin: str | None = Field(
+        default=None, pattern=r"^[0-9]{4}$", description="Mã PIN 4 số của bản demo; bỏ trống khi không cần mã"
+    )
 
 
 class DemoAccount(BaseModel):
@@ -57,20 +63,30 @@ class DemoAccounts(BaseModel):
     accounts: list[DemoAccount]
 
 
+def _open() -> bool:
+    """Không cần mã: bản cài chỉ chạy trên máy này, không đặt mã PIN và có mật khẩu demo để điền."""
+    return settings.demo_local and bool(settings.demo_password) and not gate.enabled
+
+
 @router.get("/v1/demo-accounts", response_model=DemoState)
 def demo_state(response: Response) -> dict:
     """Trả 200 cả khi tắt, để trang đăng nhập của bản cài thật không có lời gọi lỗi nào."""
     response.headers["Cache-Control"] = "no-store"
-    return {"enabled": gate.enabled}
+    return {"enabled": gate.enabled or _open(), "pin": gate.enabled}
 
 
 @router.post(
     "/v1/demo-accounts", response_model=DemoAccounts, responses=error_responses(403, 404, 429, 502, 503)
 )
 def demo_accounts(body: Annotated[DemoPin, Body()], response: Response) -> dict:
-    """Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị."""
+    """Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị. Bản cài chỉ chạy trên máy
+    này và không đặt mã thì trả luôn, không cần mã."""
     response.headers["Cache-Control"] = "no-store"
-    outcome, left, wait = gate.check(body.pin)
+    if _open():
+        return {"password": settings.demo_password, "accounts": _accounts()}
+    if gate.enabled and body.pin is None:
+        raise Denied(403, "Cần mã PIN 4 số để mở danh sách tài khoản demo.")
+    outcome, left, wait = gate.check(body.pin or "")
     if outcome == "off":
         raise Denied(404, "Bản cài này không mở danh sách tài khoản demo.")
     if outcome == "wrong":

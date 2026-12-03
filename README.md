@@ -157,7 +157,7 @@ make e2e     # kịch bản demo trên trình duyệt (cần Node và hai gói: 
 | `http://localhost:9080/auth/...` | Đăng nhập, cấp token (qua cổng) |
 | `http://localhost:9080/v1/graphql` | API dữ liệu, bắt buộc token |
 | `http://localhost:9080/v1/setup` | Thiết lập lần đầu của bản cài trắng: không token, đòi mã thiết lập, khóa sau khi xong ([ADR 0109](docs/adr/0109-first-run-setup.md)) |
-| `http://localhost:9080/v1/demo-accounts` | Danh sách tài khoản demo cho trang đăng nhập: không token, chỉ khi đặt `MORTISE_DEMO_PIN`, đòi mã PIN ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)) |
+| `http://localhost:9080/v1/demo-accounts` | Danh sách tài khoản demo cho trang đăng nhập: không token; đặt `MORTISE_DEMO_PIN` thì đòi mã PIN, bản cài chỉ chạy trên máy này không đặt mã thì mở luôn ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)) |
 | `http://localhost:9080/v1/workflow/...` | API quy trình, bắt buộc token |
 | `http://localhost:9080/v1/files` | API tệp, bắt buộc token |
 | `http://localhost:9080/v1/context/entities` | Dữ liệu thiết bị (NGSI-LD), chỉ đọc, bắt buộc token |

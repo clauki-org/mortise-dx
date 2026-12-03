@@ -5,6 +5,7 @@
 # lúc khởi động thay vì lỗi giữa chừng.
 
 import os
+import re
 from dataclasses import dataclass
 
 
@@ -82,9 +83,13 @@ class Settings:
     # Giây giữa hai lần đọc hàng đợi gửi; 0 là tắt luồng gửi.
     deliver_interval: float
     # Danh sách tài khoản demo trên trang đăng nhập (ADR 0113): mã PIN 4 số mở danh sách, mật khẩu chung của
-    # tài khoản demo. Để trống mã là tắt.
+    # tài khoản demo. Để trống mã là tắt, trừ bản cài chỉ chạy trên máy này (demo_local).
     demo_pin: str
     demo_password: str
+    # Bản cài chỉ mở trên máy này: URL công khai là localhost (hay *.localhost, 127.0.0.1) và cổng bind
+    # địa chỉ loopback (MORTISE_BIND). Khi đó trang đăng nhập hiện sẵn danh sách tài khoản demo, không hỏi
+    # mã PIN.
+    demo_local: bool
 
 
 def _seconds(name: str, default: str) -> float:
@@ -103,6 +108,17 @@ def _choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
     if value not in allowed:
         raise RuntimeError(f"{name} phải là một trong {', '.join(allowed)}, đang là '{value}'; xem .env.")
     return value
+
+
+LOOPBACK_URL = re.compile(r"^http://(([a-z0-9-]+\.)*localhost|127\.0\.0\.1|\[::1\])(:[0-9]+)?(/|$)")
+LOOPBACK_BIND = {"127.0.0.1", "::1", "[::1]", "localhost"}
+
+
+def _local_only(public_url: str, bind: str) -> bool:
+    """Người ngoài máy này không mở được bản cài: URL công khai trỏ về loopback và cổng chỉ nghe trên
+    loopback. Thiếu một trong hai thì không coi là cục bộ (bind mọi địa chỉ thì máy khác trong mạng vẫn gọi
+    được cổng)."""
+    return bool(LOOPBACK_URL.match(public_url.lower())) and bind.strip().lower() in LOOPBACK_BIND
 
 
 def _pin(name: str) -> str:
@@ -153,4 +169,7 @@ settings = Settings(
     deliver_interval=_seconds("DELIVER_INTERVAL_SECONDS", "5"),
     demo_pin=_pin("MORTISE_DEMO_PIN"),
     demo_password=os.environ.get("DEMO_USER_PASSWORD", ""),
+    demo_local=_local_only(
+        os.environ.get("MORTISE_PUBLIC_URL", "http://localhost:9080"), os.environ.get("MORTISE_BIND", "")
+    ),
 )

@@ -11,7 +11,7 @@ import dataclasses
 import pytest
 from fastapi.testclient import TestClient
 
-from app import db, demo_routes, login_admin, user_keycloak
+from app import config, db, demo_routes, login_admin, user_keycloak
 from app.demo_pin import ATTEMPTS_PER_LOCK, PinGate
 from app.main import app
 
@@ -58,13 +58,13 @@ def _post(pin: str):
 def test_off_without_pin(monkeypatch):
     monkeypatch.setattr(demo_routes, "gate", PinGate(""))
     state = client.get("/v1/demo-accounts")
-    assert state.status_code == 200 and state.json() == {"enabled": False}
+    assert state.status_code == 200 and state.json() == {"enabled": False, "pin": False}
     assert state.headers["cache-control"] == "no-store"
     assert _post("1234").status_code == 404
 
 
 def test_right_pin_lists_demo_accounts(clock):
-    assert client.get("/v1/demo-accounts").json() == {"enabled": True}
+    assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": True}
     response = _post("2468")
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
@@ -137,3 +137,49 @@ def test_pin_must_be_four_digits(clock):
         assert _post(pin).status_code == 422
     # Thân sai dạng không tốn lượt.
     assert clock and demo_routes.gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+
+
+def test_pin_install_needs_pin_and_missing_pin_costs_nothing(clock):
+    missing = client.post("/v1/demo-accounts", json={})
+    assert missing.status_code == 403 and "Cần mã PIN" in missing.json()["error"]
+    assert demo_routes.gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+
+
+def test_local_install_opens_without_pin(clock, monkeypatch):
+    monkeypatch.setattr(demo_routes, "gate", PinGate(""))
+    local = dataclasses.replace(demo_routes.settings, demo_local=True)
+    monkeypatch.setattr(demo_routes, "settings", local)
+    assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": False}
+    response = client.post("/v1/demo-accounts", json={})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json()["password"] == "mat-khau-demo"  # noqa: S105 (mật khẩu giả)
+    assert "user.a" in [a["username"] for a in response.json()["accounts"]]
+    # Không có mật khẩu demo thì không có gì để điền: tắt như bản cài thường.
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(local, demo_password=""))
+    assert client.get("/v1/demo-accounts").json() == {"enabled": False, "pin": False}
+    assert client.post("/v1/demo-accounts", json={}).status_code == 404
+
+
+def test_local_install_with_pin_still_asks_for_it(clock, monkeypatch):
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(demo_routes.settings, demo_local=True))
+    assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": True}
+    assert client.post("/v1/demo-accounts", json={}).status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("url", "bind", "local"),
+    [
+        ("http://localhost:9080", "127.0.0.1", True),
+        ("http://tinh.localhost:9080/", "127.0.0.1", True),
+        ("http://dmt.localhost:9180", "localhost", True),
+        ("http://127.0.0.1:9180", "::1", True),
+        ("http://localhost:9080", "0.0.0.0", False),  # noqa: S104 (bind mọi địa chỉ thì không cục bộ)
+        ("http://localhost:9080", "", False),
+        ("https://tinh.4-193-205-145.sslip.io", "127.0.0.1", False),
+        ("http://localhost.example.com", "127.0.0.1", False),
+        ("http://evil-localhost:9080", "127.0.0.1", False),
+    ],
+)
+def test_local_only_needs_loopback_url_and_bind(url, bind, local):
+    assert config._local_only(url, bind) is local
