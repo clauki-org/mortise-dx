@@ -59,8 +59,11 @@ capabilities:
     hình chi tiết (ADR 0050). Bảng rộng hơn màn hình cuộn ngang trong một vùng có nhãn, giữ mọi cột đã khai (ADR 0047).
   - Quan hệ cha–con nhiều cấp, khai lồng trong cùng tệp bằng detail.children. Màn hình chi tiết của cha có bảng của
     từng loại đối tượng con, tìm, lọc và phân trang được; màn hình chi tiết của con có đường về mọi cấp cha.
-  - Màn hình chi tiết hiện được cột của bảng khác qua quan hệ một-một mà Hasura khai cho bảng, khai trong fields
-    dạng <quan hệ>.<cột>.
+  - Màn hình chi tiết và các cột sau cột đầu của danh sách (bảng, thẻ, Kanban, tệp xuất) hiện được cột của bảng khác
+    qua quan hệ một-một mà Hasura khai cho bảng, khai trong fields dạng <quan hệ>.<cột>; ví dụ tên mặt hàng của một
+    dòng chỉ lưu mã. Tiêu đề của cột đó là chữ, không bấm để sắp xếp được.
+  - Trường khai person hiện họ tên trong danh bạ người dùng của đơn vị (core.users, ADR 0097) thay cho tên đăng nhập
+    đã lưu; người không có trong danh bạ hiện tên đăng nhập.
   - Nút trên màn hình chi tiết (detail.actions, ở mọi cấp cha–con) khởi tạo một quy trình của gói cho dòng đang xem
     qua API quy trình, với biến lấy từ khóa hay trường của dòng (ADR 0026). Hộp xác nhận hiện các giá trị sẽ gửi;
     trường còn trống thì không cho gửi. Bấm đúp hay gửi lại sau lỗi trong cùng hộp chỉ tạo một quy trình
@@ -123,8 +126,9 @@ limits:
     giải ra từ 512 KB bị từ chối, vì thư viện giải nén phần đó trong Web Worker mà CSP của giao diện chặn.
   - Nút sửa, nút thêm hiện cho mọi token có vai trò của biểu mẫu, kể cả người mà quyền theo dòng của Hasura không cho
     ghi dòng đó; lần lưu của họ không khớp dòng nào hay bị từ chối, và được báo bằng lời.
-  - Mỗi danh sách đọc một bảng; không hiện cột của bảng khác, kể cả tên của đối tượng cha. Cột qua quan hệ chỉ hiện ở
-    màn hình chi tiết, chỉ một cấp, không tìm, lọc hay sắp xếp được.
+  - Mỗi danh sách đọc một bảng; cột của bảng khác chỉ qua quan hệ một-một, một cấp, không làm cột đầu, không tìm, lọc
+    hay sắp xếp được; chế độ "Chỉnh sửa" chỉ đổi được nhãn của nó, không ẩn hay dời.
+  - "Trường person: tìm, lọc, xếp và tệp xuất theo tên đăng nhập đã lưu, không theo họ tên."
   - Nút chỉ mở quy trình của cùng gói, chỉ khởi tạo; không hiện trạng thái hồ sơ đã lập và không chặn hai hồ sơ cùng
     mở cho một dòng. Nút hiện cho mọi người đọc được dòng; ai được khởi tạo do workflow-api quyết định.
   - Giá trị gửi cho quy trình do trình duyệt đọc từ dòng lúc bấm; quy trình không tự đọc lại từ CSDL.

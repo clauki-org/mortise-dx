@@ -290,7 +290,7 @@ test("lãnh đạo xã thấy số hồ sơ và việc đang chờ mình đúng 
     pages.push(clerk.context);
     await expect(clerk.page.getByRole("region", { name: MINE, exact: true })).toBeVisible();
     await expect(clerk.page.getByRole("region", { name: REVIEWS, exact: true })).toHaveCount(0);
-    await expect(clerk.page.getByRole("region", { name: "Hồ sơ kiểm tra kho do luật ngưỡng mở" })).toHaveCount(0);
+    await expect(clerk.page.getByRole("region", { name: "Hồ sơ kiểm tra kho khi độ ẩm cao" })).toHaveCount(0);
     expect(clerk.seen.violations, "vi phạm CSP").toEqual([]);
   } finally {
     for (const page of pages) await page.close();

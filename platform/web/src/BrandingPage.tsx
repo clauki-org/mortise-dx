@@ -138,7 +138,7 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
       <Text size="sm" c="dimmed">
         {admin.record
           ? `Đang dùng thương hiệu chỉnh trên trang này, sửa lần cuối bởi ${admin.record.updated_by}.`
-          : "Đang dùng tệp branding.json của bản cài. Lưu ở đây thì giao diện dùng thương hiệu mới thay cho tệp."}
+          : "Đang dùng thương hiệu cài sẵn khi dựng bản cài. Lưu ở đây thì giao diện dùng thương hiệu mới thay cho bản cài sẵn."}
       </Text>
       {saved && <SavedNotice reset={saved.reset} />}
       {failure && (
@@ -250,14 +250,14 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
         </Button>
         {admin.record && (
           <Button variant="subtle" onClick={() => setConfirmReset(true)}>
-            Dùng lại tệp branding.json
+            Dùng lại thương hiệu cài sẵn
           </Button>
         )}
       </Group>
-      <Modal opened={confirmReset} onClose={() => setConfirmReset(false)} title="Dùng lại tệp branding.json?">
+      <Modal opened={confirmReset} onClose={() => setConfirmReset(false)} title="Dùng lại thương hiệu cài sẵn?">
         <Stack gap="md">
           <Text size="sm">
-            Thương hiệu chỉnh trên trang này bị bỏ. Giao diện và trang đăng nhập dùng lại tệp của bản cài
+            Thương hiệu chỉnh trên trang này bị bỏ. Giao diện và trang đăng nhập dùng lại thương hiệu cài sẵn
             {admin.file_name ? ` (${admin.file_name})` : ""}.
           </Text>
           <Group justify="flex-end" gap="sm">
@@ -265,7 +265,7 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
               Thôi
             </Button>
             <Button color="red" onClick={() => reset.mutate()} loading={reset.isPending}>
-              Dùng lại tệp
+              Dùng lại bản cài sẵn
             </Button>
           </Group>
         </Stack>

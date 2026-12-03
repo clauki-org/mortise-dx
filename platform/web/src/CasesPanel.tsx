@@ -55,6 +55,9 @@ function CaseList({ config, basePath, app }: Props) {
     placeholderData: keepPreviousData,
   });
   const now = Date.now();
+  // Trong chi tiết một dòng, mọi hồ sơ thường mang cùng tên (tên của dòng đang xem) và khối hẹp: lúc lập đứng ngay
+  // dưới tên để phân biệt các hồ sơ mà không phải cuộn ngang tới cột cuối.
+  const sameRecord = Boolean(variable);
   return (
     <Stack>
       <PageHeader
@@ -89,7 +92,7 @@ function CaseList({ config, basePath, app }: Props) {
                 <Table.Th>Hồ sơ</Table.Th>
                 <Table.Th>Bước hiện tại hay kết quả</Table.Th>
                 <Table.Th>Hạn</Table.Th>
-                <Table.Th>Lập lúc</Table.Th>
+                {!sameRecord && <Table.Th>Lập lúc</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -101,6 +104,11 @@ function CaseList({ config, basePath, app }: Props) {
                       <Anchor component={Link} to={`${basePath}/${encodeURIComponent(item.id)}`}>
                         {caseTitle(item, processSteps(steps, item.process)) ?? `Hồ sơ ${item.id.slice(0, 8)}`}
                       </Anchor>
+                      {sameRecord && (
+                        <Text size="xs" c="dimmed">
+                          Lập lúc {formatDateTime(item.started)}
+                        </Text>
+                      )}
                     </Table.Td>
                     <Table.Td>
                       {item.ended === null ? (
@@ -112,7 +120,7 @@ function CaseList({ config, basePath, app }: Props) {
                     <Table.Td>
                       {item.ended === null && item.current.length > 0 && <DueBadge due={due} now={now} />}
                     </Table.Td>
-                    <Table.Td>{formatDateTime(item.started)}</Table.Td>
+                    {!sameRecord && <Table.Td>{formatDateTime(item.started)}</Table.Td>}
                   </Table.Tr>
                 );
               })}

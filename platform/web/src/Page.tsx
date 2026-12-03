@@ -37,7 +37,7 @@ export function Page({ config, app }: { config: PageConfig; app: string }) {
         description={config.description}
         action={<CreateActions app={app} actions={config.actions} />}
       />
-      {blocks.length === 0 && <Empty title="Trang chưa có khối nào mà tài khoản này được xem." />}
+      {blocks.length === 0 && <Empty title="Trang chưa có khối nào để hiện." />}
       {/* Khóa theo vị trí: một mục được đặt nhiều lần với kiểu khác nhau, nên item không duy nhất. */}
       {blocks.map(({ entry, variant }, index) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: danh sách khối cố định theo cấu hình, không đổi thứ tự khi vẽ.

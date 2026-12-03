@@ -29,6 +29,9 @@ import { SessionContext } from "./session";
 // không chạy sau khi bài đã xong.
 vi.mock("./MapCanvas", () => ({ default: () => null }));
 
+// Câu danh sách trống của danh mục (catalogEmpty.ts): bảng, thẻ, Kanban nói "chưa có", Lịch nói theo khoảng ngày.
+const EMPTY_LIST = /Chưa có [^<]+ nào để hiện\.|Không có [^<]+ nào trong khoảng ngày này\./;
+
 // Tệp YAML của gói và của hợp đồng, nạp lúc dựng bài bằng Vite (khóa là đường dẫn tính từ tệp này); gói mới thêm vào
 // apps/ được kiểm mà không phải sửa bài.
 const FILES: Record<string, string> = import.meta.glob(
@@ -368,10 +371,9 @@ describe("tổ hợp khối", () => {
     if (combination.label) expect(html).toContain(`aria-label="${combination.label}"`);
     // Danh mục: dữ liệu giả phải tới được danh sách, nên "có dòng" và "rỗng" khác nhau trên trang.
     if (combination.component === "catalog" && combination.state === "rows") {
-      expect(html).not.toContain("Chưa có dòng nào.");
+      expect(html).not.toMatch(EMPTY_LIST);
     }
-    if (combination.component === "catalog" && combination.state === "empty")
-      expect(html).toContain("Chưa có dòng nào.");
+    if (combination.component === "catalog" && combination.state === "empty") expect(html).toMatch(EMPTY_LIST);
     // Kanban và Lịch vẽ thật khi cấu hình khai mục của chúng, và về bảng khi không: dữ liệu giả có giá trị 1 ở mọi cột,
     // nên thẻ rơi vào cột "Chưa xếp cột" và dòng của lịch vào danh sách ngày không đọc được.
     if (

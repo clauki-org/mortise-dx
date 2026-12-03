@@ -79,7 +79,20 @@
     - role: tenant_admin
       permission: { filter: *tenant }
 
+# Dòng hàng chỉ lưu mã kho và mã mặt hàng; quan hệ item, store cho danh mục hiện tên. Khóa ngoại của dòng trỏ đúng
+# các cột này, nên mỗi dòng có đúng một mặt hàng, một kho.
 - table: { schema: app_supplies_commune, name: receipt_lines }
+  object_relationships:
+    - name: item
+      using:
+        manual_configuration:
+          remote_table: { schema: app_supplies_commune, name: items }
+          column_mapping: { tenant_id: tenant_id, store_code: store_code, item_code: code }
+    - name: store
+      using:
+        manual_configuration:
+          remote_table: { schema: app_supplies_commune, name: stores }
+          column_mapping: { tenant_id: tenant_id, store_code: code }
   select_permissions:
     - role: user
       permission:
@@ -120,6 +133,17 @@
       permission: { filter: *tenant }
 
 - table: { schema: app_supplies_commune, name: issue_lines }
+  object_relationships:
+    - name: item
+      using:
+        manual_configuration:
+          remote_table: { schema: app_supplies_commune, name: items }
+          column_mapping: { tenant_id: tenant_id, store_code: store_code, item_code: code }
+    - name: store
+      using:
+        manual_configuration:
+          remote_table: { schema: app_supplies_commune, name: stores }
+          column_mapping: { tenant_id: tenant_id, store_code: code }
   select_permissions:
     - role: user
       permission:

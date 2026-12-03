@@ -44,7 +44,7 @@ export function DevicesPage() {
   return (
     <Stack>
       <PageHeader
-        title="Thiết bị"
+        title="Số đo thiết bị"
         description="Số đo mới nhất mà từng thiết bị của đơn vị gửi về, tự tải lại mỗi 30 giây."
         action={
           <Button variant="default" loading={query.isFetching} onClick={() => query.refetch()}>

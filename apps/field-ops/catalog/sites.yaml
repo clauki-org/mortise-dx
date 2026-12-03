@@ -29,7 +29,7 @@ fields:
   - { name: longitude, label: Kinh độ }
   - { name: created_at, label: Ngày tạo, type: datetime }
 list:
-  columns: [code, name, customer_code, status, capacity_kwp]
+  columns: [code, name, customer.name, status, capacity_kwp]
   search: [code, name, address]
   filters: [status]
 detail:
@@ -76,7 +76,7 @@ detail:
             - { value: inverter, label: Bộ biến tần, tone: neutral }
             - { value: panel, label: Dãy tấm pin, tone: neutral }
         - { name: model, label: Mẫu thiết bị }
-        - { name: device_name, label: Tên trên mạng thiết bị }
+        - { name: device_name, label: Tên khi gửi số đo }
         - { name: created_at, label: Ngày tạo, type: datetime }
       list:
         columns: [code, kind, model, device_name]
@@ -100,7 +100,7 @@ detail:
                 - { value: panel, label: Dãy tấm pin }
             - { name: model, label: Mẫu thiết bị, type: string, max_length: 200 }
             - name: device_name
-              label: Tên trên mạng thiết bị
+              label: Tên khi gửi số đo
               type: string
               max_length: 64
               help: Tên thiết bị dùng khi gửi số đo, chữ thường, số và gạch nối; để trống nếu thiết bị không gửi số đo.

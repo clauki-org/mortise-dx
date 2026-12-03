@@ -33,7 +33,7 @@ fields:
   - { name: note, label: Ghi chú }
   - { name: created_at, label: Ngày lập, type: datetime }
 list:
-  columns: [code, title, site_code, kind, status, assignee, due_on]
+  columns: [code, title, site.name, kind, status, assignee, due_on]
   search: [code, title, site_code, assignee]
   filters: [kind, status]
   sort: { field: due_on, direction: asc }

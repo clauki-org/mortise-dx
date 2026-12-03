@@ -75,8 +75,8 @@ async function open(browser: Browser, testInfo: TestInfo, username: string) {
   });
   await page.goto("/");
   await signIn(page, username);
-  await openMenuItem(page, "Thiết bị");
-  await expect(page.getByRole("heading", { level: 1, name: "Thiết bị" })).toBeVisible();
+  await openMenuItem(page, "Số đo thiết bị");
+  await expect(page.getByRole("heading", { level: 1, name: "Số đo thiết bị" })).toBeVisible();
   return { context, page, violations };
 }
 

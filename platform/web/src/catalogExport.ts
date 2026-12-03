@@ -5,7 +5,7 @@
 // truy vấn của bảng (catalogQuery.ts), dựng một bảng chung (phần đầu, cột, ô đã phân kiểu) rồi ghi ra CSV ở đây; Excel
 // và PDF ở catalogExportOffice.ts. Không có React ở đây để kiểm thử được bằng hàm thuần; nút ở CatalogExport.tsx.
 
-import { type CatalogNode, display, type Field, fieldOf, type Row } from "./catalog";
+import { type CatalogNode, display, type Field, fieldOf, fieldValue, type Row } from "./catalog";
 import { type ListState, listVariables, sortOf } from "./catalogQuery";
 import { type CustomField, customValue, displayField } from "./customFields";
 
@@ -135,7 +135,7 @@ export function exportTable(
     ],
     columns: [...fields.map((field) => field.label), ...extra.map(({ field }) => field.label)],
     rows: rows.map((row) => [
-      ...fields.map((field) => cellOf(field, row[field.name])),
+      ...fields.map((field) => cellOf(field, fieldValue(row, field.name))),
       ...extra.map(({ field, code }) => cellOf(field, customValue(row, code))),
     ]),
   };

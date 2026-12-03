@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Khai báo bước của quy trình bpmn/site-repair.bpmn20.xml theo contracts/workflow.schema.json. `title` do iot-bridge
-# đặt khi mở hồ sơ, gồm tên luật và tên thiết bị; tên thiết bị khớp cột "Tên trên mạng thiết bị" của thiết bị trong
+# đặt khi mở hồ sơ, gồm tên luật và tên thiết bị; tên thiết bị khớp cột "Tên khi gửi số đo" của thiết bị trong
 # danh mục điểm lắp đặt, nên người điều phối tìm ra điểm của thiết bị đó.
 
 process: site-repair

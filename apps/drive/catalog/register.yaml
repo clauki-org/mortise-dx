@@ -19,13 +19,12 @@ fields:
       - { value: draft, label: Bản nháp, tone: neutral }
       - { value: effective, label: Đang hiệu lực, tone: ok }
       - { value: superseded, label: Đã thay thế, tone: warn }
-  - { name: folder_code, label: Mã thư mục }
   - { name: folder.name, label: Thư mục }
   - { name: issued_on, label: Ngày ban hành, type: date }
-  - { name: created_by_name, label: Người nộp }
+  - { name: created_by_name, label: Người nộp, person: true }
   - { name: created_at, label: Ngày nộp, type: datetime }
 list:
-  columns: [title, doc_no, status, folder_code, issued_on]
+  columns: [title, doc_no, status, folder.name, issued_on]
   search: [title, doc_no]
   filters: [status]
   sort: { field: created_at, direction: desc }

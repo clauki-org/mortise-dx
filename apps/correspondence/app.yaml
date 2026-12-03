@@ -14,8 +14,8 @@ name: Công văn
 icon: document
 version: 0.1.0
 description: >-
-  Sổ văn bản đến và văn bản đi của đơn vị: vào sổ, lãnh đạo bút phê giao xử lý kèm hạn, người được giao đính kèm kết
-  quả; văn bản đi phát hành có số và ký hiệu sau khi người khác người lập duyệt.
+  Sổ văn bản đến và văn bản đi của đơn vị. Lãnh đạo bút phê giao xử lý kèm hạn; văn bản đi do một người khác người
+  soạn duyệt rồi mới phát hành.
 database:
   schema: app_correspondence
   migrations: schema/migrations

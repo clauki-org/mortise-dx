@@ -8,7 +8,8 @@ id: facilities-commune
 name: Cơ sở vật chất xã
 icon: building
 version: 0.1.0
-description: Cơ sở nhà, đất của xã (cơ sở, tòa, phòng) với diện tích thông thủy và loại diện tích để tính tiêu chuẩn, định mức.
+description: >-
+  Cơ sở nhà, đất của xã cùng tòa nhà, phòng và diện tích, để đối chiếu với tiêu chuẩn, định mức.
 # Hồ sơ nhà, đất của xã là tài sản công: trang "Đăng nhập" khuyên bắt OTP cho org bật gói này (ADR 0079).
 protected_data: true
 database:

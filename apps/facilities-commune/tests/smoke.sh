@@ -527,7 +527,7 @@ for _ in $(seq 1 22); do
 done
 check "Độ ẩm kho xã Thanh Đông vượt ngưỡng 5 phút: manager.a có việc kiểm tra kho" "$([[ -n "$opened" ]] && echo yes)" yes
 check "Chỉ một việc kiểm tra kho dù độ ẩm vẫn vượt" "$(tasks "$manager_a" | grep -c . || true)" 1
-# Khối "Độ ẩm thiết bị" và "Hồ sơ kiểm tra kho do luật ngưỡng mở" của bảng điều hành (ADR 0035): đúng đường dẫn mà
+# Khối "Độ ẩm thiết bị" và "Hồ sơ kiểm tra kho khi độ ẩm cao" của bảng điều hành (ADR 0035): đúng đường dẫn mà
 # khối gửi trả số đo của thiết bị vừa gửi, dạng { value, observedAt }; số hồ sơ đếm cả hồ sơ luật vừa mở, cán bộ không
 # làm bước nào của quy trình nên nhận 404.
 check "Bảng điều hành: số đo độ ẩm của thiết bị đọc theo đường dẫn của khối có value và observedAt" \

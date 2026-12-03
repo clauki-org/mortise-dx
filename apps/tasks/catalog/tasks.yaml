@@ -27,10 +27,10 @@ fields:
       - { value: normal, label: Bình thường, tone: neutral }
       - { value: low, label: Thấp, tone: neutral }
   - { name: due_on, label: Hạn, type: date }
-  - { name: assignee_name, label: Người nhận }
+  - { name: assignee_name, label: Người nhận, person: true }
   - { name: description, label: Mô tả }
   - { name: related_label, label: Liên quan tới }
-  - { name: created_by_name, label: Người giao }
+  - { name: created_by_name, label: Người giao, person: true }
   - { name: created_at, label: Ngày giao, type: datetime }
   - { name: overdue.days_overdue, label: Số ngày quá hạn, type: number }
 list:

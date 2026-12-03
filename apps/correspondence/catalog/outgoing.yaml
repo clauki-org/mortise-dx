@@ -25,7 +25,7 @@ fields:
   - { name: signer_name, label: Người ký }
   - { name: drafting_unit, label: Đơn vị soạn thảo }
   - { name: related_label, label: Trả lời văn bản }
-  - { name: created_by_name, label: Người lập }
+  - { name: created_by_name, label: Người lập, person: true }
   - { name: created_at, label: Ngày lập, type: datetime }
 list:
   # Cột đầu là liên kết mở chi tiết; bản nháp chưa có số, nên trích yếu đứng đầu.

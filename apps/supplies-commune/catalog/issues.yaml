@@ -28,13 +28,17 @@ detail:
       label: Dòng hàng
       via: issue_code
       source: app_supplies_commune_issue_lines
+      # Dòng chỉ lưu mã; tên mặt hàng và tên kho đọc qua quan hệ item, store khai ở hasura/tables.yaml.
       fields:
-        - { name: store_code, label: Mã kho }
         - { name: item_code, label: Mã mặt hàng }
+        - { name: item.name, label: Mặt hàng }
+        - { name: store.name, label: Kho }
         - { name: quantity, label: Số lượng, type: number }
+        - { name: item.unit, label: Đơn vị tính }
+        - { name: store_code, label: Mã kho }
         - { name: created_at, label: Ngày tạo, type: datetime }
       list:
-        columns: [store_code, item_code, quantity]
+        columns: [item_code, item.name, store.name, quantity, item.unit]
         search: [store_code, item_code]
       add:
         label: Thêm dòng

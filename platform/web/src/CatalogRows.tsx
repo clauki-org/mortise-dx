@@ -20,20 +20,30 @@ import {
 } from "@mantine/core";
 import { Link } from "react-router";
 import type { RowStatus } from "./CatalogStatus";
-import { type CatalogNode, display, type Field, keyOf, type Row, type Sort, toneOf } from "./catalog";
+import { type CatalogNode, display, type Field, fieldValue, keyOf, type Row, type Sort, toneOf } from "./catalog";
+import { sortable } from "./catalogQuery";
 import type { StatusLabel } from "./catalogStatus";
 import { VIEW_LABELS, type View } from "./catalogViews";
 import { type CustomField, customValue, displayField } from "./customFields";
+import { personName } from "./directory";
 import { rowPath } from "./menu";
 import { StatusBadge } from "./StatusBadge";
 import { Blank, keepTogether, TableScroll } from "./TableScroll";
+import { useDirectory } from "./useDirectory";
 
 /** Một giá trị của dòng: nhãn có màu khi gói khai tone cho lựa chọn đó, không thì chữ, trống thì chữ mờ "Chưa có". */
 export function CellValue({ field, value }: { field: Field; value: unknown }) {
+  if (field.person) return <PersonValue field={field} value={value} />;
   const text = display(field, value);
   if (text === "") return <Blank />;
   const tone = toneOf(field, value);
   return tone ? <StatusBadge tone={tone}>{text}</StatusBadge> : text;
+}
+
+/** Ô của trường người (`person`): họ tên trong danh bạ đơn vị, không có thì tên đăng nhập đã lưu. */
+function PersonValue({ field, value }: { field: Field; value: unknown }) {
+  const directory = useDirectory();
+  return <CellValue field={{ ...field, person: undefined }} value={personName(directory, value)} />;
 }
 
 /**
@@ -114,12 +124,19 @@ export function RowsTable(props: TableProps) {
         ta={field.type === "number" ? "right" : undefined}
         aria-sort={sorted ? (sort.direction === "asc" ? "ascending" : "descending") : undefined}
       >
-        {/* Nút không viền, không đệm: tiêu đề thẳng hàng với giá trị trong cột. */}
-        <UnstyledButton fw={600} fz="sm" onClick={() => onSort(field)} title="Sắp xếp theo cột này">
-          {field.label}
-          {/* Mũi tên chỉ lặp lại điều aria-sort đã nói cho trình đọc màn hình. */}
-          {sorted && <span aria-hidden="true">&nbsp;{sort.direction === "asc" ? "↑" : "↓"}</span>}
-        </UnstyledButton>
+        {/* Nút không viền, không đệm: tiêu đề thẳng hàng với giá trị trong cột. Cột qua quan hệ không xếp được nên
+            tiêu đề là chữ, không phải nút. */}
+        {sortable(field.name) ? (
+          <UnstyledButton fw={600} fz="sm" onClick={() => onSort(field)} title="Sắp xếp theo cột này">
+            {field.label}
+            {/* Mũi tên chỉ lặp lại điều aria-sort đã nói cho trình đọc màn hình. */}
+            {sorted && <span aria-hidden="true">&nbsp;{sort.direction === "asc" ? "↑" : "↓"}</span>}
+          </UnstyledButton>
+        ) : (
+          <Text component="span" fw={600} fz="sm">
+            {field.label}
+          </Text>
+        )}
       </Table.Th>
     );
   };
@@ -167,14 +184,15 @@ export function RowsTable(props: TableProps) {
                   </Table.Td>
                 )}
                 {rest.map((field) => {
-                  const shown = display(field, row[field.name]);
+                  const value = fieldValue(row, field.name);
+                  const shown = display(field, value);
                   return (
                     <Table.Td
                       key={field.name}
                       ta={field.type === "number" ? "right" : undefined}
                       style={keepTogether(shown) ? { whiteSpace: "nowrap" } : undefined}
                     >
-                      <CellValue field={field} value={row[field.name]} />
+                      <CellValue field={field} value={value} />
                     </Table.Td>
                   );
                 })}
@@ -224,7 +242,7 @@ export function RowsCards({ config, columns, rows, path, custom = [], linked = t
                     {field.label}
                   </Text>
                   <Box component="dd" m={0}>
-                    <CellValue field={field} value={row[field.name]} />
+                    <CellValue field={field} value={fieldValue(row, field.name)} />
                   </Box>
                 </Box>
               ))}

@@ -180,9 +180,12 @@ export function fieldRows(entry: MenuItem, own: ItemOverride[]): FieldRow[] {
     const merged = mergeConfig("catalog", entry.config, own).config as CatalogConfig;
     const columns = merged.list?.columns ?? [];
     const byName = (name: string) => fields.find((field) => field.name === name);
+    // Cột qua quan hệ hiện trong danh sách nhưng phần chỉnh của org chỉ nhận cột của chính bảng (configOverrides.ts):
+    // cho ẩn hay dời thì phần chỉnh bị bỏ qua mà người sửa tưởng đã lưu.
     const shown = columns.flatMap((name) => {
       const field = byName(name);
-      return field ? [row(field, false, columns.length > 1, true)] : [];
+      const own = IDENTIFIER_NAME.test(name);
+      return field ? [row(field, false, own && columns.length > 1, own)] : [];
     });
     const rest = fields.filter((field) => !columns.includes(String(field.name)));
     return [

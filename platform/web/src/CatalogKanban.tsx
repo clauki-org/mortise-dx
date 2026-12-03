@@ -13,7 +13,8 @@ import { Link } from "react-router";
 import { useClient, useQuery } from "urql";
 import { useBlock } from "./blockContext";
 import { CellValue, linkText } from "./CatalogRows";
-import { type CatalogNode, type Field, fieldOf, keyOf, pageSize, type Row } from "./catalog";
+import { type CatalogNode, type Field, fieldOf, fieldValue, keyOf, pageSize, type Row } from "./catalog";
+import { emptyListTitle } from "./catalogEmpty";
 import type { ListState } from "./catalogQuery";
 import {
   type BoardColumn,
@@ -153,7 +154,7 @@ function BoardEmpty({ state, label, onClear }: Pick<Props, "state" | "label" | "
           }
         />
       ) : (
-        <Empty title="Chưa có dòng nào." hint={`${label} chưa có dữ liệu mà tài khoản này được xem.`} />
+        <Empty title={emptyListTitle(label)} />
       )}
     </Paper>
   );
@@ -271,7 +272,7 @@ function BoardCard({ row, column, lane, onDrag, onMove }: CardProps) {
                 {field.label}:
               </Text>
               <Text component="dd" size="sm" m={0}>
-                <CellValue field={field} value={row[field.name]} />
+                <CellValue field={field} value={fieldValue(row, field.name)} />
               </Text>
             </Group>
           ))}

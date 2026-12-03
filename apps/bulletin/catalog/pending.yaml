@@ -20,7 +20,7 @@ fields:
       - { value: handbook, label: Sổ tay, tone: neutral }
   - { name: event_on, label: Ngày diễn ra, type: date }
   - { name: expires_on, label: Hết hạn, type: date }
-  - { name: author_name, label: Người đăng }
+  - { name: author_name, label: Người đăng, person: true }
   - { name: created_at, label: Ngày đăng, type: datetime }
   - { name: body, label: Nội dung }
 list:

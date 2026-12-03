@@ -55,7 +55,7 @@ riêng và kiểm giấy phép như [ADR 0002](adr/0002-core-components.md). Ph�
 | Phòng đọc ảo chống sửa xóa | Quản trị đơn vị đọc dòng gốc đã lưu trữ qua `/v1/lake`, chỉ đọc, kèm kiểm băm ([ADR 0095](adr/0095-lakehouse-aggregates-and-cold-reader.md)) | Xem tài liệu lưu trữ trên trình duyệt mà không tải về, có dấu người xem và nhật ký lượt xem. Kho lạnh không cho xóa, ghi đè trong hạn giữ |
 | Cổng đối soát sổ cái bất biến | Nhật ký nối chuỗi băm, hồ sơ niêm phong bằng băm, tệp kho lạnh kiểm băm; quản trị đơn vị tự kiểm trên giao diện ([ADR 0089](adr/0089-audit-log-screen-and-verification.md)) | Ghi băm định kỳ của chuỗi nhật ký ra sổ cái tách khỏi CSDL. Trang cho bên ngoài nhập mã hồ sơ hay tệp để đối chiếu băm |
 | Nguồn dữ liệu theo cột | Cây nguồn từ view tính số tới bảng gốc, đọc từ catalog của PostgreSQL ([ADR 0081](adr/0081-data-lineage-from-catalog.md)) | Nguồn theo từng cột, qua hàm SQL, và nguồn trước khi vào bảng của gói (biểu mẫu, bộ nạp) |
-| Bản sao số | Mỗi thiết bị là một thực thể NGSI-LD giữ số đo mới nhất; màn hình "Thiết bị", trang phòng hiện số đo cảm biến ([ADR 0105](adr/0105-devices-screen.md)) | Thực thể NGSI-LD cho phòng, trạm, tài sản, nối với thiết bị đặt trong đó. Lịch sử số đo trên giao diện |
+| Bản sao số | Mỗi thiết bị là một thực thể NGSI-LD giữ số đo mới nhất; màn hình "Số đo thiết bị", trang phòng hiện số đo cảm biến ([ADR 0105](adr/0105-devices-screen.md)) | Thực thể NGSI-LD cho phòng, trạm, tài sản, nối với thiết bị đặt trong đó. Lịch sử số đo trên giao diện |
 
 ## Không gian [I] Trí tuệ số
 

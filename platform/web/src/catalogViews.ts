@@ -8,7 +8,7 @@
 
 import { type CatalogConfig, type CatalogNode, type Field, fieldOf, firstColumn, keyOf, pageSize } from "./catalog";
 import { selectName } from "./catalogMask";
-import { type ListState, listVariables, type View } from "./catalogQuery";
+import { type ListState, listVariables, selection, type View } from "./catalogQuery";
 import type { Tone } from "./tones";
 
 export type { View };
@@ -125,12 +125,9 @@ export function boardQuery(config: CatalogNode, kanban: KanbanConfig, columns: B
   const source = config.source;
   const parameters = columns.map((column) => `$${column.alias}: ${source}_bool_exp!`).join(", ");
   // Thẻ Kanban hiện bản đã che của trường dữ liệu cá nhân cho mọi người xem (ADR 0094).
-  const selection = boardSelection(config, kanban)
-    .map((name) => selectName(config, name))
-    .join(" ");
+  const chosen = selection(boardSelection(config, kanban).map((name) => selectName(config, name)));
   const parts = columns.map(
-    (column) =>
-      `${column.alias}: ${source}(where: $${column.alias}, order_by: $order_by, limit: $limit) { ${selection} }`,
+    (column) => `${column.alias}: ${source}(where: $${column.alias}, order_by: $order_by, limit: $limit) { ${chosen} }`,
   );
   return `query(${parameters}, $order_by: [${source}_order_by!], $limit: Int!) { ${parts.join(" ")} }`;
 }

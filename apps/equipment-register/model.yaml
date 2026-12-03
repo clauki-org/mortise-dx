@@ -9,8 +9,8 @@
 id: equipment-register
 name: Sổ thiết bị
 icon: box
-description: Phòng, thiết bị trong phòng, phiếu báo hỏng và lần sửa chữa; gói mẫu sinh từ mô hình dữ liệu khai báo.
-model_version: 2
+description: Phòng, thiết bị trong phòng, phiếu báo hỏng và các lần sửa chữa.
+model_version: 3
 entities:
   - id: phong
     label: Phòng

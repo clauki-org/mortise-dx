@@ -18,11 +18,19 @@ import { type FormConfig, formProblems } from "./formConfig";
 import { TONES, type Tone } from "./tones";
 
 export type Field = {
-  /** Tên cột, hoặc <quan hệ>.<cột> để đọc qua quan hệ một-một; loại sau chỉ hiện ở màn hình chi tiết */
+  /**
+   * Tên cột, hoặc <quan hệ>.<cột> để đọc qua quan hệ một-một. Loại sau hiện ở màn hình chi tiết và ở cột của danh sách
+   * (không phải cột đầu), không dùng để tìm, lọc hay xếp.
+   */
   name: string;
   label: string;
   type?: "text" | "number" | "date" | "datetime";
   choices?: Choice[];
+  /**
+   * Giá trị là tên đăng nhập của một người (gói ghi từ token): hiện họ tên trong danh bạ đơn vị, không có thì tên đăng
+   * nhập. Tìm, lọc, xuất tệp vẫn theo giá trị đã lưu.
+   */
+  person?: boolean;
   /** Cột dữ liệu cá nhân (ADR 0094): computed field đã che, và vai trò được đọc bản gốc; cách đọc ở catalogMask.ts */
   masked?: { field: string; roles: string[] };
 };
@@ -159,8 +167,14 @@ function nodeProblems(config: CatalogNode): string[] {
     for (const role of field.masked.roles.filter((role) => !MASK_ROLE.test(role)))
       problems.push(`masked.roles của "${field.name}" có vai trò "${role}" không hợp lệ`);
   }
+  const [first, ...rest] = config.list.columns;
+  for (const name of rest.filter((name) => !IDENTIFIER.test(name))) {
+    if (!names.includes(name)) problems.push(`list.columns dùng trường "${name}" chưa khai trong fields`);
+  }
+  // Cột sau cột đầu được đọc qua quan hệ (catalogQuery.ts gom thành `quan_hệ { cột }`); cột đầu là liên kết tới chi
+  // tiết, thứ tự mặc định và tiêu đề, đều cần cột của chính bảng.
   const used: [string, string[]][] = [
-    ["list.columns", config.list.columns],
+    ["list.columns", [first ?? "", ...rest.filter((name) => IDENTIFIER.test(name))]],
     ["list.search", config.list.search ?? []],
     ["list.filters", config.list.filters ?? []],
     ["list.sort", config.list.sort ? [config.list.sort.field] : []],
@@ -171,8 +185,7 @@ function nodeProblems(config: CatalogNode): string[] {
   for (const [where, list] of used) {
     for (const name of list) {
       if (!names.includes(name)) problems.push(`${where} dùng trường "${name}" chưa khai trong fields`);
-      // Danh sách đọc một bảng và Hasura lọc, xếp theo cột của chính bảng; tên có dấu chấm ghép vào câu truy vấn
-      // danh sách sẽ làm hỏng cả câu.
+      // Hasura lọc, xếp theo cột của chính bảng; tìm hay xếp theo trường qua quan hệ thì câu truy vấn bị từ chối.
       else if (!IDENTIFIER.test(name)) problems.push(`${where} chỉ nhận cột của chính bảng, không nhận "${name}"`);
     }
   }

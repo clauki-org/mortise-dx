@@ -7,7 +7,7 @@
 // đặt trang lên menu cho người Hasura trả ít nhất một dòng (useAuthorityEditor).
 
 import { Alert, Select, Stack } from "@mantine/core";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "urql";
 import { ConfirmSave, StepCard } from "./AuthoritiesParts";
 import {
@@ -16,6 +16,7 @@ import {
   AUTHORITY_PROBE,
   type AuthoritiesData,
   type AuthorityRow,
+  appText,
   type Change,
   canEditAuthorities,
   type ProbeData,
@@ -25,7 +26,7 @@ import {
   stepsOf,
   unitsOf,
 } from "./authorities";
-import { rolesOf } from "./menu";
+import { appNames, MENU_QUERY, type MenuData, rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
@@ -51,6 +52,9 @@ function Board({ rows }: { rows: AuthorityRow[] }) {
   const unit = units.find((candidate) => candidate.tenant === tenant);
   const steps = tenant ? stepsOf(rows, tenant) : [];
   const stepTitle = (row: AuthorityRow) => row.title ?? row.step;
+  // Tên ứng dụng lấy từ menu; đọc lỗi thì khung bước hiện mã gói, bảng vẫn sửa được.
+  const [menu] = useQuery<MenuData>({ query: MENU_QUERY });
+  const names = useMemo(() => appNames(menu.data?.platform_menu_items ?? []), [menu.data]);
 
   const close = () => {
     setChange(null);
@@ -100,7 +104,7 @@ function Board({ rows }: { rows: AuthorityRow[] }) {
         </Alert>
       )}
       {steps.map((step) => (
-        <StepCard key={step.key} step={step} busy={fetching} onChange={setChange} />
+        <StepCard key={step.key} step={step} app={appText(step.app, names)} busy={fetching} onChange={setChange} />
       ))}
       <ConfirmSave
         change={change}

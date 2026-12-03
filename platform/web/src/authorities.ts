@@ -105,10 +105,18 @@ export function roleLabel(role: string, scope: AuthorityRow["scope"]): string {
   return scope === "parent" ? `${label} của đơn vị cha` : label;
 }
 
-/** Dòng áp cho hồ sơ nào, theo luật chọn dòng của workflow-api (ADR 0028). */
+/**
+ * Dòng áp cho hồ sơ nào, theo luật chọn dòng của workflow-api (ADR 0028). Biến đem so là tên kỹ thuật trong quy trình
+ * và gói không khai nhãn cho nó, nên câu chỉ nói ngưỡng; tên bước ở đầu khung đã cho biết hồ sơ loại gì.
+ */
 export function ruleText(row: AuthorityRow): string {
   if (row.above === null) return "Hồ sơ không vượt ngưỡng nào";
-  return `Hồ sơ có ${row.variable} lớn hơn ${formatNumber(Number(row.above))}, hay thiếu ${row.variable}`;
+  return `Hồ sơ vượt ngưỡng ${formatNumber(Number(row.above))}, hay chưa có số để so`;
+}
+
+/** Bước này thuộc ứng dụng nào; quy trình mẫu của nền tảng (gói "core") không thuộc ứng dụng nào. */
+export function appText(app: string, names: Map<string, string>): string {
+  return app === "core" ? "Quy trình mẫu của nền tảng" : `Ứng dụng ${names.get(app) ?? app}`;
 }
 
 /** Dòng đang đúng mặc định gói khai; null khi bộ cài chưa ghi mặc định (dòng nạp trước ADR 0086, chưa cài lại gói). */

@@ -184,10 +184,14 @@
       "required": ["name", "label"],
       "properties": {
         "name": {
-          "description": "Tên cột trong bảng, hoặc <quan hệ>.<cột> để đọc một cột qua quan hệ một-một mà Hasura khai cho bảng. Trường qua quan hệ chỉ hiện ở màn hình chi tiết và làm nguồn biến của nút; danh sách, ô tìm, ô lọc, thứ tự và tiêu đề chỉ nhận cột của chính bảng.",
+          "description": "Tên cột trong bảng, hoặc <quan hệ>.<cột> để đọc một cột qua quan hệ một-một mà Hasura khai cho bảng, ví dụ tên của mặt hàng mà dòng chỉ lưu mã. Trường qua quan hệ hiện ở màn hình chi tiết, ở cột của danh sách trừ cột đầu, và làm nguồn biến của nút; cột đầu, ô tìm, ô lọc, thứ tự và tiêu đề chỉ nhận cột của chính bảng.",
           "$ref": "#/$defs/field_path"
         },
         "label": { "description": "Tên hiển thị của trường", "$ref": "#/$defs/text" },
+        "person": {
+          "description": "Giá trị là tên đăng nhập của một người, như cột gói ghi từ x-hasura-user-name. Danh sách và màn hình chi tiết hiện họ tên trong danh bạ người dùng của đơn vị (core.users), không có thì tên đăng nhập; tìm, lọc, xếp và tệp xuất vẫn theo giá trị đã lưu.",
+          "type": "boolean"
+        },
         "masked": {
           "description": "Trường là cột dữ liệu cá nhân khai ở personal_data của app.yaml (ADR 0094). Danh mục đọc bản đã che qua computed field `field` bằng vai trò mặc định; người có một vai trò trong `roles` thì đọc thêm bản gốc bằng vai trò đó, chỉ cho các dòng đang hiện. Trường như vậy không dùng để tìm, lọc, làm tiêu đề hay biến của nút. `make check-fast` đối chiếu với app.yaml.",
           "type": "object",
@@ -229,8 +233,10 @@
       "required": ["columns"],
       "properties": {
         "columns": {
-          "description": "Cột của bảng, theo thứ tự hiển thị. Bấm tiêu đề cột để sắp xếp theo cột đó.",
-          "$ref": "#/$defs/names",
+          "description": "Cột của bảng, theo thứ tự hiển thị, tên trường đã khai trong fields. Cột đầu là cột của chính bảng; cột sau nhận cả trường <quan hệ>.<cột>. Bấm tiêu đề cột của chính bảng để sắp xếp theo cột đó.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/field_path" },
           "minItems": 1
         },
         "search": {

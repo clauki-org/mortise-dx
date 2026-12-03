@@ -31,16 +31,22 @@ type Where = Record<string, unknown>;
 
 export const emptyState: ListState = { search: "", filters: {}, page: 0 };
 
-/** Câu truy vấn danh sách: các cột cần hiện, luôn kèm khóa để nối tới màn hình chi tiết. */
+/**
+ * Câu truy vấn danh sách: các cột cần hiện, luôn kèm khóa để nối tới màn hình chi tiết. Cột qua quan hệ (ví dụ tên
+ * mặt hàng của một dòng hàng chỉ lưu mã) gom thành `quan_hệ { cột }`.
+ */
 export function rowsQuery(config: CatalogNode, names: string[]): string {
   const source = config.source;
   // Trường dữ liệu cá nhân đọc bản đã che dưới tên trường (ADR 0094).
-  const selection = [...new Set([keyOf(config), ...names])].map((name) => selectName(config, name)).join(" ");
+  const chosen = selection([...new Set([keyOf(config), ...names])].map((name) => selectName(config, name)));
   return (
     `query($where: ${source}_bool_exp!, $order_by: [${source}_order_by!], $limit: Int!, $offset: Int!) ` +
-    `{ rows: ${source}(where: $where, order_by: $order_by, limit: $limit, offset: $offset) { ${selection} } }`
+    `{ rows: ${source}(where: $where, order_by: $order_by, limit: $limit, offset: $offset) { ${chosen} } }`
   );
 }
+
+/** Cột xếp được: cột của chính bảng; xếp theo cột qua quan hệ cần order_by lồng mà danh mục không dựng. */
+export const sortable = (name: string) => !name.includes(".");
 
 /**
  * Một câu truy vấn đọc mọi chặng trên đường dẫn, mỗi chặng một bí danh (s0, s1, ...): dòng đang xem với mọi trường,
@@ -92,7 +98,9 @@ const escapeLike = (text: string) => text.replace(/[\\%_]/g, (char) => `\\${char
 
 /** Thứ tự đang áp: của người dùng nếu trỏ tới một cột đang hiện, không thì theo cấu hình, không thì cột đầu. */
 export function sortOf(config: CatalogNode, state: ListState): Required<Sort> {
-  const chosen = state.sort && config.list.columns.includes(state.sort.field) ? state.sort : config.list.sort;
+  // Thứ tự đọc từ thanh địa chỉ: người sửa tay sang cột qua quan hệ thì bỏ, không để Hasura từ chối cả danh sách.
+  const fromUser = state.sort && config.list.columns.includes(state.sort.field) && sortable(state.sort.field);
+  const chosen = fromUser ? state.sort : config.list.sort;
   return { field: chosen?.field ?? firstColumn(config), direction: chosen?.direction ?? "asc" };
 }
 
