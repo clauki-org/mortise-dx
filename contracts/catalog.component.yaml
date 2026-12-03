@@ -25,7 +25,8 @@ capabilities:
     tenant xem được; không tìm, lọc, sắp hay xuất theo cột này, Kanban và Lịch không có nó.
   - Danh sách ngoài cùng có công tắc Bảng/Thẻ (mặc định Bảng, ADR 0050). Ở dạng thẻ mỗi dòng một thẻ, giá trị cột đầu là
     liên kết tới màn hình chi tiết như ở bảng, các cột sau là cặp nhãn, giá trị; ô "Sắp theo" chọn cột và chiều. Tìm,
-    lọc, phân trang như dạng bảng; dạng thẻ nằm trên đường dẫn. Bảng đối tượng con luôn ở dạng bảng.
+    lọc, phân trang như dạng bảng; dạng thẻ nằm trên đường dẫn. Trên màn hình hẹp (điện thoại), dạng bảng của danh
+    mục và bảng đối tượng con vẽ thành thẻ với đủ cột, nút "Bảng" ẩn khỏi công tắc kiểu xem.
   - Kiểu Kanban (mục kanban, ADR 0066) có một cột cho mỗi lựa chọn của kanban.field, theo thứ tự choices, cột có tone
     mang nhãn màu; dòng có giá trị trống hay ngoài choices vào cột "Chưa xếp cột", cột này chỉ hiện khi có dòng. Mỗi cột đọc
     riêng tối đa list.page_size thẻ theo cùng tìm, lọc, thứ tự; còn thẻ thì cột báo. Khai kanban.move thì người có vai
