@@ -160,7 +160,7 @@ export function AppsPage() {
   const header = (
     <PageHeader
       title="Ứng dụng"
-      description="Bật, tắt từng ứng dụng cho mọi đơn vị. Tắt ứng dụng thì menu, trang chủ và khối của ứng dụng ẩn đi ở mọi đơn vị; dữ liệu giữ nguyên, bật lại thì hiện như cũ."
+      description="Bật, tắt từng ứng dụng cho đơn vị gốc và mọi đơn vị trực thuộc. Tắt ứng dụng thì menu, trang chủ và khối của ứng dụng ẩn đi ở mọi đơn vị trực thuộc; dữ liệu giữ nguyên, bật lại thì hiện như cũ."
       action={root ? <ConfigTransfer tenant={root} /> : undefined}
     />
   );
@@ -172,7 +172,7 @@ export function AppsPage() {
       <>
         {header}
         <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho mọi đơn vị.
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho đơn vị gốc và mọi đơn vị trực thuộc.
         </Alert>
       </>
     );

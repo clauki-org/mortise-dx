@@ -103,7 +103,7 @@ export function OutcomeView({ outcome }: { outcome: Outcome }) {
         </Alert>
       ) : (
         <Alert color="green" title={`Đã ghi ${written} dòng`} role="status">
-          Thay đổi có hiệu lực ngay cho mọi đơn vị.
+          Thay đổi có hiệu lực ngay cho đơn vị gốc và mọi đơn vị trực thuộc.
         </Alert>
       )}
       <Entries title="Đã ghi" entries={outcome.written} />

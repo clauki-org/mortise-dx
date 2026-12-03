@@ -76,7 +76,7 @@ function DesignerBody({ entry, saved }: { entry: MenuItem; saved: ItemOverride[]
     <Stack>
       <PageHeader
         title={`Thiết kế biểu mẫu: ${entry.label}`}
-        description="Kéo trường vào biểu mẫu, chia phần, đặt hai trường chung một dòng. Thay đổi áp cho mọi đơn vị sau khi lưu."
+        description="Kéo trường vào biểu mẫu, chia phần, đặt hai trường chung một dòng. Thay đổi áp cho đơn vị gốc và mọi đơn vị trực thuộc sau khi lưu."
       />
       <Anchor component={Link} to={itemPath(entry)}>
         Quay lại biểu mẫu
