@@ -8,6 +8,15 @@
  * main.tsx nạp tệp này sau CSS của Mantine: bộ chọn cùng độ ưu tiên thì quy tắc nạp sau thắng.
  */
 
+/*
+ * Thanh cuộn mảnh trên mọi vùng cuộn của trình duyệt (trang, bảng, khung chữ). Thanh cuộn mặc định rộng khoảng 15px,
+ * nặng mắt hơn nội dung và lấy chỗ của bảng hẹp; bản mảnh vẫn kéo được. Thanh cuộn của ScrollArea do theme.ts đặt.
+ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mantine-color-gray-4) transparent;
+}
+
 /* Nền xám nhạt chỉ cho trang; thẻ, khung, hộp thoại vẫn trắng vì chúng tô bằng --mantine-color-body. */
 body {
   background-color: var(--mortise-page-background, var(--mantine-color-body));

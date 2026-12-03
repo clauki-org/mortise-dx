@@ -11,19 +11,11 @@ import { AppShell, Box, Burger, Container, Group, ScrollArea, Text, useMatches }
 import { useDisclosure } from "@mantine/hooks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router";
-import { useQuery } from "urql";
 import { AccountActions, AccountMenu } from "./AccountMenu";
 import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
 import { useAuthorityEditor } from "./AuthoritiesPage";
-import {
-  APP_DESCRIPTIONS_QUERY,
-  type AppDescriptionsData,
-  appEntries,
-  appFromPath,
-  shownApp,
-  sidebarGroups,
-} from "./appNav";
+import { appEntries, appFromPath, shownApp, sidebarGroups } from "./appNav";
 import { canMonitorAssistant } from "./assistantRuns";
 import { canReadAudit } from "./audit";
 import { Brand } from "./Brand";
@@ -34,7 +26,9 @@ import { fetchChannelSettings } from "./notificationSettings";
 import { usePackageMenu } from "./PackagePage";
 import { canDraft } from "./packageDraft";
 import { SearchBox, SearchLink } from "./SearchBox";
+import { SidebarHandle } from "./SidebarHandle";
 import { useSession } from "./session";
+import { readWidth, writeWidth } from "./sidebarWidth";
 import { useSimulatorEnabled } from "./simulator";
 import { TenantInfo } from "./TenantInfo";
 import { canManageUsers } from "./users";
@@ -132,13 +126,14 @@ export function Shell() {
   const orgAdmin = admin === true;
   const authorities = useAuthorityEditor() === true;
   const simulator = useSimulatorEnabled(user.access_token);
-  const [described] = useQuery<AppDescriptionsData>({ query: APP_DESCRIPTIONS_QUERY });
-  const descriptions = useMemo(
-    () => new Map((described.data?.platform_apps_by_tenant ?? []).map((row) => [row.app, row.description ?? ""])),
-    [described.data],
-  );
-  const apps = useMemo(() => appEntries(packages.items, descriptions), [packages.items, descriptions]);
+  const apps = useMemo(() => appEntries(packages.items), [packages.items]);
   const [lastApp, setLastApp] = useState(readLastApp);
+  const [navWidth, setNavWidth] = useState(readWidth);
+  const [resizing, setResizing] = useState(false);
+  const resize = (width: number) => {
+    setNavWidth(width);
+    writeWidth(width);
+  };
   const fromPath = appFromPath(pathname);
   useEffect(() => {
     if (fromPath && fromPath !== lastApp) {
@@ -169,7 +164,10 @@ export function Shell() {
   return (
     <AppShell
       header={{ height: 56 }}
-      navbar={{ width: 260, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      navbar={{ width: navWidth, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      // Thanh bên và vùng nội dung trượt theo bề rộng mới; trong lúc kéo thì bỏ hiệu ứng, không thì mép thanh trễ sau
+      // con trỏ.
+      transitionDuration={resizing ? 0 : undefined}
       padding="md"
     >
       <AppShell.Header>
@@ -240,6 +238,7 @@ export function Shell() {
             </Text>
           )}
         </AppShell.Section>
+        <SidebarHandle width={navWidth} onChange={resize} onDragging={setResizing} />
       </AppShell.Navbar>
       {/* Nền trang của bản cài (mặc định xám nhạt, ADR 0063) để các khung nội dung (Paper, nền trắng) tách khỏi nền.
           Giới hạn bề rộng để bảng và biểu mẫu không giãn hết màn hình rộng, dòng chữ còn đọc được. */}

@@ -21,6 +21,7 @@ import {
   ModalHeader,
   NavLink,
   Paper,
+  ScrollArea,
   Table,
 } from "@mantine/core";
 import type { ColorChoice, ThemeTokens } from "./branding";
@@ -168,6 +169,9 @@ export function createAppTheme(tokens: ThemeTokens) {
       // của trang. Tên hộp đã có từ tiêu đề (aria-labelledby) nên đầu hộp chỉ cần là khối thường: role="none" bỏ vai
       // trò vùng, giữ nguyên thẻ và kiểu của Mantine (đầu hộp không nhận prop component).
       ModalHeader: ModalHeader.extend({ defaultProps: { role: "none" } }),
+      // Thanh cuộn mảnh như thanh cuộn của trình duyệt (theme.css): mặc định 12px của Mantine chiếm chỗ của thanh bên
+      // hẹp và nặng mắt hơn nội dung.
+      ScrollArea: ScrollArea.extend({ defaultProps: { scrollbarSize: 6 } }),
       ...secondaryComponents(secondaryColor),
     },
   });

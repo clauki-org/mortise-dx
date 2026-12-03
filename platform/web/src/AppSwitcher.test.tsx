@@ -13,8 +13,8 @@ import { AppSwitcher } from "./AppSwitcher";
 import type { AppEntry } from "./appNav";
 
 const apps: AppEntry[] = [
-  { app: "kho", name: "Kho", description: "Kho và phiếu", to: "/apps/kho/stores", icon: "list" },
-  { app: "xa", name: "Cơ sở", description: null, to: "/apps/xa/overview", icon: null },
+  { app: "kho", name: "Kho", to: "/apps/kho/stores", icon: "list" },
+  { app: "xa", name: "Cơ sở", to: "/apps/xa/overview", icon: null },
 ];
 
 const html = (current: string | null, list = apps) =>

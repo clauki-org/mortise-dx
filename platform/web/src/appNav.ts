@@ -8,13 +8,8 @@
 
 import { itemPath, type MenuGroup, type MenuIcon, type MenuItem, type MenuLink, menuIcon, packageGroups } from "./menu";
 
-// Mô tả ngắn của gói (`description` trong app.yaml) cho ô chuyển app. Truy vấn riêng với menu: view lỗi hay chưa cấp
-// quyền thì ô chuyển app chỉ hiện tên, menu vẫn chạy. Danh sách app vẫn dựng từ menu, vì menu đã lọc vai trò và gói tắt.
-export const APP_DESCRIPTIONS_QUERY = "query { platform_apps_by_tenant { app description } }";
-export type AppDescriptionsData = { platform_apps_by_tenant: { app: string; description: string | null }[] };
-
 /** Một app trên ô chuyển app: mở app là mở mục đầu tiên trên menu của nó. */
-export type AppEntry = { app: string; name: string; description: string | null; to: string; icon: MenuIcon | null };
+export type AppEntry = { app: string; name: string; to: string; icon: MenuIcon | null };
 
 // Loại thành phần thành nhóm trên thanh bên, theo thứ tự hiện. Trang tổng quan đứng đầu vì là lối vào của app; loại
 // không có ở đây (biểu mẫu còn trên menu, bảng việc, luật) vào nhóm cuối để không mục nào biến mất khỏi menu.
@@ -69,17 +64,16 @@ export function kindPositions(components: string[], index: number): number[] {
 }
 
 /**
- * App trên ô chuyển app: gói có ít nhất một mục lên menu, theo thứ tự của menu (nhóm mẫu của lõi đứng cuối). Mô tả
- * đọc riêng (`descriptions`); thiếu thì chỉ có tên. Mở app là mở mục đầu tiên theo thứ tự trên thanh bên.
+ * App trên ô chuyển app: gói có ít nhất một mục lên menu, theo thứ tự của menu (nhóm mẫu của lõi đứng cuối). Mở app là
+ * mở mục đầu tiên theo thứ tự trên thanh bên.
  */
-export function appEntries(items: MenuItem[], descriptions: Map<string, string>): AppEntry[] {
+export function appEntries(items: MenuItem[]): AppEntry[] {
   const groups = packageGroups(items);
   const ordered = [...groups.filter((g) => !g.collapsible), ...groups.filter((g) => g.collapsible)];
   return ordered.flatMap((group) => {
     const first = kindGroups(items, group.id)[0]?.links[0];
     if (!first) return [];
-    const description = descriptions.get(group.id) || null;
-    return [{ app: group.id, name: group.label, description, to: first.to, icon: first.icon }];
+    return [{ app: group.id, name: group.label, to: first.to, icon: first.icon }];
   });
 }
 

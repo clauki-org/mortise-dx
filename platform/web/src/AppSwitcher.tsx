@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Ô chuyển app ở đầu thanh bên (ADR 0078): một nút mở, đóng danh sách các app đang bật (tên, mô tả một dòng, biểu tượng
-// của mục đầu), app đang hiện được đánh dấu. Mỗi app là một liên kết tới mục đầu của nó, nên app hiện tại luôn suy từ
-// đường dẫn. Danh sách nằm ngay trong thanh bên chứ không trong lớp nổi: trên điện thoại nó nằm trong menu gập, Tab
-// đi theo đúng thứ tự trên màn hình. Không có chữ của lĩnh vực nào: tên và mô tả đọc từ bảng (appNav.ts).
+// Ô chuyển app ở đầu thanh bên (ADR 0078): một nút mở, đóng danh sách các app đang bật (tên và biểu tượng của mục đầu),
+// app đang hiện được đánh dấu. Không có mô tả: mô tả cắt còn một dòng ở bề ngang thanh bên đứt giữa câu, đọc không ra ý
+// mà làm danh sách rối; mô tả đủ có ở Trang chủ và trang "Ứng dụng". Mỗi app là một liên kết tới mục đầu của nó, nên
+// app hiện tại luôn suy từ đường dẫn. Danh sách nằm ngay trong thanh bên chứ không trong lớp nổi: trên điện thoại nó
+// nằm trong menu gập, Tab đi theo đúng thứ tự trên màn hình. Không có chữ của lĩnh vực nào: tên đọc từ bảng (appNav.ts).
 
 import { Box, NavLink, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -74,24 +75,10 @@ export function AppSwitcher({ apps, current }: Props) {
                 component={Link}
                 to={entry.to}
                 label={entry.name}
-                description={entry.description ? <span title={entry.description}>{entry.description}</span> : undefined}
                 leftSection={<MenuIconShape icon={entry.icon} />}
                 active={entry.app === current}
                 aria-current={entry.app === current ? "true" : undefined}
                 onClick={done}
-                // Màu mờ mặc định của mô tả dưới chuẩn tương phản AA trên nền trắng; gray.7 như tên nhóm của menu. Mô tả
-                // một dòng, cắt bằng dấu ba chấm: mô tả đủ của gói dài năm, sáu dòng ở bề ngang thanh bên, danh sách dài
-                // hơn màn hình và phải cuộn lâu mới tới gói cần chọn; mô tả đủ có ở Trang chủ, trang "Ứng dụng" và
-                // trong `title`.
-                styles={{
-                  body: { minWidth: 0 },
-                  description: {
-                    color: "var(--mantine-color-gray-7)",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  },
-                }}
               />
             </li>
           ))}
