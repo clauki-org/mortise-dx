@@ -598,6 +598,28 @@ hành bật tay trên trang quản trị Keycloak. `GET /v1/setup` chỉ trả `
 | `422` | Thân sai định dạng hay có khóa lạ |
 | `429` | Tạm khóa vì sai nhiều lần (cứ 10 lần sai khóa 1, 2, 4... phút, trần 30 phút; báo số phút còn, kể cả mã đúng cũng chờ); quá 30 lần mỗi phút từ một địa chỉ (cổng) |
 
+## Tài khoản demo: `/v1/demo-accounts`
+
+Chỉ bản cài đặt `MORTISE_DEMO_PIN` (4 chữ số) trong `.env` mở danh sách này; không cần token, khung "Tài khoản demo"
+của trang đăng nhập gọi nó ([ADR 0113](adr/0113-demo-account-list-behind-pin.md)). `GET` trả `{"enabled": true}` hay
+`false`, kể cả khi tắt. `POST` với mã đúng trả `password` (mật khẩu chung của tài khoản demo) và `accounts`: tên đăng
+nhập, đơn vị (`unit`), đơn vị gốc hay không (`root`), vai trò cao nhất (`role`), có phải nhập OTP (`otp`). Phản hồi
+không được lưu đệm. Cổng giới hạn lần nhập mã (`POST`) 20 lần mỗi phút theo địa chỉ.
+
+```bash
+curl -sS http://localhost:9080/v1/demo-accounts
+curl -sS -X POST http://localhost:9080/v1/demo-accounts -H 'Content-Type: application/json' -d "{\"pin\":\"$PIN\"}"
+```
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` | Mã đúng |
+| `403` | Mã sai (báo số lần còn trước khi tạm khóa) |
+| `404` | Bản cài không đặt mã PIN |
+| `422` | Thân sai định dạng: mã không đúng 4 chữ số (không tốn lượt) |
+| `429` | Tạm khóa vì sai nhiều lần (cứ 5 lần sai khóa 1, 2, 4... phút, trần 30 phút, chung cho cả bản cài; kể cả mã đúng cũng chờ); quá 20 lần mỗi phút từ một địa chỉ (cổng) |
+| `502` / `503` | Không đọc được Keycloak hay CSDL |
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước

@@ -20,6 +20,7 @@ REALM = "mortise"
 WEB_CLIENT = "mortise-web"
 OTP_ROLE = "otp_required"
 PAGE = 200
+DEMO_EMAIL = "@demo.invalid"
 # Vai trò realm có sẵn của Keycloak, không mang nghĩa gì trong Mortise DX; không đưa vào danh bạ.
 _BUILTIN = ("default-roles-", "offline_access", "uma_authorization")
 
@@ -137,6 +138,15 @@ def logout(sub: str) -> None:
     """Đóng mọi phiên của tài khoản: khóa hay đặt lại mật khẩu mà phiên cũ còn mở thì người đó vẫn làm việc
     tiếp."""
     _call("POST", f"{_BASE}/users/{sub}/logout")
+
+
+def demo_subs() -> set[str]:
+    """sub của tài khoản demo do `make seed` tạo: seed đặt email <tên>@demo.invalid, trang "Người dùng" không
+    nhận tên miền .invalid (user_rules.check_new_user). `email` không kèm exact là tìm theo một phần email."""
+    users = _call(
+        "GET", f"{_BASE}/users", params={"email": DEMO_EMAIL, "briefRepresentation": "true", "max": "1000"}
+    )
+    return {u["id"] for u in users if (u.get("email") or "").endswith(DEMO_EMAIL)}
 
 
 def tenant_groups() -> list[tuple[str, str]]:

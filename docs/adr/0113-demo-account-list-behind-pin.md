@@ -1,0 +1,49 @@
+<!--
+SPDX-FileCopyrightText: 2026 Mortise DX contributors
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# 0113. Danh sách tài khoản demo trên trang đăng nhập, mở bằng mã PIN
+
+- Trạng thái: Chấp nhận
+- Ngày: 2026-12-03
+- Bổ sung: [ADR 0076](0076-branded-vietnamese-login-page.md), [ADR 0109](0109-first-run-setup.md)
+
+## Bối cảnh
+
+Bản demo có khoảng mười lăm tài khoản ở nhiều đơn vị và vai trò. Người xem demo phải nhớ tên đăng nhập và hỏi mật
+khẩu; đổi vai trò giữa chừng (cán bộ lập, người duyệt duyệt, quản trị chỉnh) mất thời gian gõ lại.
+
+Đã xét một trang "đăng nhập giả": chọn vai trò rồi vào thẳng, không qua Keycloak. Cách đó bỏ qua đúng phần cần cho
+xem (đăng nhập một lần, OTP cho người duyệt) và thêm một lối vào không kiểm mật khẩu trong lõi; quên tắt là bản cài
+thật có lỗ hổng. Hiện sẵn danh sách và mật khẩu trên trang thì ai mở địa chỉ demo cũng vào được tài khoản quản trị.
+
+## Quyết định
+
+- Trang đăng nhập có khung "Tài khoản demo" khi `.env` đặt `MORTISE_DEMO_PIN` (đúng 4 chữ số). Không đặt thì trang
+  như cũ. Theme của Keycloak chèn khung bằng một tệp JS (`scripts` của `theme.properties`), không đổi mẫu trang (ftl)
+  hay id ô nhập.
+- Mở khung, nhập mã PIN; workflow-api kiểm mã (`POST /v1/demo-accounts`) và chỉ khi đúng mới trả danh sách theo đơn
+  vị, vai trò cao nhất, nhãn "Cần mã OTP", cùng mật khẩu chung `DEMO_USER_PASSWORD`. Bấm một tài khoản thì khung điền
+  tên, mật khẩu và gửi biểu mẫu của Keycloak; OTP và mọi bước sau vẫn do Keycloak hỏi.
+- Tài khoản demo là tài khoản `make seed` tạo, nhận ra bằng email `@demo.invalid`; trang "Người dùng" không nhận email
+  có đuôi `.invalid` nữa, nên tài khoản tạo trên giao diện không vào danh sách. Chỉ tài khoản đang bật được liệt kê.
+  Danh sách có cả tài khoản quản trị: người có mã là người được mời xem demo.
+- Mã sai được đếm chung cho cả bản cài, không theo địa chỉ: cứ 5 lần sai thì khóa tạm 1, 2, 4... phút, trần 30 phút;
+  trong lúc khóa, mã đúng cũng phải chờ. Mã đúng bỏ các lần sai chưa đủ một vòng nhưng giữ số vòng khóa đã có, nên
+  người dò không về lại khóa 1 phút mỗi khi người xem demo nhập đúng. Cổng giới hạn thêm 20 lần nhập mỗi phút cho mỗi
+  địa chỉ; sau proxy HTTPS, cổng thấy địa chỉ của proxy nên giới hạn đó tính chung mọi người. Đếm nằm trong bộ nhớ
+  của workflow-api (một tiến trình), khởi động lại là đếm lại.
+- `GET /v1/demo-accounts` chỉ trả bật hay tắt và chạy ở mọi lần mở trang đăng nhập, nên cổng giới hạn nó rộng như
+  `/v1/branding`. Phản hồi có `Cache-Control: no-store`. Mã và mật khẩu không vào log.
+
+## Hệ quả
+
+- Ở trần, mỗi 30 phút chỉ thử được 5 mã, nên dò hết 10.000 mã cần khoảng 1.000 giờ nếu workflow-api không khởi động
+  lại giữa chừng. Đó là giới hạn của mã 4 số, không phải bảo vệ cho dữ liệu thật: mã chỉ dùng cho bản demo có dữ
+  liệu hư cấu. Đổi mã sau mỗi đợt trình bày.
+- Người lạ gửi mã sai liên tục giữ được khung ở trạng thái khóa, mỗi lần tới 30 phút; người vận hành chạy
+  `docker compose restart workflow-api` để xóa khóa, còn người xem vẫn đăng nhập được bằng cách gõ tay.
+- workflow-api nhận thêm `DEMO_USER_PASSWORD`; khi không có mã PIN thì biến đó không được dùng.
+- Đổi thương hiệu, tên đơn vị trên Keycloak hay tài khoản demo không cần sửa khung: danh sách đọc từ Keycloak và danh
+  bạ `core.users` mỗi lần mở.

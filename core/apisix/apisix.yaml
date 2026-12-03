@@ -316,6 +316,32 @@ routes:
         key: remote_addr
         rejected_code: 429
 
+  # Danh sách tài khoản demo trên trang đăng nhập (ADR 0113): không token vì chưa ai đăng nhập. GET chỉ trả bật hay tắt
+  # và chạy ở mọi lần mở trang đăng nhập, nên giới hạn rộng như /v1/branding. POST đòi mã PIN; workflow-api khóa tạm
+  # chung cho cả bản cài khi sai nhiều lần, giới hạn theo địa chỉ ở đây chỉ chặn một máy gửi dồn dập.
+  - id: demo-accounts-state
+    uris: ["/v1/demo-accounts"]
+    methods: ["GET"]
+    upstream_id: workflow-api
+    plugins:
+      limit-count:
+        count: 1200
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+  - id: demo-accounts-pin
+    uris: ["/v1/demo-accounts"]
+    methods: ["POST"]
+    upstream_id: workflow-api
+    plugins:
+      limit-count:
+        count: 20
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
+
   # Đường dưới /v1 không khớp API nào trả 404 dạng JSON, không rơi xuống giao diện bên dưới (trả index.html với mã 200
   # sẽ làm lời gọi API sai đường trông như thành công).
   - id: api-unknown

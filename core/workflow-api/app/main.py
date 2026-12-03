@@ -22,6 +22,7 @@ from .brand_routes import router as brand_router
 from .case_routes import router as case_router
 from .channels import router as channel_router
 from .counts import router as count_router
+from .demo_routes import router as demo_router
 from .design_routes import router as design_router
 from .login_routes import router as login_router
 from .policy import (
@@ -123,6 +124,7 @@ app.include_router(brand_router)
 app.include_router(user_router)
 # Trang thiết lập lần đầu (ADR 0109): không cần token, cổng mở riêng các đường này.
 app.include_router(setup_router)
+app.include_router(demo_router)
 app.include_router(channel_router)
 
 

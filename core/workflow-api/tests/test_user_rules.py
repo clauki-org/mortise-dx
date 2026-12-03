@@ -93,7 +93,14 @@ def test_new_user_normalised():
 
 @pytest.mark.parametrize(
     ("username", "name", "email"),
-    [("ab", "A", None), ("có dấu", "A", None), ("ok.name", "", None), ("ok.name", "A", "không-phải-email")],
+    [
+        ("ab", "A", None),
+        ("có dấu", "A", None),
+        ("ok.name", "", None),
+        ("ok.name", "A", "không-phải-email"),
+        # Tên miền của tài khoản demo do seed tạo (ADR 0113): tài khoản tạo trên trang không vào danh sách.
+        ("ok.name", "A", "ok.name@Demo.INVALID"),
+    ],
 )
 def test_new_user_refused(username, name, email):
     with pytest.raises(Denied) as error:

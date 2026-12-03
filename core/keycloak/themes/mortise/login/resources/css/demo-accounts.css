@@ -1,0 +1,156 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Khung "Tài khoản demo" dưới ô đăng nhập (ADR 0113). js/demo-accounts.js chỉ nạp tệp này khi bản cài mở danh sách,
+ * nên bản cài thật không tải nó. Màu, bo góc dùng biến --m-* của mortise.css, theo thương hiệu của bản cài.
+ */
+.mortise-demo {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--m-line, #dee2e6);
+}
+
+.mortise-demo__toggle {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--m-line, #dee2e6);
+  border-radius: var(--m-radius, 6px);
+  background: #fff;
+  color: var(--m-accent-text, #114678);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mortise-demo__toggle::after {
+  float: right;
+  content: "+";
+}
+
+.mortise-demo__toggle[aria-expanded="true"]::after {
+  content: "\2212";
+}
+
+.mortise-demo__body {
+  padding-top: 0.875rem;
+}
+
+.mortise-demo__pin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.5rem;
+}
+
+.mortise-demo__label {
+  grid-column: 1 / -1;
+  font-weight: 500;
+}
+
+.mortise-demo__input {
+  min-width: 0;
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--m-input-border, #868e96);
+  border-radius: var(--m-radius, 6px);
+  font: inherit;
+  letter-spacing: 0.3em;
+}
+
+.mortise-demo__open {
+  padding: 0.5625rem 1rem;
+  border: 0;
+  border-radius: var(--m-radius, 6px);
+  background: var(--m-primary, #1971c2);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mortise-demo__open:hover {
+  background: var(--m-deep, #1864ab);
+}
+
+.mortise-demo__open:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.mortise-demo__input:focus-visible,
+.mortise-demo__open:focus-visible,
+.mortise-demo__toggle:focus-visible,
+.mortise-demo__account:focus-visible {
+  outline: 2px solid var(--m-focus, #1971c2);
+  outline-offset: 2px;
+}
+
+.mortise-demo__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--m-error-text, #8d1d1d);
+}
+
+.mortise-demo__error:empty {
+  display: none;
+}
+
+.mortise-demo__hint,
+.mortise-demo__empty {
+  margin: 0 0 0.75rem;
+  color: var(--m-dimmed, #495057);
+}
+
+.mortise-demo__unit + .mortise-demo__unit {
+  margin-top: 1rem;
+}
+
+.mortise-demo__unit-name {
+  margin: 0 0 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--m-dimmed, #495057);
+}
+
+.mortise-demo__accounts {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mortise-demo__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--m-line, #dee2e6);
+  border-radius: var(--m-radius, 6px);
+  background: #fff;
+  color: var(--m-text, #212529);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mortise-demo__account:hover {
+  border-color: var(--m-primary, #1971c2);
+  background: var(--m-tint, #e7f5ff);
+}
+
+.mortise-demo__name {
+  font-weight: 600;
+}
+
+.mortise-demo__role {
+  color: var(--m-dimmed, #495057);
+}
+
+.mortise-demo__otp {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  color: var(--m-accent-text, #114678);
+}

@@ -81,6 +81,10 @@ class Settings:
     push_hosts: tuple[str, ...]
     # Giây giữa hai lần đọc hàng đợi gửi; 0 là tắt luồng gửi.
     deliver_interval: float
+    # Danh sách tài khoản demo trên trang đăng nhập (ADR 0113): mã PIN 4 số mở danh sách, mật khẩu chung của
+    # tài khoản demo. Để trống mã là tắt.
+    demo_pin: str
+    demo_password: str
 
 
 def _seconds(name: str, default: str) -> float:
@@ -98,6 +102,13 @@ def _choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
     value = os.environ.get(name) or default
     if value not in allowed:
         raise RuntimeError(f"{name} phải là một trong {', '.join(allowed)}, đang là '{value}'; xem .env.")
+    return value
+
+
+def _pin(name: str) -> str:
+    value = os.environ.get(name, "")
+    if value and not (len(value) == 4 and value.isascii() and value.isdigit()):
+        raise RuntimeError(f"{name} phải là 4 chữ số hay để trống; xem .env.")
     return value
 
 
@@ -140,4 +151,6 @@ settings = Settings(
         h.strip().lower() for h in os.environ.get("PUSH_HOSTS", PUSH_HOSTS).split(",") if h.strip()
     ),
     deliver_interval=_seconds("DELIVER_INTERVAL_SECONDS", "5"),
+    demo_pin=_pin("MORTISE_DEMO_PIN"),
+    demo_password=os.environ.get("DEMO_USER_PASSWORD", ""),
 )
