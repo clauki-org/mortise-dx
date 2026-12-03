@@ -187,6 +187,22 @@ describe("arrange", () => {
     };
     expect(arrange(documents as RoutedAnswer)).toEqual({ shown: [], folded: ["documents"], noBasis: true });
   });
+  it("guard từ chối: phần dữ liệu vẫn hiện, Chi tiết mở sẵn với câu bị từ chối", () => {
+    const guard: DataAnswer = {
+      ...MODEL_REFUSED,
+      refused_by: "guard",
+      reason: "Bảng x không được phép.",
+      query: "{ x }",
+    };
+    const answer = { route: "both", routed_by: "user", data: guard, documents: NO_DOCUMENT, understood_as: null };
+    expect(arrange(answer as RoutedAnswer)).toEqual({ shown: ["data"], folded: ["documents"], noBasis: false });
+    const html = render(answer as RoutedAnswer);
+    expect(html).not.toContain(NO_BASIS);
+    expect(html).toContain("Bảng x không được phép.");
+    expect(html).toMatch(/<details[^>]* open[^>]*><summary[^>]*>Chi tiết<\/summary>/);
+    expect(html).toContain("Câu truy vấn bị từ chối");
+  });
+
   it("từ chối theo bộ luật (K1, K2, K3) vẫn hiện, vì có lý do về quyền và nút lựa chọn", () => {
     expect(arrange({ route: "data", routed_by: "intent", data: k2, documents: null, understood_as: null })).toEqual({
       shown: ["data"],

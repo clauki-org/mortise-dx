@@ -7,7 +7,7 @@
 // hình đọc lượt mới mà không đọc lại cả cuộc.
 
 import { Box, Button, Group, Loader, Paper, Stack, Text, Textarea } from "@mantine/core";
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Turn, waiting } from "./chatThread";
 import { ErrorNotice } from "./States";
 
@@ -102,7 +102,6 @@ type ComposerProps = {
  */
 export function ChatComposer({ busy, onSend, empty, children }: ComposerProps) {
   const [question, setQuestion] = useState("");
-  const hint = useId();
   const submit = () => {
     if (!question.trim() || busy) return;
     onSend(question);
@@ -136,10 +135,12 @@ export function ChatComposer({ busy, onSend, empty, children }: ComposerProps) {
         bg="var(--mortise-page-background)"
         style={{ zIndex: 2, borderTop: "1px solid var(--mantine-color-default-border)" }}
       >
-        <Group gap="xs" align="flex-end" wrap="nowrap">
+        {/* Lời gợi ý là description của ô (Mantine nối aria-describedby), đặt dưới ô; nút canh theo đầu ô. */}
+        <Group gap="xs" align="flex-start" wrap="nowrap">
           <Textarea
             aria-label="Câu hỏi"
-            aria-describedby={hint}
+            description="Enter để gửi, Shift+Enter để xuống dòng."
+            inputWrapperOrder={["label", "input", "description", "error"]}
             placeholder="Nhập câu hỏi"
             value={question}
             onChange={(event) => setQuestion(event.currentTarget.value)}
@@ -154,9 +155,6 @@ export function ChatComposer({ busy, onSend, empty, children }: ComposerProps) {
             Hỏi
           </Button>
         </Group>
-        <Text id={hint} size="xs" c="dimmed" mt={4}>
-          Enter để gửi, Shift+Enter để xuống dòng.
-        </Text>
       </Box>
     </>
   );

@@ -91,6 +91,9 @@ describe("ChatComposer", () => {
   it('ô hỏi có tên "Câu hỏi", nút "Hỏi" không bị khóa khi ô trống, cả khối dính đáy', () => {
     const html = composer(false);
     expect(html).toContain('aria-label="Câu hỏi"');
+    // Lời "Enter để gửi" là mô tả của ô hỏi cho trình đọc màn hình.
+    const described = html.match(/<textarea[^>]*aria-describedby="([^"]+)"/)?.[1];
+    expect(described && html).toContain(`id="${described}"`);
     expect(html).toMatch(/<form[^>]*style="[^"]*position:sticky[^"]*bottom:0/);
     expect(html).toMatch(/<button[^>]*type="submit"(?![^>]*disabled)[^>]*>/);
   });

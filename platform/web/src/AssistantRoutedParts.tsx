@@ -4,7 +4,7 @@
 // Nội dung bong bóng trả lời của màn hình hỏi chung (ADR 0099): phần dữ liệu (AssistantIntent.tsx) và phần văn bản
 // (Result của Assistant.tsx, có câu trích và ghi chú chữ nhận dạng), nút đổi đường, rồi mục "Chi tiết" đóng sẵn
 // (AssistantRoutedDetails.tsx). `arrange` quyết phần nào hiện: phần đã trả lời đứng trong bong bóng, phần bị từ chối
-// chỉ ghi lý do trong "Chi tiết"; mọi phần đều bị từ chối mà không có quyết định của bộ luật thì thay bằng một câu.
+// chỉ ghi lý do trong "Chi tiết"; mọi phần đều bị từ chối vì không có căn cứ thì thay bằng một câu.
 // Phần văn bản đứng cạnh số liệu thì ghi rõ đó là quy định chung, không phải số liệu của đơn vị người hỏi.
 
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
@@ -46,9 +46,11 @@ export function arrange(answer: RoutedAnswer): Arrangement {
   const refused = (part: Part) => answer[part]?.outcome === "refused";
   const answered = parts.filter((part) => !refused(part));
   if (answered.length > 0) return { shown: answered, folded: parts.filter(refused), noBasis: false };
-  // Từ chối theo bộ luật (K1, K2, K3) mang nút lựa chọn, điều hỏi được hay lý do về quyền xem: gộp thành "không tìm
-  // thấy căn cứ" là nói sai và mất nút, nên phần dữ liệu đó vẫn hiện.
-  const ruled: Part[] = answer.data?.decision ? ["data"] : [];
+  // Chỉ lời từ chối "mô hình không viết câu" mới là thiếu căn cứ. Từ chối theo bộ luật (K1, K2, K3) mang nút lựa
+  // chọn, điều hỏi được hay lý do về quyền xem; guard, Hasura hay câu mẫu bị từ chối nói về một câu đã viết. Gộp
+  // chúng thành "không tìm thấy căn cứ" là nói sai và mất nút, nên phần dữ liệu đó vẫn hiện.
+  const data = answer.data;
+  const ruled: Part[] = data && (data.decision || data.refused_by !== "model") ? ["data"] : [];
   return { shown: ruled, folded: parts.filter((part) => !ruled.includes(part)), noBasis: ruled.length === 0 };
 }
 

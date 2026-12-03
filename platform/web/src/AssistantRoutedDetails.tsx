@@ -13,9 +13,9 @@ import { DecisionFacts } from "./AssistantIntent";
 import { type DataAnswer, modelLine, queryModelLine, type RoutedAnswer } from "./assistant";
 
 /** details của trình duyệt như "Chi tiết kỹ thuật" của States.tsx: mở bằng bàn phím, không cần trạng thái riêng. */
-export function AnswerDetails({ children }: { children: ReactNode }) {
+export function AnswerDetails({ children, open = false }: { children: ReactNode; open?: boolean }) {
   return (
-    <Box component="details">
+    <Box component="details" open={open}>
       <Text component="summary" size="sm" c="blue" style={{ cursor: "pointer" }}>
         Chi tiết
       </Text>
@@ -55,8 +55,10 @@ type Props = {
 
 export function RoutedDetails({ answer, folded }: Props) {
   const data = answer.data;
+  // Câu bị guard hay Hasura từ chối thì mở sẵn, như màn hình hỏi dữ liệu: lý do từ chối trỏ tới phần tử trong câu.
+  const rejectedQuery = data?.outcome === "refused" && data.query !== "";
   return (
-    <AnswerDetails>
+    <AnswerDetails open={rejectedQuery}>
       <Text size="sm">
         Đã hỏi trong {WHERE[answer.route]}: {WHY[answer.routed_by]}.
       </Text>
