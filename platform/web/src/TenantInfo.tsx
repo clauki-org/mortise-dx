@@ -12,7 +12,8 @@ const TENANTS = "query { core_tenants { id name } }";
 
 type TenantsData = { core_tenants: { id: string; name: string }[] };
 
-function TenantName() {
+/** Tên đơn vị; `wrap` cho chỗ đủ cao (menu tài khoản trên điện thoại) để tên dài xuống dòng thay vì cắt. */
+export function TenantName({ wrap = false }: { wrap?: boolean }) {
   const [{ data, fetching, error }] = useQuery<TenantsData>({ query: TENANTS });
   if (fetching) return <Loader size="sm" aria-label="Đang tải đơn vị" />;
   if (error) {
@@ -25,7 +26,7 @@ function TenantName() {
   const tenant = data?.core_tenants[0];
   // Màu chữ mặc định chứ không phải dimmed: xám nhạt của Mantine không đạt tương phản WCAG AA trên nền trắng.
   return (
-    <Text size="sm" fw={600} truncate title={tenant?.name}>
+    <Text size="sm" fw={600} truncate={!wrap} title={tenant?.name}>
       {tenant ? tenant.name : "Tài khoản chưa được gán đơn vị"}
     </Text>
   );

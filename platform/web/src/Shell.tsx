@@ -4,14 +4,15 @@
 // Khung trang khi đã đăng nhập: thanh trên (tên hệ thống, ô tìm kiếm chung (ADR 0093), chuông thông báo, đơn vị và
 // người dùng, thêm Passkey khi đơn vị cho phép, đăng xuất), thanh bên với menu chia nhóm (MenuNav.tsx, ADR 0044) và vùng nội dung do route hiện tại vẽ, giới hạn
 // bề rộng. Thanh bên có ô chuyển app ở trên cùng rồi chỉ menu của app đang hiện, chia nhóm theo loại (ADR 0078). Dưới
-// cỡ `sm` thanh bên thu vào nút mở menu; các nút tài khoản (cài đặt thông báo, Passkey, đăng xuất) chuyển xuống cuối
-// thanh bên.
+// cỡ `sm` thanh bên thu vào nút mở menu; đơn vị, tên đăng nhập và các nút tài khoản (cài đặt thông báo, Passkey, đăng
+// xuất) gom vào menu tài khoản cạnh chuông (AccountMenu.tsx).
 
-import { AppShell, Burger, Button, Container, Group, ScrollArea, Stack, Text, useMatches } from "@mantine/core";
+import { AppShell, Box, Burger, Container, Group, ScrollArea, Text, useMatches } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { useQuery } from "urql";
+import { AccountActions, AccountMenu } from "./AccountMenu";
 import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
 import { useAuthorityEditor } from "./AuthoritiesPage";
@@ -25,16 +26,13 @@ import {
 } from "./appNav";
 import { canMonitorAssistant } from "./assistantRuns";
 import { canReadAudit } from "./audit";
-import { userManager } from "./auth";
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
 import type { MenuGroup, MenuLink } from "./menu";
 import { NotificationBell } from "./NotificationBell";
-import { fetchChannelSettings, removePushSubscription } from "./notificationSettings";
+import { fetchChannelSettings } from "./notificationSettings";
 import { usePackageMenu } from "./PackagePage";
 import { canDraft } from "./packageDraft";
-import { addPasskey, canAddPasskey } from "./passkey";
-import { unsubscribePush } from "./pushClient";
 import { SearchBox, SearchLink } from "./SearchBox";
 import { useSession } from "./session";
 import { useSimulatorEnabled } from "./simulator";
@@ -117,38 +115,6 @@ const writeLastApp = (app: string) => {
   }
 };
 
-// Đăng xuất thì hủy đăng ký đẩy của trình duyệt này (ADR 0085): người dùng sau trên cùng máy không thấy thông báo của
-// người trước. Hủy lỗi thì vẫn đăng xuất; máy chủ xóa đăng ký khi dịch vụ đẩy báo nó hết hiệu lực.
-const signOut = async (getToken: () => string | undefined) => {
-  try {
-    const endpoint = await unsubscribePush();
-    if (endpoint) await removePushSubscription(getToken(), endpoint);
-  } catch {
-    // Không chặn đăng xuất.
-  }
-  await userManager.signoutRedirect();
-};
-
-/** Thêm Passkey (khi đơn vị cho phép) và đăng xuất; Shell đặt ở thanh trên hay cuối thanh bên tùy bề rộng. */
-function AccountActions({ returnTo }: { returnTo: string }) {
-  const { user, getToken } = useSession();
-  return (
-    <>
-      <Button variant="subtle" component={Link} to="/notification-settings">
-        Cài đặt thông báo
-      </Button>
-      {canAddPasskey(user.access_token) && (
-        <Button variant="subtle" onClick={() => addPasskey(returnTo)}>
-          Thêm Passkey
-        </Button>
-      )}
-      <Button variant="subtle" onClick={() => void signOut(getToken)}>
-        Đăng xuất
-      </Button>
-    </>
-  );
-}
-
 export function Shell() {
   const { user, getToken } = useSession();
   // Báo workflow-api một lần sau khi đăng nhập để nó ghi địa chỉ email trong token: email thông báo mặc định bật cho
@@ -208,7 +174,9 @@ export function Shell() {
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap" gap="md">
-          <Group wrap="nowrap" gap="sm">
+          {/* Màn hình hẹp: tên bản cài dài co lại có dấu ba chấm, chuông và nút tài khoản bên phải luôn trong màn hình.
+              Màn hình rộng giữ cách cũ: tên bản cài đủ chữ, tên đơn vị co trước. */}
+          <Group wrap="nowrap" gap="sm" miw={narrow ? 0 : undefined}>
             <Burger
               opened={opened}
               onClick={toggle}
@@ -218,12 +186,13 @@ export function Shell() {
               aria-expanded={opened}
             />
             {/* Tên hệ thống không phải tiêu đề của trang; mỗi màn hình có tiêu đề cấp 1 của nó. */}
-            <Text fw={800} size="lg" style={{ whiteSpace: "nowrap" }}>
+            <Text fw={800} size="lg" miw={0} style={{ whiteSpace: "nowrap", display: "flex" }}>
               <Brand compact />
             </Text>
           </Group>
-          {/* Đơn vị và người dùng hiện ở mọi bề rộng: cùng máy có thể đăng nhập nhiều đơn vị, nhìn nhầm là ghi nhầm. */}
-          <Group wrap="nowrap" gap="xs" miw={0}>
+          {/* Đơn vị và người dùng xem được ở mọi bề rộng: cùng máy có thể đăng nhập nhiều đơn vị, nhìn nhầm là ghi nhầm.
+              Dưới cỡ `sm` chúng nằm đầu menu tài khoản, vì thanh trên không đủ chỗ cho cả chuông lẫn hai tên. */}
+          <Group wrap="nowrap" gap="xs" miw={0} style={narrow ? { flexShrink: 0 } : undefined}>
             <Group visibleFrom="md">
               <SearchBox />
             </Group>
@@ -232,10 +201,15 @@ export function Shell() {
             </Group>
             {/* Chuông ở mọi bề rộng: việc mới phải thấy được cả trên điện thoại (ADR 0073). */}
             <NotificationBell items={packages.items} />
-            <TenantInfo username={user.profile.preferred_username} />
-            <Group visibleFrom="sm" wrap="nowrap" gap={4}>
-              <AccountActions returnTo={`${pathname}${search}`} />
+            <Group visibleFrom="sm" wrap="nowrap" gap="xs" miw={0}>
+              <TenantInfo username={user.profile.preferred_username} />
+              <Group wrap="nowrap" gap={4}>
+                <AccountActions returnTo={`${pathname}${search}`} />
+              </Group>
             </Group>
+            <Box hiddenFrom="sm">
+              <AccountMenu returnTo={`${pathname}${search}`} />
+            </Box>
           </Group>
         </Group>
       </AppShell.Header>
@@ -265,13 +239,6 @@ export function Shell() {
               Không đọc được menu của các ứng dụng
             </Text>
           )}
-        </AppShell.Section>
-        {/* Trên điện thoại thanh trên không đủ chỗ cho hai nút; Passkey thường là vân tay hay khuôn mặt trên điện
-            thoại nên vẫn phải tới được. */}
-        <AppShell.Section hiddenFrom="sm" p="xs" style={{ borderTop: "1px solid var(--mantine-color-gray-3)" }}>
-          <Stack gap={4} align="flex-start">
-            <AccountActions returnTo={`${pathname}${search}`} />
-          </Stack>
         </AppShell.Section>
       </AppShell.Navbar>
       {/* Nền trang của bản cài (mặc định xám nhạt, ADR 0063) để các khung nội dung (Paper, nền trắng) tách khỏi nền.

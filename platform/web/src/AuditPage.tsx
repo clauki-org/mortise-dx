@@ -10,6 +10,7 @@
 import { Alert, Group, Pagination, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useMemo, useState } from "react";
 import { useQuery as useGraphql } from "urql";
+import { EntryCards } from "./AuditCards";
 import { Entries, VerifyChain } from "./AuditParts";
 import {
   AUDIT_CHOICES_QUERY,
@@ -30,6 +31,7 @@ import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { useDirectory } from "./useDirectory";
+import { useNarrow } from "./useNarrow";
 
 const NO_FILTER: AuditFilter = { table: null, actor: null, from: null, to: null };
 
@@ -100,6 +102,15 @@ function Log({ names, directory }: Names) {
   });
   const total = found.data?.core_audit_entries_aggregate.aggregate.count ?? 0;
   const rows = found.data?.core_audit_entries ?? [];
+  const narrow = useNarrow();
+  const pages = total > AUDIT_PAGE_SIZE && (
+    <Pagination
+      total={Math.ceil(total / AUDIT_PAGE_SIZE)}
+      value={page}
+      onChange={setPage}
+      aria-label="Trang của nhật ký"
+    />
+  );
   return (
     <Stack gap="md">
       <Filters
@@ -119,15 +130,14 @@ function Log({ names, directory }: Names) {
           <Text size="sm" c="gray.7">
             {formatNumber(total)} dòng, mới nhất trước
           </Text>
-          <Entries rows={rows} names={names} directory={directory} />
-          {total > AUDIT_PAGE_SIZE && (
-            <Pagination
-              total={Math.ceil(total / AUDIT_PAGE_SIZE)}
-              value={page}
-              onChange={setPage}
-              aria-label="Trang của nhật ký"
-            />
+          {/* Điện thoại: thẻ gọn, và phân trang cả ở trên để không phải cuộn qua mọi dòng mới tới trang sau. */}
+          {narrow && pages}
+          {narrow ? (
+            <EntryCards rows={rows} names={names} directory={directory} />
+          ) : (
+            <Entries rows={rows} names={names} directory={directory} />
           )}
+          {pages}
         </>
       )}
     </Stack>

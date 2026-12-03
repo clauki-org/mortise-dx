@@ -1,0 +1,53 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Kiểu của khung cuộn ngang cho bảng (TableScroll.tsx): bóng mờ ở mép còn cột chưa thấy, và trên màn hình hẹp giữ
+ * tiêu đề cột, nhãn trạng thái đủ chữ (bảng cuộn ngang thay vì ép cột hẹp lại).
+ */
+
+.frame {
+  position: relative;
+}
+
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+  z-index: 1;
+}
+
+/* Bóng ở mép phải khi còn cột bên phải, ở mép trái khi đã cuộn qua cột đầu: thấy ngay là bảng còn nữa. */
+.frame::before {
+  left: 0;
+  background: linear-gradient(to right, rgb(0 0 0 / 14%), transparent);
+}
+
+.frame::after {
+  right: 0;
+  background: linear-gradient(to left, rgb(0 0 0 / 14%), transparent);
+}
+
+.frame[data-more-left]::before,
+.frame[data-more-right]::after {
+  opacity: 1;
+}
+
+/* Nhãn trạng thái không co thành "S." hay "Đa...": bề rộng tối thiểu của ô tính theo đủ chữ của nhãn. */
+.frame td :global(.mantine-Badge-root) {
+  min-width: max-content;
+}
+
+/* Màn hình hẹp (dưới cỡ sm của Mantine): tiêu đề cột một dòng, không gãy mỗi dòng một chữ. Bảng rộng hơn thì cuộn,
+   bóng mờ và dòng gợi ý báo điều đó. Ô giá trị không đặt bề rộng tối thiểu: cột chữ dài mất chỗ, dòng cao gấp đôi. */
+@media (max-width: 47.99em) {
+  .frame th {
+    white-space: nowrap;
+  }
+}
