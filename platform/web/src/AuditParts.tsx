@@ -47,7 +47,7 @@ export function VerifyChain() {
 }
 
 /** Trường trước và sau của một dòng; bảng có dòng riêng thì chỉ có một câu giải thích. */
-function Diff({ entry, names }: { entry: AuditEntry; names: TableNames }) {
+export function Diff({ entry, names }: { entry: AuditEntry; names: TableNames }) {
   if (entry.values_hidden) {
     return (
       <Text size="sm" c="gray.7">

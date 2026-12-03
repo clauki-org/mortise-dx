@@ -7,7 +7,7 @@
 // /v1/assistant/data-queries như màn hình hỏi dữ liệu, không cần mô hình. Mọi kết quả hiện qua RoutedResult
 // (AssistantRoutedParts.tsx), mỗi câu một lượt trong khung hội thoại (ChatThread.tsx, #409). Thành phần chỉ biết cấu hình của nó, gói và mục menu (ADR 0013).
 
-import { Alert, Button, Stack } from "@mantine/core";
+import { Alert, Stack } from "@mantine/core";
 import { useState } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { RoutedResult } from "./AssistantRoutedParts";
@@ -22,7 +22,7 @@ import {
   runDataQuery,
 } from "./assistant";
 import { conversationId } from "./assistantMemory";
-import { ChatComposer, ChatThread } from "./ChatThread";
+import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useThread } from "./chatThread";
 import { PageHeader } from "./PageHeader";
 import { useSession } from "./session";
@@ -80,26 +80,20 @@ export function AssistantRouted({ config, app, item }: Props) {
       </ChatThread>
       <ChatComposer busy={thread.busy} onSend={(question) => thread.send({ question })}>
         {config.examples?.map((example) => (
-          <Button
+          <ExampleButton
             key={example}
-            variant="default"
-            size="compact-sm"
+            question={example}
             disabled={thread.busy}
-            onClick={() => thread.send({ question: example, route: "documents" })}
-          >
-            {example}
-          </Button>
+            onAsk={() => thread.send({ question: example, route: "documents" })}
+          />
         ))}
         {config.data.examples.map((example) => (
-          <Button
+          <ExampleButton
             key={example.id}
-            variant="default"
-            size="compact-sm"
+            question={example.question}
             disabled={thread.busy}
-            onClick={() => thread.send({ question: example.question, example })}
-          >
-            {example.question}
-          </Button>
+            onAsk={() => thread.send({ question: example.question, example })}
+          />
         ))}
       </ChatComposer>
       <AssistantHistory app={app} kind="data" onNewConversation={restart} />

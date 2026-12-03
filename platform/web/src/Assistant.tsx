@@ -6,12 +6,12 @@
 // dịch vụ trả về, không phải chữ của mô hình; dưới câu trả lời là mô hình đã trả lời và nơi nó chạy. Thành phần chỉ biết cấu hình của nó và gói của mục menu (ADR 0013); không có
 // chữ của một lĩnh vực nào.
 
-import { Alert, Blockquote, Button, Stack, Text, Title } from "@mantine/core";
+import { Alert, Blockquote, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { type Answer, type AssistantConfig, ask, configProblems, modelLine } from "./assistant";
 import { conversationId } from "./assistantMemory";
-import { ChatComposer, ChatThread } from "./ChatThread";
+import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useThread } from "./chatThread";
 import { PageHeader } from "./PageHeader";
 import { useSession } from "./session";
@@ -51,15 +51,12 @@ export function Assistant({ config, app }: Props) {
       </ChatThread>
       <ChatComposer busy={thread.busy} onSend={(question) => thread.send({ question })}>
         {config.examples?.map((example) => (
-          <Button
+          <ExampleButton
             key={example}
-            variant="default"
-            size="compact-sm"
+            question={example}
             disabled={thread.busy}
-            onClick={() => thread.send({ question: example })}
-          >
-            {example}
-          </Button>
+            onAsk={() => thread.send({ question: example })}
+          />
         ))}
       </ChatComposer>
       <AssistantHistory app={app} onNewConversation={restart} />

@@ -169,4 +169,12 @@ describe("ViewControls", () => {
     expect(checkedRadio(calendar)).toBe("calendar");
     expect(calendar).not.toContain("Sắp theo");
   });
+
+  it("chỉ còn một kiểu (điện thoại bỏ kiểu bảng) thì có ô Sắp theo mà không có công tắc", () => {
+    const html = render(
+      <ViewControls columns={fields} views={["cards"]} view="cards" sort={sort} onView={noop} onSort={noop} />,
+    );
+    expect(html).toContain("Sắp theo");
+    expect(html).not.toContain('aria-label="Kiểu hiển thị"');
+  });
 });

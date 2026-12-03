@@ -5,7 +5,7 @@
 // catalogQuery.ts); các dòng vẽ thành bảng hay thẻ ở CatalogRows.tsx, bảng Kanban ở CatalogKanban.tsx, lịch ở
 // CatalogCalendar.tsx. Dùng cho màn hình danh sách và cho bảng đối tượng con trong màn hình chi tiết; nơi gọi giữ trạng
 // thái (trên thanh địa chỉ hoặc trong bộ nhớ), truyền điều kiện cố định nếu có, và chỉ danh sách ngoài cùng có kiểu
-// khác bảng.
+// khác bảng. Trên màn hình hẹp (useNarrow.ts) dạng bảng vẽ thành thẻ, kể cả bảng đối tượng con.
 
 import { Button, Group, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { type FormEvent, useMemo } from "react";
@@ -21,6 +21,7 @@ import { type CalendarConfig, type KanbanConfig, viewOf } from "./catalogViews";
 import { withCustomColumn } from "./customFields";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useCustomFields } from "./useCustomFields";
+import { useNarrow } from "./useNarrow";
 import { useUnmasked } from "./useUnmasked";
 
 type Props = {
@@ -35,7 +36,7 @@ type Props = {
   fixed?: Record<string, unknown>;
   /**
    * Kiểu người xem chọn được (ADR 0050, ADR 0066); chỉ danh sách ngoài cùng có, bảng đối tượng con giữ dạng bảng. Bỏ
-   * trống là chỉ bảng, không có nút chọn kiểu.
+   * trống là chỉ bảng, không có nút chọn kiểu; màn hình hẹp vẫn vẽ bảng thành thẻ.
    */
   views?: View[];
   /** Kiểu khi người xem chưa chọn (`variant` của danh mục, ADR 0061) */
@@ -54,7 +55,12 @@ export function CatalogTable(props: Props) {
   const columns = config.list.columns.map((name) => fieldOf(config, name)).filter((field) => field !== undefined);
   const size = pageSize(config);
   const sort = sortOf(config, state);
-  const view = viewOf(views, state.view, defaultView);
+  const chosen = viewOf(views, state.view, defaultView);
+  // Điện thoại vẽ dạng bảng thành thẻ: bảng nhiều cột không vừa bề ngang, cột phải bị cắt và chữ gãy từng từ. Chỉ đổi
+  // cách vẽ, không ghi vào state.view, nên mở lại trên máy tính vẫn là kiểu người xem đã chọn.
+  const narrow = useNarrow();
+  const view = narrow && chosen === "table" ? "cards" : chosen;
+  const shownViews = narrow ? views.filter((candidate) => candidate !== "table") : views;
   const own = view === "kanban" || view === "calendar";
   // Trường tùy chỉnh (ADR 0059) chỉ ở bảng và thẻ; Kanban, Lịch đọc theo câu riêng, không có chúng.
   const custom = useCustomFields(config.source);
@@ -172,10 +178,11 @@ export function CatalogTable(props: Props) {
             )
           );
         })}
-        {views.length > 1 && (
+        {/* Thẻ cần ô "Sắp theo" vì không có tiêu đề cột để bấm, kể cả bảng đối tượng con không có nút chọn kiểu. */}
+        {(shownViews.length > 1 || view === "cards") && (
           <ViewControls
             columns={columns}
-            views={views}
+            views={shownViews}
             view={view}
             sort={sort}
             // Đổi kiểu hiển thị giữ trang đang xem: cùng dòng, chỉ khác cách vẽ.

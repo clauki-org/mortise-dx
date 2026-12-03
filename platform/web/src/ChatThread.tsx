@@ -100,3 +100,22 @@ export function ChatComposer({ busy, onSend, children }: ComposerProps) {
     </form>
   );
 }
+
+// Câu hỏi mẫu dài hơn bề ngang điện thoại; nút của Mantine giữ một dòng, cao cố định và cắt chữ thừa, nên câu mẫu
+// xuống dòng trong nút và nút cao theo chữ.
+const EXAMPLE_STYLES = {
+  root: { height: "auto", minHeight: "var(--button-height)", maxWidth: "100%", paddingBlock: 4 },
+  inner: { height: "auto" },
+  label: { height: "auto", whiteSpace: "normal", textAlign: "start", lineHeight: 1.35 },
+} as const;
+
+type ExampleProps = { question: string; disabled: boolean; onAsk: () => void };
+
+/** Nút câu hỏi mẫu cạnh ô hỏi; bấm là hỏi ngay câu đó. */
+export function ExampleButton({ question, disabled, onAsk }: ExampleProps) {
+  return (
+    <Button variant="default" size="compact-sm" disabled={disabled} onClick={onAsk} styles={EXAMPLE_STYLES}>
+      {question}
+    </Button>
+  );
+}

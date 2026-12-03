@@ -24,6 +24,7 @@ import {
   queryModelLine,
   runDataQuery,
 } from "./assistant";
+import { ExampleButton } from "./ChatThread";
 import { PageHeader } from "./PageHeader";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -76,15 +77,12 @@ export function AssistantData({ config, app, item }: Props) {
               Hỏi
             </Button>
             {config.data.examples.map((example) => (
-              <Button
+              <ExampleButton
                 key={example.id}
-                variant="default"
-                size="compact-sm"
+                question={example.question}
                 disabled={running.isPending}
-                onClick={() => running.mutate({ example })}
-              >
-                {example.question}
-              </Button>
+                onAsk={() => running.mutate({ example })}
+              />
             ))}
           </Group>
         </Stack>

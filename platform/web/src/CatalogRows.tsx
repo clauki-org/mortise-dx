@@ -296,13 +296,16 @@ export function ViewControls({ columns, views, view, sort, onView, onSort }: Con
           }
         />
       )}
-      {/* Nhóm nút chọn một (radiogroup): một điểm dừng Tab, phím mũi tên đổi lựa chọn, tên nhóm đọc được. */}
-      <SegmentedControl
-        aria-label="Kiểu hiển thị"
-        data={views.map((value) => ({ value, label: VIEW_LABELS[value] }))}
-        value={view}
-        onChange={(value) => onView(views.find((candidate) => candidate === value) ?? "table")}
-      />
+      {/* Nhóm nút chọn một (radiogroup): một điểm dừng Tab, phím mũi tên đổi lựa chọn, tên nhóm đọc được. Một kiểu
+          thì không có gì để chọn (điện thoại bỏ kiểu bảng). */}
+      {views.length > 1 && (
+        <SegmentedControl
+          aria-label="Kiểu hiển thị"
+          data={views.map((value) => ({ value, label: VIEW_LABELS[value] }))}
+          value={view}
+          onChange={(value) => onView(views.find((candidate) => candidate === value) ?? "table")}
+        />
+      )}
     </Group>
   );
 }

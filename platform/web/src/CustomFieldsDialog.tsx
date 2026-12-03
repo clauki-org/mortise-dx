@@ -12,6 +12,7 @@ import {
   Checkbox,
   Group,
   Select,
+  SimpleGrid,
   Stack,
   Table,
   Text,
@@ -92,7 +93,8 @@ function FieldForm({ app, source, existing, editing, onDone, onCancel }: FormPro
     <form onSubmit={submit} noValidate>
       <Stack gap="sm">
         <Text fw={600}>{editing ? `Sửa trường "${editing.label}"` : "Thêm trường"}</Text>
-        <Group grow align="flex-start">
+        {/* Màn hình hẹp xếp chồng hai ô: đặt cạnh nhau thì mỗi ô còn khoảng 140px, gợi ý gãy ba dòng. */}
+        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <TextInput
             label="Mã"
             description="Chữ thường không dấu, số, gạch dưới; không đổi được sau khi tạo"
@@ -110,7 +112,7 @@ function FieldForm({ app, source, existing, editing, onDone, onCancel }: FormPro
             error={problems.label}
             required
           />
-        </Group>
+        </SimpleGrid>
         <Select
           label="Kiểu"
           description={editing ? "Kiểu không đổi được sau khi tạo" : undefined}

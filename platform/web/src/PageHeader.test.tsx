@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageHeader } from "./PageHeader";
 import { StatusBadge } from "./StatusBadge";
-import { Blank, keepTogether, TableScroll } from "./TableScroll";
+import { Blank, edgesOf, keepTogether, TableScroll } from "./TableScroll";
 import { TONES } from "./tones";
 
 const render = (node: ReactNode) => renderToStaticMarkup(<MantineProvider>{node}</MantineProvider>);
@@ -60,6 +60,15 @@ describe("TableScroll", () => {
     expect(html).toMatch(/role="region"/);
     expect(html).toContain('aria-label="Cơ sở nhà, đất"');
     expect(html).toContain('tabindex="0"');
+  });
+
+  it("báo còn cột khuất ở mép nào theo vị trí cuộn", () => {
+    expect(edgesOf(0, 358, 358)).toEqual({ overflow: false, left: false, right: false });
+    expect(edgesOf(0, 760, 358)).toEqual({ overflow: true, left: false, right: true });
+    expect(edgesOf(200, 760, 358)).toEqual({ overflow: true, left: true, right: true });
+    expect(edgesOf(402, 760, 358)).toEqual({ overflow: true, left: true, right: false });
+    // Lệch dưới 1px do làm tròn bề rộng không tính là còn cột.
+    expect(edgesOf(0, 358.5, 358)).toEqual({ overflow: false, left: false, right: false });
   });
 
   it("giá trị trống là chữ Chưa có mờ, không có gạch", () => {
