@@ -107,6 +107,8 @@ describe("schema cho rjsf", () => {
     expect(Object.keys(schema.properties?.amount ?? {})).not.toContain("maximum");
     const date = formSchema({ ...config, fields: [{ name: "due", label: "Hạn", type: "date" }] });
     expect(date.schema.properties?.due).toEqual({ type: "string", format: "date", title: "Hạn" });
+    // Ô hiện ngày/tháng/năm như trên trang, giá trị gửi đi vẫn là ngày ISO.
+    expect(date.uiSchema.due).toEqual({ "ui:options": { displayFormat: "DD/MM/YYYY" } });
   });
 
   it("trường ngày giờ là chuỗi date-time vẽ bằng ô vnDateTime, giữ dòng gợi ý", () => {

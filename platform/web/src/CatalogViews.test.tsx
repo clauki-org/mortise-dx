@@ -88,7 +88,7 @@ describe("CatalogKanban", () => {
     const html = render(<CatalogKanban {...props} kanban={kanban} />, board, ["user"]);
     expect(html).toContain('aria-label="Chuyển sang: P-1"');
     expect(html).not.toContain('aria-label="Chuyển sang: P-2"');
-    expect(html).toContain("Giá trị do quy trình đặt, không chuyển tay được.");
+    expect(html).toContain("Thẻ tự vào cột này theo quy trình, không kéo thả được.");
     expect(html.match(/draggable="true"/g)).toHaveLength(1);
   });
 

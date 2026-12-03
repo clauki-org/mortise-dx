@@ -196,6 +196,9 @@ function uiOf(field: FormField, config: FormConfig): UiSchema {
   if (widget === "textarea" || widget === "radio") return { "ui:widget": widget, ...helpOf(field) };
   // Ô ngày giờ riêng (DateTimeField.tsx): nhập và hiện theo giờ Việt Nam, gửi mốc có độ lệch +07:00.
   if (field.type === "datetime") return { "ui:widget": "vnDateTime", ...helpOf(field) };
+  // Ô ngày của rjsf-mantine mặc định hiện "2026-12-01"; trang hiện "01/12/2026" (format.ts), ô sửa cũng vậy. Giá trị
+  // gửi đi vẫn là ngày ISO (valueFormat mặc định của ô).
+  if (field.type === "date") return { "ui:options": { displayFormat: "DD/MM/YYYY" }, ...helpOf(field) };
   if (!field.source) return helpOf(field);
   const parent = config.fields.find((candidate) => candidate.name === field.source?.where?.field);
   return {

@@ -2,8 +2,9 @@
  * SPDX-FileCopyrightText: 2026 Mortise DX contributors
  * SPDX-License-Identifier: Apache-2.0
  *
- * Hai kiểu của "Bento dịu" (ADR 0048) mà theme Mantine không đặt được vì CSS của Mantine viết cứng giá trị: nền trang
- * và viền ô nhập. Màu lấy từ biến mà cssVariablesResolver trong theme.ts đặt, nên theme.test.tsx đo được tương phản.
+ * Những kiểu mà theme Mantine không đặt được vì CSS của Mantine viết cứng giá trị: nền trang và viền ô nhập của
+ * "Bento dịu" (ADR 0048), và các chỗ cắt chữ tiếng Việt (dấu chồng hai tầng, nhãn trạng thái). Màu lấy từ biến mà
+ * cssVariablesResolver trong theme.ts đặt, nên theme.test.tsx đo được tương phản.
  * main.tsx nạp tệp này sau CSS của Mantine: bộ chọn cùng độ ưu tiên thì quy tắc nạp sau thắng.
  */
 
@@ -18,4 +19,31 @@ body {
  */
 [data-mantine-color-scheme="light"] .mantine-Input-wrapper[data-variant="default"] {
   --input-bd: var(--mortise-input-border);
+}
+
+/*
+ * Ô nhập một dòng: Mantine đặt chiều cao cố định (36px) và line-height thấp hơn chiều cao đó (34px). Khi ô có chiều cao
+ * cố định lớn hơn line-height, Chrome dựng phần chữ bên trong ô theo chiều cao dòng mặc định của phông và cắt phần
+ * vượt ra; dấu thứ hai của Ổ, Ể, Ỗ trong Be Vietnam Pro cao hơn dòng đó nên mất, "Ổ" hiện thành "Ô". Để chiều cao tự
+ * tính thì ô vẫn cao đúng line-height cộng viền (min-height của Mantine giữ cỡ tối thiểu) mà chữ không bị cắt.
+ */
+input.mantine-Input-input {
+  height: auto;
+}
+
+/*
+ * Nhãn của nút cắt phần tràn và bị text-box-trim của Mantine thu về đúng chiều cao chữ hoa: nút cao theo nội dung
+ * (lối tắt ở Trang chủ) mất dấu chồng ở trên. Khung nút vẫn cắt phần tràn ở mép của nó.
+ */
+.mantine-Button-label {
+  overflow: visible;
+}
+
+/*
+ * Nhãn trạng thái: Mantine cắt chữ bằng "..." khi chỗ hẹp, và vì phần nhãn cắt được nên bảng tự co cột tới mức chỉ
+ * còn vài chữ ("Chưa...", "Đang ..."). Nhãn trạng thái phải đọc được đủ, nên chữ không cắt và cột rộng theo nhãn.
+ */
+.mantine-Badge-root,
+.mantine-Badge-label {
+  overflow: visible;
 }

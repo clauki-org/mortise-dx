@@ -49,6 +49,8 @@ function RuleRow({ row, busy, onChange }: RowProps) {
       <Table.Td>{ruleText(row)}</Table.Td>
       <Table.Td>
         <NativeSelect
+          // Ô chọn trong bảng co theo cột tới mức cắt tên vai trò ("Người duyệt của đơn v"); ô rộng theo tên dài nhất.
+          style={{ minWidth: "max-content" }}
           aria-label={`Vai trò cho: ${ruleText(row)}`}
           value={role}
           onChange={(event) => setRole(event.currentTarget.value)}

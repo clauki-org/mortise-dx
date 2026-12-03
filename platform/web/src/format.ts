@@ -8,16 +8,19 @@
 const day = { day: "2-digit", month: "2-digit", year: "numeric" } as const;
 
 /**
- * Ngày giờ theo giờ Việt Nam, ví dụ "08:30 01/11/2026". Không theo múi giờ của máy: ô ngày giờ của biểu mẫu nhập theo
- * giờ Việt Nam (ADR 0110), hiện theo máy thì người dùng máy đặt múi giờ khác thấy giờ khác với giờ đã nhập.
+ * Ngày giờ theo giờ Việt Nam, ngày trước giờ, ví dụ "01/11/2026 08:30". Không theo múi giờ của máy: ô ngày giờ của
+ * biểu mẫu nhập theo giờ Việt Nam (ADR 0110), hiện theo máy thì người dùng máy đặt múi giờ khác thấy giờ khác với giờ
+ * đã nhập. Intl của vi-VN viết giờ trước ngày; ghép hai phần để ngày giờ đọc cùng chiều với cột ngày bên cạnh.
  */
 export const TIME_ZONE = "Asia/Ho_Chi_Minh";
-export const dateTime = new Intl.DateTimeFormat("vi-VN", {
-  ...day,
+const vnDay = new Intl.DateTimeFormat("vi-VN", { ...day, timeZone: TIME_ZONE });
+const vnClock = new Intl.DateTimeFormat("vi-VN", {
   hour: "2-digit",
   minute: "2-digit",
+  hourCycle: "h23",
   timeZone: TIME_ZONE,
 });
+export const dateTime = { format: (time: Date | number) => `${vnDay.format(time)} ${vnClock.format(time)}` };
 // Cột ngày không có giờ: đọc theo UTC, nếu không thì ở múi giờ phía tây ngày hiện ra lùi một ngày.
 const date = new Intl.DateTimeFormat("vi-VN", { ...day, timeZone: "UTC" });
 const number = new Intl.NumberFormat("vi-VN");

@@ -298,7 +298,7 @@ describe("display", () => {
     // Năm hai chữ số làm 1820 và 2020 hiện giống nhau.
     expect(display({ name: "d", label: "Ngày", type: "date" }, "1820-01-01")).toBe("01/01/1820");
     expect(display({ name: "d", label: "Lúc", type: "datetime" }, "2026-11-01T08:30:00+07:00")).toBe(
-      "08:30 01/11/2026",
+      "01/11/2026 08:30",
     );
     expect(display({ name: "d", label: "Ngày", type: "date" }, "không phải ngày")).toBe("không phải ngày");
   });

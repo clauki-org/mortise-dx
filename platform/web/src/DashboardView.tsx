@@ -20,6 +20,7 @@ import {
   columnsOf,
   type Gauge,
   NO_DATA,
+  nothingToDraw,
   numberText,
   type Panel,
   type PanelQuery,
@@ -80,7 +81,8 @@ function CardBox({ card, row, large, to }: { card: Card; row: Row; large: boolea
     >
       <Stack gap={4} align="flex-start">
         <Text size="sm">{card.label}</Text>
-        <Text fz={large ? "h1" : "xl"} fw={800} lh={1.2} c={color}>
+        {/* Số và đơn vị luôn cùng một dòng: "580" một dòng, "m²" dòng dưới thì đọc như hai giá trị. */}
+        <Text fz={large ? "h1" : "xl"} fw={800} lh={1.2} c={color} style={{ whiteSpace: "nowrap" }}>
           {to && text !== NO_DATA ? (
             <Anchor
               component={Link}
@@ -140,7 +142,9 @@ export function CardsView({
     );
   }
   const grid = (
-    <SimpleGrid cols={{ base: 1, xs: Math.min(columns, 2), lg: columns }} style={{ flex: "1 1 16rem", minWidth: 0 }}>
+    // Lưới thẻ cần ít nhất 20rem cạnh vòng đo, không đủ thì xuống dưới vòng đo: hai cột thẻ hẹp hơn thì số lớn như
+    // "1.000 m²" không vừa một dòng.
+    <SimpleGrid cols={{ base: 1, xs: Math.min(columns, 2), lg: columns }} style={{ flex: "1 1 20rem", minWidth: 0 }}>
       {cards.map((card) => (
         <CardBox key={card.column + card.label} card={card} row={row} large={large} to={cardLink?.(card)} />
       ))}
@@ -258,7 +262,7 @@ export function ChartView({
   if (rows.length === 0) return <Text>{empty}.</Text>;
   return (
     <Stack gap="sm">
-      <Bars chart={chart} rows={rows} ordinal={ordinal} />
+      {nothingToDraw(chart, rows) ? <Text>{empty}.</Text> : <Bars chart={chart} rows={rows} ordinal={ordinal} />}
       <Disclosure label="Xem bảng số liệu">
         {/* Bảng hẹp thì cuộn ngang trong khung này; khung nhận focus để người dùng bàn phím cuộn được. */}
         <Box tabIndex={0} role="group" aria-label={`Bảng số liệu của biểu đồ "${title}"`} style={{ overflowX: "auto" }}>

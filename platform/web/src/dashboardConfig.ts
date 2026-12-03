@@ -311,6 +311,14 @@ export const scaleTop = (chart: Chart, rows: Row[]) =>
   chart.max ?? Math.max(0, ...rows.flatMap((row) => chart.y.map((series) => numeric(row[series.column]) ?? 0)));
 
 /**
+ * Không có số nào lớn hơn 0 để vẽ: mọi ô là 0, trống hay không phải số. Biểu đồ khi đó chỉ còn vạch 2px và thang
+ * "0 ... 0", trông như hỏng; khối hiện lời báo chưa có số liệu thay cho các thanh. Không dùng scaleTop vì trần
+ * chart.max của gói làm thang khác 0 dù mọi giá trị bằng 0.
+ */
+export const nothingToDraw = (chart: Chart, rows: Row[]) =>
+  rows.every((row) => chart.y.every((series) => (numeric(row[series.column]) ?? 0) <= 0));
+
+/**
  * Một thanh: độ dài, chữ số ghi cạnh thanh, và có vẽ không. Ô có số, kể cả 0, luôn có vạch để số 0 không bị nhìn
  * thành thiếu dòng; ô trống hay không phải số thì không vẽ, chỉ ghi chữ.
  */
