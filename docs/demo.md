@@ -121,7 +121,7 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 ## 10–13 phút: [I] Trí tuệ số và quyền
 
 12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Hỏi chung", bấm câu mẫu "Xã mình vượt bao nhiêu m²?":
-    phần "Số liệu" có bảng kết quả, "Xem câu truy vấn" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có
+    phần "Số liệu" có bảng kết quả, mục "Chi tiết" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có
     mấy cơ sở dôi dư?", bấm "Hỏi": câu trả lời mở đầu bằng dòng "Phạm vi: …". Gõ "Xã Thanh Tây có bao nhiêu cơ sở?",
     bấm "Hỏi".
     - Thấy: câu cuối bị từ chối trong hộp "Trợ lý không trả lời phần dữ liệu": "Câu hỏi cần dữ liệu ngoài phạm vi tài
@@ -136,8 +136,9 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
       `other-unit` và mã `U1`, nói đó là điều `make test` kiểm.
 13. **Hỏi văn bản có căn cứ** (A). Cũng ở "Hỏi chung", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo
     thiết kế hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
-    - Thấy: dòng "Đã hỏi trong văn bản"; câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ; câu sau hiện "Trợ lý
-      không trả lời" kèm lý do, vì không tìm thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
+    - Thấy: câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ, "Chi tiết" ghi "Đã hỏi trong văn bản" và mô hình
+      đã trả lời; câu sau hiện "Trợ lý không tìm thấy căn cứ để trả lời câu này.", "Chi tiết" ghi lý do: không tìm
+      thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
       câu đi đường khác thì bấm "Hỏi trong văn bản". Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
     - Bài kiểm: `assistant-routed.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
     - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình) rồi mở

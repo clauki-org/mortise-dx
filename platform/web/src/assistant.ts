@@ -39,8 +39,8 @@ export type DataAnswer = {
   attempts: number | null;
   refused_by: "model" | "guard" | "hasura" | "rules" | null;
   // Năm trường dưới chỉ có giá trị khi dịch vụ chạy ASSISTANT_DATA_MODE=intents (ADR 0084, ADR 0100). Dịch vụ luôn gửi
-  // (null ở chế độ khác); để tùy chọn ở đây cho dữ liệu kiểm thử của câu mẫu khỏi phải ghi lại. Nút hỏi lại và phần
-  // "Cách quyết" hiện ở màn hình hỏi chung (AssistantRoutedParts.tsx).
+  // (null ở chế độ khác); để tùy chọn ở đây cho dữ liệu kiểm thử của câu mẫu khỏi phải ghi lại. Nút hỏi lại hiện ở màn
+  // hình hỏi chung (AssistantRoutedParts.tsx), mã luật và nguồn ở mục "Chi tiết" của nó (AssistantRoutedDetails.tsx).
   answer?: string | null;
   scope?: string | null;
   decision?: IntentDecision | null;

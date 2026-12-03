@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Kiểm cách màn hình hỏi chung (ADR 0099) hiện kết quả: dòng đã hỏi trong đâu kèm nút đổi đường, dòng phạm vi đứng
-// trước câu theo mẫu, "Cách quyết" đóng sẵn, nút hỏi lại của K1, điều hỏi được của K3, câu trích văn bản kèm ghi chú
-// chữ nhận dạng và dòng "quy định chung" khi đứng cạnh số liệu, phần bị từ chối thu thành một dòng. Dựng ra HTML bằng
-// react-dom/server, không cần trình duyệt.
+// Kiểm cách màn hình hỏi chung (ADR 0099) hiện kết quả: phần nào hiện, phần nào chỉ ghi trong "Chi tiết" (arrange),
+// nút đổi đường, dòng phạm vi đứng trước câu theo mẫu, mục "Chi tiết" đóng sẵn có đường đã hỏi, mô hình, mã luật và
+// câu truy vấn, nút hỏi lại của K1, điều hỏi được của K3, câu trích văn bản kèm ghi chú chữ nhận dạng và dòng "quy định
+// chung" khi đứng cạnh số liệu. Dựng ra HTML bằng react-dom/server, không cần trình duyệt.
 
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { withoutScope } from "./AssistantIntent";
-import { GENERAL_RULE, RoutedResult, reask } from "./AssistantRoutedParts";
+import { arrange, GENERAL_RULE, NO_BASIS, RoutedResult, reask } from "./AssistantRoutedParts";
 import type { Answer, DataAnswer, IntentDecision, RoutedAnswer } from "./assistant";
 
 const SCOPE = "Phạm vi: Đơn vị A, toàn đơn vị.";
@@ -41,6 +41,27 @@ function refused(decision: IntentDecision, reason: string): DataAnswer {
   return { ...DATA, outcome: "refused", reason, query: "", answer: null, scope: null, evidence: null, decision };
 }
 
+const CLOSED_DETAILS = /<details(?![^>]* open)[^>]*><summary[^>]*>Chi tiết<\/summary>/;
+const MODEL = { name: "model-x", provider: "openai-compatible", location: "api", host: "llm.example.test" } as const;
+const NO_DOCUMENT: Answer = {
+  outcome: "refused",
+  answer: null,
+  reason: "Không có đoạn đủ gần.",
+  citations: [],
+  model: null,
+};
+const MODEL_REFUSED: DataAnswer = {
+  ...DATA,
+  outcome: "refused",
+  query: "",
+  model: MODEL,
+  refused_by: "model",
+  answer: null,
+  scope: null,
+  decision: null,
+  evidence: null,
+};
+
 type Shown = Omit<RoutedAnswer, "understood_as"> & Partial<Pick<RoutedAnswer, "understood_as">>;
 
 function render(shown: Shown): string {
@@ -61,6 +82,8 @@ describe("RoutedResult", () => {
   it("cả hai đường: dòng phạm vi đứng trước câu theo mẫu, văn bản ghi là quy định chung", () => {
     const html = render({ route: "both", routed_by: "intent", data: DATA, documents: DOCUMENTS });
     expect(html).toContain("Đã hỏi trong văn bản và dữ liệu: trợ lý chọn theo ý câu hỏi.");
+    // Đường đã hỏi là chữ kỹ thuật: nằm trong "Chi tiết" đóng sẵn, sau câu trả lời.
+    expect(html.indexOf("Đã hỏi trong")).toBeGreaterThan(html.indexOf("<details"));
     expect(html.indexOf(SCOPE)).toBeLessThan(html.indexOf("Số bản ghi: 2."));
     // Dòng phạm vi chỉ hiện một lần, không lặp lại trong câu theo mẫu.
     expect(html.split(SCOPE)).toHaveLength(2);
@@ -71,9 +94,10 @@ describe("RoutedResult", () => {
     expect(html).not.toContain("Hỏi cả hai</span>");
   });
 
-  it("Cách quyết đóng sẵn, có mã luật, nguồn, tập dòng và câu truy vấn đã dựng", () => {
+  it("Chi tiết đóng sẵn, có mã luật, nguồn, tập dòng và câu truy vấn đã dựng", () => {
     const html = render({ route: "data", routed_by: "user", data: DATA, documents: null });
-    expect(html).toMatch(/<details(?![^>]* open)[^>]*><summary[^>]*>Cách quyết<\/summary>/);
+    expect(html).toMatch(CLOSED_DETAILS);
+    expect(html).toContain("Câu truy vấn đã chạy");
     expect(html).toContain("A2: đổi sang nguồn khác có cùng số đo");
     expect(html).toContain("Nguồn: Bản ghi; tập dòng: cả đơn vị; số đo: Số bản ghi; lọc: Trạng thái: Mở");
     expect(html).toContain(DATA.query);
@@ -110,18 +134,85 @@ describe("RoutedResult", () => {
     expect(other).not.toContain("Hỏi được về:");
   });
 
-  it("hỏi cả hai mà phần dữ liệu bị từ chối thì phần đó thu thành một dòng có nút hỏi lại", () => {
+  it("hỏi cả hai mà phần dữ liệu bị từ chối: chỉ hiện phần văn bản, lý do nằm trong Chi tiết", () => {
     const k1 = { kind: "K1" as const, codes: ["V3"], choices: [], askable: [] };
     const html = render({ route: "both", routed_by: "intent", data: refused(k1, "Chưa rõ."), documents: DOCUMENTS });
-    expect(html).toContain("Trợ lý không trả lời phần dữ liệu của câu hỏi.");
-    expect(html).toContain("Hỏi lại riêng trong dữ liệu</span>");
-    expect(html).not.toContain("Chưa rõ.");
+    expect(html).not.toContain(">Số liệu</h2>");
+    expect(html).toContain(">Văn bản</h2>");
+    const details = html.slice(html.indexOf("<details"));
+    expect(details).toContain("Phần dữ liệu: trợ lý không trả lời. Chưa rõ.");
+    expect(html).not.toContain("Trợ lý không trả lời phần dữ liệu");
+    // Hỏi lại riêng phần dữ liệu là nút đổi đường của bong bóng.
+    expect(html).toContain("Hỏi trong dữ liệu</span>");
+  });
+
+  it("mọi đường đều từ chối, không có quyết định của bộ luật: một câu, nút đổi đường, lý do trong Chi tiết", () => {
+    const html = render({ route: "both", routed_by: "user", data: MODEL_REFUSED, documents: NO_DOCUMENT });
+    expect(html).toContain(NO_BASIS);
+    expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain(">Số liệu</h2>");
+    expect(html).not.toContain(">Văn bản</h2>");
+    expect(html).toContain("Hỏi trong văn bản</span>");
+    expect(html).toContain("Hỏi trong dữ liệu</span>");
+    expect(html).toMatch(CLOSED_DETAILS);
+    const details = html.slice(html.indexOf("<details"));
+    expect(details).toContain("Phần văn bản: trợ lý không trả lời. Không có đoạn đủ gần.");
+    expect(details).toContain("Phần dữ liệu: trợ lý không trả lời. Mô hình không viết câu truy vấn");
+    expect(details).toContain("Câu truy vấn do model-x viết, qua API llm.example.test.");
   });
 
   it("văn bản trước khi không dịch ý định: dòng đường nói cách đổi sang dữ liệu", () => {
     const html = render({ route: "documents", routed_by: "fallback", data: null, documents: DOCUMENTS });
     expect(html).toContain("câu hỏi về số liệu thì bấm hỏi trong dữ liệu");
     expect(html).toContain("Hỏi trong dữ liệu</span>");
+  });
+});
+
+describe("arrange", () => {
+  const k2 = refused({ kind: "K2", codes: ["U1"], choices: [], askable: [] }, "Ngoài phạm vi.");
+  it("phần trả lời được hiện, phần bị từ chối chỉ ghi trong Chi tiết", () => {
+    expect(
+      arrange({ route: "both", routed_by: "intent", data: DATA, documents: NO_DOCUMENT, understood_as: null }),
+    ).toEqual({ shown: ["data"], folded: ["documents"], noBasis: false });
+  });
+  it("mọi phần từ chối không theo bộ luật: gộp thành một câu", () => {
+    const both = { route: "both", routed_by: "user", data: MODEL_REFUSED, documents: NO_DOCUMENT, understood_as: null };
+    expect(arrange(both as RoutedAnswer)).toEqual({ shown: [], folded: ["data", "documents"], noBasis: true });
+    const documents = {
+      route: "documents",
+      routed_by: "fallback",
+      data: null,
+      documents: NO_DOCUMENT,
+      understood_as: null,
+    };
+    expect(arrange(documents as RoutedAnswer)).toEqual({ shown: [], folded: ["documents"], noBasis: true });
+  });
+  it("guard từ chối: phần dữ liệu vẫn hiện, Chi tiết mở sẵn với câu bị từ chối", () => {
+    const guard: DataAnswer = {
+      ...MODEL_REFUSED,
+      refused_by: "guard",
+      reason: "Bảng x không được phép.",
+      query: "{ x }",
+    };
+    const answer = { route: "both", routed_by: "user", data: guard, documents: NO_DOCUMENT, understood_as: null };
+    expect(arrange(answer as RoutedAnswer)).toEqual({ shown: ["data"], folded: ["documents"], noBasis: false });
+    const html = render(answer as RoutedAnswer);
+    expect(html).not.toContain(NO_BASIS);
+    expect(html).toContain("Bảng x không được phép.");
+    expect(html).toMatch(/<details[^>]* open[^>]*><summary[^>]*>Chi tiết<\/summary>/);
+    expect(html).toContain("Câu truy vấn bị từ chối");
+  });
+
+  it("từ chối theo bộ luật (K1, K2, K3) vẫn hiện, vì có lý do về quyền và nút lựa chọn", () => {
+    expect(arrange({ route: "data", routed_by: "intent", data: k2, documents: null, understood_as: null })).toEqual({
+      shown: ["data"],
+      folded: [],
+      noBasis: false,
+    });
+    const html = render({ route: "both", routed_by: "intent", data: k2, documents: NO_DOCUMENT });
+    expect(html).toContain("Trợ lý không trả lời phần dữ liệu");
+    expect(html).toContain("Ngoài phạm vi.");
+    expect(html).not.toContain(NO_BASIS);
   });
 });
 

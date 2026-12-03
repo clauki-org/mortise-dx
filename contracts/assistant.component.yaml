@@ -15,14 +15,15 @@ config_schema: assistant.schema.json
 example: examples/assistant.example.yaml
 capabilities:
   - Ô hỏi và lời giới thiệu theo intro; câu hỏi mẫu trong examples hiện thành nút, bấm là hỏi ngay.
-  - Mục hỏi văn bản và mục hỏi chung hiện các lượt hỏi, đáp nối tiếp trong khung hội thoại (`role="log"`); câu hỏi
-    trong một ô bên phải, câu trả lời bên dưới, lượt mới ở cuối và trang cuộn tới câu vừa hỏi. Ô hỏi ở dưới cùng;
-    Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang chốt chữ; gửi xong ô trống. Đang chờ một câu thì
-    không gửi câu khác.
+  - Mục hỏi văn bản và mục hỏi chung hiện các lượt hỏi, đáp nối tiếp trong khung hội thoại (`role="log"`); câu hỏi là
+    bong bóng bên phải, câu trả lời là bong bóng bên trái có nhãn "Trợ lý", rộng tối đa khoảng 80% khung, bảng và
+    câu trích nằm trong bong bóng; lượt mới ở cuối và trang cuộn tới câu vừa hỏi. Ô hỏi dính đáy vùng nội dung, cao
+    theo chữ, nút "Hỏi" bên phải; Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang chốt chữ; gửi xong ô
+    trống. Câu mẫu chỉ hiện khi hội thoại còn trống. Đang chờ một câu thì không gửi câu khác.
   - Chỉ hỏi trong các văn bản liệt kê ở documents, thuộc gói của mục menu.
   - Câu trả lời hiện kèm từng câu làm căn cứ, đúng chữ lưu trong dữ liệu, cùng tên văn bản và nhãn vị trí.
-  - Dưới câu trả lời ghi mô hình đã trả lời và nơi chạy, "chạy tại chỗ" hay "qua API <tên máy>", theo `model` của
-    dịch vụ.
+  - Mục "Chi tiết" đóng sẵn trong bong bóng trả lời ghi mô hình đã trả lời và nơi chạy, "chạy tại chỗ" hay "qua API
+    <tên máy>", theo `model` của dịch vụ.
   - Từ chối hiện lý do của dịch vụ, gồm không có đoạn đủ gần câu hỏi và câu trả lời không qua bước kiểm.
   - Mô hình chưa chạy, đang bận hay quá giờ thì hiện thông điệp của dịch vụ, gồm cách bật mô hình.
   - Cấu hình thiếu intro hay documents, hay quá giới hạn của hợp đồng (50 văn bản, mã văn bản 64 ký tự), thì báo lý
@@ -40,16 +41,21 @@ capabilities:
     đã chạy. Lời từ chối là chữ cố định theo bước từ chối (mô hình, guard kèm lý do của guard, Hasura), không phải chữ
     của mô hình. Mô hình chưa chạy hay đang bận thì hiện thông điệp của dịch vụ.
   - Kết quả hỏi dữ liệu hiện thành bảng với tiêu đề cột của gói, mỗi ô là chữ thường; luôn kèm câu truy vấn đã chạy
-    trong phần "Xem câu truy vấn" đóng sẵn (ADR 0047). Câu bị guard hay Hasura từ chối hiện lý do và câu bị từ chối,
-    phần câu truy vấn mở sẵn; mô hình không viết câu nào thì không có khối
-    câu truy vấn. Màn hình nói rõ dữ liệu chỉ trong phạm vi
+    trong phần "Xem câu truy vấn" đóng sẵn (ADR 0047), ở mục hỏi chung là "Chi tiết". Câu bị guard hay Hasura từ
+    chối hiện lý do và câu bị từ chối, phần câu truy vấn mở sẵn; mô hình không viết câu nào thì không có khối câu truy
+    vấn. Màn hình nói rõ dữ liệu chỉ trong phạm vi
     quyền của tài khoản đang hỏi.
   - Với mục khai cả `documents` lẫn `data` (ADR 0099), một ô hỏi cho cả hai; dịch vụ chọn đường theo `kind` của ý
     định khi chạy ASSISTANT_DATA_MODE=intents và gói có lớp ngữ nghĩa, không thì văn bản trước. Kết quả ghi đã hỏi
-    trong đâu và vì sao, kèm nút đổi sang đường khác. Phần dữ liệu theo ý định mở đầu bằng dòng phạm vi; lời hỏi lại
-    K1 có nút cho từng lựa chọn, K3 kèm điều hỏi được; "Cách quyết" đóng sẵn ghi mã luật, nguồn, tập dòng và câu truy
-    vấn đã dựng. Phần văn bản đứng cạnh số liệu ghi là quy định chung. Hỏi cả hai mà một phần bị từ chối thì phần đó
-    thu thành một dòng có nút hỏi lại. Văn bản được hỏi đọc từ mục menu, không từ trình duyệt.
+    trong đâu và vì sao (trong "Chi tiết"), kèm nút đổi sang đường khác. Phần dữ liệu theo ý định mở đầu bằng dòng
+    phạm vi; lời hỏi lại K1 có nút cho từng lựa chọn, K3 kèm điều hỏi được. "Chi tiết" đóng sẵn ghi mô hình đã viết
+    câu truy vấn, mã luật, nguồn, tập dòng và câu truy vấn đã chạy hay bị từ chối; câu do mô hình viết thì bong bóng
+    nhắc mở "Chi tiết" để đọc câu đã chạy. Phần văn bản đứng cạnh số liệu ghi là quy định chung. Một phần trả lời
+    được, phần kia bị từ chối thì chỉ phần trả lời được hiện, lý do của phần kia ghi trong "Chi tiết". Mọi phần đều bị
+    từ chối vì thiếu căn cứ (văn bản không có đoạn đủ gần hay câu trả lời không qua bước kiểm, mô hình không viết câu
+    truy vấn) thì bong bóng chỉ nói "Trợ lý không tìm thấy căn cứ để trả lời câu này." kèm nút đổi đường, lý do từng
+    phần trong "Chi tiết". Từ chối theo bộ luật (K1, K2, K3), của guard hay Hasura vẫn hiện lời từ chối; câu bị guard
+    hay Hasura từ chối thì "Chi tiết" mở sẵn. Văn bản được hỏi đọc từ mục menu, không từ trình duyệt.
 limits:
   - Các lượt chỉ nằm trên trang đang mở; tải lại trang hay bấm "Cuộc hội thoại mới" là màn hình trống, vì dịch vụ
     không nhớ câu trả lời. Mục hỏi dữ liệu không nhớ câu trước nên vẫn mỗi lần một câu trả lời.

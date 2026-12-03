@@ -62,6 +62,8 @@ export function AssistantRouted({ config, app, item }: Props) {
         title="Trợ lý"
         description={`${config.intro} Số liệu chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem.`}
       />
+      {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
+      <AssistantHistory app={app} kind="data" onNewConversation={restart} />
       {/* Chọn đường theo ý định và trả lời văn bản đều có thể gọi mô hình. */}
       <ChatThread
         turns={thread.turns}
@@ -78,7 +80,11 @@ export function AssistantRouted({ config, app, item }: Props) {
           />
         )}
       </ChatThread>
-      <ChatComposer busy={thread.busy} onSend={(question) => thread.send({ question })}>
+      <ChatComposer
+        busy={thread.busy}
+        empty={thread.turns.length === 0}
+        onSend={(question) => thread.send({ question })}
+      >
         {config.examples?.map((example) => (
           <ExampleButton
             key={example}
@@ -96,7 +102,6 @@ export function AssistantRouted({ config, app, item }: Props) {
           />
         ))}
       </ChatComposer>
-      <AssistantHistory app={app} kind="data" onNewConversation={restart} />
     </Stack>
   );
 }

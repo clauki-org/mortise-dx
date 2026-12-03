@@ -1,13 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần dữ liệu của màn hình hỏi chung khi dịch vụ trả lời theo ý định (ADR 0084, ADR 0099): dòng phạm vi đứng đầu, câu
-// theo mẫu, bảng dòng nếu có; lời hỏi lại K1 kèm nút (bấm là hỏi lại với lựa chọn đã ghim), K2 và K3 là chữ cố định
-// của dịch vụ, K3 kèm điều hỏi được. "Cách quyết" (mã luật, câu truy vấn đã dựng, thực thể và tập dòng) đóng sẵn: người
-// hỏi đọc câu trả lời trước, ai cần kiểm thì một lần bấm. Mọi chữ ở đây là của dịch vụ hay của giao diện, không của mô
-// hình; thành phần không có chữ của một lĩnh vực nào.
+// Phần dữ liệu của màn hình hỏi chung (ADR 0084, ADR 0099). Theo ý định: dòng phạm vi đứng đầu, câu theo mẫu, bảng
+// dòng nếu có; lời hỏi lại K1 kèm nút (bấm là hỏi lại với lựa chọn đã ghim), K2 và K3 là chữ cố định của dịch vụ, K3
+// kèm điều hỏi được. Mã luật, nguồn và tập dòng (DecisionFacts) nằm trong mục "Chi tiết" đóng sẵn của bong bóng trả
+// lời (AssistantRoutedDetails.tsx): người hỏi đọc câu trả lời trước, ai cần kiểm thì một lần bấm. Mọi chữ ở đây là của
+// dịch vụ hay của giao diện, không của mô hình; thành phần không có chữ của một lĩnh vực nào.
 
-import { Alert, Box, Button, Code, Group, List, Stack, Text } from "@mantine/core";
+import { Alert, Box, Button, Group, List, Stack, Text } from "@mantine/core";
 import { DataResult } from "./AssistantData";
 import type { DataAnswer, IntentPin, Rowset } from "./assistant";
 
@@ -42,10 +42,25 @@ export const ROWSETS: Record<Rowset, string> = {
 
 type Props = { answer: DataAnswer; onPin: (pin: IntentPin) => void; busy: boolean };
 
-/** Phần dữ liệu; câu trả lời không theo ý định (câu mẫu, GraphQL do mô hình viết) hiện như màn hình hỏi dữ liệu. */
+/**
+ * Phần dữ liệu thấy ngay trong bong bóng; dòng mô hình và câu truy vấn nằm ở mục "Chi tiết". Câu trả lời không theo ý
+ * định (câu mẫu, GraphQL do mô hình viết) hiện như màn hình hỏi dữ liệu.
+ */
 export function DataPart({ answer, onPin, busy }: Props) {
   const decision = answer.decision;
-  if (!decision) return <DataResult answer={answer} />;
+  if (!decision) {
+    return (
+      <Stack gap="xs">
+        <DataResult answer={answer} withDetails={false} />
+        {/* Câu đã qua guard vẫn có thể hiểu sai câu hỏi (ADR 0034): nhắc đọc câu đã chạy, nằm ở "Chi tiết". */}
+        {answer.model && answer.outcome === "data" && (
+          <Text size="sm" c="dimmed">
+            Câu truy vấn do mô hình viết; mở "Chi tiết" để chắc nó hỏi đúng điều bạn hỏi.
+          </Text>
+        )}
+      </Stack>
+    );
+  }
   if (answer.outcome === "refused") {
     return (
       <Stack gap="xs">
@@ -77,7 +92,6 @@ export function DataPart({ answer, onPin, busy }: Props) {
             </List>
           </Box>
         )}
-        <HowDecided answer={answer} />
       </Stack>
     );
   }
@@ -85,8 +99,7 @@ export function DataPart({ answer, onPin, busy }: Props) {
     <Stack gap="xs">
       {answer.scope && <Text fw={600}>{answer.scope}</Text>}
       {/* DataResult hiện câu theo mẫu rồi lời giải thích đã kiểm của mô hình (ExplanationNote, ADR 0100). */}
-      <DataResult answer={{ ...answer, answer: withoutScope(answer), query: "" }} />
-      <HowDecided answer={answer} />
+      <DataResult answer={{ ...answer, answer: withoutScope(answer) }} withDetails={false} />
     </Stack>
   );
 }
@@ -98,35 +111,25 @@ export function withoutScope(answer: DataAnswer): string | null {
   return text.slice(answer.scope.length).trim() || null;
 }
 
-function HowDecided({ answer }: { answer: DataAnswer }) {
+/** Mã luật đã quyết kèm nghĩa ngắn, nguồn và tập dòng; câu truy vấn đã dựng do mục "Chi tiết" ghi riêng. */
+export function DecisionFacts({ answer }: { answer: DataAnswer }) {
   const evidence = answer.evidence;
   return (
-    <Box component="details">
-      <Text component="summary" size="sm" c="blue" style={{ cursor: "pointer" }}>
-        Cách quyết
-      </Text>
-      <Stack gap="xs" mt="xs">
-        <List size="sm">
-          {(answer.decision?.codes ?? []).map((code) => (
-            <List.Item key={code}>
-              {code}: {RULES[code] ?? "mã luật"}
-            </List.Item>
-          ))}
-        </List>
-        {evidence && (
-          <Text size="sm">
-            Nguồn: {evidence.entity}; tập dòng: {ROWSETS[evidence.rowset]}
-            {evidence.measure && `; số đo: ${evidence.measure}`}
-            {evidence.filters.length > 0 && `; lọc: ${evidence.filters.join(", ")}`}
-          </Text>
-        )}
-        {answer.query !== "" && (
-          <>
-            <Text size="sm">Câu truy vấn do mã dựng, chạy bằng quyền của bạn:</Text>
-            <Code block>{answer.query}</Code>
-          </>
-        )}
-      </Stack>
-    </Box>
+    <>
+      <List size="sm">
+        {(answer.decision?.codes ?? []).map((code) => (
+          <List.Item key={code}>
+            {code}: {RULES[code] ?? "mã luật"}
+          </List.Item>
+        ))}
+      </List>
+      {evidence && (
+        <Text size="sm">
+          Nguồn: {evidence.entity}; tập dòng: {ROWSETS[evidence.rowset]}
+          {evidence.measure && `; số đo: ${evidence.measure}`}
+          {evidence.filters.length > 0 && `; lọc: ${evidence.filters.join(", ")}`}
+        </Text>
+      )}
+    </>
   );
 }
