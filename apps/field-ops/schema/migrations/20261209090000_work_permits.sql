@@ -34,10 +34,9 @@ CREATE TABLE app_field_ops.work_permits (
     work_lead_name  text CHECK (length(work_lead_name) <= 200),
     supervisor_name text CHECK (length(supervisor_name) <= 200),
     members         text NOT NULL CHECK (btrim(members) <> '' AND length(members) <= 2000),
-    -- Thời gian dự kiến có cả giờ như mục 46.10, nhập theo giờ Việt Nam bằng ô ngày giờ của biểu mẫu (ADR 0110). Giờ
-    -- thật của từng bước nằm trong hồ sơ.
-    planned_from    timestamptz NOT NULL,
-    planned_to      timestamptz NOT NULL,
+    -- Chỉ ngày, chưa có giờ như mục 46.10: biểu mẫu chưa có kiểu ngày giờ. Giờ thật của từng bước nằm trong hồ sơ.
+    planned_from    date NOT NULL,
+    planned_to      date NOT NULL,
     -- sub trong token của người lập dòng, do quyền thêm dòng đặt (set), trình duyệt không gửi.
     issued_by       text NOT NULL CHECK (issued_by <> ''),
     created_at      timestamptz NOT NULL DEFAULT now(),

@@ -105,7 +105,7 @@ Ba điều quyết định cách làm:
     `long_text`.
 - **Hai dạng DROP được nhận** trong phần up: `ALTER COLUMN ... DROP NOT NULL` và thay CHECK bằng chính tên đó trong một
   câu (`DROP CONSTRAINT x, ADD CONSTRAINT x`), chỉ ở gói sinh từ mô hình, nơi bộ kiểm đối chiếu từng câu với bản chụp;
-  gói viết tay vẫn bị cấm mọi DROP. Tên CHECK là tên PostgreSQL tự đặt `<bảng>_<cột>_check`;
+  gói viết tay chỉ được `DROP VIEW <tên>;` để dựng lại view (ADR 0110), mọi DROP khác vẫn bị cấm. Tên CHECK là tên PostgreSQL tự đặt `<bảng>_<cột>_check`;
   tên quá 63 ký tự thì bộ sinh từ chối đổi ràng buộc đó. Phần down của migration nối tiếp chỉ gỡ cái đã thêm; ràng buộc
   đã nới hay siết không lùi, để gỡ gói không kẹt vì dữ liệu ghi sau.
 - **Bộ kiểm độc lập** (`scripts/check_model_chain.py`, không dùng chung mã với bộ sinh): bản chụp liền nhau, bản cuối

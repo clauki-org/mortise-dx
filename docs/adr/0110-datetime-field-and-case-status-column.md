@@ -44,9 +44,12 @@ thái `status` (bản nháp, đã phát hành) là cột của bảng do biểu 
   0. Biểu mẫu sửa điền sẵn mốc viết lại theo `+07:00` để chọn lại đúng giờ cũ không thành một thay đổi.
 - Ngày giờ hiện trên mọi trang (`formatDateTime`, ADR 0047) theo múi giờ `Asia/Ho_Chi_Minh` thay vì múi giờ của máy,
   để giờ đã nhập và giờ hiện ra luôn khớp nhau.
-- `planned_from`, `planned_to` của phiếu công tác là `timestamptz`, sửa thẳng trong migration của ADR 0107 vì migration
-  đó chưa có trong bản phát hành nào. Migration mới của gói phải xóa rồi dựng lại view `work_permit_list` (PostgreSQL
-  không đổi kiểu cột mà một view đang đọc), mà migration của gói viết tay không được có `DROP` (ADR 0088).
+- `planned_from`, `planned_to` của phiếu công tác thành `timestamptz` bằng một migration mới của gói: bỏ view
+  `work_permit_list`, đổi kiểu, dựng lại view y như cũ (PostgreSQL không đổi kiểu cột mà một view đang đọc). Dòng cũ
+  chỉ có ngày thành 00:00 đến 23:59 của ngày đó theo giờ Việt Nam. Bộ kiểm migration của gói (ADR 0088) nhận
+  `DROP VIEW <tên>;`: một view, không `IF EXISTS`, không `CASCADE`, nên view khác đang đọc view đó làm PostgreSQL từ
+  chối thay vì bị bỏ theo; mọi `DROP` khác vẫn bị chặn. Không sửa migration của ADR 0107 vì bản cài đã chạy nó (bản
+  demo) không chạy lại migration đã chạy.
 
 - workflow-api có route `GET /v1/workflow/processes/{key}/record-status?variable=<biến>&value=...` (tối đa 100 giá
   trị): với mỗi giá trị, hồ sơ mới nhất của quy trình trong tenant của người gọi có biến bằng giá trị đó đang ở bước
@@ -66,8 +69,7 @@ thái `status` (bản nháp, đã phát hành) là cột của bảng do biểu 
 
 - Gói khai `type: datetime` cho cột `timestamptz`; danh mục hiện cột đó bằng `type: datetime` như trước.
 - Người ở múi giờ khác thấy và nhập giờ Việt Nam. Bản cài cho nơi có múi giờ khác cần thêm cấu hình múi giờ; chưa làm.
-- Bản cài đã chạy migration cũ của phiếu công tác (bản dựng từ `main` trước thay đổi này) phải gỡ và cài lại gói
-  `field-ops` (`make app-uninstall`, `make app-install`), vì dbmate không chạy lại migration đã chạy.
+- Bản cài đã có phiếu công tác nhận giờ ở lần `make app-install APP=field-ops` sau, dữ liệu giữ nguyên.
 - Ô là một nút mở hộp chọn, không gõ tay được; bài e2e muốn điền ô này phải bấm chọn trên lịch.
 - Mỗi trang danh sách có cột tiến độ thêm một yêu cầu tới workflow-api, workflow-api gọi Flowable một lần cho mỗi dòng
   và một lần nữa cho mỗi hồ sơ còn mở; trang 20 dòng là tới 40 lời gọi trong máy chủ. Chưa đo thời gian.
