@@ -60,6 +60,8 @@ detail:
         sender: sender
   edit:
     label: Sửa
+    # Cùng điều kiện dòng với quyền update của user ở hasura/tables.yaml: người khác cùng đơn vị không thấy nút.
+    when: { created_by: { _eq: X-Hasura-User-Id } }
     form:
       title: Sửa dòng vào sổ
       description: Chỉ người đã vào sổ sửa được dòng này.

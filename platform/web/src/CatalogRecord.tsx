@@ -4,10 +4,11 @@
 // Màn hình chi tiết của thành phần danh mục: mọi trường của một dòng theo thứ tự gói khai, xếp thành lưới ô (ADR
 // 0050), khối của gói gắn với dòng (detail.blocks, ADR 0068, RecordBlocks.tsx), số đo của thiết bị gắn với dòng
 // (detail.device, ADR 0105, CatalogDevice.tsx), bảng của từng loại đối tượng con (detail.children) kèm nút thêm dòng
-// con và nút nạp từ tệp (ADR 0064), nút sửa dòng (detail.edit, ADR 0054), nút khởi tạo quy trình (detail.actions),
-// tài liệu đính kèm (detail.documents) và đường về các đối tượng cha. Catalog.tsx mở màn hình này sau khi đã kiểm
-// cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem. Màn hình một việc vẽ lại phần
-// chỉ đọc của chi tiết (embedded) để người làm bước thấy bản ghi mà không phải rời việc (TaskRecord.tsx, ADR 0111).
+// con và nút nạp từ tệp (ADR 0064), nút sửa dòng (detail.edit, ADR 0054, CatalogEdit.tsx), nút khởi tạo quy trình
+// (detail.actions), tài liệu đính kèm (detail.documents) và đường về các đối tượng cha. Catalog.tsx mở màn hình
+// này sau khi đã kiểm cấu hình và đọc đường dẫn thành các chặng từ đối tượng ngoài cùng tới dòng đang xem. Màn hình
+// một việc vẽ lại phần chỉ đọc của chi tiết (embedded) để người làm bước thấy bản ghi mà không phải rời việc
+// (TaskRecord.tsx, ADR 0111).
 
 import { Alert, Anchor, Box, Breadcrumbs, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
@@ -16,6 +17,7 @@ import { useQuery } from "urql";
 import { CatalogActions } from "./CatalogActions";
 import { CatalogDevice } from "./CatalogDevice";
 import { CatalogDocuments } from "./CatalogDocuments";
+import { CatalogEdit } from "./CatalogEdit";
 import { CatalogForm } from "./CatalogForm";
 import { CatalogImport } from "./CatalogImport";
 import { CellValue } from "./CatalogRows";
@@ -193,16 +195,13 @@ export function CatalogRecord({ config, basePath, steps, app, item, embedded = f
           action={
             <Group align="flex-start">
               <CatalogActions node={node} row={row} />
-              {node.detail?.edit && (
-                <CatalogForm
-                  label={node.detail.edit.label}
-                  form={node.detail.edit.form}
-                  target={{ kind: "update", key: keyOf(node), keyValue: row[keyOf(node)] }}
-                  onSaved={() => reload({ requestPolicy: "network-only" })}
-                  // Nút đầu của màn hình chi tiết là nút chính (ADR 0047): không có nút quy trình nào thì là nút sửa.
-                  primary={(node.detail?.actions ?? []).length === 0}
-                />
-              )}
+              <CatalogEdit
+                node={node}
+                row={row}
+                onSaved={() => reload({ requestPolicy: "network-only" })}
+                // Nút đầu của màn hình chi tiết là nút chính (ADR 0047): không có nút quy trình nào thì là nút sửa.
+                primary={(node.detail?.actions ?? []).length === 0}
+              />
             </Group>
           }
         />

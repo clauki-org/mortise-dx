@@ -25,9 +25,11 @@ import {
   UNREAD_SUBSCRIPTION,
 } from "./notifications";
 import { useSession } from "./session";
+import { PENDING_SUBSCRIPTION, type PendingNotice, useSettleNotices } from "./settleNotices";
 
-// loaded: đã nhận số chưa đọc lần đầu; trước đó chuông báo đang tải (aria-busy) thay vì báo không có gì.
-type Live = { notices: Notice[]; unread: number; connected: boolean; loaded: boolean };
+// loaded: đã nhận số chưa đọc lần đầu; trước đó chuông báo đang tải (aria-busy) thay vì báo không có gì. pending:
+// thông báo việc chưa đọc, để đánh dấu đã đọc khi việc không còn chờ người xem (settleNotices.ts).
+type Live = { notices: Notice[]; pending: PendingNotice[]; unread: number; connected: boolean; loaded: boolean };
 
 function useNotices(): Live {
   const { getToken } = useSession();
@@ -35,12 +37,12 @@ function useNotices(): Live {
   // dùng token lúc mở; Hasura đóng kết nối khi token đó hết hạn, và lần nối lại lấy token mới.
   const token = useRef(getToken);
   token.current = getToken;
-  const [live, setLive] = useState<Live>({ notices: [], unread: 0, connected: false, loaded: false });
+  const [live, setLive] = useState<Live>({ notices: [], pending: [], unread: 0, connected: false, loaded: false });
   useEffect(() => {
     const feed = openFeed(
       feedUrl(window.location),
       () => token.current(),
-      { list: LIST_SUBSCRIPTION, unread: UNREAD_SUBSCRIPTION },
+      { list: LIST_SUBSCRIPTION, unread: UNREAD_SUBSCRIPTION, pending: PENDING_SUBSCRIPTION },
       {
         onData: (id, data) =>
           setLive((current) => {
@@ -49,6 +51,7 @@ function useNotices(): Live {
               core_notifications_aggregate?: { aggregate: { count: number } };
             };
             if (id === "list") return { ...current, notices: body.core_notifications ?? [] };
+            if (id === "pending") return { ...current, pending: body.core_notifications ?? [] };
             return { ...current, loaded: true, unread: body.core_notifications_aggregate?.aggregate.count ?? 0 };
           }),
         onStatus: (connected) => setLive((current) => ({ ...current, connected })),
@@ -103,7 +106,8 @@ export function NoticeList({
 }
 
 export function NotificationBell({ items }: { items: MenuItem[] }) {
-  const { notices, unread, connected, loaded } = useNotices();
+  const { notices, pending, unread, connected, loaded } = useNotices();
+  useSettleNotices(pending);
   const [opened, setOpened] = useState(false);
   const navigate = useNavigate();
   const [, markRead] = useMutation(MARK_READ);

@@ -93,7 +93,10 @@ giới hạn theo địa chỉ; GET và POST thường vẫn qua route `graphql`
 `connect-src 'self'` không đổi: theo CSP Level 3, `'self'` khớp `ws:` và `wss:` cùng máy và cổng với trang, nên không
 phải ghi địa chỉ công khai của từng bản cài vào tệp tĩnh; chưa chạy thử trên trình duyệt, bài e2e mở websocket từ
 trang của bản cài để kiểm. Bấm một dòng mở `/tasks/<mã việc>`, hay hồ sơ trên mục `cases` của
-gói có quy trình đó, và đánh dấu đã đọc.
+gói có quy trình đó, và đánh dấu đã đọc. Bổ sung 2026-12-03: thông báo việc mới, việc sắp đến hạn chưa đọc mà việc
+không còn trong danh sách việc đang chờ người nhận (đã xong, người khác đã nhận) thì chuông tự đánh dấu đã đọc, sau
+khi đọc lại danh sách việc kể từ lúc nhận thông báo; đọc danh sách lỗi thì không đánh dấu gì. Thông báo hồ sơ sang
+bước, hồ sơ kết thúc giữ nguyên.
 
 **Kế hoạch, chưa làm:** gửi email, đẩy lên điện thoại; xóa dòng cũ theo thời hạn giữ; người dùng tắt từng loại
 thông báo.

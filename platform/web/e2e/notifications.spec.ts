@@ -15,13 +15,28 @@ async function unread(page: Page): Promise<number> {
   return Number(label.match(/(\d+) chưa đọc/)?.[1] ?? 0);
 }
 
+/**
+ * Số chưa đọc khi đã đứng yên: ngay sau khi trang mở, chuông tự đánh dấu đã đọc thông báo của việc đã đóng
+ * (settleNotices.ts), nên số đọc quá sớm có thể còn giảm và mốc so sẽ sai.
+ */
+async function steadyUnread(page: Page): Promise<number> {
+  let last = await unread(page);
+  for (let round = 0; round < 10; round += 1) {
+    await page.waitForTimeout(1_500);
+    const now = await unread(page);
+    if (now === last) return now;
+    last = now;
+  }
+  return last;
+}
+
 test("chuông của người duyệt lên số khi có việc mới, bấm vào mở đúng việc và số giảm", async ({ page, request }) => {
   await page.goto("/");
   await signIn(page, "manager.a");
   await expect(page.getByRole("heading", { level: 1, name: "Trang chủ" })).toBeVisible();
   // Chờ websocket nối xong và nhận số hiện có, để số sau đây so với đúng mốc.
   await expect(bell(page)).toHaveAttribute("aria-busy", "false", { timeout: 15_000 });
-  const before = await unread(page);
+  const before = await steadyUnread(page);
 
   const title = uniqueTitle("Thông báo cho người duyệt");
   const instance = await submitApproval(request, "user.a", title);
