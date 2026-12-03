@@ -6,7 +6,8 @@
  * chỉ trang có ô tên và mật khẩu mới hỏi workflow-api (/v1/demo-accounts, cùng origin qua cổng) bản cài có mở danh
  * sách không. Bản cài không đặt MORTISE_DEMO_PIN nhận {"enabled": false} và trang giữ nguyên. Danh sách và mật khẩu
  * demo chỉ về sau khi nhập đúng mã PIN; bấm một tài khoản thì điền tên, mật khẩu rồi gửi biểu mẫu của Keycloak như
- * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi.
+ * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi. Bản cài chỉ chạy
+ * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã.
  */
 (() => {
   "use strict";
@@ -34,12 +35,12 @@
     fetch(API, { cache: "no-store", credentials: "omit" })
       .then((response) => (response.ok ? response.json() : null))
       .then((state) => {
-        if (state && state.enabled) panel(form);
+        if (state && state.enabled) panel(form, state.pin !== false);
       })
       .catch(() => undefined);
   }
 
-  function panel(form) {
+  function panel(form, needsPin) {
     if (base) {
       const css = el("link");
       css.rel = "stylesheet";
@@ -61,9 +62,24 @@
       const input = body.querySelector("input");
       if (!body.hidden && input) input.focus();
     });
-    body.append(pinForm(body));
     box.append(toggle, body);
     form.after(box);
+    if (needsPin) {
+      body.append(pinForm(body));
+      return;
+    }
+    body.hidden = false;
+    toggle.setAttribute("aria-expanded", "true");
+    const status = el("p", "mortise-demo__error");
+    status.setAttribute("role", "alert");
+    body.append(status);
+    load({}, (data) => {
+      status.replaceWith(list(data));
+      const password = document.getElementById("password");
+      if (password && !password.value) password.value = data.password;
+    }, (message) => {
+      status.textContent = message;
+    });
   }
 
   function pinForm(body) {
@@ -97,12 +113,29 @@
   function open(pin, body, parts) {
     parts.error.textContent = "";
     parts.button.disabled = true;
-    fetch(API, {
+    load(
+      { pin },
+      (data) => {
+        parts.form.replaceWith(list(data));
+        const first = body.querySelector("button");
+        if (first) first.focus();
+      },
+      (message) => {
+        parts.error.textContent = message;
+      },
+    ).finally(() => {
+      parts.button.disabled = false;
+    });
+  }
+
+  // Hỏi danh sách; done nhận danh sách, fail nhận câu báo lỗi để hiện cho người xem.
+  function load(payload, done, fail) {
+    return fetch(API, {
       method: "POST",
       cache: "no-store",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin }),
+      body: JSON.stringify(payload),
     })
       .then((response) =>
         response
@@ -112,20 +145,16 @@
       )
       .then(({ ok, status, data }) => {
         if (ok && data) {
-          parts.form.replaceWith(list(data));
-          const first = body.querySelector("button");
-          if (first) first.focus();
+          done(data);
           return;
         }
-        parts.error.textContent =
+        fail(
           (data && data.error) ||
-          (status === 429 ? "Thử quá nhiều lần; chờ một phút rồi thử lại." : "Không mở được danh sách; thử lại sau.");
+            (status === 429 ? "Thử quá nhiều lần; chờ một phút rồi thử lại." : "Không mở được danh sách; thử lại sau."),
+        );
       })
       .catch(() => {
-        parts.error.textContent = "Không kết nối được máy chủ; thử lại sau.";
-      })
-      .finally(() => {
-        parts.button.disabled = false;
+        fail("Không kết nối được máy chủ; thử lại sau.");
       });
   }
 

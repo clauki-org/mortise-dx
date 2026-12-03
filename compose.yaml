@@ -278,9 +278,11 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-}
       PUSH_HOSTS: ${PUSH_HOSTS:-fcm.googleapis.com,push.services.mozilla.com,push.apple.com,notify.windows.com}
-      # Danh sách tài khoản demo trên trang đăng nhập, mở bằng mã PIN 4 số (ADR 0113). Mã trống là tắt.
+      # Danh sách tài khoản demo trên trang đăng nhập, mở bằng mã PIN 4 số (ADR 0113). Mã trống là tắt, trừ bản cài
+      # chỉ chạy trên máy này (URL công khai localhost, cổng bind loopback): danh sách hiện sẵn, không hỏi mã.
       MORTISE_DEMO_PIN: ${MORTISE_DEMO_PIN:-}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      MORTISE_BIND: ${MORTISE_BIND:-127.0.0.1}
     # Thư mục thương hiệu của bản cài, chỉ đọc (ADR 0108): bỏ bản ghi thương hiệu thì tên trên trang đăng nhập về lại tên
     # trong branding.json của thư mục này.
     volumes:

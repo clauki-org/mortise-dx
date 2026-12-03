@@ -37,6 +37,12 @@ thật có lỗ hổng. Hiện sẵn danh sách và mật khẩu trên trang th�
 - `GET /v1/demo-accounts` chỉ trả bật hay tắt và chạy ở mọi lần mở trang đăng nhập, nên cổng giới hạn nó rộng như
   `/v1/branding`. Phản hồi có `Cache-Control: no-store`. Mã và mật khẩu không vào log.
 
+- Bản cài chỉ chạy trên máy này không cần mã: URL công khai là `http://localhost`, `*.localhost` hay `127.0.0.1`,
+  và `MORTISE_BIND` (địa chỉ cổng nghe) là loopback. Khi đó, nếu `.env` không đặt `MORTISE_DEMO_PIN`, `GET` trả
+  `{"enabled": true, "pin": false}`, khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo. Người duy nhất mở
+  được trang là người ngồi ở máy đó, nên mã không bảo vệ thêm gì; cần cả hai điều kiện vì bind `0.0.0.0` thì máy khác
+  trong mạng vẫn gọi được cổng dù URL công khai là localhost. Đặt mã thì bản cài cục bộ vẫn hỏi mã.
+
 ## Hệ quả
 
 - Ở trần, mỗi 30 phút chỉ thử được 5 mã, nên dò hết 10.000 mã cần khoảng 1.000 giờ nếu workflow-api không khởi động

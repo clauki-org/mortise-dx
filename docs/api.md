@@ -600,9 +600,11 @@ hành bật tay trên trang quản trị Keycloak. `GET /v1/setup` chỉ trả `
 
 ## Tài khoản demo: `/v1/demo-accounts`
 
-Chỉ bản cài đặt `MORTISE_DEMO_PIN` (4 chữ số) trong `.env` mở danh sách này; không cần token, khung "Tài khoản demo"
-của trang đăng nhập gọi nó ([ADR 0113](adr/0113-demo-account-list-behind-pin.md)). `GET` trả `{"enabled": true}` hay
-`false`, kể cả khi tắt. `POST` với mã đúng trả `password` (mật khẩu chung của tài khoản demo) và `accounts`: tên đăng
+Chỉ bản cài đặt `MORTISE_DEMO_PIN` (4 chữ số) trong `.env` mở danh sách này, hay bản cài chỉ chạy trên máy này (URL
+công khai là localhost hay `*.localhost`, `MORTISE_BIND` là địa chỉ loopback) thì mở không cần mã. Không cần token,
+khung "Tài khoản demo" của trang đăng nhập gọi nó ([ADR 0113](adr/0113-demo-account-list-behind-pin.md)). `GET` trả
+`enabled` (bật hay tắt, trả cả khi tắt) và `pin` (có phải nhập mã không). `POST` với mã đúng (bản cài cục bộ: thân
+`{}`) trả `password` (mật khẩu chung của tài khoản demo) và `accounts`: tên đăng
 nhập, đơn vị (`unit`), đơn vị gốc hay không (`root`), vai trò cao nhất (`role`), có phải nhập OTP (`otp`). Phản hồi
 không được lưu đệm. Cổng giới hạn lần nhập mã (`POST`) 20 lần mỗi phút theo địa chỉ.
 
@@ -613,8 +615,8 @@ curl -sS -X POST http://localhost:9080/v1/demo-accounts -H 'Content-Type: applic
 
 | Mã trả về | Khi nào |
 |---|---|
-| `200` | Mã đúng |
-| `403` | Mã sai (báo số lần còn trước khi tạm khóa) |
+| `200` | Mã đúng, hay bản cài cục bộ không đặt mã |
+| `403` | Mã sai (báo số lần còn trước khi tạm khóa), hay thiếu mã ở bản cài có mã (không tốn lượt) |
 | `404` | Bản cài không đặt mã PIN |
 | `422` | Thân sai định dạng: mã không đúng 4 chữ số (không tốn lượt) |
 | `429` | Tạm khóa vì sai nhiều lần (cứ 5 lần sai khóa 1, 2, 4... phút, trần 30 phút, chung cho cả bản cài; kể cả mã đúng cũng chờ); quá 20 lần mỗi phút từ một địa chỉ (cổng) |

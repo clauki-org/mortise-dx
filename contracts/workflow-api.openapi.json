@@ -923,28 +923,38 @@
         "additionalProperties": false,
         "properties": {
           "pin": {
-            "description": "Mã PIN 4 số của bản demo",
-            "pattern": "^[0-9]{4}$",
-            "title": "Pin",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã PIN 4 số của bản demo; bỏ trống khi không cần mã",
+            "title": "Pin"
           }
         },
-        "required": [
-          "pin"
-        ],
         "title": "DemoPin",
         "type": "object"
       },
       "DemoState": {
         "properties": {
           "enabled": {
-            "description": "Bản cài có mở danh sách tài khoản demo bằng mã PIN không",
+            "description": "Bản cài có mở danh sách tài khoản demo không",
             "title": "Enabled",
+            "type": "boolean"
+          },
+          "pin": {
+            "description": "Phải nhập mã PIN mới mở được danh sách (không, ở bản cài chỉ chạy trên máy này)",
+            "title": "Pin",
             "type": "boolean"
           }
         },
         "required": [
-          "enabled"
+          "enabled",
+          "pin"
         ],
         "title": "DemoState",
         "type": "object"
@@ -2901,7 +2911,7 @@
         "summary": "Demo State"
       },
       "post": {
-        "description": "Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị.",
+        "description": "Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị. Bản cài chỉ chạy trên máy\nnày và không đặt mã thì trả luôn, không cần mã.",
         "operationId": "demo_accounts_v1_demo_accounts_post",
         "requestBody": {
           "content": {
