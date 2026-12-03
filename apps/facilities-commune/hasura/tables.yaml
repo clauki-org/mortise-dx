@@ -102,6 +102,9 @@
       permission:
         columns: &building_columns [id, tenant_id, facility_id, code, name, floors, created_at, updated_at]
         filter: { _and: [*tenant, { facility: *facility_assigned }] }
+        # Bản đồ cơ sở đọc số tầng cao nhất qua buildings_aggregate (khối 3D, ADR 0114); tổng hợp chỉ gộp các tòa
+        # mà filter trên đã cho đọc, nên không lộ thêm dòng nào.
+        allow_aggregations: true
     - role: manager
       permission: { columns: *building_columns, filter: *tenant }
     - role: tenant_admin

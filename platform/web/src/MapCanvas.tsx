@@ -4,8 +4,9 @@
 // Khung bản đồ của thành phần bản đồ: MapLibre GL JS vẽ nền của bản cài (tệp PMTiles cùng origin, basemap.ts, ADR
 // 0056), không có thì nền trơn (ADR 0024); mỗi điểm là một nút HTML đặt theo tọa độ. Nút HTML thay cho lớp vẽ trên canvas để trình đọc màn hình đọc được tên và
 // màu của từng điểm và bấm được bằng bàn phím. MapPanel.tsx nạp tệp này khi cần, để trang khác không tải MapLibre.
+// Chế độ 3D (ADR 0114): góc nghiêng đặt khi căn khung ở dưới, khối cho điểm có chiều cao ở useMapBlocks.ts.
 
-import { Anchor, Box, Text } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import {
   addProtocol,
   LngLatBounds,
@@ -20,9 +21,12 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { Protocol } from "pmtiles";
 import { useEffect, useRef, useState } from "react";
 import { inExtent, type LoadedBasemap, loadBasemap } from "./basemap";
+import { Attribution } from "./MapAttribution";
 import { areaCenter, framePositions, withAreas } from "./mapAreas";
-import type { Areas, Point } from "./mapConfig";
+import { BLOCK_PITCH } from "./mapBlocks";
+import type { Areas, Point, Position } from "./mapConfig";
 import { ErrorNotice, Loading } from "./States";
+import { useMapBlocks } from "./useMapBlocks";
 
 // Mặc định MapLibre tìm tệp worker cạnh mã của nó trong node_modules; sau khi build, mã nằm trong assets/ nên phải
 // chỉ đường tới bản worker do Vite build ra, cùng origin để Content-Security-Policy (worker-src 'self') cho chạy.
@@ -38,12 +42,16 @@ type Props = {
   areas?: Areas;
   selected?: string;
   onSelect: (key: string) => void;
+  /** Xem 3D: bản đồ nghiêng, điểm có chiều cao thành khối (ADR 0114) */
+  threeD?: boolean;
 };
 
 // Màu lấy từ theme đang dùng: MapLibre cần một màu cụ thể, không đọc được biến CSS.
 const themeColor = (name: string, fallback: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--mantine-color-${name}`).trim() || fallback;
 const background = () => themeColor("gray-1", "white");
+// Khối của điểm đang chọn đậm hơn, thay cho viền của chấm mà khối che mất.
+const blockColor = (color: string, selected: boolean) => themeColor(`${color}-${selected ? 9 : 6}`, "gray");
 
 const plainStyle = (): StyleSpecification => ({
   version: 8,
@@ -85,7 +93,11 @@ function areaLabel(name: string): HTMLDivElement {
   return element;
 }
 
-function markerElement(point: Point, onSelect: (key: string) => void): HTMLButtonElement {
+/**
+ * Nút của một điểm. Điểm thành khối khi xem 3D thì nút trong suốt nhưng vẫn ở chân khối: khối vẽ trên canvas, trình
+ * đọc màn hình và bàn phím không với tới; bỏ nút thì người không dùng chuột mất điểm đó.
+ */
+function markerElement(point: Point, onSelect: (key: string) => void, underBlock: boolean): HTMLButtonElement {
   const element = document.createElement("button");
   element.type = "button";
   element.className = "mortise-map-point";
@@ -101,15 +113,17 @@ function markerElement(point: Point, onSelect: (key: string) => void): HTMLButto
     background: `var(--mantine-color-${point.color}-6)`,
     cursor: "pointer",
   });
+  if (underBlock) Object.assign(element.style, { background: "transparent", borderColor: "transparent" });
   element.addEventListener("click", () => onSelect(point.key));
   return element;
 }
 
-export default function MapCanvas({ points, areas, selected, onSelect }: Props) {
+export default function MapCanvas({ points, areas, selected, onSelect, threeD = false }: Props) {
   const container = useRef<HTMLElement>(null);
   const [map, setMap] = useState<MapLibre>();
   const [failure, setFailure] = useState<unknown>();
   const basemap = useBasemap();
+  useMapBlocks({ map, points, selected, threeD, onSelect, colorOf: blockColor });
 
   useEffect(() => {
     if (!container.current || basemap === undefined) return;
@@ -159,28 +173,35 @@ export default function MapCanvas({ points, areas, selected, onSelect }: Props) 
   useEffect(() => {
     if (!map) return;
     const markers = points.map((point) => {
-      const element = markerElement(point, onSelect);
+      const element = markerElement(point, onSelect, threeD && point.height !== undefined);
       if (point.key === selected) element.style.outline = "3px solid var(--mantine-color-dark-6)";
       return new Marker({ element }).setLngLat([point.longitude, point.latitude]).addTo(map);
     });
     return () => {
       for (const marker of markers) marker.remove();
     };
-  }, [map, points, selected, onSelect]);
+  }, [map, points, selected, onSelect, threeD]);
 
-  // Chỉ căn khung khi tập điểm đổi, không căn lại khi người xem chọn một điểm sau khi đã kéo, phóng bản đồ. Có nền thì
-  // chỉ căn theo điểm trong vùng đã cắt: bản đồ không thu nhỏ được dưới mức thấp nhất của nền, nên căn cả một điểm ở xa
-  // sẽ đặt khung vào chỗ trống, không thấy điểm nào. Điểm ngoài vùng vẫn có trong danh sách điểm.
+  // Chỉ căn khung khi tập điểm hay chế độ xem đổi, không căn lại khi người xem chọn một điểm sau khi đã kéo, phóng bản
+  // đồ. Có nền thì chỉ căn theo điểm trong vùng đã cắt: bản đồ không thu nhỏ được dưới mức thấp nhất của nền, nên căn cả
+  // một điểm ở xa sẽ đặt khung vào chỗ trống, không thấy điểm nào. Điểm ngoài vùng vẫn có trong danh sách điểm.
   useEffect(() => {
     if (!map) return;
     const extent = basemap?.extent;
     const inside = extent ? points.filter((point) => inExtent(extent, point.longitude, point.latitude)) : points;
-    const positions = framePositions(inside.length > 0 ? inside : points, areas);
+    const shown = inside.length > 0 ? inside : points;
+    // 3D căn theo các điểm, không theo cả vùng: ở mức phóng thấy trọn một đơn vị, khối chỉ còn vài điểm ảnh (ADR 0114).
+    // Căn cả điểm phẳng, không riêng điểm thành khối, để chấm chưa có số liệu không rơi ra ngoài khung.
+    const positions = threeD
+      ? shown.map((point): Position => [point.longitude, point.latitude])
+      : framePositions(shown, areas);
     if (positions.length === 0) return;
     const bounds = new LngLatBounds();
     for (const position of positions) bounds.extend(position);
-    map.fitBounds(bounds, { padding: 48, maxZoom: 14, animate: false });
-  }, [map, points, areas, basemap]);
+    // Về 2D thì trả cả hướng về bắc: bản đồ không có la bàn, xoay rồi không có nút nào đưa về.
+    const camera = threeD ? { pitch: BLOCK_PITCH, maxZoom: 15 } : { pitch: 0, maxZoom: 14 };
+    map.fitBounds(bounds, { padding: 48, bearing: 0, animate: false, ...camera });
+  }, [map, points, areas, basemap, threeD]);
 
   if (failure !== undefined) {
     return (
@@ -195,36 +216,5 @@ export default function MapCanvas({ points, areas, selected, onSelect }: Props) 
       <section ref={container} aria-label="Bản đồ" style={{ height: 420, borderRadius: 8 }} />
       {basemap && <Attribution />}
     </Box>
-  );
-}
-
-/**
- * Dòng ghi nguồn mà ODbL đòi khi dùng dữ liệu OpenStreetMap. Là chữ của trang chứ không phải nút ghi nguồn của
- * MapLibre: nút đó thu thành một biểu tượng ở màn hình hẹp, nên dòng ghi nguồn không còn luôn hiện.
- */
-function Attribution() {
-  return (
-    <Text
-      size="xs"
-      pos="absolute"
-      right={0}
-      bottom={0}
-      px={6}
-      py={2}
-      bg="var(--mantine-color-body)"
-      style={{ borderTopLeftRadius: 4 }}
-    >
-      ©{" "}
-      <Anchor
-        href="https://www.openstreetmap.org/copyright"
-        target="_blank"
-        rel="noreferrer"
-        underline="always"
-        inherit
-      >
-        OpenStreetMap
-      </Anchor>{" "}
-      (ODbL)
-    </Text>
   );
 }

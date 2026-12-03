@@ -136,6 +136,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0111](0111-task-record-and-person-assignment.md) | Bản ghi của gói trên màn hình việc, giao việc cho một người cụ thể | Chấp nhận |
 | [0112](0112-form-width-by-layout.md) | Bề rộng biểu mẫu theo bố cục, hai trường một dòng đo theo phần chứa | Chấp nhận |
 | [0113](0113-demo-account-list-behind-pin.md) | Danh sách tài khoản demo trên trang đăng nhập, mở bằng mã PIN | Chấp nhận |
+| [0114](0114-map-3d-blocks-from-package-points.md) | Chế độ 3D của bản đồ: khối dựng từ điểm của gói, không từ khối nhà của nền | Chấp nhận |
 
 ## Quyết định còn mở
 

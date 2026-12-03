@@ -3,13 +3,16 @@
 //
 // Thành phần bản đồ: các lớp điểm đọc qua GraphQL theo cấu hình của gói (contracts/map.schema.json), chú giải màu,
 // khung bản đồ (MapCanvas.tsx, nạp khi cần) và danh sách điểm của từng lớp. Danh sách đi kèm để người không xem được
-// bản đồ, hay trình duyệt không có WebGL, vẫn đọc đủ các điểm. Ở đây không có tên bảng hay chữ của một lĩnh vực nào.
+// bản đồ, hay trình duyệt không có WebGL, vẫn đọc đủ các điểm. Nút chuyển 2D, 3D và chú giải chiều cao ở
+// MapThreeD.tsx (ADR 0114). Ở đây không có tên bảng hay chữ của một lĩnh vực nào.
 
 import { Alert, Anchor, Button, ColorSwatch, Group, Paper, Stack, Table, Text, Title } from "@mantine/core";
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
 import { recordWhere, useBlock } from "./blockContext";
+import { HeightLegend, ViewSwitch } from "./MapThreeD";
+import { raisedPositions } from "./mapBlocks";
 import {
   type Areas,
   fieldText,
@@ -140,6 +143,7 @@ function LayerSection({ layer, app, selected, onPoints }: LayerProps) {
         {layer.label}
       </Title>
       <Legend layer={layer} />
+      {layer.extrude && raisedPositions(points).length > 0 && <HeightLegend extrude={layer.extrude} />}
       {error && (
         <ErrorNotice
           title={`Không đọc được lớp ${layer.label}`}
@@ -197,6 +201,8 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
   const { getToken } = useSession();
   const [byLayer, setByLayer] = useState<Record<string, Point[]>>({});
   const [selected, setSelected] = useState<string>();
+  // Mặc định 2D: người xem đã quen bản đồ phẳng, và 3D chỉ có nghĩa khi gói khai chiều cao.
+  const [threeD, setThreeD] = useState(false);
   const onPoints = useCallback(
     (id: string, points: Point[]) =>
       setByLayer((current) => (current[id] === points ? current : { ...current, [id]: points })),
@@ -219,14 +225,23 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
   }
   // Kiểu danh sách (ADR 0061) không nạp MapLibre: chú giải và danh sách điểm đã đủ mọi điểm.
   const canvas = variantOf("map", config.variant) === "map";
+  // Nút chuyển chỉ hiện khi có ít nhất một khối để xem: lớp khai extrude mà mọi dòng chưa có số liệu (hay người xem
+  // không đọc được dòng nào) thì 3D chỉ là bản đồ nghiêng, không thêm thông tin gì.
+  const switchable = canvas && raisedPositions(points).length > 0;
   return (
     <Stack>
-      <PageHeader title={config.title} />
+      <PageHeader title={config.title} action={switchable && <ViewSwitch threeD={threeD} onChange={setThreeD} />} />
       {canvas && (
         <Paper withBorder radius="md">
           <CanvasBoundary>
             <Suspense fallback={<Loading what="bản đồ" />}>
-              <MapCanvas points={points} areas={config.areas} selected={selected} onSelect={setSelected} />
+              <MapCanvas
+                points={points}
+                areas={config.areas}
+                selected={selected}
+                onSelect={setSelected}
+                threeD={switchable && threeD}
+              />
             </Suspense>
           </CanvasBoundary>
         </Paper>

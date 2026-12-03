@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Bản đồ có chế độ 3D: lớp khai `extrude` có nút "2D", "3D"; xem 3D thì bản đồ nghiêng, mỗi điểm có số liệu thành
+  một khối cùng màu, cao theo số liệu. "Bản đồ trụ sở" của gói cơ sở vật chất xã cao theo số tầng của tòa cao nhất
+  ([ADR 0114](docs/adr/0114-map-3d-blocks-from-package-points.md)).
 - Trang trợ lý giống một cuộc trò chuyện: câu trả lời là bong bóng "Trợ lý" bên trái, ô hỏi dính đáy màn hình có nút
   "Hỏi" bên phải, câu mẫu chỉ hiện khi chưa hỏi câu nào. Đường đã hỏi, mô hình và câu truy vấn nằm trong mục "Chi
   tiết" đóng sẵn; câu không đường nào tìm thấy căn cứ chỉ còn một câu ngắn thay cho nhiều hộp từ chối.

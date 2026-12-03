@@ -105,6 +105,7 @@
           "description": "Tên điểm trong danh sách điểm và điểm đang chọn trên bản đồ dẫn tới chi tiết dòng của danh mục",
           "$ref": "#/$defs/record"
         },
+        "extrude": { "$ref": "#/$defs/extrude" },
         "limit": {
           "description": "Số điểm tối đa của lớp. Bỏ trống là 200. Có trần để một lớp không tải cả bảng về trình duyệt.",
           "type": "integer",
@@ -139,6 +140,17 @@
           }
         }
       ]
+    },
+    "extrude": {
+      "description": "Chiều cao của điểm khi người xem chuyển sang 3D (ADR 0114): mỗi điểm có giá trị lớn hơn 0 thành một khối vuông cạnh 80 m, cao bằng giá trị nhân meters, cùng màu với điểm. Dòng chưa có giá trị giữ chấm phẳng. Bản đồ chỉ có nút chuyển 2D, 3D khi ít nhất một điểm thành khối. Khối dựng từ điểm của gói, không từ khối nhà của nền.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "meters", "label"],
+      "properties": {
+        "by": { "description": "Cột số quyết định chiều cao; đi được qua quan hệ và tổng hợp của Hasura bằng dấu chấm, ví dụ buildings_aggregate.aggregate.max.floors. Cột này chỉ được đọc, không dùng để xếp dòng.", "$ref": "#/$defs/path" },
+        "meters": { "description": "Số mét trên bản đồ cho mỗi đơn vị của cột; thường phóng đại để khối thấy được ở mức phóng của cả đơn vị", "type": "number", "exclusiveMinimum": 0, "maximum": 10000 },
+        "label": { "description": "Chiều cao nghĩa là gì, hiện trong chú giải, ví dụ Số tầng", "$ref": "#/$defs/text" }
+      }
     },
     "base_step": {
       "type": "object",

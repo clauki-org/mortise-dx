@@ -19,6 +19,11 @@ capabilities:
   - Mỗi điểm là một nút đọc được bằng trình đọc màn hình (tên và nhãn màu); bấm một điểm thì dòng của nó được tô trong danh sách.
   - Chú giải màu và danh sách điểm của từng lớp với các trường trong fields; số dòng chưa có tọa độ được báo riêng.
   - Vùng cố định của cấu hình (areas), ví dụ ranh giới đơn vị, tô nhạt một màu, viền đậm hơn, tên vùng đặt ở trọng tâm diện tích; chú giải dưới bản đồ liệt kê tên mọi vùng.
+  - Lớp khai extrude (ADR 0114) có thêm chế độ 3D, nút "2D", "3D" ở đầu trang, mặc định 2D, chỉ hiện khi có ít nhất
+    một điểm có giá trị lớn hơn 0. Xem 3D thì bản đồ nghiêng 55 độ và căn theo các điểm, không theo cả vùng; mỗi điểm có giá trị thành
+    một khối vuông cạnh 80 m, cùng màu với điểm, cao bằng giá trị nhân extrude.meters; điểm chưa có giá trị giữ chấm
+    phẳng. Bấm khối chọn điểm như bấm chấm; nút của điểm vẫn ở chân khối cho bàn phím và trình đọc màn hình. Chú giải
+    của lớp ghi chiều cao nghĩa là gì. Về 2D thì bản đồ hết nghiêng, hướng về bắc.
   - Dòng ghi chú của cấu hình (note) luôn hiện ngay dưới bản đồ.
   - Khung bản đồ tự căn để thấy mọi điểm và trọn các vùng chứa ít nhất một điểm, chưa có điểm thì thấy mọi vùng; kéo, phóng to, thu nhỏ được bằng chuột và bằng nút "Phóng to", "Thu nhỏ".
   - Trình duyệt không vẽ được bản đồ (thiếu WebGL) thì báo lý do, danh sách điểm vẫn hiện.
@@ -35,6 +40,8 @@ limits:
   - Nền chỉ có vùng mà bản cài đã cắt; ngoài vùng đó là nền trống. Cấu hình của gói không chọn hay đổi nền.
   - Có nền thì khung chỉ căn theo các điểm nằm trong vùng đã cắt; điểm ở ngoài vẫn có trong danh sách nhưng có thể nằm ngoài khung. Không thu nhỏ được dưới mức phóng thấp nhất của nền, nên màn hình hẹp có thể không thấy hết mọi điểm và vùng cùng lúc.
   - Vùng lấy từ cấu hình, như nhau với mọi người xem; không đọc vùng từ CSDL, không vẽ đường hay cụm điểm.
+  - Khối 3D dựng từ điểm của gói, không từ khối nhà của nền OpenStreetMap; chiều cao là số liệu nhân một tỉ lệ, không
+    phải chiều cao thật của công trình. Cạnh khối cố định, nên điểm gần nhau hơn khoảng 80 m thì khối chồng lên nhau.
   - Mỗi vùng là một đa giác đơn, không có lỗ, tối đa 500 đỉnh; tối đa 50 vùng. Tên vùng là chữ HTML, không tránh chồng lên nhau hay lên điểm.
   - Mỗi lớp tối đa limit dòng (mặc định 200, trần 1000); lớp nhiều dòng hơn chỉ hiện các dòng đầu theo thứ tự tên (title) rồi các cột còn lại, và báo ra.
   - Lọc chỉ theo một cột bằng một giá trị; không có ô lọc hay tìm cho người xem.

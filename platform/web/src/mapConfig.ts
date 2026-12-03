@@ -6,6 +6,7 @@
 // màu. Phần hiển thị ở MapPanel.tsx và MapCanvas.tsx. Không có React ở đây để kiểm thử được bằng hàm thuần.
 
 import { display } from "./catalog";
+import { type Extrude, heightOf } from "./mapBlocks";
 
 /** Tên màu trong bảng màu của Mantine; điểm và chú giải dùng biến CSS của theme theo tên này. */
 export type Swatch = string;
@@ -30,6 +31,8 @@ export type Layer = {
   /** Tên điểm dẫn tới chi tiết dòng của mục danh mục `item`, khóa lấy ở cột `column` (ADR 0068) */
   record?: { item: string; column: string };
   limit?: number;
+  /** Chiều cao của khối khi xem 3D (ADR 0114) */
+  extrude?: Extrude;
 };
 
 /** [kinh độ, vĩ độ] theo WGS 84, cùng thứ tự với GeoJSON và MapLibre. */
@@ -53,6 +56,8 @@ export type Point = {
   title: string;
   color: Swatch;
   colorLabel: string;
+  /** Chiều cao của khối khi xem 3D, tính bằng mét; undefined thì điểm giữ phẳng */
+  height?: number;
   row: Row;
 };
 
@@ -74,6 +79,10 @@ const pathsOf = (layer: Layer) => [
   ...("by" in layer.color ? [layer.color.by] : []),
   ...(layer.record ? [layer.record.column] : []),
 ];
+
+// Cột chiều cao chỉ được đọc, không đưa vào order_by: đường dẫn tổng hợp như buildings_aggregate.aggregate.max.floors
+// không có dạng tương ứng trong order_by của Hasura, ghép vào thì cả câu truy vấn của lớp bị từ chối.
+const selectedPathsOf = (layer: Layer) => [...pathsOf(layer), ...(layer.extrude ? [layer.extrude.by] : [])];
 
 const ascending = (steps: Step[]) =>
   steps.every((step, index) => {
@@ -102,7 +111,7 @@ export function mapProblems(config: MapConfig): string[] {
     const names: [string, RegExp][] = [
       [layer.source, IDENTIFIER],
       ...(layer.where ? [[layer.where.field, IDENTIFIER] as [string, RegExp]] : []),
-      ...pathsOf(layer).map((path): [string, RegExp] => [path, PATH]),
+      ...selectedPathsOf(layer).map((path): [string, RegExp] => [path, PATH]),
     ];
     for (const [name, rule] of names) {
       if (!rule.test(name)) {
@@ -162,7 +171,7 @@ export function layerQuery(layer: Layer, fixed?: Row): { query: string; variable
   return {
     query:
       `query($where: ${layer.source}_bool_exp!, $order_by: [${layer.source}_order_by!], $limit: Int!) ` +
-      `{ rows: ${layer.source}(where: $where, order_by: $order_by, limit: $limit) { ${selection(pathsOf(layer))} } }`,
+      `{ rows: ${layer.source}(where: $where, order_by: $order_by, limit: $limit) { ${selection(selectedPathsOf(layer))} } }`,
     variables: { where, order_by: order, limit: limitOf(layer) + 1 },
   };
 }
@@ -211,7 +220,18 @@ export function pointsOf(layer: Layer, rows: Row[]): { points: Point[]; unplaced
     if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) return;
     const { color, label } = colorOf(layer.color, row, layer.label);
     const title = String(valueAt(row, layer.title) ?? "");
-    points.push({ key: `${layer.id}/${index}`, layer, latitude, longitude, title, color, colorLabel: label, row });
+    const height = layer.extrude && heightOf(layer.extrude, valueAt(row, layer.extrude.by));
+    points.push({
+      key: `${layer.id}/${index}`,
+      layer,
+      latitude,
+      longitude,
+      title,
+      color,
+      colorLabel: label,
+      height,
+      row,
+    });
   });
   return { points, unplaced: rows.length - points.length };
 }
