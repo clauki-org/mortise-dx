@@ -67,13 +67,13 @@ export function SourceChoice(props: WidgetProps) {
         <Text size="sm" c="dimmed">
           {typeof options.empty === "string"
             ? options.empty
-            : "Danh sách chưa có mục nào. Báo người quản trị thêm mục trước khi điền biểu mẫu này."}
+            : "Danh sách chưa có mục nào. Báo quản trị đơn vị thêm mục trước khi điền biểu mẫu này."}
         </Text>
       )}
       {(data?.rows.length ?? 0) > limit && (
         <Text size="sm" c="dimmed">
-          Danh sách có hơn {limit} mục; chỉ hiện {limit} mục đầu theo thứ tự tên. Không thấy mục cần chọn thì báo người
-          quản trị.
+          Danh sách có hơn {limit} mục; chỉ hiện {limit} mục đầu theo thứ tự tên. Không thấy mục cần chọn thì báo bộ
+          phận kỹ thuật.
         </Text>
       )}
     </Stack>

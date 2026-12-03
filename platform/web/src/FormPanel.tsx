@@ -46,7 +46,7 @@ function useSubmit(config: FormConfig) {
       if (result.error) throw new ReadableError(insertError(result.error, role, config.fields));
       if (result.data?.result?.affected_rows !== 1) {
         throw new ReadableError(
-          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo người quản trị.",
+          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.",
         );
       }
       return undefined;
@@ -146,7 +146,7 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
   if (problems.length > 0) {
     return (
       <Alert color="red" title="Cấu hình biểu mẫu sai">
-        Màn hình này chưa dùng được vì cấu hình của gói có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
+        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
         {problems.join("; ")}.
       </Alert>
     );

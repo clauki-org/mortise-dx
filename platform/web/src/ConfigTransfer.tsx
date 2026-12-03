@@ -34,7 +34,7 @@ type Client = ReturnType<typeof useClient>;
 async function readCurrent(client: Client): Promise<ExportData> {
   const result = await client.query<ExportData>(EXPORT_QUERY, {}, TRANSFER_CONTEXT).toPromise();
   if (result.error || !result.data) {
-    throw new ReadableError("Không đọc được cấu hình hiện tại của org. Tải lại trang rồi thử lại.");
+    throw new ReadableError("Không đọc được cấu hình hiện tại. Tải lại trang rồi thử lại.");
   }
   return result.data;
 }
@@ -57,7 +57,7 @@ function ExportButton({ tenant }: { tenant: string }) {
       </Button>
       {run.error && <ErrorNotice title="Chưa xuất được cấu hình" error={run.error} />}
       {run.data && run.data.length > 0 && (
-        <Alert color="yellow" maw={420} title="Bỏ dòng của gói không còn cài">
+        <Alert color="yellow" maw={420} title="Bỏ dòng của ứng dụng không còn cài">
           Tệp không có phần chỉnh của: {run.data.join(", ")}.
         </Alert>
       )}

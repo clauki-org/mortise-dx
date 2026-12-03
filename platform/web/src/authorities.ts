@@ -138,7 +138,7 @@ export function effectText(unit: string, step: string, change: Change): string[]
   }
   lines.push(
     `Hồ sơ lập từ lúc lưu theo dòng mới. Hồ sơ đã lập trước đó, kể cả hồ sơ chưa tới bước này, giữ vai trò đã chọn lúc lập hồ sơ.`,
-    "Hoàn thành bước này cần đăng nhập có OTP: tài khoản nhận bước mà chưa phải nhập OTP thì nhờ quản trị của đơn vị có " +
+    "Hoàn thành bước này cần đăng nhập có OTP: tài khoản nhận bước mà chưa phải nhập OTP thì báo quản trị của đơn vị có " +
       'tài khoản đó bật ô "Bắt tài khoản này nhập OTP khi đăng nhập" ở trang Người dùng.',
   );
   return lines;

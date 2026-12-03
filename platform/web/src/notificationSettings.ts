@@ -34,7 +34,7 @@ export const removePushSubscription = (token: string | undefined, endpoint: stri
 
 /** Lời giải thích dưới công tắc email. */
 export function emailHint(email: ChannelSettings["email"]): string {
-  if (!email.address) return "Tài khoản chưa có email đã xác minh; nhờ quản trị đơn vị thêm email.";
+  if (!email.address) return "Tài khoản chưa có email đã xác minh; báo quản trị đơn vị thêm email.";
   const target = `Gửi tới ${email.address}. Thư chỉ có tên việc và liên kết mở ứng dụng.`;
   // Lựa chọn vẫn lưu được: có hiệu lực ngay khi người vận hành cấu hình máy chủ thư.
   return email.available ? target : `${target} Bản cài chưa cấu hình máy chủ thư nên chưa gửi.`;

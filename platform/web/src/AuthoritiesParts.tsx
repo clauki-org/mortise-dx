@@ -32,7 +32,9 @@ import { StatusBadge } from "./StatusBadge";
 import { TableScroll } from "./TableScroll";
 
 const defaultText = (row: AuthorityRow) =>
-  row.default_role === null ? "Chưa ghi (cài lại gói)" : roleLabel(row.default_role, row.scope);
+  row.default_role === null
+    ? "Chưa ghi (báo bộ phận kỹ thuật cài lại ứng dụng)"
+    : roleLabel(row.default_role, row.scope);
 
 type RowProps = { row: AuthorityRow; busy: boolean; onChange: (change: Change) => void };
 
@@ -52,7 +54,7 @@ function RuleRow({ row, busy, onChange }: RowProps) {
           onChange={(event) => setRole(event.currentTarget.value)}
           data={options.map((value) => ({ value, label: roleLabel(value, row.scope) }))}
           disabled={busy || fixed}
-          description={fixed ? "Gói chưa khai vai trò được chọn" : undefined}
+          description={fixed ? "Ứng dụng chưa khai vai trò được chọn" : undefined}
         />
       </Table.Td>
       <Table.Td>
@@ -93,7 +95,7 @@ export function StepCard({ step, busy, onChange }: { step: Step; busy: boolean; 
           {step.title}
         </Title>
         <Text size="sm" c="gray.7">
-          Quy trình {step.process}, gói {step.app === "core" ? "mẫu của lõi" : step.app}
+          Quy trình {step.process}, ứng dụng {step.app === "core" ? "mẫu chung" : step.app}
         </Text>
         <TableScroll label={`Các dòng của bước ${step.title}`} minWidth={640}>
           <Table>
@@ -101,7 +103,7 @@ export function StepCard({ step, busy, onChange }: { step: Step; busy: boolean; 
               <Table.Tr>
                 <Table.Th>Áp cho</Table.Th>
                 <Table.Th>Vai trò hiện tại</Table.Th>
-                <Table.Th>Mặc định của gói</Table.Th>
+                <Table.Th>Mặc định của ứng dụng</Table.Th>
                 <Table.Th>
                   <VisuallyHidden>Thao tác</VisuallyHidden>
                 </Table.Th>

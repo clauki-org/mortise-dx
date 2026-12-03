@@ -50,7 +50,7 @@ function useCheckFile({ config, table, via, parentKey }: Omit<Props, "onSaved" |
         .toPromise();
       if (result.error || !result.data) {
         throw new ReadableError(
-          "Không đọc được danh sách hiện tại để kiểm trùng. Chọn lại tệp; nếu vẫn lỗi, báo người quản trị.",
+          "Không đọc được danh sách hiện tại để kiểm trùng. Chọn lại tệp; nếu vẫn lỗi, báo bộ phận kỹ thuật.",
         );
       }
       return {

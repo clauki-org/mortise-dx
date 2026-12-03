@@ -73,7 +73,7 @@ export function SearchFiles({ items, query }: { items: MenuItem[]; query: string
       )}
       {found.isSuccess && found.data.failed.length > 0 && (
         <Text size="xs" c="dimmed" mt="xs">
-          Không kiểm được tệp trong: {found.data.failed.join(", ")}. Tải lại trang; nếu vẫn lỗi, báo người quản trị.
+          Không kiểm được tệp trong: {found.data.failed.join(", ")}. Tải lại trang; nếu vẫn lỗi, báo bộ phận kỹ thuật.
         </Text>
       )}
     </Paper>

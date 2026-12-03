@@ -43,7 +43,7 @@ export type Outcome = {
 export function rejection(table: Table, error: CombinedError): string {
   if (table === "custom_fields") return definitionError(error);
   if (error.networkError) return "Không kết nối được máy chủ. Kiểm tra mạng rồi bấm Áp dụng lại.";
-  return refusalText(error) ?? "Máy chủ từ chối dòng này. Thử lại; nếu vẫn lỗi, báo người vận hành.";
+  return refusalText(error) ?? "Máy chủ từ chối dòng này. Thử lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.";
 }
 
 export async function applySteps(steps: Step[], send: Send): Promise<Outcome> {

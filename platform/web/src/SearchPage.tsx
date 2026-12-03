@@ -88,7 +88,7 @@ export function SearchPage() {
         labels={{ region: "Tìm lại", input: "Từ cần tìm" }}
       />
       {!packages.loaded && !packages.error && <Loading what="danh sách ứng dụng" />}
-      {packages.error && <ErrorNotice title="Không đọc được menu của các gói" error={packages.error} />}
+      {packages.error && <ErrorNotice title="Không đọc được menu của các ứng dụng" error={packages.error} />}
       {packages.loaded && !anything && <Text c="dimmed">Chưa có ứng dụng nào mở tìm kiếm chung cho bạn.</Text>}
       {query !== "" && !searchable(query) && <Text c="dimmed">Gõ ít nhất {MIN_QUERY_LENGTH} ký tự.</Text>}
       {searchable(query) && anything && (

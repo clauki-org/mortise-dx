@@ -59,7 +59,7 @@ export function PlanView({ file, plan, current }: { file: ConfigFile; plan: Plan
     <Stack gap="sm">
       {file.tenant !== current && (
         <Alert color="blue" title={`Tệp của ${file.tenant}`}>
-          Cấu hình trong tệp sẽ áp cho org đang đăng nhập ({current}).
+          Cấu hình trong tệp sẽ áp cho đơn vị gốc đang đăng nhập ({current}) và mọi đơn vị con.
         </Alert>
       )}
       {file.ignored.length > 0 && (
@@ -73,7 +73,7 @@ export function PlanView({ file, plan, current }: { file: ConfigFile; plan: Plan
         <Entries title="Sẽ ghi" entries={plan.steps} />
       )}
       <Entries title="Đã có, giữ nguyên giá trị đang dùng" entries={plan.kept} />
-      <Entries title="Bỏ qua vì gói chưa cài ở đây" entries={plan.skipped} />
+      <Entries title="Bỏ qua vì ứng dụng chưa cài ở đây" entries={plan.skipped} />
       {plan.kept.length > 0 && (
         <Text size="sm" c="gray.7">
           Nhập không ghi đè phần đã chỉnh. Muốn lấy giá trị của tệp thì bấm "Về mặc định" trên mục đó rồi nhập lại.
@@ -103,7 +103,7 @@ export function OutcomeView({ outcome }: { outcome: Outcome }) {
         </Alert>
       ) : (
         <Alert color="green" title={`Đã ghi ${written} dòng`} role="status">
-          Thay đổi có hiệu lực ngay cho mọi đơn vị của org.
+          Thay đổi có hiệu lực ngay cho đơn vị gốc và mọi đơn vị trực thuộc.
         </Alert>
       )}
       <Entries title="Đã ghi" entries={outcome.written} />

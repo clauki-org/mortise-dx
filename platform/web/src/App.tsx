@@ -138,7 +138,7 @@ function SignedApp() {
       return (
         <Gate>
           <ErrorNotice title="Không đăng nhập được" error={new Error(auth.message)}>
-            Thử lại sau ít phút; nếu vẫn lỗi, báo người quản trị.
+            Thử lại sau ít phút; nếu vẫn lỗi, báo bộ phận kỹ thuật.
           </ErrorNotice>
           <Button onClick={signIn}>Đăng nhập lại</Button>
         </Gate>

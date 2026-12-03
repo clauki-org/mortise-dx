@@ -20,8 +20,8 @@ export type ErrorView = {
 
 const OFFLINE = "Không kết nối được máy chủ. Kiểm tra kết nối mạng rồi thử lại.";
 const SESSION = "Phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại.";
-const FORBIDDEN = "Tài khoản không được làm việc này. Báo người quản trị nếu cần thêm quyền.";
-const UNKNOWN = "Đã có lỗi không mong muốn. Tải lại trang; nếu vẫn lỗi, báo người quản trị.";
+const FORBIDDEN = "Tài khoản không được làm việc này. Báo quản trị đơn vị nếu cần thêm quyền.";
+const UNKNOWN = "Đã có lỗi không mong muốn. Tải lại trang; nếu vẫn lỗi, báo bộ phận kỹ thuật.";
 
 /** Lời theo mã HTTP khi máy chủ không gửi kèm lý do đọc được (lỗi của cổng, của proxy, trang lỗi HTML). */
 export function statusText(status: number): string {
@@ -34,14 +34,14 @@ export function statusText(status: number): string {
   if (status === 400 || status === 422)
     return "Máy chủ không nhận dữ liệu đã gửi. Kiểm tra lại các ô đã nhập rồi gửi lại.";
   if (status === 429) return "Đã gửi quá nhiều yêu cầu trong một lúc. Chờ một phút rồi thử lại.";
-  if (status >= 500) return "Máy chủ đang gặp sự cố. Thử lại sau ít phút; nếu vẫn lỗi, báo người quản trị.";
+  if (status >= 500) return "Máy chủ đang gặp sự cố. Thử lại sau ít phút; nếu vẫn lỗi, báo bộ phận kỹ thuật.";
   return UNKNOWN;
 }
 
 /**
  * Lời theo mã lỗi GraphQL của Hasura (extensions.code). validation-failed là trường hay bảng không có trong lược đồ
  * của vai trò: cấu hình của gói trỏ tới cột không tồn tại, hoặc vai trò không được đọc cột đó; người dùng không tự
- * sửa được, nên lời chỉ tới người quản trị.
+ * sửa được, nên lời chỉ tới bộ phận kỹ thuật.
  */
 function graphqlText(code: unknown): string {
   switch (code) {
@@ -52,13 +52,13 @@ function graphqlText(code: unknown): string {
     case "permission-error":
       return FORBIDDEN;
     case "validation-failed":
-      return "Mục này đọc dữ liệu mà tài khoản không được xem, hoặc cấu hình của gói không khớp dữ liệu. Báo người quản trị kiểm cấu hình và quyền.";
+      return "Mục này đọc dữ liệu mà tài khoản không được xem, hoặc cấu hình của ứng dụng không khớp dữ liệu. Báo bộ phận kỹ thuật kiểm cấu hình và quyền.";
     case "constraint-violation":
       return "Dữ liệu vi phạm ràng buộc của bảng hay vừa được thay đổi ở nơi khác. Tải lại trang rồi làm lại.";
     case "data-exception":
       return "Một giá trị sai định dạng. Kiểm tra lại các ô đã nhập rồi gửi lại.";
     default:
-      return "Máy chủ dữ liệu từ chối yêu cầu. Thử lại; nếu vẫn lỗi, báo người quản trị.";
+      return "Máy chủ dữ liệu từ chối yêu cầu. Thử lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.";
   }
 }
 

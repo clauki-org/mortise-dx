@@ -48,7 +48,7 @@ function otpRules(facts: AdviceFacts): Rule[] {
   if (facts.protectedApps.length > 0) {
     rules.push({
       id: "protected-data",
-      reason: `Org đang bật gói giữ dữ liệu cần bảo vệ (${facts.protectedApps.join(", ")}); tài khoản nào trong org có vai trò của gói cũng đọc, sửa được dữ liệu đó.`,
+      reason: `Đang bật ứng dụng giữ dữ liệu cần bảo vệ (${facts.protectedApps.join(", ")}); tài khoản nào có vai trò của ứng dụng đó cũng đọc, sửa được dữ liệu đó.`,
       tradeoff: OTP_TRADEOFF,
       suggests: { otp: "all" },
     });
@@ -70,7 +70,7 @@ function otpRules(facts: AdviceFacts): Rule[] {
         id: "approvers-unknown",
         reason:
           "Máy chủ chưa đọc được danh sách người duyệt của đơn vị, nên chưa đủ căn cứ để khuyên đổi OTP; giữ như hiện tại.",
-        tradeoff: "Không đổi gì; mở lại trang sau ít phút hay báo người vận hành kiểm tra kết nối tới Keycloak.",
+        tradeoff: "Không đổi gì; mở lại trang sau ít phút, nếu vẫn vậy báo bộ phận kỹ thuật kiểm máy chủ đăng nhập.",
         suggests: {},
       },
     ];
@@ -79,7 +79,7 @@ function otpRules(facts: AdviceFacts): Rule[] {
     {
       id: "no-risk-signal",
       reason:
-        "Không thấy người duyệt, gói giữ dữ liệu cần bảo vệ hay đơn vị con: OTP cho người duyệt (và người được gán OTP " +
+        "Không thấy người duyệt, ứng dụng giữ dữ liệu cần bảo vệ hay đơn vị con: OTP cho người duyệt (và người được gán OTP " +
         "riêng) là đủ.",
       tradeoff: "Cán bộ chỉ cần mật khẩu; ai biết mật khẩu của một cán bộ thì vào được tài khoản đó.",
       suggests: { otp: "approvers" },
@@ -103,7 +103,7 @@ function passkeyRule(facts: AdviceFacts): Rule {
       "tự chọn có thêm Passkey hay không; ai phải nhập OTP vẫn nhập OTP.",
     tradeoff:
       "Cần thiết bị hỗ trợ Passkey. Passkey gắn với tên miền của bản cài, đổi tên miền thì phải đăng ký lại; mất " +
-      "thiết bị thì người vận hành xóa Passkey trên trang quản trị Keycloak.",
+      "thiết bị thì báo bộ phận kỹ thuật xóa Passkey cũ.",
     suggests: { passkey: true },
   };
 }

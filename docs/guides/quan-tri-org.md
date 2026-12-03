@@ -9,11 +9,15 @@ Quản trị org là người có vai trò `tenant_admin` ở đơn vị gốc c
 chính quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
 [README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
 trang "Ứng dụng", "Đăng nhập", "Thương hiệu", "Thiết kế quy trình" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ
-quản trị org mở được trang này".
+quản trị đơn vị gốc mở được trang này".
 
 Phần chỉnh giao diện, gói và quy trình áp cho mọi đơn vị trong org và không đổi dữ liệu. Cách đăng nhập và phân cấp
 thẩm quyền chọn theo từng đơn vị. Tài khoản, nhật ký và giám sát trợ lý chỉ của đơn vị mình. Thương hiệu áp cho cả
 bản cài. Cài, gỡ gói, xóa tài khoản là việc của người vận hành trên máy chủ (bảng "Chỉnh ở đâu" trong README).
+
+Trên giao diện, quản trị org được gọi là "quản trị đơn vị gốc" và mỗi gói hiện là một "ứng dụng". Thông báo lỗi chỉ
+nhắc hai nơi cần báo: "quản trị đơn vị" cho việc làm được trên giao diện (quyền, vai trò, tài khoản, mục trong danh
+sách), "bộ phận kỹ thuật" cho việc trên máy chủ hay trong tệp của gói, tức người vận hành trong hướng dẫn này.
 
 Ai thấy mục nào trong nhóm "Chung" của menu bên:
 
@@ -46,7 +50,7 @@ lập đã lưu nhưng Keycloak chưa bật tài khoản: người vận hành b
 ## Bật, tắt một gói
 
 1. Trên menu bên, nhóm "Chung", bấm "Ứng dụng".
-2. Mỗi gói đã cài là một thẻ: tên, mô tả, dòng "Cần: …" (gói phải bật trước) hay "Không cần gói nào khác", nhãn
+2. Mỗi gói đã cài là một thẻ: tên, mô tả, dòng "Cần: …" (gói phải bật trước) hay "Không cần ứng dụng nào khác", nhãn
    "Đang bật" hay "Đã tắt".
 3. Gạt công tắc của thẻ. Tắt thì gói biến mất khỏi ô "Chọn ứng dụng", cùng ô trên trang chủ và các khối của gói, ở
    mọi đơn vị; dữ liệu của gói giữ nguyên. Gạt lại thì hiện như cũ, kể cả phần đã chỉnh.
@@ -176,7 +180,7 @@ hồ sơ đang chạy giữ phiên bản cũ tới khi kết thúc.
    bước người làm.
 7. Bấm "Lưu và triển khai". Trang báo phiên bản mới và các đơn vị đã nhận; lỗi thì báo lý do, ví dụ người khác vừa lưu
    (tải lại trang). Bước mới có biểu mẫu mặc định: ô "Ý kiến" và nút "Hoàn thành" hay "Duyệt", "Trả lại".
-8. "Về bản của gói" triển khai lại đúng bản gói đã cài. "Lịch sử triển khai" ghi ai lưu, lúc nào, đơn vị nào đã nhận.
+8. "Về bản gốc" triển khai lại đúng bản gói đã cài. "Lịch sử triển khai" ghi ai lưu, lúc nào, đơn vị nào đã nhận.
 
 Cài lại gói (`make app-install`) giữ bản của org khi tệp của gói không đổi. Gói lên bản mới với quy trình khác thì bản
 của gói thay bản của org; thiết kế lại trên bản mới.
@@ -264,7 +268,7 @@ thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sa
 đăng nhập có OTP mới hoàn thành được bước, nên quản trị đơn vị của người đó bật ô "Bắt tài khoản này nhập OTP khi
 đăng nhập" ở trang "Người dùng" (mục dưới).
 
-Dòng có cột mặc định ghi "Chưa ghi (cài lại gói)" thì chưa có "Về mặc định": người vận hành chạy lại `make app-install
+Dòng có cột mặc định ghi "Chưa ghi (báo bộ phận kỹ thuật cài lại ứng dụng)" thì chưa có "Về mặc định": người vận hành chạy lại `make app-install
 APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
 
 ![Trang "Phân cấp thẩm quyền" của `admin.tinh` với Xã Thanh Nam đang chọn](../assets/screens/phan-cap-tham-quyen.png)
@@ -421,7 +425,7 @@ phần cấu hình của mẫu cài.
 3. Tệp đúng thì hộp liệt kê:
    - "Sẽ ghi": dòng chưa có trên bản cài này, theo thứ tự sẽ ghi;
    - "Đã có, giữ nguyên giá trị đang dùng": dòng đã có mà tệp ghi giá trị khác, kèm giá trị đang dùng;
-   - "Bỏ qua vì gói chưa cài ở đây".
+   - "Bỏ qua vì ứng dụng chưa cài ở đây".
    Không có dòng nào để ghi thì hộp báo "Không có thay đổi" và nút "Áp dụng" bị khóa.
 4. Bấm "Áp dụng". Mỗi dòng được ghi riêng, hệ thống kiểm như khi chỉnh trên trang. Hệ thống từ chối một dòng thì việc
    ghi dừng ở đó: hộp báo dòng đó, lý do từ chối và số dòng đã ghi trước nó; các dòng sau không được ghi. Dòng đã ghi giữ nguyên;

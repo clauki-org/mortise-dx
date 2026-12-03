@@ -45,7 +45,11 @@ async function jsonOf<T>(response: Response): Promise<T> {
     throw new ApiError(response.status, reason ?? `Máy chủ trả lỗi ${response.status}`, reason !== undefined);
   }
   // Cổng lệch cấu hình có thể để nginx trả index.html với mã 200; coi đó là lỗi thay vì đưa dữ liệu rỗng cho màn hình.
-  if (body === undefined) throw new ApiError(response.status, "Máy chủ trả dữ liệu không đọc được; báo người quản trị");
+  if (body === undefined)
+    throw new ApiError(
+      response.status,
+      "Máy chủ trả dữ liệu không đọc được. Tải lại trang; nếu vẫn lỗi, báo bộ phận kỹ thuật",
+    );
   return body as T;
 }
 

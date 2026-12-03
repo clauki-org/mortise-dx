@@ -95,7 +95,7 @@ function InsertBody({ form, target, onDone, onCancel }: BodyProps & { target: Ex
       if (result.error) throw new ReadableError(insertError(result.error, role, config.fields));
       if (result.data?.result?.affected_rows !== 1) {
         throw new ReadableError(
-          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo người quản trị.",
+          "Máy chủ không thêm dòng nào. Tải lại trang rồi gửi lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.",
         );
       }
     },
@@ -221,7 +221,7 @@ function UpdateBody(props: BodyProps & { target: Extract<Target, { kind: "update
     return (
       <Alert color="yellow" title="Không sửa được dòng này">
         Tài khoản không đọc được dòng này với vai trò {roleLabel(formRole(form))}: dòng đã bị xóa, hoặc bạn không còn
-        quyền sửa.
+        quyền sửa. Tải lại danh sách để kiểm; cần quyền thì báo quản trị đơn vị.
       </Alert>
     );
   }

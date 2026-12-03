@@ -86,7 +86,7 @@ describe("trang thiết lập: chọn gói và kiểm dữ liệu", () => {
 
 describe("trang thiết lập: giao diện", () => {
   it("ghi bước hiện tại trên tổng số bước", () => {
-    expect(html(<StepHeader step={1} />)).toContain("Bước 2/3: Tên org và gói");
+    expect(html(<StepHeader step={1} />)).toContain("Bước 2/3: Tên tổ chức và ứng dụng");
   });
 
   it("ô mã không tự điền và nút tắt khi chưa nhập", () => {
@@ -109,7 +109,7 @@ describe("trang thiết lập: giao diện", () => {
         onNext={() => {}}
       />,
     );
-    expect(page).toContain("Cần gói Kho");
+    expect(page).toContain("Cần ứng dụng Kho");
     expect(page).toContain("Sổ văn bản đến, đi");
   });
 
@@ -127,7 +127,7 @@ describe("trang thiết lập: giao diện", () => {
     );
     expect(page).toContain("abcdEFGH234567");
     expect(page).toContain("chỉ hiện một lần");
-    expect(page).toContain("với 2 gói");
+    expect(page).toContain("với 2 ứng dụng");
   });
 
   it("tài khoản chưa bật được thì báo nhờ người vận hành", () => {

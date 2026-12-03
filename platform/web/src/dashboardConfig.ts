@@ -255,7 +255,7 @@ export function queryErrorText(panel: Panel, codes: string[], message: string): 
   const where = panel.graphql?.where;
   const typed = where ? `, hoặc where.equals "${where.equals}" không hợp kiểu của cột ${where.field}` : "";
   return (
-    "Không đọc được số liệu của khối này, thường do cấu hình của gói. Báo bộ phận kỹ thuật sửa cấu hình của gói. " +
+    "Không đọc được số liệu của khối này, thường do cấu hình của ứng dụng. Báo bộ phận kỹ thuật sửa cấu hình. " +
     `Chi tiết: máy chủ từ chối câu truy vấn (${message}); bảng hay cột không nằm trong quyền đọc của vai trò ` +
     `${panelRole(panel)}${typed}.`
   );

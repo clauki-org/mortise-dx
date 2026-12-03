@@ -38,15 +38,15 @@ export function FormDesigner({ app, item }: { app: string; item: string }) {
   if (!orgAdmin || !entry || entry.component !== "form") {
     return (
       <Alert color="yellow" title="Không mở được trình thiết kế">
-        Chỉ quản trị org thiết kế được biểu mẫu của gói.
+        Chỉ quản trị đơn vị gốc thiết kế được biểu mẫu của ứng dụng.
       </Alert>
     );
   }
   const problems = formProblems(entry.config as FormConfig);
   if (problems.length > 0) {
     return (
-      <Alert color="red" title="Cấu hình biểu mẫu của gói sai">
-        {problems.join("; ")}. Báo người viết gói sửa trước khi thiết kế.
+      <Alert color="red" title="Cấu hình biểu mẫu của ứng dụng sai">
+        Báo bộ phận kỹ thuật sửa trước khi thiết kế. Chi tiết: {problems.join("; ")}.
       </Alert>
     );
   }
@@ -76,7 +76,7 @@ function DesignerBody({ entry, saved }: { entry: MenuItem; saved: ItemOverride[]
     <Stack>
       <PageHeader
         title={`Thiết kế biểu mẫu: ${entry.label}`}
-        description="Kéo trường vào biểu mẫu, chia phần, đặt hai trường chung một dòng. Thay đổi áp cho mọi đơn vị của org sau khi lưu."
+        description="Kéo trường vào biểu mẫu, chia phần, đặt hai trường chung một dòng. Thay đổi áp cho đơn vị gốc và mọi đơn vị trực thuộc sau khi lưu."
       />
       <Anchor component={Link} to={itemPath(entry)}>
         Quay lại biểu mẫu

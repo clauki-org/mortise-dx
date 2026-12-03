@@ -165,7 +165,7 @@ export function LoginPolicyPage() {
   const header = (
     <PageHeader
       title="Đăng nhập"
-      description="Chọn cách đăng nhập cho từng đơn vị của org: mã OTP cho mọi người hay chỉ người duyệt, có cho đăng nhập bằng Passkey không. Người duyệt luôn nhập OTP."
+      description="Chọn cách đăng nhập cho từng đơn vị: mã OTP cho mọi người hay chỉ người duyệt, có cho đăng nhập bằng Passkey không. Người duyệt luôn nhập OTP."
     />
   );
   if (orgAdmin === undefined) return <Loading what="cách đăng nhập của các đơn vị" />;
@@ -173,8 +173,9 @@ export function LoginPolicyPage() {
     return (
       <>
         {header}
-        <Alert color="yellow" title="Chỉ quản trị org mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc của org.
+        <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho đơn vị gốc và mọi đơn
+          vị trực thuộc.
         </Alert>
       </>
     );
@@ -194,8 +195,8 @@ export function LoginPolicyPage() {
     <>
       {header}
       {protectedApps.error && (
-        <Alert color="yellow" title="Chưa đọc được danh sách gói" mb="md">
-          Phần tư vấn đang bỏ qua luật về gói giữ dữ liệu cần bảo vệ; mở lại trang sau ít phút.
+        <Alert color="yellow" title="Chưa đọc được danh sách ứng dụng" mb="md">
+          Phần tư vấn đang bỏ qua luật về ứng dụng giữ dữ liệu cần bảo vệ; mở lại trang sau ít phút.
         </Alert>
       )}
       <PolicyBoard data={policies.data} protectedApps={names} />

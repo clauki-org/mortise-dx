@@ -258,7 +258,7 @@ export function Shell() {
           {/* Lỗi đọc menu của gói không chặn các màn hình dùng chung; chỉ báo ở cuối menu. */}
           {packages.error && (
             <Text size="xs" c="red.8" p="xs" title={packages.error.message}>
-              Không đọc được menu của các gói
+              Không đọc được menu của các ứng dụng
             </Text>
           )}
         </AppShell.Section>

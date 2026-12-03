@@ -84,7 +84,8 @@ export function EditPanel({ entry, items, saved, draft, setDraft, refusals, busy
     <Paper component="section" aria-label="Chỉnh sửa trang" withBorder radius="md" p="md" mb="md">
       <Stack gap="md">
         <Text size="sm">
-          Phần chỉnh áp cho mọi đơn vị trong org. Mỗi thay đổi vào danh sách chờ lưu; "Hoàn tác" bỏ thay đổi sau cùng.
+          Phần chỉnh áp cho đơn vị gốc và mọi đơn vị trực thuộc. Mỗi thay đổi vào danh sách chờ lưu; "Hoàn tác" bỏ thay
+          đổi sau cùng.
         </Text>
         {/* Khóa mọi nút trong lúc lưu: thay đổi thêm giữa chừng không có trong danh sách đang ghi và sẽ mất. */}
         <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
@@ -95,7 +96,7 @@ export function EditPanel({ entry, items, saved, draft, setDraft, refusals, busy
         {/* Chỉ lỗi của hàm kiểm: phần chỉnh bị bỏ qua (thứ tự của phần tử đang ẩn chẳng hạn) không làm trang về bản gốc. */}
         {problems.length > 0 && (
           <Alert color="yellow" title="Các thay đổi này chưa dùng được">
-            {problems.join("; ")}. Lưu thì trang vẫn hiện theo cấu hình của gói cho tới khi sửa lại.
+            Lưu thì trang vẫn hiện theo cấu hình gốc cho tới khi sửa lại. Chi tiết: {problems.join("; ")}.
           </Alert>
         )}
         <Stack gap={4}>

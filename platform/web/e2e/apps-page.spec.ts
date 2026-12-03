@@ -72,7 +72,7 @@ test("quản trị org tắt một gói thì menu và trang chủ của gói m�
     await expect(page).toHaveURL(/\/packages$/);
     await expect(page.getByRole("heading", { level: 1, name: "Ứng dụng" })).toBeVisible();
 
-    const toggle = page.getByRole("switch", { name: `Bật gói ${target.name}` });
+    const toggle = page.getByRole("switch", { name: `Bật ứng dụng ${target.name}` });
     await expect(toggle).toBeChecked();
     await expect(toggle).toBeEnabled();
     // Ô input của Mantine Switch không có kích thước; bấm vào nhãn bọc nó như người dùng bấm vào nút gạt.
@@ -102,7 +102,7 @@ test("quản trị đơn vị con không thấy mục Ứng dụng, mở thẳng
   await page.goto("/packages");
   await signIn(page, CHILD_ADMIN);
   // Lời báo hiện khi đã đọc xong tenant, nên sau đó menu đã quyết định có mục "Ứng dụng" hay không.
-  await expect(page.getByText("Chỉ quản trị org mở được trang này")).toBeVisible();
+  await expect(page.getByText("Chỉ quản trị đơn vị gốc mở được trang này")).toBeVisible();
   const nav = sidebar(page);
   await expect(nav.getByRole("link", { name: "Việc của tôi", includeHidden: true })).toBeAttached();
   // Khớp đúng tên: không exact thì mục "Tạo ứng dụng bằng trợ lý" mà quản trị đơn vị nào cũng có cũng khớp.

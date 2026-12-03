@@ -56,9 +56,7 @@ export function PackageDraftPage() {
     return (
       <Stack>
         <PageHeader title={TITLE} />
-        <Text>
-          Chỉ quản trị đơn vị dùng được trợ lý này, vì cấu hình hệ thống cần quản trị viên của đơn vị chấp nhận.
-        </Text>
+        <Text>Chỉ quản trị đơn vị dùng được trợ lý này, vì cấu hình ứng dụng cần quản trị đơn vị chấp nhận.</Text>
       </Stack>
     );
   }

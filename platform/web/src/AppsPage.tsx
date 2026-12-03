@@ -67,14 +67,14 @@ export function PackageCard({ row, rows, busy, refusal, onChange }: CardProps) {
           </Group>
           {row.description && <Text size="sm">{row.description}</Text>}
           <Text size="sm" c="gray.7">
-            {needs.length > 0 ? `Cần: ${needs.join(", ")}` : "Không cần gói nào khác"}
+            {needs.length > 0 ? `Cần: ${needs.join(", ")}` : "Không cần ứng dụng nào khác"}
           </Text>
         </Stack>
         <Switch
           checked={row.enabled}
           disabled={busy || blocked !== null}
           onChange={(event) => onChange(event.currentTarget.checked)}
-          aria-label={`Bật gói ${row.name}`}
+          aria-label={`Bật ứng dụng ${row.name}`}
           aria-describedby={blocked ? reasonId : undefined}
           size="md"
         />
@@ -108,8 +108,8 @@ export function PackageList({
   if (rows.length === 0) {
     return (
       <Empty
-        title="Chưa có gói nào trong danh sách."
-        hint="Gói cài trước khi có trang này hiện ra sau khi người vận hành chạy lại make app-install cho gói đó."
+        title="Chưa có ứng dụng nào trong danh sách."
+        hint="Ứng dụng đã cài mà không có ở đây thì báo bộ phận kỹ thuật cài lại ứng dụng đó."
       />
     );
   }
@@ -160,31 +160,32 @@ export function AppsPage() {
   const header = (
     <PageHeader
       title="Ứng dụng"
-      description="Bật, tắt từng gói cho cả org. Tắt gói thì menu, trang chủ và khối của gói ẩn đi ở mọi đơn vị; dữ liệu giữ nguyên, bật lại thì hiện như cũ."
+      description="Bật, tắt từng ứng dụng cho đơn vị gốc và mọi đơn vị trực thuộc. Tắt ứng dụng thì menu, trang chủ và khối của ứng dụng ẩn đi ở mọi đơn vị trực thuộc; dữ liệu giữ nguyên, bật lại thì hiện như cũ."
       action={root ? <ConfigTransfer tenant={root} /> : undefined}
     />
   );
-  if (orgAdmin === undefined) return <Loading what="danh sách gói" />;
+  if (orgAdmin === undefined) return <Loading what="danh sách ứng dụng" />;
   // Xét trước khi chờ dữ liệu: với người không phải quản trị org, truy vấn danh sách gói tạm dừng hẳn, nên chờ dữ liệu
   // ở đây thì trang kẹt ở "đang tải" mãi.
   if (orgAdmin === false) {
     return (
       <>
         {header}
-        <Alert color="yellow" title="Chỉ quản trị org mở được trang này">
-          Trang này dành cho quản trị của đơn vị gốc của org.
+        <Alert color="yellow" title="Chỉ quản trị đơn vị gốc mở được trang này">
+          Trang này dành cho quản trị của đơn vị gốc (đơn vị trên cùng), vì thay đổi ở đây áp cho đơn vị gốc và mọi đơn
+          vị trực thuộc.
         </Alert>
       </>
     );
   }
   // Lúc vừa thôi tạm dừng, truy vấn có thể chưa chạy (fetching còn false); chưa có dữ liệu cũng là đang tải, không thì
   // trang hiện "chưa có gói nào" trong chốc lát.
-  if (!data && !error) return <Loading what="danh sách gói" />;
+  if (!data && !error) return <Loading what="danh sách ứng dụng" />;
   if (error) {
     return (
       <>
         {header}
-        <ErrorNotice title="Không đọc được danh sách gói" error={error} />
+        <ErrorNotice title="Không đọc được danh sách ứng dụng" error={error} />
       </>
     );
   }

@@ -118,7 +118,7 @@ export const DELETE_FIELD =
 
 /** Lệnh sửa, xóa không khớp dòng nào: quyền của Hasura lọc mất dòng, tức tài khoản không phải quản trị tenant gốc. */
 export const NOT_ROOT_ADMIN =
-  "Không có trường nào được ghi: chỉ quản trị của tenant gốc của org thêm, sửa, xóa được trường tùy chỉnh.";
+  "Không có trường nào được ghi: chỉ quản trị đơn vị gốc thêm, sửa, xóa được trường tùy chỉnh.";
 
 type Failure = Pick<CombinedError, "networkError" | "graphQLErrors">;
 
@@ -133,7 +133,7 @@ export function definitionError(failure: Failure): string {
   const code = first?.extensions?.code;
   if (message.startsWith("Uniqueness violation")) return "Bảng này đã có trường mang mã này. Chọn mã khác.";
   if (message.startsWith("Foreign key violation")) {
-    return "Gói chưa bật trường tùy chỉnh cho bảng này (custom_fields_attach), nên không thêm trường được.";
+    return "Ứng dụng chưa mở trường tùy chỉnh cho bảng này, nên không thêm trường được. Báo bộ phận kỹ thuật nếu cần. Chi tiết: thiếu custom_fields_attach.";
   }
   if (message.startsWith("Check constraint violation")) {
     const reason = message.replace(/^Check constraint violation\.?\s*/, "").trim();
@@ -142,5 +142,5 @@ export function definitionError(failure: Failure): string {
   }
   if (code === "permission-error" || code === "access-denied" || code === "validation-failed") return NOT_ROOT_ADMIN;
   if (code === "invalid-jwt") return "Phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại.";
-  return `${message || "Máy chủ từ chối"}. Thử lại; nếu vẫn lỗi, báo người vận hành.`;
+  return `${message || "Máy chủ từ chối"}. Thử lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.`;
 }

@@ -164,8 +164,8 @@ function StepPanel({
   if (!step || !Array.isArray(step.actions)) {
     return (
       <Alert color="yellow" title="Bước này chưa có khai báo">
-        Quy trình {task.process}, bước {task.step} chưa có biểu mẫu và nút xử lý. Báo người vận hành hệ thống cài lại
-        gói của quy trình này.
+        Bước này chưa có biểu mẫu và nút xử lý. Báo bộ phận kỹ thuật cài lại ứng dụng của quy trình này. Chi tiết: quy
+        trình {task.process}, bước {task.step}.
       </Alert>
     );
   }

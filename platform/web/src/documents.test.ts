@@ -132,8 +132,8 @@ describe("lời báo", () => {
   it("gắn tệp hỏng nói rõ tệp đã lưu mà chưa gắn", () => {
     const denied = { graphQLErrors: [{ message: "check constraint", extensions: { code: "permission-error" } }] };
     expect(linkError(denied)).toBe(
-      "Tệp đã được lưu nhưng chưa gắn vào dòng này. Tài khoản không được đính kèm tệp vào dòng này; báo người quản " +
-        "trị nếu cần quyền.",
+      "Tệp đã được lưu nhưng chưa gắn vào dòng này. Tài khoản không được đính kèm tệp vào dòng này; báo quản trị đơn " +
+        "vị nếu cần quyền.",
     );
     expect(linkError({ networkError: new Error("x"), graphQLErrors: [] })).toMatch(/^Tệp đã được lưu nhưng chưa gắn/);
     const twice = {

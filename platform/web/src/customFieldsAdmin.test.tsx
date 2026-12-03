@@ -124,7 +124,7 @@ describe("definitionError", () => {
   it("lý do của trigger hiện nguyên văn; khóa ngoại, trùng mã, quyền có lời riêng", () => {
     const reason = "Tenant xa-a có tenant cha: trường tùy chỉnh chỉ định nghĩa ở tenant gốc của org (ADR 0059)";
     expect(definitionError(failure(`Check constraint violation. ${reason}`, "permission-error") as never)).toBe(reason);
-    expect(definitionError(failure("Foreign key violation. insert or update ...") as never)).toMatch(/chưa bật/);
+    expect(definitionError(failure("Foreign key violation. insert or update ...") as never)).toMatch(/chưa mở/);
     expect(definitionError(failure("Uniqueness violation. duplicate key") as never)).toMatch(/đã có trường/);
     expect(
       definitionError(failure("check constraint of an insert permission has failed", "permission-error") as never),

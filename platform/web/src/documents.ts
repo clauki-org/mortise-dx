@@ -104,9 +104,9 @@ export function uploadError(status: number, reason: string): string {
     case 429:
       return "Đã gửi quá nhiều yêu cầu trong một phút. Chờ một phút rồi thử lại.";
     case 503:
-      return `Chưa lưu được tệp vì dịch vụ quét mã độc hay kho tệp chưa sẵn sàng (${why}). Thử lại sau ít phút; nếu vẫn lỗi, báo người vận hành.`;
+      return `Chưa lưu được tệp vì dịch vụ quét mã độc hay kho tệp chưa sẵn sàng (${why}). Thử lại sau ít phút; nếu vẫn lỗi, báo bộ phận kỹ thuật.`;
     default:
-      return `Tệp chưa được lưu: ${why}. Thử lại; nếu vẫn lỗi, báo người quản trị.`;
+      return `Tệp chưa được lưu: ${why}. Thử lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.`;
   }
 }
 
@@ -122,14 +122,14 @@ export function linkError(failure: InsertFailure): string {
     case "permission-error":
     case "access-denied":
     case "validation-failed":
-      return `${lost} Tài khoản không được đính kèm tệp vào dòng này; báo người quản trị nếu cần quyền.`;
+      return `${lost} Tài khoản không được đính kèm tệp vào dòng này; báo quản trị đơn vị nếu cần quyền.`;
     case "constraint-violation":
       if (first.message.startsWith("Uniqueness violation")) return "Tệp này đã được đính kèm vào dòng này.";
       return `${lost} Dòng không còn hoặc đã đổi (${first.message}); tải lại trang rồi thử lại.`;
     case "invalid-jwt":
       return `${lost} Phiên đăng nhập đã hết hạn; tải lại trang để đăng nhập lại rồi đính kèm lại.`;
     default:
-      return `${lost} ${first?.message ?? "Máy chủ từ chối"}; thử lại, nếu vẫn lỗi báo người quản trị.`;
+      return `${lost} ${first?.message ?? "Máy chủ từ chối"}; thử lại, nếu vẫn lỗi báo bộ phận kỹ thuật.`;
   }
 }
 

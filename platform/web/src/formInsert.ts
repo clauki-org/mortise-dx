@@ -30,12 +30,12 @@ function notNullError(message: string, fields: FieldName[]): string {
   if (field) {
     return (
       `Bảng cần giá trị cho ô "${field.label}". Điền ô đó rồi gửi lại. Báo bộ phận kỹ thuật đánh dấu ô này là bắt ` +
-      "buộc trong cấu hình của gói."
+      "buộc trong cấu hình của ứng dụng."
     );
   }
   const which = column ? `cột ${column}` : "một cột";
   return (
-    "Biểu mẫu thiếu một ô mà bảng bắt buộc, nên gửi lại cũng không qua. Báo bộ phận kỹ thuật sửa biểu mẫu của gói. " +
+    "Biểu mẫu thiếu một ô mà bảng bắt buộc, nên gửi lại cũng không qua. Báo bộ phận kỹ thuật sửa biểu mẫu của ứng dụng. " +
     `Chi tiết: ${which} thiếu giá trị; thêm trường ${column ?? "cho cột đó"} vào biểu mẫu, đặt cột bằng set trong ` +
     "quyền thêm dòng (cột tenant phải đặt theo cách này), hoặc cho cột giá trị mặc định trong migration."
   );
@@ -90,13 +90,13 @@ export function insertError(failure: InsertFailure, role: string, fields: FieldN
     case "validation-failed":
       return (
         `Biểu mẫu ghi dữ liệu mà vai trò ${roleLabel(role)} không được ghi. Báo bộ phận kỹ thuật sửa biểu mẫu ` +
-        `của gói. Chi tiết: ${message}`
+        `của ứng dụng. Chi tiết: ${message}`
       );
     case "invalid-jwt":
       return "Phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại, rồi gửi lại.";
     case "data-exception":
       return `Một giá trị sai định dạng: ${message}. Sửa rồi gửi lại.`;
     default:
-      return `${message || "Máy chủ từ chối"}. Bấm gửi lại; nếu vẫn lỗi, báo người quản trị.`;
+      return `${message || "Máy chủ từ chối"}. Bấm gửi lại; nếu vẫn lỗi, báo bộ phận kỹ thuật.`;
   }
 }

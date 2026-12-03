@@ -143,7 +143,7 @@ function Board() {
       {data && data.users.length === 0 && (
         <Empty
           title="Không có tài khoản nào khớp"
-          hint="Đổi bộ lọc. Danh sách trống hẳn thì nhờ người vận hành chạy make users-sync."
+          hint="Đổi bộ lọc. Danh sách trống hẳn thì báo bộ phận kỹ thuật đồng bộ lại tài khoản."
         />
       )}
       {data && data.users.length > 0 && (
@@ -231,7 +231,7 @@ export function UsersPage() {
       <>
         {header}
         <Alert color="yellow" title="Chỉ quản trị đơn vị mở được trang này">
-          Nhờ quản trị của đơn vị bạn tạo hay sửa tài khoản.
+          Báo quản trị đơn vị của bạn để tạo hay sửa tài khoản.
         </Alert>
       </>
     );

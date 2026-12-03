@@ -53,7 +53,7 @@ describe("errorText", () => {
     ["invalid-jwt", /^Phiên đăng nhập đã hết hạn/],
     ["access-denied", /^Tài khoản không được/],
     ["permission-error", /^Tài khoản không được/],
-    ["validation-failed", /báo người quản trị kiểm cấu hình và quyền/i],
+    ["validation-failed", /báo bộ phận kỹ thuật kiểm cấu hình và quyền/i],
     ["constraint-violation", /ràng buộc/],
     ["data-exception", /sai định dạng/],
     ["unexpected", /^Máy chủ dữ liệu từ chối/],

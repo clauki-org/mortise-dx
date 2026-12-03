@@ -63,11 +63,11 @@ export function blockedReason(rows: PackageRow[], app: string): string | null {
   if (row.enabled) {
     const users = rows.filter((other) => other.app !== app && other.enabled && other.requires.includes(app));
     if (users.length === 0) return null;
-    return `Gói đang bật ${users.map((other) => other.name).join(", ")} cần gói này; tắt các gói đó trước.`;
+    return `Ứng dụng đang bật ${users.map((other) => other.name).join(", ")} cần ứng dụng này; tắt các ứng dụng đó trước.`;
   }
   const missing = row.requires.filter((needed) => !rows.some((other) => other.app === needed && other.enabled));
   if (missing.length === 0) return null;
-  return `Gói này cần ${missing.map((needed) => nameOf(rows, needed)).join(", ")}; bật các gói đó trước.`;
+  return `Ứng dụng này cần ${missing.map((needed) => nameOf(rows, needed)).join(", ")}; bật các ứng dụng đó trước.`;
 }
 
 /** Tên hiển thị của các gói mà gói cần, theo thứ tự khai; gói cần chưa cài thì ghi rõ. */
