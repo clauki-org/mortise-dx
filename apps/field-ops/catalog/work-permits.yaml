@@ -64,7 +64,7 @@ detail:
     field: reading_device
     title: Số đo mới nhất tại nơi làm việc, để đối chiếu
     empty: Thiết bị tại nơi làm việc chưa gửi số đo. Kiểm tra cắt điện tại chỗ như thường lệ.
-  # Người bấm là người lập hồ sơ: bước cho phép và bước khóa phiếu không giao được cho chính người đó (bốn mắt).
+  # Người bấm là người lập hồ sơ: bước cho phép và bước khóa phiếu không giao được cho chính người đó.
   actions:
     - id: issue
       label: Giao phiếu cho người cho phép

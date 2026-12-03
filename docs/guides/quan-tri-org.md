@@ -172,8 +172,9 @@ hồ sơ đang chạy giữ phiên bản cũ tới khi kết thúc.
    - Người làm "Theo vai trò" (ví dụ `manager`) hay "Theo bảng phân cấp". Theo bảng phân cấp thì vai trò lấy từ trang
      "Phân cấp thẩm quyền" của từng đơn vị; ô vai trò là vai trò mặc định cho đơn vị chưa có dòng nào.
    - "Hạn xử lý" dạng `P3D` (3 ngày), `PT4H` (4 giờ); bỏ trống là không có hạn.
-   - "Nút Duyệt và Trả lại": trả lại thì hồ sơ kết thúc. Bước có nút này luôn bốn mắt. Bước đã có giữ nguyên nút của nó.
-   - "Bốn mắt": người lập hồ sơ không tự làm bước này.
+   - "Nút Duyệt và Trả lại": trả lại thì hồ sơ kết thúc. Bước có nút này luôn bật "Người lập không tự
+     duyệt". Bước đã có giữ nguyên nút của nó.
+   - "Người lập không tự duyệt": người lập hồ sơ không tự làm bước này.
 5. Bước chờ: hết "Thời gian chờ" thì hồ sơ tự sang bước sau.
 6. "Thêm nhánh rẽ" đặt một nhánh ở đầu danh sách: so một biến người lập gửi khi lập hồ sơ (ví dụ `amount` lớn hơn
    `100`), đúng thì làm các bước trong nhánh, sai hay thiếu biến thì bỏ qua. Mỗi quy trình một nhánh, đứng trước mọi

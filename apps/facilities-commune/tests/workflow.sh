@@ -130,13 +130,13 @@ if [[ "$period" =~ ^PT([0-9]+)S$ ]] && ((BASH_REMATCH[1] < wait_limit)); then sh
 # Lần chạy trước dừng giữa lúc đổi và đặt lại dòng thì dòng của xã Thanh Đông còn ở vai trò khác.
 restore_decider >/dev/null
 
-# Bốn mắt: manager.a có vai trò duyệt nhưng là người lập thì không tự duyệt được. Phải là người có vai trò manager,
-# vì người không có vai trò bị chặn ở bước kiểm vai trò trước khi tới quy tắc bốn mắt.
+# Người lập không tự duyệt: manager.a có vai trò duyệt nhưng là người lập thì không tự duyệt được. Phải là người có vai
+# trò manager, vì người không có vai trò bị chặn ở bước kiểm vai trò trước khi tới quy tắc người lập không tự duyệt.
 own=$(api "$manager" POST "/processes/$process/instances" \
   "{\"variables\": {\"title\": \"$title G\", \"excessM2\": 100}}" | sed '$d' | jq -r .id)
 out=$(api "$manager" POST "/tasks/$(task_of "$own")/complete" '{"variables": {"approved": true}}')
-check "Người lập là manager cũng không tự duyệt hồ sơ của mình (bốn mắt)" \
-  "$(tail -1 <<<"$out") $(sed '$d' <<<"$out" | jq -r '.error // "" | startswith("Quy tắc bốn mắt")')" "403 true"
+check "Người lập là manager cũng không tự duyệt hồ sơ của mình" \
+  "$(tail -1 <<<"$out") $(sed '$d' <<<"$out" | jq -r '.error // "" | contains("không được tự duyệt")')" "403 true"
 # Xã không còn manager nào khác để trả lại hồ sơ, và API quy trình không có lệnh hủy: xóa thẳng ở Flowable. Xóa hồ sơ
 # là lần ghi duy nhất đi vòng qua cổng, chỉ trong bài kiểm; không xóa thì mỗi lần chạy, bảng việc của manager.a tích
 # thêm một hồ sơ cho tới khi gỡ gói.

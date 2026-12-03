@@ -93,7 +93,7 @@ ghi khi hồ sơ vào bước đó, như mọi bước chờ hẹn giờ, không
     <sequenceFlow id="toDecide" sourceRef="submit" targetRef="decide"/>
 
     <!-- Bước quyết định chỉ ghi nhận quyết định, không có cổng rẽ nhánh phía sau. Người lập không tự quyết định hồ
-         sơ của mình (bốn mắt). decision và decided là trường của bước này (formProperty), nên workflow-api từ chối
+         sơ của mình. decision và decided là trường của bước này (formProperty), nên workflow-api từ chối
          người lập, người duyệt hay người trình gửi sẵn chúng (ADR 0031). -->
     <userTask id="decide" name="Quyết định của người có thẩm quyền" flowable:candidateGroups="${authority_decide}"
               flowable:category="four-eyes">

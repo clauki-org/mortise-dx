@@ -158,7 +158,7 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   - Kiểm token lần nữa bằng JWKS của Keycloak.
   - Gán tenant và người khởi tạo từ token; ứng dụng không ghi đè được các biến này.
   - Chỉ người được giao hoặc người có vai trò ứng viên mới hoàn thành được task, và chỉ trong tenant của mình.
-  - Task đánh dấu `four-eyes` không cho người khởi tạo tự hoàn thành (quy tắc bốn mắt).
+  - Task đánh dấu `four-eyes` không cho người khởi tạo tự hoàn thành.
   - Người có vai trò `manager` chỉ hoàn thành được task khi claim `amr` của token có `otp` (đã đăng nhập hai bước).
   - Bước có `candidateGroups` là `${authority_<bước>}` nhận vai trò từ bảng phân cấp `core.step_authorities` lúc khởi
     tạo, đọc bằng vai trò CSDL `workflow_api` chỉ có quyền đọc bảng đó và `core.tenants`; hoàn thành bước đó cần

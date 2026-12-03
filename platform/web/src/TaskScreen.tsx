@@ -5,7 +5,7 @@
 // theo khai báo của bước (platform_workflow_steps, ghép với task theo process và step), cùng bản ghi của gói gắn với
 // việc (step.record, TaskRecord.tsx, ADR 0111). Thông tin hồ sơ và bản ghi đứng trước
 // biểu mẫu: bên trái trên màn hình rộng, bên trên trên màn hình hẹp. Bấm nút thì dữ liệu biểu mẫu cùng biến của nút
-// được gửi khi hoàn thành task; workflow-api từ chối (ví dụ quy tắc bốn mắt) thì hiện lý do của nó.
+// được gửi khi hoàn thành task; workflow-api từ chối (ví dụ quy tắc người lập không tự duyệt) thì hiện lý do của nó.
 
 import { Alert, Anchor, Button, Grid, Group, Paper, Stack, Table, Text, Title } from "@mantine/core";
 import type Form from "@rjsf/core";

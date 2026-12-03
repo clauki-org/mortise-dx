@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/clauki-org/mortise-dx/contracts/workflow.schema.json",
   "title": "Khai báo bước của quy trình (workflows/*.yaml)",
-  "description": "Tệp apps/<gói>/workflows/<khóa quy trình>.yaml. Bảng việc đọc khai báo này để biết mỗi bước người làm của BPMN hiện biểu mẫu nào, nút nào và mở hồ sơ nào. Hạn xử lý và quy tắc bốn mắt khai trong BPMN, nơi Flowable và workflow-api thực thi, không lặp lại ở đây.",
+  "description": "Tệp apps/<gói>/workflows/<khóa quy trình>.yaml. Bảng việc đọc khai báo này để biết mỗi bước người làm của BPMN hiện biểu mẫu nào, nút nào và mở hồ sơ nào. Hạn xử lý và quy tắc người lập không tự duyệt khai trong BPMN, nơi Flowable và workflow-api thực thi, không lặp lại ở đây.",
   "type": "object",
   "additionalProperties": false,
   "required": ["process", "steps"],

@@ -56,8 +56,8 @@ Các lựa chọn đã xét:
   `id`, `id` gói khớp tên lược đồ, vai trò và tệp có tồn tại) thuộc về bộ cài gói. Riêng khai báo bước được kiểm
   ngay trong `make check-fast`, vì bước quên khai báo chỉ lộ ra khi đã có task trên bảng việc: mỗi userTask có
   khai báo, không khai bước BPMN không có, nút trong một bước không trùng `id`, trường bắt buộc có trong biểu mẫu.
-- Hạn xử lý và quy tắc bốn mắt khai trong BPMN (`flowable:dueDate`, `flowable:category`), nơi Flowable và
-  workflow-api thực thi; khai báo bước không có trường cho hai thứ này, để không có hai nơi lệch nhau.
+- Hạn xử lý và quy tắc người lập không tự duyệt khai trong BPMN (`flowable:dueDate`, `flowable:category`), nơi Flowable
+  và workflow-api thực thi; khai báo bước không có trường cho hai thứ này, để không có hai nơi lệch nhau.
 
 Đã kiểm ngày 2026-11-15 bằng `scripts/contracts.sh check` với check-jsonschema 0.29.4:
 

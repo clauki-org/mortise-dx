@@ -143,7 +143,8 @@ export async function graphql<T>(
 
 /**
  * Xóa một quy trình thử thẳng ở Flowable trong máy chủ: workflow-api không có lệnh hủy, mà hồ sơ người duyệt tự lập
- * (bài bốn mắt) thì không ai trong xã đóng được. Không xóa thì bảng việc demo tích hồ sơ sau mỗi lần chạy.
+ * (bài người lập không tự duyệt) thì không ai trong xã đóng được. Không xóa thì bảng việc demo tích hồ sơ sau mỗi lần
+ * chạy.
  */
 export async function dropInstance(request: APIRequestContext, instance: string) {
   const secret = process.env.FLOWABLE_ADMIN_PASSWORD;

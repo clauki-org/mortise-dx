@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm thử giao một việc cho một người cụ thể (ADR 0111): ai được giao, ai nhận được, quy tắc bốn mắt, và hai
-# route với Flowable, danh bạ và thông báo giả.
+# Kiểm thử giao một việc cho một người cụ thể (ADR 0111): ai được giao, ai nhận được, quy tắc người lập không
+# tự duyệt, và hai route với Flowable, danh bạ và thông báo giả.
 
 import pytest
 from fastapi.testclient import TestClient

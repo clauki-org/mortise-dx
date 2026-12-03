@@ -2320,7 +2320,7 @@
             "title": "Assignee"
           },
           "people": {
-            "description": "Người trong đơn vị nhận được việc: tài khoản đang mở, có vai trò của bước, trừ người gửi yêu cầu ở bước bốn mắt",
+            "description": "Người trong đơn vị nhận được việc: tài khoản đang mở, có vai trò của bước, trừ người gửi yêu cầu ở bước bật người lập không tự duyệt",
             "items": {
               "$ref": "#/components/schemas/TaskPerson"
             },

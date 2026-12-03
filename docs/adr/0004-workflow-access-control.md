@@ -33,7 +33,7 @@ Các lựa chọn đã xét:
   - đặt `tenantId` của Flowable bằng claim `tenant`, đặt biến `initiator` bằng `sub` của token; ứng dụng không ghi
     đè được các biến này;
   - chỉ cho hoàn thành task nếu cùng tenant và người gọi là người được giao hoặc thuộc nhóm ứng viên (vai trò);
-  - task có `flowable:category="four-eyes"` không cho người khởi tạo tự hoàn thành (quy tắc bốn mắt).
+  - task có `flowable:category="four-eyes"` không cho người khởi tạo tự hoàn thành.
 - Sơ đồ BPMN nằm trong repo dưới dạng XML và được deploy theo từng tenant: quy trình mẫu của lõi bằng `make seed`, quy
   trình của gói bằng `make app-install`; không dùng công cụ vẽ BPMN chạy trong lõi.
 
@@ -43,7 +43,7 @@ Các lựa chọn đã xét:
   thành task, xem trạng thái quy trình và các route các ADR sau thêm. Danh sách đầy đủ ở
   `contracts/workflow-api.openapi.json`.
 - Quy tắc quyền là hàm thuần trong `app/policy.py`, có kiểm thử đơn vị; `make smoke` kiểm tra đầu-cuối cách ly
-  tenant, vai trò và quy tắc bốn mắt.
+  tenant, vai trò và quy tắc người lập không tự duyệt.
 - Flowable ghi người hoàn thành task là `sub` của người dùng; người khởi tạo lưu trong biến `initiator` vì REST API
   không cho đặt người khởi tạo khi dùng tài khoản kỹ thuật.
 - Thêm một dịch vụ tự viết phải bảo trì; giữ nhỏ, chỉ chứa phần Flowable không làm được.

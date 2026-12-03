@@ -68,7 +68,7 @@ giữ bản nào: quy chuẩn không nêu.
 | Phiếu đã khóa không sửa được | Trigger từ chối UPDATE khi hồ sơ đã niêm phong | Gói khai báo không viết được trigger; gói cũng không biết hồ sơ nào là của phiếu nào |
 | | Không vai trò nào có quyền sửa, xóa phiếu từ lúc cấp | Khai báo được; sửa phiếu đã ký vốn không đúng thủ tục, sai thì lập phiếu mới |
 | Người cấp phiếu không tự cho phép | Bảng phân cấp cho bước cho phép | workflow-api đòi OTP với mọi vai trò ở bước theo bảng phân cấp, tài khoản nhân viên demo không có OTP |
-| | Bốn mắt trên bước cho phép và bước khóa phiếu | Có sẵn; chặn đúng người lập hồ sơ |
+| | Người lập không tự làm bước cho phép và bước khóa phiếu | Có sẵn; chặn đúng người lập hồ sơ |
 
 ## Quyết định
 
@@ -81,8 +81,8 @@ giữ bản nào: quy chuẩn không nêu.
 - **Quy trình `work-permit`** (`mortise:seal="true"`), lập từ nút "Giao phiếu cho người cho phép" trên chi tiết phiếu.
   Năm bước theo Phụ lục A: `allow` (phần 2, cho phép hay không cho phép), `receive` (phần 3), `finish` (phần 6.1, rút
   người, trả nơi làm việc), `lock` (phần 6.2, khóa phiếu), `review` (người cấp phiếu kiểm tra hoàn thành). `allow` và
-  `lock` có bốn mắt; bốn bước đầu cho vai trò `user`, bước cuối cho `manager`. Hồ sơ kết thúc thì workflow-api niêm
-  phong.
+  `lock` có quy tắc người lập không tự duyệt; bốn bước đầu cho vai trò `user`, bước cuối cho `manager`. Hồ sơ kết thúc
+  thì workflow-api niêm phong.
 - **Hội tụ IT/OT** bằng khối số đo có sẵn (ADR 0105) trên chi tiết phiếu, tiêu đề ghi rõ là "để đối chiếu": số đo
   không chứng minh thiết bị đã cắt điện. Bước cho phép nhắc người cho phép mở phiếu để xem.
 - **Mục menu**: "Phiếu công tác" (mọi người), "Lập phiếu công tác" (biểu mẫu, `manager`), "Phiếu công tác đã giao"
@@ -94,8 +94,8 @@ giữ bản nào: quy chuẩn không nêu.
   từ chối lệnh UPDATE của người có quyền trên chính CSDL; nhật ký (ADR 0009) ghi lại lệnh đó. Muốn chặn ở CSDL cần một
   hàm của nền tảng kiểu `platform.row_version_attach` cho bảng chỉ thêm.
 - Phiếu và hồ sơ nối nhau bằng biến `permitId` do trình duyệt gửi lúc lập hồ sơ, như `excessM2` của gói xã. Người bấm
-  nút là người lập hồ sơ: nhân viên khác bấm thay thì bốn mắt bảo vệ người đó, không bảo vệ người cấp phiếu. workflow-api
-  chưa giới hạn ai được lập hồ sơ của một quy trình.
+  nút là người lập hồ sơ: nhân viên khác bấm thay thì quy tắc này bảo vệ người đó, không bảo vệ người cấp phiếu.
+  workflow-api chưa giới hạn ai được lập hồ sơ của một quy trình.
 - Trạng thái của phiếu (đang chờ cho phép, đang làm, đã khóa) chỉ có ở hồ sơ, không hiện trên danh mục phiếu: quy
   trình không ghi được dòng. Người cấp phiếu xem ở "Phiếu công tác đã giao"; người làm bước xem ở bảng việc.
 - Biến chép từ phiếu lúc lập hồ sơ (nội dung, biện pháp, họ tên) không vào băm; bản gốc ở bảng.

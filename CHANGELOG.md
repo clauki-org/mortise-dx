@@ -16,6 +16,8 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
   trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
   hình.
+- Quy tắc chặn người lập tự duyệt hồ sơ của mình nói thẳng nghĩa trên giao diện: báo lỗi là "Người gửi yêu cầu không
+  được tự duyệt hồ sơ của mình.", công tắc trong "Thiết kế quy trình" là "Người lập không tự duyệt".
 - Bản demo đặt `MORTISE_DEMO_PIN` (4 số) trong `.env` thì trang đăng nhập có khung "Tài khoản demo": nhập đúng mã mới
   hiện tài khoản theo đơn vị, bấm một tài khoản là đăng nhập qua Keycloak như thường; sai nhiều lần thì tạm khóa. Trang
   "Người dùng" không nhận email đuôi `.invalid` nữa ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
@@ -301,8 +303,8 @@ Nâng cấp từ 0.1.0: mục menu `component: documents` trong `app.yaml` khôn
 - Bộ biến giao diện theo bản cài trong `branding.json`: màu phụ, bo góc, phông, nền trang; màu tự khai bằng mười sắc
   độ, tệp dưới AA bị bỏ ([ADR 0063](docs/adr/0063-install-theme-tokens.md)).
 - Gói vận hành hiện trường `field-ops`: khách hàng, điểm lắp đặt trên bản đồ, thiết bị, phiếu công việc có ảnh và biên
-  bản, nghiệm thu bốn mắt, sản lượng thấp mở hồ sơ sửa chữa, bảng điều hành; hàm `platform.row_version_attach` ([ADR
-  0067](docs/adr/0067-field-operations-package.md)).
+  bản, nghiệm thu do người khác xác nhận, sản lượng thấp mở hồ sơ sửa chữa, bảng điều hành; hàm
+  `platform.row_version_attach` ([ADR 0067](docs/adr/0067-field-operations-package.md)).
 - Bảng con của danh mục có nút "Nạp từ tệp": tải tệp mẫu .xlsx, chọn tệp Excel hay CSV, xem trước lỗi theo dòng và cột
   rồi thêm mọi dòng trong một lần; gói xã nạp phòng vào một tòa ([ADR
   0064](docs/adr/0064-import-child-rows-from-file.md)).
@@ -326,7 +328,7 @@ Nâng cấp từ 0.1.0: mục menu `component: documents` trong `app.yaml` khôn
   từng thanh, số 0 vẫn hiện; mô tả khối bằng lời người xem, `make check-fast` chặn tên bảng, cột trong chữ người xem
   thấy ([ADR 0045](docs/adr/0045-readable-dashboard.md)).
 - Mọi trang báo đang tải, rỗng, lỗi cùng một kiểu bằng lời tiếng Việt kèm cách sửa và nút Thử lại; lý do do máy chủ
-  viết (ví dụ quy tắc bốn mắt, tệp chứa mã độc) giữ nguyên, chi tiết kỹ thuật thu gọn ([ADR
+  viết (ví dụ quy tắc người lập không tự duyệt, tệp chứa mã độc) giữ nguyên, chi tiết kỹ thuật thu gọn ([ADR
   0046](docs/adr/0046-shared-ui-states.md)).
 - Các trang dùng chung đầu trang, nhãn trạng thái, định dạng ngày giờ; bảng cuộn ngang được trên điện thoại, nút việc
   chính nổi bật; câu truy vấn của trợ lý dữ liệu nằm sau nút "Xem câu truy vấn" ([ADR
@@ -375,9 +377,9 @@ Nâng cấp từ 0.1.0: mục menu `component: documents` trong `app.yaml` khôn
 Bản phát hành đầu tiên: lõi Tầng 1, các thành phần dùng chung Tầng 2 và hai gói minh họa, chạy bằng Docker Compose.
 
 - **Lõi:** đăng nhập một lần (Keycloak) với OTP cho người duyệt; một cổng API (APISIX); API dữ liệu GraphQL
-  (Hasura) cách ly theo tenant; quy trình BPMN (Flowable sau workflow-api) có bốn mắt, bảng phân cấp thẩm quyền và
-  tenant cha duyệt bước được phân cấp; tệp có quét mã độc; dữ liệu thiết bị qua MQTT và NGSI-LD, số đo vượt ngưỡng
-  tự mở hồ sơ; nhật ký thay đổi có chuỗi băm và kho lạnh.
+  (Hasura) cách ly theo tenant; quy trình BPMN (Flowable sau workflow-api) có quy tắc người lập không tự duyệt, bảng
+  phân cấp thẩm quyền và tenant cha duyệt bước được phân cấp; tệp có quét mã độc; dữ liệu thiết bị qua MQTT và NGSI-LD,
+  số đo vượt ngưỡng tự mở hồ sơ; nhật ký thay đổi có chuỗi băm và kho lạnh.
 - **Vận hành:** sao lưu, khôi phục và diễn tập trên máy trắng; dịch vụ tự dựng lại khi tiến trình thoát; giám sát
   (Prometheus, Loki, Grafana) trong profile riêng; phát hành theo tag, máy chủ tự kéo bản mới.
 - **Thành phần dùng chung:** giao diện web với menu theo gói, danh mục, biểu mẫu, bảng việc, theo dõi hồ sơ, bản đồ,
@@ -447,9 +449,9 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
   trong `core/ollama/models.txt`.
 - Gói chỉ gồm tệp khai báo (ADR 0022): `make check-fast` kiểm gói trong `DECLARATIVE_APPS` không có tệp mã; `make
   seed-demo` nạp `seed/demo.yaml` bằng bộ nạp chung.
-- Quy trình rà soát của `facilities-commune`: bốn mắt; phần vượt trên ngưỡng thì công khai một thời hạn rồi trình
-  người có thẩm quyền. Ngưỡng và thời hạn là `settings` của gói, ghi đè bằng `make app-install SETTINGS=...` (ADR
-  0019).
+- Quy trình rà soát của `facilities-commune`: người lập không tự duyệt; phần vượt trên ngưỡng thì công khai một thời hạn
+  rồi trình người có thẩm quyền. Ngưỡng và thời hạn là `settings` của gói, ghi đè bằng `make app-install SETTINGS=...`
+  (ADR 0019).
 - Tọa độ cơ sở trong `facilities-commune` (ADR 0020): cột `latitude`, `longitude` (WGS 84) có kiểm miền giá trị; view
   `facility_rollup` cho `leader.tinh` thấy trụ sở đang dùng của các xã kèm phần vượt mà không đọc bảng gốc.
 - `make archive` xóa đoạn nhật ký đã lưu trữ khỏi CSDL trong cùng giao dịch ghi nhận đoạn; chuỗi băm nối qua phần đã
@@ -507,7 +509,7 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - `make backup` và `make restore`: sao lưu PostgreSQL (gồm CSDL của Scorpio), SeaweedFS và `.env` kèm checksum; khôi
   phục ghi đè có xác nhận.
 - Workflow BPMN tại `/v1/workflow/*` (ADR 0004): Flowable đứng sau `workflow-api`, cách ly tenant, chỉ vai trò ứng
-  viên được hoàn thành task, quy tắc bốn mắt; `make test` chạy kiểm thử đơn vị.
+  viên được hoàn thành task, quy tắc người lập không tự duyệt; `make test` chạy kiểm thử đơn vị.
 - Lõi Tầng 1 chạy bằng Docker Compose: PostgreSQL + pgvector, Keycloak, APISIX (standalone), Hasura CE, SeaweedFS;
   `make up` chờ tới khi cổng đã nạp xong tuyến đường.
 - Cổng APISIX chặn yêu cầu không token hoặc token giả, chặn console quản trị Keycloak, giới hạn tần suất API theo

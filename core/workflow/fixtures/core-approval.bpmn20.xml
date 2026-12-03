@@ -7,7 +7,7 @@ Quy trình mẫu chỉ dùng để kiểm thử lõi, không phải quy trình n
 nghiệp vụ nằm trong gói ở apps/. Một người gửi yêu cầu, một người có vai trò manager
 trong cùng tenant duyệt hoặc từ chối. Task duyệt có category "four-eyes": lớp
 workflow-api không cho người gửi tự duyệt yêu cầu của mình. `make smoke` dựa vào quy
-trình này để kiểm cách ly tenant, phân quyền theo vai trò và quy tắc bốn mắt.
+trình này để kiểm cách ly tenant, phân quyền theo vai trò và quy tắc người lập không tự duyệt.
 -->
 <definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
              xmlns:flowable="http://flowable.org/bpmn"

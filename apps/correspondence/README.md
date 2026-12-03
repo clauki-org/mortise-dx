@@ -44,7 +44,7 @@ tests/smoke.sh       kiểm qua cổng; bộ cài gói không đọc tests/
 | `manager` | Phát hành bản nháp do người khác lập, thành người ký; bút phê (theo bảng phân cấp) | Quyền Hasura, CSDL (`outgoing_four_eyes`), workflow-api |
 | `tenant_admin` | Chữ viết tắt, loại văn bản; vào sổ, lập nháp (bộ nạp demo); xóa dòng | Quyền Hasura |
 | Mọi vai trò | Số đến không trùng trong năm của ngày đến; số văn bản đi không trùng trong năm ban hành; văn bản đã phát hành không sửa được; tệp đã đính kèm không sửa, xóa được | CSDL, quyền Hasura |
-| Người trình | Không tự bút phê, không đặt sẵn vai trò xử lý hay hạn | workflow-api (bốn mắt, trường của bước) |
+| Người trình | Không tự bút phê, không đặt sẵn vai trò xử lý hay hạn | workflow-api (người lập không tự duyệt, trường của bước) |
 
 Cấu trúc số, ký hiệu theo Nghị định 30/2020/NĐ-CP về công tác văn thư, bản đăng trên
 [vanban.chinhphu.vn](https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=199378): Điều 15 khoản 1 (số văn bản

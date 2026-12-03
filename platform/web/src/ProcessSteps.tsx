@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Trình sửa bước dạng danh sách của trang "Thiết kế quy trình" (ADR 0102): mỗi bước một thẻ có nút lên, xuống, xóa;
-// bước người làm chọn vai trò hay bảng phân cấp, bốn mắt, hạn, nút Duyệt và Trả lại; bước chờ có thời hạn; nhánh rẽ
-// so một biến với một giá trị và chứa danh sách bước riêng. Mọi thao tác là nút và ô nhập, dùng được bằng bàn phím.
-// Bước đã có trong bản đang dùng không bật, tắt được nút quyết định (máy chủ cũng từ chối), vì biểu mẫu của bước viết
-// theo trường của nó.
+// bước người làm chọn vai trò hay bảng phân cấp, người lập không tự duyệt, hạn, nút Duyệt và Trả lại; bước chờ có thời
+// hạn; nhánh rẽ so một biến với một giá trị và chứa danh sách bước riêng. Mọi thao tác là nút và ô nhập, dùng được bằng
+// bàn phím. Bước đã có trong bản đang dùng không bật, tắt được nút quyết định (máy chủ cũng từ chối), vì biểu mẫu của
+// bước viết theo trường của nó.
 
 import { Badge, Button, Card, Group, SegmentedControl, Select, Stack, Switch, Text, TextInput } from "@mantine/core";
 import {
@@ -78,8 +78,12 @@ function TaskFields({ task, props, onChange }: { task: TaskStep; props: Props; o
         disabled={props.disabled || locked}
       />
       <Switch
-        label="Bốn mắt: người lập hồ sơ không tự làm bước này"
-        description={task.decision ? "Bước có nút quyết định luôn bốn mắt." : undefined}
+        label="Người lập không tự duyệt"
+        description={
+          task.decision
+            ? "Người lập hồ sơ không tự làm bước này. Bước có nút quyết định luôn bật mục này."
+            : "Người lập hồ sơ không tự làm bước này."
+        }
         checked={task.four_eyes}
         onChange={(event) => onChange({ ...task, four_eyes: event.currentTarget.checked })}
         disabled={props.disabled || task.decision !== null}

@@ -7,7 +7,7 @@
 #   không sửa được dòng của văn thư, xã Thanh Tây không thấy, không sửa được; tệp đính kèm chỉ người cùng xã thấy.
 # - Quy trình incoming-handling: người trình không đặt sẵn vai trò xử lý, không tự bút phê; lãnh đạo bút phê giao cán bộ
 #   với hạn, việc xử lý hiện ở bảng việc của cán bộ kèm hạn đó, xã Thanh Tây không thấy; hoàn thành thì hồ sơ niêm phong.
-# - Văn bản đi (bốn mắt): người lập không tự đặt "Đã phát hành"; lãnh đạo không phát hành bản nháp của chính mình
+# - Văn bản đi: người lập không tự đặt "Đã phát hành"; lãnh đạo không phát hành bản nháp của chính mình
 #   (0 dòng); lãnh đạo phát hành bản nháp của cán bộ thì thành người ký và có số, ký hiệu ghép theo cấu hình của xã;
 #   số trùng trong năm bị từ chối; văn bản đã phát hành không sửa được.
 # - Menu của gói chỉ của tenant mình.
@@ -148,7 +148,7 @@ check "Hồ sơ kết thúc và được niêm phong" \
   "$(api "$user_t" GET "/instances/$instance" | sed '$d' |
     jq -r '"\(.ended) \(.outcome) \(.seal.hash // "" | test("^[0-9a-f]{64}$"))"')" "true handled true"
 
-# Văn bản đi, bốn mắt.
+# Văn bản đi, người lập không tự phát hành.
 add_out='mutation($t: String!, $s: String!) { insert_app_correspondence_outgoing_one(object: {type_code: $t,
   summary: $s, recipients: "Nơi nhận thử"}) { id status } }'
 draft=$(gql "$user_t" "$add_out" "{\"t\":\"$type_code\",\"s\":\"Văn bản đi thử $stamp\"}" |

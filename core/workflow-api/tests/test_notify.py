@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Kiểm thử thông báo trong ứng dụng (ADR 0073): câu khai trong BPMN và câu mặc định, người nhận đúng như bảng
-# việc (vai trò trong tenant, tenant cha với bước phân cấp, người được giao, bỏ người lập ở bước bốn mắt),
-# người lập chỉ nhận tên bước và kết quả, hồ sơ bị xóa và tài khoản dịch vụ không nhận gì, event_key không đổi
-# giữa hai lần dựng. Flowable, Keycloak và CSDL được thay bằng bản giả.
+# việc (vai trò trong tenant, tenant cha với bước phân cấp, người được giao, bỏ người lập hồ sơ ở bước bật
+# người lập không tự duyệt), người lập chỉ nhận tên bước và kết quả, hồ sơ bị xóa và tài khoản dịch vụ không
+# nhận gì, event_key không đổi giữa hai lần dựng. Flowable, Keycloak và CSDL được thay bằng bản giả.
 
 import pytest
 

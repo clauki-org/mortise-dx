@@ -44,7 +44,7 @@ test("người duyệt của đơn vị A mở hồ sơ từ đường dẫn, du
   expect(await outcome(request, "user.a", instance)).toMatchObject({ ended: true, outcome: "approved" });
 });
 
-test("người gửi không tự duyệt hồ sơ của mình (quy tắc bốn mắt)", async ({ page, request }) => {
+test("người gửi không tự duyệt hồ sơ của mình", async ({ page, request }) => {
   const title = uniqueTitle("Tự gửi tự duyệt");
   const instance = await submitApproval(request, "manager.a", title);
   try {
@@ -54,7 +54,7 @@ test("người gửi không tự duyệt hồ sơ của mình (quy tắc bốn m
     await page.getByLabel(/Ý kiến/).fill("Tự duyệt");
     await page.getByRole("button", { name: "Duyệt" }).click();
 
-    await expect(page.getByRole("alert")).toContainText("Quy tắc bốn mắt");
+    await expect(page.getByRole("alert")).toContainText("không được tự duyệt hồ sơ của mình");
     expect(await outcome(request, "manager.a", instance)).toMatchObject({ ended: false });
   } finally {
     // Xã không còn người duyệt nào khác manager.a nên hồ sơ này không bao giờ đóng; dọn cả khi bài hỏng giữa chừng.

@@ -21,7 +21,7 @@ Ràng buộc:
   ([ADR 0053](0053-case-seals-and-timer-deadlines.md)).
 - Người nhận đúng như người bảng việc hiện task cho: người được giao, hay người giữ vai trò của nhóm ứng viên trong
   tenant của task, hay người của tenant cha với bước phân cấp ([ADR 0029](0029-parent-completes-delegated-step.md)).
-  Người lập của bước bốn mắt không làm được bước đó.
+  Người lập hồ sơ ở bước bật người lập không tự duyệt không làm được bước đó.
 - Người lập chỉ thấy tên bước và kết quả, không thấy ý kiến, quyết định hay ai xử lý (ADR 0032).
 - Task không chỉ sinh ra khi có người gọi workflow-api: hẹn giờ của BPMN đưa hồ sơ sang bước sau (thời hạn công khai
   của gói xã), hạn của task tới gần mà không ai làm gì. iot-bridge mở hồ sơ qua workflow-api như người dùng.
@@ -59,8 +59,9 @@ cột khác. Bảng gắn nhật ký thay đổi ([ADR 0009](0009-tamper-evident
 định như tài khoản của iot-bridge ([ADR 0017](0017-service-account-for-tenant.md)). workflow-api đọc thành viên
 đang bật của group cùng tên tenant và vai trò realm hiệu lực của từng người (gộp vai trò của group và vai trò gộp), nhớ
 60 giây. Nhóm `<tenant cha>/<vai trò>` chỉ tính khi bước đọc bảng phân cấp và tenant của hồ sơ còn là con của tenant
-đó, như `delegation.py`; dòng mang tenant của người nhận. Task đã giao thì chỉ báo người được giao. Bước bốn mắt bỏ
-người lập. Thiếu secret (bản cài có `.env` cũ) thì workflow-api vẫn chạy, ghi cảnh báo, chỉ không báo theo vai trò.
+đó, như `delegation.py`; dòng mang tenant của người nhận. Task đã giao thì chỉ báo người được giao. Bước bật người lập
+không tự duyệt bỏ người lập. Thiếu secret (bản cài có `.env` cũ) thì workflow-api vẫn chạy, ghi cảnh báo, chỉ không báo
+theo vai trò.
 
 **Phát hiện: lựa chọn 3.** Một luồng nền trong workflow-api, bật trong lifespan của ứng dụng, cứ
 `NOTIFY_INTERVAL_SECONDS` (mặc định 10) lại hỏi Flowable task tạo sau mốc, hồ sơ kết thúc sau mốc và task có hạn

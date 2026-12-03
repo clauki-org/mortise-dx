@@ -32,7 +32,7 @@ nhóm chưa ai nhận và theo người nhận, và danh bạ đơn vị `core.u
 |---|---|---|
 | Cách giao | Đặt `assignee` của task đang chờ qua workflow-api | Chọn: bảng việc đã đọc theo người nhận; việc rời bảng của cả nhóm, chỉ người được giao thấy và làm |
 | | `candidateUsers` | Phải đổi truy vấn bảng việc, thông báo và quy tắc hoàn thành; không cần cho một người |
-| Ai nhận được | Người trong `core.users` của đơn vị, tài khoản mở, có vai trò của một nhóm ứng viên, không phải người lập ở bước bốn mắt | Chọn: đúng những người hoàn thành được task; giao cho người khác thì việc nằm lại không ai làm |
+| Ai nhận được | Người trong `core.users` của đơn vị, tài khoản mở, có vai trò của một nhóm ứng viên, không phải người lập hồ sơ ở bước bật người lập không tự duyệt | Chọn: đúng những người hoàn thành được task; giao cho người khác thì việc nằm lại không ai làm |
 | Ai giao được | Người giữ việc, người có vai trò của bước khi việc chưa ai nhận, lãnh đạo (`manager`) của đơn vị | Chọn: người trong nhóm tự nhận hay chuyển cho đồng nghiệp; lãnh đạo điều phối lại việc đã giao |
 | | Chỉ lãnh đạo | Người trong nhóm không tự nhận việc được |
 | Bước sau giao cho người được chọn ở bước trước (lãnh đạo bút phê chọn người xử lý) | Biến của bước trước làm `assignee` của bước sau | Hoãn: cần thuộc tính BPMN mới, kiểm người được chọn lúc hoàn thành bước trước theo vai trò của bước sau (bước sau còn tùy nhánh rẽ), ô chọn người trong biểu mẫu bước đọc người của một bước chưa tới, và bước kiểm của `make check-fast` |
@@ -60,8 +60,8 @@ văn bản đến (`correspondence`, chi tiết văn bản và bản quét). Cá
 
 - Người giao được: người đang giữ việc; người có vai trò của bước khi việc chưa ai nhận; lãnh đạo (`manager`) của
   đơn vị. Lãnh đạo và bước theo bảng phân cấp cần OTP như khi hoàn thành.
-- Người gửi yêu cầu không giao được bước bốn mắt của hồ sơ mình (chọn người duyệt cho mình), và không có trong danh
-  sách người nhận của bước đó. Quy tắc người lập không tự duyệt giữ nguyên.
+- Người gửi yêu cầu không giao được bước bật người lập không tự duyệt của hồ sơ mình (chọn người duyệt cho mình), và
+  không có trong danh sách người nhận của bước đó. Quy tắc người lập không tự duyệt giữ nguyên.
 - Người nhận phải có trong danh sách người nhận được việc lúc giao. Việc chưa ai nhận thì giao bằng lệnh `claim` của
   Flowable: hai người giao cùng lúc thì người sau nhận 409. Đổi người hay trả lại dùng `PUT` task.
 - Hoàn thành việc đã giao: người được giao mất vai trò của bước sau lúc giao thì không còn hoàn thành được (403), như

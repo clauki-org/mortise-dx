@@ -39,8 +39,8 @@ Ba câu hỏi:
   Gói tự khai cột trong `CREATE TABLE`; quyền Hasura không cho vai trò nào ghi cột này.
 - **Phiếu công việc là dòng của gói**, mọi nhân viên (vai trò `user`) lập và sửa được trạng thái, người thực hiện, hạn,
   ghi chú; không đổi được điểm của phiếu. Ảnh, biên bản là bảng nối giấy tờ (ADR 0041); không ai xóa được dòng nối.
-- **Nghiệm thu bốn mắt là quy trình `work-acceptance`** mở từ nút trên chi tiết phiếu (ADR 0026); người có vai trò
-  `manager` xác nhận, người đề nghị không tự xác nhận được. Kết quả nằm ở hồ sơ, không ghi lại vào phiếu.
+- **Nghiệm thu do người khác xác nhận là quy trình `work-acceptance`** mở từ nút trên chi tiết phiếu (ADR 0026); người
+  có vai trò `manager` xác nhận, người đề nghị không tự xác nhận được. Kết quả nằm ở hồ sơ, không ghi lại vào phiếu.
 - **Luật `low-output`**: công suất `power` dưới 1 kW liên tục 600 giây thì mở hồ sơ `site-repair` cho người điều phối
   của tenant có thiết bị. Ngưỡng là số minh họa.
 - **Thiết bị demo của mẫu cài nằm ở tệp riêng** `devices/simulator/dien-mat-troi.yaml`: `make seed` chỉ cấp tài khoản

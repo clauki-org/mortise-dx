@@ -132,7 +132,10 @@ export const newBranch = (design: ProcessDesign, taken: readonly string[] = []):
   steps: [newTask(design, taken)],
 });
 
-/** Bật, tắt nút Duyệt, Trả lại: biến quyết định là trường của bước, và bước quyết định luôn bốn mắt. */
+/**
+ * Bật, tắt nút Duyệt, Trả lại: biến quyết định là trường của bước, và bước quyết định luôn bật người lập không tự
+ * duyệt.
+ */
 export function withDecision(task: TaskStep, on: boolean, design: ProcessDesign): TaskStep {
   if (!on) {
     const variable = task.decision?.variable;

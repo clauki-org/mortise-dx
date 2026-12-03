@@ -4,9 +4,9 @@
 # Dựng thông báo trong ứng dụng (ADR 0073) cho từng sự việc mà sweep.py thấy ở Flowable: việc mới, việc sắp
 # quá hạn, hồ sơ kết thúc. Người nhận là người bảng việc sẽ hiện task cho (policy.py, delegation.py): người
 # được giao, hay người giữ vai trò của nhóm ứng viên trong tenant của task, hay trong tenant cha với bước được
-# phân cấp (ADR 0029); người lập của bước bốn mắt không nhận việc mình không được làm. Người lập nhận tên bước
-# và kết quả, không nhận ý kiến, quyết định hay người xử lý (ADR 0032). Mỗi dòng mang event_key duy nhất, nên
-# ghi lại là không làm gì.
+# phân cấp (ADR 0029); người lập hồ sơ ở bước bật người lập không tự duyệt không nhận việc mình không được
+# làm. Người lập nhận tên bước và kết quả, không nhận ý kiến, quyết định hay người xử lý (ADR 0032). Mỗi
+# dòng mang event_key duy nhất, nên ghi lại là không làm gì.
 
 import logging
 
@@ -41,8 +41,8 @@ def task_recipients(task: dict) -> set[Recipient]:
             )
             continue
         found |= {(target, sub) for sub in subs}
-    # Quy tắc bốn mắt: người lập không được làm bước này (policy.check_can_complete), nên không báo là việc
-    # của họ.
+    # Quy tắc người lập không tự duyệt: người lập không được làm bước này (policy.check_can_complete), nên
+    # không báo là việc của họ.
     if task.get("category") == FOUR_EYES:
         found = {(t, sub) for t, sub in found if sub != variables.get("initiator")}
     return found

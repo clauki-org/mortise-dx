@@ -84,7 +84,7 @@ def check_can_complete(caller: Caller, task: TaskView) -> None:
     if task.assignee == caller.sub and task.candidate_groups and not (task.candidate_groups & caller.roles):
         raise Denied(403, "Bạn không còn vai trò của bước này; nhờ lãnh đạo đơn vị giao việc cho người khác.")
     if task.category == FOUR_EYES and task.initiator == caller.sub:
-        raise Denied(403, "Quy tắc bốn mắt: người gửi yêu cầu không được tự duyệt.")
+        raise Denied(403, "Người gửi yêu cầu không được tự duyệt hồ sơ của mình.")
 
 
 def parent_groups(caller: Caller) -> list[str]:
@@ -119,7 +119,7 @@ def check_parent_can_complete(caller: Caller, task: TaskView, children: frozense
     if task.assignee is not None and task.assignee != caller.sub:
         raise Denied(403, "Task đã được giao cho người khác.")
     if task.category == FOUR_EYES and task.initiator == caller.sub:
-        raise Denied(403, "Quy tắc bốn mắt: người gửi yêu cầu không được tự duyệt.")
+        raise Denied(403, "Người gửi yêu cầu không được tự duyệt hồ sơ của mình.")
 
 
 def check_person(caller: Caller) -> None:

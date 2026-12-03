@@ -6,9 +6,9 @@
 # tenant do token quyết định, cán bộ và lãnh đạo xã chỉ đọc, khóa ngoại ghép chặn việc đặt mặt hàng vào kho của xã
 # khác, xóa kho còn mặt hàng bị từ chối, thay đổi có nhật ký (ADR 0009), phiếu nhập, phiếu xuất cộng trừ đúng vào tồn
 # kho và CSDL từ chối xuất quá tồn (ADR 0062), menu nạp theo tenant, đề nghị cấp vật tư tới đúng người duyệt của xã
-# và theo quy tắc bốn mắt. Có dữ liệu demo (`make seed-demo`) thì kiểm số kho, mặt hàng, phiếu từng xã. Bài dùng tài
-# khoản demo của các xã nên chạy trên bản cài chính quyền; bản cài khác dùng chung các luật này vì cùng gói.
-# Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo nên chạy
+# và theo quy tắc người lập không tự duyệt. Có dữ liệu demo (`make seed-demo`) thì kiểm số kho, mặt hàng, phiếu từng xã.
+# Bài dùng tài khoản demo của các xã nên chạy trên bản cài chính quyền; bản cài khác dùng chung các luật này vì cùng
+# gói. Tệp này chỉ CI và người phát triển chạy, bộ cài gói không đọc tests/ (ADR 0022). Tự dọn dữ liệu đã tạo nên chạy
 # lại nhiều lần không lỗi. Cần lõi đang chạy và đã `make seed`.
 #
 # SC2016: biến GraphQL ($code) phải nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables của
@@ -235,13 +235,13 @@ check "Đề nghị kết thúc ở nhánh đã duyệt" \
 check "user.a thấy kết quả Đã duyệt, không thấy ý kiến hay quyết định của người duyệt" "$(case_of "$user_a")" \
   "200  Đã duyệt itemCode,quantity,reason,storeCode,title"
 
-# Bốn mắt: manager.a lập đề nghị thì không tự duyệt được. Xã không còn người duyệt khác nên từ chối bằng chính
-# manager.a không được; xóa hồ sơ thẳng ở Flowable trong máy chủ, như bài kiểm quy trình của gói xã, để bảng việc
-# demo không tích hồ sơ do smoke để lại.
+# Người lập không tự duyệt: manager.a lập đề nghị thì không tự duyệt được. Xã không còn người duyệt khác nên từ chối
+# bằng chính manager.a không được; xóa hồ sơ thẳng ở Flowable trong máy chủ, như bài kiểm quy trình của gói xã, để bảng
+# việc demo không tích hồ sơ do smoke để lại.
 own=$(request "$manager_a")
 out=$(api "$manager_a" POST "/tasks/$(task_of "$manager_a" "$own")/complete" '{"variables": {"approved": true}}')
-check "Người lập là manager cũng không tự duyệt đề nghị của mình (bốn mắt)" \
-  "$(tail -1 <<<"$out") $(sed '$d' <<<"$out" | jq -r '.error // "" | startswith("Quy tắc bốn mắt")')" "403 true"
+check "Người lập là manager cũng không tự duyệt đề nghị của mình" \
+  "$(tail -1 <<<"$out") $(sed '$d' <<<"$out" | jq -r '.error // "" | contains("không được tự duyệt")')" "403 true"
 curl -fsS -o /dev/null -X DELETE -u "rest-admin:$FLOWABLE_ADMIN_PASSWORD" \
   "http://127.0.0.1:${FLOWABLE_PORT:-8083}/flowable-rest/service/runtime/process-instances/$own"
 
