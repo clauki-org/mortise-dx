@@ -148,9 +148,10 @@ def _task_problems(task: TaskStep, roles: frozenset[str]) -> list[str]:
         problems.append(
             f"bước '{task.name}': vai trò '{task.role}' không chọn được (chọn {', '.join(sorted(roles))})"
         )
-    # Bước quyết định luôn bốn mắt: người lập tự duyệt hồ sơ của mình là điều quy tắc bốn mắt có để chặn.
+    # Bước quyết định luôn bật người lập không tự duyệt: người lập tự duyệt hồ sơ của mình chính là điều quy
+    # tắc này có để chặn.
     if task.decision is not None and not task.four_eyes:
-        problems.append(f"bước '{task.name}' có nút quyết định nên phải bật bốn mắt")
+        problems.append(f"bước '{task.name}' có nút quyết định nên phải bật \"Người lập không tự duyệt\"")
     # Biến quyết định là trường của bước (ADR 0031): thiếu thì người lập hay người làm bước khác gửi được nó.
     if task.decision is not None and task.decision.variable not in task.fields:
         problems.append(f"bước '{task.name}': biến quyết định phải nằm trong trường của bước")

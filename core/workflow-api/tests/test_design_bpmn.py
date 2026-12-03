@@ -173,7 +173,7 @@ def task(**extra) -> dict:
     [
         ([task(role="tenant_admin")], "không chọn được"),
         ([task(role=None)], "chưa chọn vai trò"),
-        ([task(fields=["ok"], decision={"variable": "ok", "end_id": "no"})], "bốn mắt"),
+        ([task(fields=["ok"], decision={"variable": "ok", "end_id": "no"})], "Người lập không tự duyệt"),
         ([task(four_eyes=True, decision={"variable": "ok", "end_id": "no"})], "biến quyết định"),
         ([task(fields=["initiator"])], "dành cho lõi"),
         ([task(), task()], "dùng hai lần"),

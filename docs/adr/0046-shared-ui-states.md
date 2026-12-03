@@ -16,8 +16,8 @@ của cổng không mang lý do là "Máy chủ trả lỗi 502". Người dùng
 "Tải lại trang; nếu vẫn lỗi..." khác nhau, có trang có nút Thử lại, có trang không.
 
 Ngược lại, dịch vụ tự viết của lõi (workflow-api, files-api, context-api, assistant) và cổng (giới hạn tần suất) trả lỗi
-dạng `{"error": "..."}` viết sẵn bằng tiếng Việt cho người dùng, ví dụ "Quy tắc bốn mắt: người gửi yêu cầu không được
-tự duyệt." hay "Mô hình chưa chạy; người vận hành bật bằng make ai-up.". Đổi những câu này thành câu chung theo mã HTTP
+dạng `{"error": "..."}` viết sẵn bằng tiếng Việt cho người dùng, ví dụ "Người gửi yêu cầu không được tự duyệt hồ sơ
+của mình." hay "Mô hình chưa chạy; người vận hành bật bằng make ai-up.". Đổi những câu này thành câu chung theo mã HTTP
 sẽ làm mất đúng thông tin người dùng cần.
 
 ## Quyết định

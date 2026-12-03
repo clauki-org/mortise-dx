@@ -52,7 +52,8 @@ Chọn cách cuối.
   - tenant của task là con trực tiếp của người gọi lúc này;
   - hồ sơ có biến `authority_<bước>`, tức bước đọc bảng phân cấp. Bước có nhóm chứa dấu `/` viết sẵn trong BPMN
     không thành việc của tenant cha.
-  - Sau đó: luôn cần OTP, không xét vai trò; task đã giao cho người khác thì 403; quy tắc bốn mắt như cũ.
+  - Sau đó: luôn cần OTP, không xét vai trò; task đã giao cho người khác thì 403; quy tắc người lập không tự duyệt như
+    cũ.
 - **Nhóm ghép từ người gọi, không tách từ task.** Vai trò không chứa `/` (CHECK của `core.step_authorities`), nhưng
   mã tenant (`core.tenants.id`) không có ràng buộc nào cấm. Tách nhóm thì `a/b` + `c` và `a` + `b/c` cho cùng một
   chuỗi. Phép so tenant cha lúc gọi phân định trường hợp đó.

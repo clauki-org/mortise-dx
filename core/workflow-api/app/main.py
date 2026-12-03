@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # API quy trình của lõi, đứng sau APISIX. Flowable chỉ nhận lệnh từ đây bằng tài khoản
-# kỹ thuật, nên mọi kiểm tra tenant, vai trò và quy tắc bốn mắt nằm ở lớp này.
+# kỹ thuật, nên mọi kiểm tra tenant, vai trò và quy tắc người lập không tự duyệt nằm ở lớp này.
 
 import threading
 from collections.abc import AsyncIterator

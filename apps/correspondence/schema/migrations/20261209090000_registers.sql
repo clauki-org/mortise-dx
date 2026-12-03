@@ -85,7 +85,7 @@ CREATE TABLE app_correspondence.outgoing (
     -- Văn bản đã phát hành phải có số, ngày và người ký.
     CONSTRAINT outgoing_issued_complete CHECK (
         status <> 'issued' OR (number IS NOT NULL AND issued_on IS NOT NULL AND signer_id IS NOT NULL)),
-    -- Bốn mắt ở CSDL: người ký không là người lập, dù lệnh sửa lọt qua lớp quyền.
+    -- Người lập không tự ký, chặn ở CSDL: người ký không là người lập, dù lệnh sửa lọt qua lớp quyền.
     CONSTRAINT outgoing_four_eyes CHECK (signer_id IS NULL OR signer_id <> created_by)
 );
 -- Số văn bản đi duy nhất trong năm ban hành của đơn vị; bản nháp chưa có số.

@@ -226,7 +226,8 @@ services:
       start_period: 20s
 
   workflow-api:
-    # Lớp kiểm soát quyền trước Flowable: tenant, vai trò, quy tắc bốn mắt; vai trò của bước theo bảng phân cấp.
+    # Lớp kiểm soát quyền trước Flowable: tenant, vai trò, quy tắc người lập không tự duyệt; vai trò của bước theo bảng
+    # phân cấp.
     build: core/workflow-api
     image: ${MORTISE_IMAGE_PREFIX:-mortise.invalid}/workflow-api:${MORTISE_VERSION:-dev}
     restart: unless-stopped

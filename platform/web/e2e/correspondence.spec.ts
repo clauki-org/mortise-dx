@@ -26,7 +26,7 @@ async function installed(request: APIRequestContext): Promise<boolean> {
 /** Ngày theo giờ UTC, dạng YYYY-MM-DD, cách hôm nay `days` ngày. */
 const dayOffset = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 
-test("văn thư trình văn bản đến, lãnh đạo bút phê, cán bộ xử lý; văn bản đi phát hành bốn mắt", async ({
+test("văn thư trình văn bản đến, lãnh đạo bút phê, cán bộ xử lý; văn bản đi không do người lập tự phát hành", async ({
   page,
   request,
 }) => {
@@ -117,7 +117,7 @@ test("văn thư trình văn bản đến, lãnh đạo bút phê, cán bộ xử
     expect(done).toMatchObject({ ended: true, outcome: "handled" });
     expect(done.seal?.hash).toMatch(/^[0-9a-f]{64}$/);
 
-    // Văn bản đi: bốn mắt ở quyền Hasura.
+    // Văn bản đi: người lập không tự phát hành, chặn ở quyền Hasura.
     const draft = async (username: string, text: string) =>
       (
         await graphql<{ row: { id: string } }>(

@@ -72,7 +72,7 @@ Quy trình `supply-request`: cán bộ mở mục menu "Lập đề nghị cấp
 kho rồi chọn mặt hàng trong kho đó, ghi số lượng và lý do rồi gửi. Biểu mẫu khởi tạo quy trình với các biến `title`,
 `storeCode`, `itemCode`, `quantity`, `reason`, như khi gọi thẳng `POST /v1/workflow/processes/supply-request/instances`.
 Người có vai trò `manager` của đơn vị thấy việc "Duyệt đề nghị cấp vật tư" trên bảng việc kèm các giá trị đó (`details`
-trong `workflows/supply-request.yaml`), ghi ý kiến rồi duyệt hoặc từ chối. Người lập không tự duyệt được (bốn mắt).
+trong `workflows/supply-request.yaml`), ghi ý kiến rồi duyệt hoặc từ chối. Người lập không tự duyệt được.
 
 Người lập theo dõi đề nghị của mình ở mục menu "Đề nghị đã lập" (`cases/supply-requests.yaml`, thành phần `cases`,
 [ADR 0032](../../docs/adr/0032-case-tracking-for-initiators.md)): đề nghị đang chờ người duyệt nào, kết quả duyệt

@@ -62,8 +62,8 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
    - Thấy: danh mục chỉ có cơ sở được phân công cho `user.a`; chi tiết có tòa nhà, phòng, giấy tờ, bản đồ vị trí.
    - Bài kiểm: `record.spec.ts`, `catalog.spec.ts`.
    - Nếu hỏng: không thấy `TS-A1` thì `make seed-demo` chưa chạy; mở một cơ sở khác của danh mục.
-3. **Chuông và bốn mắt** (cửa sổ B, `manager.a`). Chuông trên thanh trên lên số mà không tải lại trang. Bấm chuông,
-   bấm dòng mới: màn hình xử lý mở đúng hồ sơ. Nhập "Ý kiến", bấm "Duyệt".
+3. **Chuông và người lập không tự duyệt** (cửa sổ B, `manager.a`). Chuông trên thanh trên lên số mà không tải lại trang.
+   Bấm chuông, bấm dòng mới: màn hình xử lý mở đúng hồ sơ. Nhập "Ý kiến", bấm "Duyệt".
    - Thấy: người lập không tự duyệt được hồ sơ của mình; người duyệt phải đăng nhập có OTP.
    - Bài kiểm: `notifications.spec.ts`, `tasks.spec.ts`.
    - Nếu hỏng: chuông không lên số thì mở "Việc của tôi"; hồ sơ vẫn ở đó. OTP bị từ chối thì chờ sang khung 30 giây

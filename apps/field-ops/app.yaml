@@ -6,8 +6,8 @@
 # của tenant `dmt` ở seed/dien-mat-troi.yaml.
 #
 # Gói vận hành hiện trường cho doanh nghiệp lắp đặt điện mặt trời: khách hàng, điểm lắp đặt trên bản đồ, thiết bị tại
-# điểm, phiếu công việc có ảnh và biên bản, nghiệm thu bốn mắt, hồ sơ sửa chữa tự mở khi sản lượng thấp, phiếu công tác
-# an toàn điện theo QCVN 25:2025/BCT (ADR 0107).
+# điểm, phiếu công việc có ảnh và biên bản, nghiệm thu do người khác xác nhận, hồ sơ sửa chữa tự mở khi sản lượng thấp,
+# phiếu công tác an toàn điện theo QCVN 25:2025/BCT (ADR 0107).
 
 id: field-ops
 name: Vận hành hiện trường

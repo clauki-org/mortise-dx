@@ -5,7 +5,7 @@
 # menu `work-orders` và `make check-fast` kiểm. Phiếu lập bằng biểu mẫu forms/work-order.yaml hay nút "Lập phiếu" trong
 # chi tiết điểm lắp đặt. Nhân viên mở phiếu trên điện thoại, đổi trạng thái bằng nút "Cập nhật" (ADR 0054; updated_at do
 # platform.row_version_attach đặt, ADR 0067), đính kèm ảnh, biên bản (ADR 0041), rồi bấm "Đề nghị nghiệm thu" để người
-# điều phối xác nhận theo quy tắc bốn mắt (bpmn/work-acceptance.bpmn20.xml, ADR 0026).
+# điều phối xác nhận theo quy tắc người lập không tự duyệt (bpmn/work-acceptance.bpmn20.xml, ADR 0026).
 
 title: Phiếu công việc
 source: app_field_ops_work_orders

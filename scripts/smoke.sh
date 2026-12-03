@@ -586,7 +586,7 @@ IFS=$'\t' read -r _ body < <(api POST "$manager_a" /processes/core-approval/inst
 instance=$(jq -r .id <<<"$body")
 IFS=$'\t' read -r status body < <(api POST "$manager_a" "/tasks/$(task_of "$manager_a")/complete" \
   '{"variables":{"approved":true}}')
-check "Quy tắc bốn mắt: người gửi không tự duyệt được" "$status" 403
+check "Người gửi không tự duyệt được hồ sơ của mình" "$status" 403
 # Xã không còn người duyệt nào khác manager.a nên hồ sơ này không bao giờ đóng.
 drop_instance "$instance"
 

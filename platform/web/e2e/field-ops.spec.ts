@@ -231,8 +231,11 @@ test("người cấp phiếu giao phiếu công tác, người cho phép cho và
     const allow = await permitTask(request, user, permitId, "allow");
     expect(allow, "bước cho phép tới bảng việc của nhân viên").toBeTruthy();
     instance = allow?.processInstanceId ?? "";
-    expect(await complete(request, manager, allow?.id ?? "", { allowed: true, allow_note: "x" }), "bốn mắt").toBe(403);
-    // Giao cho một người (ADR 0111): người cấp phiếu không chọn được người cho phép của chính phiếu mình (bốn mắt),
+    expect(
+      await complete(request, manager, allow?.id ?? "", { allowed: true, allow_note: "x" }),
+      "người lập không tự duyệt",
+    ).toBe(403);
+    // Giao cho một người (ADR 0111): người cấp phiếu không chọn được người cho phép của chính phiếu mình,
     // nhân viên có vai trò của bước thì được, và người cấp phiếu không có trong danh sách người nhận.
     const people = async (username: string) =>
       request.get(`/v1/workflow/tasks/${allow?.id}/people`, {

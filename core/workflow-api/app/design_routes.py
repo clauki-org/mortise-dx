@@ -5,7 +5,7 @@
 # bước, lưu là deploy phiên bản mới cho mọi đơn vị của org đang có quy trình đó, hay trả về bản của gói. Hồ
 # sơ đang chạy giữ phiên bản cũ (Flowable gắn hồ sơ với định nghĩa lúc mở). Chỉ tenant_admin của tenant gốc
 # gọi được; mọi lần deploy ghi vào core.process_designs. Hồ sơ mở trên phiên bản mới vẫn qua đúng các kiểm
-# tra của main.py: vai trò, đơn vị, bảng phân cấp, bốn mắt, trường của bước.
+# tra của main.py: vai trò, đơn vị, bảng phân cấp, người lập không tự duyệt, trường của bước.
 
 import hashlib
 import logging

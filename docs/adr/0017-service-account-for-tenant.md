@@ -42,6 +42,7 @@ Các lựa chọn đã xét:
 
 - Ai giữ secret của client dịch vụ mở được quy trình ở mọi tenant. Secret chỉ nằm trong `.env` và trong biến môi
   trường của dịch vụ dùng nó.
-- Quy trình do dịch vụ mở có `initiator` là `sub` của tài khoản dịch vụ; quy tắc bốn mắt không chặn người duyệt nào.
+- Quy trình do dịch vụ mở có `initiator` là `sub` của tài khoản dịch vụ; quy tắc người lập không tự duyệt không chặn
+  người duyệt nào.
 - Token dịch vụ không có claim `tenant`, nên Hasura, files-api và context-api từ chối nó như token không thuộc tenant
   nào. Cho dịch vụ đọc qua các API đó cần một quyết định riêng.

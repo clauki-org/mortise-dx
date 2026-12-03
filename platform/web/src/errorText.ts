@@ -3,8 +3,9 @@
 //
 // Đổi một lỗi bất kỳ (ApiError của api.ts, CombinedError của urql, Error thường) thành lời tiếng Việt nói chuyện gì
 // đã xảy ra và người dùng nên làm gì, kèm thông điệp gốc để đặt sau nút "Chi tiết kỹ thuật" (ErrorNotice trong
-// States.tsx). Lý do do dịch vụ của lõi viết sẵn cho người dùng ({"error": "..."}, ví dụ quy tắc bốn mắt) được giữ
-// nguyên; chỉ lỗi không mang lời như vậy mới đổi theo mã. Ở đây không có chữ của một lĩnh vực nào (ADR 0046).
+// States.tsx). Lý do do dịch vụ của lõi viết sẵn cho người dùng ({"error": "..."}, ví dụ quy tắc người lập không tự
+// duyệt) được giữ nguyên; chỉ lỗi không mang lời như vậy mới đổi theo mã. Ở đây không có chữ của một lĩnh vực nào (ADR
+// 0046).
 
 import { ApiError } from "./api";
 

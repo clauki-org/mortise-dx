@@ -48,18 +48,19 @@ Gói `correspondence` "Công văn", sáu bảng trong lược đồ `app_corresp
   `platform.file_text_attach` ([ADR 0092](0092-ocr-for-scanned-uploads.md)). Hai sổ khai `global_search`
   ([ADR 0093](0093-full-text-search.md)).
 - Quy trình `incoming-handling` mở từ nút "Trình lãnh đạo": bước `direct` (bút phê) lấy vai trò từ bảng phân cấp (mặc
-  định `manager`, [ADR 0028](0028-step-authority-table.md)), bốn mắt; ý kiến, vai trò xử lý, hạn là trường của bước.
-  Cổng sau bước chọn `handle_staff` (`user`) hay `handle_leader` (`manager`); cả hai có `flowable:dueDate` đọc biến
-  `dueOn`, nên hạn hiện ở "Việc của tôi". Người xử lý đính kèm tệp kết quả ở chi tiết văn bản rồi hoàn thành. Hồ sơ
-  niêm phong khi kết thúc ([ADR 0053](0053-case-seals-and-timer-deadlines.md)).
+  định `manager`, [ADR 0028](0028-step-authority-table.md)), người lập không tự duyệt; ý kiến, vai trò xử lý, hạn là
+  trường của bước. Cổng sau bước chọn `handle_staff` (`user`) hay `handle_leader` (`manager`); cả hai có
+  `flowable:dueDate` đọc biến `dueOn`, nên hạn hiện ở "Việc của tôi". Người xử lý đính kèm tệp kết quả ở chi tiết văn
+  bản rồi hoàn thành. Hồ sơ niêm phong khi kết thúc ([ADR 0053](0053-case-seals-and-timer-deadlines.md)).
 
-Bốn mắt của văn bản đi đặt ở quyền Hasura và ràng buộc CSDL, không ở BPMN: bước quy trình không ghi được số và người
-ký vào sổ, nên phát hành bằng BPMN vẫn cần một lệnh sửa riêng mà lớp dữ liệu không kiểm.
+Quy tắc người lập không tự phát hành văn bản đi đặt ở quyền Hasura và ràng buộc CSDL, không ở BPMN: bước quy trình không
+ghi được số và người ký vào sổ, nên phát hành bằng BPMN vẫn cần một lệnh sửa riêng mà lớp dữ liệu không kiểm.
 
 ## Hệ quả
 
 - Gói viết xong và qua `make check-fast`; smoke, e2e chưa chạy trên lõi thật ở ngày ghi ADR.
-- Hai mẫu cài có sổ văn bản; smoke của gói kiểm cách ly tenant, bốn mắt ở cả hai sổ, hạn trên bảng việc và niêm phong.
+- Hai mẫu cài có sổ văn bản; smoke của gói kiểm cách ly tenant, người lập không tự làm ở cả hai sổ, hạn trên bảng việc
+  và niêm phong.
 - Số do người gõ: có thể bỏ sót số. Cấp số tự động cần một năng lực nền tảng (hàm sinh số theo tenant và năm mà gói
   gọi được), để sau.
 - Chỉ giao xử lý theo vai trò (cán bộ hay lãnh đạo), chưa giao cho một người hay một bộ phận. Cần một nguồn chọn người

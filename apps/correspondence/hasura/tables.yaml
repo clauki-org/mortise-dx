@@ -131,7 +131,7 @@
         columns: *outgoing_input
         filter: &own_draft { _and: [*own, { status: { _eq: draft } }] }
         check: *own_draft
-    # Phát hành (bốn mắt): chỉ bản nháp do người khác lập. filter loại bản nháp của chính mình, nên lệnh của người lập
+    # Phát hành: chỉ bản nháp do người khác lập. filter loại bản nháp của chính mình, nên lệnh của người lập
     # khớp 0 dòng; check đòi trạng thái sau khi sửa là "issued"; set ghi người ký từ token. CSDL chặn lại lần nữa
     # (outgoing_four_eyes, outgoing_issued_complete).
     - role: manager

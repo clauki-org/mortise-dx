@@ -5,8 +5,9 @@
 # Kiểm tra gói qua cổng APISIX sau khi `make app-install APP=field-ops`: tenant do token quyết định, khóa ngoại ghép
 # chặn việc nối vào khách hàng của tenant khác, nhân viên lập và cập nhật phiếu nhưng không sửa được danh mục, cột sửa
 # cuối do CSDL đặt nên lệnh sửa mang giá trị cũ không ghi đè (ADR 0067), số phiếu quá hạn của bảng điều hành, ảnh đính
-# kèm phiếu (ADR 0041), nghiệm thu bốn mắt, phiếu công tác an toàn điện (ADR 0107: cách ly tenant, bốn mắt, không sửa
-# được, niêm phong), luật sản lượng thấp mở việc sửa chữa cho đúng tenant (ADR 0018), menu theo tenant.
+# kèm phiếu (ADR 0041), nghiệm thu do người khác xác nhận, phiếu công tác an toàn điện (ADR 0107: cách ly tenant, người
+# lập không tự duyệt, không sửa được, niêm phong), luật sản lượng thấp mở việc sửa chữa cho đúng tenant (ADR 0018), menu
+# theo tenant.
 #
 # Tenant: chạy bằng tài khoản `admin.dmt`, `user.dmt`, `manager.dmt` của mẫu cài `dien-mat-troi` (#244) khi bản cài có
 # chúng; bản cài chính quyền không có tenant `dmt`, khi đó chạy bằng tài khoản của xã Thanh Đông (`xa-a`), vì bộ cài nạp
@@ -132,7 +133,8 @@ check "Người điều phối thấy ảnh; xã Thanh Tây không thấy" "$(gq
   jq -c '[.data.app_field_ops_work_order_documents[].file_id]') $(gql "$user_b" "$docs" "{\"w\":\"$order_id\"}" |
   jq -c '[.data.app_field_ops_work_order_documents[].file_id]')" "[\"$file_id\"] []"
 
-# Nghiệm thu bốn mắt (bpmn/work-acceptance.bpmn20.xml): nhân viên đề nghị, người điều phối cùng tenant xác nhận.
+# Nghiệm thu do người khác xác nhận (bpmn/work-acceptance.bpmn20.xml): nhân viên đề nghị, người điều phối cùng tenant
+# xác nhận.
 request() {
   api "$1" POST /processes/work-acceptance/instances "{\"variables\": {\"title\": \"Kiểm tra công tơ\",
     \"workOrderId\": \"$order_id\", \"workOrderCode\": \"$code\", \"siteCode\": \"$code\"}}" | sed '$d' | jq -r .id
@@ -151,7 +153,7 @@ check "Người điều phối xác nhận nghiệm thu" \
 check "Hồ sơ kết thúc ở nhánh đã nghiệm thu" \
   "$(api "$manager_t" GET "/instances/$instance" | sed '$d' | jq -r '"\(.ended) \(.outcome)"')" "true accepted"
 own=$(request "$manager_t")
-check "Người điều phối không tự xác nhận đề nghị của chính mình (bốn mắt)" \
+check "Người điều phối không tự xác nhận đề nghị của chính mình" \
   "$(complete "$manager_t" "$(task_of "$manager_t" "$own")" '{"accepted": true, "comment": "x"}')" 403
 curl -fsS -o /dev/null -X DELETE -u "rest-admin:$FLOWABLE_ADMIN_PASSWORD" \
   "http://127.0.0.1:${FLOWABLE_PORT:-8083}/flowable-rest/service/runtime/process-instances/$own"
@@ -198,7 +200,7 @@ step() { # TOKEN BƯỚC: mã việc của bước đó trong hồ sơ phiếu c
 allow_task=$(step "$user_t" allow)
 check "Giao phiếu: nhân viên thấy bước cho phép; xã Thanh Tây không thấy" \
   "$([[ -n "$allow_task" ]] && echo yes) $(step "$user_b" allow)" "yes "
-check "Người cấp phiếu không tự cho phép làm việc (bốn mắt)" \
+check "Người cấp phiếu không tự cho phép làm việc" \
   "$(complete "$manager_t" "$allow_task" '{"allowed": true, "allow_note": "x"}')" 403
 check "Người cho phép xác nhận biện pháp an toàn đã làm" \
   "$(complete "$user_t" "$allow_task" '{"allowed": true, "allow_note": "Đã cắt điện, treo biển"}')" 204
@@ -207,7 +209,7 @@ check "Người chỉ huy trực tiếp nhận nơi làm việc" \
 check "Kết thúc công tác, đã rút người" \
   "$(complete "$user_t" "$(step "$user_t" finish)" '{"withdrawn": true, "finish_note": "Đã rút hết người"}')" 204
 lock_task=$(step "$user_t" lock)
-check "Người cấp phiếu không tự khóa phiếu (bốn mắt)" \
+check "Người cấp phiếu không tự khóa phiếu" \
   "$(complete "$manager_t" "$lock_task" '{"locked": true, "lock_note": "x"}')" 403
 check "Người cho phép khóa phiếu" "$(complete "$user_t" "$lock_task" '{"locked": true, "lock_note": "Đã kiểm tra"}')" 204
 check "Bước khóa phiếu đã xong không làm lại được" \

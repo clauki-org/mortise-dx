@@ -47,7 +47,7 @@ class Layout {
       return [...inner, { id: step.id, label: "không" }];
     }
     const who = step.authority ? "theo bảng phân cấp" : (step.role ?? "");
-    this.add(step.id, "task", `${step.name} (${who}${step.four_eyes ? ", bốn mắt" : ""})`);
+    this.add(step.id, "task", `${step.name} (${who}${step.four_eyes ? ", người lập không tự duyệt" : ""})`);
     this.link(sources, step.id);
     if (!step.decision) return [{ id: step.id }];
     const gateway = `decide-${step.id}`;

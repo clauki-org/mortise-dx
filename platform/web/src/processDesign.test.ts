@@ -57,7 +57,7 @@ describe("danh sách bước", () => {
     expect(removeAt(moved, [0]).steps).toEqual([approve]);
   });
 
-  it("nút quyết định thêm biến vào trường và bật bốn mắt; tắt thì bỏ biến", () => {
+  it("nút quyết định thêm biến vào trường và bật người lập không tự duyệt; tắt thì bỏ biến", () => {
     const task = newTask(supply);
     const decided = withDecision(task, true, supply);
     expect(decided.four_eyes).toBe(true);

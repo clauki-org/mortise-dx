@@ -13,7 +13,8 @@ SPDX-License-Identifier: Apache-2.0
 Quy trình là tệp BPMN trong gói (`apps/<gói>/bpmn/`), chỉ người viết gói sửa được. Quản trị org cần thêm, bớt, sắp lại
 bước của quy trình trên giao diện, ví dụ thêm bước "Phòng Tài chính xem xét" trước bước duyệt đề nghị cấp vật tư, mà
 không sửa tệp. BPMN đi thẳng vào Flowable, nơi tên bước, vai trò, hạn là biểu thức được tính trên máy chủ; mọi kiểm tra
-của lõi (tenant, vai trò, bốn mắt, bảng phân cấp, trường của bước, ADR 0004, 0025, 0028, 0031) đọc từ chính BPMN.
+của lõi (tenant, vai trò, người lập không tự duyệt, bảng phân cấp, trường của bước, ADR 0004, 0025, 0028, 0031) đọc từ
+chính BPMN.
 
 Các cách đã xét:
 
@@ -28,8 +29,8 @@ Các cách đã xét:
 Chọn cách thứ ba.
 
 - **Tập con** (`core/workflow-api/app/design_model.py`):
-  - Bước người làm: vai trò cố định hay theo bảng phân cấp (`${authority_<mã bước>}`), bốn mắt, hạn, trường của bước,
-    câu thông báo đã có, nút Duyệt và Trả lại. Trả lại thì hồ sơ kết thúc ở một điểm riêng.
+  - Bước người làm: vai trò cố định hay theo bảng phân cấp (`${authority_<mã bước>}`), người lập không tự duyệt, hạn,
+    trường của bước, câu thông báo đã có, nút Duyệt và Trả lại. Trả lại thì hồ sơ kết thúc ở một điểm riêng.
   - Bước chờ hẹn giờ theo thời hạn ISO 8601.
   - Một nhánh rẽ: so một biến với một giá trị (số, chữ, đúng sai), chạy các bước trong nhánh khi đúng.
   - Điểm kết thúc cuối. Cờ niêm phong (ADR 0053) giữ như bản đang dùng.
@@ -38,7 +39,8 @@ Chọn cách thứ ba.
   lại bởi máy chủ.
 - **Luật trên cả danh sách**:
   - Mã không trùng; ít nhất một bước người làm.
-  - Bước có nút quyết định luôn bốn mắt, và biến quyết định là trường của bước. Thiếu trường thì người lập gửi được nó.
+  - Bước có nút quyết định luôn bật người lập không tự duyệt, và biến quyết định là trường của bước. Thiếu trường thì
+    người lập gửi được nó.
   - Biến của nhánh rẽ do người lập gửi, nên nhánh đứng trước mọi bước người làm. Đứng sau thì `decisions.py` coi biến
     là quyết định, người lập không gửi được và hồ sơ không bao giờ vào nhánh. Biến đó không là trường của bước nào.
   - Thiếu biến thì đi nhánh mặc định (bỏ qua các bước trong nhánh).

@@ -23,7 +23,8 @@ catalog/             danh mục phiếu công việc, phiếu công tác; điể
 forms/               lập phiếu công việc, lập phiếu công tác, thêm khách hàng
 map-layers/          bản đồ điểm lắp đặt, mỗi giai đoạn một lớp màu
 dashboards/          bảng điều hành: phiếu còn phải làm, quá hạn, công suất phát theo điểm, hồ sơ sửa chữa
-bpmn/, workflows/    nghiệm thu bốn mắt (work-acceptance), sửa chữa do luật mở (site-repair), phiếu công tác
+bpmn/, workflows/    nghiệm thu do người khác xác nhận (work-acceptance), sửa chữa do luật mở (site-repair), phiếu công
+tác
                      (work-permit)
 rules/low-output.yaml  luật `below` trên công suất phát
 cases/               trang đề nghị nghiệm thu đã lập, phiếu công tác đã giao
@@ -60,7 +61,7 @@ qua API.
 ## Nghiệm thu và sửa chữa
 
 Trên chi tiết phiếu, nhân viên bấm "Đề nghị nghiệm thu": người có vai trò `manager` thấy việc "Xác nhận nghiệm thu"
-trên bảng việc, ghi ý kiến rồi xác nhận hay trả lại; người đề nghị không tự xác nhận được (bốn mắt). Người đề nghị theo
+trên bảng việc, ghi ý kiến rồi xác nhận hay trả lại; người đề nghị không tự xác nhận được. Người đề nghị theo
 dõi ở mục "Đề nghị nghiệm thu đã lập". Kết quả nằm ở hồ sơ, không tự đổi trạng thái của phiếu.
 
 Luật `rules/low-output.yaml`: số đo `power` của một thiết bị dưới 1 kW liên tục 600 giây thì iot-bridge mở hồ sơ

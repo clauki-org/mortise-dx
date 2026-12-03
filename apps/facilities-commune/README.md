@@ -178,7 +178,7 @@ Căn cứ: Nghị định 155/2025/NĐ-CP, sửa đổi, bổ sung bởi Nghị 
 bấm "Lập hồ sơ rà soát", xem lại các giá trị rồi gửi (nút khai trong `catalog/facilities.yaml`,
 [ADR 0026](../../docs/adr/0026-start-process-from-catalog-row.md)). Hồ sơ mang các biến `title` (tên cơ sở),
 `facilityId` (id của cơ sở) và `excessM2` (phần vượt tiêu chuẩn, định mức, m²). Người có vai trò `manager` trong cùng
-xã duyệt; người lập không tự duyệt được (bốn mắt).
+xã duyệt; người lập không tự duyệt được.
 
 `excessM2` là phần vượt của cả xã trong view `area_summary`, đọc qua quan hệ `summary` của cơ sở, nên mọi cơ sở
 trong một xã mang cùng số. Lý do: diện tích đang dùng tính trên tổng các trụ sở (Điều 3 khoản 3 NĐ 155/2025/NĐ-CP,
@@ -218,7 +218,7 @@ tích hiện cạnh nhau; không đăng ký nào bị tự loại. Nhãn của �
 cả luồng khi thời hạn công khai ngắn.
 
 Bước `decide` chỉ có một nút, "Ghi nhận quyết định", với nội dung quyết định ở trường `decision`; sau bước này không
-có cổng rẽ nhánh. Người lập không tự quyết định hồ sơ của mình (bốn mắt). Mỗi bước khai trong BPMN trường nó ghi
+có cổng rẽ nhánh. Người lập không tự quyết định hồ sơ của mình. Mỗi bước khai trong BPMN trường nó ghi
 (`flowable:formProperty`, [ADR 0031](../../docs/adr/0031-step-fields.md)): `decision` và `decided` là trường của
 `decide`, nên workflow-api từ chối người lập gửi chúng lúc lập hồ sơ, và người duyệt hay người trình gửi chúng khi
 hoàn thành bước của mình. `comment` là trường chung của hai bước duyệt và bước trình, nên bước nào trong ba bước đó
@@ -278,7 +278,8 @@ theo Điều 3a khoản 2, 3 NĐ 155/2025/NĐ-CP, bổ sung bởi Điều 3 NĐ 
 - Lập hai hồ sơ cho cùng một cơ sở không bị chặn. Bấm đúp trong cùng hộp xác nhận chỉ tạo một hồ sơ.
 - Người lập khai thấp `excessM2` là né được dòng `province`, tức hồ sơ ở lại xã thay vì lên tỉnh, vì `excessM2` do
   người lập gửi (ADR 0028, giới hạn đã biết). Người có thẩm quyền của xã phải đối chiếu với hồ sơ.
-- Với dòng mặc định, cùng một `manager` của xã làm được cả bước trình lẫn bước quyết định: bốn mắt chỉ loại người lập.
+- Với dòng mặc định, cùng một `manager` của xã làm được cả bước trình lẫn bước quyết định: quy tắc người lập không tự
+  duyệt chỉ loại người lập.
 - Biến người lập gửi (`title`, `facilityId`, `excessM2`) không phải trường của bước nào, nên người hoàn thành bước sau
   vẫn ghi đè được chúng qua API ([ADR 0031](../../docs/adr/0031-step-fields.md)): workflow-api chỉ chặn trường của
   bước. Nhánh và người nhận bước quyết định đã chọn lúc lập hồ sơ nên không đổi, nhưng tên, cơ sở và phần vượt hiện

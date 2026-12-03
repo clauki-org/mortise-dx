@@ -60,7 +60,7 @@ def test_role_outside_candidate_groups_is_denied():
 def test_initiator_cannot_approve_own_request():
     with pytest.raises(Denied) as error:
         check_can_complete(MANAGER_A, review_task(initiator="m-a"))
-    assert "bốn mắt" in error.value.reason
+    assert "không được tự duyệt" in error.value.reason
 
 
 def test_initiator_may_complete_task_without_four_eyes():

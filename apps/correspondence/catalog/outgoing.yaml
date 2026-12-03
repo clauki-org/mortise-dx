@@ -3,9 +3,9 @@
 #
 # Sổ văn bản đi, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp này ở mục menu `outgoing` và `make
 # check-fast` kiểm. Cán bộ lập bản nháp bằng forms/outgoing.yaml, đính kèm dự thảo; lãnh đạo mở bản nháp do người khác
-# lập, bấm "Phát hành", gõ số và ngày. Hasura chỉ cho manager phát hành bản nháp không phải của mình (bốn mắt,
-# hasura/tables.yaml); lệnh của người lập khớp 0 dòng và biểu mẫu báo. Số và ký hiệu do view outgoing_references ghép
-# theo cấu hình của đơn vị (mục "Chữ viết tắt của đơn vị", "Loại văn bản và ký hiệu").
+# lập, bấm "Phát hành", gõ số và ngày. Hasura chỉ cho manager phát hành bản nháp không phải của mình (người lập không tự
+# phát hành, hasura/tables.yaml); lệnh của người lập khớp 0 dòng và biểu mẫu báo. Số và ký hiệu do view
+# outgoing_references ghép theo cấu hình của đơn vị (mục "Chữ viết tắt của đơn vị", "Loại văn bản và ký hiệu").
 
 title: Văn bản đi
 description: Sổ văn bản đi của đơn vị. Văn bản được phát hành khi một lãnh đạo khác người lập duyệt.

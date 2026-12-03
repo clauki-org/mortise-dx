@@ -41,8 +41,8 @@ CREATE TABLE app_field_ops.work_permits (
     issued_by       text NOT NULL CHECK (issued_by <> ''),
     created_at      timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT work_permits_period CHECK (planned_to >= planned_from),
-    -- Ghi cùng một họ tên cho người cấp phiếu và người cho phép bị từ chối ngay lúc lập. Đây là phép so chữ; bốn mắt
-    -- trên tài khoản do workflow-api chặn ở bước cho phép.
+    -- Ghi cùng một họ tên cho người cấp phiếu và người cho phép bị từ chối ngay lúc lập. Đây là phép so chữ; quy tắc
+    -- người lập không tự làm, xét trên tài khoản, do workflow-api chặn ở bước cho phép.
     CONSTRAINT work_permits_issuer_not_allower
         CHECK (lower(btrim(issuer_name)) <> lower(btrim(allower_name))),
     -- RESTRICT: thiết bị còn phiếu công tác không xóa được, phiếu giữ được điểm và thiết bị nó nói tới.

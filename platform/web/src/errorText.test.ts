@@ -14,8 +14,8 @@ const graphql = (code: string) =>
 
 describe("errorText", () => {
   it("giữ nguyên lý do máy chủ viết cho người dùng, mã HTTP vào phần chi tiết", () => {
-    const view = errorText(new ApiError(403, "Quy tắc bốn mắt: người gửi yêu cầu không được tự duyệt."));
-    expect(view.text).toBe("Quy tắc bốn mắt: người gửi yêu cầu không được tự duyệt.");
+    const view = errorText(new ApiError(403, "Người gửi yêu cầu không được tự duyệt hồ sơ của mình."));
+    expect(view.text).toBe("Người gửi yêu cầu không được tự duyệt hồ sơ của mình.");
     expect(view.detail).toBe("HTTP 403");
   });
 

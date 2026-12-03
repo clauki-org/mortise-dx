@@ -69,7 +69,7 @@ trên để thấy menu của nó."
 "Tất cả", "Quá hạn", "Còn hạn", "Không đặt hạn".
 
 Bấm một việc để mở màn hình xử lý: thông tin hồ sơ (người gửi, lúc nhận, hạn), biểu mẫu của bước và các nút do gói
-khai, ví dụ "Duyệt", "Trả lại" kèm ô "Ý kiến". Người lập hồ sơ không tự duyệt được hồ sơ của mình (quy tắc bốn mắt);
+khai, ví dụ "Duyệt", "Trả lại" kèm ô "Ý kiến". Người lập hồ sơ không tự duyệt được hồ sơ của mình;
 người duyệt phải đăng nhập có OTP.
 
 Bước gắn với một bản ghi của ứng dụng có liên kết mở bản ghi đó. Ở một số bước, chi tiết bản ghi hiện ngay dưới
