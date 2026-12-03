@@ -101,6 +101,10 @@ def check_new_user(username: str, display_name: str, email: str | None) -> tuple
     email = (email or "").strip() or None
     if email is not None and (len(email) > 254 or not EMAIL.fullmatch(email)):
         raise Denied(400, "Email không đúng dạng; để trống nếu người này chưa có email.")
+    # .invalid không bao giờ là tên miền thật (RFC 2606); seed dành nó cho tài khoản demo, và danh sách tài
+    # khoản demo trên trang đăng nhập nhận ra chúng bằng email đó (ADR 0113).
+    if email is not None and email.lower().endswith(".invalid"):
+        raise Denied(400, "Email không đúng dạng; tên miền .invalid không nhận thư.")
     return username, display_name, email
 
 

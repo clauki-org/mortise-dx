@@ -1,0 +1,180 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Khung "Tài khoản demo" dưới ô đăng nhập của bản demo (ADR 0113). theme.properties nạp tệp này ở mọi trang của theme;
+ * chỉ trang có ô tên và mật khẩu mới hỏi workflow-api (/v1/demo-accounts, cùng origin qua cổng) bản cài có mở danh
+ * sách không. Bản cài không đặt MORTISE_DEMO_PIN nhận {"enabled": false} và trang giữ nguyên. Danh sách và mật khẩu
+ * demo chỉ về sau khi nhập đúng mã PIN; bấm một tài khoản thì điền tên, mật khẩu rồi gửi biểu mẫu của Keycloak như
+ * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi.
+ */
+(() => {
+  "use strict";
+
+  const API = "/v1/demo-accounts";
+  const ROLES = {
+    tenant_admin: "Quản trị đơn vị",
+    manager: "Người duyệt",
+    rollup_reader: "Xem số tổng hợp",
+    user: "Người dùng",
+  };
+  // Đường tài nguyên có phiên bản của Keycloak, lấy từ chính thẻ script: CSS của khung chỉ tải khi khung hiện.
+  const base = document.currentScript ? document.currentScript.src.replace(/\/js\/[^/]*$/, "") : "";
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function start() {
+    const form = document.getElementById("kc-form-login");
+    if (!form || !document.getElementById("username") || !document.getElementById("password")) return;
+    fetch(API, { cache: "no-store", credentials: "omit" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((state) => {
+        if (state && state.enabled) panel(form);
+      })
+      .catch(() => undefined);
+  }
+
+  function panel(form) {
+    if (base) {
+      const css = el("link");
+      css.rel = "stylesheet";
+      css.href = `${base}/css/demo-accounts.css`;
+      document.head.append(css);
+    }
+    const box = el("section", "mortise-demo");
+    box.setAttribute("aria-label", "Tài khoản demo");
+    const toggle = el("button", "mortise-demo__toggle", "Tài khoản demo");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    const body = el("div", "mortise-demo__body");
+    body.id = "mortise-demo-body";
+    body.hidden = true;
+    toggle.setAttribute("aria-controls", body.id);
+    toggle.addEventListener("click", () => {
+      body.hidden = !body.hidden;
+      toggle.setAttribute("aria-expanded", String(!body.hidden));
+      const input = body.querySelector("input");
+      if (!body.hidden && input) input.focus();
+    });
+    body.append(pinForm(body));
+    box.append(toggle, body);
+    form.after(box);
+  }
+
+  function pinForm(body) {
+    const form = el("form", "mortise-demo__pin");
+    form.noValidate = true;
+    const label = el("label", "mortise-demo__label", "Mã PIN 4 số");
+    label.htmlFor = "mortise-demo-pin";
+    const input = el("input", "mortise-demo__input");
+    input.id = "mortise-demo-pin";
+    input.type = "password";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.maxLength = 4;
+    const button = el("button", "mortise-demo__open", "Mở danh sách");
+    button.type = "submit";
+    const error = el("p", "mortise-demo__error");
+    error.setAttribute("role", "alert");
+    form.append(label, input, button, error);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const pin = input.value.trim();
+      if (!/^[0-9]{4}$/.test(pin)) {
+        error.textContent = "Mã PIN gồm đúng 4 chữ số.";
+        return;
+      }
+      open(pin, body, { form, error, button });
+    });
+    return form;
+  }
+
+  function open(pin, body, parts) {
+    parts.error.textContent = "";
+    parts.button.disabled = true;
+    fetch(API, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+    })
+      .then((response) =>
+        response
+          .json()
+          .catch(() => null)
+          .then((data) => ({ ok: response.ok, status: response.status, data })),
+      )
+      .then(({ ok, status, data }) => {
+        if (ok && data) {
+          parts.form.replaceWith(list(data));
+          const first = body.querySelector("button");
+          if (first) first.focus();
+          return;
+        }
+        parts.error.textContent =
+          (data && data.error) ||
+          (status === 429 ? "Thử quá nhiều lần; chờ một phút rồi thử lại." : "Không mở được danh sách; thử lại sau.");
+      })
+      .catch(() => {
+        parts.error.textContent = "Không kết nối được máy chủ; thử lại sau.";
+      })
+      .finally(() => {
+        parts.button.disabled = false;
+      });
+  }
+
+  function list(data) {
+    const wrap = el("div", "mortise-demo__list");
+    if (!data.accounts.length) {
+      wrap.append(el("p", "mortise-demo__empty", "Bản cài chưa có tài khoản demo nào đang bật."));
+      return wrap;
+    }
+    wrap.append(el("p", "mortise-demo__hint", "Bấm một tài khoản để đăng nhập."));
+    const units = new Map();
+    for (const account of data.accounts) {
+      if (!units.has(account.unit)) units.set(account.unit, []);
+      units.get(account.unit).push(account);
+    }
+    for (const [unit, accounts] of units) {
+      const group = el("div", "mortise-demo__unit");
+      group.append(el("h2", "mortise-demo__unit-name", unit));
+      const items = el("ul", "mortise-demo__accounts");
+      for (const account of accounts) {
+        const item = el("li");
+        const button = el("button", "mortise-demo__account");
+        button.type = "button";
+        button.append(
+          el("span", "mortise-demo__name", account.username),
+          el("span", "mortise-demo__role", roleLabel(account)),
+        );
+        if (account.otp) button.append(el("span", "mortise-demo__otp", "Cần mã OTP"));
+        button.addEventListener("click", () => signIn(account.username, data.password));
+        item.append(button);
+        items.append(item);
+      }
+      group.append(items);
+      wrap.append(group);
+    }
+    return wrap;
+  }
+
+  function roleLabel(account) {
+    return account.role === "tenant_admin" && account.root ? "Quản trị tổ chức" : ROLES[account.role];
+  }
+
+  function signIn(username, password) {
+    document.getElementById("username").value = username;
+    document.getElementById("password").value = password;
+    const login = document.getElementById("kc-login");
+    if (login) login.click();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

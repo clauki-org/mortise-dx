@@ -917,6 +917,25 @@ check "Sau khi mở /v1/setup, /v1/graphql không token vẫn bị chặn" \
   "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"query":"{__typename}"}' \
     "$base/v1/graphql")" 401
 
+# Danh sách tài khoản demo trên trang đăng nhập (ADR 0113): không token, trả bật hay tắt theo MORTISE_DEMO_PIN và không
+# được lưu đệm. Tắt thì gửi mã nào cũng 404; bật thì mã của .env mở danh sách có user.a (mã đúng xóa đếm lần sai, nên
+# smoke không đẩy bản demo tới khóa tạm). Mã sai và khóa tạm kiểm ở make test (test_demo_accounts.py).
+demo_pin="${MORTISE_DEMO_PIN:-}"
+demo_wanted=$([[ -n "$demo_pin" ]] && echo true || echo false)
+check "Danh sách tài khoản demo qua cổng không cần token, bật đúng theo .env" \
+  "$(curl -s "$base/v1/demo-accounts" | jq -r .enabled)" "$demo_wanted"
+check "Danh sách tài khoản demo không được lưu đệm" \
+  "$(curl -s -D - -o /dev/null "$base/v1/demo-accounts" | tr -d '\r' | sed -n 's/^cache-control: //Ip')" no-store
+if [[ -n "$demo_pin" ]]; then
+  check "Danh sách tài khoản demo: mã PIN của .env mở danh sách có user.a" \
+    "$(curl -s -H 'Content-Type: application/json' -d "{\"pin\":\"$demo_pin\"}" "$base/v1/demo-accounts" |
+      jq -r '[.accounts[].username] | index("user.a") != null')" true
+else
+  check "Danh sách tài khoản demo: bản cài không đặt mã PIN thì gửi mã nào cũng 404" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"pin":"1234"}' \
+      "$base/v1/demo-accounts")" 404
+fi
+
 # Nguồn dữ liệu của con số (ADR 0081): chỉ quan hệ của gói đã cài, đang bật, theo đúng catalog; tệp chạy trong giao
 # dịch rồi ROLLBACK. Quyền qua cổng kiểm trong smoke của gói facilities-commune (tests/lineage.sh).
 result=$(sql -f - <platform/schema/tests/lineage.sql 2>&1 >/dev/null) && status=qua || status=lỗi

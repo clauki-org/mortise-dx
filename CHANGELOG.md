@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Bản demo đặt `MORTISE_DEMO_PIN` (4 số) trong `.env` thì trang đăng nhập có khung "Tài khoản demo": nhập đúng mã mới
+  hiện tài khoản theo đơn vị, bấm một tài khoản là đăng nhập qua Keycloak như thường; sai nhiều lần thì tạm khóa. Trang
+  "Người dùng" không nhận email đuôi `.invalid` nữa ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Tài khoản tạo trên trang "Người dùng" hay trang thiết lập đăng nhập lần đầu không còn bị đòi điền email và họ;
   hồ sơ tài khoản chỉ bắt buộc tên.
 - Bản cài trắng cho org mới: `make install PRESET=blank` in địa chỉ `/setup` và mã thiết lập dùng một lần; trang đó đặt

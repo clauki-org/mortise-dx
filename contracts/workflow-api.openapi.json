@@ -854,6 +854,101 @@
         "title": "Decision",
         "type": "object"
       },
+      "DemoAccount": {
+        "properties": {
+          "otp": {
+            "description": "Đăng nhập phải nhập thêm mã OTP",
+            "title": "Otp",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "Vai trò cao nhất của tài khoản",
+            "enum": [
+              "tenant_admin",
+              "manager",
+              "rollup_reader",
+              "user"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "root": {
+            "description": "Đơn vị gốc của org (không có đơn vị cấp trên)",
+            "title": "Root",
+            "type": "boolean"
+          },
+          "unit": {
+            "description": "Tên hiển thị của đơn vị",
+            "title": "Unit",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "unit",
+          "root",
+          "role",
+          "otp"
+        ],
+        "title": "DemoAccount",
+        "type": "object"
+      },
+      "DemoAccounts": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/DemoAccount"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "password": {
+            "description": "Mật khẩu chung của tài khoản demo (DEMO_USER_PASSWORD)",
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "accounts"
+        ],
+        "title": "DemoAccounts",
+        "type": "object"
+      },
+      "DemoPin": {
+        "additionalProperties": false,
+        "properties": {
+          "pin": {
+            "description": "Mã PIN 4 số của bản demo",
+            "pattern": "^[0-9]{4}$",
+            "title": "Pin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pin"
+        ],
+        "title": "DemoPin",
+        "type": "object"
+      },
+      "DemoState": {
+        "properties": {
+          "enabled": {
+            "description": "Bản cài có mở danh sách tài khoản demo bằng mã PIN không",
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "DemoState",
+        "type": "object"
+      },
       "DesignDeployed": {
         "properties": {
           "changed": {
@@ -2785,6 +2880,132 @@
           }
         },
         "summary": "Login Css"
+      }
+    },
+    "/v1/demo-accounts": {
+      "get": {
+        "description": "Trả 200 cả khi tắt, để trang đăng nhập của bản cài thật không có lời gọi lỗi nào.",
+        "operationId": "demo_state_v1_demo_accounts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo State"
+      },
+      "post": {
+        "description": "Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị.",
+        "operationId": "demo_accounts_v1_demo_accounts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoPin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoAccounts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Demo Accounts"
       }
     },
     "/v1/setup": {
