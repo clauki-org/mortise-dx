@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Kiểm cách thành phần trợ lý hiện câu trả lời: mỗi câu trích hiện đúng câu nguyên văn dịch vụ trả về, kèm tên văn
-// bản và nhãn vị trí, cùng dòng ghi mô hình đã trả lời và nơi nó chạy; lời từ chối hiện lý do, không ghi mô hình.
+// bản và nhãn vị trí; mô hình đã trả lời và nơi nó chạy nằm trong mục "Chi tiết" đóng sẵn; lời từ chối hiện lý do,
+// không ghi mô hình.
 // Dựng ra HTML bằng react-dom/server, không cần trình duyệt.
 
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Result } from "./Assistant";
+import { DocumentsAnswer, Result } from "./Assistant";
 import type { Answer, Citation } from "./assistant";
 
 const amendment: Citation = {
@@ -20,10 +21,12 @@ const amendment: Citation = {
   ocr: false,
 };
 
+const MODEL = { name: "model-x", provider: "openai-compatible", location: "api", host: "llm.example.test" } as const;
+
 function render(answer: Answer): string {
   return renderToStaticMarkup(
     <MantineProvider>
-      <Result answer={answer} />
+      <DocumentsAnswer answer={answer} />
     </MantineProvider>,
   );
 }
@@ -35,10 +38,20 @@ describe("Result", () => {
       answer: "Tối đa 14 ngày.",
       reason: null,
       citations: [amendment],
-      model: { name: "model-x", provider: "openai-compatible", location: "api", host: "llm.example.test" },
+      model: MODEL,
     });
     expect(html).toContain("Tối đa 14 ngày.");
-    expect(html).toContain("Trả lời bởi model-x, qua API llm.example.test");
+    // Dòng mô hình là chữ kỹ thuật: trong "Chi tiết" đóng sẵn, sau câu trích.
+    expect(html).toMatch(/<details(?![^>]* open)[^>]*><summary[^>]*>Chi tiết<\/summary>/);
+    expect(html.indexOf("<details")).toBeGreaterThan(html.indexOf("<blockquote"));
+    expect(html.indexOf("Trả lời bởi model-x, qua API llm.example.test")).toBeGreaterThan(html.indexOf("<details"));
+    // Màn hình hỏi chung dùng Result riêng và ghi mô hình trong "Chi tiết" của nó.
+    const bare = renderToStaticMarkup(
+      <MantineProvider>
+        <Result answer={{ outcome: "answered", answer: "a", reason: null, citations: [], model: MODEL }} />
+      </MantineProvider>,
+    );
+    expect(bare).not.toContain("Trả lời bởi");
     expect(html).toContain("<blockquote");
     expect(html).toContain(amendment.sentence);
     expect(html).toContain(`${amendment.title}, ${amendment.label}`);

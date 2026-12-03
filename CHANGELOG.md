@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Trang trợ lý giống một cuộc trò chuyện: câu trả lời là bong bóng "Trợ lý" bên trái, ô hỏi dính đáy màn hình có nút
+  "Hỏi" bên phải, câu mẫu chỉ hiện khi chưa hỏi câu nào. Đường đã hỏi, mô hình và câu truy vấn nằm trong mục "Chi
+  tiết" đóng sẵn; câu không đường nào tìm thấy căn cứ chỉ còn một câu ngắn thay cho nhiều hộp từ chối.
 - Nút "Sửa" trên màn hình chi tiết của danh mục chỉ hiện khi người xem sửa được dòng đó, nếu gói khai `edit.when`
   (điều kiện dòng của quyền sửa); Văn bản đến dùng nó, người không vào sổ dòng đó không còn thấy nút.
 - Chuông thông báo tự đánh dấu đã đọc thông báo "Việc mới" và "Sắp đến hạn" khi việc đó đã xong hay đã có người khác

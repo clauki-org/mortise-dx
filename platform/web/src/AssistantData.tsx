@@ -109,8 +109,19 @@ const REFUSED: Record<Exclude<NonNullable<DataAnswer["refused_by"]>, "rules">, s
   hasura: "Máy chủ dữ liệu từ chối câu truy vấn đã qua bước kiểm an toàn; không có dữ liệu nào được trả.",
 };
 
-/** Bảng kết quả hay lời từ chối, luôn kèm câu truy vấn; tách ra để AssistantData.test.tsx kiểm cách hiện. */
-export function DataResult({ answer }: { answer: DataAnswer }) {
+/** Lời từ chối dạng chữ cho mục "Chi tiết" của màn hình hỏi chung: cùng lời cố định như hộp từ chối bên dưới. */
+export function refusalText(answer: DataAnswer): string {
+  if (answer.refused_by === null || answer.refused_by === "rules") return answer.reason ?? "";
+  const fixed = REFUSED[answer.refused_by];
+  return answer.refused_by === "guard" && answer.reason ? `${fixed} ${answer.reason}` : fixed;
+}
+
+/**
+ * Bảng kết quả hay lời từ chối, kèm câu truy vấn; tách ra để AssistantData.test.tsx kiểm cách hiện. Màn hình hỏi chung
+ * đặt dòng mô hình và câu truy vấn vào mục "Chi tiết" của nó (`withDetails={false}`), để không có hai chỗ ghi cùng
+ * một câu.
+ */
+export function DataResult({ answer, withDetails = true }: { answer: DataAnswer; withDetails?: boolean }) {
   return (
     <Stack>
       {/* Câu theo mẫu của ADR 0084, dòng phạm vi đứng đầu; chữ của dịch vụ, không của mô hình. */}
@@ -126,8 +137,8 @@ export function DataResult({ answer }: { answer: DataAnswer }) {
         ))
       )}
       {/* Theo ý định (ADR 0084) mô hình chỉ dịch câu hỏi, mã dựng câu: không ghi "câu do mô hình viết". */}
-      {answer.model && !answer.decision && <WrittenBy model={answer.model} answer={answer} />}
-      {answer.query !== "" && <QueryDisclosure answer={answer} />}
+      {withDetails && answer.model && !answer.decision && <WrittenBy model={answer.model} answer={answer} />}
+      {withDetails && answer.query !== "" && <QueryDisclosure answer={answer} />}
     </Stack>
   );
 }

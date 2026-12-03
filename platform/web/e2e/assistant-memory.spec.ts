@@ -25,7 +25,7 @@ test("câu đã hỏi hiện trong lịch sử của chính người hỏi và x
     await openMenuItem(page, "Hỏi chung mẫu");
     await page.getByRole("textbox", { name: "Câu hỏi" }).fill(question);
     await page.getByRole("button", { name: "Hỏi", exact: true }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "Trợ lý không trả lời" })).toBeVisible();
+    await expect(page.getByText("Trợ lý không tìm thấy căn cứ để trả lời câu này.", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Xem lịch sử" }).click();
     const history = page.getByRole("list", { name: "Lịch sử hội thoại" });

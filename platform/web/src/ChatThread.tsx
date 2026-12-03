@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Khung hội thoại của màn hình trợ lý (#409): các lượt hỏi, đáp nối tiếp (chatThread.ts), rồi ô hỏi ở dưới cùng.
-// Câu hỏi nằm bên phải trong một ô màu nhạt, câu trả lời bên dưới giữ nguyên khối của từng màn hình (căn cứ, số liệu,
-// câu truy vấn, lời từ chối). Danh sách là `role="log"`: trình đọc màn hình đọc lượt mới mà không đọc lại cả cuộc.
+// Khung hội thoại của màn hình trợ lý (#409): các lượt hỏi, đáp nối tiếp (chatThread.ts), rồi ô hỏi dính đáy vùng nội
+// dung. Câu hỏi là bong bóng màu nhạt bên phải, câu trả lời là bong bóng trắng bên trái có nhãn "Trợ lý"; bảng số
+// liệu, câu trích và mục "Chi tiết" của từng màn hình nằm trong bong bóng. Danh sách là `role="log"`: trình đọc màn
+// hình đọc lượt mới mà không đọc lại cả cuộc.
 
-import { Button, Group, Loader, Paper, Stack, Text, Textarea } from "@mantine/core";
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { Box, Button, Group, Loader, Paper, Stack, Text, Textarea } from "@mantine/core";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Turn, waiting } from "./chatThread";
 import { ErrorNotice } from "./States";
 
@@ -18,6 +19,9 @@ type ThreadProps<Asked, Answer> = {
   children: (answer: Answer, turn: Turn<Asked, Answer>) => ReactNode;
 };
 
+// Ô hỏi dính đáy che phần dưới của trang; lượt mới cuộn tới mà chừa khoảng này thì câu vừa hỏi không nằm dưới ô hỏi.
+const COMPOSER_CLEARANCE = "9rem";
+
 export function ChatThread<Asked, Answer>({ turns, pending, errorTitle, children }: ThreadProps<Asked, Answer>) {
   const last = useRef<HTMLElement>(null);
   // Lượt mới hiện ở cuối trang, có khi dưới mép màn hình; cuộn tới câu vừa hỏi, không cuộn theo câu trả lời dài.
@@ -28,23 +32,30 @@ export function ChatThread<Asked, Answer>({ turns, pending, errorTitle, children
   return (
     <Stack gap="xl" role="log" aria-label="Cuộc hội thoại">
       {turns.map((turn, index) => (
-        <article key={turn.id} aria-label={`Lượt hỏi ${index + 1}`} ref={index === turns.length - 1 ? last : undefined}>
+        <article
+          key={turn.id}
+          aria-label={`Lượt hỏi ${index + 1}`}
+          ref={index === turns.length - 1 ? last : undefined}
+          style={{ scrollMarginBottom: COMPOSER_CLEARANCE }}
+        >
           <Stack gap="sm">
             <Group justify="flex-end">
               <Paper p="sm" radius="md" maw="80%" bg="var(--mantine-primary-color-light)">
                 <Text style={{ whiteSpace: "pre-wrap" }}>{turn.question}</Text>
               </Paper>
             </Group>
-            {waiting(turn) ? (
-              <Group gap="xs">
-                <Loader size="sm" aria-hidden />
-                <Text>{pending}</Text>
-              </Group>
-            ) : "error" in turn ? (
-              <ErrorNotice title={errorTitle} error={turn.error} />
-            ) : (
-              children(turn.answer as Answer, turn)
-            )}
+            <ReplyBubble>
+              {waiting(turn) ? (
+                <Group gap="xs" wrap="nowrap">
+                  <Loader size="sm" aria-hidden />
+                  <Text>{pending}</Text>
+                </Group>
+              ) : "error" in turn ? (
+                <ErrorNotice title={errorTitle} error={turn.error} />
+              ) : (
+                children(turn.answer as Answer, turn)
+              )}
+            </ReplyBubble>
           </Stack>
         </article>
       ))}
@@ -52,16 +63,46 @@ export function ChatThread<Asked, Answer>({ turns, pending, errorTitle, children
   );
 }
 
+/**
+ * Bong bóng trả lời bên trái, rộng theo nội dung tới khoảng 80% khung (gần hết bề ngang trên điện thoại, để bảng còn
+ * chỗ). `minWidth: 0` để bảng rộng cuộn trong bong bóng thay vì đẩy bong bóng tràn ra ngoài.
+ */
+function ReplyBubble({ children }: { children: ReactNode }) {
+  return (
+    <Paper
+      withBorder
+      radius="md"
+      p="sm"
+      w="fit-content"
+      maw={{ base: "94%", sm: "80%" }}
+      miw={0}
+      style={{ overflowWrap: "anywhere" }}
+    >
+      <Text size="xs" fw={700} c="dimmed" mb={6}>
+        Trợ lý
+      </Text>
+      {children}
+    </Paper>
+  );
+}
+
 type ComposerProps = {
   busy: boolean;
   onSend: (question: string) => void;
-  /** Nút câu mẫu, đứng cạnh nút "Hỏi". */
+  /** Hội thoại còn trống: chỉ lúc đó mới hiện câu mẫu, để câu mẫu không chiếm chỗ khi đang trò chuyện. */
+  empty: boolean;
+  /** Nút câu mẫu. */
   children?: ReactNode;
 };
 
-/** Ô hỏi dưới cùng: Enter gửi, Shift+Enter xuống dòng; gửi xong ô trống để gõ câu tiếp. */
-export function ChatComposer({ busy, onSend, children }: ComposerProps) {
+/**
+ * Câu mẫu (khi hội thoại trống) rồi ô hỏi dính đáy: Enter gửi, Shift+Enter xuống dòng; gửi xong ô trống để gõ câu
+ * tiếp. Câu mẫu nằm ngoài phần dính đáy: dính cả câu mẫu thì trên điện thoại khối dính cao gần nửa màn hình và che lời
+ * giới thiệu khi trang còn ở đầu.
+ */
+export function ChatComposer({ busy, onSend, empty, children }: ComposerProps) {
   const [question, setQuestion] = useState("");
+  const hint = useId();
   const submit = () => {
     if (!question.trim() || busy) return;
     onSend(question);
@@ -74,30 +115,50 @@ export function ChatComposer({ busy, onSend, children }: ComposerProps) {
     submit();
   };
   return (
-    <form
-      onSubmit={(event: FormEvent) => {
-        event.preventDefault();
-        submit();
-      }}
-    >
-      <Stack gap="xs">
-        <Textarea
-          label="Câu hỏi"
-          description="Enter để gửi, Shift+Enter để xuống dòng."
-          value={question}
-          onChange={(event) => setQuestion(event.currentTarget.value)}
-          onKeyDown={onKeyDown}
-          autosize
-          minRows={2}
-        />
-        <Group>
-          <Button type="submit" disabled={!question.trim() || busy}>
+    <>
+      {empty && children && (
+        <Stack gap={6}>
+          <Text size="sm" c="dimmed">
+            Câu hỏi mẫu
+          </Text>
+          <Group gap="xs">{children}</Group>
+        </Stack>
+      )}
+      <Box
+        component="form"
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          submit();
+        }}
+        pos="sticky"
+        bottom={0}
+        py="sm"
+        bg="var(--mortise-page-background)"
+        style={{ zIndex: 2, borderTop: "1px solid var(--mantine-color-default-border)" }}
+      >
+        <Group gap="xs" align="flex-end" wrap="nowrap">
+          <Textarea
+            aria-label="Câu hỏi"
+            aria-describedby={hint}
+            placeholder="Nhập câu hỏi"
+            value={question}
+            onChange={(event) => setQuestion(event.currentTarget.value)}
+            onKeyDown={onKeyDown}
+            autosize
+            minRows={1}
+            maxRows={6}
+            style={{ flex: 1 }}
+          />
+          {/* Không khóa nút khi ô trống: nút xám trông như hỏng; ô trống thì bấm không gửi gì. */}
+          <Button type="submit" disabled={busy}>
             Hỏi
           </Button>
-          {children}
         </Group>
-      </Stack>
-    </form>
+        <Text id={hint} size="xs" c="dimmed" mt={4}>
+          Enter để gửi, Shift+Enter để xuống dòng.
+        </Text>
+      </Box>
+    </>
   );
 }
 
@@ -111,7 +172,7 @@ const EXAMPLE_STYLES = {
 
 type ExampleProps = { question: string; disabled: boolean; onAsk: () => void };
 
-/** Nút câu hỏi mẫu cạnh ô hỏi; bấm là hỏi ngay câu đó. */
+/** Nút câu hỏi mẫu trên ô hỏi; bấm là hỏi ngay câu đó. */
 export function ExampleButton({ question, disabled, onAsk }: ExampleProps) {
   return (
     <Button variant="default" size="compact-sm" disabled={disabled} onClick={onAsk} styles={EXAMPLE_STYLES}>

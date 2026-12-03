@@ -221,23 +221,26 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
 
 ## Trợ lý
 
-- **Một ô hỏi cho cả văn bản và số liệu:** mục "Hỏi chung" (nếu gói của đơn vị có) nhận mọi câu hỏi. Dưới câu trả
-  lời có dòng "Đã hỏi trong ..." nói trợ lý đã hỏi trong văn bản, dữ liệu hay cả hai, và vì sao (máy chủ chưa bật chọn
-  đường theo ý định thì trợ lý hỏi văn bản trước). Bấm "Hỏi trong văn bản" hay "Hỏi trong dữ liệu" để hỏi lại đúng câu
-  đó ở đường kia.
-- **Đọc câu trả lời chung:** "Cách quyết" (đóng sẵn) ghi các luật đã quyết định, nguồn, tập dòng và câu truy vấn đã
-  chạy. Phần "Văn bản" đứng cạnh số liệu có dòng "Đây là quy định chung, không phải số liệu của đơn vị bạn." Dòng
+- **Một ô hỏi cho cả văn bản và số liệu:** mục "Hỏi chung" (nếu gói của đơn vị có) nhận mọi câu hỏi. Câu trả lời
+  nằm trong khung "Trợ lý" bên trái; mục "Chi tiết" (đóng sẵn) trong khung đó ghi trợ lý đã hỏi trong văn bản, dữ liệu
+  hay cả hai, và vì sao (máy chủ chưa bật chọn đường theo ý định thì trợ lý hỏi văn bản trước). Bấm "Hỏi trong văn
+  bản" hay "Hỏi trong dữ liệu" để hỏi lại đúng câu đó ở đường kia. Không đường nào tìm thấy căn cứ thì trợ lý chỉ nói
+  "Trợ lý không tìm thấy căn cứ để trả lời câu này."; lý do của từng đường ở "Chi tiết".
+- **Đọc câu trả lời chung:** "Chi tiết" còn ghi mô hình đã chạy và ở đâu, các luật đã quyết định, nguồn, tập dòng và
+  câu truy vấn đã chạy. Phần "Văn bản" đứng cạnh số liệu có dòng "Đây là quy định chung, không phải số liệu của đơn vị bạn." Dòng
   phạm vi của phần "Số liệu" như ở mục câu gõ tự do bên dưới.
-- **Hỏi văn bản:** gõ câu vào ô "Câu hỏi" rồi bấm "Hỏi" hay nhấn Enter (Shift+Enter để xuống dòng), hay bấm một câu
-  mẫu. Các câu đã hỏi và câu trả lời nối tiếp nhau như một cuộc trò chuyện, câu mới ở dưới cùng. Trợ lý trả lời bằng câu trích nguyên văn
-  kèm căn cứ; không đủ căn cứ thì hiện "Trợ lý không trả lời" kèm lý do. Trả lời cần mô hình đang chạy trên máy chủ
+- **Hỏi văn bản:** gõ câu vào ô hỏi ở đáy màn hình rồi bấm "Hỏi" hay nhấn Enter (Shift+Enter để xuống dòng), hay bấm
+  một câu mẫu (câu mẫu chỉ hiện khi chưa hỏi câu nào). Các câu đã hỏi và câu trả lời nối tiếp nhau như một cuộc trò
+  chuyện, câu mới ở dưới cùng. Trợ lý trả lời bằng câu trích nguyên văn kèm căn cứ; không đủ căn cứ thì nói không
+  tìm thấy căn cứ (mục "Hỏi văn bản" hiện "Trợ lý không trả lời" kèm lý do). Trả lời cần mô hình đang chạy trên máy chủ
   và có thể mất hàng chục giây.
 - **Hỏi tiếp:** câu sau được hiểu theo các câu bạn đã hỏi trước đó trong cùng cuộc hội thoại, ví dụ hỏi "Đặt phòng
   họp trước tối đa bao lâu?" rồi "còn hủy thì sao?". Trợ lý hiện "Hiểu là: ..." để bạn thấy câu nó đã hỏi thay; câu
   đó vẫn chỉ được trả lời trong phạm vi bạn được xem. "Cuộc hội thoại mới" bắt đầu lại từ đầu với màn hình trống. "Xem lịch sử" liệt kê
   câu bạn đã hỏi trong vài ngày gần đây (trợ lý không nhớ câu trả lời); "Xóa lịch sử" xóa phần trợ lý nhớ, còn nhật ký
   câu hỏi mà đơn vị giữ thì không đổi.
-- **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" hiện đúng câu đã chạy. Trợ lý chỉ đọc
+- **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" (ở mục "Hỏi chung" là "Chi tiết") hiện
+  đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem. Câu mẫu không cần mô hình.
 - **Hỏi dữ liệu bằng câu gõ tự do:** cần mô hình. Khi bản cài bật hỏi theo ý định (`ASSISTANT_DATA_MODE=intents`,
   [ADR 0084](../adr/0084-data-assistant-intents.md)), câu trả lời mở đầu bằng dòng "Phạm vi: …" nói số đó tính trên

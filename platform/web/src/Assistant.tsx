@@ -3,12 +3,14 @@
 //
 // Thành phần trợ lý hỏi văn bản (ADR 0021): ô hỏi, câu hỏi mẫu, các lượt hỏi, đáp nối tiếp (ChatThread.tsx, #409);
 // mỗi câu trả lời kèm câu trích nguyên văn, hay lời từ chối có lý do. Câu trích hiện đúng chữ lưu trong dữ liệu mà
-// dịch vụ trả về, không phải chữ của mô hình; dưới câu trả lời là mô hình đã trả lời và nơi nó chạy. Thành phần chỉ biết cấu hình của nó và gói của mục menu (ADR 0013); không có
-// chữ của một lĩnh vực nào.
+// dịch vụ trả về, không phải chữ của mô hình; mô hình đã trả lời và nơi nó chạy ghi trong mục "Chi tiết" đóng sẵn của
+// bong bóng trả lời. Thành phần chỉ biết cấu hình của nó và gói của mục menu (ADR 0013); không có chữ của một lĩnh vực
+// nào.
 
 import { Alert, Blockquote, Stack, Text, Title } from "@mantine/core";
 import { useState } from "react";
 import { AssistantHistory } from "./AssistantHistory";
+import { AnswerDetails } from "./AssistantRoutedDetails";
 import { type Answer, type AssistantConfig, ask, configProblems, modelLine } from "./assistant";
 import { conversationId } from "./assistantMemory";
 import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
@@ -41,15 +43,21 @@ export function Assistant({ config, app }: Props) {
   return (
     <Stack>
       <PageHeader title="Hỏi văn bản" description={config.intro} />
+      {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
+      <AssistantHistory app={app} onNewConversation={restart} />
       {/* Mô hình chạy trên CPU có thể mất hàng chục giây. */}
       <ChatThread
         turns={thread.turns}
         pending="Đang tìm trong văn bản và trả lời; có thể mất một lúc."
         errorTitle="Chưa hỏi được"
       >
-        {(answer) => <Result answer={answer} />}
+        {(answer) => <DocumentsAnswer answer={answer} />}
       </ChatThread>
-      <ChatComposer busy={thread.busy} onSend={(question) => thread.send({ question })}>
+      <ChatComposer
+        busy={thread.busy}
+        empty={thread.turns.length === 0}
+        onSend={(question) => thread.send({ question })}
+      >
         {config.examples?.map((example) => (
           <ExampleButton
             key={example}
@@ -59,12 +67,28 @@ export function Assistant({ config, app }: Props) {
           />
         ))}
       </ChatComposer>
-      <AssistantHistory app={app} onNewConversation={restart} />
     </Stack>
   );
 }
 
-/** Câu trả lời hay lời từ chối; tách ra để Assistant.test.tsx kiểm cách hiện câu trích. */
+/** Câu trả lời kèm mục "Chi tiết" đóng sẵn ghi mô hình đã trả lời và nơi nó chạy. */
+export function DocumentsAnswer({ answer }: { answer: Answer }) {
+  return (
+    <Stack gap="sm">
+      <Result answer={answer} />
+      {answer.model && (
+        <AnswerDetails>
+          <Text size="sm">{modelLine(answer.model)}</Text>
+        </AnswerDetails>
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * Câu trả lời hay lời từ chối, không có dòng mô hình: màn hình hỏi chung ghi mô hình trong mục "Chi tiết" của nó.
+ * Tách ra để Assistant.test.tsx kiểm cách hiện câu trích.
+ */
 export function Result({ answer }: { answer: Answer }) {
   // Câu hỏi tiếp được hỏi bằng câu đầy đủ; hiện câu đó để người hỏi thấy trợ lý đã hiểu thế nào.
   const understood = answer.understood_as && (
@@ -86,11 +110,6 @@ export function Result({ answer }: { answer: Answer }) {
     <Stack>
       {understood}
       <Text>{answer.answer}</Text>
-      {answer.model && (
-        <Text size="sm" c="dimmed">
-          {modelLine(answer.model)}
-        </Text>
-      )}
       <Title order={2} size="h4">
         Căn cứ
       </Title>

@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Kiểm khung hội thoại của trợ lý (#409): lượt mới thêm vào cuối, câu trả lời về đúng lượt của nó, và cách vẽ: câu hỏi,
-// dòng chờ, lỗi, câu trả lời theo thứ tự hỏi trong một `role="log"`. Dựng ra HTML bằng react-dom/server.
+// dòng chờ, lỗi, câu trả lời theo thứ tự hỏi trong một `role="log"`, câu trả lời trong bong bóng có nhãn "Trợ lý"; ô hỏi
+// dính đáy, câu mẫu chỉ khi hội thoại trống. Dựng ra HTML bằng react-dom/server.
 
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ChatThread } from "./ChatThread";
+import { ChatComposer, ChatThread } from "./ChatThread";
 import { added, settled, type Turn, waiting } from "./chatThread";
 
 type Asked = { question: string };
@@ -57,6 +58,8 @@ describe("ChatThread", () => {
     const positions = order.map((text) => page.indexOf(text));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // Mỗi câu trả lời và dòng chờ nằm trong bong bóng có nhãn "Trợ lý".
+    expect(page.split(">Trợ lý</p>")).toHaveLength(3);
   });
 
   it("lượt lỗi hiện thông báo lỗi, không hiện câu trả lời", () => {
@@ -64,5 +67,31 @@ describe("ChatThread", () => {
     const page = html(turns);
     expect(page).toContain("Chưa hỏi được");
     expect(page).not.toContain("Đang trả lời.");
+  });
+});
+
+function composer(empty: boolean) {
+  return renderToStaticMarkup(
+    <MantineProvider>
+      <ChatComposer busy={false} empty={empty} onSend={() => undefined}>
+        <button type="button">Câu mẫu một</button>
+      </ChatComposer>
+    </MantineProvider>,
+  );
+}
+
+describe("ChatComposer", () => {
+  it("câu mẫu chỉ hiện khi hội thoại còn trống, và nằm ngoài ô hỏi dính đáy", () => {
+    const empty = composer(true);
+    expect(empty).toContain("Câu mẫu một");
+    expect(empty.indexOf("Câu mẫu một")).toBeLessThan(empty.indexOf("<form"));
+    expect(composer(false)).not.toContain("Câu mẫu một");
+  });
+
+  it('ô hỏi có tên "Câu hỏi", nút "Hỏi" không bị khóa khi ô trống, cả khối dính đáy', () => {
+    const html = composer(false);
+    expect(html).toContain('aria-label="Câu hỏi"');
+    expect(html).toMatch(/<form[^>]*style="[^"]*position:sticky[^"]*bottom:0/);
+    expect(html).toMatch(/<button[^>]*type="submit"(?![^>]*disabled)[^>]*>/);
   });
 });
