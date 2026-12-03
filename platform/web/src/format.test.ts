@@ -9,7 +9,7 @@ import { formatDate, formatDateTime, formatNumber, formatRounded } from "./forma
 
 describe("format", () => {
   it("ngày giờ có năm bốn chữ số", () => {
-    expect(formatDateTime("2026-11-01T01:30:00Z")).toBe("08:30 01/11/2026");
+    expect(formatDateTime("2026-11-01T01:30:00Z")).toBe("01/11/2026 08:30");
   });
 
   it("ngày không giờ không lùi ngày ở múi giờ phía tây", () => {

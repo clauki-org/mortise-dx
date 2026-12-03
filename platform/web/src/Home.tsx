@@ -77,7 +77,9 @@ export function PackageTile({ group }: { group: MenuGroup }) {
       <Text size="sm" c="dimmed" mb="sm">
         {group.links.length} trang
       </Text>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+      {/* Nút rộng theo chữ và xuống hàng khi hết chỗ: lưới hai cột chia đều làm nhãn dài gãy hai dòng, nút cao hơn nút
+          bên cạnh. Chữ chỉ gãy dòng khi một mình nhãn đã rộng hơn cả ô. */}
+      <Group gap="xs">
         {group.links.map((link) => (
           <Button
             key={link.to}
@@ -86,14 +88,16 @@ export function PackageTile({ group }: { group: MenuGroup }) {
             variant="default"
             justify="flex-start"
             h="auto"
+            mih={36}
             py="xs"
+            maw="100%"
             leftSection={<MenuIconShape icon={link.icon} />}
-            styles={{ label: { whiteSpace: "normal", textAlign: "left" } }}
+            styles={{ label: { whiteSpace: "normal", textAlign: "left", lineHeight: 1.3 } }}
           >
             {link.label}
           </Button>
         ))}
-      </SimpleGrid>
+      </Group>
     </Paper>
   );
 }

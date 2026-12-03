@@ -30,6 +30,7 @@ import { rolesOf } from "./menu";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { StatusBadge } from "./StatusBadge";
 import { useSession } from "./session";
+import { useOverflowX } from "./useOverflowX";
 
 /** Lời báo khi lệnh chuyển không khớp dòng nào: cùng hai lý do với biểu mẫu sửa (ADR 0054). */
 export const MOVE_CONFLICT =
@@ -65,6 +66,7 @@ export function CatalogKanban({ config, kanban, columns, state, fixed, path, lab
   // Chặn lần chuyển thứ hai ngay lập tức: trạng thái pending chỉ đổi ở lần vẽ sau, nên thả hai lần liền nhau vẫn lọt.
   const sending = useRef(false);
   const [dragging, setDragging] = useState<Moving | null>(null);
+  const [boardRef, overflowing] = useOverflowX();
   const role = kanban.move?.role ?? "user";
   // Nút chỉ là lối vào; token thiếu vai trò thì Hasura từ chối mọi lệnh gửi kèm vai trò đó.
   const movable = kanban.move !== undefined && rolesOf(getToken()).includes(role);
@@ -118,11 +120,17 @@ export function CatalogKanban({ config, kanban, columns, state, fixed, path, lab
       <Text role="status" size="sm" fw={notice ? 600 : undefined}>
         {notice?.text}
       </Text>
+      {overflowing && (
+        <Text size="sm" c="dimmed">
+          Bảng có {shown.length} cột; cuộn ngang để xem các cột bên phải.
+        </Text>
+      )}
       <Box
+        ref={boardRef}
         role="region"
         aria-label={label}
         tabIndex={0}
-        style={{ display: "flex", gap: "var(--mantine-spacing-md)", overflowX: "auto", alignItems: "flex-start" }}
+        style={{ display: "flex", gap: "var(--mantine-spacing-sm)", overflowX: "auto", alignItems: "flex-start" }}
       >
         {shown.map((column) => (
           <BoardLane
@@ -195,9 +203,14 @@ function BoardLane({ column, rows, more, lane, onDrag, onMove }: LaneProps) {
       withBorder
       radius="md"
       p="sm"
-      miw={260}
+      // Các cột chia đều bề ngang: năm cột vừa khung 1280px; nhiều cột hơn hay màn hình hẹp thì cuộn ngang, có lời nhắc.
+      // Điện thoại giữ cột rộng hơn: một cột đọc được trọn, cột sau ló ra một phần.
+      miw={{ base: 240, sm: 176 }}
       maw={320}
-      style={accepts ? { outline: "2px dashed var(--mantine-primary-color-filled)", outlineOffset: 2 } : undefined}
+      style={{
+        flex: "1 1 0",
+        ...(accepts ? { outline: "2px dashed var(--mantine-primary-color-filled)", outlineOffset: 2 } : {}),
+      }}
       onDragOver={over}
       onDrop={drop}
     >
@@ -211,7 +224,7 @@ function BoardLane({ column, rows, more, lane, onDrag, onMove }: LaneProps) {
       </Group>
       {column.locked && (
         <Text size="xs" c="dimmed" mb="xs">
-          Giá trị do quy trình đặt, không chuyển tay được.
+          Thẻ tự vào cột này theo quy trình, không kéo thả được.
         </Text>
       )}
       {/* Danh sách mang tên cột để trình đọc màn hình và e2e biết thẻ đang ở cột nào. */}
@@ -268,7 +281,8 @@ function BoardCard({ row, column, lane, onDrag, onMove }: CardProps) {
           .filter((field) => field.name !== kanban.field)
           .map((field) => (
             <Group key={field.name} gap={6} mt={2} wrap="nowrap" align="baseline">
-              <Text component="dt" size="xs" c="dimmed">
+              {/* Nhãn trường không gãy dòng: cột hẹp thì giá trị xuống dòng, không phải "Ưu / tiên:". */}
+              <Text component="dt" size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
                 {field.label}:
               </Text>
               <Text component="dd" size="sm" m={0}>

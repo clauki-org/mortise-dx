@@ -181,13 +181,39 @@ describe("ChartView", () => {
       ...chart,
       x: { column: "name", label: "Thiết bị", choices: [{ value: "m2", label: "Kho" }] },
     };
-    const out = html(<ChartView chart={axis} rows={[{ name: "m1" }, { name: "m2" }]} title="Đo" ordinal />);
+    const out = html(
+      <ChartView
+        chart={axis}
+        rows={[
+          { name: "m1", value: 2 },
+          { name: "m2", value: 5 },
+        ]}
+        title="Đo"
+        ordinal
+      />,
+    );
     const bars = out.slice(0, out.indexOf("<details"));
     expect(bars).toContain(">Thiết bị 1<");
     expect(bars).toContain(">Kho<");
     expect(bars).not.toContain(">m1<");
     expect(out.slice(out.indexOf("<details"))).toContain(">m1<");
     expect(out).toContain('tabindex="0" role="group" aria-label="Bảng số liệu của biểu đồ &quot;Đo&quot;"');
+  });
+  it("mọi giá trị bằng 0: lời báo chưa có số liệu thay cho các thanh, bảng số liệu vẫn có", () => {
+    const out = html(
+      <ChartView
+        chart={chart}
+        rows={[
+          { name: "A", value: 0 },
+          { name: "B", value: 0 },
+        ]}
+        title="Khối"
+      />,
+    );
+    const bars = out.slice(0, out.indexOf("<details"));
+    expect(bars).toContain("Chưa có số liệu.");
+    expect(bars).not.toContain("width:max(");
+    expect(out.slice(out.indexOf("<details"))).toContain(">A<");
   });
 });
 

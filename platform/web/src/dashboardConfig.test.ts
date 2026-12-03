@@ -14,6 +14,7 @@ import {
   type DashboardConfig,
   dashboardProblems,
   type GraphqlSource,
+  nothingToDraw,
   numberText,
   type Panel,
   panelQuery,
@@ -268,6 +269,17 @@ describe("barPercents và categoryText", () => {
         { percent: 100, text: "140", drawn: true },
       ],
     ]);
+  });
+
+  it("mọi ô bằng 0 hay trống thì không vẽ, kể cả khi gói đặt trần; một số dương là đủ để vẽ", () => {
+    const capped = { ...chart(), max: 100 };
+    expect(
+      nothingToDraw(capped, [
+        { score: 0, target: null },
+        { score: "0", target: 0 },
+      ]),
+    ).toBe(true);
+    expect(nothingToDraw(capped, [{ score: 0, target: 3 }])).toBe(false);
   });
 });
 

@@ -284,10 +284,15 @@ export function ViewControls({ columns, views, view, sort, onView, onSort }: Con
     { value: `-${field.name}`, label: `${field.label}, giảm dần` },
   ]);
   return (
-    <Group gap="sm" align="flex-end" ml="auto">
+    <Group gap="sm" ml="auto">
       {(view === "cards" || view === "kanban") && (
         <Select
           label="Sắp theo"
+          // Nhãn đứng cạnh ô, không đứng trên: nhãn trên ô lơ lửng cao hơn nút chọn kiểu cùng hàng.
+          styles={{
+            root: { display: "flex", alignItems: "center", gap: "var(--mantine-spacing-xs)" },
+            label: { whiteSpace: "nowrap" },
+          }}
           data={options}
           value={`${sort.direction === "desc" ? "-" : ""}${sort.field}`}
           allowDeselect={false}

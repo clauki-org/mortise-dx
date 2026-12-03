@@ -24,6 +24,10 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   báo rõ khi còn cột phải kéo ngang, nhãn trạng thái không bị cắt. Thanh trên gom đơn vị, tên đăng nhập, cài đặt thông
   báo và đăng xuất vào nút tài khoản cạnh chuông; Nhật ký thay đổi thành thẻ gọn, có phân trang ở trên. Ô "Chọn ứng
   dụng" chỉ hiện một dòng mô tả cho mỗi gói ở mọi cỡ màn hình.
+- Chữ không còn bị cắt: ô nhập và nút giữ đủ dấu chồng ("Ổ", "Đề"), nhãn trạng thái trong bảng hiện đủ chữ, Kanban
+  có năm cột vừa màn hình rộng (hẹp hơn thì có lời nhắc cuộn ngang), số của thẻ số không gãy giữa số và đơn vị. Biểu
+  đồ toàn số 0 ghi "Chưa có số liệu."; ngày giờ viết ngày trước giờ ("03/12/2026 01:11"), ô ngày trong biểu mẫu hiện
+  ngày/tháng/năm.
 - Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
   trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
   hình.

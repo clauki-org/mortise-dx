@@ -32,7 +32,7 @@ export function DateTimeField(props: WidgetProps) {
       onBlur={() => onBlur(id, value)}
       onFocus={() => onFocus(id, value)}
       error={rawErrors?.length ? rawErrors.join("; ") : undefined}
-      valueFormat="HH:mm DD/MM/YYYY"
+      valueFormat="DD/MM/YYYY HH:mm"
       placeholder="Chọn ngày và giờ"
       clearable
       monthLabelFormat={(day) => month.format(at(day))}
