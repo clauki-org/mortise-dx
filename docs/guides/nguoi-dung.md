@@ -53,7 +53,8 @@ bạn".
 ## Menu và ô chuyển ứng dụng
 
 Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng" ghi tên ứng dụng đang mở; bấm vào để thấy danh sách
-ứng dụng đang bật kèm mô tả ngắn, bấm một ứng dụng để mở trang đầu của nó.
+ứng dụng đang bật, bấm một ứng dụng để mở trang đầu của nó. Kéo mép phải của menu bên để làm menu rộng hay hẹp hơn;
+bấm đúp vào mép đó để về bề rộng mặc định.
 
 Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu", "Số đo thiết bị"; quản trị có thêm các trang quản trị, xem
 [hướng dẫn quản trị org](quan-tri-org.md)), rồi chỉ các mục của ứng dụng đang mở, chia nhóm theo loại trang: "Trang",
@@ -61,7 +62,7 @@ Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ li�
 chủ", "Việc của tôi" và "Số đo thiết bị" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
 
-![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành": mỗi ứng dụng kèm mô tả ngắn](../assets/screens/chon-ung-dung.png)
+![Ô "Chọn ứng dụng" đang mở trên "Bảng điều hành"](../assets/screens/chon-ung-dung.png)
 
 ## Việc của tôi
 

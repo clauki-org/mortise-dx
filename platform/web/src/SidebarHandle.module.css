@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Mortise DX contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Tay kéo đổi bề rộng thanh bên (SidebarHandle.tsx): dải hẹp trùm lên viền phải của thanh, hiện màu khi trỏ chuột,
+ * kéo hay có tiêu điểm bàn phím để người dùng thấy chỗ kéo được.
+ */
+
+.handle {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 2;
+  touch-action: none;
+}
+
+.handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background-color 120ms;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+.handle[data-dragging]::after {
+  background: var(--mantine-primary-color-filled);
+}
+
+.handle:focus-visible {
+  outline: none;
+}

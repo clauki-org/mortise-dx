@@ -74,16 +74,16 @@ describe("ô chuyển app", () => {
   ];
 
   it("mỗi gói có mục trên menu một ô, nhóm mẫu của lõi cuối; mở app là mở mục đầu trên thanh bên", () => {
-    const apps = appEntries(items, new Map([["kho", "Kho và phiếu"]]));
-    expect(apps.map((a) => [a.app, a.name, a.description, a.to, a.icon])).toEqual([
-      ["kho", "Tên kho", "Kho và phiếu", "/apps/kho/overview", "home"],
-      ["zeta", "zeta", null, "/apps/zeta/z", null],
-      [SAMPLE_OWNER, "Tên core", null, "/apps/core/ask-example", null],
+    const apps = appEntries(items);
+    expect(apps.map((a) => [a.app, a.name, a.to, a.icon])).toEqual([
+      ["kho", "Tên kho", "/apps/kho/overview", "home"],
+      ["zeta", "zeta", "/apps/zeta/z", null],
+      [SAMPLE_OWNER, "Tên core", "/apps/core/ask-example", null],
     ]);
   });
 
   it("app hiện tại lấy từ đường dẫn; trang dùng chung lấy app mở gần nhất nếu còn trên ô chuyển app", () => {
-    const apps = appEntries(items, new Map());
+    const apps = appEntries(items);
     expect(appFromPath("/apps/kho/stores/12")).toBe("kho");
     expect(appFromPath("/tasks")).toBeNull();
     expect(appFromPath("/apps/%E0")).toBeNull();
