@@ -3,8 +3,8 @@
 #
 # Bản mô tả thành phần trợ lý theo contracts/component.schema.json; `make check-fast` kiểm tệp này. Mã của thành
 # phần ở platform/web/src/ (Assistant.tsx hỏi văn bản, AssistantData.tsx hỏi dữ liệu, AssistantRouted.tsx hỏi chung,
-# assistant.ts); dịch vụ phía sau ở platform/services/assistant (ADR 0021, ADR 0027, ADR 0099). Đổi hành vi của thành
-# phần thì sửa tệp này trong cùng pull request.
+# ChatThread.tsx khung hội thoại, assistant.ts); dịch vụ phía sau ở platform/services/assistant (ADR 0021, ADR 0027,
+# ADR 0099). Đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
 
 component: assistant
 summary: >-
@@ -15,6 +15,10 @@ config_schema: assistant.schema.json
 example: examples/assistant.example.yaml
 capabilities:
   - Ô hỏi và lời giới thiệu theo intro; câu hỏi mẫu trong examples hiện thành nút, bấm là hỏi ngay.
+  - Mục hỏi văn bản và mục hỏi chung hiện các lượt hỏi, đáp nối tiếp trong khung hội thoại (`role="log"`); câu hỏi
+    trong một ô bên phải, câu trả lời bên dưới, lượt mới ở cuối và trang cuộn tới câu vừa hỏi. Ô hỏi ở dưới cùng;
+    Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang chốt chữ; gửi xong ô trống. Đang chờ một câu thì
+    không gửi câu khác.
   - Chỉ hỏi trong các văn bản liệt kê ở documents, thuộc gói của mục menu.
   - Câu trả lời hiện kèm từng câu làm căn cứ, đúng chữ lưu trong dữ liệu, cùng tên văn bản và nhãn vị trí.
   - Dưới câu trả lời ghi mô hình đã trả lời và nơi chạy, "chạy tại chỗ" hay "qua API <tên máy>", theo `model` của
@@ -47,8 +51,10 @@ capabilities:
     vấn đã dựng. Phần văn bản đứng cạnh số liệu ghi là quy định chung. Hỏi cả hai mà một phần bị từ chối thì phần đó
     thu thành một dòng có nút hỏi lại. Văn bản được hỏi đọc từ mục menu, không từ trình duyệt.
 limits:
-  - Mỗi lần một câu trả lời trên màn hình. Câu hỏi tiếp chỉ được hiểu theo câu hỏi trước, không theo câu trả lời, và
-    viết lại câu hỏi tiếp cần mô hình; không có mô hình thì câu hỏi tiếp được hỏi nguyên văn.
+  - Các lượt chỉ nằm trên trang đang mở; tải lại trang hay bấm "Cuộc hội thoại mới" là màn hình trống, vì dịch vụ
+    không nhớ câu trả lời. Mục hỏi dữ liệu không nhớ câu trước nên vẫn mỗi lần một câu trả lời.
+  - Câu hỏi tiếp chỉ được hiểu theo câu hỏi trước, không theo câu trả lời, và viết lại câu hỏi tiếp cần mô hình;
+    không có mô hình thì câu hỏi tiếp được hỏi nguyên văn.
   - Màn hình hỏi chung không dịch ý định khi chạy mặc định (graphql), nên câu hỏi số liệu gõ tay cần bấm "Hỏi trong dữ
     liệu".
   - Chỉ hỏi văn bản của gói chứa mục menu (hay `core` cho mục mẫu của lõi); không hỏi văn bản của gói khác.
