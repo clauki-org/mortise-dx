@@ -15,7 +15,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Body, Response
 from pydantic import BaseModel, Field
 
-from . import db, login_admin, user_keycloak
+from . import db, demo_otp, login_admin, user_keycloak
 from .config import settings
 from .demo_pin import PinGate
 from .login_policy import policy_of
@@ -56,6 +56,10 @@ class DemoAccount(BaseModel):
     root: bool = Field(description="Đơn vị gốc của org (không có đơn vị cấp trên)")
     role: Role = Field(description="Vai trò cao nhất của tài khoản")
     otp: bool = Field(description="Đăng nhập phải nhập thêm mã OTP")
+
+
+class DemoOtp(BaseModel):
+    code: str = Field(description="Mã OTP 6 số hiện tại của tài khoản demo")
 
 
 class DemoAccounts(BaseModel):
@@ -129,3 +133,13 @@ def _otp_for_all(tenants: set[str]) -> set[str]:
         if group and policy_of(login_admin.group_roles(group)).otp == "all":
             found.add(tenant)
     return found
+
+
+@router.post("/v1/demo-accounts/otp", response_model=DemoOtp, responses=error_responses(404))
+def demo_otp_code(response: Response) -> dict:
+    """Mã OTP hiện tại của tài khoản demo, chỉ ở bản cài chỉ chạy trên máy này không đặt mã PIN; nơi khác
+    404, người đăng nhập nhập mã từ ứng dụng OTP như thường."""
+    response.headers["Cache-Control"] = "no-store"
+    if not (_open() and settings.demo_otp_secret):
+        raise Denied(404, "Bản cài này không điền sẵn mã OTP demo.")
+    return {"code": demo_otp.code(settings.demo_otp_secret)}

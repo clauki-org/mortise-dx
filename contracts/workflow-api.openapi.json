@@ -919,6 +919,20 @@
         "title": "DemoAccounts",
         "type": "object"
       },
+      "DemoOtp": {
+        "properties": {
+          "code": {
+            "description": "Mã OTP 6 số hiện tại của tài khoản demo",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "DemoOtp",
+        "type": "object"
+      },
       "DemoPin": {
         "additionalProperties": false,
         "properties": {
@@ -3016,6 +3030,65 @@
           }
         },
         "summary": "Demo Accounts"
+      }
+    },
+    "/v1/demo-accounts/otp": {
+      "post": {
+        "description": "Mã OTP hiện tại của tài khoản demo, chỉ ở bản cài chỉ chạy trên máy này không đặt mã PIN; nơi khác\n404, người đăng nhập nhập mã từ ứng dụng OTP như thường.",
+        "operationId": "demo_otp_code_v1_demo_accounts_otp_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoOtp"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "summary": "Demo Otp Code"
       }
     },
     "/v1/setup": {

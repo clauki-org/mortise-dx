@@ -942,7 +942,14 @@ elif [[ "$demo_local" == true ]]; then
   check "Danh sách tài khoản demo: bản cài chỉ chạy trên máy này mở danh sách có user.a không cần mã" \
     "$(curl -s -H 'Content-Type: application/json' -d '{}' "$base/v1/demo-accounts" |
       jq -r '[.accounts[].username] | index("user.a") != null')" true
-else
+  check "Mã OTP demo: bản cài chỉ chạy trên máy này trả mã 6 số cho trang nhập OTP" \
+    "$(curl -s -X POST "$base/v1/demo-accounts/otp" | jq -r '.code | test("^[0-9]{6}$")')" true
+fi
+if [[ "$demo_local" != true ]]; then
+  check "Mã OTP demo: bản cài không chạy riêng trên máy này không trả mã" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/demo-accounts/otp")" 404
+fi
+if [[ -z "$demo_pin" && "$demo_local" != true ]]; then
   check "Danh sách tài khoản demo: bản cài không đặt mã PIN thì gửi mã nào cũng 404" \
     "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"pin":"1234"}' \
       "$base/v1/demo-accounts")" 404

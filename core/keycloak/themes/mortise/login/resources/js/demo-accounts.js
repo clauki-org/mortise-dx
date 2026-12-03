@@ -7,7 +7,8 @@
  * sách không. Bản cài không đặt MORTISE_DEMO_PIN nhận {"enabled": false} và trang giữ nguyên. Danh sách và mật khẩu
  * demo chỉ về sau khi nhập đúng mã PIN; bấm một tài khoản thì điền tên, mật khẩu rồi gửi biểu mẫu của Keycloak như
  * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi. Bản cài chỉ chạy
- * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã.
+ * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã; trang
+ * nhập OTP cũng điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập".
  */
 (() => {
   "use strict";
@@ -30,6 +31,11 @@
   }
 
   function start() {
+    const otp = document.getElementById("otp");
+    if (otp && !document.getElementById("username")) {
+      fillOtp(otp);
+      return;
+    }
     const form = document.getElementById("kc-form-login");
     if (!form || !document.getElementById("username") || !document.getElementById("password")) return;
     fetch(API, { cache: "no-store", credentials: "omit" })
@@ -191,6 +197,19 @@
       wrap.append(group);
     }
     return wrap;
+  }
+
+  // Trang nhập OTP: chỉ bản cài chỉ chạy trên máy này trả mã; nơi khác 404 và ô để trống như thường.
+  function fillOtp(input) {
+    fetch(`${API}/otp`, { method: "POST", cache: "no-store", credentials: "omit" })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data || !data.code || input.value) return;
+        input.value = data.code;
+        const login = document.getElementById("kc-login");
+        if (login) login.focus();
+      })
+      .catch(() => undefined);
   }
 
   function roleLabel(account) {

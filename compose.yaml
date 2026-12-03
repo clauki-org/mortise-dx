@@ -282,6 +282,8 @@ services:
       # chỉ chạy trên máy này (URL công khai localhost, cổng bind loopback): danh sách hiện sẵn, không hỏi mã.
       MORTISE_DEMO_PIN: ${MORTISE_DEMO_PIN:-}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      # Khóa OTP chung của tài khoản demo: bản cài chỉ chạy trên máy này điền sẵn mã OTP ở trang đăng nhập.
+      DEMO_OTP_SECRET: ${DEMO_OTP_SECRET:-}
       MORTISE_BIND: ${MORTISE_BIND:-127.0.0.1}
     # Thư mục thương hiệu của bản cài, chỉ đọc (ADR 0108): bỏ bản ghi thương hiệu thì tên trên trang đăng nhập về lại tên
     # trong branding.json của thư mục này.

@@ -86,6 +86,9 @@ class Settings:
     # tài khoản demo. Để trống mã là tắt, trừ bản cài chỉ chạy trên máy này (demo_local).
     demo_pin: str
     demo_password: str
+    # Khóa OTP chung của tài khoản demo (DEMO_OTP_SECRET, `make seed` gắn): chỉ dùng để điền sẵn mã OTP ở bản
+    # cài chỉ chạy trên máy này.
+    demo_otp_secret: str
     # Bản cài chỉ mở trên máy này: URL công khai là localhost (hay *.localhost, 127.0.0.1) và cổng bind
     # địa chỉ loopback (MORTISE_BIND). Khi đó trang đăng nhập hiện sẵn danh sách tài khoản demo, không hỏi
     # mã PIN.
@@ -169,6 +172,7 @@ settings = Settings(
     deliver_interval=_seconds("DELIVER_INTERVAL_SECONDS", "5"),
     demo_pin=_pin("MORTISE_DEMO_PIN"),
     demo_password=os.environ.get("DEMO_USER_PASSWORD", ""),
+    demo_otp_secret=os.environ.get("DEMO_OTP_SECRET", ""),
     demo_local=_local_only(
         os.environ.get("MORTISE_PUBLIC_URL", "http://localhost:9080"), os.environ.get("MORTISE_BIND", "")
     ),
