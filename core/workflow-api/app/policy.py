@@ -79,6 +79,10 @@ def check_can_complete(caller: Caller, task: TaskView) -> None:
         raise Denied(403, "Task đã được giao cho người khác.")
     if task.assignee is None and not (task.candidate_groups & caller.roles):
         raise Denied(403, "Vai trò của bạn không được xử lý task này.")
+    # Việc giao cho một người (ADR 0111) giữ nguyên tới khi xong: người đó mất vai trò của bước sau lúc được
+    # giao thì không còn làm được, như người khác ngoài vai trò.
+    if task.assignee == caller.sub and task.candidate_groups and not (task.candidate_groups & caller.roles):
+        raise Denied(403, "Bạn không còn vai trò của bước này; nhờ lãnh đạo đơn vị giao việc cho người khác.")
     if task.category == FOUR_EYES and task.initiator == caller.sub:
         raise Denied(403, "Quy tắc bốn mắt: người gửi yêu cầu không được tự duyệt.")
 

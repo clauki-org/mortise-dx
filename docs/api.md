@@ -296,6 +296,8 @@ không có đường vào trực tiếp từ bên ngoài.
 | `POST` | `/v1/workflow/processes/{key}/instances` | Khởi tạo một quy trình của tenant mình; thân `{"variables": {...}}` hoặc không có thân; header `Idempotency-Key` tùy chọn |
 | `GET` | `/v1/workflow/tasks` | Các task giao cho mình hoặc cho vai trò của mình, trong tenant mình, cùng bước của tenant con mà workflow-api gán cho nhóm của tenant mình theo bảng phân cấp; mỗi task có `tenant` (tenant của hồ sơ), `process`, `step` (id của userTask) và `due` (hạn, có thể null) |
 | `POST` | `/v1/workflow/tasks/{id}/complete` | Hoàn thành task; thân `{"variables": {...}}` hoặc không có thân |
+| `GET` | `/v1/workflow/tasks/{id}/people` | Người giữ việc (`assignee`) và người trong đơn vị nhận được việc (`people`: `sub`, `name`): tài khoản đang mở trong `core.users`, có vai trò của bước, trừ người gửi ở bước bốn mắt; 403 với người không được giao việc này ([ADR 0111](adr/0111-task-record-and-person-assignment.md)) |
+| `PUT` | `/v1/workflow/tasks/{id}/assignee` | Giao việc cho một người: thân `{"assignee": "<sub>"}`, người đó phải có trong `people`; `{"assignee": null}` trả việc về nhóm theo vai trò. Được giao: người đang giữ việc, người có vai trò của bước khi việc chưa ai nhận, lãnh đạo (`manager`, có OTP) của đơn vị; người gửi không giao được bước bốn mắt của hồ sơ mình; bước của tenant con gán cho tenant cha không giao được |
 | `GET` | `/v1/workflow/instances/{id}` | Trạng thái một quy trình của tenant mình; `seal` (`hash`, `sealed_at`, `version`) khi quy trình khai niêm phong và hồ sơ đã kết thúc ([ADR 0053](adr/0053-case-seals-and-timer-deadlines.md)) |
 | `GET` | `/v1/workflow/cases` | Hồ sơ do chính người gọi lập trong tenant mình, mới nhất trước; tham số ở bảng dưới. Trả `{total, items, partial}`, mỗi hồ sơ có bước đang chờ (`current`), kết quả (`outcome`, `outcomeName`) và biến người lập thấy |
 | `GET` | `/v1/workflow/cases/{id}` | Một hồ sơ do chính người gọi lập, thêm `steps`: bước người làm và bước chờ, trạng thái `open`, `done`, `cancelled`, nhóm ứng viên, đã có người nhận chưa; `seal` như ở `/instances/{id}` |
@@ -393,9 +395,9 @@ curl -fsS -X POST http://localhost:9080/v1/workflow/processes/core-approval/inst
 | `201` / `204` | Khởi tạo / hoàn thành thành công |
 | `400` | Yêu cầu sai một trong các điều ở danh sách dưới bảng |
 | `401` | Thiếu hoặc sai token |
-| `403` | Tài khoản không thuộc đúng một tenant; tài khoản dịch vụ gọi đường khác ngoài khởi tạo quy trình; người duyệt (`manager`), hay người hoàn thành bước lấy vai trò từ bảng phân cấp, đăng nhập chưa qua bước OTP; task đã giao cho người khác; không có vai trò ứng viên; người gửi tự duyệt yêu cầu của mình |
+| `403` | Tài khoản không thuộc đúng một tenant; tài khoản dịch vụ gọi đường khác ngoài khởi tạo quy trình; người duyệt (`manager`), hay người hoàn thành bước lấy vai trò từ bảng phân cấp, đăng nhập chưa qua bước OTP; task đã giao cho người khác; không có vai trò ứng viên, kể cả người được giao đã mất vai trò của bước; người gửi tự duyệt yêu cầu của mình hay chọn người làm bước bốn mắt của hồ sơ mình |
 | `404` | Task hay quy trình không tồn tại hoặc thuộc tenant khác (không tiết lộ là tồn tại), trừ bước của tenant con được gán cho nhóm của tenant mình; tenant chưa có quy trình đó; hồ sơ ở `/v1/workflow/cases/{id}` không do người gọi lập; xem số hồ sơ của quy trình mà người gọi không có vai trò của bước nào (cùng câu với quy trình không có) |
-| `409` | Hoàn thành: task vừa được người khác nhận. Khởi tạo: bảng phân cấp của tenant chưa có dòng cho một bước của quy trình (người vận hành chạy lại `make app-install`, quy trình mẫu: `make seed`) |
+| `409` | Hoàn thành hay giao việc: task vừa được người khác nhận; trả về nhóm một việc chưa giao cho ai. Khởi tạo: bảng phân cấp của tenant chưa có dòng cho một bước của quy trình (người vận hành chạy lại `make app-install`, quy trình mẫu: `make seed`) |
 | `422` | Thân yêu cầu sai định dạng hoặc có khóa ngoài `variables`, ví dụ gửi `{"approved": true}` thiếu lớp `variables` |
 | `429` | Vượt giới hạn 300 yêu cầu mỗi phút cho mỗi token |
 | `502` / `503` | Flowable trả lỗi (thông điệp được chuyển lại), hay khi đếm hồ sơ trả dòng ngoài tenant, quy trình, bước đã hỏi / không kết nối được Flowable, hay không đọc được bảng phân cấp hoặc tenant con trong CSDL |
@@ -414,6 +416,7 @@ Các lý do của `400`:
 - Tham số của `/v1/workflow/cases` sai: `state` lạ, `limit` ngoài 1–100, `offset` ngoài 0–100000, `process` không
   phải khóa quy trình, `variable_name` thiếu `variable_value` hay ngược lại, lọc theo biến hay tìm theo `q` mà không
   có `process`, hay lọc theo biến lõi đặt hoặc trường của một bước.
+- Giao việc cho người không có trong `people` của việc đó.
 
 ### Cách đăng nhập của đơn vị: `/v1/workflow/login-policies`
 

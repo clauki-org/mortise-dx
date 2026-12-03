@@ -3,7 +3,8 @@
 #
 # Khai báo bước của quy trình bpmn/incoming-handling.bpmn20.xml theo contracts/workflow.schema.json: bảng việc vẽ
 # biểu mẫu bút phê cho lãnh đạo và biểu mẫu kết quả cho người xử lý. Tên hồ sơ là trích yếu; số đến, nơi gửi đặt lúc
-# trình từ nút của catalog/incoming.yaml; nút "Mở hồ sơ" mở lại văn bản để đọc bản quét và đính kèm kết quả.
+# trình từ nút của catalog/incoming.yaml. Ở bước bút phê, chi tiết văn bản cùng bản quét hiện ngay trên màn hình việc
+# (record.show, ADR 0111); bước xử lý có liên kết mở lại văn bản để đính kèm kết quả.
 
 process: incoming-handling
 steps:
@@ -37,9 +38,10 @@ steps:
         label: Giao xử lý
         variables:
           assigned: true
-    record: &incoming_record
+    record:
       menu: incoming
       variable: incomingId
+      show: true
   handle_staff: &handle
     title: title
     details:
@@ -54,7 +56,9 @@ steps:
         result:
           type: string
           title: Kết quả xử lý
-          description: Tải tệp kết quả lên ở chi tiết văn bản (nút mở hồ sơ) trước khi hoàn thành.
+          description: >-
+            Tải tệp kết quả lên ở chi tiết văn bản (liên kết "Mở Văn bản đến" trên màn hình này) trước khi hoàn
+            thành.
     ui:
       result:
         ui:widget: textarea
@@ -63,5 +67,7 @@ steps:
         label: Hoàn thành
         variables:
           handled: true
-    record: *incoming_record
+    record:
+      menu: incoming
+      variable: incomingId
   handle_leader: *handle

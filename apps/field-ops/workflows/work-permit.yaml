@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Khai báo bước của quy trình bpmn/work-permit.bpmn20.xml theo contracts/workflow.schema.json. Biến trong details do
-# nút "Giao phiếu cho người cho phép" của catalog/work-permits.yaml chép từ dòng phiếu lúc lập hồ sơ; người làm bước
-# đối chiếu với phiếu ở mục "Phiếu công tác", nơi có cả số đo mới nhất của thiết bị tại nơi làm việc (ADR 0105).
+# nút "Giao phiếu cho người cho phép" của catalog/work-permits.yaml chép từ dòng phiếu lúc lập hồ sơ. Ở bước cho phép,
+# chi tiết phiếu cùng số đo mới nhất của thiết bị tại nơi làm việc (ADR 0105) hiện ngay trên màn hình việc
+# (record.show, ADR 0111); các bước sau chỉ có liên kết tới phiếu.
 
 process: work-permit
 steps:
@@ -28,7 +29,7 @@ steps:
           type: string
           title: Biện pháp an toàn đã làm, phần đã cắt điện, phần còn điện
           description: >-
-            Mở phiếu ở mục "Phiếu công tác" để xem số đo mới nhất của thiết bị tại nơi làm việc và đối chiếu trước khi
+            Đối chiếu với phiếu và số đo mới nhất của thiết bị tại nơi làm việc, hiện ngay trên màn hình này, trước khi
             cho phép.
     ui:
       allow_note:
@@ -42,9 +43,10 @@ steps:
         label: Không cho phép
         variables:
           allowed: false
-    record: &permit_record
+    record:
       menu: work-permits
       variable: permitId
+      show: true
   receive:
     title: title
     details: *permit_details
@@ -63,7 +65,9 @@ steps:
         label: Nhận nơi làm việc, bắt đầu làm
         variables:
           received: true
-    record: *permit_record
+    record: &permit_record
+      menu: work-permits
+      variable: permitId
   finish:
     title: title
     details: *permit_details

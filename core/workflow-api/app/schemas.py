@@ -170,6 +170,30 @@ class SealCheck(BaseModel):
     checked_at: str = Field(description="Thời điểm kiểm, ISO 8601 UTC")
 
 
+class AssigneeBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    assignee: str | None = Field(
+        description="`sub` của người nhận việc, lấy từ `people` của GET .../people; null là trả việc về nhóm "
+        "theo vai trò"
+    )
+
+
+class TaskPerson(BaseModel):
+    sub: str
+    name: str = Field(description="Tên hiển thị trong danh bạ đơn vị, hay tên đăng nhập khi chưa có")
+
+
+class TaskPeople(BaseModel):
+    assignee: str | None = Field(
+        description="`sub` của người đang giữ việc; null khi việc còn chờ theo vai trò"
+    )
+    people: list[TaskPerson] = Field(
+        description="Người trong đơn vị nhận được việc: tài khoản đang mở, có vai trò của bước, trừ người "
+        "gửi yêu cầu ở bước bốn mắt"
+    )
+
+
 class ErrorBody(BaseModel):
     error: str = Field(description="Lý do bằng tiếng Việt, hiển thị được cho người dùng")
 

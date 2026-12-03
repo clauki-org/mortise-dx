@@ -16,7 +16,7 @@ from .decisions import decision_variables
 from .fields import step_fields
 from .names import node_names
 from .notice import texts_of
-from .policy import IDEMPOTENCY_VARIABLE, Denied
+from .policy import IDEMPOTENCY_VARIABLE, RESERVED_PREFIX, Denied, TaskView
 from .seal import seal_of
 
 log = logging.getLogger("workflow-api.flowable")
@@ -137,6 +137,20 @@ def task(task_id: str) -> dict | None:
     return data[0] if data else None
 
 
+def task_view(raw: dict) -> TaskView:
+    """Những gì policy.py cần biết về một task đọc bằng task(); hỏi Flowable thêm nhóm ứng viên."""
+    variables = {v["name"]: v.get("value") for v in raw.get("variables", [])}
+    return TaskView(
+        tenant=raw.get("tenantId") or "",
+        assignee=raw.get("assignee"),
+        candidate_groups=candidate_groups(raw["id"]),
+        category=raw.get("category"),
+        initiator=variables.get("initiator"),
+        # Biến chỉ lõi đặt được (check_variables), nên có biến là bước này lấy vai trò từ bảng phân cấp.
+        authority=f"{RESERVED_PREFIX}{raw.get('taskDefinitionKey')}" in variables,
+    )
+
+
 def candidate_groups(task_id: str) -> frozenset[str]:
     response = _call("GET", f"/runtime/tasks/{task_id}/identitylinks")
     _ensure_ok(response, "đọc nhóm ứng viên")
@@ -155,6 +169,22 @@ def claim_and_complete(task_id: str, assignee: str, variables: dict[str, object]
         if response.status_code == 409:
             raise Denied(409, "Task vừa được người khác nhận.")
         _ensure_ok(response, "xử lý task")
+
+
+def assign(task_id: str, assignee: str | None, current: str | None) -> None:
+    """Giao task cho `assignee`, hay trả về nhóm khi None (ADR 0111).
+
+    Task chưa ai nhận thì dùng claim: hai người cùng giao một lúc thì người sau nhận 409 thay vì ghi đè lặng
+    lẽ. Task đã giao thì claim bị Flowable từ chối, nên đổi người hay trả lại bằng PUT, thân có `assignee`
+    (null là bỏ người nhận).
+    """
+    if current is None and assignee is not None:
+        response = _call("POST", f"/runtime/tasks/{task_id}", json={"action": "claim", "assignee": assignee})
+    else:
+        response = _call("PUT", f"/runtime/tasks/{task_id}", json={"assignee": assignee})
+    if response.status_code == 409:
+        raise Denied(409, "Việc vừa được người khác nhận; tải lại để xem người đang giữ việc.")
+    _ensure_ok(response, "giao task")
 
 
 # Định nghĩa quy trình đã deploy không bao giờ đổi, nên nhớ khóa của nó suốt đời tiến trình.

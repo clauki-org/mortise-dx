@@ -104,6 +104,17 @@ def new_task(task: dict) -> list[dict]:
     return rows
 
 
+def assigned(task: dict, sub: str) -> list[dict]:
+    """Dòng cho người vừa được giao task (ADR 0111). Cùng event_key với việc mới: người đã được báo việc này
+    lúc nó tạo thì không nhận lần nữa."""
+    definition = flowable.definition_of(task["processDefinitionId"])
+    process = flowable.process_key(task["processDefinitionId"])
+    step, name = task["taskDefinitionKey"], task.get("name") or task["taskDefinitionKey"]
+    title = task_title(definition.texts, step, name)
+    tenant = task.get("tenantId") or ""
+    return [_row(tenant, sub, "task", task, process, title, f"task:{task['id']}:{sub}")]
+
+
 def _moved(task: dict) -> bool:
     """Hồ sơ đã qua một bước trước task này. Task đầu tiên ngay sau khi lập thì người lập vừa tự gửi, không
     cần báo."""

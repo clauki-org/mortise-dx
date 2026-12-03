@@ -55,8 +55,9 @@ tổ chức nhà nước và doanh nghiệp nhà nước (Điều 2); org khác 
 ## Chưa có ở bản này
 
 - Cấp số tự động: số do văn thư, lãnh đạo gõ, CSDL chỉ chặn trùng.
-- Giao xử lý cho một người hay một bộ phận: chỉ theo vai trò (cán bộ, lãnh đạo). Trường chọn của bước quy trình chỉ
-  đọc dòng gắn với hồ sơ, giao diện chưa có ô chọn người dùng.
+- Chọn người xử lý ngay trong biểu mẫu bút phê: bút phê giao theo vai trò (cán bộ, lãnh đạo); sau đó lãnh đạo hay
+  người có vai trò của bước giao việc xử lý cho một người trong đơn vị ở phần "Người làm" của màn hình việc (ADR 0111).
+  Giao cho một bộ phận chưa có.
 - Trạng thái xử lý trên dòng của sổ: quy trình không ghi vào bảng của gói; xem ở "Văn bản đã trình" hay khối cùng tên
   trong chi tiết văn bản (chỉ người trình thấy).
 - Ký số, liên kết bấm sang hồ sơ của gói khác (ô "Trả lời văn bản" là chữ tự do).

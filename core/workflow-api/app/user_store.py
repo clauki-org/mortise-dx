@@ -3,10 +3,12 @@
 #
 # Phần CSDL của trang "Người dùng" (ADR 0097): đọc danh bạ core.users theo đơn vị, ghi lại một tài khoản cùng
 # dòng nhật ký core.user_admin_changes trong một giao dịch, và đồng bộ cả danh bạ cho `make users-sync`. Dùng
-# chung cách mở kết nối và ghi người làm (mortise.actor) của db.py.
+# chung cách mở kết nối và ghi người làm (mortise.actor) của db.py. Giao việc cho một người (ADR 0111) đọc
+# danh bạ của đơn vị ở đây.
 
 import json
 
+from .assignment import Person
 from .db import _read, _write
 from .user_keycloak import Account
 
@@ -112,3 +114,16 @@ def page(
         for sub, username, name, roles, otp, on, at, _ in rows
     ]
     return users, (rows[0][7] if rows else 0)
+
+
+# Người giao được việc (ADR 0111): mọi tài khoản của đơn vị, assignment.eligible lọc theo vai trò của bước.
+MEMBERS = "SELECT sub, username, display_name, roles, enabled FROM core.users WHERE tenant_id = :tenant"
+
+
+def members(tenant: str) -> list[Person]:
+    """Danh bạ của đơn vị `tenant`, tên hiển thị là tên đầy đủ hay tên đăng nhập khi chưa có tên."""
+    rows = _read(lambda c: c.run(MEMBERS, tenant=tenant), "danh bạ người dùng")
+    return [
+        Person(sub=sub, name=name or username, roles=frozenset(roles or []), enabled=enabled)
+        for sub, username, name, roles, enabled in rows
+    ]

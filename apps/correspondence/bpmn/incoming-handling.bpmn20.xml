@@ -10,8 +10,8 @@ ghi ý kiến, chọn vai trò xử lý và hạn; cổng sau bước chọn bư
 dueOn nên hiện ở "Việc của tôi". Người xử lý đính kèm tệp kết quả ở chi tiết văn bản, ghi kết quả rồi hoàn thành.
 
 Vai trò xử lý là hai bước có nhóm ứng viên viết thẳng, không phải biểu thức trong candidateGroups: trong repo, biểu
-thức ở đó chỉ có ${authority_*} do lõi đặt, nên gói không dùng biến khác. Chưa giao được cho một người cụ thể (README
-của gói).
+thức ở đó chỉ có ${authority_*} do lõi đặt, nên gói không dùng biến khác. Giao cho một người cụ thể làm sau khi bút
+phê, ở phần "Người làm" của màn hình việc (ADR 0111; README của gói).
 
 handlerRole, dueOn là trường của bước direct (formProperty, ADR 0031), và handlerRole còn là biến cổng đọc (ADR 0025):
 người trình không đặt sẵn được. dueOn đọc bằng execution.getVariable nên thiếu biến thì bước không có hạn thay vì lỗi.

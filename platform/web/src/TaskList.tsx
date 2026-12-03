@@ -76,8 +76,9 @@ export function DelegatedBadge({ task }: { task: Task }) {
 export function TaskList() {
   const { getToken } = useSession();
   const [filter, setFilter] = useState<Filter>("all");
-  // Màn hình xử lý chuyển về đây kèm tên việc vừa xong, để người dùng biết lần gửi đã thành công.
-  const done = (useLocation().state as { done?: string } | null)?.done;
+  // Màn hình xử lý chuyển về đây kèm tên việc vừa xong hay vừa giao cho người khác (ADR 0111), để người dùng biết lần
+  // gửi đã thành công.
+  const { done, handed } = (useLocation().state as { done?: string; handed?: string } | null) ?? {};
   const tasks = useQuery({ queryKey: ["tasks"], queryFn: () => fetchTasks(getToken()) });
   const { steps, error: stepsError } = useSteps();
   const now = Date.now();
@@ -94,6 +95,11 @@ export function TaskList() {
       {done && (
         <Alert color="teal" title="Đã gửi">
           {done}: đã xử lý xong.
+        </Alert>
+      )}
+      {handed && (
+        <Alert color="teal" title="Đã giao">
+          {handed}: đã giao cho người khác.
         </Alert>
       )}
       <PageHeader

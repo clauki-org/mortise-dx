@@ -11,7 +11,9 @@
 # userTask đó (scripts/workflow_fields.py), và biến mà iot-bridge hay nút danh mục gửi lúc khởi tạo không được
 # trùng trường của bước (scripts/workflow_starts.py, ADR 0031). Cờ niêm phong `mortise:seal` chỉ là true hay
 # false (ADR 0053), câu thông báo `mortise:notify` có độ dài hợp lệ (ADR 0073); cả hai đọc bằng chính mã của
-# workflow-api. Gọi từ scripts/contracts.sh:
+# workflow-api. `record` của bước trỏ tới một danh mục trong menu của gói (scripts/workflow_records.py,
+# ADR 0111).
+# Gọi từ scripts/contracts.sh:
 # --bpmn <tệp BPMN...> --steps <tệp khai báo...> [--authorities <bảng phân cấp của lõi...>]
 # [--rules <luật ngưỡng của lõi...>] [--catalogs <cấu hình danh mục...>] [--packages <thư mục gói...>]; bảng,
 # luật và danh mục của gói đọc từ app.yaml.
@@ -24,6 +26,7 @@ import xml.etree.ElementTree as ET
 
 import workflow_authorities
 import workflow_fields
+import workflow_records
 import workflow_starts
 import yaml
 from workflow_settings import placeholders
@@ -185,6 +188,7 @@ def main() -> int:
         errors += workflow_authorities.problems(roots, args.authorities, args.packages)
         errors += workflow_fields.problems(roots, declared_steps(args.steps))
         errors += workflow_starts.problems(roots, args.rules, args.catalogs, args.packages)
+        errors += workflow_records.problems(args.steps)
     except Unreadable as error:
         errors = [str(error)]
     for error in errors:

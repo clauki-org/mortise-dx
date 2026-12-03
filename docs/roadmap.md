@@ -44,7 +44,7 @@ riêng và kiểm giấy phép như [ADR 0002](adr/0002-core-components.md). Ph�
 | Giải mã tài liệu chỉ trên RAM | Tệp được mã hóa lúc lưu trong SeaweedFS, bản sao lưu mã hóa riêng ([ADR 0083](adr/0083-https-proxy-and-encryption-at-rest.md)) | Tài liệu mật được mã hóa bằng khóa riêng từng tệp, khóa lấy từ két. files-api giải mã khi gửi xuống, không ghi bản rõ ra đĩa |
 | Nhân sự và KPI | Chưa có | Gói nhân sự: hồ sơ cán bộ, chỉ tiêu theo kỳ. Bảng điều hành đọc chỉ tiêu theo quyền |
 | Quản lý dự án | Gói "Giao việc": bảng Kanban, nhận việc, lịch | Thêm dự án, mốc, tiến độ và phụ thuộc giữa các việc |
-| Văn phòng điện tử (e-Office) | Ba gói văn phòng: giao việc, bảng tin có xác nhận đã đọc, ổ đĩa giữ một bản hiệu lực cho mỗi số văn bản ([ADR 0074](adr/0074-general-office-packages.md)); quy trình duyệt có bốn mắt và OTP; gói "Công văn": sổ văn bản đến, đi, bút phê giao xử lý kèm hạn, phát hành bốn mắt ([ADR 0106](adr/0106-correspondence-package.md)) | Cấp số tự động, giao cho một người cụ thể, trạng thái xử lý trên dòng của sổ; ký số theo dòng "Chữ ký số" ở trên |
+| Văn phòng điện tử (e-Office) | Ba gói văn phòng: giao việc, bảng tin có xác nhận đã đọc, ổ đĩa giữ một bản hiệu lực cho mỗi số văn bản ([ADR 0074](adr/0074-general-office-packages.md)); quy trình duyệt có bốn mắt và OTP; gói "Công văn": sổ văn bản đến, đi, bút phê giao xử lý kèm hạn, phát hành bốn mắt ([ADR 0106](adr/0106-correspondence-package.md)) | Cấp số tự động, chọn người xử lý ngay trong biểu mẫu bút phê (bước sau giao cho người được chọn ở bước trước, ADR 0111), trạng thái xử lý trên dòng của sổ; ký số theo dòng "Chữ ký số" ở trên |
 
 ## Không gian [D] Dữ liệu số
 
