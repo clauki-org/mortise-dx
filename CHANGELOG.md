@@ -13,6 +13,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Tài khoản tạo trên trang "Người dùng" hay trang thiết lập đăng nhập lần đầu không còn bị đòi điền email và họ;
+  hồ sơ tài khoản chỉ bắt buộc tên.
 - Bản cài trắng cho org mới: `make install PRESET=blank` in địa chỉ `/setup` và mã thiết lập dùng một lần; trang đó đặt
   tên org, bật gói đã chọn, tạo quản trị org đầu tiên rồi khóa vĩnh viễn. Bản cài trắng khóa tài khoản demo của lõi
   (`MORTISE_DEMO_ACCOUNTS=off`, đặt được cho bản cài thật khác) ([ADR 0109](docs/adr/0109-first-run-setup.md)).

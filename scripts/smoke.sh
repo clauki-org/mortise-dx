@@ -453,6 +453,9 @@ kc config credentials --server http://localhost:8080/auth --realm master \
 check "Trang đăng nhập mang tên org của thương hiệu bản cài (bản ghi trên giao diện, không có thì tệp)" \
   "$(kc get realms/mortise --fields displayName | jq -r .displayName)" "$(jq -r .name "$effective_brand")"
 rm -f "$effective_brand"
+# Tài khoản tạo trên giao diện chỉ có tên: hồ sơ của realm không được đòi email hay họ, kẻo lần đăng nhập đầu bị chặn.
+check "Hồ sơ tài khoản chỉ bắt buộc tên, không đòi email hay họ" \
+  "$(kc get users/profile -r mortise | jq -r '[.attributes[] | select(.required) | .name] | join(" ")')" "firstName"
 check "Mục mẫu của lõi còn đủ, lên menu theo MORTISE_SAMPLE_MENU" \
   "$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -c "SELECT count(*) || ' ' ||
     coalesce(bool_and(on_menu)::text, '-') FROM platform.menu_items WHERE app = 'core' AND tenant_id = 'xa-a'")" \

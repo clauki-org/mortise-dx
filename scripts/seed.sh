@@ -247,6 +247,14 @@ python3 scripts/login-brand.py "$brand_file" \
   core/keycloak/themes/mortise/login/resources/css/brand.css
 echo "keycloak: trang đăng nhập dùng theme mortise, tiếng Việt, màu của $brand_file"
 
+# Tài khoản tạo trên trang "Người dùng" hay "/setup" chỉ có tên hiển thị trong firstName (tách họ, tên thì Keycloak đảo
+# thứ tự tên tiếng Việt) và email không bắt buộc. Hồ sơ mặc định của Keycloak đòi email và họ, nên lần đăng nhập đầu
+# mọi tài khoản đó bị chặn ở trang "Cập nhật thông tin tài khoản". Bỏ bắt buộc của hai trường này; tên vẫn bắt buộc.
+kc get users/profile -r mortise |
+  jq '.attributes |= map(if .name == "email" or .name == "lastName" then del(.required) else . end)' |
+  kc update users/profile -r mortise -f - >/dev/null
+echo "keycloak: email và họ không bắt buộc ở lần đăng nhập đầu"
+
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
 # trò này để tenant tự sửa dữ liệu cấu hình của mình, ví dụ phân công cán bộ. admin.tinh sửa bảng phân cấp thẩm quyền
 # của các xã con (ADR 0028), manager.tinh hoàn thành bước thuộc thẩm quyền của tỉnh trong hồ sơ của xã con (ADR 0029);
