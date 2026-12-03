@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type AuthorityRow,
+  appText,
   canEditAuthorities,
   effectText,
   isDefault,
@@ -80,7 +81,7 @@ describe("nhãn và mặc định", () => {
 
   it("dòng ngưỡng nói cả trường hợp thiếu biến, như workflow-api", () => {
     expect(ruleText(row())).toBe("Hồ sơ không vượt ngưỡng nào");
-    expect(ruleText(threshold)).toMatch(/^Hồ sơ có area lớn hơn 1.000, hay thiếu area$/);
+    expect(ruleText(threshold)).toBe("Hồ sơ vượt ngưỡng 1.000, hay chưa có số để so");
   });
 
   it("so mặc định theo số, kể cả khi Hasura trả numeric dạng chuỗi", () => {
@@ -88,6 +89,13 @@ describe("nhãn và mặc định", () => {
     expect(isDefault(row({ role: "tenant_admin" }))).toBe(false);
     expect(isDefault(row({ above: "1", variable: "x", default_above: 2 }))).toBe(false);
     expect(isDefault(row({ default_role: null }))).toBeNull();
+  });
+
+  it("tên ứng dụng lấy từ menu, quy trình mẫu không thuộc ứng dụng nào, không thấy tên thì giữ mã", () => {
+    const names = new Map([["facilities-commune", "Cơ sở vật chất xã"]]);
+    expect(appText("facilities-commune", names)).toBe("Ứng dụng Cơ sở vật chất xã");
+    expect(appText("core", names)).toBe("Quy trình mẫu của nền tảng");
+    expect(appText("khac", names)).toBe("Ứng dụng khac");
   });
 
   it("chỉ chọn trong danh sách gói khai; chưa khai thì chỉ còn vai trò hiện tại", () => {

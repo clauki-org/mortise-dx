@@ -27,7 +27,7 @@ fields:
       - { value: "true", label: Phải đọc, tone: warn }
       - { value: "false", label: Không bắt buộc, tone: neutral }
   - { name: expires_on, label: Hết hạn, type: date }
-  - { name: author_name, label: Người đăng }
+  - { name: author_name, label: Người đăng, person: true }
   - { name: created_at, label: Ngày đăng, type: datetime }
   - { name: body, label: Nội dung }
 list:
@@ -81,7 +81,7 @@ detail:
       via: post_id
       source: app_bulletin_acknowledgements
       fields:
-        - { name: user_name, label: Người xác nhận }
+        - { name: user_name, label: Người xác nhận, person: true }
         - { name: created_at, label: Lúc xác nhận, type: datetime }
       list:
         columns: [user_name, created_at]
@@ -95,9 +95,10 @@ detail:
       key: user_id
       source: app_bulletin_post_unread
       fields:
-        - { name: display_name, label: Tên }
+        - { name: display_name, label: Họ tên }
         - { name: username, label: Tên đăng nhập }
+      # Họ tên đủ để nhận ra người; tên đăng nhập chỉ để tìm và xếp, hiện thêm thì hai cột gần như trùng nhau.
       list:
-        columns: [display_name, username]
+        columns: [display_name]
         search: [display_name, username]
         sort: { field: username, direction: asc }

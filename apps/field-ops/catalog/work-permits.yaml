@@ -37,7 +37,7 @@ fields:
   - { name: reading_device, label: Thiết bị có số đo }
   - { name: created_at, label: Lúc cấp, type: datetime }
 list:
-  columns: [code, site_code, device_code, work_condition, leader_name, planned_from]
+  columns: [code, site_name, device_code, work_condition, leader_name, planned_from]
   search: [code, site_code, device_code, leader_name, allower_name]
   filters: [work_condition]
   sort: { field: created_at, direction: desc }

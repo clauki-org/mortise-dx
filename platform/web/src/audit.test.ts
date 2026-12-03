@@ -5,7 +5,7 @@
 // và sau, khóa của dòng, ai thấy mục menu, và địa chỉ của hai lời gọi kiểm.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { auditWhere, canReadAudit, changedFields, checkSeal, rowKeyText, valueText, verifyAudit } from "./audit";
+import { auditWhere, canReadAudit, changedFields, checkSeal, valueText, verifyAudit } from "./audit";
 
 const base64url = (value: string) => btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const tokenWith = (roles: string[]) => `x.${base64url(JSON.stringify({ realm_access: { roles } }))}.y`;
@@ -48,16 +48,11 @@ describe("changedFields", () => {
   });
 });
 
-describe("valueText và rowKeyText", () => {
+describe("valueText", () => {
   it("chuỗi giữ nguyên, null là không có", () => {
     expect(valueText("x")).toBe("x");
     expect(valueText(null)).toBeNull();
     expect(valueText(false)).toBe("false");
-  });
-
-  it("khóa nhiều cột nối bằng dấu phẩy", () => {
-    expect(rowKeyText({ tenant_id: "xa-a", code: "CS01" })).toBe("tenant_id=xa-a, code=CS01");
-    expect(rowKeyText(null)).toBe("");
   });
 });
 

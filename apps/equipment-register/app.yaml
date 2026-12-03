@@ -1,14 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 2.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 3.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 id: equipment-register
 name: Sổ thiết bị
 icon: box
-version: 0.2.0
-description: Phòng, thiết bị trong phòng, phiếu báo hỏng và lần sửa chữa; gói mẫu sinh từ mô hình dữ liệu khai báo.
+version: 0.3.0
+description: Phòng, thiết bị trong phòng, phiếu báo hỏng và các lần sửa chữa.
 database:
   schema: app_equipment_register
   migrations: schema/migrations

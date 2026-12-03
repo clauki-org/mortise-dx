@@ -17,6 +17,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   (điều kiện dòng của quyền sửa); Văn bản đến dùng nó, người không vào sổ dòng đó không còn thấy nút.
 - Chuông thông báo tự đánh dấu đã đọc thông báo "Việc mới" và "Sắp đến hạn" khi việc đó đã xong hay đã có người khác
   nhận, nên chuông không còn báo việc mới cho việc không còn chờ người xem.
+- Bảng hiện tên thay cho mã: mặt hàng và kho trong dòng phiếu, khách hàng và điểm lắp đặt, thư mục, loại văn bản; cột
+  người đăng, người lập hiện họ tên. Nhật ký thay đổi, Phân cấp thẩm quyền, Thương hiệu và mô tả các gói bỏ lời kỹ
+  thuật; danh sách trống nói "Chưa có ... nào để hiện." thay cho câu dễ hiểu nhầm là thiếu quyền.
 - Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
   trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
   hình.

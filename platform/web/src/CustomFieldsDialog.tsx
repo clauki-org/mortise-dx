@@ -134,7 +134,7 @@ function FieldForm({ app, source, existing, editing, onDone, onCancel }: FormPro
         )}
         <Checkbox
           label="Bắt buộc"
-          description="Xét khi thêm dòng và khi sửa trường tùy chỉnh của dòng; dòng cũ không bị khóa"
+          description="Phải điền khi thêm mới hay khi sửa trường này; mục đã có mà còn trống vẫn giữ nguyên"
           checked={draft.required}
           onChange={(event) => change({ required: event.currentTarget.checked })}
         />

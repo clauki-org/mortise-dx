@@ -331,7 +331,7 @@ export function FieldsSection({ entry, own, add }: SectionProps) {
             )}
             {catalog && !row.canHide && !row.canMove && (
               <Text size="sm" c="gray.7">
-                Trường qua quan hệ: chỉ đổi được nhãn.
+                Trường lấy từ mục khác: chỉ đổi được nhãn.
               </Text>
             )}
             {row.canMove && index >= 0 && (

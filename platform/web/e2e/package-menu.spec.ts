@@ -112,7 +112,7 @@ test("mỗi mục menu của gói đã cài hiện trên menu và mở được 
       }
       // Bảng đã tải (có dòng) hoặc báo chưa có dòng nào; cả hai đều là đã đọc được dữ liệu qua quyền của người dùng.
       const table = page.getByRole("table");
-      await expect(table.or(page.getByText("Chưa có dòng nào."))).toBeVisible();
+      await expect(table.or(page.getByText(/^Chưa có .+ nào để hiện\.$/))).toBeVisible();
       await expect(page.getByText("Không tải được dữ liệu")).toHaveCount(0);
       if (!(await table.isVisible())) return;
       for (const column of config.list.columns) {

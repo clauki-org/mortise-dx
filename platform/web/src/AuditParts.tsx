@@ -7,7 +7,9 @@
 import { Alert, Button, Group, Stack, Table, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { type AuditEntry, changedFields, OP_LABEL, rowKeyText, verifyAudit } from "./audit";
+import { type AuditEntry, changedFields, OP_LABEL, verifyAudit } from "./audit";
+import { actorLabel, fieldLabel, rowKeyLabel, type TableNames, tableLabel } from "./auditNames";
+import type { Directory } from "./directory";
 import { formatDateTime, formatNumber } from "./format";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
@@ -24,7 +26,7 @@ export function VerifyChain() {
           Kiểm chuỗi băm
         </Button>
         <Text size="sm" c="gray.7">
-          Tính lại băm của mọi dòng còn trong CSDL, như lệnh make audit-verify trên máy chủ.
+          Tính lại băm của mọi dòng nhật ký còn trong cơ sở dữ liệu để chắc không dòng nào bị sửa lén.
         </Text>
       </Group>
       {check.error && <ErrorNotice title="Không kiểm được chuỗi băm" error={check.error} />}
@@ -45,7 +47,7 @@ export function VerifyChain() {
 }
 
 /** Trường trước và sau của một dòng; bảng có dòng riêng thì chỉ có một câu giải thích. */
-function Diff({ entry }: { entry: AuditEntry }) {
+function Diff({ entry, names }: { entry: AuditEntry; names: TableNames }) {
   if (entry.values_hidden) {
     return (
       <Text size="sm" c="gray.7">
@@ -67,7 +69,9 @@ function Diff({ entry }: { entry: AuditEntry }) {
       <Table.Tbody>
         {changes.map((change) => (
           <Table.Tr key={change.field}>
-            <Table.Td style={{ overflowWrap: "anywhere" }}>{change.field}</Table.Td>
+            <Table.Td style={{ overflowWrap: "anywhere" }} title={change.field}>
+              {fieldLabel(names, entry.table_name, change.field)}
+            </Table.Td>
             <Table.Td style={{ overflowWrap: "anywhere" }} c="red.9">
               {change.before ?? <Blank />}
             </Table.Td>
@@ -81,7 +85,9 @@ function Diff({ entry }: { entry: AuditEntry }) {
   );
 }
 
-export function Entries({ rows }: { rows: AuditEntry[] }) {
+type EntriesProps = { rows: AuditEntry[]; names: TableNames; directory: Directory };
+
+export function Entries({ rows, names, directory }: EntriesProps) {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <TableScroll label="Các dòng nhật ký" minWidth={720}>
@@ -89,7 +95,7 @@ export function Entries({ rows }: { rows: AuditEntry[] }) {
         <Table.Thead>
           <Table.Tr>
             <Table.Th>Lúc</Table.Th>
-            <Table.Th>Bảng</Table.Th>
+            <Table.Th>Mục</Table.Th>
             <Table.Th>Thao tác</Table.Th>
             <Table.Th>Dòng</Table.Th>
             <Table.Th>Người sửa</Table.Th>
@@ -101,12 +107,12 @@ export function Entries({ rows }: { rows: AuditEntry[] }) {
             <Fragment key={row.id}>
               <Table.Tr>
                 <Table.Td>{formatDateTime(row.at)}</Table.Td>
-                <Table.Td>{row.table_name}</Table.Td>
+                {/* Tên bảng gốc để ở chú thích khi rê chuột: bộ phận kỹ thuật cần nó để đối chiếu với CSDL. */}
+                <Table.Td title={row.table_name}>{tableLabel(names, row.table_name)}</Table.Td>
                 <Table.Td>{OP_LABEL[row.op]}</Table.Td>
-                <Table.Td style={{ overflowWrap: "anywhere" }}>{rowKeyText(row.row_key)}</Table.Td>
-                <Table.Td style={{ overflowWrap: "anywhere" }}>
-                  {row.actor}
-                  {row.actor_role && ` (${row.actor_role})`}
+                <Table.Td style={{ overflowWrap: "anywhere" }}>{rowKeyLabel(row.row_key)}</Table.Td>
+                <Table.Td style={{ overflowWrap: "anywhere" }} title={row.actor}>
+                  {actorLabel(directory, row.actor, row.actor_role)}
                 </Table.Td>
                 <Table.Td>
                   <Button
@@ -122,7 +128,7 @@ export function Entries({ rows }: { rows: AuditEntry[] }) {
               {open === row.id && (
                 <Table.Tr>
                   <Table.Td colSpan={6}>
-                    <Diff entry={row} />
+                    <Diff entry={row} names={names} />
                   </Table.Td>
                 </Table.Tr>
               )}

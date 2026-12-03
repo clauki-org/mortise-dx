@@ -6,7 +6,7 @@
 // với contracts/examples/catalog.example.yaml.
 
 import { describe, expect, it } from "vitest";
-import { type CatalogConfig, type Child, configProblems, display, resolvePath, toneOf } from "./catalog";
+import { type CatalogConfig, type Child, configProblems, display, fieldValue, resolvePath, toneOf } from "./catalog";
 import {
   chainQuery,
   chainVariables,
@@ -14,6 +14,7 @@ import {
   listVariables,
   readState,
   rowsQuery,
+  sortable,
   sortOf,
   writeState,
 } from "./catalogQuery";
@@ -68,6 +69,14 @@ describe("rowsQuery", () => {
     );
   });
 
+  it("cột qua quan hệ gom thành quan_hệ { cột }, đọc ra bằng fieldValue", () => {
+    expect(rowsQuery(config, ["code", "store.name", "store.code", "item.name"])).toContain(
+      "{ id code store { name code } item { name } }",
+    );
+    expect(fieldValue({ store: { name: "Kho A" } }, "store.name")).toBe("Kho A");
+    expect(fieldValue({ store: null }, "store.name")).toBeUndefined();
+  });
+
   it("dùng khóa do cấu hình khai", () => {
     expect(rowsQuery({ ...config, key: "code" }, ["name"])).toContain("{ code name }");
     const steps = resolvePath({ ...config, key: "code" }, ["A-1"]) ?? [];
@@ -107,6 +116,20 @@ describe("listVariables", () => {
     expect(listVariables(config, state).order_by).toEqual([{ quantity: "desc_nulls_last" }, { id: "asc" }]);
   });
 
+  it("không xếp theo cột qua quan hệ, kể cả khi đường dẫn đòi", () => {
+    const related = {
+      ...config,
+      fields: [...config.fields, { name: "store.name", label: "Kho" }],
+      list: { ...config.list, columns: ["code", "store.name"] },
+    };
+    expect(sortOf(related, { ...emptyState, sort: { field: "store.name" } })).toEqual({
+      field: "code",
+      direction: "asc",
+    });
+    expect(sortable("store.name")).toBe(false);
+    expect(sortable("code")).toBe(true);
+  });
+
   it("thứ tự của người dùng chỉ được nhận khi trỏ tới một cột đang hiện", () => {
     const sorted = { ...config, list: { ...config.list, sort: { field: "name", direction: "desc" as const } } };
     expect(sortOf(sorted, emptyState)).toEqual({ field: "name", direction: "desc" });
@@ -143,6 +166,20 @@ describe("configProblems", () => {
       'list.filters dùng trường "name" không có choices',
       'list.search dùng trường "quantity" không phải kiểu text',
       'list.search dùng trường "status" không phải kiểu text',
+    ]);
+  });
+
+  it("cột qua quan hệ nhận ở sau cột đầu, không ở cột đầu, ô tìm hay thứ tự", () => {
+    const fields = [...config.fields, { name: "store.name", label: "Kho" }];
+    expect(configProblems({ ...config, fields, list: { columns: ["code", "store.name"] } })).toEqual([]);
+    expect(configProblems({ ...config, fields, list: { columns: ["code", "store.code"] } })).toEqual([
+      'list.columns dùng trường "store.code" chưa khai trong fields',
+    ]);
+    const list = { columns: ["store.name", "code"], search: ["store.name"], sort: { field: "store.name" } };
+    expect(configProblems({ ...config, fields, list })).toEqual([
+      'list.columns chỉ nhận cột của chính bảng, không nhận "store.name"',
+      'list.search chỉ nhận cột của chính bảng, không nhận "store.name"',
+      'list.sort chỉ nhận cột của chính bảng, không nhận "store.name"',
     ]);
   });
 

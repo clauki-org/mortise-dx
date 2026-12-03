@@ -14,8 +14,8 @@ name: Ổ đĩa đơn vị
 icon: folder
 version: 0.1.0
 description: >-
-  Thư mục tài liệu của đơn vị: dùng chung (lãnh đạo nộp), mở (mọi người nộp) và riêng (chỉ người tạo thấy); mỗi tài
-  liệu giữ mọi bản tệp đã tải lên, mỗi số văn bản chỉ một bản đang hiệu lực.
+  Thư mục tài liệu của đơn vị: dùng chung, mở cho mọi người hay của riêng mình. Mỗi số văn bản chỉ có một bản đang
+  hiệu lực.
 database:
   schema: app_drive
   migrations: schema/migrations

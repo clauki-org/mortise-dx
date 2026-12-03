@@ -12,17 +12,18 @@ source: app_drive_folders
 key: code
 fields:
   - { name: name, label: Tên thư mục }
-  - { name: code, label: Mã }
   - name: kind
     label: Loại
     choices:
       - { value: shared, label: "Dùng chung, lãnh đạo nộp", tone: info }
       - { value: open, label: "Mở, mọi người nộp", tone: ok }
       - { value: private, label: Của tôi, tone: neutral }
-  - { name: created_by_name, label: Người tạo }
+  - { name: created_by_name, label: Người tạo, person: true }
   - { name: created_at, label: Ngày tạo, type: datetime }
+  # Mã là khóa nối tài liệu về thư mục; tìm được theo mã nhưng không thành cột, người dùng đọc tên thư mục.
+  - { name: code, label: Mã trong hệ thống }
 list:
-  columns: [name, code, kind, created_by_name]
+  columns: [name, kind, created_by_name]
   search: [name, code]
   filters: [kind]
   # Biểu mẫu tạo mới đã ra khỏi menu (on_menu: false trong app.yaml, ADR 0078); nút ở đầu danh sách mở nó.
@@ -47,7 +48,7 @@ detail:
             - { value: effective, label: Đang hiệu lực, tone: ok }
             - { value: superseded, label: Đã thay thế, tone: warn }
         - { name: issued_on, label: Ngày ban hành, type: date }
-        - { name: created_by_name, label: Người nộp }
+        - { name: created_by_name, label: Người nộp, person: true }
         - { name: created_at, label: Ngày nộp, type: datetime }
       list:
         columns: [title, doc_no, status, issued_on, created_by_name]

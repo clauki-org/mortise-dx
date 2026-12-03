@@ -86,7 +86,9 @@ function RuleRow({ row, busy, onChange }: RowProps) {
   );
 }
 
-export function StepCard({ step, busy, onChange }: { step: Step; busy: boolean; onChange: (change: Change) => void }) {
+type StepProps = { step: Step; app: string; busy: boolean; onChange: (change: Change) => void };
+
+export function StepCard({ step, app, busy, onChange }: StepProps) {
   const headingId = useId();
   return (
     <Paper component="section" withBorder radius="md" p="md" aria-labelledby={headingId}>
@@ -95,7 +97,7 @@ export function StepCard({ step, busy, onChange }: { step: Step; busy: boolean; 
           {step.title}
         </Title>
         <Text size="sm" c="gray.7">
-          Quy trình {step.process}, ứng dụng {step.app === "core" ? "mẫu chung" : step.app}
+          {app}
         </Text>
         <TableScroll label={`Các dòng của bước ${step.title}`} minWidth={640}>
           <Table>

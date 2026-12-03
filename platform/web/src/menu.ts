@@ -61,6 +61,11 @@ export const rowPath = (listPath: string, key: unknown) => `${listPath}/${encode
 /** Chi tiết dòng ngoài cùng của mục danh mục `item` trong gói `app`. */
 export const recordPath = (app: string, item: string, key: unknown) => rowPath(itemPath({ app, item }), key);
 
+/** Tên hiển thị của từng gói theo mã gói, lấy từ các mục menu; mục nạp trước khi bảng có app_name thì bỏ qua. */
+export function appNames(items: MenuItem[]): Map<string, string> {
+  return new Map(items.flatMap((entry) => (entry.app_name ? [[entry.app, entry.app_name] as const] : [])));
+}
+
 export const findItem = (items: MenuItem[], app: string, item: string) =>
   items.find((entry) => entry.app === app && entry.item === item);
 

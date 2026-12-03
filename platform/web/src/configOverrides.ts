@@ -178,7 +178,7 @@ function mergeCatalog(config: Json, overrides: Override[], ignore: (o: Override,
     const field = named(fields, "name", override.target);
     if (!field) ignore(override, "không có trường này");
     else if (override.kind === "label") field.label = override.value;
-    // Danh sách chỉ đọc cột của chính bảng; trường qua quan hệ chỉ hiện ở màn hình chi tiết.
+    // Phần chỉnh chỉ nhận cột của chính bảng; cột qua quan hệ giữ chỗ và nhãn gói khai, chỉ đổi được nhãn.
     else if (!IDENTIFIER.test(override.target)) ignore(override, "trường qua quan hệ không phải cột của danh sách");
     else if (override.kind === "order") keys.set(override.target, override.value as number);
     else if (override.value === false && !columns.includes(override.target)) columns.push(override.target);

@@ -13,8 +13,7 @@ name: Giao việc
 icon: checklist
 version: 0.1.0
 description: >-
-  Bảng Kanban và lịch theo hạn cho việc giao trong đơn vị: lãnh đạo thêm việc, cán bộ chuyển thẻ để nhận việc, chỉ
-  lãnh đạo xác nhận xong; số việc quá hạn trên bảng điều hành bấm được để mở đúng các việc đó.
+  Giao việc trong đơn vị và theo dõi theo hạn. Cán bộ nhận việc, lãnh đạo xác nhận khi xong.
 database:
   schema: app_tasks
   migrations: schema/migrations

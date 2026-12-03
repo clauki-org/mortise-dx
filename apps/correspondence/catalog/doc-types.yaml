@@ -6,15 +6,16 @@
 # ký hiệu khi đó là chữ viết tắt của đơn vị và đơn vị soạn thảo (UBND-VP). Mã không đổi sau khi thêm.
 
 title: Loại văn bản và ký hiệu
-description: Loại văn bản dùng ở hai sổ. Để trống chữ viết tắt cho công văn.
+description: Loại văn bản dùng ở sổ văn bản đến và sổ văn bản đi. Công văn không có chữ viết tắt riêng nên để trống.
 source: app_correspondence_doc_types
 key: code
+# Mã là khóa mà hai sổ lưu, không phải chữ người dùng đọc: chỉ ở cuối màn hình chi tiết, không thành cột.
 fields:
-  - { name: code, label: Mã }
   - { name: label, label: Tên loại }
   - { name: abbreviation, label: Chữ viết tắt }
+  - { name: code, label: Mã trong hệ thống }
 list:
-  columns: [label, abbreviation, code]
+  columns: [label, abbreviation]
   search: [label, abbreviation]
   sort: { field: label, direction: asc }
   actions: [{ form: doc-type-new, label: Thêm loại văn bản }]
@@ -27,6 +28,6 @@ detail:
       role: tenant_admin
       fields:
         - { name: label, label: Tên loại, type: string, required: true, max_length: 100 }
-        - { name: abbreviation, label: Chữ viết tắt, type: string, max_length: 10, help: "Để trống với công văn." }
+        - { name: abbreviation, label: Chữ viết tắt, type: string, max_length: 10, help: "Công văn để trống: ký hiệu khi đó dùng chữ viết tắt của đơn vị." }
       submit: { label: Lưu, update: app_correspondence_doc_types, version: updated_at }
       done: { message: Đã lưu loại văn bản. }

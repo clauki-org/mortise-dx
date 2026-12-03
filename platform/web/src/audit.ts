@@ -94,14 +94,6 @@ export function changedFields(entry: Pick<AuditEntry, "before" | "after">): Fiel
 
 export const OP_LABEL: Record<AuditEntry["op"], string> = { INSERT: "Thêm", UPDATE: "Sửa", DELETE: "Xóa" };
 
-/** Khóa của dòng để đọc, ví dụ "id=5" hay "tenant_id=xa-a, code=CS01". */
-export const rowKeyText = (key: AuditEntry["row_key"]) =>
-  key
-    ? Object.entries(key)
-        .map(([name, value]) => `${name}=${valueText(value) ?? ""}`)
-        .join(", ")
-    : "";
-
 export type AuditCheck = {
   intact: boolean;
   rows: number;

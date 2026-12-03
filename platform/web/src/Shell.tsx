@@ -47,7 +47,7 @@ const SHARED_LINKS: MenuLink[] = [
   { to: "/", label: "Trang chủ", icon: "home" },
   { to: "/tasks", label: "Việc của tôi", icon: "inbox" },
   // Số đo của thiết bị đơn vị (ADR 0105); biểu tượng biểu đồ vì danh mục biểu tượng không có hình riêng cho thiết bị.
-  { to: "/devices", label: "Thiết bị", icon: "chart" },
+  { to: "/devices", label: "Số đo thiết bị", icon: "chart" },
 ];
 // Trang bật, tắt gói chỉ dành cho quản trị org (ADR 0065); người khác mở đường dẫn thì trang tự báo không có quyền.
 const APPS_LINK: MenuLink = { to: "/packages", label: "Ứng dụng", icon: "settings" };

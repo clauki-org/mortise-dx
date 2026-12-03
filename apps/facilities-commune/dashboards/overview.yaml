@@ -186,7 +186,7 @@ panels:
   # Số hồ sơ luật ngưỡng đã mở, không phải số lần đo vượt ngưỡng: lần vượt chưa đủ lâu hay vượt khi hồ sơ cũ còn mở thì
   # không mở hồ sơ (ADR 0018).
   - id: inspections
-    title: Hồ sơ kiểm tra kho do luật ngưỡng mở
+    title: Hồ sơ kiểm tra kho khi độ ẩm cao
     description: >-
       Hồ sơ kiểm tra kho lưu trữ được mở tự động khi độ ẩm kho cao quá lâu. Chỉ lãnh đạo xã thấy khối này.
     method: >-

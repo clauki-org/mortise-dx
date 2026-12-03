@@ -14,9 +14,8 @@ name: Vận hành hiện trường
 icon: tool
 version: 0.1.0
 description: >-
-  Khách hàng, điểm lắp đặt, thiết bị và phiếu công việc tại hiện trường; nghiệm thu cần người điều phối xác nhận; sản
-  lượng một điểm thấp quá lâu thì người điều phối có việc sửa chữa; phiếu công tác an toàn điện có người cho phép và
-  khóa phiếu.
+  Khách hàng, điểm lắp đặt, thiết bị và phiếu công việc tại hiện trường. Có nghiệm thu, phiếu công tác an toàn điện và
+  việc sửa chữa khi sản lượng thấp.
 database:
   schema: app_field_ops
   migrations: schema/migrations

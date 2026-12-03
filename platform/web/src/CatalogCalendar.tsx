@@ -12,6 +12,7 @@ import { Link } from "react-router";
 import { useQuery } from "urql";
 import { useBlock } from "./blockContext";
 import { type CatalogNode, display, fieldOf, keyOf, type Row } from "./catalog";
+import { emptyRangeTitle } from "./catalogEmpty";
 import type { ListState } from "./catalogQuery";
 import {
   CALENDAR_LIMIT,
@@ -147,10 +148,7 @@ function CalendarEmpty({ state, label, onClear }: Pick<Props, "state" | "label" 
           }
         />
       ) : (
-        <Empty
-          title="Chưa có dòng nào."
-          hint={`${label} chưa có dòng nào trong khoảng ngày này mà tài khoản này được xem.`}
-        />
+        <Empty title={emptyRangeTitle(label)} />
       )}
     </Paper>
   );

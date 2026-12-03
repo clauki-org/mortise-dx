@@ -15,6 +15,7 @@ import { CatalogKanban } from "./CatalogKanban";
 import { RowsCards, RowsTable, ViewControls } from "./CatalogRows";
 import { type RowStatus, WithStatus } from "./CatalogStatus";
 import { type CatalogNode, type Field, fieldOf, keyOf, pageSize, type Row } from "./catalog";
+import { emptyListTitle } from "./catalogEmpty";
 import { type ListState, listVariables, rowsQuery, sortOf, type View } from "./catalogQuery";
 import { type CalendarConfig, type KanbanConfig, viewOf } from "./catalogViews";
 import { withCustomColumn } from "./customFields";
@@ -121,7 +122,7 @@ export function CatalogTable(props: Props) {
             // Nhãn của điều kiện ở trên danh sách có nút bỏ điều kiện; danh sách rỗng ở đây là con số bằng 0.
             <Empty title="Không có dòng nào khớp điều kiện này." />
           ) : (
-            <Empty title="Chưa có dòng nào." hint={`${label} chưa có dữ liệu mà tài khoản này được xem.`} />
+            <Empty title={emptyListTitle(label)} />
           )
         ) : (
           <RowsTable

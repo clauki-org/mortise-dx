@@ -79,7 +79,7 @@ export const requiredNames = (apps: SetupApp[], app: SetupApp) =>
 /** Kiểm trước khi gửi, cùng giới hạn với workflow-api (user_rules.py, setup_rules.py); máy chủ vẫn kiểm lại. */
 export function orgProblem(name: string): string | null {
   const trimmed = name.trim().replace(/\s+/g, " ");
-  return trimmed.length < 1 || trimmed.length > 100 ? "Tên org dài 1 đến 100 ký tự." : null;
+  return trimmed.length < 1 || trimmed.length > 100 ? "Tên tổ chức dài 1 đến 100 ký tự." : null;
 }
 
 export function usernameProblem(username: string): string | null {

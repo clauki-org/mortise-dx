@@ -18,7 +18,7 @@ fields:
   - { name: doc_date, label: Ngày văn bản, type: date }
   - { name: doc_type.label, label: Loại văn bản }
   - { name: summary, label: Trích yếu }
-  - { name: created_by_name, label: Người vào sổ }
+  - { name: created_by_name, label: Người vào sổ, person: true }
   - { name: created_at, label: Thời điểm vào sổ, type: datetime }
 list:
   # Cột đầu là liên kết mở chi tiết, nên trích yếu đứng đầu.

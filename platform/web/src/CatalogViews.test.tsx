@@ -102,7 +102,7 @@ describe("CatalogKanban", () => {
 
   it("không thẻ nào thì báo danh sách trống như dạng bảng", () => {
     const html = render(<CatalogKanban {...props} kanban={kanban} />, { c0: [], c1: [], c2: [], cx: [] }, []);
-    expect(html).toContain("Chưa có dòng nào.");
+    expect(html).toMatch(/Chưa có [^<]+ nào để hiện\./);
   });
 });
 
@@ -130,6 +130,6 @@ describe("CatalogCalendar", () => {
     const html = render(<CatalogCalendar {...props} calendar={calendar} today={today} />, rows, []);
     expect(html).toMatch(/Không xếp được vào lịch(?:(?!<\/ul>).)*P-3/);
     const empty = render(<CatalogCalendar {...props} calendar={calendar} today={today} />, { rows: [] }, []);
-    expect(empty).toContain("Chưa có dòng nào.");
+    expect(empty).toMatch(/Không có [^<]+ nào trong khoảng ngày này\./);
   });
 });
