@@ -5,7 +5,7 @@ version = 1
 
 # Tệp không chứa được chú thích, hoặc chú thích làm hỏng định dạng của nó.
 [[annotations]]
-path = ["**/*.json", "CLAUDE.md"]
+path = ["**/*.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
@@ -16,10 +16,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Logo của mẫu cài: SVG nạp qua <img> và làm favicon, giữ tệp gọn chỉ gồm hình; vẽ riêng cho các org hư cấu. Biểu
-# tượng PNG để cài lên màn hình chính (ADR 0090) dựng từ chính logo đó, tệp PNG không chứa được chú thích.
+# Biểu tượng PNG của mẫu cài để cài lên màn hình chính (ADR 0090), dựng từ logo SVG vẽ riêng cho các org hư cấu;
+# tệp PNG không chứa được chú thích. Logo SVG ghi giấy phép ngay trong tệp.
 [[annotations]]
-path = ["presets/*/brand/*.svg", "presets/*/brand/*.png"]
+path = ["presets/*/brand/*.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
