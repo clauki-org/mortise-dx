@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Màn hình hỏi chung của trợ lý (ADR 0099) trên mục mẫu "Hỏi chung mẫu" của lõi. Bài đầu bấm một câu mẫu dữ liệu, thấy
+// Màn hình hỏi chung của trợ lý (ADR 0099) trên mục mẫu "Trợ lý mẫu" của lõi. Bài đầu bấm một câu mẫu dữ liệu, thấy
 // bảng văn bản mẫu và câu truy vấn đã chạy trong mục "Chi tiết" (ADR 0027), rồi gõ một câu ngoài văn bản mẫu và thấy
 // một câu "không tìm thấy căn cứ", không câu trích nào, kèm nút đổi sang dữ liệu; lý do của đường văn bản trong "Chi
 // tiết". Không bước nào cần mô hình: câu mẫu dữ
@@ -39,7 +39,7 @@ const lastTurn = (page: Page) => page.getByRole("log", { name: "Cuộc hội tho
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await signIn(page, "user.a");
-  await openMenuItem(page, "Hỏi chung mẫu");
+  await openMenuItem(page, "Trợ lý mẫu");
   await expect(page.getByRole("heading", { level: 1, name: "Trợ lý" })).toBeVisible();
 });
 

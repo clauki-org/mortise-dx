@@ -12,7 +12,7 @@ menu:
   # chưa cài gói nào. `make smoke` chạy câu mẫu dữ liệu của mục này, `make e2e` hỏi câu dữ liệu và câu văn bản ở đây,
   # đều không cần mô hình.
   - id: ask-routed-example
-    label: Hỏi chung mẫu
+    label: Trợ lý mẫu
     component: assistant
     config: contracts/examples/assistant-routed.example.yaml
     icon: chat

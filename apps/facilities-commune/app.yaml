@@ -68,7 +68,7 @@ menu:
   # lần bấm. Câu mẫu dữ liệu chạy câu GraphQL chỉ đọc bằng token người hỏi (ADR 0027), câu trả lời từ văn bản kèm câu
   # trích nguyên văn (ADR 0021).
   - id: ask
-    label: Hỏi chung
+    label: Trợ lý
     component: assistant
     config: assistant/ask.yaml
     icon: chat

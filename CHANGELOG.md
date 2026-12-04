@@ -10,6 +10,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+### Changed
+
+- Mục menu của trợ lý hỏi đáp (văn bản và số liệu) đổi tên thành "Trợ lý" ở mọi gói, thay cho "Hỏi chung" và "Hỏi
+  dữ liệu".
+
 ### Fixed
 
 - Gói sinh từ `model.yaml` hiện "Thêm ...", nút "Sửa" và khối số của bảng điều hành cho quản trị đơn vị; biểu mẫu và

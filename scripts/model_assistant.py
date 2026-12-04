@@ -192,9 +192,7 @@ def assistant(model: dict) -> dict:
 
 
 def menu_items(model: dict) -> list[dict]:
-    return [
-        {"id": MENU_ID, "label": "Hỏi dữ liệu", "component": "assistant", "config": CONFIG, "icon": "chat"}
-    ]
+    return [{"id": MENU_ID, "label": "Trợ lý", "component": "assistant", "config": CONFIG, "icon": "chat"}]
 
 
 def configs(model: dict) -> dict[str, dict]:

@@ -84,7 +84,7 @@ Mỗi cơ sở có quan hệ `summary` tới dòng `area_summary` của xã mìn
 
 ## Trợ lý
 
-Mục menu "Hỏi chung" (`ask`, `assistant/ask.yaml`, [ADR 0099](../../docs/adr/0099-routed-assistant-screen.md)) mở màn hình
+Mục menu "Trợ lý" (`ask`, `assistant/ask.yaml`, [ADR 0099](../../docs/adr/0099-routed-assistant-screen.md)) mở màn hình
 "Trợ lý": một ô hỏi cho cả số liệu của xã và văn bản; trợ lý chọn đường cho từng câu, người hỏi đổi được bằng một lần
 bấm.
 
