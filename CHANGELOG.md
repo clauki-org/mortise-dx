@@ -16,6 +16,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   khối nhận `role` là danh sách vai trò ([ADR 0030](docs/adr/0030-form-component.md)).
 - Trang nhập OTP của bản demo chạy trên máy này lại điền sẵn mã OTP demo; bản 1.2.1 bỏ sót vì ô OTP tự có con
   trỏ khi trang mở ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
+- Tên vai trò thống nhất giữa trang đăng nhập và giao diện, theo `role_labels` của thương hiệu: "Cán bộ" ở mẫu chính
+  quyền, "Nhân viên" ở mẫu công ty, "Thành viên" khi không ghi. Danh sách tài khoản demo chỉ có tài khoản của org chạy
+  bản cài ([ADR 0117](docs/adr/0117-role-labels-per-org.md)).
 
 ### Changed
 

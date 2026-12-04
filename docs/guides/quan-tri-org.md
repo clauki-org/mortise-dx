@@ -282,14 +282,15 @@ Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke
 Mọi quản trị đơn vị (kể cả quản trị xã như `admin.a`) mở được trang này; mỗi người chỉ thấy và sửa tài khoản của đơn
 vị mình, không sửa được tài khoản của chính mình ([ADR 0097](../adr/0097-unit-user-admin.md)).
 
-1. Trên menu bên, nhóm "Chung", bấm "Người dùng". Bảng ghi tên đăng nhập, tên hiển thị, vai trò ("Cán bộ", "Người
-   duyệt", "Quản trị đơn vị", "Đọc số tổng hợp", "Bắt OTP riêng") và trạng thái ("Đang mở", "Đã khóa"). Ô "Tìm" tìm
-   theo tên; "Vai trò", "Trạng thái" lọc bảng.
+1. Trên menu bên, nhóm "Chung", bấm "Người dùng". Bảng ghi tên đăng nhập, tên hiển thị, vai trò ("Cán bộ" ở bản cài
+   chính quyền, "Nhân viên" ở bản cài công ty, "Người duyệt", "Quản trị đơn vị", "Xem số tổng hợp", "Bắt OTP riêng";
+   tên theo `role_labels` của thương hiệu) và trạng thái ("Đang mở", "Đã khóa"). Ô "Tìm" tìm theo tên; "Vai trò",
+   "Trạng thái" lọc bảng.
 2. Tạo tài khoản: bấm "Tạo tài khoản", điền "Tên đăng nhập" (chữ thường không dấu, ví dụ `nguyen.an`), "Tên hiển
    thị", email nếu có, chọn vai trò, bấm "Tạo". Hộp "Mật khẩu tạm" hiện mật khẩu một lần: bấm "Chép", đưa cho người
    dùng bằng kênh an toàn, rồi "Đã chép, đóng". Lần đăng nhập đầu họ phải đặt mật khẩu mới.
 3. Đổi vai trò: bấm "Vai trò" trên dòng, chọn vai trò, bấm "Lưu vai trò". Người duyệt luôn nhập OTP; với vai trò khác, bật ô "Bắt
-   tài khoản này nhập OTP khi đăng nhập" để bắt riêng người đó. "Đọc số tổng hợp"
+   tài khoản này nhập OTP khi đăng nhập" để bắt riêng người đó. "Xem số tổng hợp"
    chỉ có ở đơn vị có đơn vị con. Vai trò mới có trong token từ lần đăng nhập sau của người đó.
 4. Người nghỉ việc: bấm "Khóa" rồi xác nhận; họ không đăng nhập được nữa, phiên đang mở bị đóng, dữ liệu giữ nguyên.
    "Mở khóa" trả lại như cũ.
@@ -454,7 +455,8 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 
 ## Việc chưa làm được trên giao diện
 
-- Đổi giới thiệu, liên hệ, phông chữ của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`
+- Đổi giới thiệu, liên hệ, phông chữ, tên gọi vai trò (ví dụ "Nhân viên" thay cho "Thành viên", trường `role_labels`)
+  của org: người vận hành sửa `branding.json` trong thư mục `MORTISE_BRANDING_DIR`
   (tên, logo, màu: trang "Thương hiệu" ở trên). Biểu tượng khi cài lên màn hình chính là `icon-192.png` và `icon-512.png` (PNG vuông) trong cùng thư mục; thiếu thì Chrome có thể
   không đề nghị cài ([ADR 0090](../adr/0090-installable-web-app.md)).
 - Xóa tài khoản, xóa OTP hay Passkey của một người, gán vai trò ngoài người duyệt, quản trị đơn vị, đọc số tổng hợp:
