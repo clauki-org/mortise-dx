@@ -18,7 +18,7 @@ from app.main import app
 
 client = TestClient(app)
 ROWS = [
-    ("user.k", "tinh-khac", "Tỉnh Bạch Vân", True, ["user"], False, False),
+    ("user.khac", "don-vi-khac", "Đơn vị khác", True, ["user"], False, False),
     ("user.a", "xa-a", "Xã Thanh Đông", False, ["user"], False, True),
     ("manager.a", "xa-a", "Xã Thanh Đông", False, ["manager", "user"], False, True),
     ("admin2.a", "xa-a", "Xã Thanh Đông", False, ["tenant_admin", "user"], True, True),
@@ -47,7 +47,7 @@ def clock(monkeypatch) -> Clock:
     monkeypatch.setattr(login_admin, "configured", lambda: True)
     monkeypatch.setattr(login_admin, "group_id", lambda tenant: f"g-{tenant}")
     monkeypatch.setattr(
-        login_admin, "group_roles", lambda group: {"otp_required"} if group == "g-tinh-khac" else set()
+        login_admin, "group_roles", lambda group: {"otp_required"} if group == "g-don-vi-khac" else set()
     )
     return tick
 
@@ -77,7 +77,7 @@ def test_right_pin_lists_demo_accounts(clock):
         "admin2.a",
         "manager.a",
         "user.a",
-        "user.k",
+        "user.khac",
     ]
     found = {a["username"]: (a["role"], a["otp"], a["root"], a["unit"]) for a in body["accounts"]}
     assert found == {
@@ -85,7 +85,7 @@ def test_right_pin_lists_demo_accounts(clock):
         "manager.a": ("manager", True, False, "Xã Thanh Đông"),
         "user.a": ("user", False, False, "Xã Thanh Đông"),
         "admin2.a": ("tenant_admin", True, False, "Xã Thanh Đông"),
-        "user.k": ("user", True, True, "Tỉnh Bạch Vân"),
+        "user.khac": ("user", True, True, "Đơn vị khác"),
     }
 
 

@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Kiểm thử bước thuộc thẩm quyền của tenant cha trong hồ sơ tenant con (ADR 0029): quy tắc hoàn thành (hàm
-# thuần), bảng việc của người tenant cha, và các route với Flowable và CSDL giả. Tenant demo: tinh-mau là cha
-# của xa-a, xa-b; tinh-khac không có con; thon-1 là con của xa-a (cháu của tinh-mau).
+# thuần), bảng việc của người tenant cha, và các route với Flowable và CSDL giả. Tenant trong kiểm thử:
+# tinh-mau là cha của xa-a, xa-b; don-vi-khac là tenant gốc khác, không có con; xa-khac không (còn) là con
+# của tinh-mau; thon-1 là con của xa-a (cháu của tinh-mau).
 
 from dataclasses import replace
 
@@ -33,7 +34,7 @@ MANAGER_TINH = Caller(
     roles=frozenset({"user", "manager"}),
     methods=frozenset({"pwd", "otp"}),
 )
-MANAGER_K = replace(MANAGER_TINH, sub="m-k", username="manager.k", tenant="tinh-khac")
+MANAGER_KHAC = replace(MANAGER_TINH, sub="m-khac", username="manager.khac", tenant="don-vi-khac")
 MANAGER_A = replace(MANAGER_TINH, sub="m-a", username="manager.a", tenant="xa-a")
 MANAGER_B = replace(MANAGER_TINH, sub="m-b", username="manager.b", tenant="xa-b")
 CHILDREN = {"tinh-mau": frozenset({"xa-a", "xa-b"}), "xa-a": frozenset({"thon-1"})}
@@ -74,8 +75,8 @@ def test_groups_are_built_from_the_caller_tenant_and_roles():
     [
         # Xã cùng tỉnh: nhóm của task là nhóm của tỉnh, không phải của xã Thanh Tây.
         (MANAGER_B, decide_task()),
-        # Tỉnh khác: cùng vai trò manager nhưng nhóm mang tên tỉnh khác.
-        (MANAGER_K, decide_task()),
+        # Đơn vị gốc khác: cùng vai trò manager nhưng nhóm mang tên đơn vị khác.
+        (MANAGER_KHAC, decide_task()),
         # Chính xã Thanh Đông: task được gán cho tỉnh thì người trong xã cũng không làm được.
         (MANAGER_A, decide_task()),
     ],
@@ -86,8 +87,8 @@ def test_tenants_other_than_the_named_parent_are_not_delegated_to(caller, task):
 
 
 def test_tenant_that_is_no_longer_the_parent_sees_not_found():
-    # Nhóm vẫn mang tên tinh-mau, nhưng xa-c không (còn) là con của tinh-mau.
-    assert status_of(MANAGER_TINH, decide_task(tenant="xa-c")) == 404
+    # Nhóm vẫn mang tên tinh-mau, nhưng xa-khac không (còn) là con của tinh-mau.
+    assert status_of(MANAGER_TINH, decide_task(tenant="xa-khac")) == 404
 
 
 def test_grandchild_is_not_covered():
@@ -110,7 +111,7 @@ def test_parent_path_needs_a_second_factor():
 
 
 def test_second_factor_check_comes_after_scope_so_strangers_still_get_404():
-    caller = replace(MANAGER_K, methods=frozenset({"pwd"}))
+    caller = replace(MANAGER_KHAC, methods=frozenset({"pwd"}))
     assert status_of(caller, decide_task()) == 404
 
 
@@ -209,7 +210,7 @@ def test_listing_shows_delegated_tasks_of_children_with_their_tenant(stack):
 
 
 def test_listing_drops_tasks_of_tenants_that_are_not_current_children(stack):
-    stack["foreign"] = [raw_task("t1", "xa-a"), raw_task("t2", "xa-c"), raw_task("t3", "thon-1")]
+    stack["foreign"] = [raw_task("t1", "xa-a"), raw_task("t2", "xa-khac"), raw_task("t3", "thon-1")]
     assert [t["id"] for t in client.get(TASKS).json()] == ["t1"]
 
 
@@ -256,7 +257,7 @@ def test_parent_completes_through_the_route(stack):
     assert stack["reads"] == ["tinh-mau"]
 
 
-@pytest.mark.parametrize(("caller", "status"), [(MANAGER_B, 404), (MANAGER_K, 404), (MANAGER_A, 403)])
+@pytest.mark.parametrize(("caller", "status"), [(MANAGER_B, 404), (MANAGER_KHAC, 404), (MANAGER_A, 403)])
 def test_route_refuses_everyone_else_without_reading_the_database(stack, caller, status):
     # manager.a ở chính xã của hồ sơ nên nhận 403 của luật vai trò như mọi task trong tenant mình.
     stack["caller"] = caller
@@ -267,7 +268,7 @@ def test_route_refuses_everyone_else_without_reading_the_database(stack, caller,
 
 
 def test_route_refuses_the_parent_after_the_child_moved_to_another_parent(stack):
-    stack["foreign"] = [raw_task("t1", "xa-c")]
+    stack["foreign"] = [raw_task("t1", "xa-khac")]
     assert client.post(f"{TASKS}/t1/complete", json={"variables": {}}).status_code == 404
     assert stack["completed"] == []
 

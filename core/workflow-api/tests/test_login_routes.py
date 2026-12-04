@@ -31,7 +31,7 @@ ORGS = {
         Unit("xa-a", "Xã Thanh Đông", "tinh-mau"),
         Unit("xa-b", "Xã Thanh Tây", "tinh-mau"),
     ],
-    "tinh-khac": [Unit("tinh-khac", "Tỉnh Bạch Vân", None)],
+    "don-vi-khac": [Unit("don-vi-khac", "Đơn vị khác", None)],
 }
 
 
@@ -39,7 +39,7 @@ ORGS = {
 def stack(monkeypatch) -> dict:
     state: dict = {
         "caller": ADMIN_TINH,
-        "roles": {"tinh-mau": set(), "xa-a": set(), "xa-b": set(), "tinh-khac": {OTP_ROLE}},
+        "roles": {"tinh-mau": set(), "xa-a": set(), "xa-b": set(), "don-vi-khac": {OTP_ROLE}},
         "credentials": {"password", "otp"},
         "keycloak": [],
         "records": [],
@@ -123,9 +123,9 @@ def test_non_org_admins_get_403_before_any_keycloak_call(stack, caller):
 
 
 def test_admin_tinh_cannot_touch_another_org(stack):
-    response = post("tinh-khac", otp="approvers")
+    response = post("don-vi-khac", otp="approvers")
     assert response.status_code == 403
-    assert stack["keycloak"] == [] and stack["roles"]["tinh-khac"] == {OTP_ROLE}
+    assert stack["keycloak"] == [] and stack["roles"]["don-vi-khac"] == {OTP_ROLE}
 
 
 def test_change_writes_only_group_roles_and_one_audit_row(stack):

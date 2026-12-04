@@ -20,7 +20,7 @@ import {
 } from "./authorities";
 
 const row = (over: Partial<AuthorityRow> = {}): AuthorityRow => ({
-  tenant_id: "xa-c",
+  tenant_id: "xa-b",
   app: "pkg",
   process: "review",
   step: "decide",
@@ -33,7 +33,7 @@ const row = (over: Partial<AuthorityRow> = {}): AuthorityRow => ({
   default_role: "manager",
   default_above: null,
   choices: ["manager", "tenant_admin"],
-  tenant: { name: "Xã C" },
+  tenant: { name: "Xã B" },
   ...over,
 });
 
@@ -41,7 +41,7 @@ const threshold = row({ rule: "big", variable: "area", above: "1000", default_ab
 
 describe("canEditAuthorities", () => {
   it("cần vai trò tenant_admin và ít nhất một dòng Hasura trả", () => {
-    const one = { core_step_authorities: [{ tenant_id: "xa-c" }] };
+    const one = { core_step_authorities: [{ tenant_id: "xa-b" }] };
     expect(canEditAuthorities(["tenant_admin"], one)).toBe(true);
     expect(canEditAuthorities(["tenant_admin"], { core_step_authorities: [] })).toBe(false);
     expect(canEditAuthorities(["manager"], one)).toBe(false);
@@ -58,17 +58,17 @@ describe("unitsOf, stepsOf", () => {
     ];
     expect(unitsOf(rows)).toEqual([
       { tenant: "xa-a", name: "Xã A" },
-      { tenant: "xa-c", name: "Xã C" },
+      { tenant: "xa-b", name: "Xã B" },
       { tenant: "xa-z", name: "xa-z" },
     ]);
   });
 
   it("nhóm theo bước của một đơn vị, dòng gốc trước", () => {
-    const steps = stepsOf([threshold, row(), row({ tenant_id: "xa-a" })], "xa-c");
+    const steps = stepsOf([threshold, row(), row({ tenant_id: "xa-a" })], "xa-b");
     expect(steps).toHaveLength(1);
     expect(steps[0]?.title).toBe("Quyết định");
     expect(steps[0]?.rows.map((r) => r.rule)).toEqual(["default", "big"]);
-    expect(stepsOf([row({ title: null })], "xa-c")[0]?.title).toBe("decide");
+    expect(stepsOf([row({ title: null })], "xa-b")[0]?.title).toBe("decide");
   });
 });
 
@@ -106,7 +106,7 @@ describe("nhãn và mặc định", () => {
 
 describe("effectText", () => {
   it("nói hồ sơ đã lập giữ vai trò chọn lúc lập, hồ sơ lập sau theo dòng mới, và luật OTP", () => {
-    const lines = effectText("Xã C", "Quyết định", { row: row(), role: "tenant_admin", above: null });
+    const lines = effectText("Xã B", "Quyết định", { row: row(), role: "tenant_admin", above: null });
     expect(lines[0]).toContain("từ Người duyệt sang Quản trị đơn vị");
     expect(lines[1]).toContain("Hồ sơ lập từ lúc lưu theo dòng mới");
     expect(lines[1]).toContain("kể cả hồ sơ chưa tới bước này, giữ vai trò đã chọn lúc lập hồ sơ");
@@ -116,7 +116,7 @@ describe("effectText", () => {
 
   it("về mặc định đổi cả ngưỡng thì nói ra", () => {
     const edited = { ...threshold, above: 5000 };
-    const lines = effectText("Xã C", "Q", { row: edited, role: "manager", above: 1000 });
+    const lines = effectText("Xã B", "Q", { row: edited, role: "manager", above: 1000 });
     expect(lines[1]).toBe("Ngưỡng của dòng đổi từ 5.000 về 1.000.");
   });
 });
