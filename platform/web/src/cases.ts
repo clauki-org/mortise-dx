@@ -9,8 +9,8 @@
 import { callApi } from "./api";
 import type { CreateAction } from "./appNav";
 import { itemPath, type MenuItem } from "./menu";
+import { roleLabel } from "./roleLabels";
 import { variableText } from "./steps";
-import { roleLabel } from "./users";
 import type { StepConfig } from "./workflow";
 
 export type CasesConfig = {

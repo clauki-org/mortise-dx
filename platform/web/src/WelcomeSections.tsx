@@ -7,6 +7,7 @@
 
 import { AppIconShape } from "./appIcons";
 import { useBranding } from "./branding";
+import { roleLabel } from "./roleLabels";
 import type { PublicApp, WelcomeHighlight } from "./welcome";
 
 // Tính chất của chính nền tảng (một lần đăng nhập Keycloak cho mọi gói, quyền theo vai trò, bản cài trên máy chủ của
@@ -58,7 +59,7 @@ export function AppList({ apps }: { apps: PublicApp[] }) {
       <div className="w-container wa-apps-grid">
         <div>
           <h2 id="welcome-apps">Ứng dụng đang mở</h2>
-          <p>Cán bộ đăng nhập để dùng. Mỗi người chỉ thấy phần được giao.</p>
+          <p>{roleLabel("user")} đăng nhập để dùng. Mỗi người chỉ thấy phần được giao.</p>
         </div>
         <ul>
           {apps.map((app) => (

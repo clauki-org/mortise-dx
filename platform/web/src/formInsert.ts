@@ -5,7 +5,7 @@
 // thành lời báo tiếng Việt kèm cách khắc phục. tenant_id không bao giờ có trong dữ liệu gửi: quyền thêm dòng của gói
 // đặt cột đó từ token (`set` trong hasura/). Không có React ở đây để kiểm thử được bằng hàm thuần.
 
-import { roleLabel } from "./users";
+import { roleLabel } from "./roleLabels";
 
 /** Mutation thêm một dòng; `table` đã qua formProblems nên chỉ gồm chữ, số, gạch dưới. */
 export const insertMutation = (table: string) =>

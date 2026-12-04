@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useQuery as useGraphql } from "urql";
 import { isTenantAdmin } from "./menu";
 import { PageHeader } from "./PageHeader";
+import { roleOptions } from "./roleLabels";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import {
@@ -28,7 +29,6 @@ import {
   createUser,
   fetchUsers,
   type NewUser,
-  ROLE_LABELS,
   resetPassword,
   setEnabled,
   setRoles,
@@ -42,10 +42,6 @@ import {
 } from "./users";
 
 const KEY = ["users"];
-const ROLE_OPTIONS = [
-  { value: "", label: "Mọi vai trò" },
-  ...Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label })),
-];
 const STATUS_OPTIONS = [
   { value: "", label: "Mọi trạng thái" },
   { value: "true", label: "Đang mở" },
@@ -121,7 +117,7 @@ function Board() {
         />
         <Select
           label="Vai trò"
-          data={ROLE_OPTIONS}
+          data={[{ value: "", label: "Mọi vai trò" }, ...roleOptions()]}
           value={filter.role}
           onChange={(v) => update({ role: v ?? "" })}
           allowDeselect={false}

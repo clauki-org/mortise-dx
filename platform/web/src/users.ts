@@ -34,16 +34,6 @@ export type NewUser = {
 };
 export type UserFilter = { q: string; role: string; enabled: "" | "true" | "false"; page: number };
 
-export const ROLE_LABELS: Record<string, string> = {
-  user: "Cán bộ",
-  manager: "Người duyệt",
-  tenant_admin: "Quản trị đơn vị",
-  rollup_reader: "Đọc số tổng hợp",
-};
-export const roleLabel = (role: string) => ROLE_LABELS[role] ?? role;
-/** Vai trò hiện trên bảng: bỏ vai trò kỹ thuật không có nhãn để danh sách gọn, giữ thứ tự của ROLE_LABELS. */
-export const shownRoles = (roles: string[]) => Object.keys(ROLE_LABELS).filter((role) => roles.includes(role));
-
 function query(filter: UserFilter): string {
   const params = new URLSearchParams({
     first: String((filter.page - 1) * USERS_PAGE_SIZE),

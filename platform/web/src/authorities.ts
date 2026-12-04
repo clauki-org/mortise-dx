@@ -7,6 +7,7 @@
 
 import type { CombinedError } from "urql";
 import { formatNumber } from "./format";
+import { roleLabel as coreRoleLabel } from "./roleLabels";
 
 /** Một dòng của bảng phân cấp ở một tenant con. Hasura trả numeric dạng số hay chuỗi tùy cấu hình, nên đọc qua Number. */
 export type AuthorityRow = {
@@ -91,17 +92,12 @@ export function stepsOf(rows: AuthorityRow[], tenant: string): Step[] {
 
 const numberOf = (value: number | string | null, missing: number) => (value === null ? missing : Number(value));
 
-// Vai trò của lõi (token, ADR 0015); vai trò khác do gói đặt thì hiện đúng mã, vì platform không biết tên nghiệp vụ.
-const CORE_ROLES: Record<string, string> = {
-  manager: "Người duyệt",
-  tenant_admin: "Quản trị đơn vị",
-  user: "Cán bộ",
-  rollup_reader: "Người đọc tổng hợp",
-};
-
-/** Tên vai trò cho người đọc; dòng `parent` giao cho người của đơn vị cha (ADR 0029). */
+/**
+ * Tên vai trò cho người đọc, theo tên org đặt (roleLabels.ts, ADR 0117); dòng `parent` giao cho người của đơn vị cha
+ * (ADR 0029).
+ */
 export function roleLabel(role: string, scope: AuthorityRow["scope"]): string {
-  const label = CORE_ROLES[role] ?? role;
+  const label = coreRoleLabel(role);
   return scope === "parent" ? `${label} của đơn vị cha` : label;
 }
 
