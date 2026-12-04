@@ -19,7 +19,7 @@ khi gọi tay và trước mỗi bản phát hành; quét lỗ hổng image (`ma
 `*.spec.ts` nằm ở `platform/web/e2e/`, tên `tests/*.sh` nằm ở `apps/<gói>/tests/`.
 
 Đề thi bắt buộc lõi Tầng 1, ít nhất một ứng dụng có giao diện ở Tầng 2 và bốn nguyên lý thiết kế; đối chiếu ở
-[README](../README.md#đề-yêu-cầu-và-bằng-chứng). Năng lực trong bốn không gian H-P-D-I là khung tham chiếu, không bắt
+[requirements.md](requirements.md). Năng lực trong bốn không gian H-P-D-I là khung tham chiếu, không bắt
 buộc; mục cuối ghi các năng lực đó mới có một phần.
 
 Mục "Bản chưa phát hành" ứng với mục `Unreleased` của [CHANGELOG](../CHANGELOG.md): đã ở `main`, chưa ở tag nào.

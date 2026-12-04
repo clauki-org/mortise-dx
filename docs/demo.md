@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Kịch bản demo 15 phút
 
 Kịch bản đi theo bốn không gian năng lực [H] [P] [D] [I] và bốn nguyên lý của Tầng 2, đúng thứ tự của bảng "Đề yêu
-cầu và bằng chứng" trong [README](../README.md#đề-yêu-cầu-và-bằng-chứng). Bốn không gian là Con người số, Quy trình số,
+cầu và bằng chứng" trong [requirements.md](requirements.md). Bốn không gian là Con người số, Quy trình số,
 Dữ liệu số, Trí tuệ số. Bốn nguyên lý là tách dữ liệu theo vòng đời, hội tụ IT/OT, quản trị dữ liệu, zero-trust gắn
 GitOps. Mỗi bước ghi: ai đăng
 nhập, bấm gì, người xem cần thấy gì, bài kiểm tự động đi đúng bước đó, và "Nếu hỏng" để đi tiếp mà không sửa lỗi trước
@@ -43,9 +43,9 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 
 - Tổ chức hay chọn giữa nhiều phần mềm rời rạc (dữ liệu bị chia cắt) và một hệ thống nguyên khối (phụ thuộc một nhà
   cung cấp). Mortise DX tách ba tầng: lõi không giao diện, thành phần dùng chung, gói nghiệp vụ cắm vào được.
-- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc), rồi bảng "Đề yêu cầu và bằng chứng": mỗi dòng có
+- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc), rồi bảng [Đề yêu cầu và bằng chứng](requirements.md): mỗi dòng có
   trạng thái thật và lệnh chứng minh, kể cả phần "Chưa có".
-- Nếu hỏng: không cần máy; đọc thẳng từ README trên trang repo.
+- Nếu hỏng: không cần máy; đọc thẳng từ README và `docs/requirements.md` trên trang repo.
 
 ## 1–5 phút: [P] Quy trình số và [H] Con người số
 
