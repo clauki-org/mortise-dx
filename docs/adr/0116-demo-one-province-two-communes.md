@@ -63,9 +63,9 @@ Bài kiểm từng dựa vào hai tenant đó chuyển như sau:
 ## Hệ quả
 
 - Demo có một tỉnh, hai xã, mười tài khoản của lõi; danh sách tài khoản và ô chọn đơn vị ngắn hơn.
-- Dữ liệu demo không còn cơ sở dôi dư và không còn xã nào không vượt định mức: ô "Cơ sở dôi dư" của bảng điều hành, lớp
-  "Cơ sở dôi dư" trên bản đồ và đoạn diện tích dôi dư của mẫu báo cáo ra 0 trên dữ liệu demo. Smoke của gói chỉ so
-  view với bảng gốc ở trạng thái dôi dư bằng số 0; bài e2e của bản đồ và danh mục tự tạo cơ sở dôi dư nên vẫn kiểm.
+- Cơ sở dôi dư của xã Thanh Nam chuyển sang xã Thanh Tây (TS-B2, 250 m², giữ vị trí cũ đã soát theo ADR 0020); ranh
+  giới xã Thanh Tây trên bản đồ gộp vùng của xã Thanh Nam, như một xã sau sáp nhập. Ô và lớp "Cơ sở dôi dư" vẫn có số
+  để xem. Dữ liệu demo không còn xã nào trong định mức: cả hai xã đều vượt.
 - Tổng của tỉnh trong bộ câu trợ lý đổi: được phép 1.180 m², đang dùng 1.730 m², phần vượt 550 m² không đổi. Câu hỏi về
   xã Thanh Nam chuyển sang xã Thanh Đông (trong quyền của tỉnh) hay xã Thanh Tây (ngoài quyền của xã Thanh Đông); tỉnh
   ngoài quyền là tên đặt ra "Tỉnh Hồng Vân". Lượt đo ngày 2026-12-02 chạy trên bộ câu cũ, chưa đo lại.

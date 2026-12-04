@@ -386,8 +386,8 @@ if ((loaded > 0)); then
     where: {basis: {_eq: "Kiểm thử smoke"}}) { affected_rows } }' >/dev/null
   check "Xã Thanh Đông: được phép 580 m², dùng 1.000 m², vượt 420 m²; chỉ thấy dòng của mình" "$(summary "$token_a")" \
     "xa-a allowed=580 in_use=1000 surplus=0 excess=420 percent=172"
-  check "Xã Thanh Tây: được phép 600 m², dùng 730 m², vượt 130 m²" "$(summary "$token_b")" \
-    "xa-b allowed=600 in_use=730 surplus=0 excess=130 percent=122"
+  check "Xã Thanh Tây: được phép 600 m², dùng 730 m², vượt 130 m², dôi dư 250 m²" "$(summary "$token_b")" \
+    "xa-b allowed=600 in_use=730 surplus=250 excess=130 percent=122"
   check "Mức m² của biên chế trỏ về đúng dòng phụ lục" \
     "$(gql "$token_a" '{ app_facilities_commune_staffing_allowances(where: {norm_row: {_eq: 10}}) {
       headcount max_m2 allowed_m2 source } }' |

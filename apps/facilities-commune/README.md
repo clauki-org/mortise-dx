@@ -328,7 +328,7 @@ dụng chung khi nhiều cơ quan chung một trụ sở (Điều 6 khoản 2 đ
 ## Dữ liệu demo
 
 `seed/demo.yaml` là dữ liệu hư cấu của hai xã thuộc "Tỉnh Thanh Lam": tổng diện tích thông thủy của cơ sở đang dùng là
-1.000 m² (xã Thanh Đông), 730 m² (xã Thanh Tây); chưa xã nào có cơ sở dôi dư. Biên chế hư cấu chỉ dùng hai dòng phụ lục
+1.000 m² (xã Thanh Đông), 730 m² (xã Thanh Tây); xã Thanh Tây còn một trụ sở cũ dôi dư 250 m², tính riêng. Biên chế hư cấu chỉ dùng hai dòng phụ lục
 có ghi thẳng chức danh (STT 9 chuyên viên chính 20 m², STT 10 chuyên viên 15 m²); kết quả: xã Thanh Đông được phép
 580 m², vượt 420 m²; xã Thanh Tây được phép 600 m², vượt 130 m². `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (`admin.*`, `seed/load.py`) rồi
 phân công `user.*` phụ trách mọi cơ sở của xã mình; chạy lại không tạo bản trùng; smoke của gói kiểm các số này khi đã
