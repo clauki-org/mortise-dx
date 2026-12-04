@@ -109,7 +109,7 @@ test("trang phòng hiện số đo cảm biến của đúng xã; phòng không 
   await page.goto("/");
   await signIn(page, "user.a");
   await openRoom(page, "TS-A1", "NPT", "K01", "Kho lưu trữ");
-  const readings = block(page).getByRole("row").filter({ hasText: "humidity" });
+  const readings = block(page).getByRole("row").filter({ hasText: "Độ ẩm" });
   await expect(readings).toContainText(vi.format(OURS));
   await expect(block(page)).not.toContainText(vi.format(THEIRS));
 
