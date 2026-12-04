@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần mở đầu trong luồng tin của khung chat soạn bản nháp ứng dụng (ADR 0071) khi chưa có tin nào: câu hỏi và ba
+// Phần mở đầu trong luồng tin của khung chat soạn bản nháp ứng dụng (ADR 0071, ADR 0115) khi chưa có tin nào: câu hỏi và ba
 // thẻ gợi ý, kèm dòng ba bước. PackageDraftPage.tsx ghép; có tin đầu tiên thì phần này mất.
 
 import { SimpleGrid, Stack, Text, ThemeIcon, Title, UnstyledButton } from "@mantine/core";
@@ -11,9 +11,9 @@ import classes from "./PackageDraft.module.css";
 
 // Tên, một dòng ngắn nói thẻ giúp được gì, và câu khung điền vào ô; "..." là chỗ người dùng tự điền
 // (PackageDraftPage.tsx bôi đen chỗ đầu tiên). Không có từ của ngành nào vì màn hình thuộc Tầng 2. Đổi câu thì gửi thử
-// lại cả khi đã điền lẫn khi để nguyên "...": câu đòi điều mà component không làm được (ví dụ hiện tên người xử lý) bị
-// từ chối ngay ở lần bấm đầu. Ngày 2026-11-29 cả ba câu đã điền đều ra bản nháp qua bước kiểm; câu ngắn hơn
-// ("Danh sách ... có trạng thái, kèm bảng đếm...") thì bị từ chối.
+// lại cả khi đã điền lẫn khi để nguyên "...". Ngày 2026-11-29 cả ba câu đã điền đều ra bản nháp qua bước kiểm, khi bản
+// nháp còn là app.yaml và cấu hình thành phần (ADR 0071); với bản nháp model.yaml (ADR 0115) chưa thử lại. Phần duyệt
+// của câu đầu nằm ngoài model.yaml: bản nháp có trường trạng thái, quy trình duyệt vào danh sách phần còn thiếu.
 const STARTERS = [
   {
     icon: IconListDetails,

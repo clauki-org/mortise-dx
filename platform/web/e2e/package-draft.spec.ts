@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Màn hình soạn cấu hình gói trên trình duyệt (ADR 0071): quản trị xã A (tenant con) mở "Tạo ứng dụng bằng trợ lý" từ
-// nhóm "Chung", gõ nhu cầu và gửi; có mô hình thì hiện câu trả lời (độ đúng của bản nháp đo riêng ở
+// Màn hình soạn bản nháp gói trên trình duyệt (ADR 0071, ADR 0115): quản trị xã A (tenant con) mở "Tạo ứng dụng bằng
+// trợ lý" từ nhóm "Chung", gõ nhu cầu và gửi; có mô hình thì hiện câu trả lời (bản nháp model.yaml chưa có lượt đo ở
 // docs/assistant-eval/), chưa có mô hình thì hiện thông điệp chỉ cách bật. Cán bộ không thấy mục,
 // mở thẳng đường dẫn thì được báo không có quyền. Cần `make seed`.
 
