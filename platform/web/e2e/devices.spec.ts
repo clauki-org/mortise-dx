@@ -55,13 +55,28 @@ function readingOf(list: Entity[], device: string, reading: string): unknown {
   return (entity?.[reading] as { value?: unknown } | undefined)?.value;
 }
 
+// Nhãn màn hình phải hiện cho tên số đo bộ giả lập gửi; viết lại ở đây thay vì đọc từ src/quantities.ts để bài kiểm
+// bắt được cả khi bảng nhãn bị sửa sai. Tên lạ hiện nguyên.
+const LABELS: Record<string, string> = {
+  temperature: "Nhiệt độ",
+  humidity: "Độ ẩm",
+  energy: "Điện năng",
+  power: "Công suất",
+  occupied: "Có người",
+};
+const label = (name: string) => LABELS[name] ?? name;
+
+/** Giá trị như màn hình hiện: số kiểu Việt Nam, `%` viết liền, đơn vị khác cách một dấu cách. */
+const shown = (value: number, name: string) =>
+  name === "humidity" ? `${vi.format(value)}%` : name === "temperature" ? `${vi.format(value)} °C` : vi.format(value);
+
 /** Cặp "thiết bị / số đo" của mọi số đo mà context-api trả, như các dòng màn hình phải có. */
 const pairsOf = (list: Entity[]) =>
   list
     .flatMap((entity) =>
       Object.entries(entity)
         .filter(([, property]) => typeof property === "object" && property !== null && "value" in property)
-        .map(([name]) => `${entity.id.replace(/^urn:ngsi-ld:Device:/, "")} / ${name}`),
+        .map(([name]) => `${entity.id.replace(/^urn:ngsi-ld:Device:/, "")} / ${label(name)}`),
     )
     .sort();
 
@@ -97,7 +112,7 @@ const row = (page: Page, device: string, reading: string) =>
   table(page)
     .getByRole("row")
     .filter({ has: page.getByRole("cell", { name: device, exact: true }) })
-    .filter({ has: page.getByRole("cell", { name: reading, exact: true }) });
+    .filter({ has: page.getByRole("cell", { name: label(reading), exact: true }) });
 
 test("mỗi đơn vị thấy số đo bộ giả lập gửi cho thiết bị của mình, không thấy của đơn vị khác", async ({
   browser,
@@ -116,17 +131,19 @@ test("mỗi đơn vị thấy số đo bộ giả lập gửi cho thiết bị c
   try {
     const commune = await open(browser, testInfo, "user.a");
     pages.push(commune.context);
-    await expect(row(commune.page, OURS.device, OURS.reading)).toContainText(vi.format(OURS.value));
+    await expect(row(commune.page, OURS.device, OURS.reading)).toContainText(shown(OURS.value, OURS.reading));
     expect(await rowPairs(commune.page)).toEqual(pairsOf(await entities(request, "user.a")));
-    await expect(commune.page.getByRole("cell", { name: vi.format(THEIRS.value), exact: true })).toHaveCount(0);
+    await expect(
+      commune.page.getByRole("cell", { name: shown(THEIRS.value, THEIRS.reading), exact: true }),
+    ).toHaveCount(0);
     expect(commune.violations).toEqual([]);
 
     const other = await open(browser, testInfo, "user.b");
     pages.push(other.context);
-    await expect(row(other.page, THEIRS.device, THEIRS.reading)).toContainText(vi.format(THEIRS.value));
+    await expect(row(other.page, THEIRS.device, THEIRS.reading)).toContainText(shown(THEIRS.value, THEIRS.reading));
     expect(await rowPairs(other.page)).toEqual(pairsOf(await entities(request, "user.b")));
     await expect(other.page.getByRole("cell", { name: OURS.device, exact: true })).toHaveCount(0);
-    await expect(other.page.getByRole("cell", { name: vi.format(OURS.value), exact: true })).toHaveCount(0);
+    await expect(other.page.getByRole("cell", { name: shown(OURS.value, OURS.reading), exact: true })).toHaveCount(0);
     expect(other.violations).toEqual([]);
   } finally {
     await Promise.all(pages.map((context) => context.close()));

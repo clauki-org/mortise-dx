@@ -10,6 +10,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+### Changed
+
+- Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
+  tên tiếng Anh thiết bị gửi, đầu trang nói rõ mỗi dòng là gì ([ADR 0105](docs/adr/0105-devices-screen.md)).
+
 ## [1.2.1] - 2026-12-04
 
 Bản 1.2: tổ chức mới tự dựng hệ thống của mình, quản trị tự làm phần lớn việc trên giao diện, dữ liệu và trợ lý

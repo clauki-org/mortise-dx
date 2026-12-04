@@ -25,6 +25,14 @@ describe("readingText", () => {
     expect(readingText("mở")).toBe("mở");
     expect(readingText({ lat: 1 })).toBe('{"lat":1}');
   });
+
+  it("thêm đơn vị của đại lượng đã biết; % viết liền, tên lạ không có đơn vị", () => {
+    expect(readingText(28.6, "temperature")).toBe("28,6 °C");
+    expect(readingText(52.8, "humidity")).toBe("52,8%");
+    expect(readingText(471.808, "energy")).toBe("471,808 kWh");
+    expect(readingText(true, "occupied")).toBe("Có");
+    expect(readingText(3, "pressure")).toBe("3");
+  });
 });
 
 describe("DeviceTable", () => {
@@ -47,8 +55,8 @@ describe("DeviceTable", () => {
       </MantineProvider>,
     );
     expect(cells(html)).toEqual([
-      ["archive-01", "humidity", "63,6", "Không rõ"],
-      ["archive-01", "temperature", "24", "Không rõ"],
+      ["archive-01", "Độ ẩm", "63,6%", "Không rõ"],
+      ["archive-01", "Nhiệt độ", "24 °C", "Không rõ"],
       ["idle", "Chưa có số đo."],
     ]);
   });

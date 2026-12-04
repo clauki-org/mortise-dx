@@ -119,7 +119,9 @@ test("trang phòng hiện số đo cảm biến của đúng xã; phòng không 
   // Phòng 101 gắn room-101, cảm biến có người trong phòng: số đo đúng sai hiện thành Có, Không.
   await page.getByRole("link", { name: "P101", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Phòng làm việc 101" })).toBeVisible();
-  await expect(block(page).getByRole("row").filter({ hasText: "occupied" })).toContainText(/Có|Không/);
+  // Nhãn "Có người" đã chứa chữ "Có", nên kiểm riêng ô giá trị (cột thứ ba).
+  const occupied = block(page).getByRole("row").filter({ hasText: "Có người" });
+  await expect(occupied.getByRole("cell").nth(2)).toHaveText(/^(Có|Không)$/);
 
   await page.goBack();
   await page.getByRole("link", { name: "P102", exact: true }).click();
