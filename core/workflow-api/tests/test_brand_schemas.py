@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.brand_schemas import Branding, Illustration, Palette
+from app.brand_schemas import Branding, Illustration, Palette, RoleLabels
 
 REPO = Path(__file__).resolve().parents[3]
 SCHEMA = json.loads((REPO / "contracts/branding.schema.json").read_text(encoding="utf-8"))
@@ -49,4 +49,5 @@ def test_danh_sach_gia_tri_trung_schema():
         allowed = typing.get_args(typing.get_args(fields[key].annotation)[0])
         assert list(allowed) == properties[key]["enum"], key
     assert set(fields) == set(properties)
+    assert set(RoleLabels.model_fields) == set(SCHEMA["$defs"]["role_labels"]["properties"])
     assert set(SCHEMA["required"]) == {name for name, field in fields.items() if field.is_required()}

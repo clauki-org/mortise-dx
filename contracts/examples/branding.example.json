@@ -3,6 +3,7 @@
   "short_name": "Tỉnh Thanh Lam",
   "logo": "/brand/logo.svg",
   "color": "indigo",
+  "role_labels": { "user": "Cán bộ" },
   "welcome": {
     "intro": "Cổng làm việc chung của các xã thuộc Tỉnh Thanh Lam.",
     "note": "Hỗ trợ kỹ thuật trong giờ hành chính",

@@ -4,6 +4,7 @@
   "logo": "/brand/logo.svg",
   "color": ["#fff0f0", "#ffdfdf", "#ffc1c1", "#ff9a9b", "#f76f72", "#eb474d", "#dc2a33", "#cf1b26", "#bf101e", "#9c0a17"],
   "secondary_color": ["#fff8e1", "#ffefc2", "#ffe08a", "#ffd24d", "#f5c021", "#e0a800", "#c28e00", "#9c7000", "#7a5600", "#5e4200"],
+  "role_labels": { "user": "Cán bộ" },
   "welcome": {
     "tagline": "Một cổng làm việc chung cho cán bộ các xã",
     "intro": "Nơi cán bộ các xã của Tỉnh Thanh Lam quản lý cơ sở vật chất, kho vật tư và xử lý hồ sơ theo quy trình. Người dân và đơn vị khác xem thông tin liên hệ bên dưới.",
