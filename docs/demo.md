@@ -192,6 +192,10 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
   thiết lập. Mở `/setup`, nhập mã, đặt tên "Công ty Điện lạnh Bắc Hà", chọn "Kho", "Vận hành hiện trường", "Công
   văn", tạo `admin.bacha`, bấm "Hoàn tất"; đăng nhập bằng mật khẩu tạm, đặt mật khẩu mới, thấy đúng ba gói. Mở lại
   `/setup` thì trang báo đã khóa. Mỗi bản cài trắng chỉ thiết lập được một lần (`setup.spec.ts`).
+- **Gói mới từ một tệp khai báo** (terminal ở checkout thứ nhất, cửa sổ A): `cp -r docs/examples/meeting-rooms apps/`,
+  mở `apps/meeting-rooms/model.yaml` đọc hai thực thể và quyền, rồi `make model-gen APP=meeting-rooms` và `make
+  app-install APP=meeting-rooms` (khoảng 20 giây). Tải lại trang: ô "Chọn ứng dụng" có "Đặt phòng họp" với hai danh mục
+  "Phòng họp", "Lượt đặt phòng" và mục "Hỏi dữ liệu", sinh từ tệp đó, không viết mã giao diện (ADR 0088).
 - **Điện thoại**: mở bản cài trên điện thoại hay chế độ thiết bị của trình duyệt; menu mở bằng nút góc trái. Cài lên
   màn hình chính cần HTTPS (`pwa.spec.ts` kiểm manifest và service worker).
 
@@ -201,3 +205,5 @@ Cửa sổ C: đăng xuất, đăng nhập lại `admin.tinh`; ở "Cơ sở nh�
 "Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Ở "Đăng nhập", chọn lại "OTP chỉ cho người duyệt (mặc
 định)" cho Xã Thanh Đông rồi áp dụng; không trả lại thì `user.a` gặp trang cài OTP ở lần đăng nhập sau. Cửa sổ D: kiểm
 mọi gói trên "Ứng dụng" đang bật.
+Đã cài gói mẫu "Đặt phòng họp" thì gỡ ở checkout thứ nhất: `make app-uninstall APP=meeting-rooms CONFIRM=yes`, rồi
+`rm -r apps/meeting-rooms`.

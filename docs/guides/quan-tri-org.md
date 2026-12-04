@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 Quản trị org là người có vai trò `tenant_admin` ở đơn vị gốc của org (đơn vị không có đơn vị cha). Ở bản cài demo
 chính quyền đó là `admin.tinh`, ở bản cài demo điện mặt trời là `admin.dmt` (tài khoản, mật khẩu:
-[README](../../README.md#chạy-từ-mã-nguồn)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
+[docs/operations.md](../operations.md#tài-khoản-demo)). Quản trị một đơn vị con, ví dụ `admin.a` của xã Thanh Đông, không thấy
 trang "Ứng dụng", "Đăng nhập", "Thương hiệu", "Thiết kế quy trình" hay nút "Chỉnh sửa"; mở thẳng `/packages` thì trang báo "Chỉ
 quản trị đơn vị gốc mở được trang này".
 
@@ -465,13 +465,13 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 ## Máy chủ (người vận hành)
 
 - Chạy sau HTTPS bằng Caddy: [deploy/README.md, mục Chạy sau HTTPS](../../deploy/README.md#chạy-sau-https). Khóa mã
-  hóa bản sao lưu: [README, mục Chạy từ mã nguồn](../../README.md#chạy-từ-mã-nguồn). Lý do:
+  hóa bản sao lưu: [vận hành bản cài, mục Sao lưu](../operations.md#sao-lưu-và-khôi-phục). Lý do:
   [ADR 0083](../adr/0083-https-proxy-and-encryption-at-rest.md).
 - Trợ lý hỏi dữ liệu theo ý định: đặt `ASSISTANT_DATA_MODE=intents` trong `.env` rồi `make up`. Câu gõ tự do khi đó
   qua bộ luật trong mã: trả lời kèm dòng phạm vi, hỏi lại hay từ chối; cần mô hình. Mặc định vẫn là `graphql`
   ([ADR 0084](../adr/0084-data-assistant-intents.md), [docs/api.md](../api.md)).
 - Trợ lý tìm đoạn theo nghĩa cùng từ khóa: đặt `ASSISTANT_RETRIEVAL=hybrid` trong `.env` rồi `make up`; mặc định vẫn tìm
-  theo từ khóa ([README](../../README.md#chạy-từ-mã-nguồn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
+  theo từ khóa ([vận hành bản cài](../operations.md#thành-phần-tùy-chọn), [ADR 0080](../adr/0080-semantic-retrieval-pgvector.md)).
 - Bản cài thật không cần tài khoản demo của lõi (Tỉnh Thanh Lam, `make smoke` dùng). `make install PRESET=blank` tự
   đặt `MORTISE_DEMO_ACCOUNTS=off` (thêm `DEMO_ACCOUNTS=on` để giữ chúng khi kiểm thử); bản cài khác thì đặt
   `MORTISE_DEMO_ACCOUNTS=off` trong `.env` rồi `make seed`. Seed khóa các tài khoản đó và bỏ client kiểm thử `mortise-test`; `make smoke`, `make
