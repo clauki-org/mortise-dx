@@ -383,6 +383,10 @@ xem và sửa, số liệu cần đếm ([ADR 0115](../adr/0115-package-drafts-w
 phải, bấm "Tải tệp mô hình dữ liệu" để tải về. Phần nhu cầu mà mô hình dữ liệu chưa diễn đạt được (bản đồ, quy trình
 duyệt nhiều bước, cảnh báo thiết bị, mẫu báo cáo) hiện thành danh sách để bộ phận kỹ thuật bổ sung sau khi cài.
 
+Tải lại trang không mất cuộc trò chuyện: "Xem lịch sử" mở khung bên phải với các cuộc trò chuyện bạn đã soạn trong vài
+ngày gần đây (chỉ bạn xem được); bấm một cuộc để xem lại các tin và bản nháp, rồi gửi tiếp để sửa bản nháp. "Cuộc trò
+chuyện mới" bắt đầu lại với màn hình trống.
+
 Bản nháp không tự cài. Khi bản nháp qua bước kiểm, trang ghi mã gói và cách cài: bộ phận kỹ thuật lưu tệp vào
 `apps/<mã gói>/model.yaml`, chạy `make model-gen APP=<mã gói>` rồi `make app-install APP=<mã gói>`. Cần mô hình đang
 chạy hay khai API; chưa có thì trang báo cách bật.

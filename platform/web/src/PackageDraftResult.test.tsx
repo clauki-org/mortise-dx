@@ -11,6 +11,7 @@ import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import openapiText from "../../../contracts/assistant.openapi.json?raw";
+import { restored } from "./PackageDraftHistory";
 import { PackageDraftResult } from "./PackageDraftResult";
 import { FileViewer } from "./PackageDraftViewer";
 import { type DraftConcern, type DraftGap, draftModelLine, type PackageDraft } from "./packageDraft";
@@ -181,5 +182,28 @@ describe("packageDraft", () => {
     expect(schemas.PackageDraft.properties.outcome.enum.sort()).toEqual(["drafted", "invalid", "refused"]);
     expect(schemas.DraftGap.properties.kind.enum.sort()).toEqual(["device", "map", "other", "report", "workflow"]);
     expect(schemas.DraftConcern.properties.kind.enum.sort()).toEqual(["contradictory", "unclear"]);
+  });
+
+  it("kiểu lịch sử trò chuyện khớp hợp đồng; yêu cầu soạn mang mã cuộc trò chuyện", () => {
+    const schemas = JSON.parse(openapiText).components.schemas;
+    const keys = (name: string) => Object.keys(schemas[name].properties).sort();
+    expect(keys("DraftConversationSummary")).toEqual(["conversation_id", "last_at", "package", "title", "turns"]);
+    expect(keys("DraftConversation")).toEqual(["conversation_id", "turns"]);
+    expect(keys("DraftTurn")).toEqual(["asked_at", "draft", "message"]);
+    expect(keys("DraftRequest")).toEqual(["conversation_id", "earlier", "need"]);
+  });
+
+  it("cuộc mở lại thành các lượt đã xong, theo thứ tự, mỗi tin một lần", () => {
+    const turns = restored({
+      conversation_id: "c1",
+      turns: [
+        { message: "Cần sổ", draft: DRAFTED, asked_at: "2026-12-04T03:00:00Z" },
+        { message: "Thêm trường", draft: REFUSED, asked_at: "2026-12-04T03:05:00Z" },
+      ],
+    });
+    expect(turns).toEqual([
+      { id: 0, text: "Cần sổ", state: "done", draft: DRAFTED },
+      { id: 1, text: "Thêm trường", state: "done", draft: REFUSED },
+    ]);
   });
 });
