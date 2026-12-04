@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Thanh Lam" cho gói giao việc, theo contracts/seed.schema.json: tên việc và
-# hạn đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (scripts/app-seed.py); chạy
+# Dữ liệu demo HƯ CẤU của "Tỉnh Thanh Lam" và ba xã cho gói giao việc, theo contracts/seed.schema.json: tên việc và hạn
+# đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị (scripts/app-seed.py); chạy
 # lại không tạo bản trùng. Mọi việc đều chưa ai nhận: người nhận do token của người chuyển thẻ đặt, bộ nạp không đặt
 # thay được. Việc có hạn trong quá khứ hiện ở thẻ "Quá hạn" ngay sau khi nạp.
 
@@ -26,3 +26,25 @@ xa-b:
       rows:
         - { title: Rà soát hồ sơ lưu trữ năm 2025, priority: normal, due_on: "2026-12-20" }
         - { title: Gửi kế hoạch công tác tháng 12, priority: high, due_on: "2026-11-26" }
+xa-c:
+  account: admin.c
+  tables:
+    - table: tasks
+      key: [title]
+      rows:
+        - { title: Lập danh sách hộ cần hỗ trợ mùa lạnh, priority: high, due_on: "2026-12-12" }
+        - { title: Sửa biển tên trụ sở, priority: low, due_on: "2026-12-30" }
+tinh-mau:
+  account: admin.tinh
+  tables:
+    - table: tasks
+      key: [title]
+      rows:
+        - { title: Tổng hợp báo cáo kinh tế xã hội năm 2026 của các xã, priority: high, due_on: "2026-12-18",
+            description: "Gom số liệu của xã A, xã B, xã C theo mẫu chung; gửi bản tổng hợp cho lãnh đạo tỉnh." }
+        - { title: Duyệt kế hoạch đầu tư công năm 2027, priority: high, due_on: "2026-12-22",
+            related_label: Kế hoạch đầu tư công 2027 }
+        - { title: Kiểm tra công tác văn thư tại xã B, priority: normal, due_on: "2026-12-09" }
+        - { title: Chuẩn bị hội nghị tổng kết năm, priority: normal, due_on: "2026-12-28",
+            description: "Đặt hội trường, gửi giấy mời các xã, chuẩn bị tài liệu hội nghị." }
+        - { title: Cập nhật danh bạ cán bộ các xã, priority: low, due_on: "2026-11-28" }

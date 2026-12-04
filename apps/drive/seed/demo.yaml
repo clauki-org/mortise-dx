@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của ổ đĩa hai xã thuộc "Tỉnh Thanh Lam", theo contracts/seed.schema.json: tên thư mục, tài liệu,
-# số văn bản đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã
+# Dữ liệu demo HƯ CẤU cho ổ đĩa của "Tỉnh Thanh Lam" và hai xã, theo contracts/seed.schema.json: tên thư mục, tài liệu,
+# số văn bản đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị
 # (scripts/app-seed.py); chạy lại không tạo bản trùng. Chỉ có thư mục dùng chung và thư mục mở: thư mục riêng của quản
 # trị thì người khác không thấy, không minh họa được gì. Không có tệp: bộ nạp chỉ gọi GraphQL, không gọi files-api, nên
 # tài liệu demo chưa có bản tệp nào; tải lên trên giao diện. Bản cũ của quy chế đã chuyển "đã thay thế" trước khi bản
@@ -42,3 +42,24 @@ xa-b:
         - { folder_code: QUY-CHE, title: Quy chế làm việc, doc_no: 01/QC-MAU-B, status: effective,
             issued_on: "2026-01-12" }
         - { folder_code: BIEU-MAU, title: Mẫu biên bản họp, status: draft }
+
+tinh-mau:
+  account: admin.tinh
+  tables:
+    - table: folders
+      key: [code]
+      rows:
+        - { code: QUY-CHE, name: Quy chế nội bộ, kind: shared }
+        - { code: VB-CHI-DAO, name: Văn bản chỉ đạo các xã, kind: shared }
+        - { code: BIEU-MAU, name: Biểu mẫu dùng chung, kind: open }
+    - table: documents
+      key: [folder_code, title]
+      rows:
+        - { folder_code: QUY-CHE, title: Quy chế làm việc của UBND tỉnh, doc_no: 01/QC-TINH, status: effective,
+            issued_on: "2026-01-08" }
+        - { folder_code: VB-CHI-DAO, title: Hướng dẫn báo cáo kinh tế xã hội năm 2026, doc_no: 45/HD-UBND,
+            status: effective, issued_on: "2026-11-15" }
+        - { folder_code: VB-CHI-DAO, title: Kế hoạch chuyển đổi số cấp xã năm 2027, doc_no: 120/KH-UBND,
+            status: draft }
+        - { folder_code: BIEU-MAU, title: Mẫu báo cáo tháng của xã, doc_no: 07/BM-TINH, status: effective,
+            issued_on: "2026-03-02" }

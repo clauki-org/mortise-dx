@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của bảng tin nội bộ cho hai đơn vị, theo contracts/seed.schema.json: tiêu đề, nội dung và ngày
+# Dữ liệu demo HƯ CẤU của bảng tin nội bộ cho tỉnh và ba xã, theo contracts/seed.schema.json: tiêu đề, nội dung và ngày
 # đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị (scripts/app-seed.py), nên
 # người đăng là tài khoản đó; chạy lại không tạo bản trùng (khóa là tiêu đề). Không nạp lượt xác nhận: lượt xác nhận
 # mang sub của người xác nhận, mà bộ nạp chỉ có token của tài khoản quản trị.
@@ -44,3 +44,41 @@ xa-b:
           event_on: "2026-12-10"
           must_ack: true
           body: Buổi tập huấn an toàn thông tin bắt buộc cho mọi người, lúc 14 giờ tại hội trường.
+xa-c:
+  account: admin.c
+  tables:
+    - table: posts
+      key: [title]
+      rows:
+        - title: Lịch tiếp công dân tháng 12
+          category: schedule
+          event_on: "2026-12-15"
+          body: Chủ tịch xã tiếp công dân sáng ngày 15/12 tại phòng tiếp dân của trụ sở.
+tinh-mau:
+  account: admin.tinh
+  tables:
+    - table: posts
+      key: [title]
+      rows:
+        - title: Quy định gửi báo cáo định kỳ của các xã
+          category: handbook
+          must_ack: true
+          body: |-
+            Quy định mẫu về báo cáo định kỳ, áp dụng cho các xã thuộc tỉnh.
+            1. Báo cáo tháng gửi trước ngày 25 hằng tháng.
+            2. Báo cáo quý gửi trước ngày 20 của tháng cuối quý.
+            3. Số liệu nhập trên hệ thống, không gửi bản giấy.
+        - title: Hội nghị tổng kết công tác năm 2026
+          category: schedule
+          event_on: "2026-12-29"
+          must_ack: true
+          body: Hội nghị tổng kết năm lúc 8 giờ tại hội trường tỉnh. Lãnh đạo các xã dự đầy đủ.
+        - title: Họp giao ban lãnh đạo tỉnh
+          category: schedule
+          event_on: "2026-12-07"
+          expires_on: "2026-12-07"
+          body: Giao ban đầu tuần lúc 8 giờ tại phòng họp số 1. Các phòng chuẩn bị báo cáo ngắn.
+        - title: Nghỉ Tết Dương lịch 2027
+          category: announcement
+          event_on: "2027-01-01"
+          body: Cán bộ nghỉ Tết Dương lịch ngày 01/01/2027. Lịch trực xem ở bảng tin giấy của văn phòng.
