@@ -40,7 +40,9 @@ main() {
     echo "CHANGELOG không có mục '## [$number]' hoặc mục rỗng: cắt mục từ Unreleased trước khi gắn tag $version." >&2
     exit 1
   fi
-  summary=$(printf '%s\n' "$notes" | awk '/^### /{exit} {print}' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+  # awk đọc hết đầu vào thay vì exit ở tiêu đề `### ` đầu tiên: exit sớm làm printf ghi vào ống đã đóng, pipefail biến
+  # "Broken pipe" thành lỗi và bản phát hành dừng tùy lúc.
+  summary=$(printf '%s\n' "$notes" | awk '/^### /{stop = 1} !stop {print}' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
   [[ -z "$summary" ]] || notes="$summary"
   printf '%s\n' "$notes"
 }
