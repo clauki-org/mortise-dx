@@ -35,7 +35,6 @@ VALUES (:tenant, :sub, :kind, :outcome, :reason_code, :model, :model_provider, :
 _ERROR_CODES = {502: "upstream_error", 503: "unavailable", 504: "timeout"}
 _DRAFT_RESULTS = {
     "drafted": ("answered", None),
-    "partial": ("answered", "partial_draft"),
     "invalid": ("refused", "invalid_draft"),
     "refused": ("refused", "model_declined"),
 }

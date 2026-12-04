@@ -5,8 +5,12 @@ SPDX-License-Identifier: Apache-2.0
 
 # 0071. Bản nháp cấu hình gói: mô hình soạn từ tài liệu nền tảng và contracts/, dịch vụ kiểm, không tự cài
 
-- Trạng thái: Chấp nhận
+- Trạng thái: Chấp nhận; phần đầu ra được thay bởi [ADR 0115](0115-package-drafts-write-data-model.md)
 - Ngày: 2026-11-28
+
+Từ ADR 0115, bản nháp là một `model.yaml` cài được bằng `make model-gen` rồi `make app-install`, không còn là
+`app.yaml` và cấu hình thành phần; phần kiểm theo bộ kiểm gói, `partial`, `set_aside` và `choices` dưới đây không còn
+chạy. Đường gọi, quyền, prompt có nhu cầu làm dữ liệu, lượt sửa, hạn chung và nhật ký vẫn theo ADR này.
 
 ## Bối cảnh
 

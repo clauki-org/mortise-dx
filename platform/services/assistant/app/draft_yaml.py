@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Đọc YAML của bản nháp cấu hình gói (ADR 0071) như check-jsonschema của bộ kiểm gói đọc: khóa trùng là lỗi.
-# draft_check.py đọc app.yaml và mọi tệp cấu hình bằng `load`, rồi đổi YAMLError thành lỗi của tệp đó.
+# draft_model.py đọc model.yaml của bản nháp bằng `load`, rồi đổi YAMLError thành lỗi của bản nháp.
 
 import yaml
 

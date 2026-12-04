@@ -692,61 +692,6 @@
         "title": "DataTable",
         "type": "object"
       },
-      "DraftArgument": {
-        "properties": {
-          "capability": {
-            "description": "Câu nguyên văn trong contracts/<thành phần>.component.yaml mô tả công dụng đáp ứng đoạn đó; dịch vụ chép theo mã mô hình chỉ ra",
-            "title": "Capability",
-            "type": "string"
-          },
-          "need": {
-            "description": "Đoạn của nhu cầu mà lập luận dựa vào; dịch vụ đã kiểm có trong nhu cầu",
-            "title": "Need",
-            "type": "string"
-          },
-          "why": {
-            "description": "Câu mô hình viết nối đoạn nhu cầu với công dụng; không qua bước kiểm nào",
-            "title": "Why",
-            "type": "string"
-          }
-        },
-        "required": [
-          "need",
-          "capability",
-          "why"
-        ],
-        "title": "DraftArgument",
-        "type": "object"
-      },
-      "DraftChoice": {
-        "properties": {
-          "arguments": {
-            "description": "Tối đa ba lập luận vì sao thành phần hợp với nhu cầu; lập luận có đoạn nhu cầu không có trong nhu cầu hay mã câu không có trong bản mô tả bị bỏ",
-            "items": {
-              "$ref": "#/components/schemas/DraftArgument"
-            },
-            "title": "Arguments",
-            "type": "array"
-          },
-          "component": {
-            "description": "Thành phần mục đó dùng, đọc từ app.yaml",
-            "title": "Component",
-            "type": "string"
-          },
-          "item": {
-            "description": "id của mục menu hay khối trong app.yaml",
-            "title": "Item",
-            "type": "string"
-          }
-        },
-        "required": [
-          "item",
-          "component",
-          "arguments"
-        ],
-        "title": "DraftChoice",
-        "type": "object"
-      },
       "DraftConcern": {
         "properties": {
           "explanation": {
@@ -782,59 +727,69 @@
       },
       "DraftFile": {
         "properties": {
-          "component": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Thành phần mà mục menu trỏ tới tệp này khai trong app.yaml; null với app.yaml, tệp không mục nào trỏ tới, và tệp của mục khai thành phần chưa có bản mô tả",
-            "title": "Component"
-          },
           "content": {
-            "description": "Nội dung YAML do mô hình viết, đúng chữ; riêng app.yaml của bản nháp partial là bản dịch vụ viết lại sau khi bỏ các mục đã tách ra",
+            "description": "Header SPDX và dòng cách cài do dịch vụ viết, rồi YAML của mô hình đúng chữ; chú thích đầu tệp mô hình tự viết bị bỏ",
             "title": "Content",
             "type": "string"
           },
-          "item": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "id của mục menu hay khối trỏ tới tệp này trong app.yaml; null với app.yaml và tệp không mục nào trỏ tới",
-            "title": "Item"
-          },
           "path": {
-            "description": "Đường dẫn tương đối trong thư mục gói apps/<gói>/",
+            "description": "Luôn là model.yaml: chép vào apps/<package>/model.yaml",
             "title": "Path",
             "type": "string"
           }
         },
         "required": [
           "path",
-          "component",
-          "item",
           "content"
         ],
         "title": "DraftFile",
         "type": "object"
       },
+      "DraftGap": {
+        "properties": {
+          "explanation": {
+            "description": "Câu tiếng Việt do dịch vụ viết theo loại, cho người đọc phổ thông",
+            "title": "Explanation",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Loại phần mà model.yaml không diễn đạt được: bản đồ, quy trình duyệt nhiều bước, số đo thiết bị và ngưỡng, mẫu báo cáo, phần khác; mô hình chọn, chưa kiểm",
+            "enum": [
+              "map",
+              "workflow",
+              "device",
+              "report",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "quotes": {
+            "description": "Đoạn của nhu cầu nói phần đó, dịch vụ đã kiểm có trong nhu cầu; có thể rỗng",
+            "items": {
+              "type": "string"
+            },
+            "title": "Quotes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "quotes",
+          "explanation"
+        ],
+        "title": "DraftGap",
+        "type": "object"
+      },
       "DraftProblem": {
         "properties": {
           "message": {
-            "description": "Lỗi khi kiểm theo contracts/, như `make check-fast` báo",
+            "description": "Lỗi khi kiểm như make model-gen: contracts/model.schema.json, rồi luật chéo của bộ sinh",
             "title": "Message",
             "type": "string"
           },
           "path": {
-            "description": "Tệp có lỗi",
+            "description": "Tệp có lỗi: model.yaml",
             "title": "Path",
             "type": "string"
           }
@@ -848,7 +803,7 @@
       },
       "DraftRequest": {
         "additionalProperties": false,
-        "description": "Nhu cầu cần soạn bản nháp cấu hình gói (ADR 0071).",
+        "description": "Nhu cầu cần soạn bản nháp gói (ADR 0115).",
         "properties": {
           "earlier": {
             "description": "Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
@@ -859,7 +814,7 @@
             "type": "array"
           },
           "need": {
-            "description": "Tin người dựng hệ thống vừa gõ: gói cần những màn hình nào, quản lý gì, hay một câu hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS",
+            "description": "Tin người dựng hệ thống vừa gõ: gói cần quản lý gì, ai xem, ai sửa, hay một câu hỏi, lời nhờ gợi ý; độ dài tối đa: ASSISTANT_DRAFT_MAX_MESSAGE_CHARS",
             "title": "Need",
             "type": "string"
           }
@@ -868,58 +823,6 @@
           "need"
         ],
         "title": "DraftRequest",
-        "type": "object"
-      },
-      "DraftSetAside": {
-        "properties": {
-          "component": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Thành phần mục đó khai trong app.yaml của mô hình",
-            "title": "Component"
-          },
-          "files": {
-            "description": "Tệp cấu hình của mục, đúng chữ mô hình viết, để sửa tay",
-            "items": {
-              "$ref": "#/components/schemas/DraftFile"
-            },
-            "title": "Files",
-            "type": "array"
-          },
-          "item": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "id của mục đã tách ra; null với tệp không thuộc mục nào",
-            "title": "Item"
-          },
-          "reasons": {
-            "description": "Vì sao mục bị tách ra, câu do dịch vụ viết từ lỗi khi kiểm",
-            "items": {
-              "type": "string"
-            },
-            "title": "Reasons",
-            "type": "array"
-          }
-        },
-        "required": [
-          "item",
-          "component",
-          "files",
-          "reasons"
-        ],
-        "title": "DraftSetAside",
         "type": "object"
       },
       "ErrorBody": {
@@ -1234,20 +1137,12 @@
         "type": "object"
       },
       "PackageDraft": {
-        "description": "Bản nháp app.yaml và cấu hình của các mục menu, khối. Không có migration, quyền Hasura, BPMN hay văn\nbản, nên chưa cài được ngay; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký.",
+        "description": "Bản nháp model.yaml (ADR 0088) của một gói mới. Qua bước kiểm thì cài được bằng make model-gen rồi make\napp-install; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký.",
         "properties": {
           "attempts": {
             "description": "Số lượt mô hình đã trả bản nháp: 1, hay 2 khi có lượt sửa trả về",
             "title": "Attempts",
             "type": "integer"
-          },
-          "choices": {
-            "description": "Lý do chọn thành phần của từng mục menu hay khối",
-            "items": {
-              "$ref": "#/components/schemas/DraftChoice"
-            },
-            "title": "Choices",
-            "type": "array"
           },
           "concerns": {
             "description": "Chỗ mô hình thấy nhu cầu chưa rõ hay mâu thuẫn, chỉ khi có đoạn chép đúng từ nhu cầu",
@@ -1258,7 +1153,7 @@
             "type": "array"
           },
           "files": {
-            "description": "Các tệp của bản nháp; với partial chỉ gồm phần qua bước kiểm; rỗng khi refused",
+            "description": "Một tệp model.yaml; rỗng khi refused",
             "items": {
               "$ref": "#/components/schemas/DraftFile"
             },
@@ -1277,18 +1172,29 @@
             "description": "Mô hình đã soạn bản nháp"
           },
           "outcome": {
-            "description": "drafted: mọi tệp qua bước kiểm; partial: các mục còn lỗi sau lượt sửa đã được tách ra (`set_aside`), phần còn lại trong `files` qua bước kiểm; invalid: lỗi ở phần chung của app.yaml nên không tách được, xem `problems`; refused: mô hình nói không soạn được",
+            "description": "drafted: model.yaml qua schema và luật chéo của bộ sinh; invalid: còn lỗi sau lượt sửa, xem `problems`, `files` vẫn có bản nháp cuối để sửa tay; refused: mô hình nói không soạn được",
             "enum": [
               "drafted",
-              "partial",
               "invalid",
               "refused"
             ],
             "title": "Outcome",
             "type": "string"
           },
+          "package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã gói (`id` của model.yaml) khi drafted: tên thư mục apps/<package>/ và giá trị APP của make model-gen, make app-install. null khi còn lỗi hay refused",
+            "title": "Package"
+          },
           "problems": {
-            "description": "Lỗi khi kiểm: với invalid là mọi lỗi, với partial là lỗi của phần đã tách ra; rỗng khi drafted",
+            "description": "Lỗi khi kiểm, chỉ khi invalid",
             "items": {
               "$ref": "#/components/schemas/DraftProblem"
             },
@@ -1304,7 +1210,7 @@
                 "type": "null"
               }
             ],
-            "description": "Câu tiếng Việt do dịch vụ viết cho người gửi khi partial, invalid hay refused: phần nào chưa dùng được và vì sao; lỗi của bước kiểm luôn ghi là lỗi của bản nháp. null khi drafted",
+            "description": "Câu tiếng Việt do dịch vụ viết cho người gửi khi invalid hay refused; lỗi của bước kiểm luôn ghi là lỗi của bản nháp. null khi drafted",
             "title": "Reason"
           },
           "reply": {
@@ -1316,21 +1222,13 @@
                 "type": "null"
               }
             ],
-            "description": "Lời trả lời của mô hình cho người dùng, viết tự do, chưa kiểm nghĩa; câu có chữ kỹ thuật đã bị bỏ. null khi mô hình không viết, không còn câu nào, hay bản nháp còn lỗi hoặc bị tách một phần (lời viết trước bước kiểm)",
+            "description": "Lời trả lời của mô hình cho người dùng, viết tự do, chưa kiểm nghĩa; câu có chữ kỹ thuật đã bị bỏ. null khi mô hình không viết, không còn câu nào, hay bản nháp còn lỗi (lời viết trước bước kiểm)",
             "title": "Reply"
           },
-          "set_aside": {
-            "description": "Mục và tệp đã tách ra kèm lý do: khi partial, và khi invalid vì mọi mục đều lỗi",
-            "items": {
-              "$ref": "#/components/schemas/DraftSetAside"
-            },
-            "title": "Set Aside",
-            "type": "array"
-          },
           "to_write": {
-            "description": "Tệp app.yaml khai (quy trình, luật, văn bản, bảng thẩm quyền) mà bản nháp không có; viết trước khi cài. Không làm bản nháp thành invalid",
+            "description": "Phần của nhu cầu mà model.yaml không diễn đạt được, bộ phận kỹ thuật làm thêm sau khi cài; không làm bản nháp thành invalid",
             "items": {
-              "$ref": "#/components/schemas/DraftProblem"
+              "$ref": "#/components/schemas/DraftGap"
             },
             "title": "To Write",
             "type": "array"
@@ -1339,12 +1237,11 @@
         "required": [
           "outcome",
           "reason",
+          "package",
           "files",
           "problems",
-          "set_aside",
           "concerns",
           "to_write",
-          "choices",
           "reply",
           "model",
           "attempts"
@@ -2067,7 +1964,7 @@
     },
     "/v1/assistant/package-drafts": {
       "post": {
-        "description": "Soạn bản nháp app.yaml và cấu hình các mục menu cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng và bản mô tả, ví dụ của các thành phần trong contracts/,\nkhông nhận dữ liệu nào của đơn vị. Bản nháp được kiểm theo luật của bộ kiểm gói áp được cho nó; có lỗi\nthì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là `refused`;\nvẫn còn lỗi thì `partial` với phần đã qua bước kiểm, hay `invalid` khi không tách được phần nào (mã 200).\nMỗi lần soạn được ghi nhật ký kèm nhu cầu, đường dẫn tệp, số lỗi, mô hình và số lượt, không kèm nội dung\ntệp.",
+        "description": "Soạn bản nháp model.yaml cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng, contracts/model.schema.json và một model.yaml mẫu, không nhận\ndữ liệu nào của đơn vị. Bản nháp được kiểm như make model-gen kiểm (schema rồi luật chéo của bộ sinh); có\nlỗi thì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là\n`refused`; vẫn còn lỗi thì `invalid` kèm lỗi và bản nháp cuối (mã 200). Mỗi lần soạn được ghi nhật ký kèm\nnhu cầu, đường dẫn tệp, số lỗi, mô hình và số lượt, không kèm nội dung tệp.",
         "operationId": "package_drafts_v1_assistant_package_drafts_post",
         "parameters": [
           {

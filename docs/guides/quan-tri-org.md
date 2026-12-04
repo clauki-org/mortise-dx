@@ -376,11 +376,15 @@ assistant), `make web-check` (`src/assistantRuns.test.ts`).
 ## Tạo ứng dụng bằng trợ lý
 
 Mọi quản trị đơn vị mở được mục "Tạo ứng dụng bằng trợ lý" (nhóm "Chung"). Gõ nhu cầu vào ô "Bạn muốn ứng dụng làm
-gì?" rồi gửi; trợ lý soạn bản nháp `app.yaml` và cấu hình thành phần theo hợp đồng trong `contracts/`, kiểm bản nháp như
-bộ kiểm gói và nói rõ mục nào chưa qua kèm lý do. Mỗi tệp hiện thành một thẻ; bấm thẻ để đọc tệp ở khung bên phải và
-tải về. Bản nháp không tự cài: người viết gói soát, viết phần còn thiếu (ví dụ BPMN, migration SQL) rồi người vận hành
-cài bằng `make app-install`. Cần mô hình đang chạy hay khai API; chưa có thì trang báo cách bật
-([ADR 0071](../adr/0071-package-config-drafts.md)).
+gì?" rồi gửi; trợ lý soạn bản nháp `model.yaml`, mô hình dữ liệu của ứng dụng: các loại thông tin cần quản lý, ai được
+xem và sửa, số liệu cần đếm ([ADR 0115](../adr/0115-package-drafts-write-data-model.md)). Trợ lý kiểm bản nháp như
+`make model-gen` kiểm; còn lỗi thì trang nói bản nháp chưa cài được. Tệp hiện thành một thẻ; bấm thẻ để đọc ở khung bên
+phải, bấm "Tải tệp mô hình dữ liệu" để tải về. Phần nhu cầu mà mô hình dữ liệu chưa diễn đạt được (bản đồ, quy trình
+duyệt nhiều bước, cảnh báo thiết bị, mẫu báo cáo) hiện thành danh sách để bộ phận kỹ thuật bổ sung sau khi cài.
+
+Bản nháp không tự cài. Khi bản nháp qua bước kiểm, trang ghi mã gói và cách cài: bộ phận kỹ thuật lưu tệp vào
+`apps/<mã gói>/model.yaml`, chạy `make model-gen APP=<mã gói>` rồi `make app-install APP=<mã gói>`. Cần mô hình đang
+chạy hay khai API; chưa có thì trang báo cách bật.
 
 ![Trang "Tạo ứng dụng bằng trợ lý" của `admin.a`](../assets/screens/tao-ung-dung-bang-tro-ly.png)
 

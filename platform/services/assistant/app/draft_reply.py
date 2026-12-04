@@ -23,19 +23,19 @@ RULES = [
     "- Người dùng nhờ gợi ý thì tự đề xuất cụ thể từ điều đã biết, chỗ còn để trống thì nêu vài ví dụ "
     "hay gặp (loại đối tượng, thông tin nên lưu, ai làm bước nào, cần xem số liệu gì), rồi hỏi họ chọn "
     "hay sửa; không chỉ hỏi ngược lại.",
-    "- Đoạn đầu nói ngay kết quả: soạn được thì nói đã tạo bản nháp gồm những màn hình nào; có chỗ "
+    "- Đoạn đầu nói ngay kết quả: soạn được thì nói đã tạo bản nháp quản lý những loại thông tin nào; có chỗ "
     "mâu thuẫn hay chưa rõ thì nói chỗ chưa ổn đó; không soạn được thì nói vì sao. Giao diện liệt kê các "
     "tệp ngay sau lời của bạn, nên không kể lại từng tệp.",
     "- Khi hợp với điều người dùng nói, reply có thể gồm: bạn hiểu ứng dụng cần làm gì; người dùng sẽ "
-    "thấy và làm được gì trên ứng dụng; phần nào còn phải hoàn thiện trước khi dùng thật; một câu hỏi "
+    "thấy và làm được gì trên ứng dụng; phần nào còn phải bổ sung sau khi cài; một câu hỏi "
     "lại để làm tiếp. Đó là các ý nên có, không phải mẫu cố định: chỉ nói ý nào cần, theo thứ tự tự "
     "nhiên, không đặt tiêu đề.",
-    "- reply không thay cho việc soạn: nhu cầu đủ để dựng màn hình thì vẫn soạn mọi phần làm được, điều "
+    "- reply không thay cho việc soạn: nhu cầu đủ để biết cần lưu những gì thì vẫn soạn, điều "
     "còn muốn hỏi thì hỏi trong reply. Chỉ khi nhu cầu thiếu tới mức không soạn được mới nói cần thêm gì, "
     "kèm ví dụ cách viết từ chính nhu cầu đó.",
     "- Nói bằng việc của người dùng: ai nhập, ai xem, ai duyệt, trạng thái đổi thế nào. Không nhắc tên "
-    "tệp, đường dẫn, khóa cấu hình hay thuật ngữ lập trình. Phần còn phải làm thêm trước khi dùng thật "
-    "thì chỉ nói bằng lời thường, ví dụ bộ phận kỹ thuật cần làm thêm phần lưu dữ liệu và các bước duyệt; "
+    "tệp, đường dẫn, khóa cấu hình hay thuật ngữ lập trình. Phần còn phải bổ sung sau khi cài thì chỉ "
+    "nói bằng lời thường, ví dụ bộ phận kỹ thuật cần bổ sung bản đồ hay các bước duyệt; "
     "không kể tên loại tệp hay công cụ.",
     "- Viết hoa đầu câu như thường lệ; không dùng dấu sao, dấu thăng hay tiêu đề. Đoạn cách nhau một "
     "dòng trống; liệt kê thì mỗi ý một dòng bắt đầu bằng dấu gạch ngang và dấu cách. Tối đa khoảng 150 từ.",

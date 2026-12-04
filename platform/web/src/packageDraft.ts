@@ -1,29 +1,32 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần không có React của màn hình soạn bản nháp cấu hình gói (ADR 0071): kiểu phản hồi theo PackageDraft trong
-// contracts/assistant.openapi.json, lời gọi POST /v1/assistant/package-drafts, ai được mở màn hình và tên tệp khi tải
-// về. PackageDraftPage.tsx hiển thị; Shell.tsx chỉ đặt màn hình lên menu cho quản trị đơn vị.
+// Phần không có React của màn hình soạn bản nháp gói (ADR 0071, ADR 0115): kiểu phản hồi theo PackageDraft trong
+// contracts/assistant.openapi.json và lời gọi POST /v1/assistant/package-drafts. Bản nháp là một tệp model.yaml.
+// PackageDraftPage.tsx hiển thị; Shell.tsx chỉ đặt màn hình lên menu cho quản trị đơn vị.
 
 import { callApi } from "./api";
 import { type ModelInfo, modelWhere } from "./assistant";
 
 export type DraftProblem = { path: string; message: string };
-export type DraftFile = { path: string; component: string | null; item: string | null; content: string };
-export type DraftArgument = { need: string; capability: string; why: string };
-export type DraftChoice = { item: string; component: string; arguments: DraftArgument[] };
-export type DraftSetAside = { item: string | null; component: string | null; files: DraftFile[]; reasons: string[] };
+export type DraftFile = { path: string; content: string };
+// Phần nhu cầu mà model.yaml không diễn đạt được; `explanation` là câu dịch vụ viết theo loại, đọc được ngay.
+export type DraftGap = {
+  kind: "map" | "workflow" | "device" | "report" | "other";
+  quotes: string[];
+  explanation: string;
+};
 export type DraftConcern = { kind: "unclear" | "contradictory"; quotes: string[]; explanation: string };
 
 export type PackageDraft = {
-  outcome: "drafted" | "partial" | "invalid" | "refused";
+  outcome: "drafted" | "invalid" | "refused";
   reason: string | null;
+  // Mã gói khi bản nháp qua bước kiểm: tên thư mục apps/<mã>/ và giá trị APP của lệnh cài.
+  package: string | null;
   files: DraftFile[];
   problems: DraftProblem[];
-  set_aside: DraftSetAside[];
   concerns: DraftConcern[];
-  to_write: DraftProblem[];
-  choices: DraftChoice[];
+  to_write: DraftGap[];
   model: ModelInfo;
   attempts: number;
   // Lời trả lời mô hình tự viết cho người dùng; null hay thiếu thì giao diện tự nói bằng câu của mình.
@@ -47,9 +50,3 @@ export function draftModelLine(draft: PackageDraft): string {
   const repaired = draft.attempts === 2 ? "; bước kiểm thấy lỗi ở lượt đầu nên mô hình đã sửa một lần" : "";
   return `Soạn bởi ${draft.model.name}, ${modelWhere(draft.model)}${repaired}.`;
 }
-
-/**
- * Tên tệp khi tải về. Hai tệp cùng tên ở hai thư mục (catalog/requests.yaml, cases/requests.yaml) là chuyện thường,
- * nên giữ cả thư mục trong tên thay vì chỉ lấy phần cuối, không thì tệp tải sau ghi đè hay bị đổi tên lung tung.
- */
-export const downloadName = (path: string) => path.replaceAll("/", "__");

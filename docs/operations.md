@@ -23,7 +23,7 @@ và mẫu cài. Mọi lệnh: `make help`.
 | `http://localhost:9080/v1/lake/catalog` | Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ, chỉ đọc, bắt buộc token |
 | `http://localhost:9080/v1/assistant/questions` | Trợ lý hỏi văn bản, bắt buộc token; trả lời cần bật profile `ai` hay khai API |
 | `http://localhost:9080/v1/assistant/data-queries` | Trợ lý hỏi dữ liệu: câu GraphQL chỉ đọc qua guard, bắt buộc token; không cần mô hình |
-| `http://localhost:9080/v1/assistant/package-drafts` | Trợ lý soạn bản nháp cấu hình gói, chỉ quản trị đơn vị; cần mô hình, nên dùng API ([ADR 0071](adr/0071-package-config-drafts.md)) |
+| `http://localhost:9080/v1/assistant/package-drafts` | Trợ lý soạn bản nháp `model.yaml` của gói, chỉ quản trị đơn vị; cần mô hình, nên dùng API ([ADR 0115](adr/0115-package-drafts-write-data-model.md)) |
 | `http://127.0.0.1:8081/auth/admin` | Quản trị Keycloak (chỉ máy chủ) |
 | `http://127.0.0.1:8082/console` | Quản trị Hasura (chỉ máy chủ) |
 | `http://127.0.0.1:8083/flowable-rest/docs` | REST API của Flowable (chỉ máy chủ) |

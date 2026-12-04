@@ -62,7 +62,6 @@ def draft(outcome: str) -> PackageDraft:
         (rules("K3"), ("refused", "rules_k3")),
         (data(reason=f"Bảng {PRIVATE} không được hỏi."), ("refused", "guard")),
         (draft("drafted"), ("answered", None)),
-        (draft("partial"), ("answered", "partial_draft")),
         (draft("invalid"), ("refused", "invalid_draft")),
         (draft("refused"), ("refused", "model_declined")),
     ],

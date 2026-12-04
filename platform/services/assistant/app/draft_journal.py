@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Nhật ký bản nháp cấu hình gói (ADR 0071): mỗi lần soạn một dòng trong platform.assistant_package_drafts,
+# Nhật ký bản nháp gói (ADR 0071, ADR 0115): mỗi lần soạn một dòng trong platform.assistant_package_drafts,
 # gồm nhu cầu, đường dẫn tệp và số lỗi, không gồm nội dung tệp. Ghi bằng journal.write như nhật ký câu hỏi:
 # không ghi được thì draft_routes.py không trả bản nháp.
 
