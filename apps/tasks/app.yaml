@@ -41,7 +41,7 @@ menu:
     label: Việc tôi đã nhận
     component: catalog
     config: catalog/my-tasks.yaml
-    icon: list
+    icon: user-check
   - id: dashboard
     label: Bảng điều hành giao việc
     component: dashboard

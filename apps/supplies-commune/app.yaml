@@ -32,12 +32,12 @@ menu:
     label: Phiếu nhập
     component: catalog
     config: catalog/receipts.yaml
-    icon: document
+    icon: import
   - id: issues
     label: Phiếu xuất
     component: catalog
     config: catalog/issues.yaml
-    icon: document
+    icon: export
   - id: receipt
     label: Lập phiếu nhập
     component: form
