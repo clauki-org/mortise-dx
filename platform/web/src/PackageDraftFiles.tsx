@@ -16,8 +16,11 @@ const EXPLAIN =
   "Các loại thông tin cần quản lý, ai được xem và sửa, số liệu cần đếm; danh sách, biểu mẫu và bảng số liệu của " +
   "ứng dụng được tạo từ tệp này.";
 
-/** Tệp đang mở trong khung đọc và cách mở một tệp; trang giữ, để tệp của lượt cũ vẫn mở được. */
-export type FileViewing = { open: string | null; onOpen: (file: DraftFile) => void };
+/**
+ * Tệp đang mở trong khung đọc và cách mở một tệp; trang giữ, để tệp của lượt cũ vẫn mở được. So theo chính tệp, không
+ * theo đường dẫn: mọi lượt đều có một model.yaml, so theo đường dẫn thì thẻ của mọi lượt cùng hiện đang mở.
+ */
+export type FileViewing = { open: DraftFile | null; onOpen: (file: DraftFile) => void };
 
 /** Tải một tệp của bản nháp về máy; nút tải trong khung đọc và nút tải mọi tệp dùng chung. */
 export function saveFile(file: DraftFile) {
@@ -31,7 +34,7 @@ export function FileList({ draft, viewing }: { draft: PackageDraft; viewing?: Fi
         <li key={file.path}>
           <UnstyledButton
             className={classes.file}
-            aria-pressed={viewing?.open === file.path}
+            aria-pressed={viewing?.open === file}
             onClick={() => viewing?.onOpen(file)}
           >
             <ThemeIcon variant="light" size="lg" radius="sm" aria-hidden>

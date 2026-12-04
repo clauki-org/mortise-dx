@@ -34,6 +34,9 @@ export function PackageDraftPage() {
     },
   });
   const [viewed, setViewed] = useState<DraftFile | null>(null);
+  // Mỗi lần mở một khóa mới: tệp của hai lượt cùng đường dẫn model.yaml, khóa theo đường dẫn thì khung đọc không dựng
+  // lại và con trỏ không về nút đóng.
+  const [opened, setOpened] = useState(0);
   const opener = useRef<HTMLElement | null>(null);
   // Đóng khung đọc thì trả con trỏ về thẻ tệp đã mở nó, để người dùng bàn phím không phải tìm lại từ đầu trang.
   const closeViewer = useCallback(() => {
@@ -41,10 +44,11 @@ export function PackageDraftPage() {
     requestAnimationFrame(() => opener.current?.focus());
   }, []);
   const viewing = {
-    open: viewed?.path ?? null,
+    open: viewed,
     onOpen: (file: DraftFile) => {
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setViewed(file);
+      setOpened((count) => count + 1);
     },
   };
   const last = turns.at(-1);
@@ -138,7 +142,7 @@ export function PackageDraftPage() {
           </div>
         </footer>
       </div>
-      {viewed && <FileViewer key={viewed.path} file={viewed} onClose={closeViewer} />}
+      {viewed && <FileViewer key={opened} file={viewed} onClose={closeViewer} />}
     </div>
   );
 }

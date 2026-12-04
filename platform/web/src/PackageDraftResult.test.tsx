@@ -79,7 +79,7 @@ describe("PackageDraftResult", () => {
     expect(main).toContain("Mô hình dữ liệu của ứng dụng");
     expect(main).toContain("Tải tệp mô hình dữ liệu");
     expect(main).toContain("Gửi tệp này cho bộ phận kỹ thuật");
-    expect(main).toContain("apps/xe-cong/");
+    expect(main).toContain("apps/xe-cong/model.yaml");
     expect(main).toContain("make model-gen APP=xe-cong");
     expect(main).toContain("make app-install APP=xe-cong");
     expect(main).not.toContain("<details");

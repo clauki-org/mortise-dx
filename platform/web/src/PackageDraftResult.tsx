@@ -79,8 +79,8 @@ function NextStep({ packageId }: { packageId: string }) {
     <div className={classes.hint} data-next-step>
       <IconBulb size={18} stroke={1.8} aria-hidden className={classes.hintIcon} />
       <Text size="sm">
-        Gửi tệp này cho bộ phận kỹ thuật. Bộ phận kỹ thuật lưu tệp vào thư mục <Code>apps/{packageId}/</Code>, sau đó
-        cài ứng dụng bằng hai lệnh <Code>make model-gen APP={packageId}</Code> và{" "}
+        Gửi tệp này cho bộ phận kỹ thuật. Bộ phận kỹ thuật lưu tệp thành <Code>apps/{packageId}/model.yaml</Code>, sau
+        đó cài ứng dụng bằng hai lệnh <Code>make model-gen APP={packageId}</Code> và{" "}
         <Code>make app-install APP={packageId}</Code>.
       </Text>
     </div>
