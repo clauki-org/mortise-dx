@@ -52,6 +52,7 @@ menu:
   icon: form
   roles:
   - manager
+  - tenant_admin
   on_menu: false
 - id: thiet-bi-new
   label: Thêm thiết bị
@@ -60,6 +61,7 @@ menu:
   icon: form
   roles:
   - manager
+  - tenant_admin
   on_menu: false
 - id: bao-hong-new
   label: Thêm phiếu báo hỏng

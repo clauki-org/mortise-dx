@@ -3,9 +3,9 @@
 #
 # Bảng điều hành của bộ sinh mô hình (ADR 0088): mỗi số đo của model.yaml thành một khối của thành phần
 # dashboard (contracts/dashboard.schema.json) đọc view số đo do scripts/model_sql.py sinh. Số không nhóm thành
-# thẻ số, số nhóm thành biểu đồ cột ngang kèm bảng số liệu. Vai trò của khối là vai trò thấp nhất đọc được
-# view, như quyền sinh ở scripts/model_hasura.py; mục menu chỉ hiện cho vai trò đó khi user không đọc được
-# view nào. Công thức nghiệp vụ phức tạp vẫn là view viết tay trong một gói thường, không đi qua đây.
+# thẻ số, số nhóm thành biểu đồ cột ngang kèm bảng số liệu. Vai trò của khối là mọi vai trò đọc được view,
+# từ thấp lên, như quyền sinh ở scripts/model_hasura.py; mục menu chỉ hiện cho các vai trò đó khi user không
+# đọc được view nào. Công thức nghiệp vụ phức tạp vẫn là view viết tay trong một gói thường, không đi qua đây.
 
 import model_validate
 
@@ -24,9 +24,10 @@ def _field(entity: dict, field_id: str) -> dict:
     return next(f for f in entity["fields"] if f["id"] == field_id)
 
 
-def role_of(model: dict, measure: dict) -> str:
+def roles_of(model: dict, measure: dict) -> list[str]:
+    """Vai trò đọc được view số đo, từ thấp lên; tenant_admin luôn đọc được (scripts/model_hasura.py)."""
     readers = model_validate.measure_readers(model, measure)
-    return next(r for r in ORDER if r in readers)
+    return [r for r in ORDER if r in readers]
 
 
 def describe(entity: dict, measure: dict) -> str:
@@ -88,9 +89,11 @@ def panel(model: dict, measure: dict) -> dict:
         "method": method(model, measure),
         "size": "half" if "group_by" in measure else "quarter",
     }
-    role = role_of(model, measure)
-    if role != "user":
-        result["role"] = role
+    # Mọi tài khoản đều có user; khối khai danh sách thì chạy bằng vai trò đầu tiên mà token có, nên quản trị
+    # đơn vị, vốn không có vai trò manager, vẫn thấy khối của manager.
+    roles = roles_of(model, measure)
+    if "user" not in roles:
+        result["role"] = roles
     source = {"field": f"{model_validate.schema_of(model)}_{measure['id']}"}
     if "month" in measure.get("group_by", {}):
         source |= {"order_by": [{"column": "month", "direction": "desc"}], "limit": MONTHS}
@@ -124,9 +127,9 @@ def menu_items(model: dict) -> list[dict]:
         "config": CONFIG,
         "icon": "chart",
     }
-    lowest = min((role_of(model, m) for m in model["measures"]), key=ORDER.index)
-    # Mục chỉ hiện cho vai trò thấp nhất có khối đọc được; user không đọc view nào thì user không thấy mục.
-    return [item | {"roles": [lowest]} if lowest != "user" else item]
+    readers = {r for m in model["measures"] for r in roles_of(model, m)}
+    # Mục hiện cho mọi vai trò có khối đọc được; user không đọc view nào thì user không thấy mục.
+    return [item if "user" in readers else item | {"roles": sorted(readers, key=ORDER.index)}]
 
 
 def configs(model: dict) -> dict[str, dict]:

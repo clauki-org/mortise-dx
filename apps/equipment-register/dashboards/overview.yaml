@@ -28,7 +28,9 @@ panels:
   method: 'View app_equipment_register.chi_phi_sua_trung_binh, số đo khai trong model.yaml: trung bình cột chi_phi,
     làm tròn hai chữ số của bảng sua_chua, mỗi đơn vị một dòng kể cả khi chưa có dữ liệu.'
   size: quarter
-  role: manager
+  role:
+  - manager
+  - tenant_admin
   graphql:
     field: app_equipment_register_chi_phi_sua_trung_binh
   cards:
@@ -71,7 +73,9 @@ panels:
   method: 'View app_equipment_register.bao_hong_theo_thang, số đo khai trong model.yaml: đếm dòng của bảng bao_hong,
     nhóm theo tháng của cột ngay_bao, bỏ dòng chưa có ngày, 24 tháng mới nhất.'
   size: half
-  role: manager
+  role:
+  - manager
+  - tenant_admin
   graphql:
     field: app_equipment_register_bao_hong_theo_thang
     order_by:
