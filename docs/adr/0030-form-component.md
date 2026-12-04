@@ -72,3 +72,13 @@ Các lựa chọn đã xét:
 - Giá trị lấy từ danh sách chọn luôn là chữ; cột đích kiểu số nguyên của Hasura không nhận được.
 - Như ADR 0026, giá trị do trình duyệt gửi; người gọi thẳng API vẫn gửi được giá trị khác, người duyệt đối chiếu
   với dữ liệu.
+
+## Bổ sung 2026-12-04: `role` là danh sách vai trò
+
+`role` của biểu mẫu, và của khối bảng điều hành, nhận thêm dạng danh sách theo thứ tự ưu tiên, ví dụ `[manager,
+tenant_admin]`; dạng một tên giữ nguyên nghĩa. Giao diện chạy bằng vai trò đầu tiên trong danh sách mà token có, gửi
+đúng một header `X-Hasura-Role`; token không có vai trò nào thì biểu mẫu hay khối không hiện. Lý do: trong Keycloak
+`tenant_admin` không gộp `manager`, nên biểu mẫu chỉ khai `manager` không bao giờ hiện với quản trị đơn vị dù quyền
+Hasura cho ghi. `make check-fast` kiểm quyền của từng vai trò trong danh sách, và mục menu của biểu mẫu phải khai đúng
+danh sách đó. Người có cả hai vai trò chạy bằng vai trò đứng trước. Bộ sinh của
+[ADR 0088](0088-declarative-data-model.md) khai mọi vai trò được ghi hay đọc, từ thấp lên.

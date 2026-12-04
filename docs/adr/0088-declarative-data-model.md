@@ -134,9 +134,10 @@ Bản đầu chỉ sinh view số đo; chưa có thẻ số trên bảng điều
 - **Bảng điều hành** (`dashboards/overview.yaml`, mục menu `dashboard`, chỉ khi mô hình có số đo;
   `scripts/model_dashboard.py`): số không nhóm thành một khối thẻ số, số nhóm thành biểu đồ cột ngang kèm bảng số
   liệu (theo tháng: 24 tháng mới nhất). Nhãn và lời mô tả ghép từ nhãn tiếng Việt của mô hình; tên view, cột chỉ ở
-  "Xem cách tính". Vai trò của khối là vai trò thấp nhất đọc được view (`user`, rồi `manager`, rồi `tenant_admin`);
-  `user` không đọc được view nào thì mục menu chỉ hiện cho vai trò thấp nhất có khối. Tài khoản chỉ có
-  `tenant_admin` không thấy khối của `manager`, như mọi bảng điều hành viết tay.
+  "Xem cách tính". Vai trò của khối là mọi vai trò đọc được view, từ thấp lên (`user`, rồi `manager`, rồi
+  `tenant_admin`), không khai khi `user` đọc được; `user` không đọc được view nào thì mục menu chỉ hiện cho các vai
+  trò có khối. Từ 2026-12-04 khối khai danh sách vai trò ([ADR 0030](0030-form-component.md)), nên tài khoản chỉ có
+  `tenant_admin` cũng thấy khối của `manager`; biểu mẫu sinh ra khai vai trò ghi theo cùng cách.
 - **Lớp ngữ nghĩa** (`assistant/semantics.yaml`, khóa `semantics` của `app.yaml`, [ADR 0084](0084-data-assistant-intents.md);
   `scripts/model_assistant.py`): mỗi thực thể một mục, đọc "của tôi" là `assigned_to_me` (dòng do chính người hỏi
   tạo), "cả đơn vị" là `whole_unit`, `none` thì vai trò không có trong `rowsets`; chiều lọc từ trường `choice`, trường
