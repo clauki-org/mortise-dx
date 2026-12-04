@@ -82,7 +82,7 @@
     load({}, (data) => {
       status.replaceWith(list(data));
       const password = document.getElementById("password");
-      if (password && !password.value) password.value = data.password;
+      if (password && untouched(password)) password.value = data.password;
     }, (message) => {
       status.textContent = message;
     });
@@ -199,12 +199,18 @@
     return wrap;
   }
 
+  // Chỉ điền sẵn ô còn trống mà người dùng chưa bấm vào. Ô đang được gõ mà bị gán giá trị thì phần gõ tiếp nối vào
+  // sau, mật khẩu thành hai lần mật khẩu demo và Keycloak báo sai mật khẩu.
+  function untouched(input) {
+    return !input.value && document.activeElement !== input;
+  }
+
   // Trang nhập OTP: chỉ bản cài chỉ chạy trên máy này trả mã; nơi khác 404 và ô để trống như thường.
   function fillOtp(input) {
     fetch(`${API}/otp`, { method: "POST", cache: "no-store", credentials: "omit" })
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (!data || !data.code || input.value) return;
+        if (!data || !data.code || !untouched(input)) return;
         input.value = data.code;
         const login = document.getElementById("kc-login");
         if (login) login.focus();

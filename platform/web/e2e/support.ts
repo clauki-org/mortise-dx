@@ -22,7 +22,7 @@ export function otp(username: string): string {
   }).trim();
 }
 
-function password(): string {
+export function password(): string {
   const value = process.env.DEMO_USER_PASSWORD;
   if (!value) throw new Error("Thiếu DEMO_USER_PASSWORD: chạy qua `make e2e`, lệnh này nạp .env");
   return value;

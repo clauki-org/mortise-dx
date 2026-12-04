@@ -10,12 +10,15 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
-## [1.2.0] - 2026-12-04
+## [1.2.1] - 2026-12-04
 
 Bản 1.2: tổ chức mới tự dựng hệ thống của mình, quản trị tự làm phần lớn việc trên giao diện, dữ liệu và trợ lý
 minh bạch hơn. Cài trắng có trang thiết lập lần đầu; quản trị tự đổi thương hiệu, tạo tài khoản, thiết kế biểu mẫu và
 quy trình; thêm gói Công văn và phiếu công tác an toàn điện; tìm toàn văn, che dữ liệu cá nhân, nhận dạng chữ; kho lạnh
 chạy theo lịch và kho dữ liệu; trợ lý hỏi chung, nhớ câu hỏi, mở lại cuộc hội thoại cũ; bản đồ 3D.
+
+Tag `v1.2.0` không thành bản phát hành: bài e2e trên máy trắng trượt trước khi dựng image. Bản 1.2.1 gồm toàn bộ
+nội dung của nó cùng bản sửa đó.
 
 - **Tổ chức mới:** `make install PRESET=blank` và trang `/setup` (mã dùng một lần, tên org, gói, quản trị đầu tiên);
   trang "Thương hiệu"; trang "Người dùng" cho quản trị đơn vị.
@@ -187,6 +190,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 
 ### Fixed
 
+- Trang đăng nhập của bản cài chạy trên máy mình không còn điền mật khẩu demo vào ô người dùng đang gõ: trước đây danh
+  sách tài khoản demo tải xong đúng lúc đó thì mật khẩu bị ghép hai lần và Keycloak báo sai mật khẩu
+  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Sửa lặt vặt: "Đánh dấu đã đọc hết" báo khi chưa đánh dấu được; trang "Giả lập thiết bị" nói "Nhập có hay không" cho
   số đo có/không; ô tìm trên trang "Người dùng" chỉ gửi khi ngừng gõ; giờ trong "Xem lịch sử" của trợ lý theo giờ Việt
   Nam; bản đồ 3D không tự căn khung lại khi số đo đổi; thư bị máy chủ thư từ chối không còn ghi địa chỉ vào log.
@@ -622,8 +628,8 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - API quy trình trả 422 khi thân request có khóa ngoài `variables`, thay vì bỏ qua khóa đó và rẽ sang nhánh mặc định.
 - Flowable không còn tự deploy các quy trình minh họa của image `flowable-rest`.
 
-[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...v1.2.0
+[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...v1.2.1
 [1.1.0]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/clauki-org/mortise-dx/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/clauki-org/mortise-dx/releases/tag/v0.1.0
