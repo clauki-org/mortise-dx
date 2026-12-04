@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Các lượt hỏi, đáp của một cuộc hội thoại trên màn hình trợ lý (#409): mỗi lượt giữ câu đã hỏi, rồi câu trả lời hay
-// lỗi khi dịch vụ trả về. Chỉ nằm trong trang đang mở; trí nhớ hội thoại ở dịch vụ (ADR 0101) không giữ câu trả lời,
-// nên tải lại trang là màn hình trống. ChatThread.tsx vẽ các lượt; phần thuần ở đây để test không cần trình duyệt.
+// lỗi khi dịch vụ trả về. Trí nhớ hội thoại ở dịch vụ (ADR 0101) không giữ câu trả lời; chatStore.ts giữ các lượt đã
+// có câu trả lời trong bộ nhớ phiên của trình duyệt để mở lại được. ChatThread.tsx vẽ các lượt; phần thuần ở đây để
+// test không cần trình duyệt.
 
 import { useRef, useState } from "react";
 
@@ -14,6 +15,8 @@ export type Turn<Asked, Answer> = {
   answer?: Answer;
   error?: unknown;
 };
+
+export const nextId = (turns: Turn<unknown, unknown>[]) => turns.reduce((max, turn) => Math.max(max, turn.id + 1), 0);
 
 export const waiting = (turn: Turn<unknown, unknown>) => !("answer" in turn) && !("error" in turn);
 
@@ -35,11 +38,16 @@ export function settled<Asked, Answer>(
 
 /**
  * Hỏi từng câu một: đang chờ một câu thì câu sau bị bỏ, để thứ tự lượt trên màn hình đúng thứ tự dịch vụ nhớ câu hỏi.
- * `reset` bỏ mọi lượt; câu trả lời về muộn của cuộc cũ không chen vào cuộc mới.
+ * `reset` thay mọi lượt bằng `turns` (mặc định rỗng: cuộc mới; có lượt: mở lại cuộc cũ); câu trả lời về muộn của cuộc
+ * cũ không chen vào cuộc mới. `initial` là các lượt lúc màn hình mở.
  */
-export function useThread<Asked extends { question: string }, Answer>(ask: (asked: Asked) => Promise<Answer>) {
-  const [turns, setTurns] = useState<Turn<Asked, Answer>[]>([]);
-  const next = useRef(0);
+export function useThread<Asked extends { question: string }, Answer>(
+  ask: (asked: Asked) => Promise<Answer>,
+  initial: () => Turn<Asked, Answer>[] = () => [],
+) {
+  const [turns, setTurns] = useState<Turn<Asked, Answer>[]>(initial);
+  // Mã lượt mới phải lớn hơn mọi mã đã có: lượt mở lại mang mã cũ, trùng mã thì câu trả lời về sai lượt.
+  const next = useRef(nextId(turns));
   const generation = useRef(0);
   // Hai lần bấm sát nhau xảy ra trước khi trang vẽ lại, nên cờ đang hỏi giữ ở ref, không đọc từ `turns`.
   const pending = useRef(false);
@@ -62,10 +70,11 @@ export function useThread<Asked extends { question: string }, Answer>(ask: (aske
         setTurns((all) => settled(all, id, result));
       });
   };
-  const reset = () => {
+  const reset = (restored: Turn<Asked, Answer>[] = []) => {
     generation.current++;
     pending.current = false;
-    setTurns([]);
+    next.current = nextId(restored);
+    setTurns(restored);
   };
   return { turns, busy: turns.some(waiting), send, reset };
 }

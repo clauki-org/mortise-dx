@@ -248,9 +248,11 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   và có thể mất hàng chục giây.
 - **Hỏi tiếp:** câu sau được hiểu theo các câu bạn đã hỏi trước đó trong cùng cuộc hội thoại, ví dụ hỏi "Đặt phòng
   họp trước tối đa bao lâu?" rồi "còn hủy thì sao?". Trợ lý hiện "Hiểu là: ..." để bạn thấy câu nó đã hỏi thay; câu
-  đó vẫn chỉ được trả lời trong phạm vi bạn được xem. "Cuộc hội thoại mới" bắt đầu lại từ đầu với màn hình trống. "Xem lịch sử" liệt kê
-  câu bạn đã hỏi trong vài ngày gần đây (trợ lý không nhớ câu trả lời); "Xóa lịch sử" xóa phần trợ lý nhớ, còn nhật ký
-  câu hỏi mà đơn vị giữ thì không đổi.
+  đó vẫn chỉ được trả lời trong phạm vi bạn được xem. "Cuộc hội thoại mới" bắt đầu lại từ đầu với màn hình trống. Rời trang rồi quay lại thì
+  cuộc đang hỏi vẫn còn. "Xem lịch sử" liệt kê các cuộc bạn đã hỏi trong vài ngày gần đây; "Mở lại" quay về cuộc đó và
+  hỏi tiếp được. Câu trả lời chỉ giữ trên thẻ trình duyệt đang mở tới khi đóng thẻ hay đăng xuất; mở lại cuộc từ thẻ
+  khác thì chỉ còn các câu đã hỏi. "Xóa lịch sử" xóa phần trợ lý nhớ và câu trả lời đã giữ, còn nhật ký câu hỏi mà đơn
+  vị giữ thì không đổi.
 - **Hỏi dữ liệu:** bấm một câu mẫu để xem bảng kết quả; "Xem câu truy vấn" (ở mục "Hỏi chung" là "Chi tiết") hiện
   đúng câu đã chạy. Trợ lý chỉ đọc
   được dữ liệu bạn được xem. Câu mẫu không cần mô hình.

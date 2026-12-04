@@ -8,13 +8,11 @@
 // nào.
 
 import { Alert, Blockquote, Stack, Text, Title } from "@mantine/core";
-import { useState } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { AnswerDetails } from "./AssistantRoutedDetails";
 import { type Answer, type AssistantConfig, ask, configProblems, modelLine } from "./assistant";
-import { conversationId } from "./assistantMemory";
 import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
-import { useThread } from "./chatThread";
+import { useSavedThread } from "./chatStore";
 import { PageHeader } from "./PageHeader";
 import { useSession } from "./session";
 
@@ -22,11 +20,12 @@ type Props = { config: AssistantConfig; app: string };
 
 export function Assistant({ config, app }: Props) {
   const { getToken } = useSession();
-  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); mở lại trang là cuộc mới.
-  const [conversation, setConversation] = useState(conversationId);
-  const thread = useThread(({ question }: { question: string }) =>
+  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); quay lại trang thì tiếp cuộc đang
+  // mở, cuộc cũ mở lại từ "Xem lịch sử".
+  const chat = useSavedThread(`${app}.documents`, ({ question }: { question: string }, conversation: string) =>
     ask(getToken(), app, config, question, conversation),
   );
+  const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
     return (
@@ -36,15 +35,11 @@ export function Assistant({ config, app }: Props) {
       </Alert>
     );
   }
-  const restart = () => {
-    setConversation(conversationId());
-    thread.reset();
-  };
   return (
     <Stack>
       <PageHeader title="Hỏi văn bản" description={config.intro} />
       {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
-      <AssistantHistory app={app} onNewConversation={restart} />
+      <AssistantHistory app={app} chat={chat} />
       {/* Mô hình chạy trên CPU có thể mất hàng chục giây. */}
       <ChatThread
         turns={thread.turns}
