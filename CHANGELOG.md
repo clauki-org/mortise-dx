@@ -30,6 +30,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Bản demo chính quyền chỉ còn Tỉnh Thanh Lam với hai xã Thanh Đông, Thanh Tây: bỏ xã thứ ba và tỉnh thứ hai cùng tài
   khoản `.c`, `.k`; xã Thanh Tây cho đăng nhập bằng Passkey. Bản cài đã dựng giữ dữ liệu cũ cho tới khi `make reset`
   ([ADR 0116](docs/adr/0116-demo-one-province-two-communes.md)).
+- Hai trợ lý ("Trợ lý" và "Tạo ứng dụng bằng trợ lý") có cùng khung chat chiếm cả màn hình, lịch sử ở khung bên phải;
+  "Tạo ứng dụng bằng trợ lý" mở lại được cuộc trò chuyện cũ kèm bản nháp
+  ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)). Mỗi mục trên thanh bên có biểu tượng riêng
+  ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
 
 ## [1.2.1] - 2026-12-04
 
