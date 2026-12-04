@@ -247,6 +247,12 @@ Mỗi lần soạn sau bước kiểm đầu vào có một dòng ở `platform_
 không lưu nội dung tệp. Không ghi được dòng thì không trả bản nháp (503). Chỉ `tenant_admin` đọc được, chỉ dòng của
 tenant mình. Kết quả demo trên gói thứ hai: [docs/assistant-eval/](assistant-eval/2026-11-28-package-draft-gemini-3.5-flash-lite.md).
 
+Thân yêu cầu có thêm `conversation_id` (mã do giao diện sinh) thì tin vừa gõ và nguyên bản nháp được giữ trong lịch
+sử của người gửi tới hết `ASSISTANT_MEMORY_DAYS`. `POST /v1/assistant/package-drafts/history` trả các cuộc trò chuyện
+còn hạn của chính người gọi (tin đầu, số lần soạn, mã gói gần nhất), `POST
+/v1/assistant/package-drafts/history/{conversation_id}` trả các lần soạn của một cuộc kèm bản nháp; mã không có hay
+của người khác là 404. Cả hai chỉ cho `tenant_admin`.
+
 ```bash
 curl -fsS -X POST http://localhost:9080/v1/assistant/package-drafts \
   -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' \

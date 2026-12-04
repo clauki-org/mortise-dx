@@ -1,11 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Hình dạng yêu cầu và phản hồi của đường soạn bản nháp gói (ADR 0071, ADR 0115), tách khỏi schemas.py vì là
-# một đường riêng; main.py dùng chúng để sinh contracts/assistant.openapi.json cùng các model khác. Đổi model
-# thì chạy `make contracts`.
+# Hình dạng yêu cầu và phản hồi của đường soạn bản nháp gói (ADR 0071, ADR 0115) và lịch sử trò chuyện của
+# nó, tách khỏi schemas.py vì là một đường riêng; main.py dùng chúng để sinh contracts/assistant.openapi.json
+# cùng các model khác. Đổi model thì chạy `make contracts`.
 
+from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -24,7 +26,13 @@ class DraftRequest(BaseModel):
     earlier: list[str] = Field(
         default_factory=list,
         description="Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin "
-        "cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
+        "cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Ngữ cảnh chỉ lấy từ trường này, "
+        "kể cả khi cuộc trò chuyện có trong lịch sử",
+    )
+    conversation_id: UUID | None = Field(
+        default=None,
+        description="Mã cuộc trò chuyện do giao diện sinh: có thì tin và bản nháp được giữ trong lịch sử của "
+        "người gửi (ASSISTANT_MEMORY_DAYS) để mở lại; không gửi thì không giữ",
     )
 
 
@@ -68,7 +76,8 @@ class DraftConcern(BaseModel):
 
 class PackageDraft(BaseModel):
     """Bản nháp model.yaml (ADR 0088) của một gói mới. Qua bước kiểm thì cài được bằng make model-gen rồi make
-    app-install; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký."""
+    app-install; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký và, khi yêu cầu có
+    `conversation_id`, giữ lần soạn trong lịch sử của người gửi."""
 
     outcome: Literal["drafted", "invalid", "refused"] = Field(
         description="drafted: model.yaml qua schema và luật chéo của bộ sinh; invalid: còn lỗi sau lượt sửa, "
@@ -98,3 +107,29 @@ class PackageDraft(BaseModel):
     )
     model: ModelInfo | None = Field(description="Mô hình đã soạn bản nháp")
     attempts: int = Field(description="Số lượt mô hình đã trả bản nháp: 1, hay 2 khi có lượt sửa trả về")
+
+
+class DraftConversationSummary(BaseModel):
+    conversation_id: UUID
+    title: str = Field(description="Tin đầu tiên của cuộc trò chuyện, đúng chữ người gửi đã gõ")
+    turns: int = Field(description="Số lần soạn đã giữ trong cuộc trò chuyện")
+    package: str | None = Field(description="Mã gói của bản nháp gần nhất qua bước kiểm; null khi chưa có")
+    last_at: datetime = Field(description="Lúc soạn lần cuối")
+
+
+class DraftConversations(BaseModel):
+    conversations: list[DraftConversationSummary] = Field(
+        description="Cuộc trò chuyện soạn bản nháp của chính người gọi còn trong hạn giữ "
+        "(ASSISTANT_MEMORY_DAYS), mới nhất trước"
+    )
+
+
+class DraftTurn(BaseModel):
+    message: str = Field(description="Tin người gửi đã gõ ở lần soạn này, không gồm các tin trước")
+    draft: PackageDraft = Field(description="Phản hồi đã trả ở lần soạn này")
+    asked_at: datetime
+
+
+class DraftConversation(BaseModel):
+    conversation_id: UUID
+    turns: list[DraftTurn] = Field(description="Các lần soạn, cũ trước mới sau")
