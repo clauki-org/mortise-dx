@@ -10,6 +10,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Trang nhập OTP của bản demo chạy trên máy này lại điền sẵn mã OTP demo; bản 1.2.1 bỏ sót vì ô OTP tự có con
+  trỏ khi trang mở ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
+
 ### Changed
 
 - Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
