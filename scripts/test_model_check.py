@@ -19,6 +19,7 @@ import unittest
 from unittest import mock
 
 import check_model_sql
+import model_dashboard
 import model_evolve
 import model_gen
 import model_hasura
@@ -221,7 +222,7 @@ class BrokenOutputs(unittest.TestCase):
 
     def test_dashboard_menu_without_user_panel(self):
         def keep_manager(data):
-            data["panels"] = [p for p in data["panels"] if p.get("role") == "manager"]
+            data["panels"] = [p for p in data["panels"] if "role" in p]
 
         self.caught(
             "mục hiện cho user mà không khối nào user đọc được",
@@ -320,6 +321,44 @@ class NoMeasures(unittest.TestCase):
         files = model_gen.model_files(model, model_gen.load_templates())
         self.assertNotIn("dashboards/overview.yaml", files)
         self.assertNotIn("component: dashboard", files["app.yaml"])
+
+
+class GeneratedRoles(unittest.TestCase):
+    """Biểu mẫu, mục menu và khối khai mọi vai trò được ghi hay đọc, từ thấp lên: tenant_admin không gộp
+    manager trong Keycloak, nên chỉ khai manager thì quản trị đơn vị không thấy nút Thêm, Sửa và khối số."""
+
+    MANAGER_UP = ["manager", "tenant_admin"]
+
+    def files(self, model: dict | None = None) -> dict:
+        found = model_gen.model_files(model or read_model(), model_gen.load_templates())
+        return {path: yaml.safe_load(text) for path, text in found.items() if path.endswith(".yaml")}
+
+    def item(self, files: dict, item_id: str) -> dict:
+        return next(i for i in files["app.yaml"]["menu"] if i["id"] == item_id)
+
+    def test_forms_written_by_manager_list_tenant_admin(self):
+        files = self.files()
+        self.assertEqual(files["forms/phong.yaml"]["role"], self.MANAGER_UP)
+        self.assertEqual(self.item(files, "phong-new")["roles"], self.MANAGER_UP)
+        detail = files["catalog/phong.yaml"]["detail"]
+        self.assertEqual(detail["edit"]["form"]["role"], self.MANAGER_UP)
+        child = next(c for c in detail["children"] if c["id"] == "thiet-bi")
+        self.assertEqual(child["add"]["form"]["role"], self.MANAGER_UP)
+
+    def test_forms_written_by_user_declare_no_role(self):
+        files = self.files()
+        self.assertNotIn("role", files["forms/bao_hong.yaml"])
+        self.assertNotIn("roles", self.item(files, "bao-hong-new"))
+
+    def test_dashboard_without_user_panel_lists_every_reader(self):
+        model = read_model()
+        readers = {m["id"]: model_dashboard.roles_of(model, m) for m in model["measures"]}
+        model["measures"] = [m for m in model["measures"] if "user" not in readers[m["id"]]]
+        self.assertTrue(model["measures"], "gói mẫu cần ít nhất một số đo user không đọc được")
+        files = self.files(model)
+        self.assertEqual(self.item(files, "dashboard")["roles"], self.MANAGER_UP)
+        for item in files["dashboards/overview.yaml"]["panels"]:
+            self.assertEqual(item["role"], self.MANAGER_UP)
 
 
 def run_checker(target: str) -> str:

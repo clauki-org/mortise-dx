@@ -10,6 +10,7 @@ import {
   clearDependents,
   type FormConfig,
   type FormField,
+  formForRoles,
   formMaxWidth,
   formProblems,
   formRole,
@@ -91,6 +92,33 @@ describe("lỗi cấu hình", () => {
   it("không khai role thì mọi yêu cầu dùng vai trò user, đúng vai trò check-fast đã kiểm", () => {
     expect(formRole(config)).toBe("user");
     expect(formRole({ ...config, role: "tenant_admin" })).toBe("tenant_admin");
+  });
+
+  it("role là danh sách thì mỗi tên phải hợp lệ và danh sách không rỗng", () => {
+    expect(formProblems({ ...config, role: ["manager", "Admin"] })).toEqual(['vai trò "Admin" không hợp lệ']);
+    expect(formProblems({ ...config, role: [] })).toEqual(["role là danh sách rỗng"]);
+  });
+});
+
+describe("vai trò theo token", () => {
+  const listed: FormConfig = { ...config, role: ["manager", "tenant_admin"] };
+
+  it("ghim vai trò đầu tiên trong danh sách mà token có", () => {
+    expect(formForRoles(listed, ["user", "tenant_admin"])?.role).toBe("tenant_admin");
+    expect(formForRoles(listed, ["user", "manager"])?.role).toBe("manager");
+    // Người có cả hai vai trò chạy bằng vai trò đứng trước, theo thứ tự gói khai.
+    expect(formForRoles(listed, ["user", "manager", "tenant_admin"])?.role).toBe("manager");
+  });
+
+  it("token không có vai trò nào trong danh sách thì biểu mẫu không hiện", () => {
+    expect(formForRoles(listed, ["user", "rollup_reader"])).toBeUndefined();
+    expect(formForRoles({ ...config, role: "manager" }, ["user"])).toBeUndefined();
+  });
+
+  it("không có gì để đổi thì trả lại chính cấu hình cũ", () => {
+    expect(formForRoles(config, ["user"])).toBe(config);
+    const single = { ...config, role: "manager" };
+    expect(formForRoles(single, ["manager"])).toBe(single);
   });
 });
 

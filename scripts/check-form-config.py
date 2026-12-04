@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 
 import yaml
 from app_entries import entries
-from form_permissions import permission, tables_of, tenant_columns
+from form_permissions import permission, roles_of, tables_of, tenant_columns
 
 BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -223,7 +223,10 @@ def step_source_problems(declaration: dict, tables: dict) -> list[str]:
 def form_problems(form: dict, entry: dict | None, context: dict, key: str | None = None) -> list[str]:
     """Lỗi của một biểu mẫu. key là khóa của loại đối tượng khi biểu mẫu mở từ danh mục để sửa dòng."""
     names = [field["name"] for field in form["fields"]]
-    role = form.get("role", "user")
+    # Biểu mẫu chạy bằng bất kỳ vai trò nào trong danh sách (vai trò đầu tiên mà token có), nên từng vai
+    # trò phải đọc, thêm hay sửa được; chỉ kiểm vai trò đầu thì người chạy bằng vai trò sau gặp lỗi của
+    # Hasura.
+    roles = roles_of(form)
     errors = [
         f"trường '{name}' được khai hai lần" for name in sorted({n for n in names if names.count(n) > 1})
     ]
@@ -231,24 +234,31 @@ def form_problems(form: dict, entry: dict | None, context: dict, key: str | None
         if "min" in field and "max" in field and field["min"] > field["max"]:
             errors.append(f"trường '{field['name']}' có min lớn hơn max")
         if "source" in field:
-            errors += source_problems(field, names[:index], role, {**context["shared"], **context["tables"]})
+            for role in roles:
+                errors += source_problems(
+                    field, names[:index], role, {**context["shared"], **context["tables"]}
+                )
     if "process" in form["submit"]:
         errors += process_problems(form, names, context)
     elif "update" in form["submit"]:
         if key is None:
             errors.append("submit.update chỉ dùng cho biểu mẫu mở từ danh mục (detail.edit)")
         else:
-            errors += update_problems(form, names, role, context["tables"], key)
+            for role in roles:
+                errors += update_problems(form, names, role, context["tables"], key)
     else:
-        errors += insert_problems(form, names, role, context["tables"])
+        for role in roles:
+            errors += insert_problems(form, names, role, context["tables"])
+    errors = list(dict.fromkeys(errors))
     menu = form["done"].get("menu")
     if menu and menu not in context["menu"]:
         errors.append(f"done.menu '{menu}' không phải mục menu của gói")
-    # Người thấy mục menu mà token không có vai trò của biểu mẫu chỉ gặp thông báo không dùng được; buộc mục
-    # menu chỉ hiện cho đúng vai trò đó.
-    if entry is not None and role != "user" and entry.get("roles") != [role]:
+    # Người thấy mục menu mà token không có vai trò nào của biểu mẫu chỉ gặp thông báo không dùng được;
+    # buộc mục menu chỉ hiện cho đúng các vai trò đó.
+    if entry is not None and roles != ["user"] and entry.get("roles") != roles:
+        named, listed = ", ".join(f"'{role}'" for role in roles), ", ".join(roles)
         errors.append(
-            f"biểu mẫu dùng vai trò '{role}' nên mục menu '{entry['id']}' phải khai roles: [{role}]"
+            f"biểu mẫu dùng vai trò {named} nên mục menu '{entry['id']}' phải khai roles: [{listed}]"
         )
     return errors
 
@@ -268,12 +278,13 @@ def move_problems(node: dict, context: dict) -> list[str]:
 def import_problems(child: dict, context: dict, at: str) -> list[str]:
     """Nút nạp từ tệp (ADR 0064): ghi như nút thêm dòng con, cộng quyền đọc để kiểm trùng trước khi gửi."""
     load = child["import"]
-    form, role = load["form"], load["form"].get("role", "user")
+    form, roles = load["form"], roles_of(load["form"])
     if form["submit"].get("insert") != child["source"]:
         return [f"{at}: biểu mẫu phải thêm dòng vào '{child['source']}' (submit.insert)"]
     names = [field["name"] for field in form["fields"]]
     errors = [f"{at}: {e}" for e in form_problems(form, None, context)]
-    errors += [f"{at}: {e}" for e in via_problems(form, child["via"], role, context["tables"])]
+    for role in roles:
+        errors += [f"{at}: {e}" for e in via_problems(form, child["via"], role, context["tables"])]
     if child["via"] in names:
         errors.append(f"{at}: cột '{child['via']}' nhận khóa của dòng cha, không khai thành trường")
     # Ô của bảng tính không chọn được từ một bảng khác, và đúng/sai không có cách gõ chung.
@@ -289,12 +300,14 @@ def import_problems(child: dict, context: dict, at: str) -> list[str]:
         return [*errors, f"{at}: unique '{unique}' không phải trường của biểu mẫu"]
     # Kiểm trùng đọc dòng con đã có theo cột nối và cột unique bằng vai trò của biểu mẫu; thiếu quyền đọc thì
     # mọi lần nạp dừng ở bước kiểm trùng.
-    readable = permission(context["tables"].get(child["source"], {}), "select_permissions", role)
-    if readable is None:
-        return [*errors, f"{at}: vai trò '{role}' không đọc được '{child['source']}' để kiểm trùng"]
-    for column in dict.fromkeys([child["via"], unique]):
-        if readable.get("columns") != "*" and column not in readable.get("columns", []):
-            errors.append(f"{at}: vai trò '{role}' không đọc được cột '{column}' của '{child['source']}'")
+    for role in roles:
+        readable = permission(context["tables"].get(child["source"], {}), "select_permissions", role)
+        if readable is None:
+            errors.append(f"{at}: vai trò '{role}' không đọc được '{child['source']}' để kiểm trùng")
+            continue
+        for column in dict.fromkeys([child["via"], unique]):
+            if readable.get("columns") != "*" and column not in readable.get("columns", []):
+                errors.append(f"{at}: vai trò '{role}' không đọc được cột '{column}' của '{child['source']}'")
     return errors
 
 
@@ -317,13 +330,15 @@ def catalog_problems(node: dict, context: dict, where: str = "") -> list[str]:
         add, inner = child.get("add"), f"{where}{child['id']}: "
         if add:
             at, form = f"{inner}nút '{add['label']}'", add["form"]
-            role = form.get("role", "user")
             target = child.get("writes", child["source"])
             if form["submit"].get("insert") != target:
                 errors.append(f"{at}: biểu mẫu phải thêm dòng vào '{target}' (submit.insert)")
             else:
                 errors += [f"{at}: {e}" for e in form_problems(form, None, context)]
-                errors += [f"{at}: {e}" for e in via_problems(form, child["via"], role, context["tables"])]
+                for role in roles_of(form):
+                    errors += [
+                        f"{at}: {e}" for e in via_problems(form, child["via"], role, context["tables"])
+                    ]
             if child["via"] in [field["name"] for field in form["fields"]]:
                 errors.append(f"{at}: cột '{child['via']}' nhận khóa của dòng cha, không khai thành trường")
             if "menu" in form["done"]:

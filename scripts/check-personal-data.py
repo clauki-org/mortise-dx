@@ -15,7 +15,7 @@ import re
 import sys
 
 import yaml
-from form_permissions import relationship_target, tables_of
+from form_permissions import relationship_target, roles_of, tables_of
 
 ATTACH = re.compile(r"platform\.search_attach\(\s*'[A-Za-z0-9_]+\.([A-Za-z0-9_]+)'([^;]*)", re.IGNORECASE)
 VIEW = re.compile(
@@ -25,7 +25,6 @@ VIEW = re.compile(
 # loại đối tượng con có bảng riêng, documents là bảng nối giấy tờ, add và import chỉ thêm dòng, không điền sẵn
 # giá trị đã đọc.
 NODE_SKIP = {"fields", "children", "documents", "add", "import", "source", "writes", "title", "label", "id"}
-DEFAULT_ROLE = "user"
 
 
 def read_yaml(path: str):
@@ -146,8 +145,9 @@ def node_problems(node: dict, tables: dict, protected: dict, where: str) -> list
                 part = {k: v for k, v in value.items() if k != "columns"}
             if key == "detail":
                 # Biểu mẫu sửa điền sẵn giá trị đã đọc: vai trò chỉ đọc bản che sẽ ghi bản che đè bản gốc.
+                # Biểu mẫu chạy bằng bất kỳ vai trò nào trong role, nên mọi vai trò đó phải đọc bản gốc.
                 edit = (value.get("edit") or {}).get("form") or {}
-                keep = edit.get("role", DEFAULT_ROLE) in raw
+                keep = all(role in raw for role in roles_of(edit))
                 part = {
                     k: v
                     for k, v in value.items()

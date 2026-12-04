@@ -42,7 +42,7 @@ capabilities:
     duyệt (CSDL chỉ xét khi custom đổi). CSDL từ chối giá trị sai thì lời báo là lý do CSDL nêu.
   - Biểu mẫu thêm dòng con mở từ danh mục (add của đối tượng con) gửi thêm cột nối về cha với khóa của dòng cha; cột đó
     không là trường của biểu mẫu.
-  - role (bỏ trống là user) gửi kèm header X-Hasura-Role với danh sách source, lệnh đọc lại dòng và lệnh thêm hay sửa dòng; token không có vai trò đó thì biểu mẫu không hiện mà báo lý do.
+  - role (bỏ trống là user) gửi kèm header X-Hasura-Role với danh sách source, lệnh đọc lại dòng và lệnh thêm hay sửa dòng; role là danh sách thì biểu mẫu chạy bằng vai trò đầu tiên trong danh sách mà token có; token không có vai trò nào thì biểu mẫu không hiện mà báo lý do.
   - Gửi được thì hiện done.message, nút "Lập tiếp" và đường dẫn tới mục menu done.menu của cùng gói nếu người dùng thấy mục đó.
   - Nhãn, tiêu đề và hướng dẫn hiện dạng chữ, không dạng HTML; gói không truyền được tùy chọn vẽ nào của rjsf.
 limits:

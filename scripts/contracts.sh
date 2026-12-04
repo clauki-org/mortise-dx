@@ -623,7 +623,16 @@ fields: [{ name: code, label: Mã, type: choice, source: { table: core_users, va
 submit: { label: Thêm, insert: app_example_items }
 done: { message: Đã thêm }
 YAML
-echo "ok -- 9 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
+# role là danh sách thì biểu mẫu chạy bằng bất kỳ vai trò nào trong đó: vai trò không ghi được phải bị báo, kể cả khi
+# vai trò khác trong danh sách ghi được.
+form_rejects "vai trò 'manager' không có quyền thêm dòng vào 'app_example_items'; sửa role hoặc quyền của gói" <<'YAML'
+title: Thêm
+role: [manager, tenant_admin]
+fields: [{ name: code, label: Mã, type: string }]
+submit: { label: Thêm, insert: app_example_items }
+done: { message: Đã thêm }
+YAML
+echo "ok -- 10 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
 # Luật của scripts/check-page-config.py (ADR 0061) cũng phải chặn được thật: mỗi trang sai đọc từ stdin, đối chiếu với
 # gói mẫu, phạm đúng một luật và lỗi đúng từng ký tự.
 page_rejects() { # LỖI_MONG_ĐỢI, trang ở stdin; page_app đặt thì đối chiếu với gói đó thay vì gói mẫu

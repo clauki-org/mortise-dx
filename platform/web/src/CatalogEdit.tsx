@@ -10,9 +10,8 @@ import { useQuery } from "urql";
 import { CatalogForm } from "./CatalogForm";
 import { type CatalogNode, keyOf, type Row } from "./catalog";
 import { gateWhere } from "./editGate";
-import { formRole } from "./formConfig";
 import { rowQuery } from "./formUpdate";
-import { rolesOf } from "./menu";
+import { heldRole, rolesOf } from "./menu";
 import { useSession } from "./session";
 import { claimsOf } from "./token";
 
@@ -22,14 +21,16 @@ type Props = { node: CatalogNode; row: Row; onSaved: () => void; primary: boolea
 function useEditable(node: CatalogNode, row: Row): boolean | undefined {
   const { getToken } = useSession();
   const edit = node.detail?.edit;
-  const role = edit ? formRole(edit.form) : "user";
   const token = getToken();
+  // Cùng vai trò mà CatalogForm ghim cho nút sửa: vai trò đầu tiên trong role của biểu mẫu mà token có.
+  const held = edit ? heldRole(edit.form.role, rolesOf(token)) : "user";
+  const role = held ?? "user";
   const sub = claimsOf(token).sub;
   const key = keyOf(node);
   // urql dựng câu ngay cả khi tạm dừng, nên không có nút sửa thì vẫn cần một tên bảng hợp lệ.
   const table = edit?.form.submit.update ?? node.source;
   // Token thiếu vai trò thì Hasura từ chối cả câu đọc; CatalogForm đã ẩn nút trong trường hợp đó.
-  const skip = !edit?.when || typeof sub !== "string" || !rolesOf(token).includes(role);
+  const skip = !edit?.when || typeof sub !== "string" || held === undefined;
   const context = useMemo(() => ({ role }), [role]);
   const [{ data, error }] = useQuery<{ rows: Row[] }>({
     query: rowQuery(table, [key]),

@@ -83,6 +83,9 @@ migration, quyền, danh mục và biểu mẫu:
     làm thay (giữ mã cũ và đổi nhãn, thêm trường mới).
 - Số đo chỉ đếm, cộng, lấy trung bình trên một bảng; công thức nghiệp vụ phức tạp vẫn là view viết tay trong một gói
   thường. Khối và nguồn của trợ lý chỉ dành cho vai trò đọc được view theo mô hình.
+- `tenant_admin` luôn đọc, ghi cả đơn vị. Biểu mẫu, mục menu và khối số sinh ra khai mọi vai trò được ghi hay đọc,
+  ví dụ `role: [manager, tenant_admin]`, để quản trị đơn vị cũng dùng được; `user` được thì không khai vai trò nào
+  ([ADR 0030](adr/0030-form-component.md)).
 - Mã (`id`) không đổi sau khi cài; nhãn đổi tự do. Gói chưa cài ở đâu muốn bắt đầu lại thì xóa `schema/migrations` và
   `schema/model` rồi sinh lại.
 - `make check-fast` sinh lại cả chuỗi từ bản chụp và so từng byte, chạy bộ kiểm độc lập

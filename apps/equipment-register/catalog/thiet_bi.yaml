@@ -60,7 +60,9 @@ detail:
     label: Sửa
     form:
       title: Sửa thiết bị
-      role: manager
+      role:
+      - manager
+      - tenant_admin
       fields:
       - name: phong_id
         label: Phòng

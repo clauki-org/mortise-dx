@@ -56,17 +56,27 @@ def _panel_columns(panel: dict) -> set[str]:
     return names | ({source["where"]["field"]} if source.get("where") else set())
 
 
+def _roles(panel: dict) -> list[str]:
+    """role của khối: một tên hay danh sách theo thứ tự ưu tiên (contracts/dashboard.schema.json), bỏ
+    trống là user."""
+    role = panel.get("role", "user")
+    return [role] if isinstance(role, str) else list(role)
+
+
 def dashboard_problems(item: dict, config: dict, known: dict) -> list[str]:
     problems, readable = [], set()
     for panel in config.get("panels", []):
-        field, role = (panel.get("graphql") or {}).get("field"), panel.get("role", "user")
+        field = (panel.get("graphql") or {}).get("field")
         if field is None:
             continue
         where = f"bảng điều hành '{item['id']}', khối '{panel['id']}'"
-        if _reads(known, field, role) == "none":
-            problems.append(f"{where}: vai trò {role} không đọc được {field} theo mô hình")
+        # Khối chạy bằng bất kỳ vai trò nào trong danh sách, nên từng vai trò phải đọc được view theo mô hình.
+        roles = _roles(panel)
+        denied = [role for role in roles if _reads(known, field, role) == "none"]
+        problems += [f"{where}: vai trò {role} không đọc được {field} theo mô hình" for role in denied]
+        if denied:
             continue
-        readable.add(role)
+        readable.update(roles)
         if extra := sorted(_panel_columns(panel) - known[field][1]):
             problems.append(f"{where}: cột {', '.join(extra)} không có trong {field}")
     # Mục không khai roles hiện cho mọi người (vai trò user).

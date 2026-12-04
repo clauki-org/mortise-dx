@@ -22,12 +22,13 @@ import { ownOverrides } from "./editModel";
 import { FormDesignCanvas } from "./FormDesignCanvas";
 import { FormDesignProps } from "./FormDesignProps";
 import { FormFields } from "./FormFields";
-import { type FormConfig, formProblems, type Values } from "./formConfig";
+import { type FormConfig, formForRoles, formProblems, type Values } from "./formConfig";
 import { type Design, designChanges, designOf, designOverrides, fieldOverrides, withDefinitions } from "./formDesign";
-import { findItem, itemPath, type MenuItem } from "./menu";
+import { findItem, itemPath, type MenuItem, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
 import { Loading } from "./States";
+import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
 
 export function FormDesigner({ app, item }: { app: string; item: string }) {
@@ -203,7 +204,11 @@ type PreviewProps = { base: FormConfig; design: Design; definitions: CustomField
 function Preview({ base, design, definitions }: PreviewProps) {
   const [values, setValues] = useState<Values>({});
   const [checked, setChecked] = useState(false);
-  const config = withInputs(mergeConfig("form", base, designOverrides(design)).config as FormConfig, definitions);
+  const { getToken } = useSession();
+  const merged = withInputs(mergeConfig("form", base, designOverrides(design)).config as FormConfig, definitions);
+  // Danh sách chọn của bản xem trước đọc bằng vai trò token có trong role của biểu mẫu, như biểu mẫu thật; token
+  // không có vai trò nào thì giữ vai trò đầu tiên và danh sách chọn báo lỗi như trước.
+  const config = formForRoles(merged, rolesOf(getToken())) ?? merged;
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label="Xem trước">
       <Stack maw={640}>

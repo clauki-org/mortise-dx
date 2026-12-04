@@ -18,6 +18,7 @@ import {
   numberText,
   type Panel,
   panelQuery,
+  panelRole,
   queryErrorText,
   scaleTop,
   sentText,
@@ -201,6 +202,13 @@ describe("visiblePanels", () => {
     expect(visiblePanels(config, ["user"]).map((panel) => panel.id)).toEqual(["totals"]);
     expect(visiblePanels(config, ["user", "rollup_reader"]).map((panel) => panel.id)).toEqual(["totals", "children"]);
     expect(visiblePanels(config, ["rollup_reader"]).map((panel) => panel.id)).toEqual(["children"]);
+  });
+
+  it("role là danh sách thì khối hiện với vai trò đầu tiên token có và truy vấn bằng vai trò đó", () => {
+    const listed: DashboardConfig = { ...config, panels: [{ ...totals, role: ["manager", "tenant_admin"] }] };
+    expect(visiblePanels(listed, ["user", "tenant_admin"]).map(panelRole)).toEqual(["tenant_admin"]);
+    expect(visiblePanels(listed, ["user", "manager"]).map(panelRole)).toEqual(["manager"]);
+    expect(visiblePanels(listed, ["user"])).toEqual([]);
   });
 });
 

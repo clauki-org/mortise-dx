@@ -5,7 +5,9 @@
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 title: Thêm phòng
-role: manager
+role:
+- manager
+- tenant_admin
 fields:
 - name: ma
   label: Mã phòng

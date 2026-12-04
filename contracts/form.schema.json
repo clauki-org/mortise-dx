@@ -10,9 +10,8 @@
     "title": { "description": "Tiêu đề của trang biểu mẫu", "$ref": "#/$defs/text" },
     "description": { "description": "Một đoạn hướng dẫn hiện dưới tiêu đề", "$ref": "#/$defs/text" },
     "role": {
-      "description": "Vai trò Hasura gửi kèm truy vấn danh mục chọn, lệnh đọc dòng cần sửa và lệnh thêm hay sửa dòng (header X-Hasura-Role). Token của người dùng không có vai trò này thì biểu mẫu không hiện. Khai vai trò không cấp quyền gì: Hasura vẫn kiểm vai trò với token. Bỏ trống là user, vai trò `make check-fast` kiểm, và header vẫn được gửi để không rơi về vai trò mặc định của token.",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9_]*$"
+      "description": "Vai trò Hasura gửi kèm truy vấn danh mục chọn, lệnh đọc dòng cần sửa và lệnh thêm hay sửa dòng (header X-Hasura-Role). Một tên, hoặc danh sách theo thứ tự ưu tiên: biểu mẫu chạy bằng vai trò đầu tiên trong danh sách mà token có, ví dụ [manager, tenant_admin] cho cả người duyệt lẫn quản trị đơn vị dùng. Token không có vai trò nào trong đó thì biểu mẫu không hiện. Khai vai trò không cấp quyền gì: Hasura vẫn kiểm vai trò với token. Bỏ trống là user; `make check-fast` kiểm quyền của từng vai trò khai, và header vẫn được gửi để không rơi về vai trò mặc định của token.",
+      "$ref": "#/$defs/roles"
     },
     "fields": {
       "description": "Các trường theo thứ tự hiện trên biểu mẫu",
@@ -39,6 +38,13 @@
     }
   },
   "$defs": {
+    "roles": {
+      "oneOf": [
+        { "$ref": "#/$defs/role" },
+        { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/role" } }
+      ]
+    },
+    "role": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "custom_look": {
       "type": "object",
       "additionalProperties": false,
