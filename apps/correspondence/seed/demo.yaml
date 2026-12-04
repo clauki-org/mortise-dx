@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của hai xã thuộc "Tỉnh Thanh Lam" cho gói công văn, theo contracts/seed.schema.json: mọi cơ quan,
-# số văn bản và trích yếu đặt ra để minh họa, không phải văn bản thật. `make seed-demo` nạp qua cổng bằng tài khoản
-# quản trị của từng xã (scripts/app-seed.py); chạy lại không tạo bản trùng. Chữ viết tắt tên loại văn bản theo Phụ lục
+# Dữ liệu demo HƯ CẤU của "Tỉnh Thanh Lam" và hai xã cho gói công văn, theo contracts/seed.schema.json: mọi cơ quan, số
+# văn bản và trích yếu đặt ra để minh họa, không phải văn bản thật. `make seed-demo` nạp qua cổng bằng tài khoản quản
+# trị của từng đơn vị (scripts/app-seed.py); chạy lại không tạo bản trùng. Chữ viết tắt tên loại văn bản theo Phụ lục
 # III Nghị định 30/2020/NĐ-CP (README của gói). Văn bản đi chỉ có bản nháp: người ký do token của lãnh đạo phát hành
 # đặt, bộ nạp không đặt thay được. Không có tệp (bộ nạp không gọi API tệp) và chưa có hồ sơ bút phê (cần token của văn
 # thư).
@@ -59,3 +59,32 @@ xa-b:
         - { arrival_no: 205, received_on: "2026-11-27", sender: UBND Tỉnh Thanh Lam, doc_ref: 1902/UBND-VX,
             doc_date: "2026-11-26", type_code: cong-van,
             summary: "V/v tổng hợp nhu cầu đào tạo cán bộ xã năm 2027" }
+tinh-mau:
+  account: admin.tinh
+  tables:
+    - table: settings
+      key: [org_code]
+      rows:
+        - { org_code: UBND }
+    - table: doc_types
+      key: [code]
+      rows: *types
+    - table: incoming
+      key: [arrival_no, received_on]
+      rows:
+        - { arrival_no: 1201, received_on: "2026-11-25", sender: Bộ Nội vụ, doc_ref: 5120/BNV-CQĐP,
+            doc_date: "2026-11-20", type_code: cong-van,
+            summary: "V/v báo cáo tình hình tổ chức bộ máy chính quyền cấp xã năm 2026" }
+        - { arrival_no: 1202, received_on: "2026-11-28", sender: UBND xã A, doc_ref: 88/BC-UBND,
+            doc_date: "2026-11-27", type_code: bao-cao,
+            summary: "Báo cáo kết quả kiểm kê tài sản công quý IV năm 2026" }
+        - { arrival_no: 1203, received_on: "2026-12-02", sender: UBND xã B, doc_ref: 41/TTr-UBND,
+            doc_date: "2026-12-01", type_code: to-trinh,
+            summary: "Tờ trình xin bổ sung kinh phí sửa chữa trụ sở xã" }
+    - table: outgoing
+      key: [summary]
+      rows:
+        - { type_code: cong-van, drafting_unit: VP, recipients: UBND các xã,
+            summary: "V/v gửi báo cáo kinh tế xã hội năm 2026 trước ngày 15 tháng 12" }
+        - { type_code: thong-bao, recipients: UBND các xã,
+            summary: "Thông báo lịch hội nghị tổng kết công tác năm 2026" }
