@@ -16,6 +16,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Thanh bên: mục của ứng dụng đang chọn nằm ngay dưới ô "Chọn ứng dụng", nhóm "Chung" xuống cuối; danh sách ứng dụng
   mở ra nằm trong khung có nền riêng, không lẫn với menu. Mẫu chính quyền không còn nhóm "Mẫu thử" trên menu
   ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
+- Bản đồ 3D của cơ sở: mỗi cơ sở là một cụm tòa nhà, mỗi tầng một lớp; bấm vào thì phóng tới và hiện phòng của từng
+  tòa theo tầng dưới bản đồ. Có la bàn, nút xoay trái, phải và về toàn cảnh
+  ([ADR 0114](docs/adr/0114-map-3d-blocks-from-package-points.md)).
 - Mẫu chính quyền có dữ liệu demo cho Tỉnh Thanh Lam (việc, tin, tài liệu, công văn) và xã Thanh Nam (việc, tin):
   đăng nhập `admin.tinh`, `manager.tinh` không còn thấy các trang văn phòng trống.
 - Thanh bên dễ đọc hơn: ô "Chọn ứng dụng" chỉ còn tên ứng dụng, không còn dòng mô tả bị cắt; kéo mép phải để đổi bề

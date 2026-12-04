@@ -48,3 +48,40 @@ còn vài điểm ảnh; dựng theo chiều cao thật của một tầng (vài
 - Đọc chiều cao qua tổng hợp cần `allow_aggregations` ở quyền của bảng con; tổng hợp chỉ gộp các dòng mà filter của
   quyền đó cho đọc.
 - Người xem tỉnh chưa có khối: muốn có thì view tổng hợp của tỉnh phải thêm cột số tầng.
+
+## Bổ sung ngày 2026-12-04: cụm khối theo thành phần, xoay và chi tiết
+
+### Bối cảnh
+
+Người xem bản demo thấy mỗi cơ sở chỉ là một cột vuông: không đoán được đó là nơi có mấy tòa, mấy tầng, không biết bản
+đồ xoay được (la bàn bị ẩn, xoay chỉ bằng kéo chuột phải), và bấm khối không cho xem gì thêm. Khung bản đồ còn căn lại
+mỗi khi lớp đọc lại dữ liệu, nên hướng vừa xoay bị bỏ.
+
+### Quyết định
+
+- Lớp bản đồ có khóa tùy chọn `parts`: quan hệ mảng tới các thành phần của điểm, cột tên, cột số bậc, nhãn của một
+  thành phần và một bậc, và tùy chọn `children` là dòng con của mỗi thành phần (quan hệ mảng, cột tên, cột bậc, nhãn,
+  trường thêm). Mọi nhãn do gói khai; thành phần dùng chung không có chữ của lĩnh vực nào.
+- Xem 3D, điểm có thành phần thành một cụm khối trên một nền chung: mỗi thành phần một khối theo bố cục cố định (nhiều
+  bậc nhất nằm sau, hai cánh, một khối trước, còn lại xếp hàng sau), mỗi bậc là tường, một dải sẫm lùi vào, rồi
+  tường, trên cùng là mái. Tường trắng, dải xám, mái mang màu của điểm để màu chú giải vẫn đọc được khi nhìn từ trên;
+  thành phần đang chọn có dải cùng màu với điểm. Bậc cao 24 m, khối chính rộng 120 m, nền khoảng 260 m: phóng đại có
+  chủ ý, chọn theo ảnh chụp trên bản cài demo ngày 2026-12-04 ở cỡ 1280 và 390.
+- Chọn một điểm khi xem 3D thì bản đồ phóng tới nó (mức 16,8, khung hẹp dưới 600 điểm ảnh là 15,8; nghiêng 60 độ),
+  giữ hướng xoay. Bấm một khối thì tô thành phần đó.
+- Dưới bản đồ, điểm đang chọn có khung chi tiết bằng chữ HTML: các thành phần (cùng thứ tự với khối), số bậc, dòng
+  con nhóm theo bậc và nút tô từng thành phần. Danh sách điểm có nút "Chi tiết" để chọn điểm không cần bản đồ.
+- La bàn hiện, bấm để về hướng bắc; góc khung có nút "Xoay trái", "Xoay phải", "Xem toàn bộ các điểm"; dưới khung có
+  dòng chỉ cách xoay, nghiêng. Khung chỉ căn lại khi tọa độ các điểm hay chế độ xem đổi.
+- Chú giải của lớp có `parts` nói mỗi khối, mỗi lớp là gì và ghi rõ hình chỉ là sơ đồ dựng từ số liệu đã khai, không
+  phải hình dáng hay kích thước thật. Quyết định không bật khối nhà OSM ở trên giữ nguyên.
+- Gói cơ sở vật chất xã khai `parts` cho hai lớp của xã (tòa nhà, tầng, phòng kèm mã và diện tích sử dụng) và thêm
+  quan hệ mảng `rooms` cho bảng tòa. Lớp của tỉnh vẫn đọc view tổng hợp, không có `parts`, giữ chấm phẳng.
+
+### Hệ quả
+
+- Cụm khối giống một khu công trình hơn cột vuông, nhưng vẫn là sơ đồ: vị trí, kích thước và hướng của từng khối không
+  theo công trình thật. Hai điểm gần nhau hơn khoảng 260 m thì cụm chồng lên nhau.
+- Danh sách phòng đọc cùng câu truy vấn của lớp, nên lớp có nhiều điểm, nhiều phòng tải nhiều hơn; trần số điểm của
+  lớp vẫn giới hạn cỡ câu trả lời.
+- Ảnh chụp bản đồ trong hướng dẫn chụp trước thay đổi này có thể đã cũ.

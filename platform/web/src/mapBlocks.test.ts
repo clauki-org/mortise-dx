@@ -83,7 +83,7 @@ describe("blocksOf", () => {
     const fill = (color: string, selected: boolean) => `${color}-${selected ? 8 : 6}`;
     const blocks = blocksOf(points, fill, "sites/0");
     expect(blocks.features.map((feature) => feature.properties)).toEqual([
-      { key: "sites/0", height: 60, fill: "teal-8" },
+      { key: "sites/0", part: -1, base: 0, height: 60, fill: "teal-8" },
     ]);
   });
 

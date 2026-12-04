@@ -58,7 +58,7 @@ export function contains(outline: Position[], longitude: number, latitude: numbe
  * Các tọa độ khung bản đồ phải chứa: mọi điểm, cộng trọn các vùng có ít nhất một điểm. Người của một đơn vị nhờ vậy
  * thấy trọn ranh giới đơn vị mình, người của cấp trên thấy mọi vùng có điểm. Chưa có điểm nào thì căn theo mọi vùng.
  */
-export function framePositions(points: Point[], areas?: Areas): Position[] {
+export function framePositions(points: Pick<Point, "longitude" | "latitude">[], areas?: Areas): Position[] {
   const positions: Position[] = points.map((point) => [point.longitude, point.latitude]);
   const items = areas?.items ?? [];
   const shown: Area[] =

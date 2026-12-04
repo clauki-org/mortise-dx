@@ -76,6 +76,22 @@ layers:
     # Xem 3D (ADR 0114): khối cao theo số tầng của tòa cao nhất trong cơ sở; cơ sở chưa khai tòa giữ chấm phẳng. Mỗi
     # tầng 60 m là tỉ lệ phóng đại có chủ ý: ở mức phóng thấy cả xã, một tầng thật vài mét chỉ dưới một điểm ảnh.
     extrude: { by: buildings_aggregate.aggregate.max.floors, meters: 60, label: Số tầng của tòa cao nhất }
+    # Xem 3D, mỗi cơ sở là một cụm khối: mỗi tòa một khối, mỗi tầng một lớp; chọn cơ sở thì phòng của từng tòa hiện
+    # dưới bản đồ, nhóm theo tầng (parts, ADR 0114). Tòa và phòng đi qua quyền đọc của chính bảng buildings, rooms.
+    parts: &facility_parts
+      path: buildings
+      name: name
+      levels: floors
+      label: Tòa nhà
+      level_label: Tầng
+      children:
+        path: rooms
+        name: name
+        level: floor
+        label: Phòng
+        fields:
+          - { name: code, label: Mã }
+          - { name: clear_area_m2, label: Diện tích sử dụng (m²), type: number }
   - id: surplus
     label: Cơ sở dôi dư
     source: app_facilities_commune_facilities
@@ -89,6 +105,7 @@ layers:
       - { name: address, label: Địa chỉ }
     color: { fixed: gray }
     extrude: { by: buildings_aggregate.aggregate.max.floors, meters: 60, label: Số tầng của tòa cao nhất }
+    parts: *facility_parts
   # Tỉnh (tenant cha): trụ sở đang dùng của các xã con qua view facility_rollup, không đọc được bảng gốc của xã. View
   # không có số tầng, nên lớp này không khai extrude và giữ chấm phẳng khi xem 3D.
   - id: communes
