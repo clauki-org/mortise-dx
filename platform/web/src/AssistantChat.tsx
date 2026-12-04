@@ -26,6 +26,8 @@ type Props<Asked, Answer> = {
   onSend: (question: string) => void;
   examples: Example[];
   pending: string;
+  /** Tiêu đề của thông báo khi một lượt lỗi. */
+  errorTitle?: string;
   /** Không có thì màn hình không có lịch sử, chỉ có nút cuộc mới. */
   history?: ReturnType<typeof useAssistantHistory>;
   children: (answer: Answer, turn: Turn<Asked, Answer>) => ReactNode;
@@ -34,7 +36,18 @@ type Props<Asked, Answer> = {
 const KEYS = "Enter để gửi, Shift+Enter để xuống dòng.";
 
 export function AssistantChat<Asked, Answer>(props: Props<Asked, Answer>) {
-  const { title, intro, note, thread, onSend, examples, pending, history, children } = props;
+  const {
+    title,
+    intro,
+    note,
+    thread,
+    onSend,
+    examples,
+    pending,
+    errorTitle = "Chưa hỏi được",
+    history,
+    children,
+  } = props;
   const empty = thread.turns.length === 0;
   const actions = history?.actions ?? (
     <Button
@@ -65,7 +78,7 @@ export function AssistantChat<Asked, Answer>(props: Props<Asked, Answer>) {
         </ChatWelcome>
       )}
       {/* Mô hình chạy trên CPU có thể mất hàng chục giây. */}
-      <ChatThread turns={thread.turns} pending={pending} errorTitle="Chưa hỏi được">
+      <ChatThread turns={thread.turns} pending={pending} errorTitle={errorTitle}>
         {children}
       </ChatThread>
     </ChatLayout>

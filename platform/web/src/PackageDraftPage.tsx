@@ -9,6 +9,7 @@
 // (isTenantAdmin), mở thẳng đường dẫn thì màn hình tự báo.
 
 import { Button, Group, Stack, Text } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconHistory, IconPlus } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -32,6 +33,7 @@ export function PackageDraftPage() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [conversation, setConversation] = useState(conversationId);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const narrow = useMediaQuery("(max-width: 62em)");
   const inputId = useId();
   const controller = useRef<AbortController | null>(null);
   // Đổi cuộc (cuộc mới, mở lại cuộc cũ) thì câu trả lời về muộn của cuộc trước không được chen vào cuộc đang mở.
@@ -171,7 +173,11 @@ export function PackageDraftPage() {
           <PackageDraftHistory
             open={historyOpen}
             current={conversation}
-            onOpen={(found) => switchTo(found.conversation_id, restored(found))}
+            onOpen={(found) => {
+              switchTo(found.conversation_id, restored(found));
+              // Màn hẹp: lịch sử là ngăn kéo che cột chat; đóng để thấy cuộc vừa mở.
+              if (narrow) setHistoryOpen(false);
+            }}
           />
         ),
       }}

@@ -57,6 +57,7 @@ export function AssistantData({ config, app, item }: Props) {
       }))}
       // Mô hình có thể mất hàng chục giây để viết câu; nói rõ để người hỏi không bấm lại.
       pending={writing ? "Mô hình đang viết câu truy vấn; có thể mất một lúc." : "Đang chạy câu truy vấn."}
+      errorTitle="Chưa chạy được"
     >
       {(answer) => <DataResult answer={answer} />}
     </AssistantChat>

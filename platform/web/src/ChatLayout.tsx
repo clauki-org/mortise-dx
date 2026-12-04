@@ -117,12 +117,12 @@ export function ChatWelcome({ title, description, children }: WelcomeProps) {
   );
 }
 
-type ChipProps = { children: string; disabled?: boolean; pressed?: boolean; onClick: () => void };
+type ChipProps = { children: string; disabled?: boolean; onClick: () => void };
 
 /** Câu gợi ý dạng viên thuốc; tên của nút là đúng câu, để bấm bằng bàn phím và trình đọc màn hình đọc đủ. */
-export function SuggestionChip({ children, disabled, pressed, onClick }: ChipProps) {
+export function SuggestionChip({ children, disabled, onClick }: ChipProps) {
   return (
-    <UnstyledButton className={classes.chip} disabled={disabled} aria-pressed={pressed} onClick={onClick}>
+    <UnstyledButton className={classes.chip} disabled={disabled} onClick={onClick}>
       {children}
     </UnstyledButton>
   );
