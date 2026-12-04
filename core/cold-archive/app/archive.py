@@ -80,13 +80,12 @@ def archive(
     if not pg.run("SELECT pg_try_advisory_lock(hashtext('core.audit_segments'))")[0][0]:
         raise Busy("đang có một lần archive khác chạy; chờ nó xong rồi chạy lại")
     after_id, first_prev = last_segment(pg)
-    span = pg.run(
-        "SELECT min(id), max(id) FROM core.audit_log WHERE id > :a AND at < :b", a=after_id, b=before
-    )[0]
-    if span[1] is None:
+    last_id = pg.run("SELECT max(id) FROM core.audit_log WHERE id > :a AND at < :b", a=after_id, b=before)[0][
+        0
+    ]
+    if last_id is None:
         return 0, f"Không có dòng nhật ký nào cũ hơn {before.isoformat()} chưa lưu trữ."
     first_id = pg.run("SELECT min(id) FROM core.audit_log WHERE id > :a", a=after_id)[0][0]
-    last_id = span[1]
     path = f"s3://{bucket}/{object_key(first_id, last_id)}"
 
     query = live_rows(after_id, last_id).replace("'", "''")

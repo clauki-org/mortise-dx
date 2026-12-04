@@ -6,25 +6,20 @@
 // người xem như khi đứng riêng. Mục dành cho vai trò khác không có trong menu của người xem nên khối của nó không hiện,
 // không để lại lời báo lộ menu của người khác.
 
-import { Alert, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { Block } from "./Block";
 import { CreateActions } from "./CreateActions";
 import { findItem } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
 import { type PageConfig, pageProblems } from "./page";
-import { Empty } from "./States";
+import { ConfigProblems, Empty } from "./States";
 
 export function Page({ config, app }: { config: PageConfig; app: string }) {
   const { items } = usePackageMenu();
   const problems = pageProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình trang sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình trang sai" problems={problems} />;
   }
   const blocks = config.blocks.flatMap((block) => {
     const entry = findItem(items, app, block.item);

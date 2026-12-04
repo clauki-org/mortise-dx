@@ -32,7 +32,6 @@ MAX_BODY = 1024
 @dataclass(frozen=True)
 class Caller:
     tenant: str
-    roles: frozenset[str]
 
 
 class Denied(Exception):
@@ -71,7 +70,7 @@ def caller_of(authorization: str | None, verify: Callable[[str], dict]) -> Calle
     roles = frozenset(claims.get("realm_access", {}).get("roles", []))
     if ADMIN_ROLE not in roles:
         raise Denied(403, "Chỉ quản trị đơn vị (tenant_admin) điều khiển được bộ giả lập.")
-    return Caller(tenant=tenants[0], roles=roles)
+    return Caller(tenant=tenants[0])
 
 
 def _value_of(body: bytes) -> float | bool:

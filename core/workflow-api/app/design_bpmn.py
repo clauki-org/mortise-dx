@@ -11,6 +11,7 @@
 import xml.etree.ElementTree as ET
 
 from .design_model import BranchStep, ProcessDesign, TaskStep, WaitStep
+from .policy import FOUR_EYES
 
 BPMN_NS = "http://www.omg.org/spec/BPMN/20100524/MODEL"
 FLOWABLE_NS = "http://flowable.org/bpmn"
@@ -100,7 +101,7 @@ class _Builder:
         groups = f"${{authority_{task.id}}}" if task.authority else str(task.role)
         attributes = {"id": task.id, "name": task.name, f"{F}candidateGroups": groups}
         if task.four_eyes:
-            attributes[f"{F}category"] = "four-eyes"
+            attributes[f"{F}category"] = FOUR_EYES
         if task.due:
             attributes[f"{F}dueDate"] = task.due
         if task.notify:

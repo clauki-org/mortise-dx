@@ -97,7 +97,7 @@ def measure_columns(measure: dict) -> list[str]:
 
 def hasura_tables(model: dict, templates: dict) -> list[dict]:
     """Các mục của hasura/tables.yaml, chưa có header."""
-    permissions, schema = templates["permissions"], "app_" + model["id"].replace("-", "_")
+    permissions, schema = templates["permissions"], model_validate.schema_of(model)
     entries = []
     for entity in model["entities"]:
         entry: dict = {"table": {"schema": schema, "name": entity["id"]}}

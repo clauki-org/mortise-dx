@@ -214,13 +214,10 @@ export default function MapCanvas({ points, areas, selected, focus, onSelect, th
   // Chỉ căn khung khi vị trí các điểm hay chế độ xem đổi, không căn lại khi người xem chọn một điểm hay khi lớp đọc lại
   // cùng dữ liệu (mảng mới, cùng tọa độ): căn lại thì hướng xoay và mức phóng người xem vừa chỉnh bị bỏ. So theo chuỗi
   // tọa độ vì mảng điểm được tạo mới mỗi lần lớp đọc xong.
-  const located = useMemo(
-    () => JSON.stringify(points.map((point) => [point.longitude, point.latitude, raised(point)])),
-    [points],
-  );
+  const located = useMemo(() => JSON.stringify(points.map((point) => [point.longitude, point.latitude])), [points]);
   const fit = useCallback(() => {
     if (!map) return;
-    const all = (JSON.parse(located) as [number, number, boolean][]).map(([longitude, latitude]) => ({
+    const all = (JSON.parse(located) as [number, number][]).map(([longitude, latitude]) => ({
       longitude,
       latitude,
     }));

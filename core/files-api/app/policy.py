@@ -16,7 +16,6 @@ MAX_NAME_LENGTH = 255
 @dataclass(frozen=True)
 class Caller:
     sub: str
-    username: str
     tenant: str
 
 

@@ -1,16 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần không có React của trang "Giả lập thiết bị" (ADR 0104): lời gọi API điều khiển bộ giả lập qua cổng
+// Dữ liệu của trang "Giả lập thiết bị" (ADR 0104): lời gọi API điều khiển bộ giả lập qua cổng
 // (/v1/simulator, chỉ có khi bản cài bật SIMULATOR_CONTROL), cách biết bản cài có bật hay không, và chữ hiện trên
 // trang. Tên, đơn vị và giá trị bấm nhanh của số đo do bộ giả lập trả về, nên trang không biết số đo nào trước.
 // SimulatorPage.tsx vẽ; Shell.tsx thêm mục menu khi API trả lời.
 
 import { useQuery } from "@tanstack/react-query";
 import { callApi } from "./api";
-import { rolesOf } from "./menu";
+import { formatDecimal } from "./format";
+import { isTenantAdmin } from "./menu";
 
-const ADMIN_ROLE = "tenant_admin";
 const BASE = "/v1/simulator/devices";
 
 export type Reading = number | boolean;
@@ -24,9 +24,6 @@ export type SimDevice = {
 };
 export type MeasurementInfo = { label: string; unit: string; presets: Reading[] };
 export type SimSnapshot = { devices: SimDevice[]; measurements: Record<string, MeasurementInfo> };
-
-/** Chỉ quản trị đơn vị điều khiển được; bộ giả lập kiểm lại vai trò và tenant trong token. */
-export const canControlSimulator = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
 export const fetchSimulator = (token: string | undefined) => callApi<SimSnapshot>(BASE, token);
 
@@ -51,7 +48,7 @@ export const SIMULATOR_KEY = ["simulator"];
  * bao giờ có mục này. Người không phải quản trị đơn vị không hỏi. Trang tự báo lỗi khi mở thẳng đường dẫn.
  */
 export function useSimulatorEnabled(token: string | undefined): boolean {
-  const allowed = canControlSimulator(token);
+  const allowed = isTenantAdmin(token);
   const probe = useQuery({
     queryKey: SIMULATOR_KEY,
     queryFn: () => fetchSimulator(token),
@@ -61,14 +58,12 @@ export function useSimulatorEnabled(token: string | undefined): boolean {
   return allowed && probe.isSuccess;
 }
 
-const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
-
 /** Giá trị kèm đơn vị, viết theo kiểu Việt Nam: 0,5 kW, 78%, có, không. */
 export function formatReading(value: Reading | undefined, info: MeasurementInfo | undefined): string {
   if (value === undefined) return "chưa có";
   if (typeof value === "boolean") return value ? "có" : "không";
   const unit = info?.unit ?? "";
-  return `${number.format(value)}${unit === "%" || unit === "" ? unit : ` ${unit}`}`;
+  return `${formatDecimal(value)}${unit === "%" || unit === "" ? unit : ` ${unit}`}`;
 }
 
 /** Nhãn của nút bấm nhanh, ví dụ "Độ ẩm 78%", "Có người: có". */

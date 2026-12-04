@@ -134,7 +134,7 @@ def preview(package: str, files: dict[str, str], snap: dict, found: list[dict]) 
     print("-- migrate:up" + text.split("-- migrate:up")[1].split("-- migrate:down")[0])
     print("Dòng làm migration dừng, đếm trên bản cài trước khi xác nhận:")
     print("  docker compose exec -T postgres psql --username hasura --dbname mortise <<'SQL'")
-    print(model_evolve.preview(found, templates, "app_" + snap["model"]["id"].replace("-", "_")))
+    print(model_evolve.preview(found, templates, model_validate.schema_of(snap["model"])))
     print(
         "SQL\nSao lưu trước (make backup). Ghi tệp: make model-gen APP="
         + os.path.basename(package)

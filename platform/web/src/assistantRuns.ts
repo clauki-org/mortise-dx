@@ -6,18 +6,14 @@
 // ngày, theo kết quả, cùng nhãn tiếng Việt của loại, kết quả và mã lý do. Bảng không có câu hỏi hay câu trả lời nên
 // màn hình cũng không. AssistantRunsPage.tsx vẽ.
 
-import { rolesOf } from "./menu";
+import { ADMIN_ROLE } from "./menu";
 
-const ADMIN_ROLE = "tenant_admin";
 // Lượt hỏi mới đến liên tục: mở lại trang thì hỏi lại máy chủ, không chỉ hiện bản đã nhớ.
 export const RUNS_CONTEXT = { role: ADMIN_ROLE, requestPolicy: "cache-and-network" as const };
 export const RUNS_PAGE_SIZE = 50;
 // Mỗi ngày ba câu đếm trong một yêu cầu; giới hạn để một yêu cầu không thành hàng trăm câu đếm.
 export const MAX_DAYS = 31;
 const DEFAULT_DAYS = 7;
-
-/** Mọi quản trị đơn vị xem được lượt hỏi của đơn vị mình, kể cả đơn vị con; không cần là quản trị org. */
-export const canMonitorAssistant = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
 export const KINDS = ["documents", "data", "drafts"] as const;
 export const OUTCOMES = ["answered", "refused", "error"] as const;

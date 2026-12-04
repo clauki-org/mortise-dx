@@ -10,7 +10,6 @@ import { Alert, Button, Grid, Group, Select, Stack, Table, Text, TextInput, Titl
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useOrgAdmin } from "./AppsPage";
-import { errorText } from "./errorText";
 import { formatDateTime } from "./format";
 import { PageHeader } from "./PageHeader";
 import { ProcessDiagram } from "./ProcessDiagram";
@@ -119,11 +118,7 @@ function Editor({ view, onDone }: EditorProps) {
   const failure = save.error ?? restore.error;
   return (
     <Stack gap="md">
-      {failure && (
-        <Alert color="red" title="Chưa lưu được" role="alert">
-          {errorText(failure).text}
-        </Alert>
-      )}
+      {failure && <ErrorNotice title="Chưa lưu được" error={failure} />}
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Stack gap="sm">

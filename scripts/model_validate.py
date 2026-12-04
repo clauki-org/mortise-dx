@@ -185,9 +185,14 @@ def _ui_problems(model: dict) -> list[str]:
     return found
 
 
+def schema_of(model: dict) -> str:
+    """Lược đồ CSDL của gói: app_ cộng mã gói, gạch ngang thành gạch dưới; SQL, Hasura, màn hình cùng dùng."""
+    return "app_" + model["id"].replace("-", "_")
+
+
 def problems(model: dict) -> list[str]:
     found: list[str] = _ui_problems(model)
-    schema = "app_" + model["id"].replace("-", "_")
+    schema = schema_of(model)
     known: dict[str, dict] = {}
     for entity in model["entities"]:
         found += _entity_problems(model, entity, known)

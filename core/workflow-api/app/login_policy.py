@@ -14,11 +14,10 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from typing import Literal
 
-from .policy import Caller, Denied
+from .policy import ADMIN_ROLE, Caller, Denied
 
 OTP_ROLE = "otp_required"
 PASSKEY_ROLE = "passkey_allowed"
-ORG_ADMIN_ROLE = "tenant_admin"
 # Giá trị của claim `amr` khi đã đăng nhập bằng Passkey (cấu hình amr-hwk của realm, ADR 0042).
 PASSKEY_METHOD = "hwk"
 
@@ -90,7 +89,7 @@ def applied(before: LoginPolicy, done: Iterable[tuple[str, bool]]) -> LoginPolic
 def check_admin_role(caller: Caller) -> None:
     """Kiểm trước khi đọc CSDL hay Keycloak: người không phải tenant_admin không gây được lời gọi nào ra
     ngoài."""
-    if caller.service or ORG_ADMIN_ROLE not in caller.roles:
+    if caller.service or ADMIN_ROLE not in caller.roles:
         raise Denied(403, NOT_ORG_ADMIN)
 
 

@@ -25,7 +25,7 @@ from . import (
     semantic_layer,
 )
 from .config import settings
-from .deps import UNEXPECTED, CallerDep, ModelDep, elapsed_ms
+from .deps import UNEXPECTED, CallerDep, ModelDep, elapsed_ms, question_text
 from .errors import Denied
 from .model import Model
 from .retrieval import Caller
@@ -54,7 +54,7 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     thì văn bản trước. Mỗi phần là đúng phản hồi của đường riêng (`Answer`, `DataAnswer`), kể cả lời từ chối
     K1, K2, K3 của bộ luật (ADR 0084).
     """
-    typed = _text(request.question)
+    typed = question_text(request.question)
     # Một hạn chung cho mọi lượt mô hình của câu hỏi (bản dịch, câu dữ liệu, câu văn bản): mỗi lượt một hạn
     # đầy đủ thì tổng vượt thời gian chờ của cổng.
     deadline = clock() + settings.timeout_seconds
@@ -102,16 +102,6 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     if request.pin is None:
         conversations.remember(caller, asked, typed, resolved)
     return RoutedAnswer(route=route, routed_by=by, documents=documents, data=data, understood_as=resolved)
-
-
-def _text(question: str) -> str:
-    # Cùng kiểm như main.py: câu trống hay quá dài không vào nhật ký, không tới Hasura hay mô hình.
-    text = question.strip()
-    if not text:
-        raise Denied(400, "Câu hỏi trống.")
-    if len(text) > settings.max_question_chars:
-        raise Denied(400, f"Câu hỏi dài quá {settings.max_question_chars} ký tự; hỏi ngắn hơn.")
-    return text
 
 
 def _translate(caller: Caller, request: DataQuestion, text: str, model: Model) -> intent_flow.Translation:

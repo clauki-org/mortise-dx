@@ -11,6 +11,7 @@ import { Badge, Button, Group, List, Stack, Text } from "@mantine/core";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { type Conversation, forgetConversations, listConversations } from "./assistantMemory";
+import { formatDayTime } from "./format";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
 
@@ -62,13 +63,6 @@ export function entries(
 
 // `kind`: loại hội thoại của màn hình; màn hình hỏi chung (ADR 0099) nhớ ở loại `data` của gói.
 type Props = { app: string; chat: Chat; kind?: Conversation["kind"] };
-
-// "04/12 10:30": ngày trước giờ như cách viết thường ngày; toLocaleString gộp hai phần theo thứ tự của trình duyệt.
-const two = (value: number) => String(value).padStart(2, "0");
-const askedAt = (time: number) => {
-  const at = new Date(time);
-  return `${two(at.getDate())}/${two(at.getMonth() + 1)} ${two(at.getHours())}:${two(at.getMinutes())}`;
-};
 
 export function AssistantHistory({ app, chat, kind = "documents" }: Props) {
   const { getToken } = useSession();
@@ -190,7 +184,7 @@ function ConversationItem({ entry, current, onResume }: { entry: Entry; current:
             </Text>
           ))}
           <Text size="xs" c="dimmed">
-            {entry.questions.length} câu, câu cuối lúc {askedAt(entry.last)}
+            {entry.questions.length} câu, câu cuối lúc {formatDayTime(entry.last)}
           </Text>
         </Stack>
         {current ? (

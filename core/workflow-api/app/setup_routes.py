@@ -13,8 +13,9 @@ from typing import Annotated
 from fastapi import APIRouter, Body
 
 from . import setup_store, user_keycloak
+from .policy import ADMIN_ROLE
 from .schemas import error_responses
-from .setup_rules import ADMIN_ROLE, check_org_name, code_hash, plan_apps, refuse
+from .setup_rules import check_org_name, code_hash, plan_apps, refuse
 from .setup_schemas import SetupApps, SetupCode, SetupDone, SetupRequest, SetupState
 from .user_keycloak import Account
 from .user_routes import temporary_password

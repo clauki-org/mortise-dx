@@ -69,8 +69,7 @@ def _observed_at(value: object) -> str:
         parsed = datetime.fromisoformat(value)
     except ValueError as error:
         raise Rejected(f"observedAt không đọc được: {value[:40]}") from error
-    if parsed.tzinfo is None:
-        raise Rejected("observedAt phải có múi giờ, ví dụ 2026-11-17T10:00:00Z")
+    # _ISO đòi Z hay ±hh:mm nên parsed luôn có múi giờ.
     return parsed.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 

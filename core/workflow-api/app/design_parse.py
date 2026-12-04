@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from pydantic import ValidationError
 
 from .design_model import BranchStep, Decision, ProcessDesign, TaskStep, WaitStep
+from .policy import FOUR_EYES
 
 BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
 FLOWABLE = "{http://flowable.org/bpmn}"
@@ -222,7 +223,7 @@ def _task(element: ET.Element, decision: Decision | None) -> TaskStep:
     if authority is not None and authority.group(1) != node:
         raise OutsideSubset(f"bước '{node}' đọc bảng phân cấp của bước khác")
     category = element.get(f"{FLOWABLE}category")
-    if category not in (None, "four-eyes"):
+    if category not in (None, FOUR_EYES):
         raise OutsideSubset(f"bước '{node}' có category '{category}'")
     try:
         return TaskStep(
@@ -230,7 +231,7 @@ def _task(element: ET.Element, decision: Decision | None) -> TaskStep:
             name=element.get("name") or node,
             role=None if authority else groups,
             authority=authority is not None,
-            four_eyes=category == "four-eyes",
+            four_eyes=category == FOUR_EYES,
             due=element.get(f"{FLOWABLE}dueDate"),
             fields=tuple(_fields(element)),
             notify=element.get(f"{MORTISE}notify"),

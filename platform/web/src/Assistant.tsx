@@ -14,6 +14,7 @@ import { type Answer, type AssistantConfig, ask, configProblems, modelLine } fro
 import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useSavedThread } from "./chatStore";
 import { PageHeader } from "./PageHeader";
+import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 
 type Props = { config: AssistantConfig; app: string };
@@ -28,12 +29,7 @@ export function Assistant({ config, app }: Props) {
   const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình trợ lý sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
   return (
     <Stack>

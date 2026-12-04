@@ -7,7 +7,7 @@
 // /v1/assistant/data-queries như màn hình hỏi dữ liệu, không cần mô hình. Mọi kết quả hiện qua RoutedResult
 // (AssistantRoutedParts.tsx), mỗi câu một lượt trong khung hội thoại (ChatThread.tsx, #409). Thành phần chỉ biết cấu hình của nó, gói và mục menu (ADR 0013).
 
-import { Alert, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { AssistantHistory } from "./AssistantHistory";
 import { RoutedResult } from "./AssistantRoutedParts";
 import {
@@ -23,6 +23,7 @@ import {
 import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useSavedThread } from "./chatStore";
 import { PageHeader } from "./PageHeader";
+import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 
 type Props = { config: RoutedConfig; app: string; item: string };
@@ -44,12 +45,7 @@ export function AssistantRouted({ config, app, item }: Props) {
   const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình trợ lý sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
   return (
     <Stack>

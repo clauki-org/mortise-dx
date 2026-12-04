@@ -26,7 +26,7 @@ import {
 } from "./assistant";
 import { ExampleButton } from "./ChatThread";
 import { PageHeader } from "./PageHeader";
-import { ErrorNotice } from "./States";
+import { ConfigProblems, ErrorNotice } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
 
@@ -45,12 +45,7 @@ export function AssistantData({ config, app, item }: Props) {
   });
   const problems = configProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình trợ lý sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
   const submit = (event: FormEvent) => {
     event.preventDefault();

@@ -4,17 +4,18 @@
 // Màn hình "Tạo ứng dụng bằng trợ lý" của quản trị đơn vị (ADR 0071), dạng khung chat: gõ nhu cầu, gửi tới
 // /v1/assistant/package-drafts, đọc câu trả lời là bản nháp và tải từng tệp về. Màn hình không cài gì: quản trị viên tự
 // đặt tệp vào apps/<gói>/ và tự cài. Không phải mục menu của gói nào, nên nằm ở nhóm "Chung" như trang "Ứng dụng";
-// Shell.tsx chỉ hiện mục cho người có tenant_admin (canDraft), mở thẳng đường dẫn thì màn hình tự báo.
+// Shell.tsx chỉ hiện mục cho người có tenant_admin (isTenantAdmin), mở thẳng đường dẫn thì màn hình tự báo.
 
 import { Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { isTenantAdmin } from "./menu";
 import classes from "./PackageDraft.module.css";
 import { Composer, type Turn, TurnView } from "./PackageDraftChat";
 import { FileViewer } from "./PackageDraftViewer";
 import { Welcome } from "./PackageDraftWelcome";
 import { PageHeader } from "./PageHeader";
-import { canDraft, type DraftFile, draftPackage } from "./packageDraft";
+import { type DraftFile, draftPackage } from "./packageDraft";
 import { useSession } from "./session";
 
 const TITLE = "Tạo ứng dụng bằng trợ lý";
@@ -52,7 +53,7 @@ export function PackageDraftPage() {
     if (last) end.current?.scrollIntoView({ block: "end" });
   }, [last]);
 
-  if (!canDraft(getToken())) {
+  if (!isTenantAdmin(getToken())) {
     return (
       <Stack>
         <PageHeader title={TITLE} />

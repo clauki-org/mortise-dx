@@ -48,7 +48,7 @@ type Props = {
   onClear: () => void;
 };
 
-type Notice = { ok: boolean; text: string };
+type Notice = { text: string };
 type Moving = { row: Row; from: BoardColumn };
 
 export function CatalogKanban({ config, kanban, columns, state, fixed, path, label, onClear }: Props) {
@@ -85,9 +85,9 @@ export function CatalogKanban({ config, kanban, columns, state, fixed, path, lab
     const result = await client.mutation(updateMutation(config.source), { where, set }, context).toPromise();
     if (result.error) {
       const fields = field ? [{ name: field.name, label: field.label }] : [];
-      setNotice({ ok: false, text: `Chưa chuyển được "${text}": ${updateError(result.error, role, fields)}` });
-    } else if (result.data?.result?.affected_rows !== 1) setNotice({ ok: false, text: MOVE_CONFLICT });
-    else setNotice({ ok: true, text: `Đã chuyển "${text}" sang "${to.label}".` });
+      setNotice({ text: `Chưa chuyển được "${text}": ${updateError(result.error, role, fields)}` });
+    } else if (result.data?.result?.affected_rows !== 1) setNotice({ text: MOVE_CONFLICT });
+    else setNotice({ text: `Đã chuyển "${text}" sang "${to.label}".` });
     sending.current = false;
     setPending(null);
     reload({ requestPolicy: "network-only" });

@@ -21,7 +21,7 @@ import { PageHeader } from "./PageHeader";
 import { type FormContext, SourceChoice } from "./SourceChoice";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
-import { caseContext, detailRows, recordTitle, stepLayout, stepOf, stepUi, useSteps } from "./steps";
+import { caseContext, detailRows, recordTitle, stepLayout, stepOf, stepUi, useSteps, variableText } from "./steps";
 import { TaskAssign } from "./TaskAssign";
 import { DelegatedBadge, DueBadge } from "./TaskList";
 import { TaskRecord } from "./TaskRecord";
@@ -66,7 +66,7 @@ function Details({ task, step }: { task: Task; step: StepConfig | undefined }) {
         declared.has(name)
       )
         return [];
-      return [[`variable/${name}`, label, typeof value === "string" ? value : JSON.stringify(value)]];
+      return [[`variable/${name}`, label, variableText(value)]];
     }),
   ];
   return (

@@ -5,6 +5,8 @@
 # số đo. Mọi câu lấy từ mục sql của scripts/model-templates.yaml; tệp này chỉ thay tên lược đồ, bảng, cột vào
 # mẫu. scripts/model_gen.py thêm header rồi ghi tệp.
 
+import model_validate
+
 
 def field_column(sql: dict, field: dict) -> str:
     required = field.get("required", False)
@@ -62,7 +64,7 @@ def measure_sql(sql: dict, schema: str, measure: dict, entity: dict) -> str:
 
 def migration(model: dict, templates: dict) -> str:
     """Phần up và down của migration lần tạo, chưa có header."""
-    sql, schema = templates["sql"], "app_" + model["id"].replace("-", "_")
+    sql, schema = templates["sql"], model_validate.schema_of(model)
     up = ["-- migrate:up", sql["schema"].format(schema=schema), ""]
     for entity in model["entities"]:
         names = {"schema": schema, "table": entity["id"], "package": model["id"]}

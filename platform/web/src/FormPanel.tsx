@@ -29,7 +29,7 @@ import { insertError, insertMutation } from "./formInsert";
 import { findItem, itemPath, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
-import { ErrorNotice, Loading } from "./States";
+import { ConfigProblems, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
 import { roleLabel } from "./users";
@@ -153,12 +153,7 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
   if (config.submit?.update !== undefined)
     problems.push("biểu mẫu sửa dòng chỉ mở được từ màn hình chi tiết của danh mục");
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình biểu mẫu sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình biểu mẫu sai" problems={problems} />;
   }
   const role = formRole(config);
   const allowed = rolesOf(getToken()).includes(role);

@@ -13,9 +13,8 @@ import re
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
-from .policy import Caller, Denied
+from .policy import ADMIN_ROLE, Caller, Denied
 
-ADMIN_ROLE = "tenant_admin"
 # Vai trò realm sửa được trên trang. `user` không nằm ở đây: mọi tài khoản có nó qua default-roles-mortise
 # (scripts/ seed.sh), Hasura cần nó trong token, nên không gỡ được. Vai trò khác của realm (do người vận hành
 # gán) giữ nguyên khi đổi vai trò trên trang.

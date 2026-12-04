@@ -10,9 +10,8 @@ import re
 from dataclasses import dataclass
 
 from .brand_css import contrast, palette
-from .policy import Caller, Denied
+from .policy import ADMIN_ROLE, Caller, Denied
 
-ADMIN_ROLE = "tenant_admin"
 # Cùng giới hạn với trigger của CSDL: đủ cho logo 512px, giữ trang chào nhẹ.
 LOGO_MAX_BYTES = 512 * 1024
 # Logo tải lên phục vụ ở /brand/org-logo-<id>.<đuôi> (route brand-logo của cổng tới files-api), nên vẫn đúng

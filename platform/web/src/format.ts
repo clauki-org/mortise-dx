@@ -25,12 +25,17 @@ export const dateTime = { format: (time: Date | number) => `${vnDay.format(time)
 const date = new Intl.DateTimeFormat("vi-VN", { ...day, timeZone: "UTC" });
 const number = new Intl.NumberFormat("vi-VN");
 const oneDecimal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+const decimal = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
+const vnDayMonth = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", timeZone: TIME_ZONE });
 
 /** Ngày giờ của một mốc ISO 8601; chuỗi không đọc được thì hiện nguyên để không mất thông tin. */
 export function formatDateTime(value: string): string {
   const time = new Date(value);
   return Number.isNaN(time.getTime()) ? value : dateTime.format(time);
 }
+
+/** Ngày tháng và giờ theo giờ Việt Nam, không năm, ví dụ "04/12 10:30": cho mốc gần đây như lượt hỏi trợ lý. */
+export const formatDayTime = (time: Date | number) => `${vnDayMonth.format(time)} ${vnClock.format(time)}`;
 
 /** Ngày (không giờ) của một chuỗi ngày ISO, ví dụ "17/11/2026". */
 export function formatDate(value: string): string {
@@ -40,6 +45,9 @@ export function formatDate(value: string): string {
 
 /** Số theo kiểu Việt Nam: dấu chấm ngăn nghìn, dấu phẩy thập phân. */
 export const formatNumber = (value: number) => number.format(value);
+
+/** Số đo, số liệu có phần thập phân: giữ tới ba chữ số sau dấu phẩy. */
+export const formatDecimal = (value: number) => decimal.format(value);
 
 /** Số làm tròn tới một chữ số thập phân, cho cỡ tệp tính bằng KB, MB. */
 export const formatRounded = (value: number) => oneDecimal.format(value);

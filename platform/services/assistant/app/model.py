@@ -53,7 +53,7 @@ TRUNCATED = (
 )
 
 # Một lượt sinh mỗi lúc, chung cho hỏi văn bản và hỏi dữ liệu: mô hình chạy trên CPU, lượt thứ hai chạy song
-# song chỉ làm cả hai chậm hơn (ADR 0021); qua API cũng vậy (ADR 0021). Câu hỏi dữ liệu
+# song chỉ làm cả hai chậm hơn; gọi qua API vẫn giữ khóa này (ADR 0021). Câu hỏi dữ liệu
 # giữ lượt qua cả lời gọi đầu và lượt sửa, để lượt sửa không phải chờ sau câu hỏi của người khác.
 _generating = threading.Lock()
 
@@ -114,13 +114,13 @@ def log_call(provider: str, tokens_in: object, tokens_out: object, stop: object,
 
 def parse_reply(content: str | None, source: str) -> dict:
     """Câu trả lời từ chuỗi JSON mô hình sinh; sai dạng là 502, cùng cách với mọi nhà cung cấp."""
-    reply = load_json(content, source)
+    reply = load_json(content)
     if not _well_formed(reply):
         raise malformed(content, source)
     return reply
 
 
-def load_json(content: str | None, source: str) -> object:
+def load_json(content: str | None) -> object:
     try:
         return json.loads(content) if isinstance(content, str) else None
     except ValueError:

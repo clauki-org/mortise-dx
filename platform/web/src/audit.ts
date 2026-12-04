@@ -7,14 +7,11 @@
 // contracts/workflow-api.openapi.json). AuditPage.tsx và CaseSeal.tsx vẽ.
 
 import { callApi } from "./api";
-import { rolesOf } from "./menu";
+import { ADMIN_ROLE } from "./menu";
 
-const ADMIN_ROLE = "tenant_admin";
 // Nhật ký luôn có dòng mới: mở lại trang thì hỏi lại máy chủ, không chỉ hiện bản đã nhớ.
 export const AUDIT_CONTEXT = { role: ADMIN_ROLE, requestPolicy: "cache-and-network" as const };
 
-/** Mọi quản trị đơn vị đọc được nhật ký của đơn vị mình, kể cả đơn vị con; không cần là quản trị org. */
-export const canReadAudit = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 export const AUDIT_PAGE_SIZE = 50;
 
 export type AuditEntry = {

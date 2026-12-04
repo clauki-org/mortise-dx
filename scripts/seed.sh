@@ -228,9 +228,14 @@ fi
 # quyền quản trị Keycloak, nên tên trên trang đăng nhập chỉ đổi ở đây, lần make seed sau khi lưu; seed chạy lại sau mỗi
 # lần dựng (deploy/pull-deploy.sh). Bảng chưa có (lõi cũ) thì dùng tệp.
 if [[ -n "${MORTISE_ORG_TENANT:-}" ]]; then
-  edited_name=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -v t="$MORTISE_ORG_TENANT" \
-    <<<"SELECT branding ->> 'name' FROM core.org_branding WHERE tenant_id = :'t'" 2>/dev/null || true)
-  [[ -z "$edited_name" ]] || org_name=$edited_name
+  # Hỏi bảng có chưa trước: lỗi khác (CSDL không chạy, sai quyền) phải dừng seed, không lặng lẽ dùng tên trong tệp.
+  has_table=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise \
+    -c "SELECT to_regclass('core.org_branding') IS NOT NULL")
+  if [[ "$has_table" == t ]]; then
+    edited_name=$(docker compose exec -T postgres psql -qAtX -U postgres -d mortise -v t="$MORTISE_ORG_TENANT" \
+      <<<"SELECT branding ->> 'name' FROM core.org_branding WHERE tenant_id = :'t'")
+    [[ -z "$edited_name" ]] || org_name=$edited_name
+  fi
 fi
 kc update realms/mortise -s "displayName=$org_name" \
   -s "displayNameHtml=$(jq -rn --arg name "$org_name" '$name | @html')" >/dev/null

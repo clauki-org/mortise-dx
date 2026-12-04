@@ -7,9 +7,11 @@
 // đặt trang lên menu cho người có vai trò tenant_admin.
 
 import { Alert, Button, Group, Pagination, Select, Stack, Text, TextInput, Title } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDeferredValue, useState } from "react";
+import { useState } from "react";
 import { useQuery as useGraphql } from "urql";
+import { isTenantAdmin } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
@@ -23,7 +25,6 @@ import {
   UserTable,
 } from "./UsersParts";
 import {
-  canManageUsers,
   createUser,
   fetchUsers,
   type NewUser,
@@ -57,8 +58,8 @@ function Board() {
   const { getToken } = useSession();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<UserFilter>({ q: "", role: "", enabled: "", page: 1 });
-  // Gõ tìm không gửi một yêu cầu cho mỗi phím.
-  const deferred = useDeferredValue(filter);
+  // Gửi khi ngừng gõ 300 ms: useDeferredValue chỉ hoãn vẽ, vẫn gửi một yêu cầu cho mỗi phím.
+  const [deferred] = useDebouncedValue(filter, 300);
   const list = useQuery({ queryKey: [...KEY, deferred], queryFn: () => fetchUsers(getToken(), deferred) });
   const [log, refetchLog] = useGraphql<UserChangesData>({ query: USER_CHANGES_QUERY, context: USER_LOG_CONTEXT });
   const [creating, setCreating] = useState(false);
@@ -226,7 +227,7 @@ export function UsersPage() {
       description="Tài khoản của đơn vị bạn: tạo tài khoản, gán vai trò, khóa khi người dùng nghỉ, đặt mật khẩu tạm khi họ quên."
     />
   );
-  if (!canManageUsers(getToken())) {
+  if (!isTenantAdmin(getToken())) {
     return (
       <>
         {header}

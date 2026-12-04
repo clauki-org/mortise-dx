@@ -5,18 +5,8 @@
 // và nút bấm nhanh viết kiểu Việt Nam, ô nhập nhận số có dấu phẩy và từ chối chữ, lời gọi đúng đường của API.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  canControlSimulator,
-  formatReading,
-  parseReading,
-  presetLabel,
-  resetDevice,
-  setOverride,
-  silence,
-} from "./simulator";
+import { formatReading, parseReading, presetLabel, resetDevice, setOverride, silence } from "./simulator";
 
-const base64url = (value: string) => btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const tokenWith = (roles: string[]) => `x.${base64url(JSON.stringify({ realm_access: { roles } }))}.y`;
 const humidity = { label: "Độ ẩm", unit: "%", presets: [78] };
 const power = { label: "Công suất", unit: "kW", presets: [0.5] };
 const occupied = { label: "Có người", unit: "", presets: [true, false] };
@@ -24,12 +14,6 @@ const occupied = { label: "Có người", unit: "", presets: [true, false] };
 afterEach(() => vi.unstubAllGlobals());
 
 describe("giả lập thiết bị", () => {
-  it("chỉ quản trị đơn vị điều khiển được", () => {
-    expect(canControlSimulator(tokenWith(["tenant_admin"]))).toBe(true);
-    expect(canControlSimulator(tokenWith(["manager"]))).toBe(false);
-    expect(canControlSimulator(undefined)).toBe(false);
-  });
-
   it("viết giá trị và nút bấm nhanh kiểu Việt Nam", () => {
     expect(formatReading(0.5, power)).toBe("0,5 kW");
     expect(formatReading(78, humidity)).toBe("78%");

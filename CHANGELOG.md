@@ -187,6 +187,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 
 ### Fixed
 
+- Sửa lặt vặt: "Đánh dấu đã đọc hết" báo khi chưa đánh dấu được; trang "Giả lập thiết bị" nói "Nhập có hay không" cho
+  số đo có/không; ô tìm trên trang "Người dùng" chỉ gửi khi ngừng gõ; giờ trong "Xem lịch sử" của trợ lý theo giờ Việt
+  Nam; bản đồ 3D không tự căn khung lại khi số đo đổi; thư bị máy chủ thư từ chối không còn ghi địa chỉ vào log.
 - Chữ không còn bị cắt: ô nhập và nút giữ đủ dấu chồng ("Ổ", "Đề"), nhãn trạng thái trong bảng hiện đủ chữ, Kanban
   có năm cột vừa màn hình rộng (hẹp hơn thì có lời nhắc cuộn ngang), số của thẻ số không gãy giữa số và đơn vị. Biểu
   đồ toàn số 0 ghi "Chưa có số liệu."; ngày giờ viết ngày trước giờ ("03/12/2026 01:11"), ô ngày trong biểu mẫu hiện

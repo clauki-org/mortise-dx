@@ -76,7 +76,7 @@ def complete(
         try:
             _finish(connection, code_hash, org_name, steps, account)
         except BaseException:
-            _drop(drop_admin, account)
+            drop(drop_admin, account.sub, account.username)
             raise
         return replace(account, enabled=_enable(enable_admin, account))
     except (InterfaceError, DatabaseError) as error:
@@ -135,10 +135,6 @@ def _finish(
         after=json.dumps(state),
     )
     connection.run("COMMIT")
-
-
-def _drop(drop_admin: Callable[[str], None], account: Account) -> None:
-    drop(drop_admin, account.sub, account.username)
 
 
 def drop(drop_admin: Callable[[str], None], sub: str, username: str) -> None:

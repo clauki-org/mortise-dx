@@ -51,6 +51,11 @@ export function useSettleNotices(pending: PendingNotice[]) {
     ).filter((id) => !sent.current.has(id));
     if (settled.length === 0) return;
     for (const id of settled) sent.current.add(id);
-    void markSettled({ ids: settled, at: new Date().toISOString() });
+    // urql trả lỗi trong kết quả, không ném: bỏ mã khỏi `sent` để lần đọc danh sách việc sau thử đánh dấu lại.
+    void markSettled({ ids: settled, at: new Date().toISOString() }).then((result) => {
+      if (!result.error) return;
+      for (const id of settled) sent.current.delete(id);
+      console.warn("Chưa đánh dấu được thông báo của việc đã xong; sẽ thử lại lần đọc sau.", result.error);
+    });
   }, [data, pending, markSettled]);
 }

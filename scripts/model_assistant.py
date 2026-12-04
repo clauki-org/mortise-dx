@@ -20,10 +20,6 @@ MAX_ROWS = 50
 MAX_SOURCES = 20
 
 
-def _schema(model: dict) -> str:
-    return "app_" + model["id"].replace("-", "_")
-
-
 def _slug(code: str) -> str:
     return code.replace("_", "-")
 
@@ -50,7 +46,7 @@ def entity_semantics(model: dict, entity: dict) -> dict:
     result = {
         "id": _slug(entity["id"]),
         "label": entity["label"],
-        "source": f"{_schema(model)}_{entity['id']}",
+        "source": f"{model_validate.schema_of(model)}_{entity['id']}",
         "scope_column": "tenant_id",
         "rowsets": {role: ROWSET[level] for role, level in levels.items()},
         "columns": [{"name": f["id"], "label": f["label"]} for f in _shown(entity)],
@@ -78,7 +74,7 @@ def measure_semantics(model: dict, measure: dict) -> dict:
     result = {
         "id": _slug(measure["id"]),
         "label": measure["label"],
-        "source": f"{_schema(model)}_{measure['id']}",
+        "source": f"{model_validate.schema_of(model)}_{measure['id']}",
         "scope_column": "tenant_id",
         "rowsets": {role: "whole_unit" for role in model_validate.measure_readers(model, measure)},
         "aggregate_only": True,
@@ -126,13 +122,13 @@ def _column(field: dict) -> dict:
 
 def _entity_source(model: dict, entity: dict) -> dict:
     result = {
-        "field": f"{_schema(model)}_{entity['id']}",
+        "field": f"{model_validate.schema_of(model)}_{entity['id']}",
         "label": entity["label"],
         "description": f"Mỗi {_lower(entity['label'])} một dòng, trong phạm vi bạn được xem.",
         "columns": [_column(f) for f in _shown(entity)],
     }
     relations = [
-        {"name": r["id"], "label": r["label"], "source": f"{_schema(model)}_{r['entity']}"}
+        {"name": r["id"], "label": r["label"], "source": f"{model_validate.schema_of(model)}_{r['entity']}"}
         for r in entity.get("relations", [])
     ]
     return result | ({"relations": relations} if relations else {})
@@ -152,7 +148,7 @@ def _measure_source(model: dict, measure: dict) -> dict:
         {"name": "value", "label": measure["label"], "description": f"{measure['label']} của cả đơn vị"}
     )
     return {
-        "field": f"{_schema(model)}_{measure['id']}",
+        "field": f"{model_validate.schema_of(model)}_{measure['id']}",
         "label": measure["label"],
         "description": f"{measure['label']}, tính sẵn cho cả đơn vị.",
         "columns": columns,

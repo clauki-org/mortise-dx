@@ -26,10 +26,6 @@ CATALOG_TYPES = {"integer": "number", "decimal": "number", "date": "date"}
 LIST_COLUMNS = 5
 
 
-def schema_of(model: dict) -> str:
-    return "app_" + model["id"].replace("-", "_")
-
-
 def slug(code: str) -> str:
     return code.replace("_", "-")
 
@@ -59,7 +55,7 @@ def form_field(field: dict) -> dict:
 def relation_field(model: dict, relation: dict) -> dict:
     target = model_validate.entity_by_id(model, relation["entity"])
     source = {
-        "table": f"{schema_of(model)}_{target['id']}",
+        "table": f"{model_validate.schema_of(model)}_{target['id']}",
         "value": "id",
         "label": model_validate.title_field(target),
     }
@@ -78,7 +74,7 @@ def form_fields(model: dict, entity: dict, skip: set[str], movable_only: bool = 
     return fields + [form_field(f) for f in entity["fields"]]
 
 
-def form(model: dict, entity: dict, fields: list[dict], submit: dict, role: str, done: dict) -> dict:
+def form(entity: dict, fields: list[dict], submit: dict, role: str, done: dict) -> dict:
     result = {
         "title": f"Thêm {lower_first(entity['label'])}",
         "fields": fields,
@@ -139,7 +135,7 @@ def children(model: dict, parent: dict) -> list[dict]:
                 "id": child_id,
                 "label": entity["label"],
                 "via": via,
-                "source": f"{schema_of(model)}_{entity['id']}",
+                "source": f"{model_validate.schema_of(model)}_{entity['id']}",
                 "fields": catalog_fields(model, entity),
                 "list": {"columns": list_config(entity)["columns"]},
                 "detail": {"title": model_validate.title_field(entity)},
@@ -149,21 +145,20 @@ def children(model: dict, parent: dict) -> list[dict]:
             fields = form_fields(model, entity, {via})
             child["add"] = {
                 "label": f"Thêm {lower_first(entity['label'])}",
-                "form": form(model, entity, fields, submit, role, {"message": "Đã thêm."}),
+                "form": form(entity, fields, submit, role, {"message": "Đã thêm."}),
             }
             result.append(child)
     return result
 
 
 def catalog(model: dict, entity: dict) -> dict:
-    source = f"{schema_of(model)}_{entity['id']}"
+    source = f"{model_validate.schema_of(model)}_{entity['id']}"
     listing = list_config(entity) | {
         "actions": [{"form": slug(entity["id"]) + "-new", "label": f"Thêm {lower_first(entity['label'])}"}]
     }
     detail: dict = {"title": model_validate.title_field(entity)}
     role = writer(model, entity)
     edit = form(
-        model,
         entity,
         form_fields(model, entity, set(), movable_only=True),
         {"label": "Lưu", "update": source, "version": "updated_at"},
@@ -220,7 +215,7 @@ def app(model: dict) -> dict:
     if "description" in model:
         result["description"] = model["description"]
     return result | {
-        "database": {"schema": schema_of(model), "migrations": "schema/migrations"},
+        "database": {"schema": model_validate.schema_of(model), "migrations": "schema/migrations"},
         "hasura": "hasura",
         "semantics": model_assistant.SEMANTICS,
         "menu": menu(model),
@@ -232,9 +227,9 @@ def configs(model: dict) -> dict[str, dict]:
     for entity in model["entities"]:
         files[f"catalog/{entity['id']}.yaml"] = catalog(model, entity)
         role = writer(model, entity)
-        submit = {"label": "Thêm", "insert": f"{schema_of(model)}_{entity['id']}"}
+        submit = {"label": "Thêm", "insert": f"{model_validate.schema_of(model)}_{entity['id']}"}
         done = {"message": f"Đã thêm {lower_first(entity['label'])}.", "menu": slug(entity["id"])}
         files[f"forms/{entity['id']}.yaml"] = form(
-            model, entity, form_fields(model, entity, set()), submit, role, done
+            entity, form_fields(model, entity, set()), submit, role, done
         )
     return files

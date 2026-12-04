@@ -106,6 +106,13 @@ def _seconds(name: str, default: str) -> float:
     return seconds
 
 
+def _port(name: str, default: str) -> int:
+    value = os.environ.get(name) or default
+    if not value.isdigit() or not 0 < int(value) < 65536:
+        raise RuntimeError(f"{name} phải là số cổng từ 1 tới 65535, đang là '{value}'; sửa trong .env.")
+    return int(value)
+
+
 def _choice(name: str, default: str, allowed: tuple[str, ...]) -> str:
     value = os.environ.get(name) or default
     if value not in allowed:
@@ -159,7 +166,7 @@ settings = Settings(
     notify_lookback=_seconds("NOTIFY_LOOKBACK_SECONDS", "3600"),
     public_url=os.environ.get("MORTISE_PUBLIC_URL", "http://localhost:9080").rstrip("/"),
     smtp_host=os.environ.get("SMTP_HOST", ""),
-    smtp_port=int(_seconds("SMTP_PORT", "587")),
+    smtp_port=_port("SMTP_PORT", "587"),
     smtp_user=os.environ.get("SMTP_USER", ""),
     smtp_password=os.environ.get("SMTP_PASSWORD", ""),
     smtp_from=os.environ.get("SMTP_FROM") or "no-reply@mortise.invalid",

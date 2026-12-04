@@ -92,6 +92,7 @@ def open_stream(tenant: str, file_id: str):
 def delete(tenant: str, file_id: str) -> None:
     try:
         _s3.delete_object(Bucket=settings.bucket, Key=_key(tenant, file_id))
-    except (BotoCoreError, ClientError):
-        # Gọi khi ghi thông tin tệp thất bại; đối tượng mồ côi còn sót không ai đọc được, không báo lỗi chồng.
-        pass
+    except (BotoCoreError, ClientError) as error:
+        # Gọi khi ghi thông tin tệp thất bại; đối tượng mồ côi còn sót không ai đọc được, không báo lỗi chồng,
+        # chỉ ghi log để người vận hành tìm và xóa.
+        log.warning("Không xóa được đối tượng mồ côi %s/%s: %s", tenant, file_id, error)

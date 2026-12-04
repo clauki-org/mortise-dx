@@ -22,7 +22,7 @@ from starlette.exceptions import HTTPException
 
 from . import conversations, data_question, data_run, intent_flow, journal, semantic_layer, semantic_view
 from .config import settings
-from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms
+from .deps import UNEXPECTED, CallerDep, ModelDep, choose_model, elapsed_ms, question_text
 from .draft_routes import router as draft_router
 from .errors import Denied
 from .pipeline import ask
@@ -86,7 +86,7 @@ def questions(question: Question, caller: CallerDep, chosen: ModelDep) -> Answer
     hỏi được ghi nhật ký; không ghi được thì trả 503 thay cho câu trả lời.
     """
     started = time.monotonic()
-    typed = _question_text(question.question)
+    typed = question_text(question.question)
     # Câu hỏi tiếp (ADR 0101) đi tiếp bằng câu đầy đủ: tìm đoạn, mô hình và nhật ký đều thấy câu đó.
     question, resolved = conversations.resolve(caller, question, typed, chosen)
     try:
@@ -121,7 +121,7 @@ def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
     kèm câu truy vấn và số dòng, không kèm dòng; không ghi được thì trả 503 thay cho bảng.
     """
     started = time.monotonic()
-    _question_text(request.question)
+    question_text(request.question)
     try:
         answer = data_run.answer(caller, request, data_run.data_config(caller, request.app, request.item))
     except Denied as error:
@@ -156,7 +156,7 @@ def data_questions(request: DataQuestion, caller: CallerDep, chosen: ModelDep) -
     số lượt và số dòng, không kèm dòng.
     """
     started = time.monotonic()
-    typed = _question_text(request.question)
+    typed = question_text(request.question)
     # Câu hỏi tiếp (ADR 0101): bộ luật, mô hình và nhật ký nhận câu đầy đủ; lựa chọn đã bấm (`pin`) là của
     # lượt này.
     request, resolved = conversations.resolve(caller, request, typed, chosen)
@@ -217,14 +217,3 @@ def semantics(request: SemanticsQuery, caller: CallerDep) -> Askable:
     cột hay tên vai trò. Chưa trả lời câu hỏi nào và không cần mô hình.
     """
     return semantic_view.askable(caller, semantic_layer.load(caller), request.app)
-
-
-def _question_text(question: str) -> str:
-    # Kiểm trước mọi lời gọi ra ngoài: câu hỏi trống hay quá dài không vào nhật ký, không tới Hasura hay mô
-    # hình.
-    text = question.strip()
-    if not text:
-        raise Denied(400, "Câu hỏi trống.")
-    if len(text) > settings.max_question_chars:
-        raise Denied(400, f"Câu hỏi dài quá {settings.max_question_chars} ký tự; hỏi ngắn hơn.")
-    return text

@@ -37,6 +37,13 @@ class Settings:
     hold_seconds_max: int | None
 
 
+def _rule_history() -> int:
+    raw = os.environ.get("RULE_HISTORY", "").strip() or "200"
+    if not raw.isdigit() or int(raw) < 1:
+        raise RuntimeError(f"RULE_HISTORY phải là số nguyên dương, đang là '{raw}'; sửa trong .env.")
+    return int(raw)
+
+
 def _hold_max() -> int | None:
     raw = os.environ.get("IOT_HOLD_SECONDS_MAX", "").strip()
     if not raw:
@@ -63,6 +70,6 @@ def load() -> Settings:
         token_url=_required("KEYCLOAK_TOKEN_URL"),
         client_id=_required("BRIDGE_CLIENT_ID"),
         client_secret=_required("BRIDGE_CLIENT_SECRET"),
-        rule_history=int(os.environ.get("RULE_HISTORY", "200")),
+        rule_history=_rule_history(),
         hold_seconds_max=_hold_max(),
     )
