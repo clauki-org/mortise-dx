@@ -11,11 +11,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ApiError } from "./api";
 import { formatDateTime } from "./format";
+import { isTenantAdmin } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import {
-  canControlSimulator,
   fetchSimulator,
   formatReading,
   type MeasurementInfo,
@@ -49,15 +49,16 @@ function ValueInput({
   const [text, setText] = useState("");
   const value = parseReading(text, device.measurements[name]);
   const label = info?.label ?? name;
+  const yesNo = typeof device.measurements[name] === "boolean";
   return (
     <Group gap="xs" align="flex-end" wrap="nowrap">
       <TextInput
         size="xs"
         label={`${label} khác`}
-        placeholder={typeof device.measurements[name] === "boolean" ? "có hay không" : "ví dụ 80"}
+        placeholder={yesNo ? "có hay không" : "ví dụ 80"}
         value={text}
         onChange={(event) => setText(event.currentTarget.value)}
-        error={text && value === null ? "Nhập một số" : undefined}
+        error={text && value === null ? (yesNo ? "Nhập có hay không" : "Nhập một số") : undefined}
       />
       <Button
         size="xs"
@@ -186,7 +187,7 @@ function Devices({ snapshot }: { snapshot: SimSnapshot }) {
 
 export function SimulatorPage() {
   const { getToken } = useSession();
-  const allowed = canControlSimulator(getToken());
+  const allowed = isTenantAdmin(getToken());
   // Đọc lại mỗi 5 giây, bằng nhịp gửi của bộ giả lập, để số đo và tình trạng trên thẻ đi cùng thiết bị.
   const found = useQuery({
     queryKey: SIMULATOR_KEY,

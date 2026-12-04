@@ -7,7 +7,6 @@
 
 import { callApi } from "./api";
 import { type ModelInfo, modelWhere } from "./assistant";
-import { rolesOf } from "./menu";
 
 export type DraftProblem = { path: string; message: string };
 export type DraftFile = { path: string; component: string | null; item: string | null; content: string };
@@ -30,12 +29,6 @@ export type PackageDraft = {
   // Lời trả lời mô hình tự viết cho người dùng; null hay thiếu thì giao diện tự nói bằng câu của mình.
   reply?: string | null;
 };
-
-// Vai trò mà dịch vụ đòi (ADR 0071). Giao diện chỉ dùng nó để ẩn mục menu; dịch vụ vẫn tự từ chối người khác bằng 403,
-// nên mở thẳng đường dẫn không vượt được quyền.
-const ADMIN_ROLE = "tenant_admin";
-
-export const canDraft = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
 /**
  * Gửi tin vừa gõ cùng các tin trước của cuộc trò chuyện (cũ trước) làm ngữ cảnh. Độ dài tối đa của tin và ngân sách

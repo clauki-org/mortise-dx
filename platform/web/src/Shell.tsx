@@ -16,22 +16,20 @@ import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
 import { useAuthorityEditor } from "./AuthoritiesPage";
 import { appEntries, appFromPath, shownApp, sidebarGroups } from "./appNav";
-import { canMonitorAssistant } from "./assistantRuns";
-import { canReadAudit } from "./audit";
+
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
 import type { MenuGroup, MenuLink } from "./menu";
+import { isTenantAdmin } from "./menu";
 import { NotificationBell } from "./NotificationBell";
 import { fetchChannelSettings } from "./notificationSettings";
 import { usePackageMenu } from "./PackagePage";
-import { canDraft } from "./packageDraft";
 import { SearchBox, SearchLink } from "./SearchBox";
 import { SidebarHandle } from "./SidebarHandle";
 import { useSession } from "./session";
 import { readWidth, writeWidth } from "./sidebarWidth";
 import { useSimulatorEnabled } from "./simulator";
 import { TenantInfo } from "./TenantInfo";
-import { canManageUsers } from "./users";
 
 // Nhóm của các màn hình dùng chung, luôn có, đứng đầu; trang chủ là mục đầu (ADR 0051). Sau nó là mục của app đang hiện
 // (ADR 0078), đọc qua GraphQL theo tenant: gỡ gói hay quản trị org tắt gói thì app tự mất khỏi ô chuyển app.
@@ -65,28 +63,20 @@ const RUNS_LINK: MenuLink = { to: "/assistant-runs", label: "Giám sát trợ l�
 const LAKE_LINK: MenuLink = { to: "/lake", label: "Kho dữ liệu", icon: "chart" };
 // Giả lập thiết bị (ADR 0104), chỉ cho quản trị đơn vị và chỉ khi bản cài bật SIMULATOR_CONTROL (API trả lời).
 const SIMULATOR_LINK: MenuLink = { to: "/device-simulator", label: "Giả lập thiết bị", icon: "settings" };
-const withSimulator = (group: MenuGroup, shown: boolean): MenuGroup =>
-  shown ? { ...group, links: [...group.links, SIMULATOR_LINK] } : group;
+type SharedAccess = { orgAdmin: boolean; tenantAdmin: boolean; authorities: boolean; simulator: boolean };
 
-const sharedGroup = (
-  orgAdmin: boolean,
-  drafter: boolean,
-  authorities: boolean,
-  auditor: boolean,
-  monitor: boolean,
-  userAdmin: boolean,
-): MenuGroup => ({
+const sharedGroup = ({ orgAdmin, tenantAdmin, authorities, simulator }: SharedAccess): MenuGroup => ({
   id: "",
   label: "Chung",
   links: [
     ...SHARED_LINKS,
     LAKE_LINK,
-    ...(drafter ? [DRAFT_LINK] : []),
+    ...(tenantAdmin ? [DRAFT_LINK] : []),
     ...(orgAdmin ? [APPS_LINK, LOGIN_LINK, BRANDING_LINK, PROCESS_LINK] : []),
-    ...(userAdmin ? [USERS_LINK] : []),
+    ...(tenantAdmin ? [USERS_LINK] : []),
     ...(authorities ? [AUTHORITY_LINK] : []),
-    ...(auditor ? [AUDIT_LINK] : []),
-    ...(monitor ? [RUNS_LINK] : []),
+    ...(tenantAdmin ? [AUDIT_LINK, RUNS_LINK] : []),
+    ...(simulator ? [SIMULATOR_LINK] : []),
   ],
   collapsible: false,
 });
@@ -143,17 +133,7 @@ export function Shell() {
   }, [fromPath, lastApp]);
   const current = shownApp(pathname, lastApp, apps);
   const groups = sidebarGroups(
-    withSimulator(
-      sharedGroup(
-        orgAdmin,
-        canDraft(user.access_token),
-        authorities,
-        canReadAudit(user.access_token),
-        canMonitorAssistant(user.access_token),
-        canManageUsers(user.access_token),
-      ),
-      simulator,
-    ),
+    sharedGroup({ orgAdmin, tenantAdmin: isTenantAdmin(user.access_token), authorities, simulator }),
     packages.items,
     current,
   );

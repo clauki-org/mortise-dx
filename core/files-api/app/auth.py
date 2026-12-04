@@ -30,6 +30,4 @@ def caller_from_token(authorization: str | None = Header(default=None)) -> Calle
     tenants = claims.get("tenant") or []
     if len(tenants) != 1:
         raise Denied(403, "Tài khoản phải thuộc đúng một tenant.")
-    return Caller(
-        sub=claims["sub"], username=claims.get("preferred_username", claims["sub"]), tenant=tenants[0]
-    )
+    return Caller(sub=claims["sub"], tenant=tenants[0])

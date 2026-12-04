@@ -136,7 +136,7 @@ def question_block(question: str) -> str:
 
 def parse(content: str | None, source: str) -> dict:
     """Câu trả lời của mô hình; sai dạng là 502 như câu trả lời hỏi văn bản sai dạng."""
-    reply = load_json(content, source)
+    reply = load_json(content)
     well_formed = (
         isinstance(reply, dict)
         and isinstance(reply.get("answerable"), bool)

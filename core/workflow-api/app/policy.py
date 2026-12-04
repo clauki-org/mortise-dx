@@ -9,6 +9,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 FOUR_EYES = "four-eyes"
+# Vai trò quản trị đơn vị mà các trang quản trị (thương hiệu, người dùng, nhật ký, đăng nhập) đòi.
+ADMIN_ROLE = "tenant_admin"
 
 # Biến lưu Idempotency-Key của yêu cầu khởi tạo, để lần gửi lặp tìm lại được quy trình đã tạo.
 IDEMPOTENCY_VARIABLE = "idempotencyKey"

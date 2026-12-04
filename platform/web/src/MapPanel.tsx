@@ -7,7 +7,7 @@
 // MapThreeD.tsx, chi tiết thành phần của điểm đang chọn ở MapParts.tsx (ADR 0114). Ở đây không có tên bảng hay chữ
 // của một lĩnh vực nào.
 
-import { Alert, Anchor, Button, ColorSwatch, Group, Paper, Stack, Table, Text, Title } from "@mantine/core";
+import { Anchor, Button, ColorSwatch, Group, Paper, Stack, Table, Text, Title } from "@mantine/core";
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
@@ -34,7 +34,7 @@ import {
 import { recordPath, rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { variantOf } from "./page";
-import { Empty, ErrorNotice, Loading } from "./States";
+import { ConfigProblems, Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
 
@@ -245,12 +245,7 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
   // Bấm một chấm chỉ chọn nó (khung bản đồ không chứa liên kết); liên kết tới chi tiết dòng hiện dưới khung.
   const chosen = points.find((point) => point.key === selected);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình bản đồ sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình bản đồ sai" problems={problems} />;
   }
   // Kiểu danh sách (ADR 0061) không nạp MapLibre: chú giải và danh sách điểm đã đủ mọi điểm.
   const canvas = variantOf("map", config.variant) === "map";

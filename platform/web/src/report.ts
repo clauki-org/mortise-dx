@@ -6,6 +6,8 @@
 // PDF (reportPdf.ts) cùng vẽ từ văn bản đã điền đó, nên số trên PDF luôn bằng số trên màn hình. Thiếu số nào thì hàm
 // điền trả lỗi thay vì văn bản: báo cáo trình ký với ô trống là báo cáo sai.
 
+import { formatDecimal } from "./format";
+
 export type ReportSource = {
   id: string;
   field: string;
@@ -92,14 +94,12 @@ export function sourceQuery(source: ReportSource) {
   };
 }
 
-const vietnamese = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
-
 /**
  * Chữ của một ô: số theo kiểu Việt Nam (1.000; 12,5), chữ giữ nguyên. Chỉ đổi giá trị có kiểu số: một mã toàn chữ số
  * như "001" là chữ, đổi sang số sẽ in sai thành "1".
  */
 export function formatValue(value: unknown): string {
-  if (typeof value === "number" && Number.isFinite(value)) return vietnamese.format(value);
+  if (typeof value === "number" && Number.isFinite(value)) return formatDecimal(value);
   if (value === null || value === undefined) return "";
   return String(value);
 }

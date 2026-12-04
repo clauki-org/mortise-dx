@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Đơn vị và người đang đăng nhập, hiện ở thanh trên ("<đơn vị> · <tên đăng nhập>"). Đơn vị đọc qua GraphQL bằng
+// Đơn vị và người đang đăng nhập, hiện ở thanh trên, ngăn bằng một đường kẻ dọc. Đơn vị đọc qua GraphQL bằng
 // token: Hasura chỉ trả đúng đơn vị trong token, nên tên hiện ra cũng cho biết đường đăng nhập và quyền dữ liệu theo
 // tenant đang đúng.
 

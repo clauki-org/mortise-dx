@@ -11,6 +11,8 @@ from typing import Annotated
 from fastapi import Depends
 
 from .auth import caller_from_token
+from .config import settings
+from .errors import Denied
 from .model import Model
 from .providers import configured
 from .retrieval import Caller
@@ -38,3 +40,14 @@ ModelDep = Annotated[Model, Depends(model)]
 
 def elapsed_ms(started: float) -> int:
     return round((time.monotonic() - started) * 1000)
+
+
+def question_text(question: str) -> str:
+    # Kiểm trước mọi lời gọi ra ngoài: câu hỏi trống hay quá dài không vào nhật ký, không tới Hasura hay
+    # mô hình.
+    text = question.strip()
+    if not text:
+        raise Denied(400, "Câu hỏi trống.")
+    if len(text) > settings.max_question_chars:
+        raise Denied(400, f"Câu hỏi dài quá {settings.max_question_chars} ký tự; hỏi ngắn hơn.")
+    return text

@@ -10,11 +10,10 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChangeLog, UserTable } from "./UsersParts";
-import { canManageUsers, createUser, fetchUsers, shownRoles, type UserRow } from "./users";
+import { createUser, fetchUsers, shownRoles, type UserRow } from "./users";
 
 const html = (node: ReactNode) =>
   renderToStaticMarkup(<MantineProvider>{node}</MantineProvider>).replace(/<style[^>]*>[^<]*<\/style>/g, "");
-const token = (roles: string[]) => `x.${btoa(JSON.stringify({ realm_access: { roles } }))}.y`;
 
 const rows: UserRow[] = [
   {
@@ -38,11 +37,6 @@ const rows: UserRow[] = [
 afterEach(() => vi.unstubAllGlobals());
 
 describe("trang Người dùng", () => {
-  it("chỉ tenant_admin quản lý được tài khoản", () => {
-    expect(canManageUsers(token(["user", "tenant_admin"]))).toBe(true);
-    expect(canManageUsers(token(["user", "manager"]))).toBe(false);
-  });
-
   it("vai trò ghi bằng chữ theo thứ tự cố định, bỏ vai trò kỹ thuật", () => {
     expect(shownRoles(["manager", "default-roles-mortise", "user"])).toEqual(["user", "manager"]);
   });

@@ -12,6 +12,7 @@
 # scripts/model_snapshot.py gọi follow_on() cho từng cặp bản chụp liền nhau.
 
 import model_sql
+import model_validate
 
 ADD, PLAN, REFUSE, NOTE = "add", "plan", "refuse", "note"
 TEXTS = ("text", "long_text")
@@ -21,10 +22,6 @@ NAME_LIMIT = 63
 
 def change(kind: str, text: str, up=(), down=(), where: str | None = None, table: str | None = None) -> dict:
     return {"kind": kind, "text": text, "up": list(up), "down": list(down), "where": where, "table": table}
-
-
-def schema_of(model: dict) -> str:
-    return "app_" + model["id"].replace("-", "_")
 
 
 def by_id(items: list[dict]) -> dict[str, dict]:
@@ -55,7 +52,7 @@ class Diff:
     def __init__(self, old: dict, new: dict, templates: dict):
         self.old, self.new = old, new
         self.sql, self.ev = templates["sql"], templates["evolve"]
-        self.schema = schema_of(new)
+        self.schema = model_validate.schema_of(new)
 
     def stmt(self, name: str, **values) -> str:
         return self.ev[name].format(schema=self.schema, **values)

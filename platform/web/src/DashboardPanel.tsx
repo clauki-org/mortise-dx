@@ -35,7 +35,7 @@ import { findItem, itemPath, recordPath, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
 import { variantOf } from "./page";
-import { ErrorNotice } from "./States";
+import { ConfigProblems, ErrorNotice } from "./States";
 import { useSession } from "./session";
 
 type GraphqlPanel = Panel & { graphql: GraphqlSource };
@@ -161,12 +161,7 @@ export function DashboardPanel({ config, app }: { config: DashboardConfig; app: 
   const medium = useMemo(() => panelSpans(panels, 2), [panels]);
   const problems = dashboardProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình bảng điều hành sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình bảng điều hành sai" problems={problems} />;
   }
   const compact = variantOf("dashboard", config.variant) === "compact";
   return (

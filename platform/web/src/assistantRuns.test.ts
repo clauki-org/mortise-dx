@@ -6,7 +6,6 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  canMonitorAssistant,
   dailyCounts,
   dailyQuery,
   dailyVariables,
@@ -18,9 +17,6 @@ import {
   runsWhere,
   totals,
 } from "./assistantRuns";
-
-const base64url = (value: string) => btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const tokenWith = (roles: string[]) => `x.${base64url(JSON.stringify({ realm_access: { roles } }))}.y`;
 
 describe("defaultFilter", () => {
   it("là bảy ngày gần nhất, tính cả hôm nay", () => {
@@ -107,11 +103,5 @@ describe("nhãn và quyền", () => {
     expect(reasonText("rules_k2")).toBe("Ngoài phạm vi tài khoản");
     expect(reasonText("new_code")).toBe("new_code");
     expect(reasonText(null)).toBeNull();
-  });
-
-  it("chỉ quản trị đơn vị thấy mục menu", () => {
-    expect(canMonitorAssistant(tokenWith(["tenant_admin", "user"]))).toBe(true);
-    expect(canMonitorAssistant(tokenWith(["user"]))).toBe(false);
-    expect(canMonitorAssistant(undefined)).toBe(false);
   });
 });

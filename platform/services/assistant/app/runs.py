@@ -15,6 +15,7 @@ from typing import Literal
 
 from . import data_run, journal, pipeline
 from .config import settings
+from .deps import elapsed_ms
 from .draft_schemas import PackageDraft
 from .errors import Denied
 from .retrieval import Caller
@@ -121,10 +122,6 @@ def _safely(caller: Caller, kind: Kind, uses_model: bool, started: float, outcom
     # Câu trả lời đã có và đã vào nhật ký câu hỏi: kết quả lạ (classify chưa biết) hay lỗi ghi bất kỳ chỉ vào
     # log, không đổi phản hồi hay đè lên lỗi gốc của route.
     try:
-        record(caller, kind, uses_model, _elapsed(started), *outcome())
+        record(caller, kind, uses_model, elapsed_ms(started), *outcome())
     except Exception:
         log.exception("Không ghi được dòng giám sát trợ lý")
-
-
-def _elapsed(started: float) -> int:
-    return round((time.monotonic() - started) * 1000)

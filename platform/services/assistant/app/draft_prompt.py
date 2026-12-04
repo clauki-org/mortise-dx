@@ -156,7 +156,7 @@ def need_block(need: str) -> str:
 
 def parse(content: str | None) -> dict:
     """Câu trả lời của mô hình; sai dạng là 502 như các đường khác của trợ lý."""
-    reply = load_json(content, "Mô hình")
+    reply = load_json(content)
     well_formed = (
         isinstance(reply, dict)
         and isinstance(reply.get("answerable"), bool)

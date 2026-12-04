@@ -20,10 +20,6 @@ def _lower(text: str) -> str:
     return text[:1].lower() + text[1:]
 
 
-def _schema(model: dict) -> str:
-    return "app_" + model["id"].replace("-", "_")
-
-
 def _field(entity: dict, field_id: str) -> dict:
     return next(f for f in entity["fields"] if f["id"] == field_id)
 
@@ -55,7 +51,7 @@ def describe(entity: dict, measure: dict) -> str:
 def method(model: dict, measure: dict) -> str:
     what = {"count": "đếm dòng", "sum": "tổng cột {f}", "avg": "trung bình cột {f}, làm tròn hai chữ số"}
     text = (
-        f"View {_schema(model)}.{measure['id']}, số đo khai trong model.yaml: "
+        f"View {model_validate.schema_of(model)}.{measure['id']}, số đo khai trong model.yaml: "
         f"{what[measure['kind']].format(f=measure.get('field'))} của bảng {measure['entity']}"
     )
     group = measure.get("group_by", {})
@@ -95,7 +91,7 @@ def panel(model: dict, measure: dict) -> dict:
     role = role_of(model, measure)
     if role != "user":
         result["role"] = role
-    source = {"field": f"{_schema(model)}_{measure['id']}"}
+    source = {"field": f"{model_validate.schema_of(model)}_{measure['id']}"}
     if "month" in measure.get("group_by", {}):
         source |= {"order_by": [{"column": "month", "direction": "desc"}], "limit": MONTHS}
     result["graphql"] = source

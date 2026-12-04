@@ -21,12 +21,11 @@ import {
   type AuditData,
   type AuditFilter,
   auditWhere,
-  canReadAudit,
 } from "./audit";
 import { actorLabel, type TableNames, tableLabel, tableNames } from "./auditNames";
 import type { Directory } from "./directory";
 import { formatNumber } from "./format";
-import { MENU_QUERY, type MenuData } from "./menu";
+import { isTenantAdmin, MENU_QUERY, type MenuData } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
@@ -156,7 +155,7 @@ export function AuditPage() {
       description="Ai sửa dòng nào của đơn vị, lúc nào, từ giá trị gì thành giá trị gì. Mỗi dòng nối băm với dòng trước, nên sửa lén một dòng thì lần kiểm sau chỉ ra."
     />
   );
-  if (!canReadAudit(getToken())) {
+  if (!isTenantAdmin(getToken())) {
     return (
       <>
         {header}

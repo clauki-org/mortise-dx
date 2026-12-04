@@ -112,6 +112,11 @@ export function NotificationBell({ items }: { items: MenuItem[] }) {
   const navigate = useNavigate();
   const [, markRead] = useMutation(MARK_READ);
   const [, markAllRead] = useMutation(MARK_ALL_READ);
+  const [markFailed, setMarkFailed] = useState(false);
+  const readAll = async () => {
+    const result = await markAllRead({ at: new Date().toISOString() });
+    setMarkFailed(result.error !== undefined);
+  };
   const open = (notice: Notice, link: string | null) => {
     if (notice.read_at === null) void markRead({ id: notice.id, at: new Date().toISOString() });
     setOpened(false);
@@ -149,15 +154,15 @@ export function NotificationBell({ items }: { items: MenuItem[] }) {
           <Text fw={700} size="sm">
             Thông báo
           </Text>
-          <Button
-            variant="subtle"
-            size="compact-xs"
-            disabled={unread === 0}
-            onClick={() => void markAllRead({ at: new Date().toISOString() })}
-          >
+          <Button variant="subtle" size="compact-xs" disabled={unread === 0} onClick={() => void readAll()}>
             Đánh dấu đã đọc hết
           </Button>
         </Group>
+        {markFailed && (
+          <Text role="alert" size="sm" c="red.8" px="sm" pt="xs">
+            Chưa đánh dấu được. Kiểm tra kết nối mạng rồi bấm lại.
+          </Text>
+        )}
         <ScrollArea.Autosize mah={420}>
           <NoticeList notices={notices} items={items} connected={connected} onOpen={open} />
         </ScrollArea.Autosize>

@@ -42,7 +42,6 @@ import {
   withField,
   withTagline,
 } from "./brandingAdmin";
-import { errorText } from "./errorText";
 import { PageHeader } from "./PageHeader";
 import { ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
@@ -141,11 +140,7 @@ function Editor({ admin, initial, saved, onSaved }: EditorProps) {
           : "Đang dùng thương hiệu cài sẵn khi dựng bản cài. Lưu ở đây thì giao diện dùng thương hiệu mới thay cho bản cài sẵn."}
       </Text>
       {saved && <SavedNotice reset={saved.reset} />}
-      {failure && (
-        <Alert color="red" title="Chưa lưu được" role="alert">
-          {errorText(failure).text}
-        </Alert>
-      )}
+      {failure && <ErrorNotice title="Chưa lưu được" error={failure} />}
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
         <Stack gap="md">
           <TextInput

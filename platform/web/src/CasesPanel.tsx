@@ -24,7 +24,7 @@ import {
 } from "./cases";
 import { formatDateTime } from "./format";
 import { PageHeader } from "./PageHeader";
-import { Empty, ErrorNotice, Loading } from "./States";
+import { ConfigProblems, Empty, ErrorNotice, Loading } from "./States";
 import { StatusBadge } from "./StatusBadge";
 import { useSession } from "./session";
 import { useSteps } from "./steps";
@@ -152,12 +152,7 @@ export function Cases({ config, basePath, app }: Props) {
   const block = useBlock();
   const problems = casesProblems(config);
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình theo dõi hồ sơ sai">
-        Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
-        {problems.join("; ")}.
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình theo dõi hồ sơ sai" problems={problems} />;
   }
   // Đọc địa chỉ thô như danh mục: router giải mã %2F trước khi trả tham số. Trong một khối của trang (ADR 0061), địa
   // chỉ là của trang nên chỉ có danh sách; hồ sơ vẫn mở dưới địa chỉ của mục.

@@ -40,6 +40,15 @@ export function rolesOf(accessToken: string | undefined): string[] {
   return strings(access?.roles);
 }
 
+/** Vai trò quản trị đơn vị, vai trò Hasura và các dịch vụ đòi ở mọi trang quản trị của một đơn vị. */
+export const ADMIN_ROLE = "tenant_admin";
+
+/**
+ * Có vai trò quản trị đơn vị không, kể cả quản trị đơn vị con; không cần là quản trị org. Chỉ để hiện hay ẩn trang trên
+ * menu: Hasura và dịch vụ tự kiểm lại vai trò, nên mở thẳng đường dẫn không vượt được quyền.
+ */
+export const isTenantAdmin = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
+
 /**
  * Mục người dùng thấy: mục không khai vai trò (null hay rỗng) là của mọi người, mục có khai thì cần ít nhất một vai
  * trò trùng. Đây chỉ là chuyện hiện hay ẩn trên menu; dữ liệu sau mục vẫn do quyền Hasura bảo vệ.

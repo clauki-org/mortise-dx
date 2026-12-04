@@ -65,13 +65,6 @@ def _fraction(name: str, default: float) -> float:
     return value
 
 
-def _retrieval(name: str) -> str:
-    value = (os.environ.get(name) or "keyword").lower()
-    if value not in ("keyword", "hybrid"):
-        raise RuntimeError(f"Biến môi trường {name} chỉ nhận keyword, hybrid; nhận: {value}.")
-    return value
-
-
 def _choice(name: str, allowed: tuple[str, ...]) -> str:
     # Rỗng là mặc định (giá trị đầu): compose.yaml truyền chuỗi rỗng cho biến không có trong .env.
     value = (os.environ.get(name) or allowed[0]).lower()
@@ -202,7 +195,7 @@ settings = Settings(
     db_user=_required("ASSISTANT_DB_USER"),
     db_password=_required("ASSISTANT_DB_PASSWORD"),
     log_level=_log_level("ASSISTANT_LOG_LEVEL"),
-    retrieval=_retrieval("ASSISTANT_RETRIEVAL"),
+    retrieval=_choice("ASSISTANT_RETRIEVAL", ("keyword", "hybrid")),
     embed_provider=os.environ.get("ASSISTANT_EMBED_PROVIDER") or "ollama",
     embed_model=_EMBED_MODEL,
     embed_digest=_pinned_digest(os.environ.get("ASSISTANT_MODELS_FILE", ""), _EMBED_MODEL),

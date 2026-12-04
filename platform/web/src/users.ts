@@ -7,14 +7,10 @@
 // chỉ gửi lựa chọn của quản trị đơn vị. UsersPage.tsx và UsersParts.tsx vẽ.
 
 import { callApi } from "./api";
-import { rolesOf } from "./menu";
+import { ADMIN_ROLE } from "./menu";
 
-const ADMIN_ROLE = "tenant_admin";
 export const USERS_PAGE_SIZE = 50;
 export const USER_LOG_CONTEXT = { role: ADMIN_ROLE, requestPolicy: "cache-and-network" as const };
-
-/** Mọi quản trị đơn vị quản lý tài khoản của đơn vị mình, kể cả đơn vị con; không cần là quản trị org. */
-export const canManageUsers = (accessToken: string | undefined) => rolesOf(accessToken).includes(ADMIN_ROLE);
 
 export type UserRow = {
   sub: string;

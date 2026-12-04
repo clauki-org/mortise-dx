@@ -83,3 +83,16 @@ export function ErrorNotice({ title, error, onRetry, children }: ErrorNoticeProp
     </Alert>
   );
 }
+
+/**
+ * Cấu hình của gói sai nên màn hình không vẽ được. Người dùng không sửa được cấu hình, nên câu nói rõ phải báo ai;
+ * `problems` là các lỗi bộ kiểm của thành phần tìm ra, hiện nguyên để bộ phận kỹ thuật biết sửa chỗ nào.
+ */
+export function ConfigProblems({ title, problems }: { title: string; problems: string[] }) {
+  return (
+    <Alert color="red" title={title}>
+      Màn hình này chưa dùng được vì cấu hình của ứng dụng có lỗi. Báo bộ phận kỹ thuật sửa. Chi tiết:{" "}
+      {problems.join("; ")}.
+    </Alert>
+  );
+}

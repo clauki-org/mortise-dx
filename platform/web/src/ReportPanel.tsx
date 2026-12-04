@@ -5,7 +5,7 @@
 // nơi và ngày ban hành, hiện bản xem trước, và tải PDF dựng từ đúng văn bản đang xem (reportPdf.ts). Nguồn nào lỗi
 // hay thiếu số thì trang nêu lỗi, không có bản xem trước và không có nút tải: không có đường ra PDF với số trống.
 
-import { Alert, Box, Button, Group, Loader, Paper, Stack, Table, Text, TextInput } from "@mantine/core";
+import { Alert, Box, Button, Group, Paper, Stack, Table, Text, TextInput } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { type Client, useClient } from "urql";
@@ -22,6 +22,7 @@ import {
   type SourceResult,
   sourceQuery,
 } from "./report";
+import { ErrorNotice, Loading } from "./States";
 import { roleLabel } from "./users";
 
 // Vai trò user chỉ đọc đúng đơn vị trong token (core/hasura/tables.yaml), kể cả với người của tỉnh có đơn vị con.
@@ -234,12 +235,8 @@ export function ReportPanel({ config, app, item }: { config: ReportConfig; app: 
           required
         />
       </Group>
-      {read.isPending && <Loader size="sm" aria-label="Đang đọc số liệu của báo cáo" />}
-      {read.error && (
-        <Alert color="red" title="Không đọc được số liệu" role="alert">
-          {read.error.message}
-        </Alert>
-      )}
+      {read.isPending && <Loading what="số liệu của báo cáo" inline />}
+      {read.error && <ErrorNotice title="Không đọc được số liệu" error={read.error} onRetry={() => read.refetch()} />}
       {filled && filled.problems.length > 0 && (
         <Alert color="red" title="Chưa tạo được báo cáo" role="alert">
           <Stack gap={4}>

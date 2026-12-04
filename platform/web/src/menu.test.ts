@@ -10,6 +10,7 @@ import {
   findItem,
   homeGroups,
   isActive,
+  isTenantAdmin,
   itemPath,
   MENU_ICONS,
   type MenuGroup,
@@ -58,6 +59,14 @@ describe("rolesOf", () => {
     expect(rolesOf("a.@@@.b")).toEqual([]);
     expect(rolesOf(tokenWith({ sub: "x" }))).toEqual([]);
     expect(rolesOf(tokenWith({ realm_access: { roles: "user" } }))).toEqual([]);
+  });
+});
+
+describe("isTenantAdmin", () => {
+  it("chỉ vai trò tenant_admin là quản trị đơn vị", () => {
+    expect(isTenantAdmin(tokenWith({ realm_access: { roles: ["user", "tenant_admin"] } }))).toBe(true);
+    expect(isTenantAdmin(tokenWith({ realm_access: { roles: ["user", "manager", "rollup_reader"] } }))).toBe(false);
+    expect(isTenantAdmin(undefined)).toBe(false);
   });
 });
 

@@ -5,10 +5,7 @@
 // và sau, khóa của dòng, ai thấy mục menu, và địa chỉ của hai lời gọi kiểm.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { auditWhere, canReadAudit, changedFields, checkSeal, valueText, verifyAudit } from "./audit";
-
-const base64url = (value: string) => btoa(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const tokenWith = (roles: string[]) => `x.${base64url(JSON.stringify({ realm_access: { roles } }))}.y`;
+import { auditWhere, changedFields, checkSeal, valueText, verifyAudit } from "./audit";
 
 describe("auditWhere", () => {
   it("không lọc gì thì điều kiện rỗng", () => {
@@ -53,13 +50,6 @@ describe("valueText", () => {
     expect(valueText("x")).toBe("x");
     expect(valueText(null)).toBeNull();
     expect(valueText(false)).toBe("false");
-  });
-});
-
-describe("canReadAudit", () => {
-  it("chỉ quản trị đơn vị thấy mục", () => {
-    expect(canReadAudit(tokenWith(["user", "tenant_admin"]))).toBe(true);
-    expect(canReadAudit(tokenWith(["user", "rollup_reader"]))).toBe(false);
   });
 });
 

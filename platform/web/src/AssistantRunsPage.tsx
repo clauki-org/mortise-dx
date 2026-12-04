@@ -11,7 +11,6 @@ import { useMemo, useState } from "react";
 import { useQuery as useGraphql } from "urql";
 import { Days, Runs, Totals } from "./AssistantRunsParts";
 import {
-  canMonitorAssistant,
   dailyCounts,
   dailyQuery,
   dailyVariables,
@@ -33,6 +32,7 @@ import {
   runsWhere,
 } from "./assistantRuns";
 import { formatNumber } from "./format";
+import { isTenantAdmin } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
@@ -140,7 +140,7 @@ export function AssistantRunsPage() {
       description="Số lượt hỏi văn bản, hỏi dữ liệu và soạn ứng dụng của đơn vị: trả lời, từ chối hay lỗi, vì lý do gì, mô hình nào, mất bao lâu. Trang không lưu và không hiện câu hỏi hay câu trả lời."
     />
   );
-  if (!canMonitorAssistant(getToken())) {
+  if (!isTenantAdmin(getToken())) {
     return (
       <>
         {header}

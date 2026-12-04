@@ -14,12 +14,11 @@ from fastapi import APIRouter, Depends
 from . import db, history, seal_verify
 from .auth import caller_from_token
 from .case_routes import NOT_FOUND
-from .policy import Caller, Denied, check_person
+from .policy import ADMIN_ROLE, Caller, Denied, check_person
 from .schemas import AuditCheck, SealCheck, error_responses
 
 router = APIRouter()
 CallerDep = Annotated[Caller, Depends(caller_from_token)]
-ADMIN_ROLE = "tenant_admin"
 NOT_ADMIN = "Chỉ quản trị đơn vị (tenant_admin) kiểm được chuỗi băm của nhật ký."
 # Chỗ hỏng nằm ở dòng của đơn vị khác: báo là có, không nói dòng nào, như quyền đọc nhật ký chỉ trong đơn vị.
 ELSEWHERE = (

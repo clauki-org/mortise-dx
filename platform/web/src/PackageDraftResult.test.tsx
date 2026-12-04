@@ -14,7 +14,6 @@ import evalText from "../../../docs/assistant-eval/2026-11-28-package-draft-gemi
 import { PackageDraftResult } from "./PackageDraftResult";
 import { FileViewer } from "./PackageDraftViewer";
 import {
-  canDraft,
   type DraftConcern,
   type DraftFile,
   type DraftSetAside,
@@ -88,9 +87,6 @@ function render(draft: PackageDraft): string {
     </MantineProvider>,
   );
 }
-
-// Token giả chỉ cần phần claims: canDraft đọc realm_access.roles như rolesOf của menu.
-const tokenWith = (roles: string[]) => `x.${btoa(JSON.stringify({ realm_access: { roles } })).replaceAll("=", "")}.y`;
 
 describe("PackageDraftResult", () => {
   it("mọi tệp hiện thành thẻ dưới lời trả lời, nút tải ở chân thẻ, không có chi tiết kỹ thuật", () => {
@@ -218,12 +214,6 @@ describe("packageDraft", () => {
   it("tên tệp tải về giữ thư mục để hai tệp cùng tên không đè nhau", () => {
     expect(downloadName("catalog/requests.yaml")).not.toBe(downloadName("cases/requests.yaml"));
     expect(downloadName("app.yaml")).toBe("app.yaml");
-  });
-
-  it("chỉ tenant_admin soạn được", () => {
-    expect(canDraft(tokenWith(["tenant_admin", "user"]))).toBe(true);
-    expect(canDraft(tokenWith(["user", "manager"]))).toBe(false);
-    expect(canDraft(undefined)).toBe(false);
   });
 
   it("kiểu PackageDraft khớp hợp đồng", () => {

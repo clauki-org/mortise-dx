@@ -13,7 +13,6 @@ from dataclasses import dataclass
 
 from .policy import Denied
 
-ADMIN_ROLE = "tenant_admin"
 # Người làm ghi vào nhật ký thay đổi và nhật ký quản lý tài khoản: chưa có ai đăng nhập lúc thiết lập.
 ACTOR = "setup"
 ACTOR_NAME = "Trang thiết lập"

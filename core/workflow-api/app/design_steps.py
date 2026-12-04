@@ -8,8 +8,8 @@
 from collections.abc import Collection
 
 from .design_model import STEP_ROLES, ProcessDesign, TaskStep, tasks_of
-from .login_policy import ORG_ADMIN_ROLE, Unit
-from .policy import Caller, Denied
+from .login_policy import Unit
+from .policy import ADMIN_ROLE, Caller, Denied
 
 COMMENT = "comment"
 NOT_DESIGNER = "Chỉ quản trị org (quản trị của đơn vị gốc, không có đơn vị cấp trên) thiết kế được quy trình."
@@ -19,7 +19,7 @@ def check_designer(caller: Caller, org: Collection[Unit] | None) -> None:
     """Gọi hai lần: trước khi đọc CSDL (org None) chỉ kiểm vai trò, để người không phải tenant_admin không
     gây lời
     gọi nào ra ngoài; sau khi đọc các đơn vị của org thì kiểm tenant của người gọi là gốc (không có cha)."""
-    if caller.service or ORG_ADMIN_ROLE not in caller.roles:
+    if caller.service or ADMIN_ROLE not in caller.roles:
         raise Denied(403, NOT_DESIGNER)
     if org is not None and not any(unit.id == caller.tenant and unit.parent is None for unit in org):
         raise Denied(403, NOT_DESIGNER)

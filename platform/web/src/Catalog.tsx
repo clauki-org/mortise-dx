@@ -15,13 +15,14 @@ import { CatalogPreset } from "./CatalogPreset";
 import { CatalogRecord } from "./CatalogRecord";
 import { CatalogTable } from "./CatalogTable";
 import { CreateActions } from "./CreateActions";
-import { type CatalogConfig, configProblems, problemText, resolvePath } from "./catalog";
+import { type CatalogConfig, configProblems, resolvePath } from "./catalog";
 import { activePreset, DEFAULT_ROLE, presetProblems } from "./catalogPresets";
 import { emptyState, type ListState, readState, writeState } from "./catalogQuery";
 import { viewOf, viewProblems, viewsOf } from "./catalogViews";
 import { LineageDetails } from "./LineageDetails";
 import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
+import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 
 /** Kiểu của danh sách ngoài cùng: kiểu vẽ được và kiểu mặc định; Kanban, Lịch thiếu mục cấu hình thì về bảng. */
@@ -125,11 +126,7 @@ export function Catalog({ config, basePath, app, item }: Props) {
   const block = useBlock();
   const problems = [...configProblems(config), ...viewProblems(config), ...presetProblems(config)];
   if (problems.length > 0) {
-    return (
-      <Alert color="red" title="Cấu hình danh mục sai">
-        {problemText(problems)}
-      </Alert>
-    );
+    return <ConfigProblems title="Cấu hình danh mục sai" problems={problems} />;
   }
   if (block) return <BlockList config={config} basePath={basePath} />;
   // Đọc địa chỉ thô của trình duyệt thay vì tham số của router: router đổi %2F thành / trước khi trả tham số, nên

@@ -22,7 +22,6 @@ export type BrandingAdmin = {
   /** Tên trong branding.json của bản cài; null khi máy chủ không đọc được tệp */
   file_name: string | null;
   logo_max_bytes: number;
-  /** Lần ghi vừa rồi có đổi được tên trên trang đăng nhập không */
 };
 
 const PATH = "/v1/workflow/branding";

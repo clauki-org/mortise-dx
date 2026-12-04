@@ -57,7 +57,9 @@ def send(mail: EmailMessage) -> None:
                 smtp.login(settings.smtp_user, settings.smtp_password)
             smtp.send_message(mail)
     except smtplib.SMTPRecipientsRefused as error:
-        raise SendError(f"máy chủ thư từ chối địa chỉ nhận: {error.recipients}", final=True) from error
+        # Chỉ ghi mã lỗi: câu này vào log và cột last_error, mà log gửi thư không chứa địa chỉ (deliver.py).
+        codes = ", ".join(sorted({str(code) for code, _ in error.recipients.values()}))
+        raise SendError(f"máy chủ thư từ chối địa chỉ nhận (mã {codes})", final=True) from error
     except smtplib.SMTPAuthenticationError as error:
         raise SendError(f"đăng nhập SMTP sai ({error.smtp_code}); kiểm SMTP_USER, SMTP_PASSWORD") from error
     except (smtplib.SMTPException, OSError) as error:

@@ -70,7 +70,6 @@ export function detailRows(task: Task, step: StepConfig | undefined): [string, s
   });
 }
 
-// Bảng điều hành đọc dateTime từ đây; đưa lại từ format.ts để mọi trang cùng một kiểu ngày giờ.
 /** Khóa giữ mã hồ sơ trong formContext: không là tên biến hợp lệ, nên không trùng trường nào của biểu mẫu. */
 export const CASE_FIELD = "@case";
 
@@ -147,5 +146,3 @@ export function stepLayout(step: StepConfig): LayoutSection[] | null {
 
 /** Giá trị formContext cho SourceChoice: mã hồ sơ của việc ở khóa CASE_FIELD. */
 export const caseContext = (task: Task): Values => ({ [CASE_FIELD]: task.processInstanceId });
-
-export { dateTime } from "./format";
