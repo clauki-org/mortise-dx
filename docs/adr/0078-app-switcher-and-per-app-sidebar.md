@@ -37,10 +37,13 @@ giữ Tab theo đúng thứ tự trên màn hình. Chọn danh sách trong thanh
   máy chứ không theo tài khoản, vì bề rộng hợp lý tùy màn hình.
 - App hiện tại suy từ đường dẫn `/apps/<gói>/...`. Trang dùng chung (trang chủ, việc của tôi, trang "Ứng dụng") hiện
   app mở gần nhất, nhớ trong bộ nhớ của trình duyệt; app đó không còn trên ô chuyển app thì không hiện app nào.
-- Thanh bên: ngay dưới ô chuyển app là mục của app đang hiện, mỗi loại thành phần một nhóm theo thứ tự Trang, Danh
-  mục, Theo dõi, Bảng điều hành, Bản đồ, Trợ lý, Biểu mẫu; loại khác vào nhóm "Khác" để không mục nào biến mất. Nhóm
-  dùng chung đứng cuối: đổi app thì phần đổi theo nằm sát ô vừa bấm. Trong nhóm giữ thứ tự của gói sau phần chỉnh.
-  Nhóm mẫu của lõi là app cuối trên ô chuyển app.
+- Thanh bên: ngay dưới ô chuyển app là mục của app đang hiện, xếp theo loại thành phần theo thứ tự Trang, Danh mục,
+  Theo dõi, Bảng điều hành, Báo cáo, Bản đồ, Trợ lý, Biểu mẫu; loại khác xếp cuối để không mục nào biến mất. Trong
+  cùng loại giữ thứ tự của gói sau phần chỉnh. Nhóm dùng chung đứng cuối, sau một đường kẻ: đổi app thì phần đổi theo
+  nằm sát ô vừa bấm. Nhóm mẫu của lõi là app cuối trên ô chuyển app.
+- Mục của app là một danh sách liền, không in tên loại (bổ sung ngày 2026-12-04). Mỗi loại thường chỉ có một mục, nên
+  in tên loại thì gần như mục nào cũng có tiêu đề riêng, thanh bên rối mắt; tên app đã ở ô chuyển app ngay trên. Nhóm
+  vẫn mang tên app cho trình đọc màn hình.
 - Mục menu khai được `on_menu: false` (contracts/app.schema.json): mục không lên thanh bên, trang chủ hay ô chuyển app
   nhưng vẫn mở theo địa chỉ. Danh sách của danh mục (`list.actions`), trang (`actions`) và trang theo dõi hồ sơ
   (`actions`) khai nút tạo mới `{ form, label }`; nút là liên kết tới biểu mẫu `form` của chính gói và chỉ hiện khi

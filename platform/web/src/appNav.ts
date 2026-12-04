@@ -98,11 +98,25 @@ export function shownApp(pathname: string, last: string | null, apps: AppEntry[]
 }
 
 /**
- * Nhóm của thanh bên: nhóm của app đang hiện (nếu có) ngay dưới ô chuyển app, mục dùng chung cuối cùng. Đổi app thì
+ * Mục của app trên thanh bên: một danh sách liền, xếp theo loại thành phần như kindGroups nhưng không in tên loại. Mỗi
+ * loại thường chỉ có một mục, nên in tên loại thì gần như mục nào cũng có một tiêu đề riêng, thanh bên rối mắt; tên
+ * mục của gói đã nói nó là gì.
+ */
+export function appGroup(items: MenuItem[], app: string): MenuGroup | null {
+  const links = kindGroups(items, app).flatMap((group) => group.links);
+  if (links.length === 0) return null;
+  const label = packageGroups(items).find((group) => group.id === app)?.label ?? app;
+  return { id: app, label, links, collapsible: false, unlabelled: true };
+}
+
+/**
+ * Nhóm của thanh bên: mục của app đang hiện (nếu có) ngay dưới ô chuyển app, mục dùng chung cuối cùng. Đổi app thì
  * phần đổi theo nằm sát ô vừa bấm; mục dùng chung đứng giữa thì menu của app bị đẩy xuống cuối, người dùng phải tìm.
  */
-export const sidebarGroups = (shared: MenuGroup, items: MenuItem[], app: string | null): MenuGroup[] =>
-  app ? [...kindGroups(items, app), shared] : [shared];
+export function sidebarGroups(shared: MenuGroup, items: MenuItem[], app: string | null): MenuGroup[] {
+  const own = app ? appGroup(items, app) : null;
+  return own ? [own, shared] : [shared];
+}
 
 /** Nút tạo mới mà gói khai (`actions` của danh sách, trang, theo dõi hồ sơ): mở biểu mẫu `form` của chính gói. */
 export type CreateAction = { form: string; label: string };

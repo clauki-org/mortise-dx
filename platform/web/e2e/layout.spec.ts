@@ -30,7 +30,8 @@ for (const width of [1280, 1920]) {
       for (const group of element.querySelectorAll('[role="group"]')) {
         const id = group.getAttribute("aria-labelledby");
         const heading = id ? element.ownerDocument.getElementById(id) : null;
-        if (!heading) continue;
+        // Tên nhóm của app chỉ dành cho trình đọc màn hình (MenuNav.tsx): nó cố ý thu về 1px, không phải bị cắt.
+        if (!heading || heading.closest(".mantine-VisuallyHidden-root")) continue;
         const rect = heading.getBoundingClientRect();
         if (rect.left < box.left || rect.right > box.right || heading.scrollWidth > heading.clientWidth)
           found.push(`tên nhóm "${heading.textContent}" bị cắt`);
