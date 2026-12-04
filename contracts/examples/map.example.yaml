@@ -3,7 +3,7 @@
 #
 # Ví dụ cấu hình bản đồ hợp lệ theo contracts/map.schema.json; `make check-fast` kiểm tệp này. Lớp đầu tô điểm theo
 # một giá trị đọc qua quan hệ (group.score) theo ba bậc; lớp sau một màu, chỉ truy vấn khi token có vai trò
-# rollup_reader. Lớp đầu còn nổi khối khi xem 3D, cao theo số tầng lớn nhất của các tòa (extrude, ADR 0114). Hai vùng
+# rollup_reader. Lớp đầu còn nổi khối khi xem 3D theo các tòa và tầng của từng điểm (extrude, parts, ADR 0114). Hai vùng
 # cố định tô dưới điểm, kèm một dòng ghi chú. Gói thật đặt tệp trong thư mục của gói
 # (map-layers/).
 
@@ -38,6 +38,15 @@ layers:
         - { above: 10, color: orange, label: Vừa }
         - { above: 20, color: red, label: Cao }
     extrude: { by: buildings_aggregate.aggregate.max.floors, meters: 40, label: Số tầng }
+    # Mỗi điểm là một cụm khối khi xem 3D, mỗi tòa một khối, mỗi tầng một lớp; chọn điểm thì phòng của từng tòa hiện
+    # dưới bản đồ, nhóm theo tầng (parts, ADR 0114).
+    parts:
+      path: buildings
+      name: name
+      levels: floors
+      label: Tòa
+      level_label: Tầng
+      children: { path: rooms, name: name, level: floor, label: Phòng, fields: [{ name: code, label: Mã }] }
     limit: 100
   - id: summary
     label: Tổng hợp của đơn vị con

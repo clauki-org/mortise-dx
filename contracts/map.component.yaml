@@ -24,6 +24,13 @@ capabilities:
     một khối vuông cạnh 80 m, cùng màu với điểm, cao bằng giá trị nhân extrude.meters; điểm chưa có giá trị giữ chấm
     phẳng. Bấm khối chọn điểm như bấm chấm; nút của điểm vẫn ở chân khối cho bàn phím và trình đọc màn hình. Chú giải
     của lớp ghi chiều cao nghĩa là gì. Về 2D thì bản đồ hết nghiêng, hướng về bắc.
+  - Xem 3D có la bàn (bấm để về hướng bắc), nút "Xoay trái", "Xoay phải" và "Xem toàn bộ các điểm" ở góc khung, dòng
+    chỉ cách xoay, nghiêng bằng chuột phải, Ctrl hay hai ngón tay. Khung không tự căn lại khi chọn điểm hay khi lớp đọc
+    lại cùng tọa độ, nên hướng xoay người xem đã chỉnh được giữ.
+  - Lớp khai parts (ADR 0114), xem 3D thì mỗi điểm có thành phần thành một cụm khối trên nền chung, mỗi thành phần một
+    khối, mỗi bậc một lớp có dải sẫm, mái cùng màu với điểm; bấm khối thì phóng tới điểm, chọn điểm và tô thành phần
+    đó. Chọn điểm (bấm chấm, bấm khối hay nút "Chi tiết" trong danh sách điểm) thì dưới bản đồ hiện các thành phần và
+    dòng con nhóm theo bậc, với nút tô từng thành phần trên bản đồ.
   - Dòng ghi chú của cấu hình (note) luôn hiện ngay dưới bản đồ.
   - Khung bản đồ tự căn để thấy mọi điểm và trọn các vùng chứa ít nhất một điểm, chưa có điểm thì thấy mọi vùng; kéo, phóng to, thu nhỏ được bằng chuột và bằng nút "Phóng to", "Thu nhỏ".
   - Trình duyệt không vẽ được bản đồ (thiếu WebGL) thì báo lý do, danh sách điểm vẫn hiện.
@@ -42,6 +49,8 @@ limits:
   - Vùng lấy từ cấu hình, như nhau với mọi người xem; không đọc vùng từ CSDL, không vẽ đường hay cụm điểm.
   - Khối 3D dựng từ điểm của gói, không từ khối nhà của nền OpenStreetMap; chiều cao là số liệu nhân một tỉ lệ, không
     phải chiều cao thật của công trình. Cạnh khối cố định, nên điểm gần nhau hơn khoảng 80 m thì khối chồng lên nhau.
+  - Cụm khối của parts là sơ đồ, bố cục cố định theo thứ tự thành phần (nhiều bậc trước), kích thước phóng đại, rộng
+    khoảng 260 m; điểm gần nhau hơn khoảng đó thì cụm chồng lên nhau. Tối đa 40 bậc mỗi thành phần.
   - Mỗi vùng là một đa giác đơn, không có lỗ, tối đa 500 đỉnh; tối đa 50 vùng. Tên vùng là chữ HTML, không tránh chồng lên nhau hay lên điểm.
   - Mỗi lớp tối đa limit dòng (mặc định 200, trần 1000); lớp nhiều dòng hơn chỉ hiện các dòng đầu theo thứ tự tên (title) rồi các cột còn lại, và báo ra.
   - Lọc chỉ theo một cột bằng một giá trị; không có ô lọc hay tìm cho người xem.

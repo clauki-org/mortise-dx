@@ -36,36 +36,55 @@ export function heightOf(extrude: Extrude, raw: unknown): number | undefined {
   return value * extrude.meters;
 }
 
-/** Vị trí của các điểm thành khối; không có điểm nào thì trang không có nút chuyển 3D. */
-export const raisedPositions = (points: Point[]): Position[] =>
-  points.filter((point) => point.height !== undefined).map((point) => [point.longitude, point.latitude]);
+/** Điểm nổi lên khi xem 3D: có chiều cao (extrude) hay có thành phần bên trong (parts). */
+export const raised = (point: Point) => point.height !== undefined || (point.parts?.length ?? 0) > 0;
 
-/** Hình vuông cạnh `side` mét quanh một điểm, khép kín (đỉnh đầu lặp ở cuối) như GeoJSON đòi. */
-export function squareAround(longitude: number, latitude: number, side: number): Position[] {
-  const half = side / 2;
-  const dLat = half / METERS_PER_DEGREE;
+/** Vị trí của các điểm nổi lên; không có điểm nào thì trang không có nút chuyển 3D. */
+export const raisedPositions = (points: Point[]): Position[] =>
+  points.filter(raised).map((point) => [point.longitude, point.latitude]);
+
+/**
+ * Hình chữ nhật rộng `width` mét theo hướng đông, sâu `depth` mét theo hướng bắc, tâm lệch khỏi điểm `east`, `north`
+ * mét; khép kín (đỉnh đầu lặp ở cuối) như GeoJSON đòi.
+ */
+export function rectangleAround(
+  longitude: number,
+  latitude: number,
+  east: number,
+  north: number,
+  width: number,
+  depth: number,
+): Position[] {
   // Một độ kinh ngắn lại theo cos của vĩ độ; không chia thì khối thành hình chữ nhật dẹt ở xa xích đạo.
-  const dLng = half / (METERS_PER_DEGREE * Math.cos((latitude * Math.PI) / 180));
+  const perLng = METERS_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
+  const lng = (meters: number) => longitude + meters / perLng;
+  const lat = (meters: number) => latitude + meters / METERS_PER_DEGREE;
+  const [west, eastEdge] = [lng(east - width / 2), lng(east + width / 2)];
+  const [south, northEdge] = [lat(north - depth / 2), lat(north + depth / 2)];
   return [
-    [longitude - dLng, latitude - dLat],
-    [longitude + dLng, latitude - dLat],
-    [longitude + dLng, latitude + dLat],
-    [longitude - dLng, latitude + dLat],
-    [longitude - dLng, latitude - dLat],
+    [west, south],
+    [eastEdge, south],
+    [eastEdge, northEdge],
+    [west, northEdge],
+    [west, south],
   ];
 }
+
+/** Hình vuông cạnh `side` mét quanh một điểm. */
+export const squareAround = (longitude: number, latitude: number, side: number): Position[] =>
+  rectangleAround(longitude, latitude, 0, 0, side, side);
 
 export type BlockCollection = {
   type: "FeatureCollection";
   features: {
     type: "Feature";
-    properties: { key: string; height: number; fill: string };
+    properties: { key: string; part: number; base: number; height: number; fill: string };
     geometry: { type: "Polygon"; coordinates: Position[][] };
   }[];
 };
 
 /**
- * Khối của các điểm có chiều cao. `fill` đổi tên màu của điểm thành màu cụ thể (MapLibre không đọc biến CSS); điểm
+ * Khối của các điểm có chiều cao mà không có thành phần bên trong (điểm có thành phần dựng ở mapBuildings.ts). `fill` đổi tên màu của điểm thành màu cụ thể (MapLibre không đọc biến CSS); điểm
  * đang chọn được tô đậm hơn để khớp với viền của nút điểm trong chế độ 2D.
  */
 export function blocksOf(
@@ -76,12 +95,18 @@ export function blocksOf(
   return {
     type: "FeatureCollection",
     features: points.flatMap((point) =>
-      point.height === undefined
+      point.height === undefined || (point.parts?.length ?? 0) > 0
         ? []
         : [
             {
               type: "Feature" as const,
-              properties: { key: point.key, height: point.height, fill: fill(point.color, point.key === selected) },
+              properties: {
+                key: point.key,
+                part: -1,
+                base: 0,
+                height: point.height,
+                fill: fill(point.color, point.key === selected),
+              },
               geometry: {
                 type: "Polygon" as const,
                 coordinates: [squareAround(point.longitude, point.latitude, BLOCK_SIDE_METERS)],

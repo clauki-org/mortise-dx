@@ -4,14 +4,16 @@
 // Thành phần bản đồ: các lớp điểm đọc qua GraphQL theo cấu hình của gói (contracts/map.schema.json), chú giải màu,
 // khung bản đồ (MapCanvas.tsx, nạp khi cần) và danh sách điểm của từng lớp. Danh sách đi kèm để người không xem được
 // bản đồ, hay trình duyệt không có WebGL, vẫn đọc đủ các điểm. Nút chuyển 2D, 3D và chú giải chiều cao ở
-// MapThreeD.tsx (ADR 0114). Ở đây không có tên bảng hay chữ của một lĩnh vực nào.
+// MapThreeD.tsx, chi tiết thành phần của điểm đang chọn ở MapParts.tsx (ADR 0114). Ở đây không có tên bảng hay chữ
+// của một lĩnh vực nào.
 
 import { Alert, Anchor, Button, ColorSwatch, Group, Paper, Stack, Table, Text, Title } from "@mantine/core";
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
 import { recordWhere, useBlock } from "./blockContext";
-import { HeightLegend, ViewSwitch } from "./MapThreeD";
+import { PartsDetail } from "./MapParts";
+import { HeightLegend, PartsLegend, ViewSwitch } from "./MapThreeD";
 import { raisedPositions } from "./mapBlocks";
 import {
   type Areas,
@@ -130,9 +132,15 @@ function PointName({ point, app }: { point: Point; app: string }) {
   );
 }
 
-type LayerProps = { layer: Layer; app: string; selected?: string; onPoints: (id: string, points: Point[]) => void };
+type LayerProps = {
+  layer: Layer;
+  app: string;
+  selected?: string;
+  onPoints: (id: string, points: Point[]) => void;
+  onSelect: (key: string) => void;
+};
 
-function LayerSection({ layer, app, selected, onPoints }: LayerProps) {
+function LayerSection({ layer, app, selected, onPoints, onSelect }: LayerProps) {
   const { points, unplaced, more, fetching, error, reload } = useLayer(layer);
   // Báo điểm lên khung bản đồ chung mỗi khi tập điểm của lớp đổi.
   useEffect(() => onPoints(layer.id, points), [layer.id, points, onPoints]);
@@ -143,7 +151,8 @@ function LayerSection({ layer, app, selected, onPoints }: LayerProps) {
         {layer.label}
       </Title>
       <Legend layer={layer} />
-      {layer.extrude && raisedPositions(points).length > 0 && <HeightLegend extrude={layer.extrude} />}
+      {layer.parts && raisedPositions(points).length > 0 && <PartsLegend parts={layer.parts} />}
+      {!layer.parts && layer.extrude && raisedPositions(points).length > 0 && <HeightLegend extrude={layer.extrude} />}
       {error && (
         <ErrorNotice
           title={`Không đọc được lớp ${layer.label}`}
@@ -176,7 +185,21 @@ function LayerSection({ layer, app, selected, onPoints }: LayerProps) {
               {points.map((point) => (
                 <Table.Tr key={point.key} bg={point.key === selected ? "gray.1" : undefined}>
                   <Table.Td>
-                    <PointName point={point} app={app} />
+                    <Group gap="xs" wrap="nowrap">
+                      <PointName point={point} app={app} />
+                      {/* Cách chọn điểm không cần bản đồ: chi tiết các thành phần hiện dưới khung như khi bấm khối. */}
+                      {layer.parts && (
+                        <Button
+                          size="compact-xs"
+                          variant={point.key === selected ? "filled" : "default"}
+                          aria-label={`Xem chi tiết ${point.title}`}
+                          aria-pressed={point.key === selected}
+                          onClick={() => onSelect(point.key)}
+                        >
+                          Chi tiết
+                        </Button>
+                      )}
+                    </Group>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={6} wrap="nowrap">
@@ -201,6 +224,12 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
   const { getToken } = useSession();
   const [byLayer, setByLayer] = useState<Record<string, Point[]>>({});
   const [selected, setSelected] = useState<string>();
+  // Thành phần đang tô của điểm đang chọn (thứ tự trong point.parts); chọn điểm khác thì bỏ.
+  const [focus, setFocus] = useState<number>();
+  const select = useCallback((key: string, part?: number) => {
+    setSelected(key);
+    setFocus(part);
+  }, []);
   // Mặc định 2D: người xem đã quen bản đồ phẳng, và 3D chỉ có nghĩa khi gói khai chiều cao.
   const [threeD, setThreeD] = useState(false);
   const onPoints = useCallback(
@@ -239,7 +268,8 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
                 points={points}
                 areas={config.areas}
                 selected={selected}
-                onSelect={setSelected}
+                focus={focus}
+                onSelect={select}
                 threeD={switchable && threeD}
               />
             </Suspense>
@@ -251,10 +281,20 @@ export function MapPanel({ config, app }: { config: MapConfig; app: string }) {
           Điểm đang chọn: <PointName point={chosen} app={app} />
         </Text>
       )}
+      {chosen?.layer.parts && (
+        <PartsDetail point={chosen} parts={chosen.layer.parts} focus={focus} onFocus={setFocus} />
+      )}
       {config.note && <Text size="sm">{config.note}</Text>}
       {config.areas && <AreaLegend areas={config.areas} />}
       {layers.map((layer) => (
-        <LayerSection key={layer.id} layer={layer} app={app} selected={selected} onPoints={onPoints} />
+        <LayerSection
+          key={layer.id}
+          layer={layer}
+          app={app}
+          selected={selected}
+          onPoints={onPoints}
+          onSelect={select}
+        />
       ))}
     </Stack>
   );

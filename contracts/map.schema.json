@@ -106,6 +106,7 @@
           "$ref": "#/$defs/record"
         },
         "extrude": { "$ref": "#/$defs/extrude" },
+        "parts": { "$ref": "#/$defs/parts" },
         "limit": {
           "description": "Số điểm tối đa của lớp. Bỏ trống là 200. Có trần để một lớp không tải cả bảng về trình duyệt.",
           "type": "integer",
@@ -150,6 +151,37 @@
         "by": { "description": "Cột số quyết định chiều cao; đi được qua quan hệ và tổng hợp của Hasura bằng dấu chấm, ví dụ buildings_aggregate.aggregate.max.floors. Cột này chỉ được đọc, không dùng để xếp dòng.", "$ref": "#/$defs/path" },
         "meters": { "description": "Số mét trên bản đồ cho mỗi đơn vị của cột; thường phóng đại để khối thấy được ở mức phóng của cả đơn vị", "type": "number", "exclusiveMinimum": 0, "maximum": 10000 },
         "label": { "description": "Chiều cao nghĩa là gì, hiện trong chú giải, ví dụ Số tầng", "$ref": "#/$defs/text" }
+      }
+    },
+    "parts": {
+      "description": "Thành phần bên trong mỗi điểm (ADR 0114), đọc qua một quan hệ mảng của bảng nguồn, mỗi thành phần có số bậc và có thể có dòng con. Xem 3D thì điểm có thành phần thành một cụm khối trên một nền chung, mỗi thành phần một khối, mỗi bậc một lớp; hình là sơ đồ, không phải hình dáng thật. Chọn điểm thì các thành phần và dòng con, nhóm theo bậc, hiện dưới bản đồ. Có parts thì không vẽ khối của extrude cho điểm đó.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "name", "levels", "label", "level_label"],
+      "properties": {
+        "path": { "description": "Quan hệ mảng của bảng nguồn tới bảng thành phần", "$ref": "#/$defs/identifier" },
+        "name": { "description": "Cột tên của thành phần", "$ref": "#/$defs/identifier" },
+        "levels": { "description": "Cột số nguyên: số bậc của thành phần; trống hay nhỏ hơn 1 thì vẽ một bậc, trần 40", "$ref": "#/$defs/identifier" },
+        "label": { "description": "Một thành phần là gì, hiện trong chú giải và chi tiết", "$ref": "#/$defs/text" },
+        "level_label": { "description": "Một bậc là gì, hiện trong chú giải và làm tên cột nhóm của dòng con", "$ref": "#/$defs/text" },
+        "children": {
+          "description": "Dòng con của mỗi thành phần, đọc qua một quan hệ mảng của bảng thành phần, nhóm theo bậc",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "name", "level", "label"],
+          "properties": {
+            "path": { "description": "Quan hệ mảng của bảng thành phần tới bảng dòng con", "$ref": "#/$defs/identifier" },
+            "name": { "description": "Cột tên của dòng con", "$ref": "#/$defs/identifier" },
+            "level": { "description": "Cột số nguyên: dòng con nằm ở bậc nào", "$ref": "#/$defs/identifier" },
+            "label": { "description": "Một dòng con là gì", "$ref": "#/$defs/text" },
+            "fields": {
+              "description": "Cột thêm của dòng con hiện trong chi tiết",
+              "type": "array",
+              "maxItems": 6,
+              "items": { "$ref": "#/$defs/field" }
+            }
+          }
+        }
       }
     },
     "base_step": {

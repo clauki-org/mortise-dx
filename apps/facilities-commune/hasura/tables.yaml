@@ -91,6 +91,14 @@
       permission: { filter: *tenant }
 
 - table: { schema: app_facilities_commune, name: buildings }
+  # Bản đồ cơ sở liệt kê phòng của từng tòa khi chọn một cơ sở (parts, ADR 0114). Dòng phòng vẫn đi qua quyền của bảng
+  # rooms, nên quan hệ không mở thêm dòng nào cho vai trò nào.
+  array_relationships:
+    - name: rooms
+      using:
+        manual_configuration:
+          remote_table: { schema: app_facilities_commune, name: rooms }
+          column_mapping: { tenant_id: tenant_id, id: building_id }
   object_relationships:
     - name: facility
       using:

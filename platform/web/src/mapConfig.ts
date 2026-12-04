@@ -7,6 +7,7 @@
 
 import { display } from "./catalog";
 import { type Extrude, heightOf } from "./mapBlocks";
+import { type Part, type Parts, partsOf } from "./mapBuildings";
 
 /** Tên màu trong bảng màu của Mantine; điểm và chú giải dùng biến CSS của theme theo tên này. */
 export type Swatch = string;
@@ -33,6 +34,8 @@ export type Layer = {
   limit?: number;
   /** Chiều cao của khối khi xem 3D (ADR 0114) */
   extrude?: Extrude;
+  /** Thành phần bên trong mỗi điểm: khối khi xem 3D, danh sách khi chọn điểm (ADR 0114) */
+  parts?: Parts;
 };
 
 /** [kinh độ, vĩ độ] theo WGS 84, cùng thứ tự với GeoJSON và MapLibre. */
@@ -58,6 +61,8 @@ export type Point = {
   colorLabel: string;
   /** Chiều cao của khối khi xem 3D, tính bằng mét; undefined thì điểm giữ phẳng */
   height?: number;
+  /** Thành phần bên trong khi lớp khai parts; có thì khi xem 3D điểm thành mô hình nhiều khối */
+  parts?: Part[];
   row: Row;
 };
 
@@ -80,9 +85,23 @@ const pathsOf = (layer: Layer) => [
   ...(layer.record ? [layer.record.column] : []),
 ];
 
-// Cột chiều cao chỉ được đọc, không đưa vào order_by: đường dẫn tổng hợp như buildings_aggregate.aggregate.max.floors
-// không có dạng tương ứng trong order_by của Hasura, ghép vào thì cả câu truy vấn của lớp bị từ chối.
-const selectedPathsOf = (layer: Layer) => [...pathsOf(layer), ...(layer.extrude ? [layer.extrude.by] : [])];
+/** Đường dẫn của thành phần và dòng con, đi qua hai quan hệ mảng: buildings.floors, buildings.rooms.floor... */
+function partPathsOf(parts: Parts): string[] {
+  const own = [parts.name, parts.levels].map((name) => `${parts.path}.${name}`);
+  const children = parts.children;
+  if (!children) return own;
+  const inner = [children.name, children.level, ...(children.fields ?? []).map((field) => field.name)];
+  return [...own, ...inner.map((name) => `${parts.path}.${children.path}.${name}`)];
+}
+
+// Cột chiều cao và thành phần chỉ được đọc, không đưa vào order_by: đường dẫn tổng hợp như
+// buildings_aggregate.aggregate.max.floors và quan hệ mảng không có dạng tương ứng trong order_by của Hasura, ghép vào
+// thì cả câu truy vấn của lớp bị từ chối.
+const selectedPathsOf = (layer: Layer) => [
+  ...pathsOf(layer),
+  ...(layer.extrude ? [layer.extrude.by] : []),
+  ...(layer.parts ? partPathsOf(layer.parts) : []),
+];
 
 const ascending = (steps: Step[]) =>
   steps.every((step, index) => {
@@ -221,6 +240,7 @@ export function pointsOf(layer: Layer, rows: Row[]): { points: Point[]; unplaced
     const { color, label } = colorOf(layer.color, row, layer.label);
     const title = String(valueAt(row, layer.title) ?? "");
     const height = layer.extrude && heightOf(layer.extrude, valueAt(row, layer.extrude.by));
+    const parts = layer.parts && partsOf(layer.parts, row);
     points.push({
       key: `${layer.id}/${index}`,
       layer,
@@ -230,6 +250,7 @@ export function pointsOf(layer: Layer, rows: Row[]): { points: Point[]; unplaced
       color,
       colorLabel: label,
       height,
+      parts,
       row,
     });
   });
