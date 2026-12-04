@@ -4,12 +4,12 @@
 // Tin công khai và đăng ký nhận trên trình duyệt (ADR 0069). Xã Thanh Đông lập hồ sơ vượt ngưỡng, duyệt để công khai và
 // đăng tin qua API; trong thời hạn công khai, cán bộ xã Thanh Tây mở tin trên mục "Tin công khai", tải mẫu tin về và
 // đăng ký nhận 200 m² làm nhà văn hóa trên web; xã Thanh Đông đăng ký cho một đơn vị thuộc xã qua API. Xã Thanh Tây
-// không thấy đăng ký của đơn vị khác, tỉnh khác không thấy tin. Hết hạn, đăng ký thêm bị từ chối; người duyệt xã Thanh
-// Đông mở bước trình, thấy danh sách xếp đơn vị thuộc xã Thanh Đông trước xã Thanh Tây, chọn đăng ký đứng đầu và trình;
-// bước quyết định ghi nhận, hồ sơ được niêm phong. Cần gói cài với thời hạn công khai ngắn: make app-install
-// APP=facilities-commune SETTINGS=publication_period=PT20S, và `make seed-demo` (xã Thanh Đông có cơ sở). Tin và đăng
-// ký của bài không xóa được qua API (đơn đã gửi là hồ sơ), nên còn lại trên mục "Tin công khai" ở trạng thái đã hết
-// hạn.
+// không thấy đăng ký của đơn vị khác. Org khác không thấy tin: kiểm ở smoke của gói (tests/notices.sh), vì bản cài demo
+// chỉ có một org. Hết hạn, đăng ký thêm bị từ chối; người duyệt xã Thanh Đông mở bước trình, thấy danh sách xếp đơn vị
+// thuộc xã Thanh Đông trước xã Thanh Tây, chọn đăng ký đứng đầu và trình; bước quyết định ghi nhận, hồ sơ được niêm
+// phong. Cần gói cài với thời hạn công khai ngắn: make app-install APP=facilities-commune
+// SETTINGS=publication_period=PT20S, và `make seed-demo` (xã Thanh Đông có cơ sở). Tin và đăng ký của bài không xóa
+// được qua API (đơn đã gửi là hồ sơ), nên còn lại trên mục "Tin công khai" ở trạng thái đã hết hạn.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { complete, graphql, openMenuItem, outcome, signIn, taskOf, token, uniqueTitle } from "./support.ts";
@@ -118,7 +118,7 @@ test("xã Thanh Tây đăng ký nhận trong thời hạn công khai; người t
     }),
   ).toBe("ok");
 
-  // Xã Thanh Tây chỉ thấy đăng ký của mình, không thấy thứ tự; tỉnh khác không thấy tin.
+  // Xã Thanh Tây chỉ thấy đăng ký của mình, không thấy thứ tự.
   const own = await graphql<{ rows: { tenant_id: string; rank: number | null }[] }>(
     request,
     "user.b",
@@ -126,13 +126,6 @@ test("xã Thanh Tây đăng ký nhận trong thời hạn công khai; người t
     { c: instance },
   );
   expect(own.rows).toEqual([{ tenant_id: "xa-b", rank: null }]);
-  const other = await graphql<{ rows: unknown[] }>(
-    request,
-    "user.k",
-    `query($c: String!) { rows: ${PREFIX}_notice_board(where: {case_id: {_eq: $c}}) { case_id } }`,
-    { c: instance },
-  );
-  expect(other.rows).toEqual([]);
 
   // Hết hạn công khai: Flowable chuyển hồ sơ sang bước trình; đăng ký thêm bị CSDL từ chối.
   await expect

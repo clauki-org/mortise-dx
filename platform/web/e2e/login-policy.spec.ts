@@ -7,9 +7,9 @@
 // cả khi bài hỏng giữa chừng.
 //
 // Không có tenant demo nào riêng cho bài này. Bài đổi phần Passkey của tinh-mau vì không bài nào khác dựa vào nó: bài
-// OTP (smoke) dùng tinh-khac, passkey.spec.ts dùng xa-c và xa-b, smoke kiểm Passkey của xa-c và xa-a. Bật Passkey không
-// đổi cách ai đăng nhập bằng mật khẩu, nên lỡ bài dừng trước khi trả lại thì các bài sau vẫn đăng nhập được; chỉ nút
-// "Thêm Passkey" hiện thêm cho người của tinh-mau. Các bài chạy lần lượt (workers: 1).
+// OTP (smoke) đặt tạm ở xa-b, passkey.spec.ts dùng xa-b và xa-a, smoke kiểm Passkey của xa-b và xa-a. Bật Passkey
+// không đổi cách ai đăng nhập bằng mật khẩu, nên lỡ bài dừng trước khi trả lại thì các bài sau vẫn đăng nhập được; chỉ
+// nút "Thêm Passkey" hiện thêm cho người của tinh-mau. Các bài chạy lần lượt (workers: 1).
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
 import { openMenuItem, signIn, token } from "./support.ts";

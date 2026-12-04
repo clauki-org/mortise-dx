@@ -126,7 +126,7 @@ test("xã Thanh Đông thấy trụ sở của mình tô theo phần vượt; t�
     expect(commune.roles, "user.a không gửi vai trò nào ngoài mặc định").not.toContain("rollup_reader");
     // Ranh giới và vị trí là hư cấu; trang luôn nói rõ điều đó và đọc được tên các xã dưới bản đồ.
     await expect(page.getByText(/Ranh giới, tên xã và vị trí trụ sở là hư cấu/)).toBeVisible();
-    await expect(page.getByText("Ranh giới xã (hư cấu): Xã Thanh Đông, Xã Thanh Tây, Xã Thanh Nam")).toBeVisible();
+    await expect(page.getByText("Ranh giới xã (hư cấu): Xã Thanh Đông, Xã Thanh Tây")).toBeVisible();
     // Bản cài chưa chạy make basemap thì nginx trả 404 và bản đồ vẽ nền trơn, không có dòng ghi nguồn; có nền thì dòng
     // ghi nguồn ODbL phải luôn hiện.
     if ((await request.get("/basemap/basemap.json")).ok()) {
