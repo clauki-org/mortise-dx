@@ -97,9 +97,12 @@ export function shownApp(pathname: string, last: string | null, apps: AppEntry[]
   return apps.some((entry) => entry.app === wanted) ? wanted : null;
 }
 
-/** Nhóm của thanh bên: mục dùng chung luôn đứng đầu, rồi nhóm của app đang hiện (nếu có). */
+/**
+ * Nhóm của thanh bên: nhóm của app đang hiện (nếu có) ngay dưới ô chuyển app, mục dùng chung cuối cùng. Đổi app thì
+ * phần đổi theo nằm sát ô vừa bấm; mục dùng chung đứng giữa thì menu của app bị đẩy xuống cuối, người dùng phải tìm.
+ */
 export const sidebarGroups = (shared: MenuGroup, items: MenuItem[], app: string | null): MenuGroup[] =>
-  app ? [shared, ...kindGroups(items, app)] : [shared];
+  app ? [...kindGroups(items, app), shared] : [shared];
 
 /** Nút tạo mới mà gói khai (`actions` của danh sách, trang, theo dõi hồ sơ): mở biểu mẫu `form` của chính gói. */
 export type CreateAction = { form: string; label: string };

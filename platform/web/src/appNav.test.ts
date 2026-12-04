@@ -57,10 +57,10 @@ describe("nhóm theo loại thành phần", () => {
     expect(summary(kindGroups([entry("x", "new", "form")], "x"))).toEqual([["Biểu mẫu", ["new"]]]);
   });
 
-  it("thanh bên: mục dùng chung luôn đầu, không có app thì chỉ có nó", () => {
+  it("thanh bên: nhóm của app trước, mục dùng chung cuối, không có app thì chỉ có mục dùng chung", () => {
     const shared: MenuGroup = { id: "", label: "Chung", links: [], collapsible: false };
     expect(sidebarGroups(shared, store, null)).toEqual([shared]);
-    expect(sidebarGroups(shared, store, "kho")[0]).toBe(shared);
+    expect(sidebarGroups(shared, store, "kho").at(-1)).toBe(shared);
     expect(sidebarGroups(shared, store, "kho")).toHaveLength(6);
   });
 });

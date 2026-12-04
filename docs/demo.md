@@ -141,8 +141,8 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
       thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
       câu đi đường khác thì bấm "Hỏi trong văn bản". Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
     - Bài kiểm: `assistant-routed.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
-    - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình) rồi mở
-      [docs/assistant-eval.md](assistant-eval.md).
+    - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình; mẫu chính quyền không đưa nó lên
+      menu, mở thẳng `/apps/core/ask-routed-example`) rồi mở [docs/assistant-eval.md](assistant-eval.md).
 14. **Quản trị chọn cách đăng nhập theo tư vấn** (C, `admin.tinh`). Nhóm "Chung", "Đăng nhập". Bấm "Chọn Xã Thanh
     Đông (Tỉnh Thanh Lam)". Đọc phần "Tư vấn". Chọn "OTP cho mọi người của đơn vị", bấm "Áp dụng", đọc hộp "Đổi cách
     đăng nhập", bấm "Áp dụng".

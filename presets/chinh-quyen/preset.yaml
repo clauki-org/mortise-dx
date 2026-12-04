@@ -8,6 +8,9 @@
 name: chinh-quyen
 title: Tỉnh Thanh Lam (hư cấu)
 branding: brand
+# Nhóm "Mẫu thử" của lõi không lên menu: tỉnh đã có trợ lý của gói cơ sở vật chất xã, hai mục trợ lý cạnh nhau làm
+# người xem không biết hỏi ở đâu. Mục vẫn mở được theo địa chỉ, smoke vẫn dùng.
+sample_menu: false
 packages:
   - facilities-commune
   - supplies-commune
