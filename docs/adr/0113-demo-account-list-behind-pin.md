@@ -42,6 +42,9 @@ thật có lỗ hổng. Hiện sẵn danh sách và mật khẩu trên trang th�
   `{"enabled": true, "pin": false}`, khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo. Người duy nhất mở
   được trang là người ngồi ở máy đó, nên mã không bảo vệ thêm gì; cần cả hai điều kiện vì bind `0.0.0.0` thì máy khác
   trong mạng vẫn gọi được cổng dù URL công khai là localhost. Đặt mã thì bản cài cục bộ vẫn hỏi mã.
+- Cùng điều kiện đó, trang nhập OTP của Keycloak điền sẵn mã OTP hiện tại của tài khoản demo
+  (`POST /v1/demo-accounts/otp`, tính từ `DEMO_OTP_SECRET` như `make otp`): bước OTP vẫn hiện để thấy người duyệt
+  phải nhập mã, người dùng chỉ bấm "Đăng nhập". Bản cài khác nhận 404 và nhập mã từ ứng dụng OTP.
 
 ## Hệ quả
 

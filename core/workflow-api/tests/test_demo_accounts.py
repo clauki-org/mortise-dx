@@ -7,11 +7,12 @@
 # bằng bản giả.
 
 import dataclasses
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, db, demo_routes, login_admin, user_keycloak
+from app import config, db, demo_otp, demo_routes, login_admin, user_keycloak
 from app.demo_pin import ATTEMPTS_PER_LOCK, PinGate
 from app.main import app
 
@@ -183,3 +184,27 @@ def test_local_install_with_pin_still_asks_for_it(clock, monkeypatch):
 )
 def test_local_only_needs_loopback_url_and_bind(url, bind, local):
     assert config._local_only(url, bind) is local
+
+
+def test_otp_code_matches_rfc_6238():
+    # Vectơ thử của RFC 6238 (SHA1): 8 số là 94287082 ở giây 59, 6 số cuối là mã của Keycloak.
+    assert demo_otp.code("12345678901234567890", 59) == "287082"
+    assert demo_otp.code("12345678901234567890", 1111111109) == "081804"
+
+
+def test_otp_only_on_local_install_without_pin(clock, monkeypatch):
+    secret = "khoa-otp-demo"  # noqa: S105 (khóa giả)
+    with_secret = dataclasses.replace(demo_routes.settings, demo_otp_secret=secret)
+    monkeypatch.setattr(demo_routes, "settings", with_secret)
+    # Bản cài có mã PIN (clock đặt mã 2468) hay không chạy riêng trên máy này: không điền OTP.
+    assert client.post("/v1/demo-accounts/otp").status_code == 404
+    monkeypatch.setattr(demo_routes, "gate", PinGate(""))
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(with_secret, demo_local=True))
+    response = client.post("/v1/demo-accounts/otp")
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    assert response.json()["code"] in {demo_otp.code(secret), demo_otp.code(secret, time.time() - 1)}
+    # Thiếu khóa OTP thì không có gì để điền.
+    monkeypatch.setattr(
+        demo_routes, "settings", dataclasses.replace(with_secret, demo_local=True, demo_otp_secret="")
+    )
+    assert client.post("/v1/demo-accounts/otp").status_code == 404

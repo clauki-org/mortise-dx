@@ -341,6 +341,18 @@ routes:
         key_type: var
         key: remote_addr
         rejected_code: 429
+  # Mã OTP demo cho trang nhập OTP, chỉ bản cài chỉ chạy trên máy này mới trả (workflow-api kiểm); nơi khác 404.
+  - id: demo-accounts-otp
+    uris: ["/v1/demo-accounts/otp"]
+    methods: ["POST"]
+    upstream_id: workflow-api
+    plugins:
+      limit-count:
+        count: 20
+        time_window: 60
+        key_type: var
+        key: remote_addr
+        rejected_code: 429
 
   # Đường dưới /v1 không khớp API nào trả 404 dạng JSON, không rơi xuống giao diện bên dưới (trả index.html với mã 200
   # sẽ làm lời gọi API sai đường trông như thành công).

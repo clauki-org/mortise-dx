@@ -16,6 +16,8 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Thanh bên dễ đọc hơn: ô "Chọn ứng dụng" chỉ còn tên ứng dụng, không còn dòng mô tả bị cắt; kéo mép phải để đổi bề
   rộng thanh bên (bấm đúp về mặc định); thanh cuộn mảnh hơn trên toàn giao diện
   ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
+- Bản cài chạy trên máy mình điền sẵn mã OTP của tài khoản demo ở trang nhập OTP, không cần điện thoại hay `make otp`
+  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Trang đăng nhập của bản cài chạy trên máy mình (URL công khai localhost, cổng chỉ mở trên 127.0.0.1, không đặt
   `MORTISE_DEMO_PIN`) hiện sẵn danh sách tài khoản demo và điền sẵn mật khẩu demo, không hỏi mã PIN; bấm một tài
   khoản là đăng nhập ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).

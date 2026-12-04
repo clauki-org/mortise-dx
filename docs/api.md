@@ -622,6 +622,9 @@ curl -sS -X POST http://localhost:9080/v1/demo-accounts -H 'Content-Type: applic
 | `429` | Tạm khóa vì sai nhiều lần (cứ 5 lần sai khóa 1, 2, 4... phút, trần 30 phút, chung cho cả bản cài; kể cả mã đúng cũng chờ); quá 20 lần mỗi phút từ một địa chỉ (cổng) |
 | `502` / `503` | Không đọc được Keycloak hay CSDL |
 
+`POST /v1/demo-accounts/otp` trả `code`, mã OTP hiện tại của tài khoản demo (tính từ `DEMO_OTP_SECRET`), để trang nhập
+OTP điền sẵn. Chỉ bản cài chỉ chạy trên máy này không đặt mã PIN mới trả; nơi khác `404`.
+
 ## Tệp: `/v1/files`
 
 Hợp đồng đầy đủ: [`contracts/files-api.openapi.json`](../contracts/files-api.openapi.json). Lớp `files-api` đứng trước
