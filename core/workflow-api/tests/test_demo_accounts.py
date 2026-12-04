@@ -3,8 +3,8 @@
 #
 # Kiểm thử danh sách tài khoản demo mở bằng mã PIN (ADR 0113): tắt khi không có mã, mã sai được tính và báo số
 # lượt còn, đủ lượt thì khóa tạm kể cả mã đúng, khóa tăng dần tới trần, mã đúng xóa đếm, phản hồi không được
-# lưu đệm, danh sách chỉ gồm tài khoản demo đang bật kèm vai trò cao nhất và nhãn OTP. CSDL và Keycloak thay
-# bằng bản giả.
+# lưu đệm, danh sách chỉ gồm tài khoản demo đang bật của org chạy bản cài kèm vai trò cao nhất, nhãn OTP
+# và tên vai trò theo thương hiệu của org. CSDL và Keycloak thay bằng bản giả.
 
 import dataclasses
 import time
@@ -12,18 +12,27 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, db, demo_otp, demo_routes, login_admin, user_keycloak
+from app import config, db, demo_otp, demo_routes, login_admin, role_labels, user_keycloak
 from app.demo_pin import ATTEMPTS_PER_LOCK, PinGate
 from app.main import app
 
 client = TestClient(app)
 ROWS = [
-    ("user.khac", "don-vi-khac", "Đơn vị khác", True, ["user"], False, False),
-    ("user.a", "xa-a", "Xã Thanh Đông", False, ["user"], False, True),
-    ("manager.a", "xa-a", "Xã Thanh Đông", False, ["manager", "user"], False, True),
-    ("admin2.a", "xa-a", "Xã Thanh Đông", False, ["tenant_admin", "user"], True, True),
-    ("admin.tinh", "tinh-mau", "Tỉnh Thanh Lam", True, ["tenant_admin", "user"], False, True),
+    ("user.khac", "don-vi-khac", "Đơn vị khác", True, ["user"], False),
+    ("user.a", "xa-a", "Xã Thanh Đông", False, ["user"], False),
+    ("manager.a", "xa-a", "Xã Thanh Đông", False, ["manager", "user"], False),
+    ("admin2.a", "xa-a", "Xã Thanh Đông", False, ["tenant_admin", "user"], True),
+    ("admin.tinh", "tinh-mau", "Tỉnh Thanh Lam", True, ["tenant_admin", "user"], False),
 ]
+# Org gốc của từng đơn vị, thay cho truy vấn đệ quy trên core.tenants.
+ROOT_OF = {"don-vi-khac": "don-vi-khac", "xa-a": "tinh-mau", "tinh-mau": "tinh-mau"}
+
+
+class FakeConnection:
+    """Trả ROWS kèm cột cuối "thuộc org" như truy vấn ACCOUNTS tính theo tham số org."""
+
+    def run(self, sql, subs, org):
+        return [(*row, ROOT_OF[row[1]] == org) for row in ROWS]
 
 
 class Clock:
@@ -40,10 +49,15 @@ def clock(monkeypatch) -> Clock:
     monkeypatch.setattr(demo_routes, "gate", PinGate("2468", tick))
     secret = "mat-khau-demo"  # noqa: S105 (mật khẩu giả)
     monkeypatch.setattr(
-        demo_routes, "settings", dataclasses.replace(demo_routes.settings, demo_password=secret)
+        demo_routes,
+        "settings",
+        dataclasses.replace(demo_routes.settings, demo_password=secret, org_tenant="tinh-mau"),
     )
+    # Thương hiệu không ghi tên vai trò: danh sách mang tên trung tính.
+    monkeypatch.setattr(role_labels, "_file_labels", dict)
+    monkeypatch.setattr(role_labels, "_record", lambda: None)
     monkeypatch.setattr(user_keycloak, "demo_subs", lambda: {"s1", "s2"})
-    monkeypatch.setattr(db, "_read", lambda query, what: ROWS)
+    monkeypatch.setattr(db, "_read", lambda query, what: query(FakeConnection()))
     monkeypatch.setattr(login_admin, "configured", lambda: True)
     monkeypatch.setattr(login_admin, "group_id", lambda tenant: f"g-{tenant}")
     monkeypatch.setattr(
@@ -71,21 +85,52 @@ def test_right_pin_lists_demo_accounts(clock):
     assert response.headers["cache-control"] == "no-store"
     body = response.json()
     assert body["password"] == "mat-khau-demo"  # noqa: S105 (mật khẩu giả)
-    # Org chạy bản cài trước, đơn vị gốc trước đơn vị con, vai trò cao trước; org khác xếp cuối.
-    assert [a["username"] for a in body["accounts"]] == [
-        "admin.tinh",
-        "admin2.a",
-        "manager.a",
-        "user.a",
-        "user.khac",
-    ]
+    # Chỉ tài khoản của org chạy bản cài (tinh-mau và xã con); đơn vị gốc trước đơn vị con, vai trò cao trước.
+    assert [a["username"] for a in body["accounts"]] == ["admin.tinh", "admin2.a", "manager.a", "user.a"]
     found = {a["username"]: (a["role"], a["otp"], a["root"], a["unit"]) for a in body["accounts"]}
     assert found == {
         "admin.tinh": ("tenant_admin", False, True, "Tỉnh Thanh Lam"),
         "manager.a": ("manager", True, False, "Xã Thanh Đông"),
         "user.a": ("user", False, False, "Xã Thanh Đông"),
         "admin2.a": ("tenant_admin", True, False, "Xã Thanh Đông"),
-        "user.khac": ("user", True, True, "Đơn vị khác"),
+    }
+    assert body["role_labels"] == {
+        "user": "Thành viên",
+        "manager": "Người duyệt",
+        "tenant_admin": "Quản trị đơn vị",
+        "rollup_reader": "Xem số tổng hợp",
+    }
+
+
+def test_install_without_org_lists_every_demo_account(clock, monkeypatch):
+    # Chưa khai org thì không biết tài khoản nào là của mình: liệt kê hết, kể cả org khác; đơn vị gốc trước.
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(demo_routes.settings, org_tenant=""))
+    accounts = _post("2468").json()["accounts"]
+    assert [a["username"] for a in accounts] == ["admin.tinh", "user.khac", "admin2.a", "manager.a", "user.a"]
+    assert accounts[1]["otp"] is True
+
+
+def test_other_org_is_hidden_and_its_policy_not_read(clock, monkeypatch):
+    # Bản cài của công ty: tài khoản demo của lõi (Tỉnh Thanh Lam) vẫn có cho smoke, e2e nhưng không hiện.
+    monkeypatch.setattr(
+        demo_routes, "settings", dataclasses.replace(demo_routes.settings, org_tenant="don-vi-khac")
+    )
+    asked = []
+    monkeypatch.setattr(login_admin, "group_id", lambda tenant: asked.append(tenant) or f"g-{tenant}")
+    accounts = _post("2468").json()["accounts"]
+    assert [a["username"] for a in accounts] == ["user.khac"]
+    assert asked == ["don-vi-khac"]
+
+
+def test_role_labels_follow_org_branding(clock, monkeypatch):
+    monkeypatch.setattr(role_labels, "_file_labels", lambda: {"user": "Cán bộ", "manager": "Lãnh đạo"})
+    monkeypatch.setattr(role_labels, "_record", lambda: {"role_labels": {"user": "Nhân viên"}})
+    labels = _post("2468").json()["role_labels"]
+    assert labels == {
+        "user": "Nhân viên",
+        "manager": "Lãnh đạo",
+        "tenant_admin": "Quản trị đơn vị",
+        "rollup_reader": "Xem số tổng hợp",
     }
 
 

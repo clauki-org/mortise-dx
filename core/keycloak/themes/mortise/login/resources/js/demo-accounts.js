@@ -8,17 +8,20 @@
  * demo chỉ về sau khi nhập đúng mã PIN; bấm một tài khoản thì điền tên, mật khẩu rồi gửi biểu mẫu của Keycloak như
  * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi. Bản cài chỉ chạy
  * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã; trang
- * nhập OTP cũng điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập".
+ * nhập OTP cũng điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập". Tên vai trò
+ * lấy từ role_labels của danh sách, theo thương hiệu của org (ADR 0117), để trang đăng nhập và giao diện gọi một vai trò
+ * cùng một tên.
  */
 (() => {
   "use strict";
 
   const API = "/v1/demo-accounts";
+  // Chỉ dùng khi phản hồi không có role_labels; phải trùng tên trung tính của core/workflow-api/app/role_labels.py.
   const ROLES = {
     tenant_admin: "Quản trị đơn vị",
     manager: "Người duyệt",
     rollup_reader: "Xem số tổng hợp",
-    user: "Người dùng",
+    user: "Thành viên",
   };
   // Đường tài nguyên có phiên bản của Keycloak, lấy từ chính thẻ script: CSS của khung chỉ tải khi khung hiện.
   const base = document.currentScript ? document.currentScript.src.replace(/\/js\/[^/]*$/, "") : "";
@@ -190,7 +193,7 @@
         button.type = "button";
         button.append(
           el("span", "mortise-demo__name", account.username),
-          el("span", "mortise-demo__role", roleLabel(account)),
+          el("span", "mortise-demo__role", roleLabel(account, data.role_labels)),
         );
         if (account.otp) button.append(el("span", "mortise-demo__otp", "Cần mã OTP"));
         button.addEventListener("click", () => signIn(account.username, data.password));
@@ -224,8 +227,10 @@
       .catch(() => undefined);
   }
 
-  function roleLabel(account) {
-    return account.role === "tenant_admin" && account.root ? "Quản trị tổ chức" : ROLES[account.role];
+  // Quản trị đơn vị gốc là quản trị cả org: tên riêng giúp người xem chọn đúng tài khoản để mở các trang của org.
+  function roleLabel(account, labels) {
+    if (account.role === "tenant_admin" && account.root) return "Quản trị tổ chức";
+    return (labels && labels[account.role]) || ROLES[account.role] || account.role;
   }
 
   function signIn(username, password) {
