@@ -69,7 +69,7 @@ detail:
       title: Sửa việc
       description: >-
         Lãnh đạo xác nhận việc đã xong bằng cách đặt trạng thái "Xong". Việc chưa ai nhận chỉ để ở "Cần làm" hay "Đã
-        hủy"; người nhận là cán bộ chuyển thẻ trên bảng.
+        hủy"; người nhận là người chuyển thẻ trên bảng.
       role: manager
       fields:
         - { name: title, label: Việc cần làm, type: string, required: true, max_length: 200 }

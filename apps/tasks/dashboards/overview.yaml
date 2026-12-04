@@ -26,7 +26,7 @@ panels:
       - column: unassigned_count
         label: Chưa ai nhận
         format: integer
-        description: Việc còn ở "Cần làm" mà chưa cán bộ nào nhận.
+        description: Việc còn ở "Cần làm" mà chưa ai nhận.
         tone: { warn_when: { gt: 0, label: Có việc chờ người nhận } }
         source: { item: board, preset: unassigned }
       - { column: doing_count, label: Đang làm, format: integer, description: Việc đã có người nhận và đang làm. }
