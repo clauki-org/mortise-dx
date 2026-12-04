@@ -231,8 +231,9 @@ restore: ## Khôi phục từ bản sao lưu, GHI ĐÈ dữ liệu: make restore
 restore-drill: ## Diễn tập khôi phục trên máy trắng, đo thời gian; XÓA dữ liệu, image và bộ đệm build: make restore-drill CONFIRM=yes [FROM=<thư mục>]
 	@CONFIRM="$(CONFIRM)" scripts/restore-drill.sh "$(FROM)"
 
-lint: ## Kiểm tra giấy phép từng tệp (REUSE)
+lint: ## Kiểm tra giấy phép từng tệp (REUSE); giấy phép ghi ngay trong mọi tệp chứa được chú thích
 	uvx reuse==6.3.0 lint
+	@python3 scripts/check-inline-license.py
 
 test: ## Kiểm thử đơn vị các dịch vụ tự viết của lõi và bộ giả lập thiết bị
 	@for dir in core/workflow-api core/files-api core/context-api core/iot-bridge core/cold-archive \

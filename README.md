@@ -421,8 +421,9 @@ docs/                 quyết định kiến trúc (adr/), trạng thái (status
 
 ## Giấy phép
 
-Mã nguồn của dự án phát hành theo [Apache-2.0](LICENSE). Mỗi tệp có header SPDX; kiểm tra bằng `make check-fast`
-(công cụ [REUSE](https://reuse.software)). Thành phần bên thứ ba dùng bản phát hành chính thức (image, gói, thư viện),
+Mã nguồn của dự án phát hành theo [Apache-2.0](LICENSE). Mỗi tệp chứa được chú thích ghi giấy phép ngay ở
+đầu tệp (header SPDX); tệp JSON, ảnh, phông, `uv.lock` khai ở `REUSE.toml`. Kiểm tra bằng `make check-fast` (công cụ
+[REUSE](https://reuse.software) và `scripts/check-inline-license.py`). Thành phần bên thứ ba dùng bản phát hành chính thức (image, gói, thư viện),
 không sửa mã, và giữ giấy phép riêng (bảng trên và ADR 0002); `make check-fast` đối chiếu bảng với image trong `compose.yaml`.
 
 ## Đóng góp
