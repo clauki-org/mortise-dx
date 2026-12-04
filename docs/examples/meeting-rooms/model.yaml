@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Gói mẫu "Đặt phòng họp" cho README và kịch bản demo: chép thư mục này vào apps/, chạy make model-gen rồi
+# make app-install. Mọi tệp khác của gói (migration, quyền, danh mục, biểu mẫu, bảng điều hành) sinh từ tệp này
+# (contracts/model.schema.json, ADR 0088). Để ngoài apps/ vì nó là ví dụ, không phải gói của các mẫu cài.
+
+id: meeting-rooms
+name: Đặt phòng họp
+icon: building
+description: Phòng họp của đơn vị và các lượt đặt phòng.
+model_version: 1
+entities:
+  - id: phong
+    label: Phòng họp
+    access:
+      user: { read: unit, write: none }
+      manager: { read: unit, write: unit }
+    fields:
+      - { id: ten, label: Tên phòng, type: text, required: true }
+      - { id: suc_chua, label: Sức chứa (người), type: integer }
+
+  - id: luot_dat
+    label: Lượt đặt phòng
+    title: noi_dung
+    access:
+      user: { read: own, write: own }
+      manager: { read: unit, write: unit }
+    relations:
+      - { id: phong, label: Phòng, kind: belongs_to, entity: phong, required: true }
+    fields:
+      - { id: noi_dung, label: Nội dung cuộc họp, type: text, required: true }
+      - { id: ngay, label: Ngày họp, type: date, required: true }
+      - id: trang_thai
+        label: Trạng thái
+        type: choice
+        required: true
+        default: cho_duyet
+        choices:
+          - { id: cho_duyet, label: Chờ duyệt }
+          - { id: da_duyet, label: Đã duyệt }
+
+measures:
+  - { id: luot_theo_thang, label: Lượt đặt theo tháng, entity: luot_dat, kind: count, group_by: { month: ngay } }

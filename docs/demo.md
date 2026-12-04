@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Kịch bản demo 15 phút
 
 Kịch bản đi theo bốn không gian năng lực [H] [P] [D] [I] và bốn nguyên lý của Tầng 2, đúng thứ tự của bảng "Đề yêu
-cầu và bằng chứng" trong [README](../README.md#đề-yêu-cầu-và-bằng-chứng). Bốn không gian là Con người số, Quy trình số,
+cầu và bằng chứng" trong [requirements.md](requirements.md). Bốn không gian là Con người số, Quy trình số,
 Dữ liệu số, Trí tuệ số. Bốn nguyên lý là tách dữ liệu theo vòng đời, hội tụ IT/OT, quản trị dữ liệu, zero-trust gắn
 GitOps. Mỗi bước ghi: ai đăng
 nhập, bấm gì, người xem cần thấy gì, bài kiểm tự động đi đúng bước đó, và "Nếu hỏng" để đi tiếp mà không sửa lỗi trước
@@ -43,9 +43,9 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 
 - Tổ chức hay chọn giữa nhiều phần mềm rời rạc (dữ liệu bị chia cắt) và một hệ thống nguyên khối (phụ thuộc một nhà
   cung cấp). Mortise DX tách ba tầng: lõi không giao diện, thành phần dùng chung, gói nghiệp vụ cắm vào được.
-- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc), rồi bảng "Đề yêu cầu và bằng chứng": mỗi dòng có
+- Chỉ sơ đồ trong [README, mục Kiến trúc](../README.md#kiến-trúc), rồi bảng [Đề yêu cầu và bằng chứng](requirements.md): mỗi dòng có
   trạng thái thật và lệnh chứng minh, kể cả phần "Chưa có".
-- Nếu hỏng: không cần máy; đọc thẳng từ README trên trang repo.
+- Nếu hỏng: không cần máy; đọc thẳng từ README và `docs/requirements.md` trên trang repo.
 
 ## 1–5 phút: [P] Quy trình số và [H] Con người số
 
@@ -192,6 +192,10 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
   thiết lập. Mở `/setup`, nhập mã, đặt tên "Công ty Điện lạnh Bắc Hà", chọn "Kho", "Vận hành hiện trường", "Công
   văn", tạo `admin.bacha`, bấm "Hoàn tất"; đăng nhập bằng mật khẩu tạm, đặt mật khẩu mới, thấy đúng ba gói. Mở lại
   `/setup` thì trang báo đã khóa. Mỗi bản cài trắng chỉ thiết lập được một lần (`setup.spec.ts`).
+- **Gói mới từ một tệp khai báo** (terminal ở checkout thứ nhất, cửa sổ A): `cp -r docs/examples/meeting-rooms apps/`,
+  mở `apps/meeting-rooms/model.yaml` đọc hai thực thể và quyền, rồi `make model-gen APP=meeting-rooms` và `make
+  app-install APP=meeting-rooms` (khoảng 20 giây). Tải lại trang: ô "Chọn ứng dụng" có "Đặt phòng họp" với hai danh mục
+  "Phòng họp", "Lượt đặt phòng" và mục "Hỏi dữ liệu", sinh từ tệp đó, không viết mã giao diện (ADR 0088).
 - **Điện thoại**: mở bản cài trên điện thoại hay chế độ thiết bị của trình duyệt; menu mở bằng nút góc trái. Cài lên
   màn hình chính cần HTTPS (`pwa.spec.ts` kiểm manifest và service worker).
 
@@ -201,3 +205,5 @@ Cửa sổ C: đăng xuất, đăng nhập lại `admin.tinh`; ở "Cơ sở nh�
 "Xóa" ở trường "Cấp công trình" rồi xác nhận "Xóa trường". Ở "Đăng nhập", chọn lại "OTP chỉ cho người duyệt (mặc
 định)" cho Xã Thanh Đông rồi áp dụng; không trả lại thì `user.a` gặp trang cài OTP ở lần đăng nhập sau. Cửa sổ D: kiểm
 mọi gói trên "Ứng dụng" đang bật.
+Đã cài gói mẫu "Đặt phòng họp" thì gỡ ở checkout thứ nhất: `make app-uninstall APP=meeting-rooms CONFIRM=yes`, rồi
+`rm -r apps/meeting-rooms`.
