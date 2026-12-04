@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
+# Giấy phép Apache-2.0 áp cho cấu trúc tệp, nhãn và chú thích. Chữ trích từ nghị định là văn bản quy phạm pháp luật,
+# không thuộc đối tượng bảo hộ quyền tác giả (Điều 15 Luật Sở hữu trí tuệ).
+#
 # Văn bản cho trợ lý hỏi văn bản của gói (contracts/knowledge.schema.json, ADR 0021): Điều 3 tới 7 và các dòng cấp
 # xã của Phụ lục II Nghị định 155/2025/NĐ-CP. Bản gốc là bản quét có chữ ký số, không có lớp chữ: chữ lấy bằng OCR
 # rồi soát từng dòng với ảnh trang 2 tới 6 và 17 của tệp đã băm. Số khoản, số điểm nằm ở nhãn, không lặp ở đầu `text`.

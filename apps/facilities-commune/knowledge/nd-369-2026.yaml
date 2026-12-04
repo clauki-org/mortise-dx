@@ -1,6 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
+# Giấy phép Apache-2.0 áp cho cấu trúc tệp, nhãn và chú thích. Chữ trích từ nghị định là văn bản quy phạm pháp luật,
+# không thuộc đối tượng bảo hộ quyền tác giả (Điều 15 Luật Sở hữu trí tuệ).
+#
 # Văn bản cho trợ lý hỏi văn bản của gói (contracts/knowledge.schema.json, ADR 0021): các điều của Nghị định
 # 369/2026/NĐ-CP sửa Điều 3, 5, 6, 7, bổ sung Điều 3a, 3b vào NĐ 155/2025, thay cụm từ và phụ lục, nói ngày hiệu lực,
 # cùng Phụ lục mới về diện tích làm việc theo chức danh. Phần sửa, bổ sung chỉ có nguyên văn trong tệp NĐ 369 nên
