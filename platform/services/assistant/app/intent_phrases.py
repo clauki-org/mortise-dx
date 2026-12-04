@@ -9,8 +9,8 @@
 import re
 import unicodedata
 
-# Đọc trên chữ thường còn dấu, không qua fold(): bỏ dấu thì "năm" trùng "Nam" (Xã Thanh Nam), "sáu" trùng
-# "sau", và "Xã Thanh Nam trước đây" thành một khoảng thời gian. "trước" đứng một mình không tính.
+# Đọc trên chữ thường còn dấu, không qua fold(): bỏ dấu thì "năm" trùng "Nam" (Xã Hòa Nam), "sáu" trùng
+# "sau", và "Xã Hòa Nam trước đây" thành một khoảng thời gian. "trước" đứng một mình không tính.
 _TIME = re.compile(r"\b(quý|tháng|năm|tuần)\s+(\d+|trước|này|ngoái|sau)\b|\b(đầu|cuối)\s+năm\b")
 # Xếp hạng, so nhất. "so với" không thuộc đây: "vượt bao nhiêu so với định mức" là câu hỏi một con số.
 _RANKING = re.compile(r"\b(lớn|nhỏ|nhiều|ít|cao|thấp)\s+nhất\b|\bxếp\s+hạng\b|\btop\b")

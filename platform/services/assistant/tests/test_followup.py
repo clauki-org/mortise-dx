@@ -116,7 +116,7 @@ def test_first_question_of_a_conversation_calls_no_rewrite(setup, remembered):
         ("còn xã Thanh Tây thì sao?", EARLIER, False),
         ("tháng trước?", "Xã mình có mấy cơ sở dôi dư tháng trước?", True),
         # Tên riêng hay con số không có ở câu nào đã hỏi là mô hình tự thêm.
-        ("tháng trước?", "Xã Thanh Nam có mấy cơ sở dôi dư tháng trước?", False),
+        ("tháng trước?", "Xã Thanh Bắc có mấy cơ sở dôi dư tháng trước?", False),
         ("năm 2025?", "Xã mình có mấy cơ sở dôi dư năm 2024?", False),
         ("năm 2025?", "Xã mình có mấy cơ sở dôi dư năm 2025?", True),
         ("tháng trước?", "", False),
