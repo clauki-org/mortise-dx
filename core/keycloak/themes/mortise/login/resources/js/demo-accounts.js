@@ -22,6 +22,10 @@
   };
   // Đường tài nguyên có phiên bản của Keycloak, lấy từ chính thẻ script: CSS của khung chỉ tải khi khung hiện.
   const base = document.currentScript ? document.currentScript.src.replace(/\/js\/[^/]*$/, "") : "";
+  // Ô người dùng đã bấm hay gõ phím vào. Ghi từ sớm, trước khi lời gọi điền sẵn trả về, để biết ô nào không được đè.
+  const interacted = new WeakSet();
+  document.addEventListener("pointerdown", (event) => interacted.add(event.target), true);
+  document.addEventListener("keydown", (event) => interacted.add(event.target), true);
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -199,10 +203,12 @@
     return wrap;
   }
 
-  // Chỉ điền sẵn ô còn trống mà người dùng chưa bấm vào. Ô đang được gõ mà bị gán giá trị thì phần gõ tiếp nối vào
-  // sau, mật khẩu thành hai lần mật khẩu demo và Keycloak báo sai mật khẩu.
+  // Chỉ điền sẵn ô còn trống mà người dùng chưa bấm, chưa gõ vào. Ô đang được gõ mà bị gán giá trị thì phần gõ tiếp
+  // nối vào sau, mật khẩu thành hai lần mật khẩu demo và Keycloak báo sai mật khẩu. Ô có con trỏ vì trang tự đặt
+  // (autofocus, như ô OTP của Keycloak) vẫn được điền: coi nó là đã bấm thì trang OTP không bao giờ điền sẵn mã.
   function untouched(input) {
-    return !input.value && document.activeElement !== input;
+    if (input.value || interacted.has(input)) return false;
+    return document.activeElement !== input || input.autofocus;
   }
 
   // Trang nhập OTP: chỉ bản cài chỉ chạy trên máy này trả mã; nơi khác 404 và ô để trống như thường.
