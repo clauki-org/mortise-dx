@@ -30,9 +30,9 @@ sudo useradd --system --create-home --groups docker mortise
 sudo install -d -o mortise -g mortise -m 700 /opt/mortise-dx /var/backups/mortise-dx
 sudo -iu mortise
 git clone https://github.com/clauki-org/mortise-dx.git /opt/mortise-dx && cd /opt/mortise-dx
-git checkout --detach v1.1.0
+git checkout --detach v1.2.0
 make env                         # sinh .env; sửa MORTISE_PUBLIC_URL, MORTISE_BIND theo địa chỉ của máy chủ
-printf 'MORTISE_IMAGE_PREFIX=ghcr.io/clauki-org/mortise-dx\nMORTISE_VERSION=v1.1.0\nMORTISE_NO_BUILD=1\n' >> .env
+printf 'MORTISE_IMAGE_PREFIX=ghcr.io/clauki-org/mortise-dx\nMORTISE_VERSION=v1.2.0\nMORTISE_NO_BUILD=1\n' >> .env
 make up && make seed && make smoke
 make app-install APP=facilities-commune && make app-install APP=supplies-commune && make seed-demo
 ```
@@ -76,7 +76,7 @@ Thư mục clone phải sạch (không có thay đổi chưa commit), nếu khô
 ## Ghim một bản, bỏ ghim
 
 ```bash
-sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=v1.1.0/' /etc/mortise/deploy.env   # giữ ở v1.1.0, kể cả khi có bản mới
+sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=v1.2.0/' /etc/mortise/deploy.env   # giữ ở v1.2.0, kể cả khi có bản mới
 sudo sed -i 's/^MORTISE_PIN=.*/MORTISE_PIN=/' /etc/mortise/deploy.env         # theo Release mới nhất trở lại
 ```
 
