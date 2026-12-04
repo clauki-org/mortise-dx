@@ -9,11 +9,17 @@ import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ChatComposer, ChatThread } from "./ChatThread";
-import { added, settled, type Turn, waiting } from "./chatThread";
+import { added, nextId, settled, type Turn, waiting } from "./chatThread";
 
 type Asked = { question: string };
 
 describe("các lượt hỏi", () => {
+  it("mã lượt mới lớn hơn mọi mã của các lượt mở lại, để câu trả lời không về nhầm lượt cũ", () => {
+    expect(nextId([])).toBe(0);
+    const restored = added(added([] as Turn<Asked, string>[], 3, { question: "Cũ một" }), 7, { question: "Cũ hai" });
+    expect(nextId(restored)).toBe(8);
+  });
+
   it("thêm vào cuối, chờ tới khi có câu trả lời hay lỗi của đúng lượt đó", () => {
     let turns: Turn<Asked, string>[] = [];
     turns = added(turns, 0, { question: "Câu một" });

@@ -92,6 +92,19 @@ chứa thứ gì nhật ký câu hỏi chưa có.
 hội thoại mới", "Xem lịch sử" (tải danh sách khi mở, không tải sau mỗi câu vì giới hạn tần suất của cổng), "Xóa lịch
 sử". Màn hình trợ lý gộp văn bản và dữ liệu (bước 3 của ADR 0084) dùng cùng API.
 
+**Mở lại cuộc hội thoại cũ** (bổ sung ngày 2026-12-04). Trước đây rời trang hay tải lại là mất cả cuộc, và "Xem lịch
+sử" chỉ là danh sách câu hỏi, không quay lại được. Nay:
+
+- "Xem lịch sử" nhóm câu theo cuộc hội thoại; mỗi cuộc có nút "Mở lại". Mở lại thì câu hỏi tiếp gửi kèm mã của cuộc đó,
+  nên dịch vụ hiểu theo các câu đã hỏi như trước.
+- Câu trả lời vẫn không lưu ở dịch vụ: bảng hội thoại chỉ có chữ câu hỏi, như quyết định ở trên. Giao diện giữ các
+  lượt đã có câu trả lời trong bộ nhớ phiên (`sessionStorage`) của thẻ trình duyệt (`platform/web/src/chatStore.ts`):
+  khóa theo `sub` của người đăng nhập, gói và mục; tối đa 10 cuộc mỗi màn hình; mất khi đóng thẻ; xóa khi đăng xuất và
+  khi bấm "Xóa lịch sử". Không dùng `localStorage`: câu trả lời có thể chứa dòng dữ liệu của đơn vị, và bộ nhớ đó còn
+  lại sau khi đóng trình duyệt, người dùng sau trên máy dùng chung đọc được.
+- Quay lại màn hình trên cùng thẻ thì tiếp cuộc đang mở lần trước. Mở lại một cuộc mà thẻ không còn giữ (thẻ khác, đã
+  đóng thẻ) thì màn hình nói rõ câu trả lời không còn và kể lại các câu đã hỏi; câu hỏi tiếp vẫn hiểu theo chúng.
+
 **Đo.** Bộ câu theo vai trò của gói cơ sở vật chất xã có câu hỏi tiếp: `follows` (câu trước) và `resolved` (câu đầy đủ
 đúng). `make test` đưa ý định đúng của câu đầy đủ qua bộ luật, gồm câu chuyển sang đơn vị khác phải là K2 (U1), và kiểm
 câu đầy đủ đúng qua được bước kiểm câu viết lại.

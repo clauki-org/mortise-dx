@@ -9,15 +9,18 @@ import { ActionIcon, Box, Button, Menu, Text } from "@mantine/core";
 import { IconUserCircle } from "@tabler/icons-react";
 import { Link } from "react-router";
 import { userManager } from "./auth";
+import { clearChats } from "./chatStore";
 import { removePushSubscription } from "./notificationSettings";
 import { addPasskey, canAddPasskey } from "./passkey";
 import { unsubscribePush } from "./pushClient";
 import { useSession } from "./session";
 import { TenantName } from "./TenantInfo";
 
-// Đăng xuất thì hủy đăng ký đẩy của trình duyệt này (ADR 0085): người dùng sau trên cùng máy không thấy thông báo của
-// người trước. Hủy lỗi thì vẫn đăng xuất; máy chủ xóa đăng ký khi dịch vụ đẩy báo nó hết hiệu lực.
+// Đăng xuất thì hủy đăng ký đẩy của trình duyệt này (ADR 0085) và xóa câu trả lời của trợ lý đã giữ trên thẻ (ADR
+// 0101): người dùng sau trên cùng máy không thấy thông báo hay dòng dữ liệu của người trước. Hủy lỗi thì vẫn đăng xuất;
+// máy chủ xóa đăng ký khi dịch vụ đẩy báo nó hết hiệu lực.
 const signOut = async (getToken: () => string | undefined) => {
+  clearChats();
   try {
     const endpoint = await unsubscribePush();
     if (endpoint) await removePushSubscription(getToken(), endpoint);

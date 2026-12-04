@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Trợ lý: rời trang rồi quay lại vẫn thấy cuộc hội thoại đang hỏi; "Xem lịch sử" liệt kê từng cuộc với nút "Mở lại"
+  để quay về và hỏi tiếp. Câu trả lời chỉ giữ trên thẻ trình duyệt tới khi đóng thẻ hay đăng xuất
+  ([ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
 - Thanh bên: mục của ứng dụng đang chọn nằm ngay dưới ô "Chọn ứng dụng", nhóm "Chung" xuống cuối; danh sách ứng dụng
   mở ra nằm trong khung có nền riêng, không lẫn với menu. Mẫu chính quyền không còn nhóm "Mẫu thử" trên menu
   ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).

@@ -8,7 +8,6 @@
 // (AssistantRoutedParts.tsx), mỗi câu một lượt trong khung hội thoại (ChatThread.tsx, #409). Thành phần chỉ biết cấu hình của nó, gói và mục menu (ADR 0013).
 
 import { Alert, Stack } from "@mantine/core";
-import { useState } from "react";
 import { AssistantHistory } from "./AssistantHistory";
 import { RoutedResult } from "./AssistantRoutedParts";
 import {
@@ -21,9 +20,8 @@ import {
   type RoutedConfig,
   runDataQuery,
 } from "./assistant";
-import { conversationId } from "./assistantMemory";
 import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
-import { useThread } from "./chatThread";
+import { useSavedThread } from "./chatStore";
 import { PageHeader } from "./PageHeader";
 import { useSession } from "./session";
 
@@ -34,15 +32,16 @@ const OFFERED: Route[] = ["documents", "data", "both"];
 
 export function AssistantRouted({ config, app, item }: Props) {
   const { getToken } = useSession();
-  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); mở lại trang là cuộc mới.
-  const [conversation, setConversation] = useState(conversationId);
-  const thread = useThread(async (asked: Asked): Promise<RoutedAnswer> => {
+  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101); quay lại trang thì tiếp cuộc đang
+  // mở, cuộc cũ mở lại từ "Xem lịch sử".
+  const chat = useSavedThread(`${app}.${item}`, async (asked: Asked, conversation: string): Promise<RoutedAnswer> => {
     if (!("example" in asked)) return askRouted(getToken(), app, item, asked, conversation);
     // Câu mẫu dữ liệu là câu truy vấn viết sẵn: không qua bước chọn đường, hiện như một câu trả lời của đường dữ
     // liệu.
     const data = await runDataQuery(getToken(), app, item, asked.example);
     return { route: "data", routed_by: "user", documents: null, data, understood_as: null };
   });
+  const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
     return (
@@ -52,10 +51,6 @@ export function AssistantRouted({ config, app, item }: Props) {
       </Alert>
     );
   }
-  const restart = () => {
-    setConversation(conversationId());
-    thread.reset();
-  };
   return (
     <Stack>
       <PageHeader
@@ -63,7 +58,7 @@ export function AssistantRouted({ config, app, item }: Props) {
         description={`${config.intro} Số liệu chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem.`}
       />
       {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
-      <AssistantHistory app={app} kind="data" onNewConversation={restart} />
+      <AssistantHistory app={app} kind="data" chat={chat} />
       {/* Chọn đường theo ý định và trả lời văn bản đều có thể gọi mô hình. */}
       <ChatThread
         turns={thread.turns}
