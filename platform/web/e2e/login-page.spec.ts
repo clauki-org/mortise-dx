@@ -4,10 +4,11 @@
 // Trang đăng nhập Keycloak mang thương hiệu của bản cài (ADR 0076): tiếng Việt kể cả khi trình duyệt xin tiếng Anh,
 // tên org của thương hiệu đang dùng (bản ghi của trang "Thương hiệu" hay /branding.json, ADR 0108), và vừa màn hình
 // điện thoại.
-// Đăng nhập thật qua trang này (mật khẩu, OTP, Passkey) do signIn trong các bài khác đi qua.
+// Đăng nhập thật qua trang này (mật khẩu, OTP, Passkey) do signIn trong các bài khác đi qua. Bản cài chỉ chạy trên
+// máy này điền sẵn mật khẩu demo (ADR 0113); bài cuối giữ việc điền đó không chen vào ô người dùng đang gõ.
 
 import { expect, test } from "@playwright/test";
-import { effectiveBranding } from "./support.ts";
+import { effectiveBranding, password } from "./support.ts";
 
 // Trình duyệt tiếng Anh ở bề ngang điện thoại nhỏ: realm chỉ có tiếng Việt nên Accept-Language không đổi trang, và
 // trang đăng nhập không được tràn ngang ở 360px.
@@ -23,4 +24,31 @@ test("trang đăng nhập tiếng Việt mang tên org của bản cài, không 
   // Chuỗi thay vì hàm: tsconfig của e2e chạy trên Node, không có kiểu DOM.
   const overflow = await page.evaluate<number>("document.documentElement.scrollWidth - window.innerWidth");
   expect(overflow, "trang đăng nhập không tràn ngang ở 360px").toBeLessThanOrEqual(0);
+});
+
+test("mật khẩu demo không điền vào ô người dùng đã bấm vào", async ({ page }) => {
+  const state: { enabled: boolean; pin?: boolean } = await (await page.request.get("/v1/demo-accounts")).json();
+  test.skip(!state.enabled || state.pin !== false, "bản cài này không điền sẵn mật khẩu demo");
+  // Giữ danh sách demo lại tới khi ô mật khẩu đã được bấm vào: trước khi sửa, script gán mật khẩu demo vào ô đang
+  // trống, phần gõ tiếp nối vào sau và Keycloak nhận hai lần mật khẩu.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/v1/demo-accounts", async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  const box = page.locator("#password");
+  await box.click();
+  const listed = page.waitForResponse((r) => r.url().endsWith("/v1/demo-accounts") && r.request().method() === "POST");
+  release();
+  await listed;
+  // Danh sách đã vẽ thì script đã chạy qua bước điền sẵn.
+  await expect(page.getByText("Bấm một tài khoản để đăng nhập.")).toBeVisible();
+  await box.pressSequentially(password());
+  // So khớp thay vì toBe: bài trượt thì log CI không in mật khẩu demo.
+  expect((await box.inputValue()) === password(), "ô mật khẩu giữ đúng phần đã gõ").toBe(true);
 });

@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Mortise DX
 
 Nền tảng chuyển đổi số nguồn mở theo kiến trúc DX-OS Open-Core. Bản phát hành mới nhất:
-[`v1.2.0`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.0). Trạng thái chi tiết từng năng lực, kèm lệnh
+[`v1.2.1`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.1). Trạng thái chi tiết từng năng lực, kèm lệnh
 kiểm chứng: [docs/status.md](docs/status.md).
 
 ## Trong một phút

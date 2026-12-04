@@ -53,7 +53,9 @@ test("lãnh đạo đăng tin phải đọc, cán bộ xác nhận và tin rời
     await manager.getByRole("combobox", { name: "Loại tin" }).click();
     await manager.getByRole("option", { name: "Lịch công tác" }).click();
     await manager.getByLabel(/Nội dung/).fill("Họp giao ban đầu tuần.\nCác bộ phận chuẩn bị báo cáo ngắn.");
-    await manager.getByLabel(/Ngày diễn ra/).fill(day);
+    // Ô ngày hiện và nhận ngày theo kiểu Việt Nam (formConfig.ts); giá trị gửi đi vẫn là ngày ISO.
+    const [year, month, date] = day.split("-");
+    await manager.getByLabel(/Ngày diễn ra/).fill(`${date}/${month}/${year}`);
     await manager.getByLabel(/Ngày diễn ra/).press("Tab");
     await manager.getByRole("checkbox", { name: /Mỗi người phải xác nhận đã đọc/ }).check();
     await manager.getByRole("button", { name: "Đăng tin", exact: true }).click();
