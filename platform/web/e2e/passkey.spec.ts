@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Đăng nhập bằng Passkey (ADR 0042) trên trình duyệt thật: Chromium giả một thiết bị xác thực qua CDP (WebAuthn), nên
-// đăng ký và đăng nhập bằng Passkey chạy trọn trong một lượt mà không cần vân tay thật. Tenant demo xa-c bật Passkey
-// (`make seed`), xa-b thì không. Mỗi lượt chạy thêm một Passkey mới cho user.c, manager.c và user.b vì thiết bị giả
+// đăng ký và đăng nhập bằng Passkey chạy trọn trong một lượt mà không cần vân tay thật. Tenant demo xa-b bật Passkey
+// (`make seed`), xa-a thì không. Mỗi lượt chạy thêm một Passkey mới cho user.b, manager.b và user.a vì thiết bị giả
 // mất khi bài kết thúc; Passkey cũ không dùng được nữa và không ảnh hưởng đăng nhập bằng mật khẩu.
 
 import { type CDPSession, expect, type Page, test } from "@playwright/test";
@@ -68,7 +68,7 @@ const signedIn = (page: Page) => expect(page.getByRole("button", { name: "Đăng
 test("tenant bật Passkey: người dùng thêm Passkey trên web rồi đăng nhập bằng nó, amr ghi hwk", async ({ page }) => {
   await virtualAuthenticator(page);
   await page.goto("/");
-  await signIn(page, "user.c");
+  await signIn(page, "user.b");
   await page.getByRole("button", { name: "Thêm Passkey" }).click();
   await registerPasskey(page);
   await signedIn(page);
@@ -82,7 +82,7 @@ test("tenant bật Passkey: người dùng thêm Passkey trên web rồi đăng 
 test("người có otp_required đăng nhập bằng Passkey vẫn phải nhập OTP", async ({ page }) => {
   await virtualAuthenticator(page);
   await page.goto("/");
-  await signIn(page, "manager.c");
+  await signIn(page, "manager.b");
   await page.getByRole("button", { name: "Thêm Passkey" }).click();
   await registerPasskey(page);
   await signedIn(page);
@@ -90,7 +90,7 @@ test("người có otp_required đăng nhập bằng Passkey vẫn phải nhập
   await forgetSession(page);
   await signInWithPasskey(page);
   await expect(page.locator("#otp"), "Passkey không thay bước OTP (ADR 0011, ADR 0042)").toBeVisible();
-  await page.locator("#otp").fill(otp("manager.c"));
+  await page.locator("#otp").fill(otp("manager.b"));
   await page.locator("#kc-login").click();
   await signedIn(page);
   expect((await amrOf(page)).sort()).toEqual(["hwk", "otp"]);
@@ -101,7 +101,7 @@ test("tenant chưa bật Passkey: không có nút thêm, Passkey tự đăng ký
 }) => {
   await virtualAuthenticator(page);
   await page.goto("/");
-  await signIn(page, "user.b");
+  await signIn(page, "user.a");
   await signedIn(page);
   await expect(page.getByRole("button", { name: "Thêm Passkey" })).toHaveCount(0);
 

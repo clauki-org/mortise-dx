@@ -5,7 +5,7 @@
 # đơn vị mà ý định bỏ sót. Mô hình có thể để trống `units`, chép tên đơn vị vào `units` mà không lọc theo nó,
 # hay đặt tên đơn vị vào chiều "Tên"; khi đó câu trả lời là số của chính đơn vị người hỏi, không có dòng nào
 # nói khác đi. Ba loại chữ được tìm: tên một đơn vị người hỏi đọc được ở chiều `match: unit` (tên lấy lúc
-# chạy, không viết sẵn), cụm "cấp + tên riêng" ("Tỉnh Bạch Vân") không phải đơn vị nào họ đọc được, và cụm
+# chạy, không viết sẵn), cụm "cấp + tên riêng" ("Tỉnh Hồng Vân") không phải đơn vị nào họ đọc được, và cụm
 # chỉ phạm vi rộng hơn ("toàn tỉnh", "cả nước"). intent_rules.py gọi `place` rồi `check` sau U1, trước R1.
 # Hàm thuần: tên đơn vị đến từ `Units`, như U1.
 
@@ -24,13 +24,13 @@ from .semantic_view import UNKNOWN_ROWSET
 _LEVELS = ("tinh", "huyen", "thanh pho")
 _COUNTRY = r"(ca|toan|trong) nuoc|toan quoc"
 # Cụm "cấp + tên riêng" trên chữ gốc: từ cấp không phân biệt hoa thường, tên riêng là các từ viết hoa liền
-# sau. Phải đọc chữ gốc vì fold() viết thường mọi chữ: "xã mình" là cách gọi chung, "xã Thanh Nam" là tên.
-# Chỉ khớp từ cấp, không nuốt các từ sau: "các xã của tỉnh Bạch Vân" phải còn thấy "tỉnh Bạch Vân".
+# sau. Phải đọc chữ gốc vì fold() viết thường mọi chữ: "xã mình" là cách gọi chung, "xã Thanh Đông" là tên.
+# Chỉ khớp từ cấp, không nuốt các từ sau: "các xã của tỉnh Hồng Vân" phải còn thấy "tỉnh Hồng Vân".
 _PLACE = re.compile(r"\b(tỉnh|xã|huyện|phường|thành\s+phố)\b", re.IGNORECASE)
 # Tên đơn vị cha của người hỏi đứng sau các cụm này là nơi ban hành hay nơi đơn vị người hỏi thuộc về, không
 # phải phạm vi được hỏi: "theo quy định của tỉnh Thanh Lam, xã mình được phép bao nhiêu?", "xã của Tỉnh Thanh
 # Lam". Chỉ miễn cho đơn vị cha (phần trong ngoặc của tên đơn vị người hỏi): câu trả lời vẫn là số của chính
-# đơn vị người hỏi, dòng phạm vi nói rõ. Tên đơn vị khác đứng ở đó vẫn là K2: "các xã của tỉnh Bạch Vân".
+# đơn vị người hỏi, dòng phạm vi nói rõ. Tên đơn vị khác đứng ở đó vẫn là K2: "các xã của tỉnh Hồng Vân".
 _ISSUER = r"((quy dinh|huong dan|quyet dinh|van ban|cong van|ke hoach|{noun}) cua|thuoc|theo)"
 
 
@@ -64,7 +64,7 @@ def _named(text: str, readable: tuple[str, ...], own: str) -> tuple[str, ...]:
         words = fold(name).split()
         if name == own or not words:
             continue
-        # Tên có hay không có từ đầu ("Xã Thanh Nam", "Thanh Nam"), như U1 so tên.
+        # Tên có hay không có từ đầu ("Xã Thanh Đông", "Thanh Đông"), như U1 so tên.
         forms = {" ".join(words), " ".join(words[1:])} - {""}
         if any(re.search(rf"\b{re.escape(form)}\b", text) for form in forms):
             found.append(name)
@@ -102,7 +102,7 @@ def places(question: str, own: str, unit_noun: str | None) -> list[str]:
 
 
 def _leading_capitals(rest: str) -> str:
-    # "Tỉnh Bạch Vân dôi dư": tên riêng dừng ở từ viết thường hay dấu câu đầu tiên.
+    # "Tỉnh Hồng Vân dôi dư": tên riêng dừng ở từ viết thường hay dấu câu đầu tiên.
     found = re.match(r"(\s+[^\W\d_]+)+", rest)
     taken = []
     for word in (found.group(0) if found else "").split():
@@ -113,8 +113,8 @@ def _leading_capitals(rest: str) -> str:
 
 
 def unit_like(value: str) -> bool:
-    """Giá trị lọc đúng bằng một cụm "cấp + tên riêng" ("Tỉnh Bạch Vân"), không phải tên cơ sở có chứa tên
-    đơn vị ("Trụ sở UBND xã Thanh Nam")."""
+    """Giá trị lọc đúng bằng một cụm "cấp + tên riêng" ("Tỉnh Hồng Vân"), không phải tên cơ sở có chứa tên
+    đơn vị ("Trụ sở UBND xã Thanh Đông")."""
     text = unicodedata.normalize("NFC", value.strip())
     found = _PLACE.match(text)
     if found is None:
@@ -181,7 +181,7 @@ def with_unit(entity: Entity | None, filters: list, name: str) -> list:
 
 
 def _filtered_units(fitted: Fitted, units) -> list[str | None]:
-    # Tên đơn vị mô hình đặt vào chiều không phải tên đơn vị ("Tên: Tỉnh Bạch Vân"): lọc như thế ra 0 dòng
+    # Tên đơn vị mô hình đặt vào chiều không phải tên đơn vị ("Tên: Tỉnh Hồng Vân"): lọc như thế ra 0 dòng
     # mà không nói gì, nên coi như câu hỏi nêu tên đó. None là tên người hỏi không đọc được.
     values = [f.value for f in fitted.filters if f.dimension.match != "unit" and not f.dimension.values]
     return [units.canonical(v) for v in values if unit_like(v)]

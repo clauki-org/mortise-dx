@@ -7,6 +7,8 @@ SPDX-License-Identifier: Apache-2.0
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-29
+- Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 tenant gốc demo của lõi chỉ
+  còn `tinh-mau`)
 
 ## Bối cảnh
 

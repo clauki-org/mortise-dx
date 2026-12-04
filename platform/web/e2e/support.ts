@@ -10,9 +10,9 @@ import { type APIRequestContext, expect, type Page } from "@playwright/test";
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
-// Tài khoản phải nhập mã OTP khi đăng nhập: người duyệt demo (vai trò manager, ADR 0011) và mọi tài khoản của tenant
-// tinh-khac, tenant có chính sách bắt buộc OTP (ADR 0040; scripts/seed.sh gắn khóa OTP demo cho user.k).
-const needsOtp = (username: string) => username.startsWith("manager.") || username.endsWith(".k");
+// Tài khoản phải nhập mã OTP khi đăng nhập: người duyệt demo (vai trò manager, ADR 0011). Không tenant demo nào bắt
+// mọi tài khoản nhập OTP (ADR 0116).
+const needsOtp = (username: string) => username.startsWith("manager.");
 
 /** Mã OTP chưa dùng: Keycloak từ chối mã đã dùng, nên scripts/otp.py nhớ mã đã cấp và chờ khung mới khi cần. */
 export function otp(username: string): string {

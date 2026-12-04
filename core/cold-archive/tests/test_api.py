@@ -207,7 +207,7 @@ def test_file_check_catches_tampering(tmp_path, lake, monkeypatch):
     monkeypatch.setattr(api_db, "export_file", lambda file_id: export)
     as_caller(monkeypatch, ADMIN_A)
     assert client.get("/v1/lake/archive/files/2/check").json()["ok"] is True
-    as_caller(monkeypatch, Caller("adm-c", "xa-c", frozenset({"tenant_admin"})))
+    as_caller(monkeypatch, Caller("adm-b", "xa-b", frozenset({"tenant_admin"})))
     assert client.get("/v1/lake/archive/files/2/check").status_code == 404
 
     # Sửa nội dung một dòng mà giữ băm cũ: tính lại băm thì lệch.

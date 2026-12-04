@@ -131,7 +131,7 @@ const SHOTS: Shot[] = [
     path: "/authorities",
     prepare: async (page) => {
       await page.getByRole("combobox", { name: "Đơn vị" }).click();
-      await page.getByRole("option", { name: "Xã Thanh Nam (Tỉnh Thanh Lam)" }).click();
+      await page.getByRole("option", { name: "Xã Thanh Tây (Tỉnh Thanh Lam)" }).click();
       await expect(page.getByRole("region", { name: "Quyết định của người có thẩm quyền", exact: true })).toBeVisible();
     },
   },

@@ -178,7 +178,7 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
 
 - **Thiết kế biểu mẫu** (C, `admin.tinh`): ứng dụng "Ổ đĩa đơn vị", mở "Tạo thư mục của tôi", bấm "Thiết kế biểu
   mẫu"; kéo một trường sang phần mới, xem "Xem trước". Không bấm "Lưu" (`form-designer.spec.ts`).
-- **Phân cấp thẩm quyền** (C): "Phân cấp thẩm quyền", ô "Đơn vị" chọn "Xã Thanh Nam (Tỉnh Thanh Lam)"; đọc các dòng
+- **Phân cấp thẩm quyền** (C): "Phân cấp thẩm quyền", ô "Đơn vị" chọn "Xã Thanh Tây (Tỉnh Thanh Lam)"; đọc các dòng
   và vai trò gói cho chọn, không lưu (`authorities.spec.ts`).
 - **Tìm trong mọi ứng dụng** (A): gõ "tru so" không dấu vào ô tìm trên thanh trên cùng, nhấn Enter (`search.spec.ts`).
 - **Che dữ liệu cá nhân** (A và B): điện thoại liên hệ của cơ sở hiện dạng `09** *** 678` với `user.a`, đủ số với

@@ -326,13 +326,13 @@ check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ
 check "Menu của gói: user.b chỉ thấy mục của xã mình" \
   "$(gql "$token_b" "$menu" | jq -c '[.data.platform_menu_items[].tenant_id] | unique')" '["xa-b"]'
 
-# Tổng hợp cho tenant cha (ADR 0016): leader.tinh (tenant tinh-mau, vai trò rollup_reader) thấy đúng ba xã con trong
+# Tổng hợp cho tenant cha (ADR 0016): leader.tinh (tenant tinh-mau, vai trò rollup_reader) thấy đúng hai xã con trong
 # view area_rollup, không đọc được bảng gốc dưới vai trò nào; xã không đọc được view tổng hợp.
 rollup='{ app_facilities_commune_area_rollup(order_by: {tenant_id: asc}) { parent_tenant_id tenant_id tenant_name
   allowed_m2 in_use_m2 surplus_m2 excess_m2 } }'
-check "Tỉnh thấy đúng ba xã con trong tổng hợp" \
+check "Tỉnh thấy đúng hai xã con trong tổng hợp" \
   "$(gql "$leader" "$rollup" "{}" rollup_reader | jq -c '[.data.app_facilities_commune_area_rollup[] |
-    [.parent_tenant_id, .tenant_id]]')" '[["tinh-mau","xa-a"],["tinh-mau","xa-b"],["tinh-mau","xa-c"]]'
+    [.parent_tenant_id, .tenant_id]]')" '[["tinh-mau","xa-a"],["tinh-mau","xa-b"]]'
 rooms='{ app_facilities_commune_rooms { id } }'
 check "Tỉnh (rollup_reader) không đọc được bảng phòng" "$(gql "$leader" "$rooms" "{}" rollup_reader | error_code)" \
   validation-failed
@@ -373,11 +373,10 @@ summary() { # TOKEN: in "<tenant> allowed=.. in_use=.. surplus=.. excess=.. perc
       + " surplus=\(.surplus_m2 | tonumber + 0) excess=\(.excess_m2 | tonumber + 0)"
       + " percent=\(.in_use_percent | tonumber + 0)"'
 }
-admin_c=$(token admin.c)
-# Xã nào đã có một cơ sở demo thì coi như đã nạp và kiểm cả ba xã, để nạp sót một xã không làm smoke bỏ qua.
+# Xã nào đã có một cơ sở demo thì coi như đã nạp và kiểm cả hai xã, để nạp sót một xã không làm smoke bỏ qua.
 demo_codes='{ app_facilities_commune_facilities(where: {code: {_like: "TS-%"}}) { id } }'
 loaded=0
-for access in "$admin_a" "$admin_b" "$admin_c"; do
+for access in "$admin_a" "$admin_b"; do
   loaded=$((loaded + $(gql "$access" "$demo_codes" "{}" "$admin" | jq '.data.app_facilities_commune_facilities | length')))
 done
 if ((loaded > 0)); then
@@ -387,10 +386,8 @@ if ((loaded > 0)); then
     where: {basis: {_eq: "Kiểm thử smoke"}}) { affected_rows } }' >/dev/null
   check "Xã Thanh Đông: được phép 580 m², dùng 1.000 m², vượt 420 m²; chỉ thấy dòng của mình" "$(summary "$token_a")" \
     "xa-a allowed=580 in_use=1000 surplus=0 excess=420 percent=172"
-  check "Xã Thanh Tây: được phép 600 m², dùng 730 m², vượt 130 m²" "$(summary "$token_b")" \
-    "xa-b allowed=600 in_use=730 surplus=0 excess=130 percent=122"
-  check "Xã Thanh Nam: được phép 480 m², dùng 460 m², không vượt; dôi dư 250 m² tính riêng" "$(summary "$(token user.c)")" \
-    "xa-c allowed=480 in_use=460 surplus=250 excess=0 percent=96"
+  check "Xã Thanh Tây: được phép 600 m², dùng 730 m², vượt 130 m², dôi dư 250 m²" "$(summary "$token_b")" \
+    "xa-b allowed=600 in_use=730 surplus=250 excess=130 percent=122"
   check "Mức m² của biên chế trỏ về đúng dòng phụ lục" \
     "$(gql "$token_a" '{ app_facilities_commune_staffing_allowances(where: {norm_row: {_eq: 10}}) {
       headcount max_m2 allowed_m2 source } }' |
@@ -413,17 +410,17 @@ if ((loaded > 0)); then
       order_by: {code: asc}) { code clear_area_m2 } }' |
       jq -r '[.data.app_facilities_commune_facilities[] | "\(.code)=\(.clear_area_m2 | tonumber + 0)"] | join(" ")')" \
     "TS-A1=700 TS-A2=300"
-  check "Dữ liệu demo xã Thanh Tây: 730 m² thông thủy đang dùng" "$(totals "$admin_b")" "in_use=730"
-  check "Dữ liệu demo xã Thanh Nam: 460 m² đang dùng, 250 m² dôi dư" "$(totals "$admin_c")" "in_use=460 surplus=250"
+  check "Dữ liệu demo xã Thanh Tây: 730 m² thông thủy đang dùng, 250 m² dôi dư" "$(totals "$admin_b")" \
+    "in_use=730 surplus=250"
   check "Dữ liệu demo: $user_a phụ trách mọi cơ sở demo của xã Thanh Đông" "$(gql "$token_a" "$demo_codes" |
     jq '.data.app_facilities_commune_facilities | length')" 2
   # Tỉnh thấy đúng số của xã, lấy từ cùng area_summary nên không lệch với số xã tự thấy. area_rollup không có phần
   # trăm (vòng đo chỉ ở bảng của xã), nên bỏ nó khỏi số của xã trước khi so.
-  check "Tỉnh thấy số liệu ba xã khớp số của từng xã" \
+  check "Tỉnh thấy số liệu hai xã khớp số của từng xã" \
     "$(gql "$leader" "$rollup" "{}" rollup_reader | jq -r '.data.app_facilities_commune_area_rollup[] |
       "\(.tenant_id) allowed=\(.allowed_m2 | tonumber + 0) in_use=\(.in_use_m2 | tonumber + 0)"
       + " surplus=\(.surplus_m2 | tonumber + 0) excess=\(.excess_m2 | tonumber + 0)"' | paste -sd ';')" \
-    "$(for access in "$token_a" "$token_b" "$(token user.c)"; do summary "$access"; done | sed 's/ percent=[0-9]*//' |
+    "$(for access in "$token_a" "$token_b"; do summary "$access"; done | sed 's/ percent=[0-9]*//' |
       paste -sd ';')"
   # View của bảng điều hành (ADR 0033) so với số tính lại cùng lúc từ bảng gốc, đọc bằng quản trị xã (thấy mọi cơ
   # sở, tòa, phòng, phân công của xã), không so với số demo cố định: CSDL dùng lâu có thể còn cơ sở do bài kiểm khác
@@ -441,9 +438,9 @@ if ((loaded > 0)); then
     (\$d.app_facilities_commune_facilities | map(select(.status == \$s)) | length),
     (\$d.app_facilities_commune_rooms | map(select(\$of[.building_id] == \$s) | .clear_area_m2 | tonumber) | add // 0
       | tostring | $m2)]]"; }
-  check "Bảng điều hành: số cơ sở và diện tích theo trạng thái của xã Thanh Đông, xã Thanh Nam khớp bảng cơ sở, phòng" \
-    "$(status_of_view "$token_a") $(status_of_view "$(token user.c)")" \
-    "$(status_of_tables "$admin_a") $(status_of_tables "$admin_c")"
+  check "Bảng điều hành: số cơ sở và diện tích theo trạng thái của xã Thanh Đông, xã Thanh Tây khớp bảng cơ sở, phòng" \
+    "$(status_of_view "$token_a") $(status_of_view "$token_b")" \
+    "$(status_of_tables "$admin_a") $(status_of_tables "$admin_b")"
   by_type='{ app_facilities_commune_area_by_type(order_by: {area_type: asc}) { area_type in_use_m2 allowed_m2 } }'
   type_areas='{ app_facilities_commune_facilities { id status } app_facilities_commune_buildings { id facility_id }
     app_facilities_commune_rooms { building_id area_type clear_area_m2 }
@@ -470,15 +467,15 @@ if ((loaded > 0)); then
   # Bản đồ cần mọi cơ sở demo có tọa độ, kể cả cơ sở dôi dư; tỉnh thấy đúng các trụ sở đang dùng kèm phần vượt của xã,
   # không thấy cơ sở dôi dư; cán bộ thấy phần vượt của xã trên từng cơ sở mình phụ trách.
   unplaced='{ app_facilities_commune_facilities(where: {code: {_like: "TS-%"}, latitude: {_is_null: true}}) { code } }'
-  check "Dữ liệu demo: mọi cơ sở của ba xã có tọa độ" "$(for access in "$admin_a" "$admin_b" "$admin_c"; do
+  check "Dữ liệu demo: mọi cơ sở của hai xã có tọa độ" "$(for access in "$admin_a" "$admin_b"; do
     gql "$access" "$unplaced" "{}" "$admin" | jq -c '.data.app_facilities_commune_facilities'; done | paste -sd ' ')" \
-    "[] [] []"
-  check "Tỉnh thấy trụ sở đang dùng của ba xã có tọa độ, kèm phần vượt của xã, không thấy cơ sở dôi dư" \
+    "[] []"
+  check "Tỉnh thấy trụ sở đang dùng của hai xã có tọa độ, kèm phần vượt của xã, không thấy cơ sở dôi dư" \
     "$(gql "$leader" '{ app_facilities_commune_facility_rollup(where: {code: {_like: "TS-%"}},
       order_by: [{tenant_id: asc}, {code: asc}]) { tenant_id code latitude excess_m2 } }' "{}" rollup_reader |
       jq -c '[.data.app_facilities_commune_facility_rollup[] | [.tenant_id, .code, .latitude != null,
         (.excess_m2 | tonumber + 0)]]')" \
-    '[["xa-a","TS-A1",true,420],["xa-a","TS-A2",true,420],["xa-b","TS-B1",true,130],["xa-c","TS-C1",true,0]]'
+    '[["xa-a","TS-A1",true,420],["xa-a","TS-A2",true,420],["xa-b","TS-B1",true,130]]'
   check "$user_a thấy phần vượt của xã Thanh Đông trên từng cơ sở demo mình phụ trách" \
     "$(gql "$token_a" '{ app_facilities_commune_facilities(where: {code: {_like: "TS-%"}}, order_by: {code: asc}) {
       code summary { excess_m2 } } }' | jq -c '[.data.app_facilities_commune_facilities[] |

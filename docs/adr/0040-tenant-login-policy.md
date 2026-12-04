@@ -8,6 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-25
 - Bổ sung bởi: [ADR 0079](0079-login-policy-page.md) (trang đổi chính sách)
+- Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 không tenant demo nào giữ chính sách
+  `otp`; `make smoke` đặt tạm cho `xa-b` với `user.b`)
 
 ## Bối cảnh
 

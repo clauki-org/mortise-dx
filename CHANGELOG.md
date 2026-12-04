@@ -22,6 +22,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   sung ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)).
 - Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
   tên tiếng Anh thiết bị gửi, đầu trang nói rõ mỗi dòng là gì ([ADR 0105](docs/adr/0105-devices-screen.md)).
+- Bản demo chính quyền chỉ còn Tỉnh Thanh Lam với hai xã Thanh Đông, Thanh Tây: bỏ xã thứ ba và tỉnh thứ hai cùng tài
+  khoản `.c`, `.k`; xã Thanh Tây cho đăng nhập bằng Passkey. Bản cài đã dựng giữ dữ liệu cũ cho tới khi `make reset`
+  ([ADR 0116](docs/adr/0116-demo-one-province-two-communes.md)).
 
 ## [1.2.1] - 2026-12-04
 

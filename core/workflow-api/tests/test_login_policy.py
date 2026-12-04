@@ -86,7 +86,7 @@ def test_admin_of_a_child_unit_is_not_org_admin(org):
 
 def test_units_outside_the_org_get_the_same_refusal():
     assert unit_in_org(ORG, "xa-b").name == "Xã Thanh Tây"
-    for tenant in ("tinh-khac", "khong-co"):
+    for tenant in ("don-vi-khac", "khong-co"):
         with pytest.raises(Denied) as refused:
             unit_in_org(ORG, tenant)
         assert (refused.value.status, refused.value.reason) == (403, NOT_IN_ORG)

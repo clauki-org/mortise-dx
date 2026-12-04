@@ -8,6 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-27
 - Bổ sung bởi: [ADR 0079](0079-login-policy-page.md) (quản trị org bật Passkey)
+- Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 tenant demo bật Passkey là `xa-b`
+  (`user.b`, `manager.b`))
 
 ## Bối cảnh
 

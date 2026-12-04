@@ -252,7 +252,7 @@ Bảng phân cấp thẩm quyền nói bước nào của hồ sơ tới vai tr�
 ([ADR 0028](../adr/0028-step-authority-table.md)). Trang này dành cho quản trị (`tenant_admin`) của một đơn vị có đơn
 vị con, đúng luật quyền của Hasura; ở bản cài demo là `admin.tinh`. Quản trị xã không thấy mục này.
 
-1. Trên menu bên, nhóm "Chung", bấm "Phân cấp thẩm quyền". Ở ô "Đơn vị", chọn một đơn vị con, ví dụ "Xã Thanh Nam
+1. Trên menu bên, nhóm "Chung", bấm "Phân cấp thẩm quyền". Ở ô "Đơn vị", chọn một đơn vị con, ví dụ "Xã Thanh Tây
    (Tỉnh Thanh Lam)".
 2. Mỗi bước đọc bảng phân cấp là một khung, ví dụ "Quyết định của người có thẩm quyền". Mỗi dòng ghi áp cho hồ sơ nào
    ("Hồ sơ không vượt ngưỡng nào", hay hồ sơ vượt một ngưỡng), vai trò hiện tại và mặc định của gói; dòng khác mặc định
@@ -272,7 +272,7 @@ thay đổi của CSDL (`core.audit_log`): ai sửa, dòng nào, trước và sa
 Dòng có cột mặc định ghi "Chưa ghi (báo bộ phận kỹ thuật cài lại ứng dụng)" thì chưa có "Về mặc định": người vận hành chạy lại `make app-install
 APP=<gói>`; vai trò, ngưỡng đã đổi giữ nguyên.
 
-![Trang "Phân cấp thẩm quyền" của `admin.tinh` với Xã Thanh Nam đang chọn](../assets/screens/phan-cap-tham-quyen.png)
+![Trang "Phân cấp thẩm quyền" của `admin.tinh` với Xã Thanh Tây đang chọn](../assets/screens/phan-cap-tham-quyen.png)
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/authorities.spec.ts`), `make smoke`, `make web-check`
 (`src/authorities.test.ts`).

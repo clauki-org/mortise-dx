@@ -70,7 +70,7 @@ questions:
     route: data
     intent: { entity: child-units-area, form: value, measure: in-use, rowset: child_units }
     decision: answer
-    value: 2190
+    value: 1730
 
   # Cả hai: số của đơn vị và quy định áp lên số đó.
   - id: both-excess-publish

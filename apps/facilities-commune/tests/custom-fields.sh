@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Trường tùy chỉnh trên bảng cơ sở qua cổng (ADR 0059), gọi từ tests/smoke.sh: quản trị tỉnh (tenant gốc) định nghĩa
-# trường, quản trị xã (tenant con) thì không; xã thấy trường của tỉnh, tỉnh khác không thấy; CSDL từ chối khóa lạ,
+# trường, quản trị xã (tenant con) thì không; xã thấy trường của tỉnh, org khác không thấy; CSDL từ chối khóa lạ,
 # lựa chọn ngoài danh sách và thiếu trường bắt buộc khi ghi qua Hasura; đổi định nghĩa có nhật ký. Trường mang mã riêng
 # mỗi lần chạy và bị xóa khi thoát, kể cả khi bài dừng giữa chừng: trường bắt buộc còn sót sẽ chặn mọi lần thêm cơ sở
 # ở các xã của tỉnh.
@@ -58,7 +58,7 @@ trap cleanup EXIT
 admin_tinh=$(token admin.tinh)
 admin_a=$(token admin.a)
 user_a=$(token user.a)
-manager_k=$(token manager.k "$(uv run --quiet --no-project python scripts/otp.py next manager.k)")
+user_b=$(token user.b)
 run="$(date +%s)_$RANDOM"
 field="smoke_$run"
 code="smoke-cf-$run"
@@ -74,7 +74,16 @@ check "Quản trị tỉnh định nghĩa trường, tenant gốc lấy từ tok
 seen='query($c: String!) { platform_custom_fields(where: {code: {_eq: $c}}) { code } }'
 count() { gql "$1" "$seen" "{\"c\":\"$field\"}" "${2:-user}" | jq '.data.platform_custom_fields | length'; }
 check "Cán bộ xã Thanh Đông thấy trường tỉnh vừa thêm" "$(count "$user_a")" 1
-check "Tỉnh khác không thấy trường của Tỉnh Thanh Lam" "$(count "$manager_k")" 0
+# Org khác: bản cài demo chỉ có một org (ADR 0116), nên tách tạm xã Thanh Tây thành tenant gốc riêng; quyền đọc theo
+# tenant gốc tính lúc truy vấn. Đặt lại ngay, cả khi bài dừng giữa chừng (trap); về lại tỉnh thì thấy trường, nên số 0
+# là do tách org.
+restore_parent() { sql -c "UPDATE core.tenants SET parent_id = 'tinh-mau' WHERE id = 'xa-b'" >/dev/null; }
+trap 'restore_parent; cleanup' EXIT
+sql -c "UPDATE core.tenants SET parent_id = NULL WHERE id = 'xa-b'" >/dev/null
+check "Org khác (xã Thanh Tây tách tạm thành tenant gốc) không thấy trường của Tỉnh Thanh Lam" "$(count "$user_b")" 0
+restore_parent
+trap cleanup EXIT
+check "Xã Thanh Tây về lại Tỉnh Thanh Lam thì thấy trường của tỉnh" "$(count "$user_b")" 1
 relabel='mutation($c: String!) { update_platform_custom_fields(where: {code: {_eq: $c}}, _set: {label: "bị sửa"}) {
   affected_rows } }'
 check "Quản trị xã Thanh Đông không sửa được trường của tỉnh" \
