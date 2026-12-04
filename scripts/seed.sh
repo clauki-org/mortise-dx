@@ -5,7 +5,7 @@
 # Nạp dữ liệu demo và cấu hình cần cho lõi chạy, theo thứ tự:
 # - Keycloak: client kiểm thử, các tài khoản dịch vụ, địa chỉ của giao diện, tên và theme trang đăng nhập, luồng
 #   OTP, tài khoản demo, chính sách đăng nhập theo tenant.
-# - Tenant demo: 3 xã của "Tỉnh Thanh Lam" và tỉnh tinh-khac, cộng tenant của mẫu cài.
+# - Tenant demo: "Tỉnh Thanh Lam" và hai xã của tỉnh, cộng tenant của mẫu cài.
 # - Quyền Hasura, bảng phân cấp và quy trình mẫu, luật ngưỡng, văn bản và mục menu mẫu của lõi.
 # - Tài khoản MQTT của thiết bị demo, danh bạ người dùng (users-sync), danh sách ứng dụng của trang chào.
 # Chạy lại nhiều lần không lỗi.
@@ -179,9 +179,11 @@ fi
 # make env và make seed (deploy/pull-deploy.sh) có biến trống, và không được đoán là tenant demo của lõi: tài khoản demo
 # admin.tinh có ở mọi bản cài, kể cả bản cài công ty. Biến trống thì suy ra: mẫu cài có tenant thì là tenant đầu tiên,
 # mẫu không có tenant (chinh-quyen) thì là tinh-mau như make install; không có mẫu mà CSDL có đúng một tenant gốc ngoài
-# hai tenant demo thì là tenant đó. Không có tenant gốc nào ngoài hai tenant demo là bản cài demo thuần (make up và
-# make seed, bài e2e của CI): tinh-mau, vì không có org nào khác để admin.tinh chiếm quyền. Suy ra được thì ghi vào .env
-# và dựng lại workflow-api để nhận biến; không (nhiều tenant gốc riêng) thì để trống, trang báo bản cài chưa khai org.
+# tenant demo thì là tenant đó. Không có tenant gốc nào ngoài tenant demo là bản cài demo thuần (make up và make seed,
+# bài e2e của CI): tinh-mau, vì không có org nào khác để admin.tinh chiếm quyền. Suy ra được thì ghi vào .env và dựng
+# lại workflow-api để nhận biến; không (nhiều tenant gốc riêng) thì để trống, trang báo bản cài chưa khai org.
+# tinh-khac không còn là tenant demo (ADR 0116) nhưng bản cài dựng trước đó còn dòng của nó trong core.tenants; bỏ khỏi
+# danh sách này thì bản cài đó bị đoán org là tinh-khac.
 demo_roots=(tinh-mau tinh-khac)
 preset_first=""
 if [[ -n "${MORTISE_PRESET:-}" ]]; then
@@ -263,32 +265,26 @@ echo "keycloak: email và họ không bắt buộc ở lần đăng nhập đầ
 # username  tenant   vai trò thêm   otp nếu phải nhập OTP. admin.<x> quản trị một tenant (tenant_admin): gói dùng vai
 # trò này để tenant tự sửa dữ liệu cấu hình của mình, ví dụ phân công cán bộ. admin.tinh sửa bảng phân cấp thẩm quyền
 # của các xã con (ADR 0028), manager.tinh hoàn thành bước thuộc thẩm quyền của tỉnh trong hồ sơ của xã con (ADR 0029);
-# manager.k là người duyệt của tỉnh khác, không có quyền gì với xã của Tỉnh Thanh Lam. admin2.a là quản trị xã Thanh
-# Đông có otp_required, nhận được bước mà workflow-api gán cho tenant_admin theo bảng phân cấp; admin.a giữ đăng nhập
-# bằng mật khẩu. manager luôn phải nhập OTP vì gộp otp_required. `key` chỉ gắn khóa OTP demo, không gán vai trò: user.k
-# phải nhập OTP chỉ vì tenant của mình có chính sách otp (otp_tenants, ADR 0040), nên đổi chính sách là đổi cách user.k
-# đăng nhập.
+# admin2.a là quản trị xã Thanh Đông có otp_required, nhận được bước mà workflow-api gán cho tenant_admin theo bảng
+# phân cấp; admin.a giữ đăng nhập bằng mật khẩu. manager luôn phải nhập OTP vì gộp otp_required. `key` chỉ gắn khóa OTP
+# demo, không gán vai trò: user.b vẫn đăng nhập bằng mật khẩu, nhưng khi tenant xa-b bị đặt chính sách otp (make smoke
+# đặt tạm, ADR 0040) thì nhập được mã, nên kiểm được chính sách đó mà không cần tenant demo riêng.
 users=(
   "user.a  xa-a  -"
   "manager.a  xa-a  manager"
   "admin.a  xa-a  tenant_admin"
   "admin2.a  xa-a  tenant_admin  otp"
-  "user.b  xa-b  -"
+  "user.b  xa-b  -  key"
   "manager.b  xa-b  manager"
   "admin.b  xa-b  tenant_admin"
-  "user.c  xa-c  -"
-  "manager.c  xa-c  manager"
-  "admin.c  xa-c  tenant_admin"
   "leader.tinh  tinh-mau  rollup_reader"
   "admin.tinh  tinh-mau  tenant_admin"
   "manager.tinh  tinh-mau  manager"
-  "manager.k  tinh-khac  manager"
-  "user.k  tinh-khac  -  key"
 )
-# Tenant demo bắt mọi tài khoản nhập OTP (ADR 0040), tenant demo cho đăng nhập bằng Passkey (ADR 0042: user.c đăng nhập
-# bằng Passkey, manager.c đăng nhập bằng Passkey rồi vẫn nhập OTP); tenant khác giữ chính sách mặc định.
-otp_tenants=(tinh-khac)
-passkey_tenants=(xa-c)
+# Tenant demo cho đăng nhập bằng Passkey (ADR 0042: user.b đăng nhập bằng Passkey, manager.b đăng nhập bằng Passkey rồi
+# vẫn nhập OTP); tenant khác giữ chính sách mặc định. Không tenant demo nào bắt mọi tài khoản nhập OTP: make smoke đặt
+# tạm chính sách đó cho xa-b rồi trả lại (ADR 0040, ADR 0116).
+passkey_tenants=(xa-b)
 # Tenant gốc và tài khoản demo của mẫu cài đã áp (MORTISE_PRESET, presets/<mẫu>/preset.yaml, ADR 0058), thêm vào tài
 # khoản của lõi chứ không thay: `make smoke` và smoke của gói đăng nhập bằng tài khoản Tỉnh Thanh Lam. Tạo ở đây, trước
 # khi deploy quy trình mẫu và trước khi cài gói, vì cả hai chỉ nạp cho tenant đã có trong core.tenants.
@@ -374,24 +370,21 @@ done
 # đường áp chính sách cho realm đã dựng trước (tệp realm chỉ nạp lần đầu).
 # Tài khoản demo tắt thì group của tenant demo có thể chưa có; chính sách của chúng chỉ phục vụ smoke.
 if [[ "$demo_accounts" == on ]]; then
-  for tenant in "${otp_tenants[@]}"; do scripts/tenant-login.sh "$tenant" otp; done
   for tenant in "${passkey_tenants[@]}"; do scripts/tenant-login.sh "$tenant" passkey; done
 fi
 
 # Tenant demo là dữ liệu, không phải lược đồ, nên nằm ở seed chứ không nằm trong migration:
-# bản cài thật không được tự có tenant demo. Ba xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo, là con của
-# tenant tỉnh (ADR 0016); cha phải có trước con vì khóa ngoại parent_id. "Tỉnh Bạch Vân" (tinh-khac) không có xã nào,
-# để kiểm người duyệt của một tỉnh không thấy bước của xã thuộc tỉnh khác. Tên trùng tên group trong realm.
+# bản cài thật không được tự có tenant demo. Hai xã của "Tỉnh Thanh Lam", tỉnh hư cấu dùng cho demo, là con của
+# tenant tỉnh (ADR 0016); cha phải có trước con vì khóa ngoại parent_id. Tên trùng tên group trong realm. Bản cài dựng
+# trước ADR 0116 còn dòng, group và tài khoản của hai tenant demo cũ; seed không xóa chúng vì dữ liệu khác trỏ tới.
 docker compose exec -T postgres psql -qX -v ON_ERROR_STOP=1 --username hasura --dbname mortise <<'SQL'
 INSERT INTO core.tenants (id, name, parent_id) VALUES
     ('tinh-mau', 'Tỉnh Thanh Lam', NULL),
     ('xa-a', 'Xã Thanh Đông (Tỉnh Thanh Lam)', 'tinh-mau'),
-    ('xa-b', 'Xã Thanh Tây (Tỉnh Thanh Lam)', 'tinh-mau'),
-    ('xa-c', 'Xã Thanh Nam (Tỉnh Thanh Lam)', 'tinh-mau'),
-    ('tinh-khac', 'Tỉnh Bạch Vân', NULL)
+    ('xa-b', 'Xã Thanh Tây (Tỉnh Thanh Lam)', 'tinh-mau')
 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, parent_id = EXCLUDED.parent_id;
 SQL
-echo "postgres: tenant demo tinh-mau (cha), xa-a, xa-b, xa-c, tinh-khac"
+echo "postgres: tenant demo tinh-mau (cha), xa-a, xa-b"
 for entry in "${preset_tenants[@]}"; do
   IFS=$'\t' read -r tenant name <<<"$entry"
   # Tên đặt trên trang /setup (ADR 0109) thắng tên trong mẫu: seed hay cài lại sau khi thiết lập không đổi tên org.

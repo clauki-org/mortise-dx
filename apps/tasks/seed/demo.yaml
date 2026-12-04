@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của "Tỉnh Thanh Lam" và ba xã cho gói giao việc, theo contracts/seed.schema.json: tên việc và hạn
+# Dữ liệu demo HƯ CẤU của "Tỉnh Thanh Lam" và hai xã cho gói giao việc, theo contracts/seed.schema.json: tên việc và hạn
 # đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị (scripts/app-seed.py); chạy
 # lại không tạo bản trùng. Mọi việc đều chưa ai nhận: người nhận do token của người chuyển thẻ đặt, bộ nạp không đặt
 # thay được. Việc có hạn trong quá khứ hiện ở thẻ "Quá hạn" ngay sau khi nạp.
@@ -26,14 +26,6 @@ xa-b:
       rows:
         - { title: Rà soát hồ sơ lưu trữ năm 2025, priority: normal, due_on: "2026-12-20" }
         - { title: Gửi kế hoạch công tác tháng 12, priority: high, due_on: "2026-11-26" }
-xa-c:
-  account: admin.c
-  tables:
-    - table: tasks
-      key: [title]
-      rows:
-        - { title: Lập danh sách hộ cần hỗ trợ mùa lạnh, priority: high, due_on: "2026-12-12" }
-        - { title: Sửa biển tên trụ sở, priority: low, due_on: "2026-12-30" }
 tinh-mau:
   account: admin.tinh
   tables:

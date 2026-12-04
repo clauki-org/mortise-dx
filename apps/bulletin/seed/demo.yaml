@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dữ liệu demo HƯ CẤU của bảng tin nội bộ cho tỉnh và ba xã, theo contracts/seed.schema.json: tiêu đề, nội dung và ngày
+# Dữ liệu demo HƯ CẤU của bảng tin nội bộ cho tỉnh và hai xã, theo contracts/seed.schema.json: tiêu đề, nội dung và ngày
 # đặt ra để minh họa. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng đơn vị (scripts/app-seed.py), nên
 # người đăng là tài khoản đó; chạy lại không tạo bản trùng (khóa là tiêu đề). Không nạp lượt xác nhận: lượt xác nhận
 # mang sub của người xác nhận, mà bộ nạp chỉ có token của tài khoản quản trị.
@@ -44,16 +44,6 @@ xa-b:
           event_on: "2026-12-10"
           must_ack: true
           body: Buổi tập huấn an toàn thông tin bắt buộc cho mọi người, lúc 14 giờ tại hội trường.
-xa-c:
-  account: admin.c
-  tables:
-    - table: posts
-      key: [title]
-      rows:
-        - title: Lịch tiếp công dân tháng 12
-          category: schedule
-          event_on: "2026-12-15"
-          body: Chủ tịch xã tiếp công dân sáng ngày 15/12 tại phòng tiếp dân của trụ sở.
 tinh-mau:
   account: admin.tinh
   tables:
