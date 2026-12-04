@@ -17,7 +17,7 @@ trỏ tới, nên người viết gói phải tự viết phần lớn nhất v�
 Từ [ADR 0088](0088-declarative-data-model.md), một gói có thể chỉ gồm `model.yaml` (`contracts/model.schema.json`):
 `make model-gen APP=<id>` sinh migration, quyền Hasura, danh mục, biểu mẫu, bảng điều hành và lớp ngữ nghĩa của trợ
 lý từ mẫu đã review, rồi `make app-install APP=<id>` cài như mọi gói. Mô hình dữ liệu là danh sách đóng (tám kiểu
-trường, hai loại quan hệ, ba mức quyền, ba cách tính số đo), nên dễ soạn và dễ kiểm hơn cấu hình của tám thành phần.
+trường, hai loại quan hệ, ba mức quyền, ba cách tính số đo), nên dễ soạn và dễ kiểm hơn cấu hình của các thành phần.
 
 ## Quyết định
 
