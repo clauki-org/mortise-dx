@@ -5,7 +5,9 @@
 // app đang hiện được đánh dấu. Không có mô tả: mô tả cắt còn một dòng ở bề ngang thanh bên đứt giữa câu, đọc không ra ý
 // mà làm danh sách rối; mô tả đủ có ở Trang chủ và trang "Ứng dụng". Mỗi app là một liên kết tới mục đầu của nó, nên
 // app hiện tại luôn suy từ đường dẫn. Danh sách nằm ngay trong thanh bên chứ không trong lớp nổi: trên điện thoại nó
-// nằm trong menu gập, Tab đi theo đúng thứ tự trên màn hình. Không có chữ của lĩnh vực nào: tên đọc từ bảng (appNav.ts).
+// nằm trong menu gập, Tab đi theo đúng thứ tự trên màn hình. Vì nằm trong thanh bên, nút và danh sách mở ra chung một
+// khung có nền và viền riêng: không có khung thì tên app trông y như mục menu bên dưới, người dùng không biết đâu là
+// chọn app, đâu là mở trang. Không có chữ của lĩnh vực nào: tên đọc từ bảng (appNav.ts).
 
 import { Box, NavLink, Text, UnstyledButton } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
@@ -33,7 +35,17 @@ export function AppSwitcher({ apps, current }: Props) {
   };
   if (apps.length === 0) return null;
   return (
-    <Box mb="xs" onKeyDown={onKeyDown}>
+    <Box
+      mb="md"
+      onKeyDown={onKeyDown}
+      style={{
+        border: "1px solid var(--mantine-color-gray-4)",
+        borderRadius: 8,
+        overflow: "hidden",
+        background: opened ? "var(--mantine-color-gray-0)" : undefined,
+        boxShadow: opened ? "var(--mantine-shadow-sm)" : undefined,
+      }}
+    >
       {/* Chữ trên nút là tên truy cập của nó ("Chọn ứng dụng" rồi tên app), không có aria-label riêng: tên đọc lên
           trùng chữ nhìn thấy, người dùng giọng nói gọi được đúng nút (WCAG 2.5.3). */}
       <UnstyledButton
@@ -44,13 +56,7 @@ export function AppSwitcher({ apps, current }: Props) {
         w="100%"
         px="sm"
         py={8}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          border: "1px solid var(--mantine-color-gray-4)",
-          borderRadius: 8,
-        }}
+        style={{ display: "flex", alignItems: "center", gap: 8 }}
       >
         <MenuIconShape icon={shown?.icon ?? null} />
         <Box style={{ flex: 1, minWidth: 0 }}>
@@ -68,7 +74,14 @@ export function AppSwitcher({ apps, current }: Props) {
         />
       </UnstyledButton>
       {opened && (
-        <Box component="ul" id={listId} aria-label="Ứng dụng đang bật" m={0} mt={4} p={0} style={{ listStyle: "none" }}>
+        <Box
+          component="ul"
+          id={listId}
+          aria-label="Ứng dụng đang bật"
+          m={0}
+          p={4}
+          style={{ listStyle: "none", borderTop: "1px solid var(--mantine-color-gray-3)" }}
+        >
           {apps.map((entry) => (
             <li key={entry.app}>
               <NavLink
@@ -79,6 +92,7 @@ export function AppSwitcher({ apps, current }: Props) {
                 active={entry.app === current}
                 aria-current={entry.app === current ? "true" : undefined}
                 onClick={done}
+                style={{ borderRadius: 6 }}
               />
             </li>
           ))}

@@ -13,6 +13,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
+- Thanh bên: mục của ứng dụng đang chọn nằm ngay dưới ô "Chọn ứng dụng", nhóm "Chung" xuống cuối; danh sách ứng dụng
+  mở ra nằm trong khung có nền riêng, không lẫn với menu. Mẫu chính quyền không còn nhóm "Mẫu thử" trên menu
+  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Mẫu chính quyền có dữ liệu demo cho Tỉnh Thanh Lam (việc, tin, tài liệu, công văn) và xã Thanh Nam (việc, tin):
   đăng nhập `admin.tinh`, `manager.tinh` không còn thấy các trang văn phòng trống.
 - Thanh bên dễ đọc hơn: ô "Chọn ứng dụng" chỉ còn tên ứng dụng, không còn dòng mô tả bị cắt; kéo mép phải để đổi bề
