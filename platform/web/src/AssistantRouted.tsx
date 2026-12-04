@@ -5,10 +5,11 @@
 // `documents` lẫn `data`. Câu gõ đi qua /v1/assistant/routed-questions, dịch vụ chọn đường và đọc văn bản, bảng được
 // phép từ mục menu; câu mẫu văn bản hỏi thẳng đường văn bản, câu mẫu dữ liệu chạy câu truy vấn viết sẵn qua
 // /v1/assistant/data-queries như màn hình hỏi dữ liệu, không cần mô hình. Mọi kết quả hiện qua RoutedResult
-// (AssistantRoutedParts.tsx), mỗi câu một lượt trong khung hội thoại (ChatThread.tsx, #409). Thành phần chỉ biết cấu hình của nó, gói và mục menu (ADR 0013).
+// (AssistantRoutedParts.tsx), mỗi câu một lượt trong khung chat chung (AssistantChat.tsx, #409). Thành phần chỉ biết
+// cấu hình của nó, gói và mục menu (ADR 0013).
 
-import { Stack } from "@mantine/core";
-import { AssistantHistory } from "./AssistantHistory";
+import { AssistantChat } from "./AssistantChat";
+import { useAssistantHistory } from "./AssistantHistory";
 import { RoutedResult } from "./AssistantRoutedParts";
 import {
   askRouted,
@@ -20,9 +21,7 @@ import {
   type RoutedConfig,
   runDataQuery,
 } from "./assistant";
-import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useSavedThread } from "./chatStore";
-import { PageHeader } from "./PageHeader";
 import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 
@@ -42,57 +41,46 @@ export function AssistantRouted({ config, app, item }: Props) {
     const data = await runDataQuery(getToken(), app, item, asked.example);
     return { route: "data", routed_by: "user", documents: null, data, understood_as: null };
   });
+  const history = useAssistantHistory({ app, chat, kind: "data" });
   const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
     return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
+  // Câu mẫu văn bản hỏi thẳng đường văn bản; câu mẫu dữ liệu chạy câu truy vấn viết sẵn.
+  const examples = [
+    ...(config.examples ?? []).map((example) => ({
+      key: example,
+      question: example,
+      onAsk: () => thread.send({ question: example, route: "documents" }),
+    })),
+    ...config.data.examples.map((example) => ({
+      key: example.id,
+      question: example.question,
+      onAsk: () => thread.send({ question: example.question, example }),
+    })),
+  ];
   return (
-    <Stack>
-      <PageHeader
-        title="Trợ lý"
-        description={`${config.intro} Số liệu chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem.`}
-      />
-      {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
-      <AssistantHistory app={app} kind="data" chat={chat} />
-      {/* Chọn đường theo ý định và trả lời văn bản đều có thể gọi mô hình. */}
-      <ChatThread
-        turns={thread.turns}
-        pending="Đang chọn đường và trả lời; có thể mất một lúc."
-        errorTitle="Chưa hỏi được"
-      >
-        {(answer, turn) => (
-          <RoutedResult
-            answer={answer}
-            question={turn.question}
-            offered={OFFERED}
-            onAsk={thread.send}
-            busy={thread.busy}
-          />
-        )}
-      </ChatThread>
-      <ChatComposer
-        busy={thread.busy}
-        empty={thread.turns.length === 0}
-        onSend={(question) => thread.send({ question })}
-      >
-        {config.examples?.map((example) => (
-          <ExampleButton
-            key={example}
-            question={example}
-            disabled={thread.busy}
-            onAsk={() => thread.send({ question: example, route: "documents" })}
-          />
-        ))}
-        {config.data.examples.map((example) => (
-          <ExampleButton
-            key={example.id}
-            question={example.question}
-            disabled={thread.busy}
-            onAsk={() => thread.send({ question: example.question, example })}
-          />
-        ))}
-      </ChatComposer>
-    </Stack>
+    <AssistantChat
+      title="Trợ lý"
+      intro={config.intro}
+      note="Số liệu chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem."
+      thread={thread}
+      onSend={(question) => thread.send({ question })}
+      examples={examples}
+      // Chọn đường theo ý định và trả lời văn bản đều có thể gọi mô hình.
+      pending="Đang chọn đường và trả lời; có thể mất một lúc."
+      history={history}
+    >
+      {(answer, turn) => (
+        <RoutedResult
+          answer={answer}
+          question={turn.question}
+          offered={OFFERED}
+          onAsk={thread.send}
+          busy={thread.busy}
+        />
+      )}
+    </AssistantChat>
   );
 }

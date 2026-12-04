@@ -1,19 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Thành phần trợ lý hỏi văn bản (ADR 0021): ô hỏi, câu hỏi mẫu, các lượt hỏi, đáp nối tiếp (ChatThread.tsx, #409);
-// mỗi câu trả lời kèm câu trích nguyên văn, hay lời từ chối có lý do. Câu trích hiện đúng chữ lưu trong dữ liệu mà
-// dịch vụ trả về, không phải chữ của mô hình; mô hình đã trả lời và nơi nó chạy ghi trong mục "Chi tiết" đóng sẵn của
-// bong bóng trả lời. Thành phần chỉ biết cấu hình của nó và gói của mục menu (ADR 0013); không có chữ của một lĩnh vực
-// nào.
+// Thành phần trợ lý hỏi văn bản (ADR 0021) trong khung chat chung (AssistantChat.tsx): câu hỏi mẫu, các lượt hỏi, đáp
+// nối tiếp (ChatThread.tsx, #409), lịch sử bên phải; mỗi câu trả lời kèm câu trích nguyên văn, hay lời từ chối có lý
+// do. Câu trích hiện đúng chữ lưu trong dữ liệu mà dịch vụ trả về, không phải chữ của mô hình; mô hình đã trả lời và
+// nơi nó chạy ghi trong mục "Chi tiết" đóng sẵn của câu trả lời. Thành phần chỉ biết cấu hình của nó và gói của mục
+// menu (ADR 0013); không có chữ của một lĩnh vực nào.
 
 import { Alert, Blockquote, Stack, Text, Title } from "@mantine/core";
-import { AssistantHistory } from "./AssistantHistory";
+import { AssistantChat } from "./AssistantChat";
+import { useAssistantHistory } from "./AssistantHistory";
 import { AnswerDetails } from "./AssistantRoutedDetails";
 import { type Answer, type AssistantConfig, ask, configProblems, modelLine } from "./assistant";
-import { ChatComposer, ChatThread, ExampleButton } from "./ChatThread";
 import { useSavedThread } from "./chatStore";
-import { PageHeader } from "./PageHeader";
 import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 
@@ -26,39 +25,28 @@ export function Assistant({ config, app }: Props) {
   const chat = useSavedThread(`${app}.documents`, ({ question }: { question: string }, conversation: string) =>
     ask(getToken(), app, config, question, conversation),
   );
+  const history = useAssistantHistory({ app, chat });
   const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
     return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
   return (
-    <Stack>
-      <PageHeader title="Hỏi văn bản" description={config.intro} />
-      {/* Ô hỏi dính đáy trang là phần cuối; nút lịch sử ở trên để không nằm dưới ô hỏi. */}
-      <AssistantHistory app={app} chat={chat} />
-      {/* Mô hình chạy trên CPU có thể mất hàng chục giây. */}
-      <ChatThread
-        turns={thread.turns}
-        pending="Đang tìm trong văn bản và trả lời; có thể mất một lúc."
-        errorTitle="Chưa hỏi được"
-      >
-        {(answer) => <DocumentsAnswer answer={answer} />}
-      </ChatThread>
-      <ChatComposer
-        busy={thread.busy}
-        empty={thread.turns.length === 0}
-        onSend={(question) => thread.send({ question })}
-      >
-        {config.examples?.map((example) => (
-          <ExampleButton
-            key={example}
-            question={example}
-            disabled={thread.busy}
-            onAsk={() => thread.send({ question: example })}
-          />
-        ))}
-      </ChatComposer>
-    </Stack>
+    <AssistantChat
+      title="Hỏi văn bản"
+      intro={config.intro}
+      thread={thread}
+      onSend={(question) => thread.send({ question })}
+      examples={(config.examples ?? []).map((example) => ({
+        key: example,
+        question: example,
+        onAsk: () => thread.send({ question: example }),
+      }))}
+      pending="Đang tìm trong văn bản và trả lời; có thể mất một lúc."
+      history={history}
+    >
+      {(answer) => <DocumentsAnswer answer={answer} />}
+    </AssistantChat>
   );
 }
 

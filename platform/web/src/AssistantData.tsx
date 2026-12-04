@@ -1,16 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Thành phần trợ lý hỏi dữ liệu (ADR 0027, ADR 0034): câu mẫu của gói hiện thành nút, bấm là chạy câu truy vấn viết
-// sẵn qua /v1/assistant/data-queries; câu gõ vào ô hỏi đi qua /v1/assistant/data-questions, nơi mô hình viết câu truy
-// vấn. Cả hai cho kết quả là bảng do giao diện vẽ, kèm đúng câu truy vấn đã chạy; mô hình không viết chữ nào trong
-// bảng. Mỗi ô hiện như chữ
-// thường: dữ liệu do người dùng nhập (tên một bản ghi, ghi chú) không bao giờ được hiểu là định dạng hay lệnh. Thành phần
-// chỉ biết cấu hình của nó, gói và mục menu (ADR 0013); không có chữ của một lĩnh vực nào.
+// Thành phần trợ lý hỏi dữ liệu (ADR 0027, ADR 0034) trong khung chat chung (AssistantChat.tsx): câu mẫu của gói hiện
+// thành nút, bấm là chạy câu truy vấn viết sẵn qua /v1/assistant/data-queries; câu gõ vào ô hỏi đi qua
+// /v1/assistant/data-questions, nơi mô hình viết câu truy vấn. Cả hai cho kết quả là bảng do giao diện vẽ, kèm đúng câu
+// truy vấn đã chạy; mô hình không viết chữ nào trong bảng. Mỗi ô hiện như chữ thường: dữ liệu do người dùng nhập (tên
+// một bản ghi, ghi chú) không bao giờ được hiểu là định dạng hay lệnh. Thành phần chỉ biết cấu hình của nó, gói và mục
+// menu (ADR 0013); không có chữ của một lĩnh vực nào.
 
-import { Alert, Box, Button, Code, Group, Loader, Stack, Table, Text, Textarea, Title } from "@mantine/core";
-import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { Alert, Box, Code, Stack, Table, Text, Title } from "@mantine/core";
+import { AssistantChat } from "./AssistantChat";
 import { ExplanationNote } from "./AssistantExplanation";
 import {
   askData,
@@ -24,74 +23,43 @@ import {
   queryModelLine,
   runDataQuery,
 } from "./assistant";
-import { ExampleButton } from "./ChatThread";
-import { PageHeader } from "./PageHeader";
-import { ConfigProblems, ErrorNotice } from "./States";
+import { useThread } from "./chatThread";
+import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
 
 type Props = { config: DataAssistantConfig; app: string; item: string };
-// Câu mẫu chạy câu viết sẵn; câu gõ tự do để mô hình viết câu. Một kết quả trên màn hình cho cả hai.
-type Asked = { example: DataExample } | { question: string };
+// Câu mẫu chạy câu viết sẵn; câu gõ tự do để mô hình viết câu. Cả hai thành một lượt trong luồng hội thoại.
+type Asked = { question: string; example?: DataExample };
 
 export function AssistantData({ config, app, item }: Props) {
   const { getToken } = useSession();
-  const [question, setQuestion] = useState("");
-  const running = useMutation({
-    mutationFn: (asked: Asked) =>
-      "example" in asked
-        ? runDataQuery(getToken(), app, item, asked.example)
-        : askData(getToken(), app, item, asked.question),
-  });
+  // Màn hình này không có trí nhớ hội thoại ở dịch vụ: mỗi câu hỏi độc lập, luồng tin chỉ để đọc lại kết quả trước.
+  const thread = useThread(({ question, example }: Asked) =>
+    example ? runDataQuery(getToken(), app, item, example) : askData(getToken(), app, item, question),
+  );
   const problems = configProblems(config);
   if (problems.length > 0) {
     return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
   }
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (question.trim() && !running.isPending) running.mutate({ question: question.trim() });
-  };
-  const writing = running.variables !== undefined && "question" in running.variables;
+  const writing = thread.turns.at(-1)?.asked.example === undefined;
   return (
-    <Stack>
-      <PageHeader
-        title="Hỏi dữ liệu"
-        description={`${config.intro} Kết quả chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem.`}
-      />
-      <form onSubmit={submit}>
-        <Stack gap="xs">
-          <Textarea
-            label="Câu hỏi"
-            value={question}
-            onChange={(event) => setQuestion(event.currentTarget.value)}
-            autosize
-            minRows={2}
-          />
-          <Group>
-            <Button type="submit" disabled={!question.trim() || running.isPending}>
-              Hỏi
-            </Button>
-            {config.data.examples.map((example) => (
-              <ExampleButton
-                key={example.id}
-                question={example.question}
-                disabled={running.isPending}
-                onAsk={() => running.mutate({ example })}
-              />
-            ))}
-          </Group>
-        </Stack>
-      </form>
-      {running.isPending && (
-        // Mô hình có thể mất hàng chục giây để viết câu; nói rõ để người hỏi không bấm lại.
-        <Group gap="xs">
-          <Loader size="sm" aria-hidden />
-          <Text>{writing ? "Mô hình đang viết câu truy vấn; có thể mất một lúc." : "Đang chạy câu truy vấn."}</Text>
-        </Group>
-      )}
-      {running.isError && <ErrorNotice title="Chưa chạy được" error={running.error} />}
-      {running.data && <DataResult answer={running.data} />}
-    </Stack>
+    <AssistantChat
+      title="Hỏi dữ liệu"
+      intro={config.intro}
+      note="Kết quả chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem."
+      thread={thread}
+      onSend={(question) => thread.send({ question })}
+      examples={config.data.examples.map((example) => ({
+        key: example.id,
+        question: example.question,
+        onAsk: () => thread.send({ question: example.question, example }),
+      }))}
+      // Mô hình có thể mất hàng chục giây để viết câu; nói rõ để người hỏi không bấm lại.
+      pending={writing ? "Mô hình đang viết câu truy vấn; có thể mất một lúc." : "Đang chạy câu truy vấn."}
+    >
+      {(answer) => <DataResult answer={answer} />}
+    </AssistantChat>
   );
 }
 

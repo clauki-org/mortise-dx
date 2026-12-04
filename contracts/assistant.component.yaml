@@ -14,12 +14,15 @@ summary: >-
 config_schema: assistant.schema.json
 example: examples/assistant.example.yaml
 capabilities:
-  - Ô hỏi và lời giới thiệu theo intro; câu hỏi mẫu trong examples hiện thành nút, bấm là hỏi ngay.
-  - Mục hỏi văn bản và mục hỏi chung hiện các lượt hỏi, đáp nối tiếp trong khung hội thoại (`role="log"`); câu hỏi là
-    bong bóng bên phải, câu trả lời là bong bóng bên trái có nhãn "Trợ lý", rộng tối đa khoảng 80% khung, bảng và
-    câu trích nằm trong bong bóng; lượt mới ở cuối và trang cuộn tới câu vừa hỏi. Ô hỏi dính đáy vùng nội dung, cao
-    theo chữ, nút "Hỏi" bên phải; Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang chốt chữ; gửi xong ô
-    trống. Câu mẫu chỉ hiện khi hội thoại còn trống. Đang chờ một câu thì không gửi câu khác.
+  - Khung chat lấp vùng nội dung. Thanh trên có tên màn hình và nút "Cuộc hội thoại mới"; cột hội thoại ở giữa, rộng
+    tối đa khoảng 800 px, cuộn riêng; ô hỏi dính đáy. Khi hội thoại còn trống, cột hiện lời chào kèm intro và câu hỏi
+    mẫu trong examples dạng nút, bấm là hỏi ngay.
+  - Cả ba cách hỏi (văn bản, dữ liệu, hỏi chung) hiện các lượt hỏi, đáp nối tiếp trong khung hội thoại (`role="log"`);
+    câu hỏi là bong bóng bên phải, câu trả lời là chữ bên trái cạnh biểu tượng và nhãn "Trợ lý", bảng và câu trích
+    nằm trong câu trả lời; dòng đang trả lời là `role="status"`; lượt mới ở cuối và khung cuộn tới lượt đó. Ô hỏi bo
+    tròn, cao theo chữ, nút gửi tên "Hỏi" nằm trong ô; Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang
+    chốt chữ; gửi xong ô trống. Dòng nhạt dưới ô nhắc phạm vi dữ liệu và cách gửi. Đang chờ một câu thì không gửi câu
+    khác.
   - Chỉ hỏi trong các văn bản liệt kê ở documents, thuộc gói của mục menu.
   - Câu trả lời hiện kèm từng câu làm căn cứ, đúng chữ lưu trong dữ liệu, cùng tên văn bản và nhãn vị trí.
   - Mục "Chi tiết" đóng sẵn trong bong bóng trả lời ghi mô hình đã trả lời và nơi chạy, "chạy tại chỗ" hay "qua API
@@ -30,8 +33,8 @@ capabilities:
     do trên màn hình thay vì gửi câu hỏi.
   - Mục hỏi văn bản giữ một cuộc hội thoại cho tới khi mở lại trang hay bấm "Cuộc hội thoại mới"; câu hỏi tiếp được
     dịch vụ viết lại thành câu đầy đủ từ các câu hỏi trước của chính người hỏi, hiện "Hiểu là" kèm câu đó rồi xét như
-    câu mới (ADR 0101). "Xem lịch sử" liệt kê câu đã hỏi trong hạn giữ, "Xóa lịch sử" xóa trí nhớ hội thoại của người
-    hỏi.
+    câu mới (ADR 0101). "Xem lịch sử" mở khung bên phải (ngăn kéo trên màn hẹp) liệt kê câu đã hỏi trong hạn giữ, "Xóa
+    lịch sử" xóa trí nhớ hội thoại của người hỏi.
   - Với mục có `data`, câu mẫu trong data.examples hiện thành nút; bấm là chạy câu GraphQL viết sẵn, không cần
     mô hình. Dịch vụ đọc bảng, cột được phép từ chính mục menu bằng token người hỏi, cho câu qua guard rồi chạy đúng
     câu đó qua Hasura với vai trò user.
