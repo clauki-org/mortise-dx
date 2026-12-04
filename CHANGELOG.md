@@ -10,25 +10,39 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-04
+
+Bản 1.2: tổ chức mới tự dựng hệ thống của mình, quản trị tự làm phần lớn việc trên giao diện, dữ liệu và trợ lý
+minh bạch hơn. Cài trắng có trang thiết lập lần đầu; quản trị tự đổi thương hiệu, tạo tài khoản, thiết kế biểu mẫu và
+quy trình; thêm gói Công văn và phiếu công tác an toàn điện; tìm toàn văn, che dữ liệu cá nhân, nhận dạng chữ; kho lạnh
+chạy theo lịch và kho dữ liệu; trợ lý hỏi chung, nhớ câu hỏi, mở lại cuộc hội thoại cũ; bản đồ 3D.
+
+- **Tổ chức mới:** `make install PRESET=blank` và trang `/setup` (mã dùng một lần, tên org, gói, quản trị đầu tiên);
+  trang "Thương hiệu"; trang "Người dùng" cho quản trị đơn vị.
+- **Tự cấu hình:** trình thiết kế biểu mẫu kéo thả, trình thiết kế quy trình dạng danh sách bước, trang "Phân cấp thẩm
+  quyền" cho tenant cha.
+- **Gói:** Công văn (sổ văn bản đến, đi, bút phê, người lập không tự phát hành); phiếu công tác an toàn điện trong gói
+  vận hành hiện trường; mô hình dữ liệu khai báo `model.yaml` sinh migration, quyền và màn hình.
+- **Dữ liệu:** ô tìm trong mọi ứng dụng, che dữ liệu cá nhân theo vai trò, nhận dạng chữ ảnh và PDF scan, kho lạnh mỗi
+  đêm, trang "Kho dữ liệu", "Nhật ký thay đổi" có nút kiểm chuỗi băm, báo cáo theo mẫu ra PDF, bản đồ 3D có phòng.
+- **Trợ lý:** "Hỏi chung" cho cả văn bản và số liệu, giao diện trò chuyện, nhớ câu hỏi trước, mở lại cuộc cũ, hỏi dữ
+  liệu theo ý định (bật bằng `.env`), trang "Giám sát trợ lý".
+- **Vận hành:** thông báo qua email và Web Push, màn hình "Số đo thiết bị", giả lập thiết bị cho bản demo, quét bí mật
+  và lỗ hổng (gitleaks, Trivy), container giao diện không chạy bằng root, cài lên màn hình chính điện thoại.
+
 Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
 đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
 
-- Thanh bên: mục của ứng dụng đang mở xếp thành một danh sách liền, bỏ tiêu đề theo loại ("Trang", "Danh mục"...); nhóm
-  "Chung" ngăn bằng một đường kẻ (ADR 0078).
+### Added
+
 - Trợ lý: rời trang rồi quay lại vẫn thấy cuộc hội thoại đang hỏi; "Xem lịch sử" liệt kê từng cuộc với nút "Mở lại"
   để quay về và hỏi tiếp. Câu trả lời chỉ giữ trên thẻ trình duyệt tới khi đóng thẻ hay đăng xuất
   ([ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
-- Thanh bên: mục của ứng dụng đang chọn nằm ngay dưới ô "Chọn ứng dụng", nhóm "Chung" xuống cuối; danh sách ứng dụng
-  mở ra nằm trong khung có nền riêng, không lẫn với menu. Mẫu chính quyền không còn nhóm "Mẫu thử" trên menu
-  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Bản đồ 3D của cơ sở: mỗi cơ sở là một cụm tòa nhà, mỗi tầng một lớp; bấm vào thì phóng tới và hiện phòng của từng
   tòa theo tầng dưới bản đồ. Có la bàn, nút xoay trái, phải và về toàn cảnh
   ([ADR 0114](docs/adr/0114-map-3d-blocks-from-package-points.md)).
 - Mẫu chính quyền có dữ liệu demo cho Tỉnh Thanh Lam (việc, tin, tài liệu, công văn) và xã Thanh Nam (việc, tin):
   đăng nhập `admin.tinh`, `manager.tinh` không còn thấy các trang văn phòng trống.
-- Thanh bên dễ đọc hơn: ô "Chọn ứng dụng" chỉ còn tên ứng dụng, không còn dòng mô tả bị cắt; kéo mép phải để đổi bề
-  rộng thanh bên (bấm đúp về mặc định); thanh cuộn mảnh hơn trên toàn giao diện
-  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Bản cài chạy trên máy mình điền sẵn mã OTP của tài khoản demo ở trang nhập OTP, không cần điện thoại hay `make otp`
   ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Trang đăng nhập của bản cài chạy trên máy mình (URL công khai localhost, cổng chỉ mở trên 127.0.0.1, không đặt
@@ -37,42 +51,15 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Bản đồ có chế độ 3D: lớp khai `extrude` có nút "2D", "3D"; xem 3D thì bản đồ nghiêng, mỗi điểm có số liệu thành
   một khối cùng màu, cao theo số liệu. "Bản đồ trụ sở" của gói cơ sở vật chất xã cao theo số tầng của tòa cao nhất
   ([ADR 0114](docs/adr/0114-map-3d-blocks-from-package-points.md)).
-- Trang trợ lý giống một cuộc trò chuyện: câu trả lời là bong bóng "Trợ lý" bên trái, ô hỏi dính đáy màn hình có nút
-  "Hỏi" bên phải, câu mẫu chỉ hiện khi chưa hỏi câu nào. Đường đã hỏi, mô hình và câu truy vấn nằm trong mục "Chi
-  tiết" đóng sẵn; câu không đường nào tìm thấy căn cứ chỉ còn một câu ngắn thay cho nhiều hộp từ chối.
-- Nút "Sửa" trên màn hình chi tiết của danh mục chỉ hiện khi người xem sửa được dòng đó, nếu gói khai `edit.when`
-  (điều kiện dòng của quyền sửa); Văn bản đến dùng nó, người không vào sổ dòng đó không còn thấy nút.
-- Chuông thông báo tự đánh dấu đã đọc thông báo "Việc mới" và "Sắp đến hạn" khi việc đó đã xong hay đã có người khác
-  nhận, nên chuông không còn báo việc mới cho việc không còn chờ người xem.
-- Bảng hiện tên thay cho mã: mặt hàng và kho trong dòng phiếu, khách hàng và điểm lắp đặt, thư mục, loại văn bản; cột
-  người đăng, người lập hiện họ tên. Nhật ký thay đổi, Phân cấp thẩm quyền, Thương hiệu và mô tả các gói bỏ lời kỹ
-  thuật; danh sách trống nói "Chưa có ... nào để hiện." thay cho câu dễ hiểu nhầm là thiếu quyền.
-- Giao diện trên điện thoại: danh mục và bảng con hiện mỗi dòng thành một thẻ đủ cột kèm ô "Sắp theo"; bảng khác
-  báo rõ khi còn cột phải kéo ngang, nhãn trạng thái không bị cắt. Thanh trên gom đơn vị, tên đăng nhập, cài đặt thông
-  báo và đăng xuất vào nút tài khoản cạnh chuông; Nhật ký thay đổi thành thẻ gọn, có phân trang ở trên. Ô "Chọn ứng
-  dụng" chỉ hiện một dòng mô tả cho mỗi gói ở mọi cỡ màn hình.
-- Chữ không còn bị cắt: ô nhập và nút giữ đủ dấu chồng ("Ổ", "Đề"), nhãn trạng thái trong bảng hiện đủ chữ, Kanban
-  có năm cột vừa màn hình rộng (hẹp hơn thì có lời nhắc cuộn ngang), số của thẻ số không gãy giữa số và đơn vị. Biểu
-  đồ toàn số 0 ghi "Chưa có số liệu."; ngày giờ viết ngày trước giờ ("03/12/2026 01:11"), ô ngày trong biểu mẫu hiện
-  ngày/tháng/năm.
-- Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
-  trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
-  hình.
-- Quy tắc chặn người lập tự duyệt hồ sơ của mình nói thẳng nghĩa trên giao diện: báo lỗi là "Người gửi yêu cầu không
-  được tự duyệt hồ sơ của mình.", công tắc trong "Thiết kế quy trình" là "Người lập không tự duyệt".
 - Bản demo đặt `MORTISE_DEMO_PIN` (4 số) trong `.env` thì trang đăng nhập có khung "Tài khoản demo": nhập đúng mã mới
   hiện tài khoản theo đơn vị, bấm một tài khoản là đăng nhập qua Keycloak như thường; sai nhiều lần thì tạm khóa. Trang
   "Người dùng" không nhận email đuôi `.invalid` nữa ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
-- Tài khoản tạo trên trang "Người dùng" hay trang thiết lập đăng nhập lần đầu không còn bị đòi điền email và họ;
-  hồ sơ tài khoản chỉ bắt buộc tên.
 - Bản cài trắng cho org mới: `make install PRESET=blank` in địa chỉ `/setup` và mã thiết lập dùng một lần; trang đó đặt
   tên org, bật gói đã chọn, tạo quản trị org đầu tiên rồi khóa vĩnh viễn. Bản cài trắng khóa tài khoản demo của lõi
   (`MORTISE_DEMO_ACCOUNTS=off`, đặt được cho bản cài thật khác) ([ADR 0109](docs/adr/0109-first-run-setup.md)).
 - Trang **Thương hiệu** cho quản trị org: đổi tên, khẩu hiệu, logo PNG hay WebP và màu của bản cài, xem trước, kiểm
   tương phản; trang chào, giao diện, màu và logo của trang đăng nhập đổi ở lần tải sau, tên trên trang đăng nhập đổi ở
   lần `make seed` sau. Bản cài chưa chỉnh vẫn dùng `branding.json` ([ADR 0108](docs/adr/0108-org-branding-page.md)).
-- Biểu mẫu "Lập phiếu công tác" chia bốn phần (Công việc, Điều kiện an toàn, Người tham gia, Thời gian), ô ngắn đứng
-  hai ô một dòng; biểu mẫu văn bản đến, văn bản đi đặt số, ngày, loại văn bản hai ô một dòng.
 - Màn hình một việc hiện ngay chi tiết bản ghi gắn với việc khi gói khai `record.show`: người cho phép thấy phiếu công
   tác và số đo tại nơi làm việc, lãnh đạo bút phê thấy văn bản đến và bản quét ([ADR 0111](docs/adr/0111-task-record-and-person-assignment.md)).
 - Việc của quy trình giao được cho một người cụ thể trong đơn vị có vai trò của bước: phần "Người làm" trên màn hình
@@ -81,40 +68,21 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   đã xong, đọc từ hồ sơ ([ADR 0110](docs/adr/0110-datetime-field-and-case-status-column.md)).
 - Biểu mẫu có ô ngày giờ: chọn ngày trên lịch rồi giờ, phút, theo giờ Việt Nam; phiếu công tác ghi giờ bắt đầu, giờ
   kết thúc thay vì chỉ ngày ([ADR 0110](docs/adr/0110-datetime-field-and-case-status-column.md)).
-- Chữ trên giao diện: gói hiện là "ứng dụng" ở mọi màn hình, quản trị org là "quản trị đơn vị gốc", không còn chữ
-  "org"; thông báo lỗi chỉ nhắc hai nơi cần báo ("quản trị đơn vị" cho việc trên giao diện, "bộ phận kỹ thuật" cho
-  việc trên máy chủ); lệnh `make`, tên dịch vụ bỏ khỏi câu, mã quy trình dồn về phần "Chi tiết".
-- Tên nhóm trên thanh bên không còn bị cắt chữ đầu (thanh bên chỉ cuộn dọc). Biểu mẫu có phần hay hai trường một
-  dòng rộng theo khung nội dung tới 1040px, cả trong hộp thoại của danh mục; biểu mẫu của bước quy trình nhận
-  `"ui:width": "half"`. Hai trường chia đôi theo bề rộng của biểu mẫu, một cột trên điện thoại
-  ([ADR 0112](docs/adr/0112-form-width-by-layout.md)).
 - Gói dùng chung **Công văn** (`correspondence`): sổ văn bản đến (vào sổ, lãnh đạo bút phê giao xử lý kèm hạn hiện ở
   "Việc của tôi", hồ sơ niêm phong) và sổ văn bản đi (phát hành cần lãnh đạo khác người lập, ký hiệu theo chữ viết
   tắt của đơn vị); cài ở cả hai mẫu cài ([ADR 0106](docs/adr/0106-correspondence-package.md)).
 - Gói vận hành hiện trường có phiếu công tác an toàn điện theo QCVN 25:2025/BCT: người cấp phiếu lập phiếu không sửa
   được, người cho phép (không phải người cấp) cho vào làm và khóa phiếu, hồ sơ được niêm phong; chi tiết phiếu hiện số đo
   tại nơi làm việc để đối chiếu ([ADR 0107](docs/adr/0107-electrical-work-permits.md)).
-- Trợ lý hỏi dữ liệu theo ý định không còn hỏi lại câu đã tự thu hẹp như "Liệt kê tất cả cơ sở tôi phụ trách"; câu nêu
-  "toàn tỉnh", "cả nước", tên tỉnh hay xã khác, thời gian ("quý trước") hay xếp hạng ("lớn nhất") mà trợ lý hiểu thiếu
-  thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
-  thẳng ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ sung 2026-12-02). `make assistant-eval-intents` đo
-  trợ lý theo vai trò (docs/assistant-eval.md).
-- Thông báo lỗi trên giao diện nói đúng người cần nhờ (quản trị đơn vị bật OTP riêng, người vận hành cài lại gói, bộ
-  phận kỹ thuật sửa cấu hình gói), hiện nhãn vai trò thay cho mã và dồn chữ kỹ thuật về phần "Chi tiết" ở cuối.
 - Mô hình dữ liệu khai báo: `model.yaml` của gói sinh migration, quyền Hasura, danh mục, biểu mẫu, bảng điều hành và
   mục "Hỏi dữ liệu"; đổi mô hình khi đã có dữ liệu thì sinh migration nối tiếp, bỏ cột hay đổi kiểu bị từ chối; gói mẫu
   `equipment-register` ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
-- Gói cơ sở vật chất xã chỉ còn một mục trợ lý "Hỏi chung" cho cả số liệu và văn bản; bỏ "Hỏi dữ liệu cơ sở", "Hỏi
-  văn bản" và hai mục mẫu "Hỏi văn bản mẫu", "Hỏi dữ liệu mẫu" của lõi. Nâng cấp: bấm "Về mặc định" trên các mục đó
-  nếu đã chỉnh, rồi chạy `make app-install APP=facilities-commune` và `make seed`
-  ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Báo cáo theo mẫu của gói: mục "Báo cáo rà soát diện tích" của gói cơ sở vật chất xã điền số của xã bằng quyền người
   xuất, cho gõ số văn bản, nơi và ngày, xem trước rồi tải PDF khổ A4 để trình ký; thiếu số thì báo lỗi, không ra PDF
   ([ADR 0103](docs/adr/0103-report-templates.md)).
 - Bản demo (`SIMULATOR_CONTROL=on`): trang "Giả lập thiết bị" cho quản trị đơn vị ép số đo, ngắt hay trả thiết bị giả
   về bình thường; bộ giả lập theo nhịp ngày đêm, thỉnh thoảng mất tín hiệu, thêm thiết bị. Luật sản lượng thấp không
   mở hồ sơ ban đêm; bản cài đang chạy cần `make seed` lại ([ADR 0104](docs/adr/0104-simulator-demo-controls.md)).
-- Nâng `yaml` lên 2.8.4: tệp YAML lồng sâu bất thường khi nhập cấu hình org không còn làm treo trang (GHSA-48c2-rrv3-qjmp).
 - Tài liệu: kịch bản demo 15 phút theo bốn không gian và bốn nguyên lý của đề, hướng dẫn người dùng và quản trị org
   khớp giao diện hiện tại, có ảnh màn hình; `make docs-screens` chụp lại ảnh vào `docs/assets/screens/`.
 - Trang "Thiết kế quy trình" cho quản trị org: thêm, bớt, sắp lại bước của quy trình trên danh sách kèm sơ đồ chỉ xem;
@@ -128,8 +96,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   `ASSISTANT_DATA_MODE=intents` ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Vận hành: CI quét bí mật lọt vào commit bằng gitleaks trên mọi pull request (`make secrets-scan`); bản phát hành dừng
   khi image có lỗ hổng HIGH, CRITICAL đã có bản sửa hay Dockerfile cấu hình sai, quét bằng Trivy (`make vuln-scan`)
-  ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
-- Vận hành: container giao diện (web) chạy nginx bằng người dùng thường thay vì root
   ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
 - Trang "Người dùng" cho quản trị đơn vị: tạo tài khoản với mật khẩu tạm hiện một lần, gán vai trò, khóa, đặt mật
   khẩu tạm, chỉ cho tài khoản của đơn vị mình; danh bạ người dùng theo đơn vị, bảng tin hiện tên người chưa xác nhận
@@ -175,6 +141,68 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 - Màn hình "Thiết bị" ở nhóm Chung của menu: số đo mới nhất của mọi thiết bị đơn vị và lúc đo, tự tải lại mỗi 30
   giây, chỉ thấy thiết bị của đơn vị mình. Trang chi tiết phòng của gói cơ sở vật chất xã hiện số đo của cảm biến đặt
   trong phòng (ô "Mã cảm biến") ([ADR 0105](docs/adr/0105-devices-screen.md)).
+
+### Changed
+
+- Thanh bên: mục của ứng dụng đang mở xếp thành một danh sách liền, bỏ tiêu đề theo loại ("Trang", "Danh mục"...); nhóm
+  "Chung" ngăn bằng một đường kẻ (ADR 0078).
+- Thanh bên: mục của ứng dụng đang chọn nằm ngay dưới ô "Chọn ứng dụng", nhóm "Chung" xuống cuối; danh sách ứng dụng
+  mở ra nằm trong khung có nền riêng, không lẫn với menu. Mẫu chính quyền không còn nhóm "Mẫu thử" trên menu
+  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
+- Thanh bên dễ đọc hơn: ô "Chọn ứng dụng" chỉ còn tên ứng dụng, không còn dòng mô tả bị cắt; kéo mép phải để đổi bề
+  rộng thanh bên (bấm đúp về mặc định); thanh cuộn mảnh hơn trên toàn giao diện
+  ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
+- Trang trợ lý giống một cuộc trò chuyện: câu trả lời là bong bóng "Trợ lý" bên trái, ô hỏi dính đáy màn hình có nút
+  "Hỏi" bên phải, câu mẫu chỉ hiện khi chưa hỏi câu nào. Đường đã hỏi, mô hình và câu truy vấn nằm trong mục "Chi
+  tiết" đóng sẵn; câu không đường nào tìm thấy căn cứ chỉ còn một câu ngắn thay cho nhiều hộp từ chối.
+- Nút "Sửa" trên màn hình chi tiết của danh mục chỉ hiện khi người xem sửa được dòng đó, nếu gói khai `edit.when`
+  (điều kiện dòng của quyền sửa); Văn bản đến dùng nó, người không vào sổ dòng đó không còn thấy nút.
+- Chuông thông báo tự đánh dấu đã đọc thông báo "Việc mới" và "Sắp đến hạn" khi việc đó đã xong hay đã có người khác
+  nhận, nên chuông không còn báo việc mới cho việc không còn chờ người xem.
+- Bảng hiện tên thay cho mã: mặt hàng và kho trong dòng phiếu, khách hàng và điểm lắp đặt, thư mục, loại văn bản; cột
+  người đăng, người lập hiện họ tên. Nhật ký thay đổi, Phân cấp thẩm quyền, Thương hiệu và mô tả các gói bỏ lời kỹ
+  thuật; danh sách trống nói "Chưa có ... nào để hiện." thay cho câu dễ hiểu nhầm là thiếu quyền.
+- Giao diện trên điện thoại: danh mục và bảng con hiện mỗi dòng thành một thẻ đủ cột kèm ô "Sắp theo"; bảng khác
+  báo rõ khi còn cột phải kéo ngang, nhãn trạng thái không bị cắt. Thanh trên gom đơn vị, tên đăng nhập, cài đặt thông
+  báo và đăng xuất vào nút tài khoản cạnh chuông; Nhật ký thay đổi thành thẻ gọn, có phân trang ở trên. Ô "Chọn ứng
+  dụng" chỉ hiện một dòng mô tả cho mỗi gói ở mọi cỡ màn hình.
+- Màn hình "Hỏi chung" và "Hỏi văn bản" của trợ lý hiện các lượt hỏi, đáp nối tiếp như một cuộc trò chuyện: câu
+  trả lời trước còn trên màn hình khi hỏi tiếp, ô hỏi ở dưới cùng, Enter để gửi. "Cuộc hội thoại mới" xóa trắng màn
+  hình.
+- Quy tắc chặn người lập tự duyệt hồ sơ của mình nói thẳng nghĩa trên giao diện: báo lỗi là "Người gửi yêu cầu không
+  được tự duyệt hồ sơ của mình.", công tắc trong "Thiết kế quy trình" là "Người lập không tự duyệt".
+- Biểu mẫu "Lập phiếu công tác" chia bốn phần (Công việc, Điều kiện an toàn, Người tham gia, Thời gian), ô ngắn đứng
+  hai ô một dòng; biểu mẫu văn bản đến, văn bản đi đặt số, ngày, loại văn bản hai ô một dòng.
+- Chữ trên giao diện: gói hiện là "ứng dụng" ở mọi màn hình, quản trị org là "quản trị đơn vị gốc", không còn chữ
+  "org"; thông báo lỗi chỉ nhắc hai nơi cần báo ("quản trị đơn vị" cho việc trên giao diện, "bộ phận kỹ thuật" cho
+  việc trên máy chủ); lệnh `make`, tên dịch vụ bỏ khỏi câu, mã quy trình dồn về phần "Chi tiết".
+- Thông báo lỗi trên giao diện nói đúng người cần nhờ (quản trị đơn vị bật OTP riêng, người vận hành cài lại gói, bộ
+  phận kỹ thuật sửa cấu hình gói), hiện nhãn vai trò thay cho mã và dồn chữ kỹ thuật về phần "Chi tiết" ở cuối.
+- Gói cơ sở vật chất xã chỉ còn một mục trợ lý "Hỏi chung" cho cả số liệu và văn bản; bỏ "Hỏi dữ liệu cơ sở", "Hỏi
+  văn bản" và hai mục mẫu "Hỏi văn bản mẫu", "Hỏi dữ liệu mẫu" của lõi. Nâng cấp: bấm "Về mặc định" trên các mục đó
+  nếu đã chỉnh, rồi chạy `make app-install APP=facilities-commune` và `make seed`
+  ([ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
+- Vận hành: container giao diện (web) chạy nginx bằng người dùng thường thay vì root
+  ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
+
+### Fixed
+
+- Chữ không còn bị cắt: ô nhập và nút giữ đủ dấu chồng ("Ổ", "Đề"), nhãn trạng thái trong bảng hiện đủ chữ, Kanban
+  có năm cột vừa màn hình rộng (hẹp hơn thì có lời nhắc cuộn ngang), số của thẻ số không gãy giữa số và đơn vị. Biểu
+  đồ toàn số 0 ghi "Chưa có số liệu."; ngày giờ viết ngày trước giờ ("03/12/2026 01:11"), ô ngày trong biểu mẫu hiện
+  ngày/tháng/năm.
+- Tài khoản tạo trên trang "Người dùng" hay trang thiết lập đăng nhập lần đầu không còn bị đòi điền email và họ;
+  hồ sơ tài khoản chỉ bắt buộc tên.
+- Tên nhóm trên thanh bên không còn bị cắt chữ đầu (thanh bên chỉ cuộn dọc). Biểu mẫu có phần hay hai trường một
+  dòng rộng theo khung nội dung tới 1040px, cả trong hộp thoại của danh mục; biểu mẫu của bước quy trình nhận
+  `"ui:width": "half"`. Hai trường chia đôi theo bề rộng của biểu mẫu, một cột trên điện thoại
+  ([ADR 0112](docs/adr/0112-form-width-by-layout.md)).
+- Trợ lý hỏi dữ liệu theo ý định không còn hỏi lại câu đã tự thu hẹp như "Liệt kê tất cả cơ sở tôi phụ trách"; câu nêu
+  "toàn tỉnh", "cả nước", tên tỉnh hay xã khác, thời gian ("quý trước") hay xếp hạng ("lớn nhất") mà trợ lý hiểu thiếu
+  thì bị từ chối hay hỏi lại, không còn trả số của chính đơn vị người hỏi; lãnh đạo tỉnh hỏi một xã con được trả lời
+  thẳng ([ADR 0084](docs/adr/0084-data-assistant-intents.md), bổ sung 2026-12-02). `make assistant-eval-intents` đo
+  trợ lý theo vai trò (docs/assistant-eval.md).
+- Nâng `yaml` lên 2.8.4: tệp YAML lồng sâu bất thường khi nhập cấu hình org không còn làm treo trang (GHSA-48c2-rrv3-qjmp).
 
 ## [1.1.0] - 2026-11-30
 
@@ -591,7 +619,8 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - API quy trình trả 422 khi thân request có khóa ngoài `variables`, thay vì bỏ qua khóa đó và rẽ sang nhánh mặc định.
 - Flowable không còn tự deploy các quy trình minh họa của image `flowable-rest`.
 
-[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/clauki-org/mortise-dx/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/clauki-org/mortise-dx/releases/tag/v0.1.0
