@@ -9,8 +9,9 @@ import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shownRoles } from "./roleLabels";
 import { ChangeLog, UserTable } from "./UsersParts";
-import { createUser, fetchUsers, shownRoles, type UserRow } from "./users";
+import { createUser, fetchUsers, type UserRow } from "./users";
 
 const html = (node: ReactNode) =>
   renderToStaticMarkup(<MantineProvider>{node}</MantineProvider>).replace(/<style[^>]*>[^<]*<\/style>/g, "");

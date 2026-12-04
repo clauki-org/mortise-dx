@@ -13,7 +13,7 @@ name: Giao việc
 icon: checklist
 version: 0.1.0
 description: >-
-  Giao việc trong đơn vị và theo dõi theo hạn. Cán bộ nhận việc, lãnh đạo xác nhận khi xong.
+  Giao việc trong đơn vị và theo dõi theo hạn. Người trong đơn vị nhận việc, lãnh đạo xác nhận khi xong.
 database:
   schema: app_tasks
   migrations: schema/migrations

@@ -285,6 +285,16 @@
             ],
             "title": "Radius"
           },
+          "role_labels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RoleLabels"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "secondary_color": {
             "anyOf": [
               {
@@ -910,11 +920,28 @@
             "description": "Mật khẩu chung của tài khoản demo (DEMO_USER_PASSWORD)",
             "title": "Password",
             "type": "string"
+          },
+          "role_labels": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Tên gọi từng vai trò theo thương hiệu của org (role_labels của branding.json, ADR 0117)",
+            "propertyNames": {
+              "enum": [
+                "tenant_admin",
+                "manager",
+                "rollup_reader",
+                "user"
+              ]
+            },
+            "title": "Role Labels",
+            "type": "object"
           }
         },
         "required": [
           "password",
-          "accounts"
+          "accounts",
+          "role_labels"
         ],
         "title": "DemoAccounts",
         "type": "object"
@@ -1928,6 +1955,70 @@
           "items"
         ],
         "title": "RecordStatusList",
+        "type": "object"
+      },
+      "RoleLabels": {
+        "additionalProperties": false,
+        "description": "Tên gọi vai trò của lõi theo cách gọi của org (ADR 0117); khóa không ghi dùng tên trung tính.",
+        "properties": {
+          "manager": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manager"
+          },
+          "rollup_reader": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rollup Reader"
+          },
+          "tenant_admin": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tenant Admin"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User"
+          }
+        },
+        "title": "RoleLabels",
         "type": "object"
       },
       "RolesChange": {

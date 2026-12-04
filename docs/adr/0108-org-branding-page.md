@@ -11,6 +11,8 @@ SPDX-License-Identifier: Apache-2.0
   [ADR 0076](0076-branded-vietnamese-login-page.md) (trang đăng nhập mang thương hiệu)
 - Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 tài khoản demo của lõi chỉ còn ở
   `tinh-mau`)
+- Bổ sung bởi: [ADR 0117](0117-role-labels-per-org.md) (`/v1/branding` ghép `role_labels` của tệp vào bản ghi thiếu
+  trường này)
 
 ## Bối cảnh
 

@@ -20,6 +20,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { applyFavicon, BrandingContext, loadBranding } from "./branding";
 import { registerWorker } from "./pushClient";
+import { setRoleLabels } from "./roleLabels";
 import { createAppTheme, cssVariablesResolver } from "./theme";
 
 const root = document.getElementById("root");
@@ -31,6 +32,8 @@ if (!root) {
 const branding = await loadBranding();
 document.title = branding.name;
 applyFavicon(document, branding.logo);
+// Trước lần vẽ đầu: roleLabel được gọi cả trong hàm không có React, nên tên vai trò không đi qua BrandingContext.
+setRoleLabels(branding.roleLabels);
 
 createRoot(root).render(
   <StrictMode>

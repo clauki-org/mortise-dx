@@ -6,7 +6,7 @@
 # người giao và tên lấy từ token. Không có ô người nhận: cán bộ tự nhận bằng cách chuyển thẻ trên bảng.
 
 title: Thêm việc
-description: Việc mới hiện ở cột "Cần làm" của mục Giao việc; cán bộ chuyển thẻ sang "Đang làm" là nhận việc.
+description: Việc mới hiện ở cột "Cần làm" của mục Giao việc; người trong đơn vị chuyển thẻ sang "Đang làm" là nhận việc.
 role: manager
 fields:
   - { name: title, label: Việc cần làm, type: string, required: true, max_length: 200 }

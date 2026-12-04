@@ -8,6 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-12-03
 - Bổ sung: [ADR 0076](0076-branded-vietnamese-login-page.md), [ADR 0109](0109-first-run-setup.md)
+- Sửa đổi bởi: [ADR 0117](0117-role-labels-per-org.md) (từ 2026-12-04 bản cài có `MORTISE_ORG_TENANT` chỉ liệt kê
+  tài khoản của org đó và đơn vị con; tên vai trò theo `role_labels` của thương hiệu)
 
 ## Bối cảnh
 

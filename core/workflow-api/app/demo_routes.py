@@ -8,6 +8,10 @@
 # người duy nhất mở được trang là người ngồi ở máy đó. Bấm một tài khoản vẫn đăng nhập qua Keycloak như
 # thường, người duyệt vẫn nhập OTP. Tài khoản demo là tài khoản `make seed` tạo (email <tên>@demo.invalid);
 # tài khoản tạo trên trang "Người dùng" không bao giờ vào danh sách. PIN và mật khẩu không vào log.
+# Bản cài có org (MORTISE_ORG_TENANT) chỉ liệt kê tài khoản của org đó và các đơn vị con: tài khoản
+# demo của lõi (Tỉnh Thanh Lam) có ở mọi bản cài vì smoke, e2e cần, nhưng hiện trên trang đăng nhập
+# của công ty thì người xem tưởng hai org dùng chung một bản cài. Tên vai trò theo thương hiệu của org
+# (role_labels.py, ADR 0117).
 
 import math
 from typing import Annotated, Literal
@@ -15,7 +19,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Body, Response
 from pydantic import BaseModel, Field
 
-from . import db, demo_otp, login_admin, user_keycloak
+from . import db, demo_otp, login_admin, role_labels, user_keycloak
 from .config import settings
 from .demo_pin import PinGate
 from .login_policy import policy_of
@@ -29,9 +33,16 @@ gate = PinGate(settings.demo_pin if settings.demo_password else "")
 Role = Literal["tenant_admin", "manager", "rollup_reader", "user"]
 # Vai trò hiện trên danh sách, cao nhất trước: một tài khoản chỉ hiện vai trò cao nhất của nó.
 RANK: tuple[Role, ...] = ("tenant_admin", "manager", "rollup_reader", "user")
+# Cột cuối: tài khoản thuộc org chạy bản cài, gốc hay đơn vị con ở mọi cấp. UNION (không ALL) như
+# login_store.py để parent_id lỡ thành vòng thì truy vấn vẫn dừng.
 ACCOUNTS = """
+WITH RECURSIVE org AS (
+    SELECT id FROM core.tenants WHERE id = :org AND parent_id IS NULL
+    UNION
+    SELECT t.id FROM core.tenants t JOIN org ON t.parent_id = org.id
+)
 SELECT u.username, u.tenant_id, coalesce(t.name, u.tenant_id), t.parent_id IS NULL, u.roles, u.otp_required,
-    coalesce(t.parent_id, u.tenant_id) = :org
+    u.tenant_id IN (SELECT id FROM org)
 FROM core.users u LEFT JOIN core.tenants t ON t.id = u.tenant_id
 WHERE u.enabled AND u.sub = ANY(CAST(:subs AS text[]))
 """
@@ -65,6 +76,9 @@ class DemoOtp(BaseModel):
 class DemoAccounts(BaseModel):
     password: str = Field(description="Mật khẩu chung của tài khoản demo (DEMO_USER_PASSWORD)")
     accounts: list[DemoAccount]
+    role_labels: dict[Role, str] = Field(
+        description="Tên gọi từng vai trò theo thương hiệu của org (role_labels của branding.json, ADR 0117)"
+    )
 
 
 def _open() -> bool:
@@ -87,7 +101,7 @@ def demo_accounts(body: Annotated[DemoPin, Body()], response: Response) -> dict:
     này và không đặt mã thì trả luôn, không cần mã."""
     response.headers["Cache-Control"] = "no-store"
     if _open():
-        return {"password": settings.demo_password, "accounts": _accounts()}
+        return _listing()
     if gate.enabled and body.pin is None:
         raise Denied(403, "Cần mã PIN 4 số để mở danh sách tài khoản demo.")
     outcome, left, wait = gate.check(body.pin or "")
@@ -99,15 +113,27 @@ def demo_accounts(body: Annotated[DemoPin, Body()], response: Response) -> dict:
         raise Denied(
             429, f"Nhập sai mã nhiều lần nên danh sách tạm khóa; thử lại sau {math.ceil(wait / 60)} phút."
         )
-    return {"password": settings.demo_password, "accounts": _accounts()}
+    return _listing()
+
+
+def _listing() -> dict:
+    return {
+        "password": settings.demo_password,
+        "accounts": _accounts(),
+        "role_labels": role_labels.resolved(),
+    }
 
 
 def _accounts() -> list[dict]:
     subs = sorted(user_keycloak.demo_subs())
     rows = db._read(lambda c: c.run(ACCOUNTS, subs=subs, org=settings.org_tenant), "tài khoản demo")
+    # Bản cài chưa khai org (MORTISE_ORG_TENANT trống) thì không biết org nào là của mình: liệt kê mọi
+    # tài khoản demo.
+    if settings.org_tenant:
+        rows = [row for row in rows if row[6]]
     everyone = _otp_for_all({row[1] for row in rows})
     ordered = []
-    for username, tenant, unit, root, roles, otp_required, in_org in rows:
+    for username, tenant, unit, root, roles, otp_required, _in_org in rows:
         role = next((r for r in RANK if r in roles), "user")
         account = {
             "username": username,
@@ -117,8 +143,8 @@ def _accounts() -> list[dict]:
             # manager luôn gộp otp_required của client (ADR 0011), cột otp_required chỉ ghi vai trò gán riêng.
             "otp": "manager" in roles or otp_required or tenant in everyone,
         }
-        # Đơn vị của org chạy bản cài trước, đơn vị gốc trước đơn vị con; trong đơn vị, vai trò cao trước.
-        ordered.append(((not in_org, not root, unit, RANK.index(role), username), account))
+        # Đơn vị gốc trước đơn vị con; trong đơn vị, vai trò cao trước.
+        ordered.append(((not root, unit, RANK.index(role), username), account))
     return [account for _, account in sorted(ordered, key=lambda pair: pair[0])]
 
 

@@ -469,7 +469,7 @@ Màu, logo, khẩu hiệu trên trang đăng nhập đổi ngay; tên org trên 
 | `503` | Không kết nối được CSDL; bản cài chưa đặt `MORTISE_ORG_TENANT` |
 
 Hai đường không cần token, chỉ `GET`, cho trang chào và trang đăng nhập: `/v1/branding` trả thương hiệu đã chỉnh (404
-khi chưa có, giao diện khi đó đọc `/branding.json`), `/v1/branding/login.css` trả biến màu cho theme Keycloak (trống
+khi chưa có, giao diện khi đó đọc `/branding.json`; bản ghi thiếu `role_labels` thì nhận `role_labels` của tệp), `/v1/branding/login.css` trả biến màu cho theme Keycloak (trống
 khi chưa có). Logo tải lên mở ở `/brand/org-logo-<id>.png` không cần token, chỉ khi đang là logo của bản cài.
 
 ### Thiết kế quy trình: `/v1/workflow/process-designs`
@@ -604,9 +604,10 @@ Chỉ bản cài đặt `MORTISE_DEMO_PIN` (4 chữ số) trong `.env` mở danh
 công khai là localhost hay `*.localhost`, `MORTISE_BIND` là địa chỉ loopback) thì mở không cần mã. Không cần token,
 khung "Tài khoản demo" của trang đăng nhập gọi nó ([ADR 0113](adr/0113-demo-account-list-behind-pin.md)). `GET` trả
 `enabled` (bật hay tắt, trả cả khi tắt) và `pin` (có phải nhập mã không). `POST` với mã đúng (bản cài cục bộ: thân
-`{}`) trả `password` (mật khẩu chung của tài khoản demo) và `accounts`: tên đăng
-nhập, đơn vị (`unit`), đơn vị gốc hay không (`root`), vai trò cao nhất (`role`), có phải nhập OTP (`otp`). Phản hồi
-không được lưu đệm. Cổng giới hạn lần nhập mã (`POST`) 20 lần mỗi phút theo địa chỉ.
+`{}`) trả `password` (mật khẩu chung của tài khoản demo), `accounts`: tên đăng
+nhập, đơn vị (`unit`), đơn vị gốc hay không (`root`), vai trò cao nhất (`role`), có phải nhập OTP (`otp`), và
+`role_labels`: tên gọi bốn vai trò theo thương hiệu của org ([ADR 0117](adr/0117-role-labels-per-org.md)). Bản cài có
+`MORTISE_ORG_TENANT` chỉ liệt kê tài khoản của org đó và các đơn vị con. Phản hồi không được lưu đệm. Cổng giới hạn lần nhập mã (`POST`) 20 lần mỗi phút theo địa chỉ.
 
 ```bash
 curl -sS http://localhost:9080/v1/demo-accounts

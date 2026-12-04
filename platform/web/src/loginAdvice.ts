@@ -8,6 +8,7 @@
 // trị org đọc; máy chủ không dựa vào nó để cho hay chặn.
 
 import type { LoginUnit, Me, Policy } from "./loginPolicy";
+import { roleLabel, roleNoun } from "./roleLabels";
 
 export type AdviceFacts = {
   approvers: number | null;
@@ -39,8 +40,8 @@ function otpRules(facts: AdviceFacts): Rule[] {
     rules.push({
       id: "approvers",
       reason:
-        `Đơn vị có ${facts.approvers} người duyệt hồ sơ. Người duyệt luôn nhập OTP, nhưng cán bộ lập và xem cùng hồ ` +
-        "sơ chỉ có mật khẩu: lộ mật khẩu của họ là lộ hồ sơ đang chờ duyệt.",
+        `Đơn vị có ${facts.approvers} người duyệt hồ sơ. Người duyệt luôn nhập OTP, nhưng ${roleNoun("user")} lập và ` +
+        "xem cùng hồ sơ chỉ có mật khẩu: lộ mật khẩu của họ là lộ hồ sơ đang chờ duyệt.",
       tradeoff: OTP_TRADEOFF,
       suggests: { otp: "all" },
     });
@@ -81,7 +82,7 @@ function otpRules(facts: AdviceFacts): Rule[] {
       reason:
         "Không thấy người duyệt, ứng dụng giữ dữ liệu cần bảo vệ hay đơn vị con: OTP cho người duyệt (và người được gán OTP " +
         "riêng) là đủ.",
-      tradeoff: "Cán bộ chỉ cần mật khẩu; ai biết mật khẩu của một cán bộ thì vào được tài khoản đó.",
+      tradeoff: `${roleLabel("user")} chỉ cần mật khẩu; ai biết mật khẩu của một ${roleNoun("user")} thì vào được tài khoản đó.`,
       suggests: { otp: "approvers" },
     },
   ];

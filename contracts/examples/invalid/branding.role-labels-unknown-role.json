@@ -1,0 +1,6 @@
+{
+  "name": "Cổng số Tỉnh Thanh Lam",
+  "short_name": "Tỉnh Thanh Lam",
+  "color": "blue",
+  "role_labels": { "user": "Cán bộ", "chairman": "Chủ tịch" }
+}

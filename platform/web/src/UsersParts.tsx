@@ -8,18 +8,11 @@
 import { Alert, Button, Checkbox, CopyButton, Group, Modal, Stack, Table, Text, TextInput } from "@mantine/core";
 import { type FormEvent, useState } from "react";
 import { formatDateTime } from "./format";
+import { roleLabel, roleNoun, shownRoles } from "./roleLabels";
 import { ErrorNotice } from "./States";
 import { StatusBadge } from "./StatusBadge";
 import { TableScroll } from "./TableScroll";
-import {
-  ACTION_LABELS,
-  type NewUser,
-  roleLabel,
-  shownRoles,
-  type TemporaryPassword,
-  type UserChange,
-  type UserRow,
-} from "./users";
+import { ACTION_LABELS, type NewUser, type TemporaryPassword, type UserChange, type UserRow } from "./users";
 
 type Busy = { pending: boolean; error: unknown };
 
@@ -109,13 +102,13 @@ type RoleBoxesProps = {
   disabled: boolean;
 };
 
-/** Ô chọn vai trò trong danh sách máy chủ cho gán; "Cán bộ" luôn có nên không có ô. */
+/** Ô chọn vai trò trong danh sách máy chủ cho gán; vai trò user luôn có nên không có ô. */
 function RoleBoxes({ assignable, roles, otp, onChange, disabled }: RoleBoxesProps) {
   return (
     <Stack gap="xs">
       <Checkbox.Group
         label="Vai trò"
-        description="Mọi tài khoản đều là Cán bộ. Người duyệt luôn phải nhập OTP."
+        description={`Mọi tài khoản đều là ${roleNoun("user")}. ${roleLabel("manager")} luôn phải nhập OTP.`}
         value={roles}
         onChange={(value) => onChange(value, otp)}
       >

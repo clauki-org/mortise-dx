@@ -9,7 +9,7 @@
 import type { Child } from "./catalog";
 import type { Directory } from "./directory";
 import type { MenuItem } from "./menu";
-import { roleLabel } from "./users";
+import { roleLabel } from "./roleLabels";
 
 // Bảng của lõi và platform có gắn nhật ký (core.audit_attach); không có từ nghiệp vụ nào ở đây.
 const CORE_TABLES: Record<string, string> = {

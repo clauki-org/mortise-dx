@@ -6,6 +6,7 @@
   "secondary_color": ["#fffbe0", "#fff4b8", "#ffe985", "#ffdc4d", "#ffcf1f", "#f2b900", "#cf9a00", "#a67800", "#7d5a00", "#5f4400"],
   "radius": 4,
   "background": "tint",
+  "role_labels": { "user": "Nhân viên" },
   "welcome": {
     "tagline": "Vận hành điện mặt trời áp mái, từ lắp đặt đến bảo trì",
     "intro": "Hệ thống vận hành của Công ty Điện mặt trời Lục Nguyên: lắp đặt, bảo trì điểm điện mặt trời áp mái và quản lý kho vật tư. Khách hàng cần hỗ trợ liên hệ tổng đài bên dưới.",

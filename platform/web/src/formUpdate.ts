@@ -7,7 +7,7 @@
 
 import type { FormConfig, Values } from "./formConfig";
 import { type FieldName, type InsertFailure, insertError } from "./formInsert";
-import { roleLabel } from "./users";
+import { roleLabel } from "./roleLabels";
 import { toVnIso } from "./vnTime";
 
 /** Lời báo khi lệnh sửa không khớp dòng nào: người khác đã sửa trước, hoặc quyền theo dòng không còn cho sửa. */

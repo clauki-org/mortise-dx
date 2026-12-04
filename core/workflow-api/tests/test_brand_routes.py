@@ -11,7 +11,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import brand_routes, brand_store
+from app import brand_routes, brand_store, role_labels
 from app.auth import caller_from_token
 from app.brand_rules import LOGO_MAX_BYTES, LogoFile
 from app.main import app
@@ -64,6 +64,7 @@ def stack(monkeypatch, tmp_path) -> dict:
 def configure(monkeypatch, **changes) -> None:
     """Đổi cấu hình mà route đọc, chỉ trong một bài."""
     monkeypatch.setattr(brand_routes, "settings", dataclasses.replace(brand_routes.settings, **changes))
+    monkeypatch.setattr(role_labels, "settings", dataclasses.replace(role_labels.settings, **changes))
 
 
 client = TestClient(app)
@@ -197,3 +198,22 @@ def test_css_dang_nhap_trong_khi_chua_co_ban_ghi_hay_csdl_loi(stack, monkeypatch
     response = client.get("/v1/branding/login.css")
     assert response.status_code == 200 and "--mortise" not in response.text
     assert brand_routes.LOGIN_CSS_HEADER in response.text
+
+
+def test_duong_cong_khai_ghep_ten_vai_tro_cua_tep(stack, tmp_path):
+    # Bản ghi lưu trước khi có role_labels (ADR 0117) vẫn mang tên vai trò mẫu cài ghi trong tệp; khóa bản ghi
+    # có thì bản ghi thắng.
+    (tmp_path / "branding.json").write_text(
+        json.dumps({**BRANDING, "role_labels": {"user": "Cán bộ", "manager": "Lãnh đạo"}}), encoding="utf-8"
+    )
+    stack["record"] = {"branding": BRANDING, "updated_by": "x", "updated_at": ""}
+    assert client.get("/v1/branding").json() == {
+        **BRANDING,
+        "role_labels": {"user": "Cán bộ", "manager": "Lãnh đạo"},
+    }
+    stack["record"]["branding"] = {**BRANDING, "role_labels": {"user": "Nhân viên"}}
+    assert client.get("/v1/branding").json()["role_labels"] == {"user": "Nhân viên", "manager": "Lãnh đạo"}
+    # Cả tệp lẫn bản ghi không ghi tên vai trò thì trả nguyên bản ghi, không thêm khóa rỗng.
+    (tmp_path / "branding.json").write_text(json.dumps(BRANDING), encoding="utf-8")
+    stack["record"]["branding"] = BRANDING
+    assert client.get("/v1/branding").json() == BRANDING

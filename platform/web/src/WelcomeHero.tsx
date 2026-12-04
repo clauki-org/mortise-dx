@@ -6,6 +6,7 @@
 
 import { IconArrowRight } from "@tabler/icons-react";
 import { useBranding } from "./branding";
+import { roleLabel } from "./roleLabels";
 
 export function WelcomeHero({ hasContacts, onSignIn }: { hasContacts: boolean; onSignIn: () => void }) {
   const { name, shortName, welcome } = useBranding();
@@ -15,7 +16,7 @@ export function WelcomeHero({ hasContacts, onSignIn }: { hasContacts: boolean; o
         <div className="wa-hero-text">
           <p className="wa-eyebrow">{name}</p>
           <h1 id="welcome-title">{welcome?.tagline ?? `Chào mừng đến với ${shortName}`}</h1>
-          <p className="wa-intro">{welcome?.intro ?? "Cán bộ đăng nhập bằng tài khoản do đơn vị cấp."}</p>
+          <p className="wa-intro">{welcome?.intro ?? `${roleLabel("user")} đăng nhập bằng tài khoản do đơn vị cấp.`}</p>
           <div className="wa-actions">
             {/* Nút duy nhất mang chữ "Đăng nhập" trên trang: e2e (support.ts) tìm theo vai trò và tên, Playwright so
                 tên theo chuỗi con nên nút thứ hai cùng chữ làm hỏng các bài đăng nhập. */}

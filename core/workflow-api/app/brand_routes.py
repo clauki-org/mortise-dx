@@ -16,7 +16,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, Depends
 from fastapi.responses import JSONResponse, Response
 
-from . import brand_store
+from . import brand_store, role_labels
 from .auth import caller_from_token
 from .brand_css import css_for
 from .brand_rules import LOGO_MAX_BYTES, check_contrast, check_logo_file, check_org_admin, uploaded_logo
@@ -96,7 +96,12 @@ def public_branding() -> JSONResponse:
         return JSONResponse(
             {"error": "Org chưa chỉnh thương hiệu; dùng /branding.json."}, 404, headers=NO_CACHE
         )
-    return JSONResponse(found["branding"], headers=NO_CACHE)
+    # Bản ghi lưu trước khi có role_labels (ADR 0117) không mang trường này; trả nguyên bản ghi thì
+    # giao diện của bản cài chính quyền mất tên "Cán bộ" mà mẫu cài ghi trong tệp. Nên ghép tên vai trò
+    # của tệp, bản ghi thắng từng khóa.
+    labels = role_labels.over_file(found["branding"])
+    body = {**found["branding"], "role_labels": labels} if labels else found["branding"]
+    return JSONResponse(body, headers=NO_CACHE)
 
 
 @router.get(

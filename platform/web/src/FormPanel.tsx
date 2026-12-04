@@ -30,10 +30,10 @@ import { insertError, insertMutation } from "./formInsert";
 import { findItem, itemPath, roleList, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
+import { roleLabel } from "./roleLabels";
 import { ConfigProblems, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
-import { roleLabel } from "./users";
 import { idempotencyKey, startProcess } from "./workflow";
 
 const freshKey = (): KeyState => ({ key: idempotencyKey() });

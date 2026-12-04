@@ -6,6 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyFavicon, DEFAULT_BRANDING, loadBranding, parseBranding } from "./branding";
+import { ROLE_LABEL_DEFAULTS } from "./roleLabels";
 
 const valid = {
   name: "Cổng số Tỉnh Thanh Lam",
@@ -25,6 +26,7 @@ describe("parseBranding", () => {
       assistantName: "ClauKi",
       logo: "/brand/logo.svg",
       theme: { color: "indigo", radius: 6, font: "be-vietnam-pro", background: "gray" },
+      roleLabels: ROLE_LABEL_DEFAULTS,
     });
     expect(
       parseBranding({ ...valid, secondary_color: "grape", radius: 4, font: "system", background: "white" })?.theme,

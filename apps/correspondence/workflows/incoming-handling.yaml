@@ -24,7 +24,7 @@ steps:
           type: string
           title: Giao cho
           oneOf:
-            - { const: user, title: Cán bộ }
+            - { const: user, title: Người thực hiện }
             - { const: manager, title: Lãnh đạo }
         dueOn:
           type: string

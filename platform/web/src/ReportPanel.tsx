@@ -22,8 +22,8 @@ import {
   type SourceResult,
   sourceQuery,
 } from "./report";
+import { roleLabel } from "./roleLabels";
 import { ErrorNotice, Loading } from "./States";
-import { roleLabel } from "./users";
 
 // Vai trò user chỉ đọc đúng đơn vị trong token (core/hasura/tables.yaml), kể cả với người của tỉnh có đơn vị con.
 const TENANT = "query { tenants: core_tenants { id name } }";

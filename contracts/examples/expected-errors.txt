@@ -139,6 +139,7 @@ branding.low-contrast-color.json	$.color	'teal' is not one of ['blue', 'indigo',
 branding.missing-short-name.json	$	'short_name' is a required property
 branding.nine-shades.json	$.color	['#fff8f0', '#ffecd6', '#ffd6ad', '#ffbd80', '#ffa154', '#f78731', '#e8701c', '#cc5a0e', '#ad4708'] is too short
 branding.radius-not-allowed.json	$.radius	5 is not one of [6, 4, 8]
+branding.role-labels-unknown-role.json	$.role_labels	Additional properties are not allowed ('chairman' was unexpected)
 branding.shade-not-hex.json	$.secondary_color[9]	'orange' does not match '^#[0-9a-fA-F]{6}$'
 branding.unknown-font.json	$.font	'Comic Sans MS' is not one of ['be-vietnam-pro', 'system']
 branding.welcome-contact-without-value.json	$.welcome.contacts[0]	'value' is a required property

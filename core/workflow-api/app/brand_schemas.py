@@ -62,6 +62,15 @@ class Welcome(_Strict):
     links: Annotated[list[Link], Field(max_length=6)] | None = None
 
 
+class RoleLabels(_Strict):
+    """Tên gọi vai trò của lõi theo cách gọi của org (ADR 0117); khóa không ghi dùng tên trung tính."""
+
+    user: _text(40) | None = None
+    manager: _text(40) | None = None
+    tenant_admin: _text(40) | None = None
+    rollup_reader: _text(40) | None = None
+
+
 class Branding(_Strict):
     """Nội dung branding.json (contracts/branding.schema.json)."""
 
@@ -78,6 +87,7 @@ class Branding(_Strict):
     font: Literal["be-vietnam-pro", "system"] | None = None
     background: Literal["gray", "white", "tint"] | None = None
     welcome: Welcome | None = None
+    role_labels: RoleLabels | None = None
 
     def as_json(self) -> dict:
         """Dạng ghi vào CSDL và trả cho giao diện: đúng các khóa người gửi đã ghi."""

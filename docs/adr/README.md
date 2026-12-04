@@ -139,6 +139,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0114](0114-map-3d-blocks-from-package-points.md) | Chế độ 3D của bản đồ: khối dựng từ điểm của gói, không từ khối nhà của nền | Chấp nhận |
 | [0115](0115-package-drafts-write-data-model.md) | Bản nháp gói của trợ lý là một model.yaml cài được | Chấp nhận |
 | [0116](0116-demo-one-province-two-communes.md) | Bản demo chính quyền chỉ còn một tỉnh và hai xã | Chấp nhận |
+| [0117](0117-role-labels-per-org.md) | Tên gọi vai trò theo org, và danh sách tài khoản demo chỉ có tài khoản của org | Chấp nhận |
 
 ## Quyết định còn mở
 
