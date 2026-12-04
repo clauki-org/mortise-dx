@@ -175,7 +175,7 @@ location=$(curl -s -o /dev/null -w '%{redirect_url}' "$base/auth/realms/mortise/
 ?client_id=mortise-web&response_type=code&scope=openid&redirect_uri=$base/callback")
 check "Client giao diện bắt buộc PKCE" "$(grep -o 'error=invalid_request' <<<"$location")" error=invalid_request
 
-for pair in "user.a xa-a" "user.b xa-b" "user.c xa-c"; do
+for pair in "user.a xa-a" "user.b xa-b"; do
   read -r user tenant <<<"$pair"
   tenants=$(curl -fsS -X POST "$base/v1/graphql" -H "Authorization: Bearer $(token "$user")" \
     -H 'Content-Type: application/json' -d "$query" | jq -c '[.data.core_tenants[].id]')
@@ -424,20 +424,21 @@ check "Người duyệt có mã OTP lấy được token ghi đã nhập OTP" "$
 user_a=$(token user.a)
 check "Người dùng thường của tenant không có chính sách OTP vẫn đăng nhập bằng mật khẩu" \
   "$(claims "$user_a" | jq -c .amr)" '["pwd"]'
-# Chính sách đăng nhập theo tenant (ADR 0040): `make seed` đặt tinh-khac bắt buộc OTP, user.k không có vai trò nào thêm.
-# Đổi tạm về mặc định thì user.k chỉ cần mật khẩu; đặt lại otp ngay, cả khi bài dừng giữa chừng (trap). Lấy token có
-# OTP sau khi đặt lại nên cũng kiểm việc đặt lại. Chỉ thử sai một lần, như ở trên.
+# Chính sách đăng nhập theo tenant (ADR 0040): không tenant demo nào bắt mọi tài khoản nhập OTP, nên bài đặt tạm chính
+# sách đó cho xa-b rồi trả về mặc định ngay, cả khi bài dừng giữa chừng (trap). user.b không có vai trò nào thêm, chỉ
+# có khóa OTP demo do `make seed` gắn (ADR 0116), nên đổi chính sách là đổi cách user.b đăng nhập. Lấy token chỉ có mật
+# khẩu sau khi trả lại nên cũng kiểm việc trả lại. Chỉ thử sai một lần, như ở trên.
+trap 'rm -f "$claims_file"; scripts/tenant-login.sh xa-b default >/dev/null' EXIT
+scripts/tenant-login.sh xa-b otp >/dev/null
 error=$(curl -s "$base/auth/realms/mortise/protocol/openid-connect/token" -d grant_type=password \
-  -d client_id=mortise-test -d username=user.k -d "password=$DEMO_USER_PASSWORD" | jq -r .error)
+  -d client_id=mortise-test -d username=user.b -d "password=$DEMO_USER_PASSWORD" | jq -r .error)
 check "Tenant bắt buộc OTP: người dùng thường thiếu mã OTP không lấy được token" "$error" invalid_grant
-trap 'rm -f "$claims_file"; scripts/tenant-login.sh tinh-khac otp >/dev/null' EXIT
-scripts/tenant-login.sh tinh-khac default >/dev/null
-check "Tenant về chính sách mặc định: người dùng thường đăng nhập bằng mật khẩu" \
-  "$(claims "$(token user.k)" | jq -c .amr)" '["pwd"]'
-scripts/tenant-login.sh tinh-khac otp >/dev/null
-trap 'rm -f "$claims_file"' EXIT
 check "Tenant bắt buộc OTP: người dùng thường có mã OTP lấy được token ghi đã nhập OTP" \
-  "$(claims "$(token user.k "$(otp user.k)")" | jq -c '.amr | sort')" '["otp","pwd"]'
+  "$(claims "$(token user.b "$(otp user.b)")" | jq -c '.amr | sort')" '["otp","pwd"]'
+scripts/tenant-login.sh xa-b default >/dev/null
+trap 'rm -f "$claims_file"' EXIT
+check "Tenant về chính sách mặc định: người dùng thường đăng nhập bằng mật khẩu" \
+  "$(claims "$(token user.b)" | jq -c .amr)" '["pwd"]'
 claims "$manager_a" > "$claims_file"
 if scripts/contracts.sh token "$claims_file"; then status=ok; else status=lệch; fi
 check "Token khớp contracts/token-claims.schema.json" "$status" ok
@@ -486,7 +487,7 @@ passkey_of() {
   kc get "groups/$group/role-mappings/clients/$web_client" -r mortise 2>/dev/null |
     jq -r 'any(.[]; .name == "passkey_allowed")'
 }
-check "Chỉ tenant demo xa-c bật Passkey, xa-a không" "$(passkey_of xa-c) $(passkey_of xa-a)" "true false"
+check "Chỉ tenant demo xa-b bật Passkey, xa-a không" "$(passkey_of xa-b) $(passkey_of xa-a)" "true false"
 
 # Trang "Đăng nhập" (ADR 0079): chỉ quản trị org đổi được cách đăng nhập, chỉ cho đơn vị trong org của mình. Lệnh bị từ
 # chối gửi đúng chính sách mà seed đã đặt cho đơn vị, nên lỡ kiểm quyền hỏng thì cũng không đổi gì.
@@ -497,12 +498,14 @@ login_post() {
 admin_tinh_login=$(token admin.tinh)
 check "Quản trị org đọc được cách đăng nhập của các đơn vị trong org" \
   "$(curl -fsS -H "Authorization: Bearer $admin_tinh_login" "$base/v1/workflow/login-policies" |
-    jq -c '[.units[].tenant] | sort')" '["tinh-mau","xa-a","xa-b","xa-c"]'
+    jq -c '[.units[].tenant] | sort')" '["tinh-mau","xa-a","xa-b"]'
 check "Người không phải quản trị org nhận 403 khi đổi cách đăng nhập" \
   "$(login_post "$user_a" xa-a '{"otp":"approvers","passkey":false}') \
 $(login_post "$(token admin.a)" xa-a '{"otp":"approvers","passkey":false}')" "403 403"
-check "Quản trị Tỉnh Thanh Lam đổi cách đăng nhập của tinh-khac (org khác) nhận 403" \
-  "$(login_post "$admin_tinh_login" tinh-khac '{"otp":"all","passkey":false}')" 403
+# Bản cài demo chỉ có một org, nên đơn vị ngoài org ở đây là mã không có: workflow-api trả cùng một lời 403 cho đơn vị
+# của org khác và đơn vị không có (test_login_policy.py kiểm cả hai).
+check "Quản trị Tỉnh Thanh Lam đổi cách đăng nhập của đơn vị ngoài org nhận 403" \
+  "$(login_post "$admin_tinh_login" khong-co '{"otp":"all","passkey":false}')" 403
 
 # Flowable chỉ chứa quy trình deploy theo tenant. Hỏi thẳng Flowable ở cổng chỉ mở trong máy
 # chủ, vì workflow-api không cho thấy quy trình ngoài tenant của người gọi.
@@ -1147,35 +1150,30 @@ for pair in "$before_case dòng gốc" "$large_case dòng ngưỡng"; do
   check "Bảng phân cấp: manager.a có OTP hoàn thành được hồ sơ theo $row" "$status" 204
 done
 # Bước của tenant cha (ADR 0029): hồ sơ vượt dòng `parent` của quy trình mẫu (trên 100000) có nhóm ứng viên
-# tinh-mau/manager. manager.tinh thấy và hoàn thành bước đó; người của chính xã Thanh Đông, xã cùng tỉnh và tỉnh khác
-# không thấy và nhận 404; hồ sơ của xã Thanh Đông vẫn 404 với tỉnh. Đổi tạm cha của xã Thanh Đông sang tinh-khac: nhóm
-# của task vẫn mang tên tinh-mau, nên manager.tinh mất task chỉ vì workflow-api đọc tenant cha lúc này; đặt lại ngay, cả
-# khi bài dừng giữa chừng (trap).
+# tinh-mau/manager. manager.tinh thấy và hoàn thành bước đó; người của chính xã Thanh Đông và xã cùng tỉnh không thấy
+# và nhận 404; hồ sơ của xã Thanh Đông vẫn 404 với tỉnh. Đổi tạm cha của xã Thanh Đông sang xã Thanh Tây (bản cài
+# demo chỉ có một tỉnh): nhóm của task vẫn mang tên tinh-mau, nên manager.tinh mất task chỉ vì workflow-api đọc tenant
+# cha lúc này, và cha mới cũng không thấy; đặt lại ngay, cả khi bài dừng giữa chừng (trap).
 manager_tinh=$(token manager.tinh "$(otp manager.tinh)")
-manager_k=$(token manager.k "$(otp manager.k)")
 parent_case=$(case_id "$user_a" 200000)
 parent_task=$(task_in "$manager_tinh" "$parent_case")
 check "Bước của tenant cha: manager.tinh thấy bước của xã Thanh Đông, task ghi tenant xa-a" \
   "$(api GET "$manager_tinh" /tasks | cut -f2 | jq -r --arg t "$parent_task" '.[] | select(.id == $t) | .tenant')" xa-a
 seen=""
-for viewer in "$manager_a" "$manager_b" "$manager_k" "$(token leader.tinh)"; do seen+="$(seen_by "$viewer" "$parent_case") "; done
-check "Bước của tenant cha: manager.a, manager.b, manager.k, leader.tinh không thấy bước đó" "$seen" \
-  "không không không không "
-for pair in "manager.b $manager_b" "manager.k $manager_k"; do
-  read -r name stranger <<<"$pair"
-  IFS=$'\t' read -r status _ < <(api POST "$stranger" "/tasks/$parent_task/complete" '{}')
-  check "Bước của tenant cha: $name hoàn thành bằng mã task nhận 404" "$status" 404
-done
+for viewer in "$manager_a" "$manager_b" "$(token leader.tinh)"; do seen+="$(seen_by "$viewer" "$parent_case") "; done
+check "Bước của tenant cha: manager.a, manager.b, leader.tinh không thấy bước đó" "$seen" "không không không "
+IFS=$'\t' read -r status _ < <(api POST "$manager_b" "/tasks/$parent_task/complete" '{}')
+check "Bước của tenant cha: manager.b hoàn thành bằng mã task nhận 404" "$status" 404
 IFS=$'\t' read -r status _ < <(api GET "$manager_tinh" "/instances/$parent_case")
 check "Bước của tenant cha: tỉnh không đọc được trạng thái hồ sơ của xã Thanh Đông" "$status" 404
 restore_parent() { sql -c "UPDATE core.tenants SET parent_id = 'tinh-mau' WHERE id = 'xa-a'" >/dev/null; }
 trap 'rm -f "$claims_file"; restore_parent' EXIT
-sql -c "UPDATE core.tenants SET parent_id = 'tinh-khac' WHERE id = 'xa-a'" >/dev/null
+sql -c "UPDATE core.tenants SET parent_id = 'xa-b' WHERE id = 'xa-a'" >/dev/null
 IFS=$'\t' read -r status _ < <(api POST "$manager_tinh" "/tasks/$parent_task/complete" '{}')
-check "Bước của tenant cha: xã Thanh Đông đổi sang tỉnh khác thì manager.tinh không thấy bước đó nữa, hoàn thành nhận 404" \
+check "Bước của tenant cha: xã Thanh Đông đổi sang cha khác thì manager.tinh không thấy bước đó nữa, hoàn thành nhận 404" \
   "$(seen_by "$manager_tinh" "$parent_case") $status" "không 404"
-check "Bước của tenant cha: cha mới (manager.k) cũng không thấy, vì nhóm của task mang tên cha lúc lập hồ sơ" \
-  "$(seen_by "$manager_k" "$parent_case")" không
+check "Bước của tenant cha: cha mới (manager.b) cũng không thấy, vì nhóm của task mang tên cha lúc lập hồ sơ" \
+  "$(seen_by "$manager_b" "$parent_case")" không
 restore_parent
 trap 'rm -f "$claims_file"' EXIT
 IFS=$'\t' read -r status _ < <(api POST "$manager_tinh" "/tasks/$parent_task/complete" '{}')
@@ -1602,7 +1600,7 @@ check "Kho dữ liệu: user.a chỉ nhận số của xa-a, có thiết bị v�
   '[["xa-a"],true]'
 lake_leader=$(lake_get "$(token leader.tinh)" "aggregates/readings_daily?scope=children&$span")
 check "Kho dữ liệu: leader.tinh đọc số của đơn vị con, thiết bị vừa đo thuộc xa-a" \
-  "$(jq -c --arg d "$cold_device" '[([.rows[].tenant_id] | unique | . - ["xa-a", "xa-b", "xa-c"]),
+  "$(jq -c --arg d "$cold_device" '[([.rows[].tenant_id] | unique | . - ["xa-a", "xa-b"]),
     ([.rows[] | select(.entity_id == $d) | .tenant_id] | unique)]' <<<"$lake_leader")" '[[],["xa-a"]]'
 user_b_lake=$(token user.b)
 check "Kho dữ liệu: user.b không nhận dòng nào của đơn vị khác" \

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Quyền của lớp ghi đè cấu hình qua cổng (ADR 0060), gọi từ scripts/smoke.sh: quản trị tỉnh (tenant gốc) ghi và xóa
-# phần chỉnh, quản trị xã Thanh Đông (tenant con) thì không; cán bộ xã Thanh Đông đọc được phần chỉnh của tỉnh, tỉnh
+# phần chỉnh, quản trị xã Thanh Đông (tenant con) thì không; cán bộ xã Thanh Đông đọc được phần chỉnh của tỉnh, org
 # khác không đọc được; đích không có trong cấu hình gốc bị CSDL từ chối. Dùng mục mẫu của lõi
 # (core/ask-routed-example, `make seed` nạp) với giá trị hidden = false, nên phần chỉnh còn sót khi bài dừng giữa
 # chừng cũng không đổi gì trên menu; vẫn xóa khi thoát.
@@ -45,7 +45,7 @@ trap cleanup EXIT
 admin_tinh=$(token admin.tinh)
 admin_a=$(token admin.a)
 user_a=$(token user.a)
-manager_k=$(token manager.k "$(uv run --quiet --no-project python scripts/otp.py next manager.k)")
+user_b=$(token user.b)
 
 put='mutation($v: jsonb!, $t: String!) { insert_platform_config_overrides_one(object: {app: "core",
   item: "ask-routed-example", kind: "hidden", target: $t, value: $v},
@@ -66,8 +66,18 @@ seen='query { platform_config_overrides_by_tenant(where: {app: {_eq: "core"}, it
   kind: {_eq: "hidden"}}) { tenant_id } }'
 check "Cán bộ xã Thanh Đông đọc được phần chỉnh của tỉnh" \
   "$(gql "$user_a" "$seen" | jq -c '[.data.platform_config_overrides_by_tenant[].tenant_id]')" '["xa-a"]'
-check "Tỉnh khác không đọc được phần chỉnh của Tỉnh Thanh Lam" \
-  "$(gql "$manager_k" "$seen" | jq '.data.platform_config_overrides_by_tenant | length')" 0
+# Org khác: bản cài demo chỉ có một org (ADR 0116), nên tách tạm xã Thanh Tây thành tenant gốc riêng. View đọc tenant
+# gốc lúc truy vấn, nên cán bộ xã Thanh Tây lúc đó là người của org khác. Đặt lại ngay, cả khi bài dừng giữa chừng
+# (trap); về lại tỉnh thì đọc được, nên số 0 ở trên là do tách org, không phải do user.b không đọc được view.
+restore_parent() { sql -c "UPDATE core.tenants SET parent_id = 'tinh-mau' WHERE id = 'xa-b'" >/dev/null; }
+trap 'restore_parent; cleanup' EXIT
+sql -c "UPDATE core.tenants SET parent_id = NULL WHERE id = 'xa-b'" >/dev/null
+check "Org khác (xã Thanh Tây tách tạm thành tenant gốc) không đọc được phần chỉnh của Tỉnh Thanh Lam" \
+  "$(gql "$user_b" "$seen" | jq '.data.platform_config_overrides_by_tenant | length')" 0
+restore_parent
+trap cleanup EXIT
+check "Xã Thanh Tây về lại Tỉnh Thanh Lam thì đọc được phần chỉnh của tỉnh" \
+  "$(gql "$user_b" "$seen" | jq -c '[.data.platform_config_overrides_by_tenant[].tenant_id]')" '["xa-b"]'
 
 reset='mutation { delete_platform_config_overrides(where: {app: {_eq: "core"}, item: {_eq: "ask-routed-example"},
   kind: {_eq: "hidden"}}) { affected_rows } }'
