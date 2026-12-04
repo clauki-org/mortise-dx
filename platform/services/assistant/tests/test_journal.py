@@ -268,11 +268,10 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
     draft = PackageDraft(
         outcome="invalid",
         reason="còn lỗi",
-        files=[DraftFile(path="app.yaml", component=None, item=None, content="id: x\n")],
-        problems=[DraftProblem(path="app.yaml", message="lỗi")],
+        package=None,
+        files=[DraftFile(path="model.yaml", content="id: x\n")],
+        problems=[DraftProblem(path="model.yaml", message="lỗi")],
         to_write=[],
-        choices=[],
-        set_aside=[],
         concerns=[],
         reply=None,
         model=ModelInfo(name="m", provider="ollama", location="local", host=None),
@@ -283,7 +282,7 @@ def test_package_draft_is_written_to_its_own_table_without_file_contents(monkeyp
     assert "platform.assistant_package_drafts" in sql
     assert (params["outcome"], params["files"], params["problem_count"], params["attempts"]) == (
         "invalid",
-        ["app.yaml"],
+        ["model.yaml"],
         1,
         2,
     )

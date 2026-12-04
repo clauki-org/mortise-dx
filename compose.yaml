@@ -731,8 +731,9 @@ services:
       # gian ghi ở ASSISTANT_TIMEOUT_SECONDS.
       ASSISTANT_EMBED_TIMEOUT_SECONDS: "10"
       ASSISTANT_NUM_PREDICT: "400"
-      # Trần token sinh của bản nháp cấu hình gói (ADR 0071): app.yaml và sáu tệp cấu hình cần 2.351 token (đo
-      # 2026-11-28 với gemini-3.5-flash-lite, docs/assistant-eval/); trần dư để bản nháp nhiều mục hơn không bị cắt.
+      # Trần token sinh của bản nháp gói. Hai số đo ở đây và ở ASSISTANT_DRAFT_NUM_CTX là của bản nháp app.yaml và
+      # cấu hình thành phần (ADR 0071); bản nháp model.yaml (ADR 0115) có prompt và câu trả lời khác, chưa đo lại.
+      # app.yaml và sáu tệp cấu hình cần 2.351 token (đo 2026-11-28 với gemini-3.5-flash-lite, docs/assistant-eval/).
       ASSISTANT_DRAFT_NUM_PREDICT: "4000"
       # Cửa sổ ngữ cảnh của Ollama (num_ctx) cho bản nháp, phải chứa được lượt sửa cộng trần token sinh ở trên:
       # 14.836 token prompt lượt đầu với qwen3.5:4b, thêm 2.275 token bản nháp và lỗi của lượt sửa (đo với Gemini),
@@ -768,12 +769,12 @@ services:
       ASSISTANT_MEMORY_DAYS: ${ASSISTANT_MEMORY_DAYS:-7}
       ASSISTANT_MEMORY_TURNS: "4"
       ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS: "20"
-      # Bản mô tả, ví dụ và schema của thành phần để soạn và kiểm bản nháp cấu hình gói (ADR 0071); gắn chỉ đọc để
-      # dịch vụ đọc đúng hợp đồng của bản đang chạy, không giữ bản chép riêng trong image.
+      # contracts/model.schema.json để soạn và kiểm bản nháp gói (ADR 0115); gắn chỉ đọc để dịch vụ đọc đúng hợp đồng
+      # của bản đang chạy, không giữ bản chép riêng trong image.
       ASSISTANT_CONTRACTS_DIR: /srv/contracts
-      # Tài liệu nền tảng về cách các tệp của một gói nối với nhau, đưa nguyên văn vào prompt của bản nháp. Gắn cả
-      # thư mục docs/ như contracts/, không gắn riêng tệp: trình soạn thảo lưu tệp mới thay tệp cũ, tệp gắn riêng
-      # trong container vẫn là bản cũ.
+      # Tài liệu nền tảng về cách các tệp của một gói nối với nhau, đưa nguyên văn vào prompt của bản nháp cùng
+      # model.yaml mẫu docs/examples/meeting-rooms/model.yaml. Gắn cả thư mục docs/ như contracts/, không gắn riêng
+      # tệp: trình soạn thảo lưu tệp mới thay tệp cũ, tệp gắn riêng trong container vẫn là bản cũ.
       ASSISTANT_PACKAGE_GUIDE: /srv/docs/packages.md
     volumes:
       - ./core/ollama/models.txt:/srv/models.txt:ro
