@@ -246,6 +246,16 @@ def test_parts_outside_the_model_become_service_sentences_with_checked_quotes(us
     ]
 
 
+def test_parts_outside_the_model_of_the_first_turn_are_kept_when_the_repair_drops_them(use):
+    first = {**BROKEN, "to_write": [{"kind": "workflow", "quote": "trưởng phòng duyệt lượt mượn xe"}]}
+    use(first, reply())
+    result = post()
+    assert result["outcome"] == "drafted"
+    assert [(g["kind"], g["quotes"]) for g in result["to_write"]] == [
+        ("workflow", ["trưởng phòng duyệt lượt mượn xe"])
+    ]
+
+
 def test_repair_that_declines_keeps_the_first_draft(use):
     use(BROKEN, DECLINED)
     result = post()

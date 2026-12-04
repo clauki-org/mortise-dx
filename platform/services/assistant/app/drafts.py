@@ -113,8 +113,9 @@ def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progre
     # Nhận xét về nhu cầu lấy từ cả hai lượt: lượt sửa chỉ được nhắc lỗi của bước kiểm, hay bỏ mất nhận xét
     # đúng của lượt đầu.
     raised = first.reply["concerns"] + second.reply["concerns"]
+    gaps = first.reply["to_write"] + second.reply["to_write"]
     chosen = first if second.declined else second
-    return _answer(chosen, model, need, 2, draft_report.AFTER_REPAIR, raised)
+    return _answer(chosen, model, need, 2, draft_report.AFTER_REPAIR, raised, gaps)
 
 
 def _chat(model: Model, messages: list[dict], timeout: float) -> str | None:
@@ -148,9 +149,11 @@ def _answer(
     attempts: int,
     why: str = "",
     raised: list[dict] | None = None,
+    gaps: list[dict] | None = None,
 ) -> PackageDraft:
-    """Bản nháp trả cho người gọi; `why` nói vì sao lượt cuối còn lỗi mà không sửa tiếp, `raised` là nhận xét
-    về nhu cầu của mọi lượt (mặc định: của chính lượt đó)."""
+    """Bản nháp trả cho người gọi; `why` nói vì sao lượt cuối còn lỗi mà không sửa tiếp, `raised` và `gaps` là
+    nhận xét về nhu cầu và phần ngoài model.yaml của mọi lượt (mặc định: của chính lượt đó). Lượt sửa chỉ được
+    nhắc lỗi của bước kiểm, hay bỏ mất phần ngoài model.yaml mà lượt đầu đã nêu đúng."""
     concerns = draft_report.concerns(turn.reply["concerns"] if raised is None else raised, need)
     reply = draft_reply.clean(turn.reply.get("reply"))
     answer = {"model": model.info, "attempts": attempts, "concerns": concerns}
@@ -171,7 +174,7 @@ def _answer(
             )
         ],
         problems=[DraftProblem(path=draft_model.PATH, message=problem) for problem in checked.problems],
-        to_write=draft_report.gaps(turn.reply["to_write"], need),
+        to_write=draft_report.gaps(turn.reply["to_write"] if gaps is None else gaps, need),
         # Mô hình viết lời trước bước kiểm: khi bản nháp còn lỗi, lời đó có thể nói đã xong, nên chỉ giữ khi
         # qua.
         reply=reply if drafted else None,

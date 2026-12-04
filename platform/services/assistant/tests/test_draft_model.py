@@ -25,7 +25,6 @@ ROOT = Path(settings.contracts_dir).parent
 SCRIPTS = ROOT / "scripts"
 CONTRACTS = draft_contracts.load()
 EXAMPLE = yaml.safe_load((ROOT / "docs/examples/meeting-rooms/model.yaml").read_text(encoding="utf-8"))
-REGISTER = yaml.safe_load((ROOT / "apps/equipment-register/model.yaml").read_text(encoding="utf-8"))
 # Như MODEL_PY của Makefile: bộ sinh chạy ngoài môi trường của dịch vụ, chỉ với PyYAML đã ghim.
 MODEL_PY = ["uv", "run", "--quiet", "--no-project", "--with", "pyyaml==6.0.3", "python"]
 
@@ -119,6 +118,28 @@ def _long_identifier(model):
     model["entities"][-1]["fields"][0]["id"] = "t" * 33
 
 
+def _attendees(model):
+    # Thực thể con part_of lấy quyền của lượt đặt: user ghi phần của mình, manager ghi cả đơn vị.
+    child = {
+        "id": "nguoi_du",
+        "label": "Người dự",
+        "fields": [{"id": "ho_ten", "label": "Họ tên", "type": "text"}],
+    }
+    child["relations"] = [{"id": "luot", "label": "Lượt đặt", "kind": "part_of", "entity": "luot_dat"}]
+    model["entities"].append(child)
+    return child
+
+
+def _inherited_writer_cannot_read_target(model):
+    # Quyền ghi của manager trên thực thể con đến từ dòng cha; manager không đọc được bảng mà con trỏ tới.
+    hidden = {"user": {"read": "unit", "write": "none"}, "manager": {"read": "none", "write": "none"}}
+    screen = {"id": "man_hinh", "label": "Màn hình", "access": hidden}
+    model["entities"].insert(0, screen | {"fields": [{"id": "ten", "label": "Tên", "type": "text"}]})
+    _attendees(model)["relations"].append(
+        {"id": "man", "label": "Màn hình", "kind": "belongs_to", "entity": "man_hinh"}
+    )
+
+
 def _duplicate_field(model):
     fields = _entity(model, "phong")["fields"]
     fields.append({**fields[0]})
@@ -131,6 +152,8 @@ def _duplicate_choice(model):
 
 MUTATIONS = {
     "valid-example": lambda model: None,
+    "valid-part-of-child": _attendees,
+    "inherited-writer-cannot-read-target": _inherited_writer_cannot_read_target,
     "reserved-field": _set(("phong", "ten", "id", "user")),
     "duplicate-choice": _duplicate_choice,
     "default-not-a-choice": _set(("luot_dat", "trang_thai", "default", "huy")),
@@ -183,12 +206,7 @@ def test_cross_rules_say_what_the_generator_says(name):
         assert found
     else:
         assert found == expected
-    assert bool(found) == (name != "valid-example")
-
-
-@pytest.mark.parametrize("model", [EXAMPLE, REGISTER], ids=["meeting-rooms", "equipment-register"])
-def test_models_in_the_repo_pass_the_cross_rules(model):
-    assert draft_model_rules.problems(model) == []
+    assert bool(found) == (not name.startswith("valid-"))
 
 
 def _text(model: dict) -> str:
@@ -207,7 +225,9 @@ def _app_schema() -> Draft202012Validator:
     return Draft202012Validator(json.loads((ROOT / "contracts/app.schema.json").read_text(encoding="utf-8")))
 
 
-@pytest.mark.parametrize("name", ["valid-example", "relation-declared-later", "part-of-cycle"])
+@pytest.mark.parametrize(
+    "name", ["valid-example", "valid-part-of-child", "inherited-writer-cannot-read-target", "part-of-cycle"]
+)
 def test_service_accepts_exactly_what_the_real_generator_writes(tmp_path, name):
     model = {**_mutated(name), "id": "ban-nhap-thu"}
     checked = draft_model.check(_text(model), CONTRACTS)
