@@ -7,8 +7,8 @@
 # định, từ ngưỡng trở xuống thì duyệt xong là kết thúc; người lập không tự duyệt; biến gửi kèm khi lập hay khi duyệt
 # không đổi được nhánh. Bảng phân cấp (ADR 0028): quản trị tỉnh đổi dòng của xã Thanh Đông thì hồ sơ lập sau có bước
 # quyết định ở vai trò mới, hồ sơ đã lập giữ vai trò cũ, và bước quyết định cần OTP. Hồ sơ vượt dòng `province` (trên
-# 1000 m²) có bước quyết định ở người duyệt của tỉnh (ADR 0029): manager.tinh chỉ thấy bước đó, người của xã khác và
-# tỉnh khác nhận 404. Trường của bước (ADR 0031): người lập hay người trình không gửi sẵn được nội dung quyết định.
+# 1000 m²) có bước quyết định ở người duyệt của tỉnh (ADR 0029): manager.tinh chỉ thấy bước đó, người của xã khác
+# nhận 404. Trường của bước (ADR 0031): người lập hay người trình không gửi sẵn được nội dung quyết định.
 # Số hồ sơ (ADR 0035): lập hồ sơ thì số của xã Thanh Đông tăng, xã Thanh Tây không đổi; chỉ vai trò của một bước, kể cả
 # vai trò trong bảng phân cấp của xã, xem được số. Hồ sơ vào bước công khai có dòng hạn trong lõi, hồ sơ có quyết định
 # được niêm phong (ADR 0053).
@@ -103,10 +103,9 @@ otp_token() { token "$1" "$(uv run --quiet --no-project python scripts/otp.py ne
 user=$(token user.a)
 # Người duyệt phải gửi kèm mã OTP (ADR 0011); một token dùng cho cả bài để không tốn mã.
 manager=$(otp_token manager.a)
-# Người duyệt của tỉnh (tenant cha của xã Thanh Đông), của xã Thanh Tây cùng tỉnh, và của tỉnh khác (scripts/seed.sh).
+# Người duyệt của tỉnh (tenant cha của xã Thanh Đông) và của xã Thanh Tây cùng tỉnh (scripts/seed.sh).
 manager_tinh=$(otp_token manager.tinh)
 manager_b=$(otp_token manager.b)
-manager_k=$(otp_token manager.k)
 title="Rà soát kiểm thử $(date +%s)"
 admin_a=$(token admin.a)
 
@@ -254,9 +253,9 @@ SQL
     delegated=$(task_of "$province" "$manager_tinh")
     check "Bước của tỉnh: trình xong, manager.tinh thấy bước quyết định, task ghi tenant xa-a" \
       "$(pending "$province" step "$manager_tinh") $(pending "$province" tenant "$manager_tinh")" "decide xa-a"
-    check "Bước của tỉnh: manager.a, manager.b, manager.k không thấy bước quyết định đó" \
-      "[$(step_of "$province")$(step_of "$province" "$manager_b")$(step_of "$province" "$manager_k")]" "[]"
-    for pair in "manager.b $manager_b" "manager.k $manager_k" "manager.a $manager"; do
+    check "Bước của tỉnh: manager.a, manager.b không thấy bước quyết định đó" \
+      "[$(step_of "$province")$(step_of "$province" "$manager_b")]" "[]"
+    for pair in "manager.b $manager_b" "manager.a $manager"; do
       read -r name stranger <<<"$pair"
       out=$(api "$stranger" POST "/tasks/$delegated/complete" "{\"variables\": $decision}" | tail -1)
       # manager.a ở chính xã của hồ sơ: thấy task tồn tại nên nhận 403 của luật vai trò, như mọi task trong xã.

@@ -4,13 +4,13 @@
 #
 # Kiểm tin công khai và đăng ký nhận của quy trình rà soát qua cổng (ADR 0069): hồ sơ vượt ngưỡng được duyệt thì vào
 # bước công khai; người duyệt xã Thanh Đông đăng tin, xã khác không đăng tin hộ được; xã Thanh Tây cùng tỉnh và tỉnh
-# thấy tin, tỉnh khác không; xã Thanh Tây đăng ký nhận, xã Thanh Đông đăng ký cho một đơn vị thuộc xã (phải ghi tên đơn
-# vị), tỉnh khác bị từ chối; xã Thanh Tây không thấy đăng ký của đơn vị khác hay thứ tự; xã Thanh Đông và tỉnh thấy danh
-# sách xếp đơn vị thuộc xã Thanh Đông trước xã Thanh Tây; chỉ xã Thanh Đông ghi được tiêu chí phù hợp. Hết hạn thì đăng
-# ký bị CSDL từ chối, bước trình chọn đăng ký đứng đầu, bước quyết định ghi nhận và hồ sơ được niêm phong. Chỉ chạy khi
-# gói cài với thời hạn công khai ngắn, ví dụ make app-install APP=facilities-commune SETTINGS=publication_period=PT20S;
-# thời hạn khác thì SKIP. smoke.sh của gói gọi tệp này; cần lõi đang chạy, đã `make seed`, `make seed-demo` và đã cài
-# gói.
+# thấy tin, org khác không thấy và đăng ký bị từ chối (xã Thanh Tây tách tạm thành tenant gốc, vì bản cài demo chỉ có
+# một org); xã Thanh Tây đăng ký nhận, xã Thanh Đông đăng ký cho một đơn vị thuộc xã (phải ghi tên đơn vị); xã Thanh Tây
+# không thấy đăng ký của đơn vị khác hay thứ tự; xã Thanh Đông và tỉnh thấy danh sách xếp đơn vị thuộc xã Thanh Đông
+# trước xã Thanh Tây; chỉ xã Thanh Đông ghi được tiêu chí phù hợp. Hết hạn thì đăng ký bị CSDL từ chối, bước trình chọn
+# đăng ký đứng đầu, bước quyết định ghi nhận và hồ sơ được niêm phong. Chỉ chạy khi gói cài với thời hạn công khai ngắn,
+# ví dụ make app-install APP=facilities-commune SETTINGS=publication_period=PT20S; thời hạn khác thì SKIP. smoke.sh của
+# gói gọi tệp này; cần lõi đang chạy, đã `make seed`, `make seed-demo` và đã cài gói.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 # .env do `make env` sinh ra và không có trong repo, nên shellcheck không đọc theo.
@@ -75,8 +75,6 @@ user_b=$(token user.b)
 manager_a=$(otp_token manager.a)
 manager_b=$(otp_token manager.b)
 manager_tinh=$(otp_token manager.tinh)
-# Tenant tinh-khac bắt mọi tài khoản nhập OTP (ADR 0040), kể cả user.k.
-user_k=$(otp_token user.k)
 
 facility=$(gql "$manager_a" manager '{ app_facilities_commune_facilities(limit: 1, order_by: {code: asc}) { id } }' |
   jq -r '.data.app_facilities_commune_facilities[0].id // empty')
@@ -130,15 +128,34 @@ seen() { gql "$1" "$2" "$board" "{\"c\": \"$case_id\"}" | jq -r '[.data.app_faci
   "\(.tenant_id) \(.status)"] | join(",")'; }
 check "Xã Thanh Tây (cùng tỉnh) thấy tin của xã Thanh Đông, đang nhận đăng ký" "$(seen "$user_b" user)" "xa-a open"
 check "Người quyết định của tỉnh thấy tin của xã Thanh Đông" "$(seen "$manager_tinh" manager)" "xa-a open"
-check "Tỉnh khác không thấy tin của xã Thanh Đông" "[$(seen "$user_k" user)]" "[]"
-check "Mẫu tin có đủ năm nội dung của điểm a và nơi đăng tải" \
-  "$(gql "$user_b" user "$board" "{\"c\": \"$case_id\"}" | jq -r '.data.app_facilities_commune_notice_board[0].notice_text' |
-    grep -cE '^(1\. Địa chỉ|2\. Công năng|3\. Phần diện tích.*420,00 m²|4\. Sơ đồ|5\. Thông tin khác|Nơi đăng tải.*https://example.invalid/tin/1)')" 6
 
 # shellcheck disable=SC2016
 register='mutation($o: app_facilities_commune_receive_requests_insert_input!) {
   insert_app_facilities_commune_receive_requests(objects: [$o]) { affected_rows } }'
 request() { jq -cn --arg c "$case_id" --argjson extra "$1" '{o: ({case_id: $c, explanation: "Thuyết minh kiểm thử"} + $extra)}'; }
+
+# Org khác (ADR 0116): bản cài demo chỉ có một tỉnh, nên tách tạm xã Thanh Tây thành tenant gốc riêng; tin và quyền
+# đăng ký đọc tenant cha lúc truy vấn. Làm trước khi xã Thanh Tây đăng ký thật, để lời từ chối chỉ có thể do khác tỉnh.
+# Đặt lại ngay, cả khi bài dừng giữa chừng (trap).
+parent_of_b() { # GIÁ_TRỊ_SQL: tenant cha mới của xa-b
+  docker compose exec -T postgres psql -qXAt -v ON_ERROR_STOP=1 --username hasura --dbname mortise \
+    -c "UPDATE core.tenants SET parent_id = $1 WHERE id = 'xa-b'" >/dev/null
+}
+# shellcheck disable=SC2329 # gọi qua trap EXIT
+restore_parent() { parent_of_b "'tinh-mau'"; }
+trap 'restore_parent; cleanup' EXIT
+parent_of_b NULL
+check "Org khác (xã Thanh Tây tách tạm thành tenant gốc) không thấy tin của xã Thanh Đông" \
+  "[$(seen "$user_b" user)]" "[]"
+check "Org khác đăng ký bị từ chối" "$(gql "$user_b" user "$register" \
+  "$(request '{"purpose": "Kho", "requested_m2": 50}')" | outcome | jq -Rr '.[0:61]')" \
+  "Check constraint violation. Chỉ đơn vị trong cùng tỉnh với xã"
+restore_parent
+trap cleanup EXIT
+check "Mẫu tin có đủ năm nội dung của điểm a và nơi đăng tải" \
+  "$(gql "$user_b" user "$board" "{\"c\": \"$case_id\"}" | jq -r '.data.app_facilities_commune_notice_board[0].notice_text' |
+    grep -cE '^(1\. Địa chỉ|2\. Công năng|3\. Phần diện tích.*420,00 m²|4\. Sơ đồ|5\. Thông tin khác|Nơi đăng tải.*https://example.invalid/tin/1)')" 6
+
 check "Xã Thanh Tây đăng ký nhận 200 m² làm nhà văn hóa" "$(gql "$user_b" user "$register" \
   "$(request '{"purpose": "Nhà văn hóa", "requested_m2": 200}')" |
   jq -r '.data.insert_app_facilities_commune_receive_requests.affected_rows // .errors[0].message')" 1
@@ -148,9 +165,6 @@ check "Xã Thanh Đông đăng ký từ chính xã mà không ghi tên đơn v�
 check "Xã Thanh Đông đăng ký cho đơn vị thuộc xã" "$(gql "$user_a" user "$register" \
   "$(request '{"unit_name": "Trường mầm non xã Thanh Đông", "purpose": "Lớp học", "requested_m2": 100}')" |
   jq -r '.data.insert_app_facilities_commune_receive_requests.affected_rows // .errors[0].message')" 1
-check "Tỉnh khác đăng ký bị từ chối" "$(gql "$user_k" user "$register" \
-  "$(request '{"purpose": "Kho", "requested_m2": 50}')" | outcome | jq -Rr '.[0:61]')" \
-  "Check constraint violation. Chỉ đơn vị trong cùng tỉnh với xã"
 
 # shellcheck disable=SC2016
 ranked='query($c: String!) { app_facilities_commune_request_board(where: {case_id: {_eq: $c}}, order_by: {rank: asc})
