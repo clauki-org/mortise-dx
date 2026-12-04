@@ -40,7 +40,8 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
   đã qua kiểm duyệt. Mô hình chạy tại chỗ bằng Ollama hoặc qua API bên ngoài như Gemini.
 - Ollama, Tesseract, Grafana và Mailpit là thành phần tùy chọn, bật bằng một lệnh `make`.
 
-Lý do chọn từng thành phần: [ADR 0002](docs/adr/0002-core-components.md). Bố cục ba tầng:
+Công nghệ theo 7 lớp chức năng của đề: [docs/technology.md](docs/technology.md). Lý do chọn từng thành phần:
+[ADR 0002](docs/adr/0002-core-components.md). Bố cục ba tầng:
 [ADR 0003](docs/adr/0003-three-tier-layout.md). Phiên bản và giấy phép: [Thành phần đang chạy](#thành-phần-đang-chạy).
 
 ## Chạy từ mã nguồn
