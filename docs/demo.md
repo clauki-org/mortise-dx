@@ -120,7 +120,7 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
 
 ## 10–13 phút: [I] Trí tuệ số và quyền
 
-12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Hỏi chung", bấm câu mẫu "Xã mình vượt bao nhiêu m²?":
+12. **Trợ lý theo quyền của người hỏi** (A, `user.a`). Mở "Trợ lý", bấm câu mẫu "Xã mình vượt bao nhiêu m²?":
     phần "Số liệu" có bảng kết quả, mục "Chi tiết" hiện đúng câu đã chạy bằng quyền của `user.a`. Gõ "Xã mình có
     mấy cơ sở dôi dư?", bấm "Hỏi": câu trả lời mở đầu bằng dòng "Phạm vi: …". Gõ "Xã Thanh Tây có bao nhiêu cơ sở?",
     bấm "Hỏi".
@@ -134,14 +134,14 @@ demo; kịch bản không đi tới bước tỉnh quyết định.
       chỗ (`live: true` trong bộ câu).
     - Nếu hỏng: mô hình chậm hay báo chưa bật thì dùng câu mẫu (không cần mô hình), mở `user.yaml` chỉ câu
       `other-unit` và mã `U1`, nói đó là điều `make test` kiểm.
-13. **Hỏi văn bản có căn cứ** (A). Cũng ở "Hỏi chung", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo
+13. **Hỏi văn bản có căn cứ** (A). Cũng ở "Trợ lý", hỏi "Phòng làm việc quy định tại Nghị định là phòng theo
     thiết kế hay theo cơ cấu tổ chức?", rồi câu ngoài văn bản "Lương cơ sở hiện nay là bao nhiêu?".
     - Thấy: câu đầu có câu trích nguyên văn và mã đoạn làm căn cứ, "Chi tiết" ghi "Đã hỏi trong văn bản" và mô hình
       đã trả lời; câu sau hiện "Trợ lý không tìm thấy căn cứ để trả lời câu này.", "Chi tiết" ghi lý do: không tìm
       thấy đoạn nào làm căn cứ. Theo ý định, mô hình chọn đường cho từng câu;
       câu đi đường khác thì bấm "Hỏi trong văn bản". Chỉ hỏi các câu đã trả lời đúng trong [lượt đo ngày 2026-11-28](assistant-eval/2026-11-28-qwen3.5-4b.md).
     - Bài kiểm: `assistant-routed.spec.ts` (câu ngoài văn bản bị từ chối ở bước tìm); trả lời bằng mô hình: lượt đo trên.
-    - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Hỏi chung mẫu" (không cần mô hình; mẫu chính quyền không đưa nó lên
+    - Nếu hỏng: hỏi câu ngoài văn bản ở mục mẫu "Trợ lý mẫu" (không cần mô hình; mẫu chính quyền không đưa nó lên
       menu, mở thẳng `/apps/core/ask-routed-example`) rồi mở [docs/assistant-eval.md](assistant-eval.md).
 14. **Quản trị chọn cách đăng nhập theo tư vấn** (C, `admin.tinh`). Nhóm "Chung", "Đăng nhập". Bấm "Chọn Xã Thanh
     Đông (Tỉnh Thanh Lam)". Đọc phần "Tư vấn". Chọn "OTP cho mọi người của đơn vị", bấm "Áp dụng", đọc hộp "Đổi cách
@@ -195,7 +195,7 @@ Mỗi màn hình dưới đây có bài kiểm riêng và ảnh trong `assets/sc
 - **Gói mới từ một tệp khai báo** (terminal ở checkout thứ nhất, cửa sổ A): `cp -r docs/examples/meeting-rooms apps/`,
   mở `apps/meeting-rooms/model.yaml` đọc hai thực thể và quyền, rồi `make model-gen APP=meeting-rooms` và `make
   app-install APP=meeting-rooms` (khoảng 20 giây). Tải lại trang: ô "Chọn ứng dụng" có "Đặt phòng họp" với hai danh mục
-  "Phòng họp", "Lượt đặt phòng" và mục "Hỏi dữ liệu", sinh từ tệp đó, không viết mã giao diện (ADR 0088).
+  "Phòng họp", "Lượt đặt phòng" và mục "Trợ lý", sinh từ tệp đó, không viết mã giao diện (ADR 0088).
 - **Điện thoại**: mở bản cài trên điện thoại hay chế độ thiết bị của trình duyệt; menu mở bằng nút góc trái. Cài lên
   màn hình chính cần HTTPS (`pwa.spec.ts` kiểm manifest và service worker).
 

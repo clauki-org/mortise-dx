@@ -173,7 +173,7 @@ Gói cơ sở vật chất xã có hai tệp:
   bộ luật (`platform/services/assistant/tests/test_intent_eval_set.py`), không cần mô hình. Câu có `live: true` được
   hỏi thật. Câu chỉ khác nhau ở ý định điền sẵn (cách mô hình hay dịch sai cùng một câu) chỉ một câu có `live`, nên
   mỗi câu hỏi thật được đếm một lần.
-- `apps/facilities-commune/tests/assistant-routes.yaml`: câu chọn đường của mục "Hỏi chung", mọi câu đều hỏi thật.
+- `apps/facilities-commune/tests/assistant-routes.yaml`: câu chọn đường của mục "Trợ lý", mọi câu đều hỏi thật.
 
 Khóa của một câu: `decision` (`answer`, `K1`, `K2`, `K3`), `codes`, `choices` (nút hỏi lại), `rowset`, `entity` (khi
 luật A2 đổi thực thể); câu trả lời có `value` và `unit` (số đúng) hay `rows` (mã cơ sở hay tên xã của các dòng đúng);

@@ -41,7 +41,7 @@ menu:
   config: dashboards/overview.yaml
   icon: chart
 - id: ask
-  label: Hỏi dữ liệu
+  label: Trợ lý
   component: assistant
   config: assistant/ask.yaml
   icon: chat
