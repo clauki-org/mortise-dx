@@ -40,6 +40,18 @@ export function rolesOf(accessToken: string | undefined): string[] {
   return strings(access?.roles);
 }
 
+/** `role` của biểu mẫu hay khối bảng điều hành thành danh sách theo thứ tự ưu tiên; bỏ trống là user. */
+export const roleList = (declared: string | readonly string[] | undefined): readonly string[] =>
+  declared === undefined ? ["user"] : typeof declared === "string" ? [declared] : declared;
+
+/**
+ * Vai trò mà biểu mẫu hay khối chạy bằng: vai trò đầu tiên trong danh sách khai mà token có. Không có thì undefined và
+ * thành phần không hiện: Hasura từ chối mọi truy vấn gửi kèm vai trò mà token không mang. Gói khai [manager,
+ * tenant_admin] để quản trị đơn vị, vốn không có vai trò manager trong token, vẫn dùng được.
+ */
+export const heldRole = (declared: string | readonly string[] | undefined, roles: readonly string[]) =>
+  roleList(declared).find((role) => roles.includes(role));
+
 /** Vai trò quản trị đơn vị, vai trò Hasura và các dịch vụ đòi ở mọi trang quản trị của một đơn vị. */
 export const ADMIN_ROLE = "tenant_admin";
 

@@ -9,6 +9,7 @@
 
 import type { RJSFSchema, UiSchema } from "@rjsf/utils";
 import { widgetsFor } from "./configOverrides";
+import { heldRole, roleList } from "./menu";
 
 export type Source = {
   table: string;
@@ -57,7 +58,8 @@ export type CustomLook = {
 export type FormConfig = {
   title: string;
   description?: string;
-  role?: string;
+  /** Một vai trò, hay danh sách theo thứ tự ưu tiên; nơi mở biểu mẫu ghim một vai trò bằng formForRoles */
+  role?: string | string[];
   fields: FormField[];
   /** Đúng một đích: process, insert, hay update kèm version (sửa một dòng mở từ danh mục, ADR 0054) */
   submit: { label: string; process?: string; insert?: string; update?: string; version?: string };
@@ -72,9 +74,22 @@ export const sourceLimit = (source: Source) => source.limit ?? 200;
 
 /**
  * Vai trò Hasura của mọi yêu cầu từ biểu mẫu. Không khai thì là user, đúng vai trò `make check-fast` đã kiểm; để
- * trống header thì Hasura dùng vai trò mặc định của token, có thể là vai trò khác mà check-fast chưa kiểm.
+ * trống header thì Hasura dùng vai trò mặc định của token, có thể là vai trò khác mà check-fast chưa kiểm. Với danh
+ * sách, đây là vai trò đầu tiên: nơi mở biểu mẫu đã ghim vai trò token có (formForRoles), nên phần bên trong luôn
+ * nhận cấu hình chỉ còn một vai trò.
  */
-export const formRole = (config: FormConfig) => config.role ?? "user";
+export const formRole = (config: FormConfig) => roleList(config.role)[0] ?? "user";
+
+/**
+ * Biểu mẫu ghim vào vai trò đầu tiên trong `role` mà token có; undefined khi token không có vai trò nào, biểu mẫu
+ * không hiện. Không có gì để đổi thì trả lại chính đối tượng cũ, để useMemo và truy vấn urql theo cấu hình ở bên trong
+ * không chạy lại.
+ */
+export function formForRoles(config: FormConfig, roles: readonly string[]): FormConfig | undefined {
+  const role = heldRole(config.role, roles);
+  if (role === undefined) return undefined;
+  return config.role === undefined || config.role === role ? config : { ...config, role };
+}
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -152,7 +167,10 @@ export function formProblems(config: FormConfig): string[] {
   }
   if (version !== undefined && update === undefined) problems.push("submit.version chỉ dùng cùng submit.update");
   // Vai trò đi vào header của yêu cầu; một giá trị lạ có thể là header khác.
-  if (config.role !== undefined && !ROLE.test(config.role)) problems.push(`vai trò "${config.role}" không hợp lệ`);
+  if (Array.isArray(config.role) && config.role.length === 0) problems.push("role là danh sách rỗng");
+  for (const role of config.role === undefined ? [] : roleList(config.role)) {
+    if (!ROLE.test(role)) problems.push(`vai trò "${role}" không hợp lệ`);
+  }
   return problems;
 }
 

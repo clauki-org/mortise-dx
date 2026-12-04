@@ -21,7 +21,7 @@ import {
 } from "./customFields";
 import { ReadableError } from "./errorText";
 import { FormFields } from "./FormFields";
-import { type FormConfig, formMaxWidth, formRole, payloadOf, type Values } from "./formConfig";
+import { type FormConfig, formForRoles, formMaxWidth, formRole, payloadOf, type Values } from "./formConfig";
 import { insertError, insertMutation } from "./formInsert";
 import {
   CONFLICT,
@@ -242,12 +242,15 @@ function UpdateBody(props: BodyProps & { target: Extract<Target, { kind: "update
   );
 }
 
-export function CatalogForm({ label, form, target, onSaved, primary = false }: Props) {
+export function CatalogForm({ label, form: declared, target, onSaved, primary = false }: Props) {
   const { getToken } = useSession();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const roles = rolesOf(getToken()).join(" ");
+  // Ghim vai trò trước khi trả về sớm: đối tượng mới ở mỗi lần vẽ làm UpdateBody đọc lại dòng không dừng.
+  const form = useMemo(() => formForRoles(declared, roles.split(" ")), [declared, roles]);
   // Nút chỉ là lối vào; token thiếu vai trò thì mọi lệnh gửi kèm vai trò đó đều bị Hasura từ chối.
-  if (!rolesOf(getToken()).includes(formRole(form))) return null;
+  if (!form) return null;
   const finish = (message: string) => {
     setOpen(false);
     setDone(message);

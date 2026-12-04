@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import appSchema from "../../../contracts/app.schema.json?raw";
 import {
   findItem,
+  heldRole,
   homeGroups,
   isActive,
   isTenantAdmin,
@@ -59,6 +60,15 @@ describe("rolesOf", () => {
     expect(rolesOf("a.@@@.b")).toEqual([]);
     expect(rolesOf(tokenWith({ sub: "x" }))).toEqual([]);
     expect(rolesOf(tokenWith({ realm_access: { roles: "user" } }))).toEqual([]);
+  });
+});
+
+describe("heldRole", () => {
+  it("vai trò đầu tiên trong danh sách khai mà token có; bỏ trống là user", () => {
+    expect(heldRole(["manager", "tenant_admin"], ["user", "tenant_admin"])).toBe("tenant_admin");
+    expect(heldRole(["manager", "tenant_admin"], ["user", "manager", "tenant_admin"])).toBe("manager");
+    expect(heldRole("manager", ["user", "tenant_admin"])).toBeUndefined();
+    expect(heldRole(undefined, ["user"])).toBe("user");
   });
 });
 

@@ -17,6 +17,7 @@ import { ReadableError } from "./errorText";
 import { FormFields } from "./FormFields";
 import {
   type FormConfig,
+  formForRoles,
   formMaxWidth,
   formProblems,
   formRole,
@@ -26,7 +27,7 @@ import {
   type Values,
 } from "./formConfig";
 import { insertError, insertMutation } from "./formInsert";
-import { findItem, itemPath, rolesOf } from "./menu";
+import { findItem, itemPath, roleList, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
 import { ConfigProblems, ErrorNotice, Loading } from "./States";
@@ -148,6 +149,9 @@ function FormBody({ config, app }: { config: FormConfig; app: string }) {
 
 export function FormPanel({ config, app }: { config: FormConfig; app: string }) {
   const { getToken } = useSession();
+  const roles = rolesOf(getToken()).join(" ");
+  // Ghim vai trò một lần cho mỗi token: đối tượng mới ở mỗi lần vẽ làm mọi useMemo theo cấu hình bên trong chạy lại.
+  const pinned = useMemo(() => formForRoles(config, roles.split(" ")), [config, roles]);
   const problems = formProblems(config);
   // Lệnh sửa cần một dòng cụ thể mà trang trên menu không có; chỉ màn hình chi tiết của danh mục mở được (ADR 0054).
   if (config.submit?.update !== undefined)
@@ -155,20 +159,18 @@ export function FormPanel({ config, app }: { config: FormConfig; app: string }) 
   if (problems.length > 0) {
     return <ConfigProblems title="Cấu hình biểu mẫu sai" problems={problems} />;
   }
-  const role = formRole(config);
-  const allowed = rolesOf(getToken()).includes(role);
   return (
     // Rộng theo bố cục của biểu mẫu (formMaxWidth): một cột thì hẹp, có phần hay hai trường một dòng thì rộng hơn.
     <Stack maw={formMaxWidth(config)}>
       <PageHeader title={config.title} description={config.description} />
-      {allowed ? (
+      {pinned ? (
         <Paper withBorder radius="md" p="md">
-          <FormBody config={config} app={app} />
+          <FormBody config={pinned} app={app} />
         </Paper>
       ) : (
         <Alert color="yellow" title="Tài khoản chưa dùng được biểu mẫu này">
-          Biểu mẫu cần vai trò {roleLabel(role)} mà tài khoản đang đăng nhập không có. Báo quản trị đơn vị cấp vai trò,
-          hoặc đăng nhập bằng tài khoản có vai trò đó.
+          Biểu mẫu cần vai trò {roleList(config.role).map(roleLabel).join(" hoặc ")} mà tài khoản đang đăng nhập không
+          có. Báo quản trị đơn vị cấp vai trò, hoặc đăng nhập bằng tài khoản có vai trò đó.
         </Alert>
       )}
     </Stack>

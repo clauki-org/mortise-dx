@@ -8,7 +8,7 @@
 
 import { Alert, Button, FileInput, Group, Modal, Stack, Text } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useClient } from "urql";
 import { download } from "./CatalogExport";
 import { CatalogImportPreview } from "./CatalogImportPreview";
@@ -26,7 +26,7 @@ import {
 import { readGrid } from "./catalogImportFile";
 import { templateBlob } from "./catalogImportTemplate";
 import { ReadableError } from "./errorText";
-import { formRole, type Values } from "./formConfig";
+import { formForRoles, formRole, type Values } from "./formConfig";
 import { insertError } from "./formInsert";
 import { rolesOf } from "./menu";
 import { ErrorNotice, Loading } from "./States";
@@ -160,12 +160,19 @@ function ImportBody({
   );
 }
 
-export function CatalogImport({ onSaved, ...props }: Props) {
+export function CatalogImport({ onSaved, config: declared, ...rest }: Props) {
   const { getToken } = useSession();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const roles = rolesOf(getToken()).join(" ");
+  // Ghim vai trò của biểu mẫu một lần cho mỗi token, như CatalogForm, rồi đưa cấu hình đã ghim vào thân hộp nạp.
+  const config = useMemo(() => {
+    const form = formForRoles(declared.form, roles.split(" "));
+    return form && (form === declared.form ? declared : { ...declared, form });
+  }, [declared, roles]);
   // Nút chỉ là lối vào; token thiếu vai trò thì lệnh thêm gửi kèm vai trò đó bị Hasura từ chối.
-  if (!rolesOf(getToken()).includes(formRole(props.config.form))) return null;
+  if (!config) return null;
+  const props = { ...rest, config };
   const finish = (message: string) => {
     setOpen(false);
     setDone(message);

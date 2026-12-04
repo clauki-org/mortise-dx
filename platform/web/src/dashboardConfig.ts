@@ -9,6 +9,7 @@
 
 import { createRequest, formatDocument, stringifyDocument } from "urql";
 import { type ContextSource, restProblems, type WorkflowSource } from "./dashboardSources";
+import { heldRole, roleList } from "./menu";
 
 /** Một mức độ của thẻ: đúng một phép so với hằng số và chữ hiện cạnh số khi khớp (ADR 0049). */
 export type Level = { gt?: number; gte?: number; lt?: number; lte?: number; label: string };
@@ -55,7 +56,8 @@ export type Panel = {
   method?: string;
   primary?: boolean;
   size?: "quarter" | "half" | "full";
-  role?: string;
+  /** Một vai trò, hay danh sách theo thứ tự ưu tiên; visiblePanels ghim một vai trò mà token có */
+  role?: string | string[];
   graphql?: GraphqlSource;
   workflow?: WorkflowSource;
   context?: ContextSource;
@@ -94,8 +96,11 @@ export const NO_DATA = "Chưa có số liệu";
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ROLE = /^[a-z][a-z0-9_]*$/;
 
-/** Vai trò gửi kèm truy vấn của khối. Luôn gửi, kể cả user: bỏ header thì Hasura dùng vai trò mặc định của token. */
-export const panelRole = (panel: Panel) => panel.role ?? "user";
+/**
+ * Vai trò gửi kèm truy vấn của khối. Luôn gửi, kể cả user: bỏ header thì Hasura dùng vai trò mặc định của token. Với
+ * danh sách là vai trò đầu tiên; khối đi qua visiblePanels đã được ghim vào vai trò token có.
+ */
+export const panelRole = (panel: Panel) => roleList(panel.role)[0] ?? "user";
 
 export const limitOf = (panel: Panel) => panel.graphql?.limit ?? 50;
 
@@ -181,7 +186,10 @@ export function dashboardProblems(config: DashboardConfig): string[] {
         problems.push(`${panel.title}: "${name}" không phải tên hợp lệ (chỉ chữ không dấu, số, gạch dưới)`);
       }
     }
-    if (!ROLE.test(panelRole(panel))) problems.push(`${panel.title}: vai trò "${panel.role}" không hợp lệ`);
+    if (Array.isArray(panel.role) && panel.role.length === 0) problems.push(`${panel.title}: role là danh sách rỗng`);
+    for (const role of roleList(panel.role)) {
+      if (!ROLE.test(role)) problems.push(`${panel.title}: vai trò "${role}" không hợp lệ`);
+    }
     for (const series of panel.chart?.y ?? []) {
       if (!PALETTE.includes(series.color))
         problems.push(`${panel.title}: màu "${series.color}" không có trong bảng màu`);
@@ -199,9 +207,16 @@ export function dashboardProblems(config: DashboardConfig): string[] {
   return problems;
 }
 
-/** Khối người xem được truy vấn: vai trò của khối (bỏ trống là user) nằm trong token. */
-export const visiblePanels = (config: DashboardConfig, roles: string[]) =>
-  config.panels.filter((panel) => roles.includes(panelRole(panel)));
+/**
+ * Khối người xem được truy vấn: token có một vai trò trong role của khối (bỏ trống là user). Mỗi khối được ghim vào
+ * vai trò đầu tiên mà token có, nên truy vấn và mục "Xem cách tính" của khối dùng đúng một vai trò.
+ */
+export const visiblePanels = (config: DashboardConfig, roles: readonly string[]) =>
+  config.panels.flatMap((panel) => {
+    const role = heldRole(panel.role, roles);
+    if (role === undefined) return [];
+    return [panel.role === undefined || panel.role === role ? panel : { ...panel, role }];
+  });
 
 const orderEntry = (column: string, direction: "asc" | "desc" = "asc"): Row => ({ [column]: direction });
 

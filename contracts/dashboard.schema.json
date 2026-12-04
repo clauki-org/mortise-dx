@@ -27,6 +27,13 @@
     }
   },
   "$defs": {
+    "roles": {
+      "oneOf": [
+        { "$ref": "#/$defs/role" },
+        { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/role" } }
+      ]
+    },
+    "role": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
     "panel": {
       "type": "object",
       "additionalProperties": false,
@@ -74,9 +81,8 @@
         },
         "gauge": { "$ref": "#/$defs/gauge" },
         "role": {
-          "description": "Vai trò của khối, bỏ trống là user. Token của người xem không có vai trò này thì khối không được truy vấn và không hiện. Với nguồn graphql, vai trò còn được gửi kèm truy vấn (header X-Hasura-Role); nguồn workflow, context không gửi vai trò, dịch vụ đọc vai trò từ token. Khai vai trò không cấp quyền gì.",
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
+          "description": "Vai trò của khối, bỏ trống là user. Một tên, hoặc danh sách theo thứ tự ưu tiên: khối dùng vai trò đầu tiên trong danh sách mà token có. Token của người xem không có vai trò nào trong đó thì khối không được truy vấn và không hiện. Với nguồn graphql, vai trò còn được gửi kèm truy vấn (header X-Hasura-Role); nguồn workflow, context không gửi vai trò, dịch vụ đọc vai trò từ token. Khai vai trò không cấp quyền gì.",
+          "$ref": "#/$defs/roles"
         },
         "graphql": { "$ref": "#/$defs/graphql" },
         "workflow": { "$ref": "#/$defs/workflow" },
