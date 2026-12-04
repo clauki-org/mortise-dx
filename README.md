@@ -60,9 +60,9 @@ Giao diện ở `http://localhost:9080/`. Tài khoản demo: `user.a`, `manager.
 thêm mã OTP, `make otp` in mã hiện tại. Danh sách đủ, các địa chỉ API và trang quản trị chỉ mở trong máy chủ:
 [docs/operations.md](docs/operations.md).
 
-### Cài bản trắng cho một tổ chức mới
+### Cài đặt cho một tổ chức mới
 
-Bản cài thật không dùng dữ liệu demo: bắt đầu từ bản trắng, không có tài khoản nào, rồi thiết lập trên trình duyệt
+Bản cài thật không dùng dữ liệu demo: cài theo mẫu `blank`, chưa có dữ liệu và tài khoản, rồi thiết lập trên trình duyệt
 ([ADR 0109](docs/adr/0109-first-run-setup.md)).
 
 ```bash
