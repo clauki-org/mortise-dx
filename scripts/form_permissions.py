@@ -3,8 +3,9 @@
 #
 # Đọc quyền Hasura của gói (hasura/*.yaml, cùng định dạng core/hasura/tables.yaml) cho
 # các bước kiểm của gói (scripts/check-*.py): bảng theo trường gốc GraphQL, quyền đọc, thêm, sửa của một
-# vai trò, cột mà quyền gắn với tenant của token, quyền chỉ lọc theo tenant và bảng đích của quan hệ. Tách
-# khỏi tệp kiểm để luật của từng thành phần không lẫn với việc đọc tệp quyền.
+# vai trò, cột mà quyền gắn với tenant của token, quyền chỉ lọc theo tenant, bảng đích của quan hệ và
+# vai trò khai ở `role` của biểu mẫu hay khối. Tách khỏi tệp kiểm để luật của từng thành phần không lẫn
+# với việc đọc tệp quyền.
 
 import yaml
 
@@ -69,6 +70,14 @@ def tables_of(paths: list[str]) -> dict[str, dict]:
                 raise ValueError(f"{path}: mục {index}: {problem}; sửa theo dạng của core/hasura/tables.yaml")
             tables[f"{entry['table']['schema']}_{entry['table']['name']}"] = entry
     return tables
+
+
+def roles_of(node: dict) -> list[str]:
+    """Vai trò khai ở `role` của biểu mẫu hay khối: một tên hay danh sách theo thứ tự ưu tiên, bỏ trống
+    là user. Giao diện chạy bằng vai trò đầu tiên mà token có, nên mọi vai trò trong danh sách đều phải
+    qua cùng luật."""
+    role = node.get("role", "user")
+    return [role] if isinstance(role, str) else list(role)
 
 
 def permission(table: dict, kind: str, role: str) -> dict | None:

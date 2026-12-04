@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 import yaml
 from app_entries import entries
-from form_permissions import permission, tables_of
+from form_permissions import permission, roles_of, tables_of
 from workflow_fields import BPMN, fields_api
 
 # Thành phần biết thêm điều kiện của dòng đang xem vào truy vấn (blockContext.ts).
@@ -58,7 +58,7 @@ def sources_of(component: str, config: dict) -> dict[str, set[str] | None]:
     elif component == "dashboard":
         for panel in config.get("panels", []):
             if "graphql" in panel:
-                found.setdefault(panel["graphql"]["field"], set()).add(panel.get("role", "user"))
+                found.setdefault(panel["graphql"]["field"], set()).update(roles_of(panel))
     elif component == "cases":
         found = dict.fromkeys(config.get("processes", []))
     return found
@@ -179,7 +179,7 @@ def links_of(component: str, config: dict):
             if "graphql" not in panel:
                 yield f"khối '{panel['id']}'", None, set(), ""
             else:
-                yield f"khối '{panel['id']}'", record, {panel.get("role", "user")}, panel["graphql"]["field"]
+                yield f"khối '{panel['id']}'", record, set(roles_of(panel)), panel["graphql"]["field"]
 
 
 def main() -> int:

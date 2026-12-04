@@ -19,7 +19,7 @@ import sys
 
 import yaml
 from app_entries import entries
-from form_permissions import permission, relationship_target, tables_of, tenant_only
+from form_permissions import permission, relationship_target, roles_of, tables_of, tenant_only
 
 # Cùng bộ phép với mô tả where trong contracts/catalog.schema.json.
 OPERATORS = {"_eq", "_neq", "_gt", "_gte", "_lt", "_lte", "_in", "_nin", "_is_null", "_regex"}
@@ -127,10 +127,13 @@ def source_problems(panel: dict, link: dict, items: dict, configs: dict, tables:
     preset = (catalog.get("presets") or {}).get(link["preset"])
     if preset is None:
         return [f"preset '{link['preset']}' không có trong presets của '{link['item']}'"]
-    role, own = preset.get("role", "user"), panel.get("role", "user")
-    if role != own:
+    # Preset đọc bằng đúng một vai trò; khối khai danh sách vai trò thì người chạy khối bằng vai trò khác
+    # preset thấy số mà không mở được danh sách.
+    role, own = preset.get("role", "user"), roles_of(panel)
+    if own != [role]:
         return [
-            f"vai trò của preset '{role}' khác vai trò của khối '{own}'; người thấy số phải mở được danh sách"
+            f"vai trò của preset '{role}' khác vai trò của khối '{', '.join(own)}'; "
+            "người thấy số phải mở được danh sách"
         ]
     errors = []
     # Bảng đích của quan hệ trong where cũng phải thấy mọi dòng: với quyền chỉ đọc dòng của chính mình,

@@ -135,6 +135,16 @@ class CatalogTest(unittest.TestCase):
 
         self.assertEqual(self.problems(admin_form), [])
 
+    def test_edit_form_listing_a_masked_role_is_rejected(self):
+        # Biểu mẫu chạy bằng bất kỳ vai trò nào trong danh sách: user chỉ đọc bản che nên vẫn ghi đè bản gốc.
+        def listed_form(config):
+            form = config["detail"]["edit"]["form"]
+            form["role"] = ["tenant_admin", "user"]
+            form["fields"].append({"name": "contact_phone", "label": "SĐT", "type": "string"})
+
+        found = self.problems(listed_form)
+        self.assertIn("detail.edit.form.fields", found[0])
+
     def test_field_through_relation_is_rejected(self):
         # Tòa nhà đọc cơ sở qua quan hệ facility: cột che không có bản che qua đường đó.
         def through(config):

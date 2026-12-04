@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 
 import yaml
 from app_entries import entries
-from form_permissions import permission, tables_of
+from form_permissions import permission, roles_of, tables_of
 
 BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
 REST = ("workflow", "context")
@@ -58,18 +58,24 @@ def columns_of(panel: dict) -> list[str]:
 
 
 def source_problems(panel: dict, label: str, tables: dict) -> list[str]:
-    field, role = panel["graphql"]["field"], panel.get("role", "user")
+    field = panel["graphql"]["field"]
     if field not in tables:
         return [f"{label}: graphql.field '{field}' không phải bảng trong quyền Hasura của gói"]
-    allowed = permission(tables[field], "select_permissions", role)
-    if allowed is None:
-        return [f"{label}: vai trò '{role}' không đọc được '{field}'; sửa role hoặc quyền của gói"]
-    readable = allowed.get("columns", [])
-    return [
-        f"{label}: vai trò '{role}' không đọc được cột '{column}' của '{field}'"
-        for column in columns_of(panel)
-        if readable != "*" and column not in readable
-    ]
+    # Khối truy vấn bằng vai trò đầu tiên trong role mà token có, nên mọi vai trò khai đều phải đọc được
+    # nguồn.
+    errors = []
+    for role in roles_of(panel):
+        allowed = permission(tables[field], "select_permissions", role)
+        if allowed is None:
+            errors.append(f"{label}: vai trò '{role}' không đọc được '{field}'; sửa role hoặc quyền của gói")
+            continue
+        readable = allowed.get("columns", [])
+        errors += [
+            f"{label}: vai trò '{role}' không đọc được cột '{column}' của '{field}'"
+            for column in columns_of(panel)
+            if readable != "*" and column not in readable
+        ]
+    return errors
 
 
 def value_names(panel: dict) -> dict[str, list[str]]:
@@ -114,7 +120,7 @@ def rest_problems(panel: dict, label: str, processes: set[str]) -> list[str]:
 def technical_names(panel: dict, tables: dict) -> set[str]:
     """Tên kỹ thuật mà khối dùng: bảng (cả trường GraphQL lẫn tên bảng ngắn), cột, giá trị của where, vai
     trò, quy trình, loại và tên số đo của context."""
-    names = {panel.get("role", "user")}
+    names = set(roles_of(panel))
     source = panel.get("graphql")
     if isinstance(source, dict):
         field = source["field"]
