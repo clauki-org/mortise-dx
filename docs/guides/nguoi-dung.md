@@ -56,9 +56,9 @@ Mỗi gói là một ứng dụng. Đầu menu bên là ô "Chọn ứng dụng"
 ứng dụng đang bật, bấm một ứng dụng để mở trang đầu của nó. Kéo mép phải của menu bên để làm menu rộng hay hẹp hơn;
 bấm đúp vào mép đó để về bề rộng mặc định.
 
-Dưới ô là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Kho dữ liệu", "Số đo thiết bị"; quản trị có thêm các trang quản trị, xem
-[hướng dẫn quản trị org](quan-tri-org.md)), rồi chỉ các mục của ứng dụng đang mở, chia nhóm theo loại trang: "Trang",
-"Danh mục", "Theo dõi", "Bảng điều hành", "Báo cáo", "Bản đồ", "Trợ lý". "Trang
+Dưới ô là các mục của ứng dụng đang mở, xếp liền một danh sách: trang tổng quan, danh mục, theo dõi hồ sơ, bảng điều
+hành, báo cáo, bản đồ, trợ lý. Dưới cùng, sau một đường kẻ, là nhóm "Chung" ("Trang chủ", "Việc của tôi", "Số đo thiết
+bị", "Kho dữ liệu"; quản trị có thêm các trang quản trị, xem [hướng dẫn quản trị org](quan-tri-org.md)). "Trang
 chủ", "Việc của tôi" và "Số đo thiết bị" giữ menu của ứng dụng mở gần nhất; chưa mở ứng dụng nào thì menu ghi "Chọn một ứng dụng ở ô
 trên để thấy menu của nó."
 
