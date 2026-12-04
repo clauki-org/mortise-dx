@@ -36,20 +36,21 @@ diện cho người dùng nghiệp vụ. Cách gọi API kèm ví dụ và ý ng
 
 ## Tài khoản demo
 
-Tài khoản demo: `user.a`, `manager.a`, `admin.a` (tenant `xa-a`), tương tự `.b` cho `xa-b` và `.c` cho `xa-c`, ba xã
-của "Tỉnh Thanh Lam", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của ba xã), `admin.tinh` (quản
-trị tỉnh, sửa bảng phân cấp thẩm quyền của các xã) và `manager.tinh` (người duyệt của tỉnh, làm các bước thuộc thẩm
-quyền của tỉnh trong hồ sơ của xã); tenant `tinh-khac` ("Tỉnh Bạch Vân", không có xã) có `manager.k` và `user.k`; mật
-khẩu là `DEMO_USER_PASSWORD` trong `.env`. `admin.*` có vai trò `tenant_admin` (quản trị xã); `admin2.a` cũng là
-quản trị xã Thanh Đông nhưng có thêm `otp_required`, nhận được bước mà workflow-api gán cho `tenant_admin` theo bảng
-phân cấp. Người duyệt (`manager.*`), `admin2.a` và mọi tài khoản của `tinh-khac` (tenant có chính sách bắt buộc OTP, nên
-cả `user.k`) nhập thêm mã OTP: `make otp` in mã hiện tại và khóa để nhập vào ứng dụng OTP trên điện thoại
-([ADR 0011](adr/0011-approver-mfa.md), [ADR 0040](adr/0040-tenant-login-policy.md)). Thiết bị demo nằm
+Tài khoản demo: `user.a`, `manager.a`, `admin.a` (tenant `xa-a`, "Xã Thanh Đông"), tương tự `.b` cho `xa-b` ("Xã
+Thanh Tây"), hai xã của "Tỉnh Thanh Lam", tỉnh hư cấu; ở tenant cha `tinh-mau` có `leader.tinh` (đọc tổng hợp của hai
+xã), `admin.tinh` (quản trị tỉnh, sửa bảng phân cấp thẩm quyền của các xã) và `manager.tinh` (người duyệt của tỉnh, làm
+các bước thuộc thẩm quyền của tỉnh trong hồ sơ của xã); mật khẩu là `DEMO_USER_PASSWORD` trong `.env`. `admin.*` có
+vai trò `tenant_admin` (quản trị xã); `admin2.a` cũng là quản trị xã Thanh Đông nhưng có thêm `otp_required`, nhận được
+bước mà workflow-api gán cho `tenant_admin` theo bảng phân cấp. Người duyệt (`manager.*`) và `admin2.a` nhập thêm mã
+OTP: `make otp` in mã hiện tại và khóa để nhập vào ứng dụng OTP trên điện thoại ([ADR 0011](adr/0011-approver-mfa.md)).
+Xã Thanh Tây cho đăng nhập bằng Passkey ([ADR 0042](adr/0042-passkey-login.md)); không đơn vị demo nào bắt mọi tài
+khoản nhập OTP, `make smoke` đặt tạm chính sách đó cho xã Thanh Tây rồi trả lại
+([ADR 0040](adr/0040-tenant-login-policy.md), [ADR 0116](adr/0116-demo-one-province-two-communes.md)). Thiết bị demo nằm
 trong `devices/simulator/devices.yaml`, mật khẩu MQTT `DEMO_DEVICE_PASSWORD`; `make simulate` gửi số đo giả cho chúng.
 Thiết bị khác cấp tài khoản bằng `make device-add TENANT=<tenant> DEVICE=<thiết bị>`. Mọi lệnh khác: `make help`.
 
 Quản trị org của bản cài chính quyền là `admin.tinh` (tenant gốc `tinh-mau`): chỉ tài khoản này thấy trang "Ứng dụng"
-và nút "Chỉnh sửa". `admin.a`, `admin.b`, `admin.c` quản trị một xã, không phải org. Tỉnh không đọc bảng cơ sở của
+và nút "Chỉnh sửa". `admin.a`, `admin.b` quản trị một xã, không phải org. Tỉnh không đọc bảng cơ sở của
 xã, nên danh mục cơ sở của `admin.tinh` trống; phần chỉnh của tỉnh xem bằng tài khoản xã, ví dụ `user.a`.
 
 ## Sao lưu và khôi phục

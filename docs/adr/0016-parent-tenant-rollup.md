@@ -8,6 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 - Trạng thái: Chấp nhận
 - Ngày: 2026-11-20
 - Bổ sung bởi: [ADR 0020](0020-facility-locations.md) (vị trí trụ sở cho tenant cha)
+- Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 `tinh-mau` chỉ có hai xã con, `xa-a`
+  và `xa-b`)
 
 ## Bối cảnh
 

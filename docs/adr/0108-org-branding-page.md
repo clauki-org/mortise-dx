@@ -9,6 +9,8 @@ SPDX-License-Identifier: Apache-2.0
 - Ngày: 2026-12-03
 - Bổ sung: [ADR 0043](0043-design-tokens-and-install-branding.md) (thương hiệu theo bản cài),
   [ADR 0076](0076-branded-vietnamese-login-page.md) (trang đăng nhập mang thương hiệu)
+- Sửa đổi bởi: [ADR 0116](0116-demo-one-province-two-communes.md) (từ 2026-12-04 tài khoản demo của lõi chỉ còn ở
+  `tinh-mau`)
 
 ## Bối cảnh
 

@@ -90,7 +90,7 @@ thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two
 
 | Mẫu | Tổ chức | Gói |
 |---|---|---|
-| `chinh-quyen` | Tỉnh Thanh Lam và ba xã (hư cấu) | Cơ sở vật chất xã, Kho, Công văn, ba gói văn phòng |
+| `chinh-quyen` | Tỉnh Thanh Lam và hai xã (hư cấu) | Cơ sở vật chất xã, Kho, Công văn, ba gói văn phòng |
 | `dien-mat-troi` | Công ty Điện mặt trời Lục Nguyên (hư cấu) | Kho, Vận hành hiện trường, Công văn, ba gói văn phòng |
 | `blank` | Tổ chức mới, chưa có tài khoản | Sáu gói ở trạng thái tắt; trang `/setup` đặt tên, chọn gói, tạo quản trị đầu tiên |
 

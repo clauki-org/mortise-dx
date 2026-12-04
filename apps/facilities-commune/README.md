@@ -257,15 +257,16 @@ workflow-api chọn dòng lúc lập hồ sơ và đặt biến `authority_decid
   Thanh Đông của dữ liệu demo vượt 420 m², bước quyết định vẫn ở xã.
 - **Tỉnh chỉ thấy bước của tỉnh.** `manager.tinh` thấy và hoàn thành `decide` của hồ sơ xã con, cùng mọi biến
   của hồ sơ ở bước đó; không thấy bước duyệt, bước trình, không đọc được trạng thái hồ sơ, không đọc được bảng cơ sở
-  của xã. Người của xã khác và của tỉnh khác (`manager.k`, tenant `tinh-khac`) nhận 404.
+  của xã. Người của xã khác và của tỉnh khác nhận 404; bản demo chỉ có một tỉnh nên trường hợp tỉnh khác chỉ có ở
+  kiểm thử đơn vị của workflow-api.
 
 `tests/workflow.sh` kiểm: quản trị tỉnh (`admin.tinh`) đổi dòng của xã Thanh Đông sang `tenant_admin`, hồ sơ lập sau có
 bước `decide` ở `tenant_admin`, hồ sơ lập trước vẫn ở `manager`; `admin.a` không sửa được bảng và bị từ chối ở bước
 `decide` vì thiếu OTP; `admin2.a` và `manager.a` đăng nhập kèm OTP thì ghi nhận được quyết định. Bài đặt lại dòng về
 `manager` ngay sau khi lập hồ sơ thứ hai. Bài cũng kiểm lập hồ sơ kèm `decision`, và hoàn thành bước `submit` kèm
 `decision`, đều nhận `400`. Hồ sơ thứ ba vượt 1500 m²: `manager.tinh` không thấy bước duyệt và bước trình của nó, thấy
-và ghi nhận được bước `decide`; `manager.a`, `manager.b` và `manager.k` không thấy bước đó và nhận 404 khi gửi thẳng
-mã task; trạng thái hồ sơ trả 404 với tỉnh.
+và ghi nhận được bước `decide`; `manager.a` và `manager.b` không thấy bước đó và nhận 404 khi gửi thẳng mã task;
+trạng thái hồ sơ trả 404 với tỉnh.
 
 Ngưỡng và thời hạn là `settings` trong `app.yaml` (ADR 0019): `review_threshold_m2: 300`, `publication_period: P30D`
 theo Điều 3a khoản 2, 3 NĐ 155/2025/NĐ-CP, bổ sung bởi Điều 3 NĐ 369/2026/NĐ-CP. Demo và CI ghi đè thời hạn khi cài:
@@ -295,7 +296,7 @@ trình cho mọi xã, nạp khai báo bước và menu:
 ```bash
 make app-install APP=facilities-commune                  # P30D theo app.yaml: smoke không chờ hết hạn công khai
 make app-install APP=facilities-commune SETTINGS=publication_period=PT20S   # demo, CI: thời hạn 20 giây
-make seed-demo                                           # dữ liệu demo ba xã (seed/demo.yaml), qua cổng
+make seed-demo                                           # dữ liệu demo hai xã (seed/demo.yaml), qua cổng
 make app-smoke APP=facilities-commune                    # kiểm qua cổng
 make app-status APP=facilities-commune                   # migration nào đã áp
 make app-uninstall APP=facilities-commune CONFIRM=yes    # XÓA dữ liệu của gói ở mọi tenant; lõi vẫn qua smoke
@@ -326,11 +327,10 @@ dụng chung khi nhiều cơ quan chung một trụ sở (Điều 6 khoản 2 đ
 
 ## Dữ liệu demo
 
-`seed/demo.yaml` là dữ liệu hư cấu của ba xã thuộc "Tỉnh Thanh Lam": tổng diện tích thông thủy của cơ sở đang dùng là
-1.000 m² (xã Thanh Đông), 730 m² (xã Thanh Tây), 460 m² (xã Thanh Nam); xã Thanh Nam còn một cơ sở dôi dư 250 m². Biên
-chế hư cấu chỉ dùng hai dòng phụ lục có ghi thẳng chức danh (STT 9 chuyên viên chính 20 m², STT 10 chuyên viên 15 m²);
-kết quả: xã Thanh Đông được phép 580 m², vượt 420 m²; xã Thanh Tây được phép 600 m², vượt 130 m²; xã Thanh Nam được phép
-480 m², không vượt. `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (`admin.*`, `seed/load.py`) rồi
+`seed/demo.yaml` là dữ liệu hư cấu của hai xã thuộc "Tỉnh Thanh Lam": tổng diện tích thông thủy của cơ sở đang dùng là
+1.000 m² (xã Thanh Đông), 730 m² (xã Thanh Tây); chưa xã nào có cơ sở dôi dư. Biên chế hư cấu chỉ dùng hai dòng phụ lục
+có ghi thẳng chức danh (STT 9 chuyên viên chính 20 m², STT 10 chuyên viên 15 m²); kết quả: xã Thanh Đông được phép
+580 m², vượt 420 m²; xã Thanh Tây được phép 600 m², vượt 130 m². `make seed-demo` nạp qua cổng bằng tài khoản quản trị của từng xã (`admin.*`, `seed/load.py`) rồi
 phân công `user.*` phụ trách mọi cơ sở của xã mình; chạy lại không tạo bản trùng; smoke của gói kiểm các số này khi đã
 nạp. Vị trí của các cơ sở cũng hư cấu: nằm trong ranh giới tự vẽ của xã mình, trên nền bản đồ của một vùng nông thôn có
 thật, ở chỗ trống ven đường ([ADR 0020](../../docs/adr/0020-facility-locations.md)); chạy lại `make seed-demo` thì cơ sở
@@ -343,7 +343,7 @@ chọn vai trò khác `user`, nên quản trị xã và lãnh đạo xã trên g
 
 Mục `menu` `map` mở bản đồ trụ sở dựng từ `map-layers/facilities.yaml` ([ADR 0024](../../docs/adr/0024-map-component.md)),
 trên nền bản đồ của bản cài (`make basemap`, [ADR 0056](../../docs/adr/0056-self-hosted-osm-basemap.md)), chưa có thì
-nền trơn. Ranh giới và tên ba xã tô nhạt dưới các điểm; khung tự căn để thấy trọn xã có trụ sở của người xem. Dưới bản
+nền trơn. Ranh giới và tên hai xã tô nhạt dưới các điểm; khung tự căn để thấy trọn xã có trụ sở của người xem. Dưới bản
 đồ luôn có dòng ghi ranh giới, tên xã và vị trí là hư cấu.
 
 - Lớp "Trụ sở đang dùng": cơ sở cán bộ thấy được, tô theo phần vượt của xã (quan hệ `summary`): xanh khi không vượt,
