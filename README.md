@@ -60,6 +60,28 @@ Giao diện ở `http://localhost:9080/`. Tài khoản demo: `user.a`, `manager.
 thêm mã OTP, `make otp` in mã hiện tại. Danh sách đủ, các địa chỉ API và trang quản trị chỉ mở trong máy chủ:
 [docs/operations.md](docs/operations.md).
 
+### Cài bản trắng cho một tổ chức mới
+
+Bản cài thật không dùng dữ liệu demo: bắt đầu từ bản trắng, không có tài khoản nào, rồi thiết lập trên trình duyệt
+([ADR 0109](docs/adr/0109-first-run-setup.md)).
+
+```bash
+git clone https://github.com/clauki-org/mortise-dx.git && cd mortise-dx
+# Máy chủ trong mạng nội bộ: đặt địa chỉ và mở cổng ra ngoài. Chạy thử trên máy mình (localhost:9080) thì bỏ dòng này.
+MORTISE_PUBLIC_URL=http://<địa chỉ máy chủ>:9080 MORTISE_BIND=0.0.0.0 make env
+make install PRESET=blank   # in địa chỉ /setup và mã thiết lập dùng một lần
+```
+
+1. Mở địa chỉ `/setup` mà lệnh in ra, nhập mã thiết lập. Mã hết hạn sau 24 giờ; mất mã thì `make setup-code`.
+2. Đặt tên tổ chức, chọn gói cần bật. Gói không chọn vẫn được cài, bật sau trên trang "Ứng dụng".
+3. Tạo tài khoản quản trị tổ chức đầu tiên, bấm "Hoàn tất". Trang hiện mật khẩu tạm một lần; lần đăng nhập đầu phải đặt
+   mật khẩu mới. Từ đó `/setup` khóa hẳn.
+4. Đăng nhập, tạo tài khoản cho người khác trên trang "Người dùng", đổi tên, logo, màu trên trang "Thương hiệu".
+
+Sau đó: chạy sau HTTPS (giữ `MORTISE_BIND=127.0.0.1`, mở ra ngoài qua Caddy) và tự cập nhật theo bản phát hành ở
+[deploy/README.md](deploy/README.md); sao lưu định kỳ bằng `make backup`; thêm gói bằng `make app-install APP=<gói>`.
+Chi tiết từng bước trên `/setup`: [hướng dẫn quản trị tổ chức](docs/guides/quan-tri-org.md#thiết-lập-bản-cài-trắng).
+
 ### Mẫu cài và hai bản cài trên một máy
 
 `make install PRESET=<mẫu>` dựng cả một tổ chức bằng một lệnh: tạo `.env`, dựng lõi, cài gói, nạp dữ liệu demo, đặt
