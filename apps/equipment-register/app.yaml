@@ -24,17 +24,17 @@ menu:
   label: Thiết bị
   component: catalog
   config: catalog/thiet_bi.yaml
-  icon: list
+  icon: document
 - id: bao-hong
   label: Phiếu báo hỏng
   component: catalog
   config: catalog/bao_hong.yaml
-  icon: list
+  icon: folder
 - id: sua-chua
   label: Lần sửa chữa
   component: catalog
   config: catalog/sua_chua.yaml
-  icon: list
+  icon: clipboard
 - id: dashboard
   label: Bảng điều hành
   component: dashboard

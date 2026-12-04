@@ -61,3 +61,12 @@ trường, hai loại quan hệ, ba mức quyền, ba cách tính số đo), nê
   trang chào cũng chưa thử lại.
 - Dòng nhật ký cũ có `outcome` là `partial` và dòng giám sát có mã `partial_draft` vẫn đọc được; dịch vụ không còn ghi
   hai giá trị đó.
+- Sửa ngày 2026-12-04, lịch sử trò chuyện: tải lại trang không còn mất cuộc trò chuyện. Yêu cầu có `conversation_id`
+  (giao diện sinh) thì lần soạn có bản nháp trả về được giữ ở `platform.assistant_draft_turns`: tin vừa gõ và nguyên
+  phản hồi, theo cách của [ADR 0101](0101-assistant-conversation-memory.md) (lọc theo tenant và `sub` của token, không
+  đăng ký với Hasura, không gắn nhật ký thay đổi, hạn giữ `ASSISTANT_MEMORY_DAYS`, xóa dòng quá hạn ở mỗi lần ghi).
+  Nhật ký bản nháp không dùng được cho việc này vì không có mã cuộc trò chuyện và nội dung tệp. Hai route chỉ nhận POST
+  như mọi đường dưới `/v1/assistant` ở cổng, chỉ cho `tenant_admin`: `/v1/assistant/package-drafts/history` (danh
+  sách) và `/v1/assistant/package-drafts/history/{conversation_id}` (các lần soạn kèm bản nháp). Màn hình hiện lịch sử
+  ở khung bên phải; mở lại một cuộc thì thấy lại các tin, bản nháp và gửi tiếp được, vì các tin trước vẫn do giao diện
+  gửi kèm trong `earlier`. Lần soạn lỗi hay đã dừng không được giữ.

@@ -725,6 +725,92 @@
         "title": "DraftConcern",
         "type": "object"
       },
+      "DraftConversation": {
+        "properties": {
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "turns": {
+            "description": "Các lần soạn, cũ trước mới sau",
+            "items": {
+              "$ref": "#/components/schemas/DraftTurn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "turns"
+        ],
+        "title": "DraftConversation",
+        "type": "object"
+      },
+      "DraftConversationSummary": {
+        "properties": {
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "last_at": {
+            "description": "Lúc soạn lần cuối",
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          },
+          "package": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã gói của bản nháp gần nhất qua bước kiểm; null khi chưa có",
+            "title": "Package"
+          },
+          "title": {
+            "description": "Tin đầu tiên của cuộc trò chuyện, đúng chữ người gửi đã gõ",
+            "title": "Title",
+            "type": "string"
+          },
+          "turns": {
+            "description": "Số lần soạn đã giữ trong cuộc trò chuyện",
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "title",
+          "turns",
+          "package",
+          "last_at"
+        ],
+        "title": "DraftConversationSummary",
+        "type": "object"
+      },
+      "DraftConversations": {
+        "properties": {
+          "conversations": {
+            "description": "Cuộc trò chuyện soạn bản nháp của chính người gọi còn trong hạn giữ (ASSISTANT_MEMORY_DAYS), mới nhất trước",
+            "items": {
+              "$ref": "#/components/schemas/DraftConversationSummary"
+            },
+            "title": "Conversations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversations"
+        ],
+        "title": "DraftConversations",
+        "type": "object"
+      },
       "DraftFile": {
         "properties": {
           "content": {
@@ -805,8 +891,21 @@
         "additionalProperties": false,
         "description": "Nhu cầu cần soạn bản nháp gói (ADR 0115).",
         "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã cuộc trò chuyện do giao diện sinh: có thì tin và bản nháp được giữ trong lịch sử của người gửi (ASSISTANT_MEMORY_DAYS) để mở lại; không gửi thì không giữ",
+            "title": "Conversation Id"
+          },
           "earlier": {
-            "description": "Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Dịch vụ không lưu hội thoại (#288)",
+            "description": "Các tin người đó đã gửi trước trong cùng cuộc trò chuyện, cũ trước, làm ngữ cảnh; tin cũ nhất bị bỏ khi tổng vượt ASSISTANT_DRAFT_MAX_EARLIER_CHARS. Ngữ cảnh chỉ lấy từ trường này, kể cả khi cuộc trò chuyện có trong lịch sử",
             "items": {
               "type": "string"
             },
@@ -823,6 +922,31 @@
           "need"
         ],
         "title": "DraftRequest",
+        "type": "object"
+      },
+      "DraftTurn": {
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/PackageDraft",
+            "description": "Phản hồi đã trả ở lần soạn này"
+          },
+          "message": {
+            "description": "Tin người gửi đã gõ ở lần soạn này, không gồm các tin trước",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "draft",
+          "asked_at"
+        ],
+        "title": "DraftTurn",
         "type": "object"
       },
       "ErrorBody": {
@@ -1137,7 +1261,7 @@
         "type": "object"
       },
       "PackageDraft": {
-        "description": "Bản nháp model.yaml (ADR 0088) của một gói mới. Qua bước kiểm thì cài được bằng make model-gen rồi make\napp-install; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký.",
+        "description": "Bản nháp model.yaml (ADR 0088) của một gói mới. Qua bước kiểm thì cài được bằng make model-gen rồi make\napp-install; dịch vụ không ghi gì vào apps/, chỉ ghi một dòng nhật ký và, khi yêu cầu có\n`conversation_id`, giữ lần soạn trong lịch sử của người gửi.",
         "properties": {
           "attempts": {
             "description": "Số lượt mô hình đã trả bản nháp: 1, hay 2 khi có lượt sửa trả về",
@@ -1964,7 +2088,7 @@
     },
     "/v1/assistant/package-drafts": {
       "post": {
-        "description": "Soạn bản nháp model.yaml cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng, contracts/model.schema.json và một model.yaml mẫu, không nhận\ndữ liệu nào của đơn vị. Bản nháp được kiểm như make model-gen kiểm (schema rồi luật chéo của bộ sinh); có\nlỗi thì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là\n`refused`; vẫn còn lỗi thì `invalid` kèm lỗi và bản nháp cuối (mã 200). Mỗi lần soạn được ghi nhật ký kèm\nnhu cầu, đường dẫn tệp, số lỗi, mô hình và số lượt, không kèm nội dung tệp.",
+        "description": "Soạn bản nháp model.yaml cho một nhu cầu; chỉ quản trị đơn vị (tenant_admin).\n\nMô hình chỉ nhận nhu cầu, tài liệu nền tảng, contracts/model.schema.json và một model.yaml mẫu, không nhận\ndữ liệu nào của đơn vị. Bản nháp được kiểm như make model-gen kiểm (schema rồi luật chéo của bộ sinh); có\nlỗi thì mô hình sửa một lần. Không ghi gì vào apps/. Mô hình nói không soạn được thì `outcome` là\n`refused`; vẫn còn lỗi thì `invalid` kèm lỗi và bản nháp cuối (mã 200). Mỗi lần soạn được ghi nhật ký kèm\nnhu cầu, đường dẫn tệp, số lỗi, mô hình và số lượt, không kèm nội dung tệp. Có `conversation_id` thì tin\nvừa gõ và bản nháp được giữ trong lịch sử của người gửi tới hết ASSISTANT_MEMORY_DAYS.",
         "operationId": "package_drafts_v1_assistant_package_drafts_post",
         "parameters": [
           {
@@ -2087,6 +2211,180 @@
           }
         },
         "summary": "Package Drafts"
+      }
+    },
+    "/v1/assistant/package-drafts/history": {
+      "post": {
+        "description": "Cuộc trò chuyện soạn bản nháp của chính người gọi còn trong hạn giữ, mới nhất trước; không có tệp.",
+        "operationId": "draft_conversations_v1_assistant_package_drafts_history_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConversations"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Draft Conversations"
+      }
+    },
+    "/v1/assistant/package-drafts/history/{conversation_id}": {
+      "post": {
+        "description": "Các lần soạn của một cuộc trò chuyện của chính người gọi, kèm bản nháp; mã của người khác trả 404.",
+        "operationId": "draft_conversation_v1_assistant_package_drafts_history__conversation_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftConversation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Draft Conversation"
       }
     },
     "/v1/assistant/questions": {

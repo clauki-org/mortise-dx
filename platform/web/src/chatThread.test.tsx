@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Kiểm khung hội thoại của trợ lý (#409): lượt mới thêm vào cuối, câu trả lời về đúng lượt của nó, và cách vẽ: câu hỏi,
-// dòng chờ, lỗi, câu trả lời theo thứ tự hỏi trong một `role="log"`, câu trả lời trong bong bóng có nhãn "Trợ lý"; ô hỏi
-// dính đáy, câu mẫu chỉ khi hội thoại trống. Dựng ra HTML bằng react-dom/server.
+// dòng chờ (`role="status"`), lỗi, câu trả lời theo thứ tự hỏi trong một `role="log"`, câu trả lời có nhãn "Trợ lý"; ô
+// hỏi có tên và lời gợi ý; lời chào và câu mẫu chỉ khi hội thoại trống. Dựng ra HTML bằng react-dom/server.
 
 import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AssistantChat } from "./AssistantChat";
 import { ChatComposer, ChatThread } from "./ChatThread";
 import { added, nextId, settled, type Turn, waiting } from "./chatThread";
 
@@ -64,8 +65,9 @@ describe("ChatThread", () => {
     const positions = order.map((text) => page.indexOf(text));
     expect(positions.every((position) => position >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    // Mỗi câu trả lời và dòng chờ nằm trong bong bóng có nhãn "Trợ lý".
+    // Mỗi câu trả lời và dòng chờ nằm dưới nhãn "Trợ lý"; dòng chờ là một status.
     expect(page.split(">Trợ lý</p>")).toHaveLength(3);
+    expect(page).toContain('role="status"');
   });
 
   it("lượt lỗi hiện thông báo lỗi, không hiện câu trả lời", () => {
@@ -76,31 +78,52 @@ describe("ChatThread", () => {
   });
 });
 
-function composer(empty: boolean) {
+function screen(turns: Turn<Asked, string>[]) {
   return renderToStaticMarkup(
     <MantineProvider>
-      <ChatComposer busy={false} empty={empty} onSend={() => undefined}>
-        <button type="button">Câu mẫu một</button>
-      </ChatComposer>
+      <AssistantChat
+        title="Trợ lý"
+        intro="Hỏi về văn bản của đơn vị."
+        note="Số liệu chỉ gồm dữ liệu được quyền xem."
+        thread={{ turns, busy: false, reset: () => undefined }}
+        onSend={() => undefined}
+        examples={[{ key: "a", question: "Câu mẫu một", onAsk: () => undefined }]}
+        pending="Đang trả lời."
+      >
+        {(answer) => <p>{answer}</p>}
+      </AssistantChat>
     </MantineProvider>,
   );
 }
 
-describe("ChatComposer", () => {
-  it("câu mẫu chỉ hiện khi hội thoại còn trống, và nằm ngoài ô hỏi dính đáy", () => {
-    const empty = composer(true);
-    expect(empty).toContain("Câu mẫu một");
-    expect(empty.indexOf("Câu mẫu một")).toBeLessThan(empty.indexOf("<form"));
-    expect(composer(false)).not.toContain("Câu mẫu một");
+describe("màn hình trợ lý", () => {
+  it("lời chào và câu mẫu chỉ hiện khi hội thoại còn trống, câu mẫu là nút mang đúng câu", () => {
+    const empty = screen([]);
+    expect(empty).toContain("Hỏi về văn bản của đơn vị.");
+    expect(empty).toMatch(/<button[^>]*>Câu mẫu một<\/button>/);
+    const asked = screen(settled(added<Asked, string>([], 0, { question: "Câu gõ" }), 0, { answer: "Đáp" }));
+    expect(asked).not.toContain("Câu mẫu một");
+    expect(asked).toContain('aria-label="Hội thoại"');
+    expect(asked).toContain('role="log"');
   });
 
-  it('ô hỏi có tên "Câu hỏi", nút "Hỏi" không bị khóa khi ô trống, cả khối dính đáy', () => {
-    const html = composer(false);
+  it('ô hỏi có tên "Câu hỏi", nút "Hỏi" không bị khóa khi ô trống, lời gợi ý nối vào ô và luôn có câu phạm vi', () => {
+    const html = screen([]);
     expect(html).toContain('aria-label="Câu hỏi"');
-    // Lời "Enter để gửi" là mô tả của ô hỏi cho trình đọc màn hình.
     const described = html.match(/<textarea[^>]*aria-describedby="([^"]+)"/)?.[1];
     expect(described && html).toContain(`id="${described}"`);
-    expect(html).toMatch(/<form[^>]*style="[^"]*position:sticky[^"]*bottom:0/);
-    expect(html).toMatch(/<button[^>]*type="submit"(?![^>]*disabled)[^>]*>/);
+    expect(html).toContain("Số liệu chỉ gồm dữ liệu được quyền xem. Enter để gửi");
+    expect(html).toMatch(/<button[^>]*aria-label="Hỏi"(?![^>]*disabled)[^>]*>/);
+  });
+
+  it("ô hỏi đứng riêng cũng có tên và nút gửi", () => {
+    const html = renderToStaticMarkup(
+      <MantineProvider>
+        <ChatComposer busy onSend={() => undefined} />
+      </MantineProvider>,
+    );
+    expect(html).toContain('aria-label="Câu hỏi"');
+    // Đang chờ câu trả lời thì nút gửi bị khóa.
+    expect(html).toMatch(/<button[^>]*aria-label="Hỏi"[^>]*disabled/);
   });
 });

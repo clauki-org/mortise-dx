@@ -12,7 +12,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app import draft_contracts, draft_journal, draft_model, draft_prompt, draft_report, drafts
+from app import draft_contracts, draft_history, draft_journal, draft_model, draft_prompt, draft_report, drafts
 from app import model as model_module
 from app.auth import caller_from_token
 from app.config import settings
@@ -435,3 +435,21 @@ def test_concern_of_the_first_turn_is_kept_when_the_repair_drops_it(use):
     assert [c["quotes"] for c in result["concerns"]] == [["bản đồ chỗ đỗ xe"]]
     use(reply(BROKEN_MODEL, concerns=[found]), reply())
     assert [c["kind"] for c in post()["concerns"]] == ["unclear"]
+
+
+def test_draft_with_a_conversation_is_kept_with_the_typed_message_only(use, monkeypatch):
+    kept = []
+    monkeypatch.setattr(draft_history, "remember", lambda _caller, _id, message, _draft: kept.append(message))
+    use(reply())
+    conversation = "6f1c2c8e-0a4b-4b8e-9a51-2d0f7f3a9b10"
+    result = post({"need": f"  {NEED}  ", "earlier": ["Tin trước"], "conversation_id": conversation})
+    assert result["status"] == 200
+    assert kept == [NEED]
+
+
+def test_draft_without_a_conversation_is_not_kept(use, monkeypatch):
+    kept = []
+    monkeypatch.setattr(draft_history, "remember", lambda *args: kept.append(args))
+    use(reply())
+    assert post()["status"] == 200
+    assert kept == []

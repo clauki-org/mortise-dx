@@ -44,7 +44,7 @@ menu:
     label: Phiếu công tác
     component: catalog
     config: catalog/work-permits.yaml
-    icon: list
+    icon: document
   - id: work-permit
     label: Lập phiếu công tác
     component: form
@@ -62,7 +62,7 @@ menu:
     label: Điểm lắp đặt
     component: catalog
     config: catalog/sites.yaml
-    icon: list
+    icon: pin
   - id: map
     label: Bản đồ điểm lắp đặt
     component: map
@@ -72,7 +72,7 @@ menu:
     label: Khách hàng
     component: catalog
     config: catalog/customers.yaml
-    icon: list
+    icon: users
   - id: customer
     label: Thêm khách hàng
     component: form
@@ -86,7 +86,7 @@ menu:
     label: Đề nghị nghiệm thu đã lập
     component: cases
     config: cases/acceptances.yaml
-    icon: folder
+    icon: clipboard-check
   - id: dashboard
     label: Bảng điều hành vận hành
     component: dashboard

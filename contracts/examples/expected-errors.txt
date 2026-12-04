@@ -19,7 +19,7 @@ app.requires-not-slug.yaml	$.requires[0]	'Example Base' does not match '^[a-z0-9
 app.settings-unsafe-value.yaml	$.settings.approval_limit	'1000 || true' is not valid under any of the given schemas
 app.unknown-component.yaml	$.menu[0].component	'no-such-component' is not one of ['catalog', 'form', 'map', 'tasks', 'dashboard', 'rules', 'assistant', 'cases', 'page', 'report']
 app.unknown-field.yaml	$	Additional properties are not allowed ('no_such_key' was unexpected)
-app.unknown-icon.yaml	$.menu[0].icon	'no-such-icon' is not one of ['home', 'list', 'form', 'map', 'chart', 'chat', 'inbox', 'document', 'folder', 'settings']
+app.unknown-icon.yaml	$.menu[0].icon	'no-such-icon' is not one of ['home', 'list', 'form', 'map', 'chart', 'chat', 'inbox', 'document', 'folder', 'settings', 'users', 'user-check', 'key', 'palette', 'workflow', 'hierarchy', 'history', 'database', 'gauge', 'sparkles', 'activity', 'device', 'apps', 'tag', 'building', 'clipboard', 'clipboard-check', 'calendar', 'report', 'pin', 'import', 'export']
 app.version-leading-zero.yaml	$.version	'01.0.0' does not match '^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)$'
 app.block-with-icon.yaml	$.blocks[0]	{'id': 'sites', 'label': 'Địa điểm', 'component': 'map', 'config': 'map-layers/sites.yaml', 'icon': 'map'} should not be valid under {'required': ['icon']}
 assistant.blank-intro.yaml	$.intro	'   ' does not match '\\\\S'

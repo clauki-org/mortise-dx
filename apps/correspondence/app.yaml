@@ -59,7 +59,7 @@ menu:
     label: Loại văn bản và ký hiệu
     component: catalog
     config: catalog/doc-types.yaml
-    icon: settings
+    icon: tag
     roles: [tenant_admin]
   - id: doc-type-new
     label: Thêm loại văn bản

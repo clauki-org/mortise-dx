@@ -106,7 +106,7 @@ menu:
     label: Báo cáo rà soát diện tích
     component: report
     config: reports/area-review.yaml
-    icon: document
+    icon: report
 blocks:
   - id: summary
     label: Diện tích nhà làm việc

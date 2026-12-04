@@ -36,7 +36,14 @@ Trình duyệt chỉ đọc được bảng `platform.menu_items` qua GraphQL, k
 - Mục menu trong `app.yaml` có `icon` tùy chọn, là một ý nghĩa trong danh mục của `contracts/app.schema.json`:
   `list` (danh sách), `form` (biểu mẫu), `map` (bản đồ), `chart` (biểu đồ, số liệu), `chat` (hỏi đáp), `inbox`
   (hộp việc), `document` (giấy tờ), `folder` (hồ sơ), `settings` (cài đặt). Danh mục không có từ của lĩnh vực nào.
-  Được sửa theo [ADR 0051](0051-home-page.md): thêm `home` (trang chủ) vào đầu danh mục.
+  Được sửa theo [ADR 0051](0051-home-page.md): thêm `home` (trang chủ) vào đầu danh mục. Sửa ngày 2026-12-04: mười
+  ý nghĩa không đủ để mỗi mục trên thanh bên một hình (bảy mục của nhóm "Chung" cùng dùng `settings`, gói có bốn
+  danh mục cùng dùng `list`), nên danh mục thêm `users`, `user-check`, `key`, `palette`, `workflow`, `hierarchy`,
+  `history`, `database`, `gauge`, `sparkles`, `activity`, `device`, `apps`, `tag`, `building`, `clipboard`,
+  `clipboard-check`, `calendar`, `report`, `pin`, `import`, `export`; tên cũ giữ nguyên. Trong một nhóm của thanh bên
+  (nhóm "Chung", menu của một gói) hai mục lên thanh bên không dùng cùng một ý nghĩa; `menuIcons.test.ts` kiểm nhóm
+  "Chung", mọi `apps/*/app.yaml` và `scripts/core-menu.yaml`. Bộ sinh từ `model.yaml` (ADR 0088) gán biểu tượng cho
+  danh mục thực thể lần lượt theo một danh sách cố định.
   `platform/web/src/menuIcons.tsx` gán mỗi ý nghĩa một hình của Tabler Icons (`@tabler/icons-react`, MIT), nhập tĩnh
   từng hình; không tra hình theo tên lúc chạy. Hình chỉ để nhìn nhanh, có `aria-hidden`, tên của liên kết vẫn là
   nhãn. Giá trị lạ đọc từ CSDL thì mục chỉ có nhãn.

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Phần không có React của màn hình soạn bản nháp gói (ADR 0071, ADR 0115): kiểu phản hồi theo PackageDraft trong
-// contracts/assistant.openapi.json và lời gọi POST /v1/assistant/package-drafts. Bản nháp là một tệp model.yaml.
-// PackageDraftPage.tsx hiển thị; Shell.tsx chỉ đặt màn hình lên menu cho quản trị đơn vị.
+// contracts/assistant.openapi.json, lời gọi POST /v1/assistant/package-drafts và hai lời gọi đọc lịch sử trò chuyện
+// của chính người gọi. Bản nháp là một tệp model.yaml. PackageDraftPage.tsx hiển thị; Shell.tsx chỉ đặt màn hình lên
+// menu cho quản trị đơn vị.
 
 import { callApi } from "./api";
 import { type ModelInfo, modelWhere } from "./assistant";
@@ -37,11 +38,48 @@ export type PackageDraft = {
  * Gửi tin vừa gõ cùng các tin trước của cuộc trò chuyện (cũ trước) làm ngữ cảnh. Độ dài tối đa của tin và ngân sách
  * của các tin trước do dịch vụ đặt và kiểm; tin quá dài nhận 400 kèm lý do, giao diện không đặt số riêng.
  */
-export function draftPackage(token: string | undefined, need: string, earlier: string[], signal?: AbortSignal) {
+export function draftPackage(
+  token: string | undefined,
+  need: string,
+  earlier: string[],
+  conversation: string,
+  signal?: AbortSignal,
+) {
   return callApi<PackageDraft>("/v1/assistant/package-drafts", token, {
     method: "POST",
-    body: JSON.stringify({ need, earlier }),
+    body: JSON.stringify({ need, earlier, conversation_id: conversation }),
     signal,
+  });
+}
+
+/** Một cuộc trò chuyện trên danh sách lịch sử: tin đầu làm tên, mã gói của bản nháp gần nhất qua bước kiểm. */
+export type DraftConversationSummary = {
+  conversation_id: string;
+  title: string;
+  turns: number;
+  package: string | null;
+  last_at: string;
+};
+export type DraftConversation = {
+  conversation_id: string;
+  turns: { message: string; draft: PackageDraft; asked_at: string }[];
+};
+
+/** Cuộc trò chuyện còn trong hạn giữ của người đang đăng nhập; mới nhất trước. */
+export async function listDraftConversations(token: string | undefined): Promise<DraftConversationSummary[]> {
+  const body = await callApi<{ conversations: DraftConversationSummary[] }>(
+    "/v1/assistant/package-drafts/history",
+    token,
+    { method: "POST", body: "{}" },
+  );
+  return body.conversations;
+}
+
+/** Các lần soạn của một cuộc, kèm bản nháp; mã không có hay đã quá hạn giữ là lỗi 404 có lý do. */
+export function readDraftConversation(token: string | undefined, conversation: string) {
+  return callApi<DraftConversation>(`/v1/assistant/package-drafts/history/${encodeURIComponent(conversation)}`, token, {
+    method: "POST",
+    body: "{}",
   });
 }
 
