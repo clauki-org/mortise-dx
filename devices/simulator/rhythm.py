@@ -74,7 +74,8 @@ START: dict[str, float | bool] = {
 
 # Tên, đơn vị và giá trị bấm nhanh của mỗi số đo cho trang "Giả lập thiết bị"; trang chỉ hiện những gì API
 # trả, nên web không phải biết số đo nào. Giá trị bấm nhanh vượt ngưỡng của luật mẫu (độ ẩm trên 75%, công
-# suất dưới 1 kW).
+# suất dưới 1 kW). Nhãn và đơn vị trùng với platform/web/src/quantities.ts, bảng mà màn hình "Số đo thiết
+# bị" dùng.
 INFO: dict[str, dict] = {
     "temperature": {"label": "Nhiệt độ", "unit": "°C", "presets": [35]},
     "humidity": {"label": "Độ ẩm", "unit": "%", "presets": [78]},

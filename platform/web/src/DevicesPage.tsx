@@ -3,13 +3,15 @@
 //
 // Màn hình "Thiết bị" ở nhóm Chung của menu (ADR 0105): mọi thiết bị của đơn vị người xem với số đo mới nhất của
 // từng loại và lúc đo, đọc qua devices.ts. Màn hình của lõi như "Việc của tôi", không do gói khai: thiết bị gửi số đo
-// qua MQTT không thuộc gói nào. Tên số đo hiện nguyên như thiết bị gửi; lõi không có nghiệp vụ để đặt nhãn cho nó.
+// qua MQTT không thuộc gói nào. Tên số đo hiện bằng nhãn tiếng Việt kèm đơn vị của đại lượng đo (quantities.ts); tên
+// lạ hiện nguyên như thiết bị gửi, tên gốc luôn nằm ở title để đối chiếu với API.
 
 import { Alert, Button, Paper, Stack, Table, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { DEVICE_LIMIT, type Device, devices, fetchDevices, type Reading } from "./devices";
 import { formatDateTime, formatNumber } from "./format";
 import { PageHeader } from "./PageHeader";
+import { quantityLabel, quantityOf } from "./quantities";
 import { Empty, ErrorNotice, Loading } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
@@ -18,9 +20,15 @@ import { TableScroll } from "./TableScroll";
 // liên tục khi màn hình để mở.
 const REFRESH_MS = 30_000;
 
-/** Giá trị số đo viết cho người đọc: số theo kiểu Việt Nam, đúng sai thành Có, Không, giá trị khác ở dạng JSON. */
-export function readingText(value: unknown): string {
-  if (typeof value === "number") return formatNumber(value);
+/**
+ * Giá trị số đo viết cho người đọc: số theo kiểu Việt Nam kèm đơn vị của đại lượng nếu biết (`%` viết liền, đơn vị khác
+ * cách một dấu cách), đúng sai thành Có, Không, giá trị khác ở dạng JSON.
+ */
+export function readingText(value: unknown, name?: string): string {
+  if (typeof value === "number") {
+    const unit = name === undefined ? "" : (quantityOf(name)?.unit ?? "");
+    return `${formatNumber(value)}${unit === "" || unit === "%" ? unit : ` ${unit}`}`;
+  }
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (typeof value === "string") return value;
   return JSON.stringify(value);
@@ -45,7 +53,7 @@ export function DevicesPage() {
     <Stack>
       <PageHeader
         title="Số đo thiết bị"
-        description="Số đo mới nhất mà từng thiết bị của đơn vị gửi về, tự tải lại mỗi 30 giây."
+        description="Mỗi dòng là số đo gần nhất của một cảm biến thuộc đơn vị. Số vượt ngưỡng do ứng dụng đặt sẽ tự khởi tạo hồ sơ xử lý. Trang tự tải lại mỗi 30 giây."
         action={
           <Button variant="default" loading={query.isFetching} onClick={() => query.refetch()}>
             Tải lại
@@ -117,8 +125,8 @@ function ReadingRow({ device, reading }: { device: Device; reading: Reading }) {
   return (
     <Table.Tr>
       <Table.Td>{device.name}</Table.Td>
-      <Table.Td>{reading.name}</Table.Td>
-      <Table.Td>{readingText(reading.value)}</Table.Td>
+      <Table.Td title={reading.name}>{quantityLabel(reading.name)}</Table.Td>
+      <Table.Td>{readingText(reading.value, reading.name)}</Table.Td>
       <Table.Td>
         {/* Giờ theo múi giờ của trình duyệt; mốc gốc (UTC) như context-api trả nằm ở title để đối chiếu. */}
         <Text size="sm" c="dimmed" title={reading.observedAt ?? undefined}>

@@ -39,9 +39,11 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
 - **Màn hình `/devices`, mục "Thiết bị" ở nhóm Chung của menu.** Đọc `GET /v1/context/entities?type=Device` bằng token
   người xem; context-api lọc theo tenant trong token, trang không lọc gì thêm. Chỉ entity loại `Device`: iot-bridge
   ghi mỗi thiết bị thành entity loại đó.
-- **Mỗi số đo một dòng**: mã thiết bị (bỏ tiền tố `urn:ngsi-ld:Device:`), tên số đo nguyên như thiết bị gửi, giá trị
-  (số theo kiểu Việt Nam, đúng sai thành Có, Không), lúc đo theo giờ trình duyệt, mốc UTC gốc ở `title`. Lõi không có
-  nghiệp vụ nên không đặt nhãn tiếng Việt cho tên số đo.
+- **Mỗi số đo một dòng**: mã thiết bị (bỏ tiền tố `urn:ngsi-ld:Device:`), nhãn tiếng Việt của đại lượng đo, giá trị
+  (số theo kiểu Việt Nam kèm đơn vị, đúng sai thành Có, Không), lúc đo theo giờ trình duyệt, mốc UTC gốc ở `title`.
+  Nhãn và đơn vị lấy từ bảng đại lượng vật lý chung (`platform/web/src/quantities.ts`: nhiệt độ, độ ẩm, điện năng,
+  công suất, có người), không phải từ của nghiệp vụ nào; tên lạ hiện nguyên, tên gốc luôn ở `title`. Sửa ngày
+  2026-12-04: bản đầu hiện nguyên tên tiếng Anh (`humidity`) không đơn vị, người dùng không hiểu trang.
 - **Tối đa 200 thiết bị**, hỏi 201 để biết còn thiết bị bị bỏ; quá thì trang báo và chỉ tới `/v1/context`.
 - **Tự tải lại mỗi 30 giây** và có nút "Tải lại": bộ giả lập gửi mỗi 5 giây, nửa phút đủ để số không cũ mà không gọi
   cổng liên tục khi trang để mở.
@@ -70,4 +72,5 @@ thấy số đo nào. Cán bộ mở hồ sơ một phòng cũng không thấy s
   `room-101`, thiết bị chỉ xã A có, thì trang báo chưa có số đo; phòng không ghi mã thì không có khối.
 - Chưa có lịch sử số đo (`/v1/context/temporal`) ở cả hai chỗ, và chưa có màn hình gắn thiết bị: gắn bằng ô "Mã cảm
   biến" của phòng.
-- Tên số đo hiện nguyên chữ thiết bị gửi (`humidity`, `energy`); nhãn cho người đọc cần một khai báo của gói, chưa có.
+- Đại lượng ngoài bảng chung hiện nguyên chữ thiết bị gửi; nhãn riêng do gói khai chưa có. Tên thiết bị vẫn là mã
+  (`archive-01`); tên dễ đọc cần thiết bị hay danh sách thiết bị mang tên, chưa có.
