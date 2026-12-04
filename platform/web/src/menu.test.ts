@@ -19,6 +19,7 @@ import {
   menuIcon,
   packageGroups,
   recordPath,
+  roleList,
   rolesOf,
   rowPath,
   SAMPLE_OWNER,
@@ -69,6 +70,10 @@ describe("heldRole", () => {
     expect(heldRole(["manager", "tenant_admin"], ["user", "manager", "tenant_admin"])).toBe("manager");
     expect(heldRole("manager", ["user", "tenant_admin"])).toBeUndefined();
     expect(heldRole(undefined, ["user"])).toBe("user");
+  });
+
+  it("role sai dạng không làm trang lỗi; bộ kiểm cấu hình báo vai trò không hợp lệ", () => {
+    expect(roleList(5 as unknown as string)).toEqual(["5"]);
   });
 });
 

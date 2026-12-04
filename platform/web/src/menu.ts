@@ -40,9 +40,14 @@ export function rolesOf(accessToken: string | undefined): string[] {
   return strings(access?.roles);
 }
 
-/** `role` của biểu mẫu hay khối bảng điều hành thành danh sách theo thứ tự ưu tiên; bỏ trống là user. */
-export const roleList = (declared: string | readonly string[] | undefined): readonly string[] =>
-  declared === undefined ? ["user"] : typeof declared === "string" ? [declared] : declared;
+/**
+ * `role` của biểu mẫu hay khối bảng điều hành thành danh sách theo thứ tự ưu tiên; bỏ trống là user. Giá trị không
+ * phải chữ hay danh sách thành chữ, để bộ kiểm cấu hình báo "vai trò không hợp lệ" thay vì trang lỗi.
+ */
+export const roleList = (declared: string | readonly string[] | undefined): readonly string[] => {
+  if (declared === undefined) return ["user"];
+  return Array.isArray(declared) ? declared : [String(declared)];
+};
 
 /**
  * Vai trò mà biểu mẫu hay khối chạy bằng: vai trò đầu tiên trong danh sách khai mà token có. Không có thì undefined và
