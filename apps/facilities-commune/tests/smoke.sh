@@ -410,7 +410,8 @@ if ((loaded > 0)); then
       order_by: {code: asc}) { code clear_area_m2 } }' |
       jq -r '[.data.app_facilities_commune_facilities[] | "\(.code)=\(.clear_area_m2 | tonumber + 0)"] | join(" ")')" \
     "TS-A1=700 TS-A2=300"
-  check "Dữ liệu demo xã Thanh Tây: 730 m² thông thủy đang dùng" "$(totals "$admin_b")" "in_use=730"
+  check "Dữ liệu demo xã Thanh Tây: 730 m² thông thủy đang dùng, 250 m² dôi dư" "$(totals "$admin_b")" \
+    "in_use=730 surplus=250"
   check "Dữ liệu demo: $user_a phụ trách mọi cơ sở demo của xã Thanh Đông" "$(gql "$token_a" "$demo_codes" |
     jq '.data.app_facilities_commune_facilities | length')" 2
   # Tỉnh thấy đúng số của xã, lấy từ cùng area_summary nên không lệch với số xã tự thấy. area_rollup không có phần
