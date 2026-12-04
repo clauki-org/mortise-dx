@@ -288,9 +288,10 @@ người dùng; các cổng khác chỉ bind `127.0.0.1` để người vận h�
   ([ADR 0027](adr/0027-data-assistant-guarded-graphql.md)). Tại `/v1/assistant/data-questions`: mô hình viết câu
   GraphQL từ câu hỏi gõ tự do và mô tả bảng, cột của mục menu, rồi câu đi cùng đường đó, sửa tối đa một lần theo lý
   do của guard ([ADR 0034](adr/0034-model-written-guarded-graphql.md)). Tại `/v1/assistant/package-drafts`: chỉ quản
-  trị đơn vị; mô hình soạn bản nháp `app.yaml` và cấu hình thành phần từ `docs/packages.md` và `contracts/`, dịch vụ
-  kiểm theo luật của bộ kiểm gói (jsonschema, PyYAML) và cho sửa một lần; không ghi vào `apps/`, mỗi lần soạn một dòng
-  ở `platform.assistant_package_drafts` ([ADR 0071](adr/0071-package-config-drafts.md)).
+  trị đơn vị; mô hình soạn bản nháp `model.yaml` từ `docs/packages.md`, `contracts/model.schema.json` và một mẫu,
+  dịch vụ kiểm như `make model-gen` (jsonschema, PyYAML, luật chéo chép từ `scripts/model_validate.py`) và cho sửa một
+  lần; không ghi vào `apps/`, mỗi lần soạn một dòng ở `platform.assistant_package_drafts`
+  ([ADR 0071](adr/0071-package-config-drafts.md), [ADR 0115](adr/0115-package-drafts-write-data-model.md)).
 - **Trong dự án:** đọc đoạn qua cổng bằng token người hỏi, nên Hasura lọc theo tenant. Mỗi câu hỏi một dòng trong
   `platform.assistant_questions`, ghi bằng vai trò CSDL `assistant` chỉ được thêm dòng; không ghi được thì không trả
   lời. Mô hình chỉ chọn mã câu; số trong câu trả lời phải có trong câu được trích. Mỗi lúc chỉ một lượt sinh, chung cho

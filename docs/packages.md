@@ -88,5 +88,7 @@ migration, quyền, danh mục và biểu mẫu:
 - `make check-fast` sinh lại cả chuỗi từ bản chụp và so từng byte, chạy bộ kiểm độc lập
   (`scripts/check-model-package.py`, kể cả băm và nội dung từng migration nối tiếp), rồi kiểm gói như mọi gói. Cài và
   nâng cấp vẫn bằng `make app-install APP=<id>`.
+- Trang "Tạo ứng dụng bằng trợ lý" soạn bản nháp `model.yaml` từ nhu cầu gõ tự do và kiểm như `make model-gen`
+  ([ADR 0115](adr/0115-package-drafts-write-data-model.md)); người viết gói soát lại rồi cài như trên.
 - Ví dụ: `apps/equipment-register/model.yaml` (mô hình 2 thêm trường Hạn bảo hành); `make app-smoke
   APP=equipment-register` kiểm cách ly hai tenant trên CSDL thật.

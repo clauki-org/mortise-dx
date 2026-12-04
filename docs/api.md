@@ -227,20 +227,20 @@ curl -fsS -X POST http://localhost:9080/v1/assistant/routed-questions \
 ```
 
 Bản nháp cấu hình gói ([ADR 0071](adr/0071-package-config-drafts.md)) đi qua `POST /v1/assistant/package-drafts`
-với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi được, người khác nhận 403. Mô hình soạn `app.yaml`
-và tệp cấu hình của từng mục menu, khối từ [docs/packages.md](packages.md), bản mô tả và ví dụ trong `contracts/`;
-dịch vụ kiểm theo những luật của bộ kiểm gói (`scripts/contracts.sh package`) áp được cho một gói chỉ gồm các tệp đó,
-có lỗi thì mô hình sửa một lần trong cùng hạn `ASSISTANT_TIMEOUT_SECONDS`. Phản hồi có `outcome` (`drafted`: mọi tệp
-qua bước kiểm; `partial`: các mục còn lỗi sau lượt sửa đã được tách ra, phần còn lại qua bước kiểm; `invalid`: không
-còn phần nào dùng được; `refused`: mô hình nói không soạn được), `reason` (câu tiếng Việt do dịch vụ viết: phần nào
-chưa dùng được và vì sao), `files` (đường dẫn trong gói, thành phần, nội dung YAML; với `partial` chỉ gồm phần dùng
-được), `problems`, `set_aside` (mục, tệp và lý do của phần đã tách ra), `concerns` (chỗ mô hình thấy nhu cầu chưa rõ
-hay mâu thuẫn, chỉ khi có đoạn chép đúng từ nhu cầu), `to_write` (tệp `app.yaml` khai như BPMN mà bản nháp
-không có, viết trước khi cài), `choices` (mỗi mục một danh sách lập luận: `need` là đoạn của nhu cầu, đã kiểm có trong
-nhu cầu; `capability` là câu chép từ `contracts/<thành phần>.component.yaml`; `why` là câu mô hình viết, không qua
-bước kiểm nào), `model`, `attempts`. Bản nháp không có migration, quyền Hasura, BPMN hay văn bản nên chưa cài được
-ngay; dịch vụ không ghi gì vào `apps/`. Lỗi của mô hình theo cùng mã như câu gõ tự do; `contracts/` hay
-`docs/packages.md` không đọc được là 503; trần token sinh là `ASSISTANT_DRAFT_NUM_PREDICT`.
+với thân `{"need": "..."}`; chỉ token có vai trò `tenant_admin` gọi được, người khác nhận 403. Mô hình soạn một
+`model.yaml` ([ADR 0115](adr/0115-package-drafts-write-data-model.md)) từ [docs/packages.md](packages.md),
+`contracts/model.schema.json` và mẫu `docs/examples/meeting-rooms/model.yaml`; dịch vụ kiểm như `make model-gen`
+(schema, rồi luật chéo của bộ sinh, thêm `model_version` là 1), có lỗi thì mô hình sửa một lần trong cùng hạn
+`ASSISTANT_TIMEOUT_SECONDS`. Phản hồi có `outcome` (`drafted`: qua bước kiểm; `invalid`: còn lỗi sau lượt sửa;
+`refused`: mô hình nói không soạn được), `reason` (câu tiếng Việt do dịch vụ viết khi `invalid` hay `refused`),
+`package` (mã gói khi `drafted`), `files` (một tệp `model.yaml` có header SPDX và lệnh cài; với `invalid` là bản nháp
+cuối để sửa tay), `problems`, `concerns` (chỗ mô hình thấy nhu cầu chưa rõ hay mâu thuẫn, chỉ khi có đoạn chép đúng
+từ nhu cầu), `to_write` (phần nhu cầu ngoài `model.yaml`: `kind` là `map`, `workflow`, `device`, `report` hay
+`other`, `quotes` là đoạn nhu cầu đã kiểm, `explanation` là câu dịch vụ viết), `reply`, `model`, `attempts`. Bản nháp
+`drafted` cài bằng `make model-gen APP=<package>` rồi `make app-install APP=<package>` sau khi chép vào
+`apps/<package>/model.yaml`; dịch vụ không ghi gì vào `apps/`. Lỗi của mô hình theo cùng mã như câu gõ tự do;
+`contracts/model.schema.json`, `docs/packages.md` hay mẫu không đọc được là 503; trần token sinh là
+`ASSISTANT_DRAFT_NUM_PREDICT`.
 
 Mỗi lần soạn sau bước kiểm đầu vào có một dòng ở `platform_assistant_package_drafts`: người gọi, nhu cầu, `outcome`
 (thêm `failed` khi lỗi chặn trả lời), lý do, đường dẫn các tệp, số lỗi, mô hình theo cấu hình, số lượt, thời gian;

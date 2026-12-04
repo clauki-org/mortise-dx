@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Changed
 
+- Trang "Tạo ứng dụng bằng trợ lý" soạn một tệp `model.yaml` cài được bằng `make model-gen` rồi `make app-install`,
+  thay cho `app.yaml` và cấu hình thành phần chưa cài được; trang ghi mã gói, cách cài và phần nhu cầu còn phải bổ
+  sung ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)).
 - Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
   tên tiếng Anh thiết bị gửi, đầu trang nói rõ mỗi dòng là gì ([ADR 0105](docs/adr/0105-devices-screen.md)).
 
