@@ -80,3 +80,23 @@ Bản cài có `MORTISE_DEMO_PIN` (cục bộ hay không) cũng điền sẵn m�
   workflow-api.
 - Không đổi: bản cài chỉ chạy trên máy này không đặt mã vẫn điền sẵn không cần mã; bản cài thật (không đặt mã, không
   chạy riêng trên máy này) vẫn nhận 404.
+
+## Cập nhật 2026-12-05: chỉ điền sẵn OTP cho tài khoản demo dùng khóa chung
+
+Mục trên ghi đường OTP không nhận tên tài khoản. Hệ quả là trang OTP điền mã của khóa chung cho mọi tài khoản, kể cả
+người duyệt tạo trên trang "Người dùng" có khóa OTP riêng: ô hiện sẵn một mã sai, bấm "Đăng nhập" thì Keycloak báo mã
+không đúng. Từ nay đường OTP chỉ trả mã cho tài khoản demo còn khóa chung.
+
+- Trang OTP (`login-otp.ftl` của keycloak.v2) hiện tên đăng nhập ở ô chỉ đọc `#kc-attempted-username`. Script của
+  theme đọc ô đó và gửi `username` trong thân `POST /v1/demo-accounts/otp`, không gửi trên URL. Không có tên thì không
+  gọi, ô để trống.
+- Máy chủ quyết định, không tin trang: sau khi qua mã PIN như cũ, workflow-api tìm tài khoản trên Keycloak theo tên
+  đúng (`exact`), đòi tài khoản đang bật, email `@demo.invalid` (chỉ `make seed` đặt được) và có khóa OTP nhãn `demo`.
+  workflow-api không đọc khóa, chỉ so nhãn mà `scripts/seed.sh` đặt khi gắn khóa chung. Tài khoản demo đã cài lại OTP
+  bằng ứng dụng riêng mang nhãn người đó đặt và không nhận mã.
+- Tên được kiểm sau mã PIN, nên người không có mã không dò được tên nào là tài khoản demo. Tài khoản không đạt nhận 404
+  chứ không 403, vì trang OTP bỏ mã PIN đã giữ khi gặp 403. Mã PIN đúng xóa đếm như cũ, nên tên không đạt không tốn
+  lượt sai.
+- Chỉ ô `#otp` trong biểu mẫu `#kc-otp-login-form` được điền. Trang cài OTP lần đầu (mã QR, ô `#totp` trong
+  `#kc-totp-settings-form`) không bao giờ điền sẵn: mã ở đó phải tính từ khóa mới hiện trên trang, mã của khóa chung
+  chỉ làm Keycloak báo sai mã.

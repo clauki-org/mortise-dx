@@ -635,22 +635,26 @@ curl -sS -X POST http://localhost:9080/v1/demo-accounts -H 'Content-Type: applic
 | `429` | Tạm khóa vì sai nhiều lần (cứ 5 lần sai khóa 1, 2, 4... phút, trần 30 phút, chung cho cả bản cài; kể cả mã đúng cũng chờ); quá 20 lần mỗi phút từ một địa chỉ (cổng) |
 | `502` / `503` | Không đọc được Keycloak hay CSDL |
 
-`POST /v1/demo-accounts/otp` trả `code`, mã OTP hiện tại của tài khoản demo (tính từ `DEMO_OTP_SECRET`), để trang nhập
-OTP điền sẵn. Bản cài có mã PIN đòi thân `{"pin": "<mã>"}` như danh sách; lần sai tính chung một bộ đếm khóa tạm với
-danh sách. Bản cài chỉ chạy trên máy này không đặt mã thì trả luôn (thân `{}` hay không có thân). Phản hồi không được
-lưu đệm.
+`POST /v1/demo-accounts/otp` trả `code`, mã OTP hiện tại của khóa chung `DEMO_OTP_SECRET`, để trang nhập OTP của tài
+khoản demo điền sẵn. Thân ghi `username`, tên đăng nhập đang ở trang OTP; chỉ tài khoản demo đang bật (`make seed` tạo)
+còn khóa OTP chung mà seed gắn mới nhận mã, tài khoản khác (tạo trên trang "Người dùng", hay demo đã cài lại OTP) nhận
+404 và nhập mã từ ứng dụng OTP. Bản cài có mã PIN đòi thêm `"pin": "<mã>"` như danh sách; lần sai tính chung một bộ đếm
+khóa tạm với danh sách, và tên chỉ được kiểm sau khi qua mã PIN. Bản cài chỉ chạy trên máy này không đặt mã thì không
+cần mã. Phản hồi không được lưu đệm.
 
 ```bash
-curl -sS -X POST http://localhost:9080/v1/demo-accounts/otp -H 'Content-Type: application/json' -d "{\"pin\":\"$PIN\"}"
+curl -sS -X POST http://localhost:9080/v1/demo-accounts/otp -H 'Content-Type: application/json' \
+  -d "{\"pin\":\"$PIN\",\"username\":\"manager.a\"}"
 ```
 
 | Mã trả về | Khi nào |
 |---|---|
-| `200` | Mã PIN đúng, hay bản cài cục bộ không đặt mã |
+| `200` | Tài khoản demo còn khóa OTP chung, kèm mã PIN đúng hay ở bản cài cục bộ không đặt mã |
 | `403` | Mã sai (tốn một lượt chung với danh sách), hay thiếu mã ở bản cài có mã (không tốn lượt) |
-| `404` | Bản cài không đặt mã PIN và không chạy riêng trên máy này, hay thiếu `DEMO_OTP_SECRET` |
-| `422` | Mã không đúng 4 chữ số (không tốn lượt) |
+| `404` | Bản cài không đặt mã PIN và không chạy riêng trên máy này, thiếu `DEMO_OTP_SECRET`, thiếu `username`, hay tài khoản không dùng khóa OTP chung (không tốn lượt) |
+| `422` | Mã không đúng 4 chữ số, `username` dài quá 255 ký tự (không tốn lượt) |
 | `429` | Đang tạm khóa vì sai nhiều lần, chung với danh sách; quá 20 lần mỗi phút từ một địa chỉ (cổng) |
+| `502` / `503` | Không đọc được Keycloak |
 
 ## Tệp: `/v1/files`
 

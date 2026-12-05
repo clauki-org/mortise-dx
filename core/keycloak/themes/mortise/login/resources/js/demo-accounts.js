@@ -10,8 +10,10 @@
  * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã. Trang
  * nhập OTP điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập": ở bản cài cục bộ
  * không cần mã; bản cài có mã PIN thì gửi kèm mã người xem đã nhập đúng ở trang trước (giữ trong sessionStorage của
- * thẻ, không vào URL hay log). Tên vai trò lấy từ role_labels của danh sách, theo thương hiệu của org (ADR 0117), để
- * trang đăng nhập và giao diện gọi một vai trò cùng một tên.
+ * thẻ, không vào URL hay log). Trang gửi kèm tên đăng nhập Keycloak hiện trên trang OTP, máy chủ chỉ trả mã cho tài
+ * khoản demo còn khóa OTP chung; tài khoản khác giữ ô trống. Trang cài OTP lần đầu (mã QR) không bao giờ điền sẵn.
+ * Tên vai trò lấy từ role_labels của danh sách, theo thương hiệu của org (ADR 0117), để trang đăng nhập và giao diện
+ * gọi một vai trò cùng một tên.
  */
 (() => {
   "use strict";
@@ -43,8 +45,10 @@
   }
 
   function start() {
-    const otp = document.getElementById("otp");
-    if (otp && !document.getElementById("username")) {
+    // Chỉ ô OTP của trang nhập mã (login-otp.ftl). Trang cài OTP lần đầu có ô #totp trong #kc-totp-settings-form:
+    // mã ở đó phải tính từ khóa mới hiện trên trang, mã của khóa chung chỉ làm Keycloak báo sai mã.
+    const otp = document.querySelector("#kc-otp-login-form #otp");
+    if (otp) {
       fillOtp(otp);
       return;
     }
@@ -222,16 +226,22 @@
     return document.activeElement !== input || input.autofocus;
   }
 
-  // Trang nhập OTP: bản cài cục bộ không đặt mã trả mã OTP ngay; bản cài có mã PIN trả khi kèm đúng mã. Nơi khác 404
-  // và ô để trống như thường.
+  // Trang nhập OTP: bản cài cục bộ không đặt mã trả mã OTP ngay; bản cài có mã PIN trả khi kèm đúng mã. Chỉ tài khoản
+  // demo còn khóa OTP chung nhận mã: tài khoản có khóa riêng mà điền mã chung thì Keycloak báo sai mã. Nơi khác 404 và
+  // ô để trống như thường.
   function fillOtp(input) {
+    // Tên đăng nhập Keycloak hiện ở ô chỉ đọc trên trang OTP (template.ftl của keycloak.v2). Không có tên thì không
+    // biết tài khoản nào, để trống.
+    const shown = document.getElementById("kc-attempted-username");
+    const username = shown ? shown.value.trim() : "";
+    if (!username) return;
     const pin = recall();
     fetch(`${API}/otp`, {
       method: "POST",
       cache: "no-store",
       credentials: "omit",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(pin ? { pin } : {}),
+      body: JSON.stringify(pin ? { pin, username } : { username }),
     })
       .then((response) => {
         // Mã đã giữ mà bị từ chối (đã đổi mã PIN): bỏ đi. Giữ lại thì mỗi lần mở trang OTP tốn một lượt sai chung

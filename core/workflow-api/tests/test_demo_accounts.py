@@ -5,7 +5,8 @@
 # lượt còn, đủ lượt thì khóa tạm kể cả mã đúng, khóa tăng dần tới trần, mã đúng xóa đếm, phản hồi không được
 # lưu đệm, danh sách chỉ gồm tài khoản demo đang bật của org chạy bản cài kèm vai trò cao nhất, nhãn OTP
 # và tên vai trò theo thương hiệu của org; mã OTP demo chỉ trả khi kèm đúng mã PIN (lần sai tính chung với
-# danh sách) hay ở bản cài cục bộ không đặt mã. CSDL và Keycloak thay bằng bản giả.
+# danh sách) hay ở bản cài cục bộ không đặt mã, và chỉ cho tài khoản demo còn khóa OTP chung. CSDL và
+# Keycloak thay bằng bản giả.
 
 import dataclasses
 import time
@@ -238,8 +239,32 @@ def test_otp_code_matches_rfc_6238():
     assert demo_otp.code("12345678901234567890", 1111111109) == "081804"
 
 
+# Tài khoản demo còn khóa OTP chung, như `make seed` gắn; tài khoản khác (tự tạo, hay demo đã cài lại OTP)
+# không có.
+DEMO_OTP_USERS = {"manager.a", "admin2.a"}
+
+
+class Keycloak:
+    """Thay user_keycloak.shares_demo_otp, ghi lại tên được hỏi để biết lời gọi nào chạm tới Keycloak."""
+
+    def __init__(self):
+        self.asked: list[str] = []
+
+    def __call__(self, username: str) -> bool:
+        self.asked.append(username)
+        return username in DEMO_OTP_USERS
+
+
 @pytest.fixture
-def otp_secret(clock, monkeypatch) -> str:
+def keycloak(monkeypatch) -> Keycloak:
+    fake = Keycloak()
+    monkeypatch.setattr(user_keycloak, "configured", lambda: True)
+    monkeypatch.setattr(user_keycloak, "shares_demo_otp", fake)
+    return fake
+
+
+@pytest.fixture
+def otp_secret(clock, keycloak, monkeypatch) -> str:
     secret = "khoa-otp-demo"  # noqa: S105 (khóa giả)
     monkeypatch.setattr(
         demo_routes, "settings", dataclasses.replace(demo_routes.settings, demo_otp_secret=secret)
@@ -247,8 +272,11 @@ def otp_secret(clock, monkeypatch) -> str:
     return secret
 
 
-def _otp(pin: str | None = None):
-    return client.post("/v1/demo-accounts/otp", json={} if pin is None else {"pin": pin})
+def _otp(pin: str | None = None, username: str | None = "manager.a"):
+    body = {} if pin is None else {"pin": pin}
+    if username is not None:
+        body["username"] = username
+    return client.post("/v1/demo-accounts/otp", json=body)
 
 
 def _current(secret: str) -> set[str]:
@@ -262,15 +290,17 @@ def test_otp_after_right_pin(otp_secret):
     assert response.json()["code"] in _current(otp_secret)
 
 
-def test_otp_needs_pin_and_missing_pin_costs_nothing(otp_secret):
+def test_otp_needs_pin_and_missing_pin_costs_nothing(otp_secret, keycloak):
     for missing in (_otp(), client.post("/v1/demo-accounts/otp")):
         assert missing.status_code == 403 and "code" not in missing.json()
     for pin in ("123", "abcd"):
         assert _otp(pin).status_code == 422
     assert demo_routes.gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+    # Chưa qua mã PIN thì chưa hỏi Keycloak: người không có mã không dò được tên nào là tài khoản demo.
+    assert keycloak.asked == []
 
 
-def test_otp_wrong_pin_shares_the_list_lock(otp_secret, clock):
+def test_otp_wrong_pin_shares_the_list_lock(otp_secret, clock, keycloak):
     # Lần sai ở hai đường cộng vào một bộ đếm: đường OTP không cho thêm lượt dò mã.
     for attempt in range(ATTEMPTS_PER_LOCK - 1):
         wrong = _otp("0000") if attempt % 2 else _post("0000")
@@ -279,11 +309,36 @@ def test_otp_wrong_pin_shares_the_list_lock(otp_secret, clock):
     # Đang khóa thì mã đúng cũng chờ, ở cả hai đường.
     assert _otp("2468").status_code == 429
     assert _post("2468").status_code == 429
+    assert keycloak.asked == []
     clock.now += 61
     assert _otp("2468").json()["code"] in _current(otp_secret)
 
 
-def test_otp_off_without_pin_or_secret(otp_secret, monkeypatch):
+def test_otp_only_for_demo_accounts_with_the_shared_key(otp_secret, keycloak):
+    # Tài khoản tự tạo có khóa OTP riêng: mã của khóa chung điền vào là sai, nên không trả. 404 chứ không 403,
+    # để trang OTP không bỏ mã PIN đã giữ.
+    for other in ("nguoi.duyet.moi", "user.a"):
+        response = _otp("2468", other)
+        assert response.status_code == 404 and "code" not in response.json()
+    # Thiếu tên (script cũ còn trong bộ đệm) cũng không có mã, và không hỏi Keycloak.
+    assert _otp("2468", None).status_code == 404
+    assert _otp("2468", "  ").status_code == 404
+    assert keycloak.asked == ["nguoi.duyet.moi", "user.a"]
+    # Mã PIN đúng xóa đếm, nên tên không phải tài khoản demo không tốn lượt sai.
+    assert demo_routes.gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+    # Tên gõ hoa hay thừa khoảng trắng vẫn là cùng tài khoản: Keycloak lưu tên chữ thường.
+    assert _otp("2468", " Manager.A ").json()["code"] in _current(otp_secret)
+    assert keycloak.asked[-1] == "manager.a"
+    assert _otp("2468", "x" * 256).status_code == 422
+
+
+def test_otp_off_when_accounts_cannot_be_checked(otp_secret, monkeypatch):
+    # Thiếu tài khoản dịch vụ đọc Keycloak thì không biết tên nào dùng khóa chung: không điền.
+    monkeypatch.setattr(user_keycloak, "configured", lambda: False)
+    assert _otp("2468").status_code == 404
+
+
+def test_otp_off_without_pin_or_secret(otp_secret, monkeypatch, keycloak):
     # Bản cài không đặt mã PIN, không chạy riêng trên máy này: không điền OTP, mã nào cũng 404.
     monkeypatch.setattr(demo_routes, "gate", PinGate(""))
     assert _otp("2468").status_code == 404
@@ -295,6 +350,7 @@ def test_otp_off_without_pin_or_secret(otp_secret, monkeypatch):
     monkeypatch.setattr(demo_routes, "settings", no_secret)
     assert _otp("0000").status_code == 404
     assert gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+    assert keycloak.asked == []
 
 
 def test_otp_on_local_install(otp_secret, monkeypatch):
@@ -303,10 +359,55 @@ def test_otp_on_local_install(otp_secret, monkeypatch):
     # Bản cài cục bộ có đặt mã PIN vẫn đòi mã, như danh sách.
     assert _otp().status_code == 403
     assert _otp("2468").json()["code"] in _current(otp_secret)
-    # Không đặt mã: trả luôn, kể cả lời gọi không có thân.
+    # Không đặt mã: trả luôn cho tài khoản demo, không cần mã.
     monkeypatch.setattr(demo_routes, "gate", PinGate(""))
-    response = client.post("/v1/demo-accounts/otp")
+    response = _otp()
     assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
     assert response.json()["code"] in _current(otp_secret)
-    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(local, demo_otp_secret=""))
+    # Tài khoản khác ở trang OTP của bản cài cục bộ: không điền, đúng lỗi đã gặp với người duyệt tự tạo.
+    assert _otp(username="nguoi.duyet.moi").status_code == 404
     assert client.post("/v1/demo-accounts/otp").status_code == 404
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(local, demo_otp_secret=""))
+    assert _otp().status_code == 404
+
+
+def test_shares_demo_otp_reads_email_and_key_label(monkeypatch):
+    # Bản giả của API quản trị Keycloak: tìm theo exact, đọc email rồi nhãn khóa OTP của đúng tài khoản.
+    users = {
+        "manager.a": {
+            "id": "s-ma",
+            "username": "manager.a",
+            "email": "manager.a@demo.invalid",
+            "enabled": True,
+        },
+        "manager.b": {
+            "id": "s-mb",
+            "username": "manager.b",
+            "email": "manager.b@demo.invalid",
+            "enabled": True,
+        },
+        "khoa.a": {"id": "s-ka", "username": "khoa.a", "email": "khoa.a@demo.invalid", "enabled": False},
+        "duyet.moi": {
+            "id": "s-dm",
+            "username": "duyet.moi",
+            "email": "duyet.moi@xa-a.gov.vn",
+            "enabled": True,
+        },
+    }
+    labels = {"s-ma": "demo", "s-mb": "Điện thoại của tôi", "s-ka": "demo", "s-dm": "demo"}
+    calls = []
+
+    def fake_call(method, path, body=None, params=None, missing_ok=False):
+        calls.append((path, params))
+        if path.endswith("/credentials"):
+            sub = path.split("/")[-2]
+            return [{"type": "password"}, {"type": "otp", "userLabel": labels[sub]}]
+        found = users.get(params["username"])
+        return [found] if found else []
+
+    monkeypatch.setattr(user_keycloak, "_call", fake_call)
+    assert user_keycloak.shares_demo_otp("manager.a") is True
+    assert calls[0][1]["exact"] == "true"
+    # Demo đã cài lại OTP bằng ứng dụng riêng, demo bị khóa, tài khoản tự tạo (email thật), tên không có.
+    for username in ("manager.b", "khoa.a", "duyet.moi", "khong.co"):
+        assert user_keycloak.shares_demo_otp(username) is False

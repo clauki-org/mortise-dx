@@ -3,8 +3,9 @@
 #
 # Mã OTP hiện tại của tài khoản demo (TOTP, RFC 6238: SHA1, 6 số, 30 giây), tính từ khóa chung
 # DEMO_OTP_SECRET mà `make seed` gắn cho mọi tài khoản demo phải nhập OTP, giống scripts/otp.py.
-# demo_routes.py trả mã để trang nhập OTP điền sẵn (ADR 0113): ở bản cài chỉ chạy trên máy này, hay khi kèm
-# đúng mã PIN của bản demo; bản cài khác vẫn nhập mã từ ứng dụng OTP.
+# demo_routes.py trả mã để trang nhập OTP của tài khoản demo còn khóa chung điền sẵn (ADR 0113): ở bản cài
+# chỉ chạy trên máy này, hay khi kèm đúng mã PIN của bản demo; bản cài khác và tài khoản khác vẫn nhập mã từ
+# ứng dụng OTP.
 
 import hashlib
 import hmac

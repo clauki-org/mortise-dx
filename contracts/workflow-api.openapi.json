@@ -960,6 +960,39 @@
         "title": "DemoOtp",
         "type": "object"
       },
+      "DemoOtpAsk": {
+        "additionalProperties": false,
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mã PIN 4 số của bản demo; bỏ trống khi không cần mã",
+            "title": "Pin"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tên đăng nhập đang ở trang nhập OTP; chỉ tài khoản demo còn khóa OTP chung nhận mã",
+            "title": "Username"
+          }
+        },
+        "title": "DemoOtpAsk",
+        "type": "object"
+      },
       "DemoPin": {
         "additionalProperties": false,
         "properties": {
@@ -3125,7 +3158,7 @@
     },
     "/v1/demo-accounts/otp": {
       "post": {
-        "description": "Mã OTP hiện tại của tài khoản demo, để trang nhập OTP điền sẵn. Bản cài có mã PIN đòi đúng mã đó, như\ndanh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài khoản không lộ thêm gì.\nBản cài chỉ chạy trên máy này không đặt mã thì trả luôn. Bản cài khác 404, người đăng nhập nhập mã từ\nứng dụng OTP như thường.",
+        "description": "Mã OTP hiện tại của khóa chung, để trang nhập OTP của tài khoản demo `username` điền sẵn. Bản cài có mã\nPIN đòi đúng mã đó, như danh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài\nkhoản không lộ thêm gì. Bản cài chỉ chạy trên máy này không đặt mã thì không cần mã. Bản cài khác 404,\nngười đăng nhập nhập mã từ ứng dụng OTP như thường.",
         "operationId": "demo_otp_code_v1_demo_accounts_otp_post",
         "requestBody": {
           "content": {
@@ -3133,7 +3166,7 @@
               "schema": {
                 "anyOf": [
                   {
-                    "$ref": "#/components/schemas/DemoPin"
+                    "$ref": "#/components/schemas/DemoOtpAsk"
                   },
                   {
                     "type": "null"
@@ -3214,6 +3247,26 @@
               }
             },
             "description": "Too Many Requests"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         },
         "summary": "Demo Otp Code"

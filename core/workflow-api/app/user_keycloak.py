@@ -21,6 +21,9 @@ WEB_CLIENT = "mortise-web"
 OTP_ROLE = "otp_required"
 PAGE = 200
 DEMO_EMAIL = "@demo.invalid"
+# Nhãn scripts/seed.sh đặt cho khóa OTP chung (DEMO_OTP_SECRET) khi gắn cho tài khoản demo; đổi ở đó thì
+# đổi ở đây.
+DEMO_OTP_LABEL = "demo"
 # Vai trò realm có sẵn của Keycloak, không mang nghĩa gì trong Mortise DX; không đưa vào danh bạ.
 _BUILTIN = ("default-roles-", "offline_access", "uma_authorization")
 
@@ -147,6 +150,20 @@ def demo_subs() -> set[str]:
         "GET", f"{_BASE}/users", params={"email": DEMO_EMAIL, "briefRepresentation": "true", "max": "1000"}
     )
     return {u["id"] for u in users if (u.get("email") or "").endswith(DEMO_EMAIL)}
+
+
+def shares_demo_otp(username: str) -> bool:
+    """`username` là tài khoản demo đang bật và còn khóa OTP chung mà `make seed` gắn (nhãn DEMO_OTP_LABEL).
+    Không đọc khóa, chỉ so nhãn: tài khoản demo đã cài lại OTP bằng ứng dụng của mình mang nhãn người đó đặt.
+    Tìm theo `exact`, vì không kèm exact thì Keycloak tìm theo một phần tên."""
+    users = _call(
+        "GET", f"{_BASE}/users", params={"username": username, "exact": "true", "briefRepresentation": "true"}
+    )
+    user = next((u for u in users if u.get("username") == username), None)
+    if not user or not user.get("enabled") or not (user.get("email") or "").endswith(DEMO_EMAIL):
+        return False
+    credentials = _call("GET", f"{_BASE}/users/{user['id']}/credentials")
+    return any(c.get("type") == "otp" and c.get("userLabel") == DEMO_OTP_LABEL for c in credentials)
 
 
 def tenant_groups() -> list[tuple[str, str]]:

@@ -71,6 +71,9 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 
 ### Fixed
 
+- Trang nhập OTP chỉ điền sẵn mã OTP demo cho tài khoản demo dùng khóa OTP chung; tài khoản có khóa riêng (như người
+  duyệt tạo trên trang "Người dùng") thấy ô trống thay vì một mã sai, và trang cài OTP lần đầu không bao giờ điền sẵn
+  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
   "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Mục của gói không còn trùng biểu tượng với mục của nhóm "Chung" trên cùng thanh bên: "Tổng quan" của cơ sở vật chất
