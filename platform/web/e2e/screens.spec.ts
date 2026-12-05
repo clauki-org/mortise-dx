@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Chụp ảnh màn hình cho docs/guides và docs/demo.md: mỗi ảnh là docs/assets/screens/<tên>.png, đúng tên mà tài liệu trỏ
+// Chụp ảnh màn hình cho docs/guides: mỗi ảnh là docs/assets/screens/<tên>.png, đúng tên mà tài liệu trỏ
 // tới. Không phải bài kiểm: chỉ chạy qua `make docs-screens` (dự án screens, screens-phone của playwright.config.ts),
 // trên bản cài chính quyền sau `make seed` và `make seed-demo`. Mỗi ảnh một bài, tự đăng nhập, mở thẳng đường dẫn rồi
 // bấm tới trạng thái cần chụp; không bài nào lưu thay đổi. Bài cần dữ liệu riêng (việc chờ người duyệt) tự tạo và tự

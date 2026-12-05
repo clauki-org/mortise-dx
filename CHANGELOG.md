@@ -47,6 +47,10 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)). Mỗi mục trên thanh bên có biểu tượng riêng
   ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
 
+### Removed
+
+- Kịch bản trình diễn `docs/demo.md` không còn nằm trong kho mã.
+
 ## [1.2.1] - 2026-12-04
 
 Bản 1.2: tổ chức mới tự dựng hệ thống của mình, quản trị tự làm phần lớn việc trên giao diện, dữ liệu và trợ lý

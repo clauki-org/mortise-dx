@@ -333,7 +333,7 @@ e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đ
 	cd platform/web && npm ci --no-audit --no-fund && npx playwright install chromium
 	cd platform/web && $(E2E_ENV) npx playwright test
 
-# Ảnh chụp cho docs/guides và docs/demo.md (platform/web/e2e/screens.spec.ts); ghi đè docs/assets/screens/*.png.
+# Ảnh chụp cho docs/guides (platform/web/e2e/screens.spec.ts); ghi đè docs/assets/screens/*.png.
 docs-screens: ## Chụp lại ảnh màn hình của tài liệu vào docs/assets/screens/; cần bản cài chính quyền đã make seed, make seed-demo (cần Node)
 	cd platform/web && npm ci --no-audit --no-fund && npx playwright install chromium
 	cd platform/web && MORTISE_DOCS_SCREENS=1 $(E2E_ENV) npx playwright test --project=screens --project=screens-phone
