@@ -24,7 +24,7 @@ hành cho một việc thuần giao diện.
 Ràng buộc:
 
 - Trang chào và trang đăng nhập vẽ trước khi có token, nên thương hiệu phải đọc được không token; mọi API khác dưới
-  `/v1` vẫn đòi token (`/v1/graphql` không token trả 401 là một bài của `make smoke` và bước 15 của `docs/demo.md`).
+  `/v1` vẫn đòi token (`/v1/graphql` không token trả 401 là một bài của `make smoke`).
 - Bản cài chưa chỉnh gì, mẫu cài và bản cài cũ phải giữ đúng như trước: thương hiệu từ `branding.json`.
 - Bản cài có thể có nhiều tenant gốc: tài khoản demo của lõi (`tinh-mau`, `tinh-khac`) có ở mọi bản cài
   ([ADR 0058](0058-two-installs-and-install-presets.md)), kể cả bản cài của công ty `dmt`. Thương hiệu là của cả bản

@@ -6,7 +6,7 @@
 
 import { defineConfig, devices } from "@playwright/test";
 
-// Ảnh màn hình của docs/guides và docs/demo.md (`make docs-screens`): cỡ máy tính 1280×800, và cỡ điện thoại cho các
+// Ảnh màn hình của docs/guides (`make docs-screens`): cỡ máy tính 1280×800, và cỡ điện thoại cho các
 // bài có thẻ @phone. Hai dự án chỉ có khi biến bật, nên `make e2e` hay `npx playwright test` không chụp.
 const SCREENS = "screens.spec.ts";
 const screenProjects = [

@@ -10,7 +10,7 @@ của mình, dùng chung một mã nguồn, chọn gói nghiệp vụ và thươ
 
 Bản phát hành mới nhất: [`v1.2.1`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.1). Đối chiếu yêu cầu
 của đề thi: [docs/requirements.md](docs/requirements.md). Trạng thái từng năng lực kèm lệnh kiểm chứng:
-[docs/status.md](docs/status.md). Kịch bản demo 15 phút: [docs/demo.md](docs/demo.md).
+[docs/status.md](docs/status.md).
 
 ## Tổng quan
 
