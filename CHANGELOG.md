@@ -32,6 +32,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Fixed
 
+- Bản build giao diện kèm `/licenses/third-party.txt`: tên, phiên bản, giấy phép và lời ghi bản quyền của mọi thư viện
+  nằm trong bản build, vì bộ nén xóa các lời ghi đó khỏi mã.
 - Trợ lý: câu hỏi về cả xã ("Xã mình có những cơ sở nào?") trả mọi cơ sở của xã cho lãnh đạo, kể cả khi chưa được
   giao cơ sở nào; đường mô hình chọn không có căn cứ thì trợ lý hỏi thêm đường kia một lần
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0099](docs/adr/0099-routed-assistant-screen.md)).

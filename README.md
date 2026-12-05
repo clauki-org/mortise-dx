@@ -236,6 +236,8 @@ Mọi việc đều chạy qua `make`. Danh sách đủ kèm tham số: `make he
 Mã nguồn phát hành theo [Apache-2.0](LICENSE). Mỗi tệp ghi giấy phép ngay ở đầu tệp (header SPDX); tệp không chứa được
 chú thích khai ở `REUSE.toml`. `make check-fast` kiểm bằng [REUSE](https://reuse.software) và đối chiếu bảng dưới với
 image trong `compose.yaml`. Thành phần bên thứ ba dùng bản phát hành chính thức, không sửa mã, giữ giấy phép riêng.
+Giao diện đã dựng kèm giấy phép và lời ghi bản quyền của từng thư viện nằm trong nó, ở `/licenses/third-party.txt` của
+bản cài.
 
 ### Thành phần đang chạy
 
