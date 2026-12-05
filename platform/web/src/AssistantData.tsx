@@ -11,6 +11,7 @@
 import { Alert, Box, Code, Stack, Table, Text, Title } from "@mantine/core";
 import { AssistantChat } from "./AssistantChat";
 import { ExplanationNote } from "./AssistantExplanation";
+import { useAssistantHistory } from "./AssistantHistory";
 import {
   askData,
   type Cell,
@@ -23,7 +24,7 @@ import {
   queryModelLine,
   runDataQuery,
 } from "./assistant";
-import { useThread } from "./chatThread";
+import { useSavedThread } from "./chatStore";
 import { ConfigProblems } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
@@ -34,10 +35,15 @@ type Asked = { question: string; example?: DataExample };
 
 export function AssistantData({ config, app, item }: Props) {
   const { getToken } = useSession();
-  // Màn hình này không có trí nhớ hội thoại ở dịch vụ: mỗi câu hỏi độc lập, luồng tin chỉ để đọc lại kết quả trước.
-  const thread = useThread(({ question, example }: Asked) =>
-    example ? runDataQuery(getToken(), app, item, example) : askData(getToken(), app, item, question),
+  // Câu hỏi tiếp được hiểu theo các câu trước trong cùng cuộc hội thoại (ADR 0101), như màn hình hỏi chung: "xe đó"
+  // trỏ về câu trước, kể cả câu mẫu đã bấm.
+  const chat = useSavedThread(`${app}.${item}`, ({ question, example }: Asked, conversation: string) =>
+    example
+      ? runDataQuery(getToken(), app, item, example, conversation)
+      : askData(getToken(), app, item, question, conversation),
   );
+  const history = useAssistantHistory({ app, chat, kind: "data" });
+  const { thread } = chat;
   const problems = configProblems(config);
   if (problems.length > 0) {
     return <ConfigProblems title="Cấu hình trợ lý sai" problems={problems} />;
@@ -45,7 +51,7 @@ export function AssistantData({ config, app, item }: Props) {
   const writing = thread.turns.at(-1)?.asked.example === undefined;
   return (
     <AssistantChat
-      title="Hỏi dữ liệu"
+      title="Trợ lý"
       intro={config.intro}
       note="Kết quả chỉ gồm dữ liệu mà tài khoản đang hỏi được quyền xem."
       thread={thread}
@@ -58,8 +64,19 @@ export function AssistantData({ config, app, item }: Props) {
       // Mô hình có thể mất hàng chục giây để viết câu; nói rõ để người hỏi không bấm lại.
       pending={writing ? "Mô hình đang viết câu truy vấn; có thể mất một lúc." : "Đang chạy câu truy vấn."}
       errorTitle="Chưa chạy được"
+      history={history}
     >
-      {(answer) => <DataResult answer={answer} />}
+      {(answer) => (
+        <Stack>
+          {/* Câu hỏi tiếp được hỏi bằng câu đầy đủ; hiện câu đó như màn hình hỏi chung. */}
+          {answer.understood_as && (
+            <Text size="sm" c="dimmed">
+              Hiểu là: {answer.understood_as}
+            </Text>
+          )}
+          <DataResult answer={answer} />
+        </Stack>
+      )}
     </AssistantChat>
   );
 }

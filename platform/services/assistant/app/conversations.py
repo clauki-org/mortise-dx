@@ -20,6 +20,7 @@ from .schemas import (
     Conversation,
     Conversations,
     ConversationTurn,
+    DataQuery,
     DataQuestion,
     ErrorBody,
     ForgetRequest,
@@ -32,7 +33,7 @@ router = APIRouter()
 UNAVAILABLE = "Không đọc được lịch sử hội thoại; báo người vận hành kiểm tra `make ps`."
 
 
-def _where(request: Question | DataQuestion) -> tuple[memory.Kind, str]:
+def _where(request: Question | DataQuestion | DataQuery) -> tuple[memory.Kind, str]:
     # Lịch sử tách theo loại trợ lý và gói: câu trước của mục hỏi văn bản không làm ngữ cảnh cho mục hỏi dữ
     # liệu.
     return ("documents" if isinstance(request, Question) else "data"), request.app
@@ -52,7 +53,9 @@ def resolve[Asked: (Question, DataQuestion)](
     return request.model_copy(update={"question": resolved}), resolved
 
 
-def remember(caller: Caller, request: Question | DataQuestion, typed: str, resolved: str | None) -> None:
+def remember(
+    caller: Caller, request: Question | DataQuestion | DataQuery, typed: str, resolved: str | None
+) -> None:
     """Ghi câu vừa hỏi vào cuộc hội thoại; gọi sau câu trả lời hay lời từ chối, không ghi câu lỗi."""
     if request.conversation_id is None or not memory.enabled():
         return

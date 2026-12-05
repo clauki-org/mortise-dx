@@ -23,7 +23,8 @@ capabilities:
     tròn, cao theo chữ, nút gửi tên "Hỏi" nằm trong ô; Enter gửi, Shift+Enter xuống dòng, không gửi khi bộ gõ đang
     chốt chữ; gửi xong ô trống. Dòng nhạt dưới ô nhắc phạm vi dữ liệu và cách gửi. Đang chờ một câu thì không gửi câu
     khác.
-  - Chỉ hỏi trong các văn bản liệt kê ở documents, thuộc gói của mục menu.
+  - Chỉ hỏi trong các văn bản liệt kê ở documents, thuộc gói của mục menu, hay trong kho tài liệu chung khi documents
+    là unit.
   - Câu trả lời hiện kèm từng câu làm căn cứ, đúng chữ lưu trong dữ liệu, cùng tên văn bản và nhãn vị trí.
   - Mục "Chi tiết" đóng sẵn trong bong bóng trả lời ghi mô hình đã trả lời và nơi chạy, "chạy tại chỗ" hay "qua API
     <tên máy>", theo `model` của dịch vụ.
@@ -43,7 +44,10 @@ capabilities:
     truy vấn do mô hình nào viết, chạy tại chỗ hay qua API của máy nào, ghi khi mô hình đã viết lại, và nhắc đọc câu
     đã chạy. Lời từ chối là chữ cố định theo bước từ chối (mô hình, guard kèm lý do của guard, Hasura), không phải chữ
     của mô hình. Mô hình chưa chạy hay đang bận thì hiện thông điệp của dịch vụ.
-  - Kết quả hỏi dữ liệu hiện thành bảng với tiêu đề cột của gói, mỗi ô là chữ thường; luôn kèm câu truy vấn đã chạy
+  - Mục chỉ hỏi dữ liệu có tiêu đề "Trợ lý", nhớ câu trước trong cuộc hội thoại như màn hình hỏi chung, kể cả câu mẫu
+    đã bấm (ADR 0101), và có "Xem lịch sử".
+  - Kết quả hỏi dữ liệu hiện thành bảng với tiêu đề cột của gói, mỗi ô là chữ thường; cột có danh sách giá trị trong
+    lớp ngữ nghĩa hiện nhãn thay cho mã; luôn kèm câu truy vấn đã chạy
     trong phần "Xem câu truy vấn" đóng sẵn (ADR 0047), ở mục hỏi chung là "Chi tiết". Câu bị guard hay Hasura từ
     chối hiện lý do và câu bị từ chối, phần câu truy vấn mở sẵn; mô hình không viết câu nào thì không có khối câu truy
     vấn. Màn hình nói rõ dữ liệu chỉ trong phạm vi

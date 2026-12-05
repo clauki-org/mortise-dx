@@ -558,6 +558,19 @@
             "title": "App",
             "type": "string"
           },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cuộc hội thoại do giao diện sinh (ADR 0101): câu mẫu đã chạy được nhớ như một câu đã hỏi, để câu hỏi tiếp (\"xe đó\") hiểu theo nó; không gửi thì không nhớ gì",
+            "title": "Conversation Id"
+          },
           "item": {
             "description": "Mục menu `component: assistant` có khối `data`",
             "maxLength": 64,

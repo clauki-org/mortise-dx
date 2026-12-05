@@ -120,7 +120,10 @@ def test_refusal_reads_no_data_and_is_logged(setup):
     fake, hasura, logged = setup(intent(entity="facilities", form="list", rowset="whole_unit"))
     result = ask({**REQUEST, "question": "Liệt kê tất cả cơ sở của xã"})
     assert (result["outcome"], result["refused_by"], result["query"]) == ("refused", "rules", "")
-    assert result["reason"] == "Trợ lý chưa chắc bạn hỏi trong phạm vi nào."
+    assert result["reason"] == (
+        "Trợ lý chưa chắc bạn hỏi trong phạm vi nào. "
+        'Hãy hỏi lại và nêu rõ phạm vi, ví dụ: "Có những cơ sở nào giao cho tôi?".'
+    )
     assert result["decision"]["choices"] == [
         {
             "label": "Chỉ các cơ sở giao cho bạn",

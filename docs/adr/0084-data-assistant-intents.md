@@ -341,3 +341,12 @@ bản dịch như vậy.
   mục; trước đây theo thứ tự chữ cái. Vai trò luôn có trong token, Hasura vẫn lọc theo vai trò gửi đi.
 - Phần được giao không có dòng nào: dòng phạm vi nói "Bạn chưa được giao cơ sở nào", thêm lời gợi hỏi "toàn xã" khi
   vai trò trong token đọc được cả xã. Bảng rỗng ghi "Không có dòng nào khớp câu hỏi.", không nói về quyền.
+
+## Bổ sung 2026-12-05: nhãn giá trị trong bảng, lời hỏi lại K1 nói cách hỏi lại
+
+- Bảng kết quả hiện nhãn của giá trị ("Sẵn sàng") thay cho mã đã lưu (`san_sang`) ở mọi cột có danh sách giá trị trong
+  lớp ngữ nghĩa, tra theo nguồn chứa cột nên cột đi qua quan hệ cũng vậy. Áp cho câu theo ý định, câu mẫu và câu do mô
+  hình viết; giá trị chưa khai giữ nguyên chữ đã lưu. Không đọc được lớp ngữ nghĩa thì bảng hiện mã như trước.
+- Lời K1 kèm một câu "Hãy hỏi lại và nêu rõ phạm vi, ví dụ: ..." với câu ví dụ theo tập dòng mà vai trò trong token nhận
+  ở thực thể đó (tên đơn vị của người hỏi, các đơn vị cấp dưới, phần giao cho người hỏi). Không rõ thực thể (V3) thì
+  câu ví dụ là các loại dữ liệu hỏi được. Lời này có cả khi không có nút (T1), nên K1 không còn là ngõ cụt.

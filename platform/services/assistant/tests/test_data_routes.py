@@ -10,7 +10,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import data_run, guard, journal
+from app import data_run, guard, journal, memory, semantic_layer
 from app.auth import caller_from_token
 from app.main import app
 from app.schemas import DataQuery
@@ -248,3 +248,39 @@ def test_item_reserved_for_other_roles_is_a_404_like_a_missing_item(hasura, logg
         # Cùng lời như mục không có: không lộ là mục tồn tại cho vai trò khác.
         assert result["error"] == "Đơn vị của bạn không có mục menu core/ask-data-example hỏi dữ liệu."
         assert (len(fake.calls), logged) == (1, [])
+
+
+def test_choice_columns_show_the_semantic_layer_labels(hasura, monkeypatch):
+    data = {"platform_knowledge_passages": [{"label": "d1", "document": {"title": "d1"}}]}
+    hasura(FakeHasura(data=data))
+    labels = {
+        "platform_knowledge_passages": {"label": {"d1": "Điều 1"}},
+        "platform_knowledge_documents": {"title": {"d1": "Văn bản 1"}},
+    }
+    monkeypatch.setattr(semantic_layer, "labels_by_source", lambda caller: labels)
+    (table,) = ask()["tables"]
+    # Nhãn tra theo nguồn chứa cột: cùng mã "d1" ở hai nguồn ra hai nhãn, cột qua quan hệ cũng hiện nhãn.
+    assert table["rows"] == [{"label": "Điều 1", "document.title": "Văn bản 1"}]
+
+
+def test_unreadable_semantic_layer_keeps_stored_values(monkeypatch):
+    def refused(caller):
+        raise semantic_layer.Denied(502, "từ chối")
+
+    monkeypatch.setattr(semantic_layer, "load", refused)
+    assert semantic_layer.labels_by_source(USER_A) == {}
+
+
+def test_example_run_in_a_conversation_is_remembered_for_follow_ups(hasura, monkeypatch):
+    hasura(FakeHasura())
+    kept = []
+    monkeypatch.setattr(memory, "enabled", lambda: True)
+    monkeypatch.setattr(memory, "remember", lambda caller, *args: kept.append(args))
+    conversation = "4f2b8a2e-3c1d-4e5f-8a9b-0c1d2e3f4a5b"
+    ask({**REQUEST, "conversation_id": conversation})
+    assert [(str(c), kind, app, q, r) for c, kind, app, q, r in kept] == [
+        (conversation, "data", "core", REQUEST["question"], None)
+    ]
+    # Không gửi mã cuộc hội thoại thì không nhớ gì, như câu gõ tự do.
+    ask()
+    assert len(kept) == 1

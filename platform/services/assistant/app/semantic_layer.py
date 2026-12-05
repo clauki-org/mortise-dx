@@ -78,6 +78,13 @@ class Entity:
     measures: tuple[Measure, ...]
     joins: tuple[tuple[str, str], ...]
 
+    def value_labels(self) -> dict[str, dict[str, str]]:
+        """Nhãn của từng giá trị theo cột, từ các chiều có danh sách giá trị trên chính nguồn này (không qua
+        quan hệ): bảng kết quả hiện "Sẵn sàng" thay cho mã `san_sang` mà người dùng không gõ ra."""
+        return {
+            d.column: {v.value: v.label for v in d.values} for d in self.dimensions if d.values and not d.via
+        }
+
     def rowsets_for(self, roles: tuple[str, ...]) -> tuple[str, ...]:
         """Tập dòng mà các vai trò trong token nhận ở thực thể này; rỗng là không hỏi được."""
         return tuple(sorted({self.rowsets[role] for role in roles if role in self.rowsets}))
@@ -177,3 +184,23 @@ def load(caller: Caller) -> dict[str, Package]:
         log.error("GraphQL trả %s khi đọc lớp ngữ nghĩa: %s", response.status_code, str(payload)[:2000])
         raise Denied(502, "API dữ liệu từ chối đọc lớp ngữ nghĩa; báo người vận hành xem log của assistant.")
     return packages([row for row in rows if isinstance(row, dict)])
+
+
+def labels_by_source(caller: Caller) -> dict[str, dict[str, dict[str, str]]]:
+    """Nhãn giá trị theo nguồn GraphQL rồi theo cột, cho bảng của câu truy vấn mẫu và câu mô hình viết
+    (data_run.py). Không đọc được lớp ngữ nghĩa thì bảng hiện mã như trước, không làm hỏng câu trả lời."""
+    try:
+        packages = load(caller)
+    except Denied:
+        return {}
+    return {
+        entity.source: labels
+        for package in packages.values()
+        for entity in package.entities.values()
+        if (labels := entity.value_labels())
+    }
+
+
+def labelled(value: object, labels: dict[str, str] | None) -> object:
+    """Nhãn của giá trị khi cột có danh sách giá trị; giá trị lạ (dữ liệu cũ, chưa khai) giữ nguyên."""
+    return labels.get(value, value) if labels and isinstance(value, str) else value

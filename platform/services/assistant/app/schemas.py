@@ -125,6 +125,11 @@ class DataQuery(BaseModel):
         max_length=MAX_QUERY_CHARS,
         description="Câu GraphQL chỉ đọc; phải qua guard (bảng, cột, toán tử, limit theo cấu hình của mục)",
     )
+    conversation_id: UUID | None = Field(
+        default=None,
+        description="Cuộc hội thoại do giao diện sinh (ADR 0101): câu mẫu đã chạy được nhớ như một câu đã "
+        'hỏi, để câu hỏi tiếp ("xe đó") hiểu theo nó; không gửi thì không nhớ gì',
+    )
 
 
 Rowset = Literal["assigned_to_me", "whole_unit", "child_units", "shared_with_unit"]

@@ -22,7 +22,7 @@ from .schemas import (
     IntentPin,
     ModelInfo,
 )
-from .semantic_layer import Package
+from .semantic_layer import Package, labelled
 
 K1 = "Trợ lý chưa chắc bạn hỏi trong phạm vi nào."
 K2 = "Câu hỏi cần dữ liệu ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả."
@@ -111,9 +111,12 @@ def refusal(
     ]
     # Chỉ điều vai trò trong token hỏi được, như POST /v1/assistant/semantics.
     askable = [e.label for e in package.askable(roles)] if decision.kind == "K3" else []
+    reason = REASONS[decision.kind]
+    if decision.kind == "K1":
+        reason = " ".join(filter(None, (reason, rephrase(decision, package, unit, entity_label, roles))))
     return DataAnswer(
         outcome="refused",
-        reason=REASONS[decision.kind],
+        reason=reason,
         query=query,
         tables=[],
         model=info,
@@ -123,6 +126,40 @@ def refusal(
             kind=decision.kind, codes=list(decision.codes), choices=choices, askable=askable
         ),
     )
+
+
+def _scope_words(package: Package, unit: str) -> dict[str, str]:
+    return {
+        "whole_unit": f"của {display(unit)}",
+        "child_units": f"của các {_noun(package)} cấp dưới",
+        "assigned_to_me": "giao cho tôi",
+        "shared_with_unit": "đơn vị khác chia sẻ",
+    }
+
+
+def _quoted(questions: list[str]) -> str:
+    return " hay ".join(f'"{q}"' for q in questions[:3])
+
+
+def rephrase(
+    decision: Decision, package: Package, unit: str, entity_label: str, roles: tuple[str, ...]
+) -> str:
+    """Cách hỏi lại cho K1, để lời hỏi lại không thành ngõ cụt khi không có nút (T1, hay V3 không thực thể
+    nào khớp) và để người hỏi biết gõ gì lần sau. Câu ví dụ dựng từ nhãn của lớp ngữ nghĩa và tập dòng vai trò
+    trong token nhận được, nên hỏi theo đó ra câu trả lời, không ra lời hỏi lại khác."""
+    askable = package.askable(roles)
+    asked = next((e for e in askable if e.label == entity_label), None)
+    if asked is None:
+        # Chưa rõ hỏi dữ liệu nào: gợi tên các loại dữ liệu hỏi được.
+        named = [f"Có những {e.label.lower()} nào?" for e in askable if not e.aggregate_only]
+        return f"Hãy hỏi lại và nêu rõ dữ liệu cần xem, ví dụ: {_quoted(named)}." if named else ""
+    pinned = [p.rowset for p in decision.choices if p.rowset]
+    rowsets = pinned or list(asked.rowsets_for(roles))
+    words = _scope_words(package, unit)
+    noun = entity_label.lower()
+    asking = "{label} {scope} là bao nhiêu?" if asked.aggregate_only else "Có những {noun} nào {scope}?"
+    questions = [asking.format(label=entity_label, noun=noun, scope=words[r]) for r in rowsets if r in words]
+    return f"Hãy hỏi lại và nêu rõ phạm vi, ví dụ: {_quoted(questions)}." if questions else ""
 
 
 def _below_threshold(plan: Plan, rows: list[dict]) -> bool:
@@ -138,10 +175,11 @@ def _table(plan: Plan, rows: list[dict]) -> DataTable:
     shown = list(entity.columns)
     if measure is not None and measure.column and measure.column not in dict(shown):
         shown.append((measure.column, measure.label))
+    labels = entity.value_labels()
     return DataTable(
         title=entity.label,
         columns=[DataColumn(key=name, label=label) for name, label in shown],
-        rows=[{name: row.get(name) for name, _ in shown} for row in rows],
+        rows=[{name: labelled(row.get(name), labels.get(name)) for name, _ in shown} for row in rows],
     )
 
 

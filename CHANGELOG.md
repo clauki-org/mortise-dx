@@ -12,6 +12,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Changed
 
+- Trợ lý của gói sinh từ `model.yaml` mang tên "Trợ lý" như mục menu, nhớ câu trước (kể cả câu mẫu đã bấm) nên hỏi
+  tiếp "xe đó" được, bảng kết quả hiện nhãn ("Sẵn sàng") thay cho mã, và lời hỏi lại phạm vi kèm câu ví dụ để hỏi lại
+  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
 - Mục trợ lý khai `documents: unit` hỏi mọi văn bản đã nạp cho đơn vị của người hỏi, không chỉ văn bản của gói;
   "Trợ lý" của gói cơ sở vật chất xã dùng cách này ([ADR 0021](docs/adr/0021-document-assistant.md)).
 - Trang "Tạo ứng dụng bằng trợ lý" có thêm thẻ gợi ý "Quản lý xe công": bấm vào là điền sẵn một mô tả đầy đủ, gửi

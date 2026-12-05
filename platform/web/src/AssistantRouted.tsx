@@ -38,7 +38,7 @@ export function AssistantRouted({ config, app, item }: Props) {
     if (!("example" in asked)) return askRouted(getToken(), app, item, asked, conversation);
     // Câu mẫu dữ liệu là câu truy vấn viết sẵn: không qua bước chọn đường, hiện như một câu trả lời của đường dữ
     // liệu.
-    const data = await runDataQuery(getToken(), app, item, asked.example);
+    const data = await runDataQuery(getToken(), app, item, asked.example, conversation);
     return { route: "data", routed_by: "user", documents: null, data, understood_as: null };
   });
   const history = useAssistantHistory({ app, chat, kind: "data" });

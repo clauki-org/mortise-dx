@@ -217,21 +217,41 @@ export function askRouted(
  * Chạy câu truy vấn của một câu mẫu. Gửi gói và mục menu, không gửi bảng hay cột được phép: dịch vụ đọc chúng từ mục
  * menu bằng token người hỏi, nên giao diện không mở rộng được danh sách cho phép.
  */
-export function runDataQuery(token: string | undefined, app: string, item: string, example: DataExample) {
+export function runDataQuery(
+  token: string | undefined,
+  app: string,
+  item: string,
+  example: DataExample,
+  conversationId?: string,
+) {
+  // Câu mẫu đã chạy được nhớ trong cuộc hội thoại (ADR 0101), để câu hỏi tiếp như "xe đó" hiểu theo nó.
   return callApi<DataAnswer>("/v1/assistant/data-queries", token, {
     method: "POST",
-    body: JSON.stringify({ question: example.question, app, item, query: example.query }),
+    body: JSON.stringify({
+      question: example.question,
+      app,
+      item,
+      query: example.query,
+      conversation_id: conversationId,
+    }),
   });
 }
 
 /**
  * Hỏi dữ liệu bằng câu gõ tự do: mô hình viết câu truy vấn, dịch vụ cho câu qua guard rồi chạy bằng token người hỏi.
- * Như câu mẫu, chỉ gửi gói và mục menu; bảng, cột được phép do dịch vụ đọc từ mục menu.
+ * Như câu mẫu, chỉ gửi gói và mục menu; bảng, cột được phép do dịch vụ đọc từ mục menu. `conversationId` cho dịch vụ
+ * hiểu câu hỏi tiếp theo các câu trước của chính người hỏi (ADR 0101).
  */
-export function askData(token: string | undefined, app: string, item: string, question: string) {
+export function askData(
+  token: string | undefined,
+  app: string,
+  item: string,
+  question: string,
+  conversationId?: string,
+) {
   return callApi<DataAnswer>("/v1/assistant/data-questions", token, {
     method: "POST",
-    body: JSON.stringify({ question, app, item }),
+    body: JSON.stringify({ question, app, item, conversation_id: conversationId }),
   });
 }
 

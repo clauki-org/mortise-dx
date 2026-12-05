@@ -136,7 +136,9 @@ chạy một câu GraphQL chỉ đọc tại `POST /v1/assistant/data-queries`, 
 bằng token người hỏi, không nhận từ thân yêu cầu. Câu qua bộ kiểm câu truy vấn (guard: một thao tác `query`, chỉ bảng, cột mục khai, mỗi danh
 sách có `limit` không quá `max_rows`, không introspection, biến, bí danh, fragment hay directive) được chạy đúng chữ qua
 Hasura bằng token người hỏi với vai trò `user`. Phản hồi có `outcome` `data` kèm `tables` (tiêu đề, cột kèm nhãn của gói,
-dòng), hoặc `refused` kèm `reason`; cả hai kèm `query` là câu đã chạy hay bị từ chối. Mục menu không có trong tenant
+dòng), hoặc `refused` kèm `reason`; cả hai kèm `query` là câu đã chạy hay bị từ chối. Cột chọn từ danh sách giá trị
+của lớp ngữ nghĩa hiện nhãn ("Sẵn sàng"), không hiện mã đã lưu. Gửi kèm `conversation_id` thì câu mẫu được nhớ trong
+cuộc hội thoại như một câu đã hỏi (ADR 0101). Mục menu không có trong tenant
 của token, hay khai `roles` mà token không có vai trò nào trong đó, là 404.
 
 ```bash
@@ -175,7 +177,8 @@ câu hỏi thành ý định, bộ luật trong mã quyết định và mã dự
 đã chọn. Mặc định (`graphql`) vẫn như trên. Ở chế độ này phản hồi thêm `answer` (câu theo mẫu, dòng phạm vi đứng đầu),
 `scope`, `decision` (`kind`: `answer`, `K1` hỏi lại, `K2` ngoài phạm vi tài khoản, `K3` chưa hỗ trợ; `codes`: mã luật
 của ADR 0084; `choices`: nút hỏi lại, mỗi nút một `pin`; `askable` với K3) và `evidence` (thực thể, tập dòng, số đo,
-điều kiện lọc). Từ chối của bộ luật có `refused_by` là `rules` và `reason` là một trong ba lời cố định. Gửi lại câu hỏi
+điều kiện lọc). Từ chối của bộ luật có `refused_by` là `rules` và `reason` là một trong ba lời cố định; lời K1 kèm
+cách hỏi lại với câu ví dụ dựng từ nhãn của lớp ngữ nghĩa. Gửi lại câu hỏi
 kèm `pin` của nút đã bấm là hỏi lại với lựa chọn đó; bộ luật vẫn xét quyền. Mô hình trả sai dạng là K3, không phải 502.
 Dòng trả về lệch tenant của token, hay Hasura từ chối câu đã dựng, là 502 và không hiện dòng nào. Dòng nhật ký ghi
 thêm `intent`, `rule_codes` và `decision`, kể cả khi từ chối vì quyền.

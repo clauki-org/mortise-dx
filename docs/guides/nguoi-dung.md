@@ -257,7 +257,8 @@ của bạn, việc sắp quá hạn, hay hồ sơ bạn lập sang bước mớ
   phần nào, ví dụ chỉ các cơ sở giao cho bạn hay cả xã. Hỏi dữ liệu ngoài quyền của tài khoản, ví dụ cán bộ xã Thanh
   Đông hỏi "Xã Thanh Tây có bao nhiêu cơ sở?", thì trợ lý hiện "Trợ lý không trả lời phần dữ liệu" với lời "Câu hỏi
   cần dữ liệu ngoài phạm vi tài khoản của bạn được xem. Không có dữ liệu nào được trả.", dù dữ liệu đó có hay không.
-  Trợ lý chưa chắc bạn hỏi phạm vi nào thì hiện các nút lựa chọn, bấm một nút là hỏi lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi
+  Trợ lý chưa chắc bạn hỏi phạm vi nào thì hiện các nút lựa chọn, bấm một nút là hỏi lại, kèm câu ví dụ nêu rõ phạm vi để
+  gõ lại; câu chưa hỗ trợ thì báo "Trợ lý chưa trả lời được loại câu hỏi
   này."
 - **Hỏi về bản scan:** khi máy chủ bật nhận dạng chữ, ảnh chụp và PDF scan đính kèm có nhãn "Đã nhận dạng chữ" sau ít
   giây (đang làm thì "Đang nhận dạng chữ", không đọc được thì "Chưa nhận dạng được chữ" kèm lý do). Bấm "Xem chữ" để
