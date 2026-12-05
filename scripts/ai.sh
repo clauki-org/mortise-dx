@@ -4,7 +4,7 @@
 #
 # Bật profile `ai` (ADR 0021): chạy Ollama, tải các mô hình ghim trong core/ollama/models.txt rồi đối chiếu digest
 # lớp trọng số. Tên trên registry của Ollama trỏ được sang bản khác khi nhà phát hành đẩy lại; không đối chiếu thì
-# trợ lý chạy một mô hình chưa ai đo mà không ai biết. Mô hình đã có thì Ollama chỉ kiểm, không tải lại.
+# trợ lý chạy một mô hình chưa ai đo mà không ai biết. Mô hình đã có thì không gọi registry, chỉ đối chiếu digest.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,7 +18,11 @@ fi
 while read -r name weights; do
   [[ -z "$name" || "$name" == \#* ]] && continue
   # </dev/null: lệnh exec đọc stdin, không chặn thì nó ăn mất các dòng còn lại của tệp ghim.
-  if ! docker compose exec -T ollama ollama pull "$name" </dev/null; then
+  # Mô hình đã có trong volume thì không gọi registry: cài lại (make install) chạy được khi máy chủ mất mạng, và
+  # digest vẫn được đối chiếu ở dưới. Muốn tải lại thì xóa mô hình (ollama rm) rồi chạy make ai-up.
+  if docker compose exec -T ollama ollama show "$name" </dev/null >/dev/null 2>&1; then
+    echo "ollama: $name đã có, không tải lại"
+  elif ! docker compose exec -T ollama ollama pull "$name" </dev/null; then
     echo "Không tải được $name; kiểm mạng của máy chủ rồi chạy lại make ai-up." >&2
     exit 1
   fi
