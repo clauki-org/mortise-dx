@@ -165,6 +165,10 @@ class Settings:
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
     package_guide: str
+    # Văn bản đơn vị tải lên (ADR 0118): địa chỉ API tệp mà bản gốc được lưu qua đó, bằng token người tải; cỡ
+    # tối đa của một tệp Word, byte, không lớn hơn FILES_MAX_BYTES của files-api.
+    files_url: str
+    document_max_bytes: int
 
 
 settings = Settings(
@@ -211,4 +215,6 @@ settings = Settings(
     followup_timeout=_optional_number("ASSISTANT_FOLLOWUP_TIMEOUT_SECONDS", 20),
     contracts_dir=_required("ASSISTANT_CONTRACTS_DIR"),
     package_guide=_required("ASSISTANT_PACKAGE_GUIDE"),
+    files_url=os.environ.get("ASSISTANT_FILES_URL") or "http://apisix:9080/v1/files",
+    document_max_bytes=int(_optional_number("ASSISTANT_DOCUMENT_MAX_BYTES", 10 * 1024 * 1024)),
 )

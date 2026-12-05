@@ -41,7 +41,7 @@
   select_permissions:
     - role: user
       permission:
-        columns: [tenant_id, app, document_id, title, source_url, source_sha256, retrieved]
+        columns: [tenant_id, app, document_id, title, source_url, source_sha256, retrieved, file_id, created_at]
         filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
 - table: { schema: platform, name: knowledge_passages }

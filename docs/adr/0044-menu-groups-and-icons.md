@@ -43,7 +43,8 @@ Trình duyệt chỉ đọc được bảng `platform.menu_items` qua GraphQL, k
   `clipboard-check`, `calendar`, `report`, `pin`, `import`, `export`; tên cũ giữ nguyên. Trong một nhóm của thanh bên
   (nhóm "Chung", menu của một gói) hai mục lên thanh bên không dùng cùng một ý nghĩa; `menuIcons.test.ts` kiểm nhóm
   "Chung", mọi `apps/*/app.yaml` và `scripts/core-menu.yaml`. Bộ sinh từ `model.yaml` (ADR 0088) gán biểu tượng cho
-  danh mục thực thể lần lượt theo một danh sách cố định.
+  danh mục thực thể lần lượt theo một danh sách cố định. Sửa theo [ADR 0118](0118-unit-assistant-documents.md):
+  thêm `library` (thư viện văn bản) cho trang "Văn bản của trợ lý", vì mọi ý nghĩa khác đã có gói dùng.
   `platform/web/src/menuIcons.tsx` gán mỗi ý nghĩa một hình của Tabler Icons (`@tabler/icons-react`, MIT), nhập tĩnh
   từng hình; không tra hình theo tên lúc chạy. Hình chỉ để nhìn nhanh, có `aria-hidden`, tên của liên kết vẫn là
   nhãn. Giá trị lạ đọc từ CSDL thì mục chỉ có nhãn.

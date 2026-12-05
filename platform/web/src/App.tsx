@@ -38,6 +38,7 @@ import { type Session, SessionContext } from "./session";
 import { SETUP_PATH } from "./setup";
 import { TaskList } from "./TaskList";
 import { TaskScreen } from "./TaskScreen";
+import { UnitDocumentsPage } from "./UnitDocumentsPage";
 import { UsersPage } from "./UsersPage";
 import { useAuth } from "./useAuth";
 import { WelcomePage } from "./Welcome";
@@ -84,6 +85,8 @@ const createRouter = () =>
             { path: "audit", element: <AuditPage /> },
             // Giám sát trợ lý của đơn vị (ADR 0091).
             { path: "assistant-runs", element: <AssistantRunsPage /> },
+            // Văn bản của trợ lý do quản trị đơn vị tải lên và quản lý (ADR 0118).
+            { path: "assistant-documents", element: <UnitDocumentsPage /> },
             // Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ (ADR 0095).
             { path: "lake", element: <LakePage /> },
             // Giả lập thiết bị cho bản demo (ADR 0104); trang tự báo khi bản cài không bật.

@@ -132,6 +132,7 @@ export const MENU_ICONS = [
   "pin",
   "import",
   "export",
+  "library",
 ] as const;
 export type MenuIcon = (typeof MENU_ICONS)[number];
 

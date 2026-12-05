@@ -9,7 +9,8 @@
 # gắn vào đây, ADR 0071); liệt kê điều người hỏi được hỏi về dữ liệu theo lớp ngữ nghĩa của gói
 # (semantic_view.py, ADR 0084); xem, xóa lịch sử hội thoại, và viết lại câu hỏi tiếp thành câu đầy đủ trước
 # khi hỏi văn bản hay hỏi dữ liệu (conversations.py, ADR 0101); hỏi chung văn bản và dữ liệu ở một màn hình,
-# dịch vụ chọn đường (routed.py gắn vào đây, ADR 0099). Mô hình là Ollama ở profile `ai` hay một API tương
+# dịch vụ chọn đường (routed.py gắn vào đây, ADR 0099); quản trị đơn vị tải lên, xóa văn bản Word của đơn vị
+# làm căn cứ (unit_documents.py gắn vào đây, ADR 0118). Mô hình là Ollama ở profile `ai` hay một API tương
 # thích OpenAI theo cấu hình (providers.py).
 
 import logging
@@ -29,6 +30,7 @@ from .pipeline import ask
 from .routed import router as routed_router
 from .runs import monitored
 from .schemas import Answer, Askable, DataAnswer, DataQuery, DataQuestion, ErrorBody, Question, SemanticsQuery
+from .unit_documents import router as unit_documents_router
 
 # Chỉ logger của dịch vụ ở mức cấu hình; gốc để WARNING, vì httpx ghi mỗi yêu cầu ở mức INFO. Không cấu hình
 # gì thì Python chỉ in WARNING trở lên và dòng INFO của mỗi lời gọi mô hình không tới log của container.
@@ -42,6 +44,7 @@ app = FastAPI(
 app.include_router(draft_router)
 app.include_router(conversations.router)
 app.include_router(routed_router)
+app.include_router(unit_documents_router)
 choose_model()
 log = logging.getLogger("assistant")
 

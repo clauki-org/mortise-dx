@@ -15,6 +15,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Cơ sở vật chất xã: quản trị xã thêm cơ sở bằng nút "Thêm cơ sở" và sửa mọi cơ sở của xã. Cơ sở hết dùng chuyển sang
   "Đã thanh lý" thay cho xóa: rời bản đồ và số của xã, vẫn còn trong danh mục cùng lịch sử; chỉ quản trị xã thanh lý
   được ([ADR 0118](docs/adr/0118-facility-lifecycle.md)).
+- Trang "Văn bản của trợ lý" cho quản trị đơn vị: xem mọi văn bản trợ lý dùng làm căn cứ, tải tệp Word .docx của đơn
+  vị lên, xem bản gốc ngay trên trang, xóa văn bản đã tải, tính lại véc-tơ còn thiếu
+  ([ADR 0118](docs/adr/0118-unit-assistant-documents.md)).
 
 ### Changed
 

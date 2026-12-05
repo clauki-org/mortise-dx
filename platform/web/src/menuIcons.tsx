@@ -8,6 +8,7 @@
 import {
   IconActivity,
   IconApps,
+  IconBooks,
   IconBuilding,
   IconCalendar,
   IconChartBar,
@@ -76,6 +77,7 @@ export const MENU_ICON_SHAPES: Record<MenuIcon, TablerIcon> = {
   pin: IconMapPin,
   import: IconFileImport,
   export: IconFileExport,
+  library: IconBooks,
 };
 
 /** Hình của mục menu, chỉ để nhìn nhanh: aria-hidden để tên của liên kết vẫn đúng là nhãn. */

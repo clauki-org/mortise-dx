@@ -430,6 +430,9 @@ mở cổng, và chỉ ở `127.0.0.1`.
     `MORTISE_BASEMAP_DIR` (mặc định `~/.cache/mortise-dx/basemap`). Vùng khác: `make basemap BBOX=... SHA256=...`;
     lần đầu bỏ `SHA256` để lệnh in băm. `LABELS=on` tải thêm phông Noto Sans (OFL-1.1) đã ghim và hiện tên địa danh,
     tên đường.
+  - Trang "Văn bản của trợ lý" vẽ bản gốc tệp Word ngay trên trình duyệt bằng docx-preview 0.4.1 (Apache-2.0, đọc gói
+    ZIP bằng jszip 3.10.2 dùng theo MIT), chỉ nạp khi mở hộp xem; ảnh thành `data:` URL, bỏ phông nhúng và khối HTML
+    nhúng nên CSP không đổi ([ADR 0118](adr/0118-unit-assistant-documents.md)).
   - Biểu đồ của bảng điều hành là thanh vẽ bằng CSS theo biến màu của Mantine, không thêm thư viện biểu đồ; mỗi biểu
     đồ kèm bảng số liệu.
   - REST tới `/v1/workflow` bằng TanStack Query (bộ nhớ đệm, tự tải lại khi quay lại tab); điều hướng giữa các màn

@@ -162,12 +162,12 @@
           },
           "config": { "description": "Tệp cấu hình của thành phần", "$ref": "#/$defs/path" },
           "icon": {
-            "description": "Ý nghĩa của biểu tượng đứng trước nhãn trên menu: trang chủ, danh sách, biểu mẫu, bản đồ, biểu đồ, hỏi đáp, hộp việc, giấy tờ, hồ sơ, cài đặt, nhóm người, người đã nhận, khóa, bảng màu, quy trình, phân cấp, lịch sử, kho dữ liệu, đồng hồ đo, trợ lý soạn, theo dõi hoạt động, thiết bị, ứng dụng, nhãn phân loại, tòa nhà, phiếu, phiếu đã kiểm, lịch, báo cáo, địa điểm, nhập, xuất. Khung giao diện chọn hình theo ý nghĩa này (ADR 0044, ADR 0051); bỏ trống thì mục chỉ có nhãn. Trong menu của một gói, hai mục cùng lên thanh bên nên khác biểu tượng.",
+            "description": "Ý nghĩa của biểu tượng đứng trước nhãn trên menu: trang chủ, danh sách, biểu mẫu, bản đồ, biểu đồ, hỏi đáp, hộp việc, giấy tờ, hồ sơ, cài đặt, nhóm người, người đã nhận, khóa, bảng màu, quy trình, phân cấp, lịch sử, kho dữ liệu, đồng hồ đo, trợ lý soạn, theo dõi hoạt động, thiết bị, ứng dụng, nhãn phân loại, tòa nhà, phiếu, phiếu đã kiểm, lịch, báo cáo, địa điểm, nhập, xuất, thư viện văn bản. Khung giao diện chọn hình theo ý nghĩa này (ADR 0044, ADR 0051); bỏ trống thì mục chỉ có nhãn. Trong menu của một gói, hai mục cùng lên thanh bên nên khác biểu tượng.",
             "enum": [
               "home", "list", "form", "map", "chart", "chat", "inbox", "document", "folder", "settings",
               "users", "user-check", "key", "palette", "workflow", "hierarchy", "history", "database", "gauge",
               "sparkles", "activity", "device", "apps", "tag", "building", "clipboard", "clipboard-check", "calendar",
-              "report", "pin", "import", "export"
+              "report", "pin", "import", "export", "library"
             ]
           },
           "roles": {

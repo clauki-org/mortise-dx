@@ -281,6 +281,67 @@ else
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '.error | contains("make ai-up")')" "503 true"
 fi
 
+# Văn bản của trợ lý do quản trị đơn vị tải lên (ADR 0118): quản trị xã Thanh Đông tải một tệp Word; cán bộ không tải
+# được; quản trị xã Thanh Tây không thấy và không xóa được văn bản đó, kể cả qua GraphQL; tệp có macro bị từ chối. Câu
+# hỏi trúng nội dung tệp tìm được đoạn theo từ khóa cho người của xã Thanh Đông (không còn "Không tìm thấy đoạn", có
+# mô hình thì trả lời, không thì 503), còn người của xã Thanh Tây hỏi đúng mã văn bản đó thì không tìm thấy đoạn nào.
+# Cuối bài xóa văn bản; bản gốc ở lại kho tệp vì API tệp chưa có đường xóa.
+unit_docx=$(mktemp) unit_macro=$(mktemp)
+python3 - "$unit_docx" "$unit_macro" <<'PY'
+import sys, zipfile
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+MACRO = "application/vnd.ms-word.document.macroEnabled.main+xml"
+lines = ["Điều 1. Giờ làm việc", "Bộ phận một cửa nhận hồ sơ từ 7 giờ 30 tới 11 giờ 30 các ngày làm việc."]
+body = "".join(f"<w:p><w:r><w:t>{line}</w:t></w:r></w:p>" for line in lines)
+for path, main in zip(sys.argv[1:], (MAIN, MACRO)):
+    with zipfile.ZipFile(path, "w") as package:
+        package.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+                         f'content-types"><Override PartName="/word/document.xml" ContentType="{main}"/></Types>')
+        package.writestr("word/document.xml", f'<w:document xmlns:w="{W}"><w:body>{body}</w:body></w:document>')
+PY
+# Tên văn bản đi trong địa chỉ, đã mã hóa: "Smoke giờ một cửa".
+unit_url="$base/v1/assistant/documents?name=smoke.docx&title=Smoke%20gi%E1%BB%9D%20m%E1%BB%99t%20c%E1%BB%ADa"
+unit_upload() { # TOKEN TỆP: thân trả về rồi mã HTTP ở dòng cuối
+  curl -s -w '\n%{http_code}' -X POST "$unit_url" -H "Authorization: Bearer $1" \
+    -H 'Content-Type: application/octet-stream' --data-binary "@$2"
+}
+unit_post() { # TOKEN ĐƯỜNG [THÂN]: mã HTTP
+  curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/assistant/documents$2" -H "Authorization: Bearer $1" \
+    -H 'Content-Type: application/json' ${3:+-d "$3"}
+}
+unit_admin_a=$(token admin.a) unit_admin_b=$(token admin.b) unit_user_a=$(token user.a) unit_user_b=$(token user.b)
+check "Văn bản đơn vị: cán bộ không tải lên được" "$(unit_upload "$unit_user_a" "$unit_docx" | tail -1)" 403
+check "Văn bản đơn vị: tệp có macro bị từ chối" "$(unit_upload "$unit_admin_a" "$unit_macro" | tail -1)" 422
+reply=$(unit_upload "$unit_admin_a" "$unit_docx")
+unit_id=$(sed '$d' <<<"$reply" | jq -r '.document_id // empty')
+check "Văn bản đơn vị: quản trị xã Thanh Đông tải lên, tách đoạn theo điều" \
+  "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '[.source, .passages] | @tsv')" "201 unit"$'\t'"1"
+check "Văn bản đơn vị: quản trị xã Thanh Tây không thấy trong danh sách" \
+  "$(curl -s -X POST "$base/v1/assistant/documents/list" -H "Authorization: Bearer $unit_admin_b" |
+    jq -c --arg id "$unit_id" '[.documents[] | select(.document_id == $id)]')" '[]'
+check "Văn bản đơn vị: quản trị xã Thanh Tây không xóa được" \
+  "$(unit_post "$unit_admin_b" /delete "{\"document_id\":\"$unit_id\"}")" 404
+check "Văn bản đơn vị: cán bộ không xóa được" "$(unit_post "$unit_user_a" /delete "{\"document_id\":\"$unit_id\"}")" 403
+unit_gql=$(jq -nc --arg id "$unit_id" '{query: "query($id: String!) { platform_knowledge_passages(where:
+  {app: {_eq: \"unit\"}, document_id: {_eq: $id}}) { tenant_id } }", variables: {id: $id}}')
+unit_rows() {
+  curl -s -X POST "$base/v1/graphql" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$unit_gql" |
+    jq -c '[.data.platform_knowledge_passages[].tenant_id]'
+}
+check "Văn bản đơn vị: GraphQL trả đoạn cho cán bộ xã Thanh Đông, không cho xã Thanh Tây" \
+  "$(unit_rows "$unit_user_a") $(unit_rows "$unit_user_b")" '["xa-a"] []'
+unit_ask() {
+  jq -nc --arg id "$unit_id" '{question: "Bộ phận một cửa nhận hồ sơ từ mấy giờ?", app: "unit", documents: [$id]}' |
+    curl -s -X POST "$base/v1/assistant/questions" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
+      -d @- | jq -r --arg p "$no_evidence" '(.reason // "") | startswith($p)'
+}
+check "Văn bản đơn vị: tìm được đoạn theo từ khóa cho xã Thanh Đông, xã Thanh Tây không tìm thấy" \
+  "$(unit_ask "$unit_user_a") $(unit_ask "$unit_user_b")" "false true"
+check "Văn bản đơn vị: quản trị xã Thanh Đông xóa được" \
+  "$(unit_post "$unit_admin_a" /delete "{\"document_id\":\"$unit_id\"}")" 204
+rm -f "$unit_docx" "$unit_macro"
+
 # Trợ lý hỏi dữ liệu (ADR 0027) trên mục menu mẫu của lõi (/apps/core/ask-routed-example); màn hình hỏi chung (ADR
 # 0099) chạy câu mẫu dữ liệu qua cùng đường này, không cần mô hình. Câu qua guard chạy bằng token người hỏi và chỉ trả
 # dòng của tenant đó (mỗi tenant có bản chép văn bản mẫu của mình, nên thấy dòng của tenant khác là thấy văn bản
