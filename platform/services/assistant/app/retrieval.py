@@ -69,7 +69,7 @@ class Sentence:
 
 
 def fetch(caller: Caller, app: str, documents: list[str]) -> list[Passage]:
-    rows = _post(caller, {"query": QUERY, "variables": {"app": app, "documents": documents}})
+    rows = post(caller, {"query": QUERY, "variables": {"app": app, "documents": documents}})
     # Hasura đã lọc theo tenant của token; bỏ thêm ở đây để một quyền khai sai không đưa đoạn của tenant khác
     # vào câu trả lời.
     return [
@@ -82,7 +82,7 @@ def fetch(caller: Caller, app: str, documents: list[str]) -> list[Passage]:
 def titles(caller: Caller, app: str, documents: list[str]) -> tuple[str, ...]:
     """Tên các văn bản của mục trợ lý, theo thứ tự khai: màn hình hỏi chung (ADR 0099) đưa vào bước chọn
     đường để mô hình biết văn bản nói về gì. Văn bản chưa nạp thì dùng mã của nó."""
-    rows = _post(caller, {"query": TITLES, "variables": {"app": app, "documents": documents}})
+    rows = post(caller, {"query": TITLES, "variables": {"app": app, "documents": documents}})
     found = {
         row["document_id"]: row["title"]
         for row in rows.get("platform_knowledge_documents") or []
@@ -91,7 +91,8 @@ def titles(caller: Caller, app: str, documents: list[str]) -> tuple[str, ...]:
     return tuple(found.get(document, document) for document in documents)
 
 
-def _post(caller: Caller, body: dict) -> dict:
+def post(caller: Caller, body: dict) -> dict:
+    """Câu đọc văn bản bằng token người hỏi; lỗi thành Denied có cách khắc phục."""
     try:
         response = _client.post(
             settings.graphql_url, json=body, headers={"Authorization": f"Bearer {caller.token}"}

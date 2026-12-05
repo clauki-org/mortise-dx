@@ -1397,16 +1397,24 @@
             "title": "Conversation Id"
           },
           "documents": {
-            "description": "Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json)",
-            "items": {
-              "maxLength": 64,
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-              "type": "string"
-            },
-            "maxItems": 50,
-            "minItems": 1,
-            "title": "Documents",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "const": "unit",
+                "type": "string"
+              }
+            ],
+            "description": "Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json); `unit` là mọi văn bản đã nạp cho đơn vị của người hỏi, của các gói đang bật, trừ văn bản mẫu của lõi khi `app` không phải `core`",
+            "title": "Documents"
           },
           "question": {
             "description": "Câu hỏi; độ dài tối đa do người vận hành đặt (ASSISTANT_MAX_QUESTION_CHARS)",

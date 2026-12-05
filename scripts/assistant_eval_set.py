@@ -29,7 +29,8 @@ class Question:
 class QuestionSet:
     path: str
     app: str
-    documents: tuple[str, ...]
+    # Mã văn bản của cấu hình trợ lý, hay "unit" (kho tài liệu chung của đơn vị, ADR 0021): gửi nguyên.
+    documents: tuple[str, ...] | str
     questions: tuple[Question, ...] = field(default_factory=tuple)
 
 
@@ -68,11 +69,14 @@ def load(path: str) -> QuestionSet:
         )
         for item in raw["questions"]
     )
-    return QuestionSet(path, os.path.basename(app_dir), tuple(config["documents"]), questions)
+    documents = config["documents"]
+    return QuestionSet(
+        path, os.path.basename(app_dir), documents if documents == "unit" else tuple(documents), questions
+    )
 
 
 def _question_problems(
-    question: Question, documents: tuple[str, ...], passages: dict[str, bool]
+    question: Question, documents: tuple[str, ...] | str, passages: dict[str, bool]
 ) -> list[str]:
     where = f"câu {question.id}"
     found = []
@@ -88,7 +92,8 @@ def _question_problems(
         elif not passages[key]:
             # Trợ lý không bao giờ tìm đoạn đã bị thay, nên đáp án như vậy không bao giờ đúng được.
             found.append(f"{where}: đoạn {key} đã bị thay (superseded_by); trỏ tới đoạn đang có hiệu lực")
-        elif key.split("/")[0] not in documents:
+        # Kho chung gồm mọi văn bản của gói, nên đoạn có trong knowledge/ là đủ.
+        elif documents != "unit" and key.split("/")[0] not in documents:
             found.append(f"{where}: văn bản của {key} không có trong `documents` của cấu hình trợ lý")
     return found
 

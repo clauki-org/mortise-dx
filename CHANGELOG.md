@@ -12,6 +12,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Changed
 
+- Mục trợ lý khai `documents: unit` hỏi mọi văn bản đã nạp cho đơn vị của người hỏi, không chỉ văn bản của gói;
+  "Trợ lý" của gói cơ sở vật chất xã dùng cách này ([ADR 0021](docs/adr/0021-document-assistant.md)).
 - Trang "Tạo ứng dụng bằng trợ lý" có thêm thẻ gợi ý "Quản lý xe công": bấm vào là điền sẵn một mô tả đầy đủ, gửi
   được ngay để xem một bản nháp trọn vẹn.
 - Bản demo có mã PIN (`MORTISE_DEMO_PIN`): nhập đúng mã ở khung "Tài khoản demo" thì trang nhập OTP điền sẵn mã OTP

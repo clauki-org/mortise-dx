@@ -19,8 +19,8 @@ from . import (
     data_run,
     intent_flow,
     journal,
+    library,
     pipeline,
-    retrieval,
     routing,
     runs,
     semantic_layer,
@@ -88,7 +88,7 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     elif (single := routing.only(offer)) is not None:
         route, by = single, "item"
     elif settings.data_mode == "intents" and semantic_layer.load(caller).get(request.app) is not None:
-        titles = retrieval.titles(caller, request.app, config["documents"])
+        titles = tuple(d.title for d in library.shelf(caller, request.app, config["documents"]))
         translation = _translate(caller, data_request, text, chosen, titles)
         route, by = routing.by_intent(translation.first), "intent"
     else:

@@ -20,6 +20,7 @@ from app import (
     intent_flow,
     intent_model,
     intent_query,
+    library,
     pipeline,
     retrieval,
     routed,
@@ -92,7 +93,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(journal_module, "record", documents)
     monkeypatch.setattr(journal_module, "record_intent_question", data)
     monkeypatch.setattr(retrieval, "fetch", fetch)
-    monkeypatch.setattr(retrieval, "titles", lambda caller, app_id, documents: TITLES)
+    monkeypatch.setattr(retrieval, "titles", lambda caller, app_id, documents: TITLES[: len(documents)])
     monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
     # Lời giải thích (ADR 0100) gọi mô hình thêm một lượt; bài riêng bên dưới bật nó.
     monkeypatch.setattr(explain, "settings", replace(explain.settings, explain=False))
@@ -439,3 +440,21 @@ def test_pinned_re_ask_is_neither_rewritten_nor_remembered_again(setup, memory):
     result = ask(body)
     assert result["status"] == 200 and result["understood_as"] is None
     assert memory == {"resolve": [], "remember": []}
+
+
+def test_unit_scope_item_searches_and_names_documents_of_every_package(setup, monkeypatch):
+    shelf = [
+        library.Document("facilities-commune", "co-so-mau", "Quy chế mẫu về cơ sở (hư cấu)"),
+        library.Document("supplies-commune", "kho-quy-che", "Quy chế kho (hư cấu)"),
+    ]
+    monkeypatch.setattr(library, "shelf", lambda caller, app_id, documents: shelf)
+    fake, _, logged, fetched = setup({**BOTH, "documents": "unit"}, intent(kind="documents"))
+    result = ask({**REQUEST, "question": FULL})
+    assert result["documents"]["outcome"] == "answered"
+    (call,) = fake.calls
+    assert "- Quy chế mẫu về cơ sở (hư cấu)" in call["messages"][1]["content"]
+    assert "- Quy chế kho (hư cấu)" in call["messages"][1]["content"]
+    # Đoạn đọc từng gói một bằng token người hỏi; câu trích giữ tên văn bản của đoạn.
+    assert fetched == [["co-so-mau"], ["kho-quy-che"]]
+    assert all(c["title"] for c in result["documents"]["citations"])
+    assert logged["documents"] == [("unit", "answered")]

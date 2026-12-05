@@ -30,6 +30,13 @@ describe("configProblems", () => {
     expect(configProblems({ intro: "Hỏi", examples: ["Câu mẫu?"], documents: ["doc-a", "doc-b"] })).toEqual([]);
   });
 
+  it("nhận kho tài liệu chung của đơn vị, không nhận chữ khác", () => {
+    expect(configProblems({ intro: "Hỏi", documents: "unit" })).toEqual([]);
+    expect(configProblems({ intro: "Hỏi", documents: "all" })).toEqual([
+      "thiếu danh sách văn bản được hỏi (documents)",
+    ]);
+  });
+
   it("báo thiếu intro và documents", () => {
     expect(configProblems({})).toEqual([
       "thiếu lời giới thiệu (intro)",
@@ -179,7 +186,10 @@ describe("hợp đồng", () => {
   });
 
   it("giới hạn của configProblems khớp hợp đồng", () => {
-    expect(MAX_DOCUMENTS).toBe(schemas.Question.properties.documents?.maxItems);
+    // `documents` là danh sách mã hay `unit` (kho tài liệu chung); trần số văn bản nằm ở nhánh danh sách.
+    const documents = schemas.Question.properties.documents as { anyOf: { type: string; maxItems?: number }[] };
+    expect(MAX_DOCUMENTS).toBe(documents.anyOf.find((branch) => branch.type === "array")?.maxItems);
+    expect(configSchema.properties.documents.maxItems).toBe(MAX_DOCUMENTS);
     expect(MAX_DOCUMENT_ID).toBe(configSchema.properties.documents.items.maxLength);
   });
 });

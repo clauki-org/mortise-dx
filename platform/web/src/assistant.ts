@@ -12,7 +12,8 @@ import { callApi } from "./api";
 export type AssistantConfig = {
   intro: string;
   examples?: string[];
-  documents: string[];
+  /** Mã văn bản của gói, hay `unit`: kho tài liệu chung của đơn vị (ADR 0021, bổ sung 2026-12-05). */
+  documents: string[] | "unit";
   /** Chỉ khi hỏi chữ nhận dạng của tệp (fileTexts.askFileConfig): bảng nối chứa tệp, không có trong cấu hình gói. */
   source?: string;
 };
@@ -114,7 +115,9 @@ export function configProblems(config: unknown): string[] {
       return problems;
     }
   }
-  if (!Array.isArray(value.documents) || value.documents.length === 0)
+  if (value.documents === "unit") {
+    // Kho chung: văn bản đọc lúc hỏi, theo đơn vị của người hỏi, không có gì để kiểm ở đây.
+  } else if (!Array.isArray(value.documents) || value.documents.length === 0)
     problems.push("thiếu danh sách văn bản được hỏi (documents)");
   else if (value.documents.length > MAX_DOCUMENTS)
     problems.push(`documents có tối đa ${MAX_DOCUMENTS} văn bản cho mỗi câu hỏi`);

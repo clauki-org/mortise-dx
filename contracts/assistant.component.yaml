@@ -48,6 +48,8 @@ capabilities:
     chối hiện lý do và câu bị từ chối, phần câu truy vấn mở sẵn; mô hình không viết câu nào thì không có khối câu truy
     vấn. Màn hình nói rõ dữ liệu chỉ trong phạm vi
     quyền của tài khoản đang hỏi.
+  - Mục khai `documents` là `unit` hỏi kho tài liệu chung của đơn vị (ADR 0021), gồm mọi văn bản đã nạp cho đơn vị của
+    người hỏi, của các gói đang bật, trừ văn bản mẫu của lõi; câu trích ghi tên văn bản của đoạn.
   - Với mục khai cả `documents` lẫn `data` (ADR 0099), một ô hỏi cho cả hai; dịch vụ chọn đường theo `kind` của ý
     định khi chạy ASSISTANT_DATA_MODE=intents và gói có lớp ngữ nghĩa, không thì văn bản trước. Kết quả ghi đã hỏi
     trong đâu và vì sao (trong "Chi tiết"), kèm nút đổi sang đường khác. Phần dữ liệu theo ý định mở đầu bằng dòng

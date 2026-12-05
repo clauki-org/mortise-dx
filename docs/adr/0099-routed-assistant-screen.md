@@ -139,3 +139,9 @@ căn cứ". Thêm từ khóa cho từng kiểu câu chỉ vá câu đã gặp, v
 - Phản hồi thêm `fallback_from` (đường đã thử trước), `route` là đường được hỏi thêm, có cả hai phần. Bong bóng ghi
   "Không có trong văn bản; trả lời từ số liệu." (hay ngược lại), lý do của phần đầu nằm trong "Chi tiết". Mỗi phần ghi
   nhật ký và dòng giám sát như trước, không thêm mã lý do.
+
+## Bổ sung 2026-12-05: kho tài liệu chung, mức 1
+
+Mục hỏi chung có thể khai `documents: unit` (ADR 0021, bổ sung cùng ngày): đường văn bản tìm trong mọi văn bản đã nạp
+cho đơn vị của người hỏi, và bước chọn đường nhận tên của mọi văn bản đó. Mục "Trợ lý" của gói cơ sở vật chất xã dùng
+cách này. Kho tài liệu chung mức 1; mức 2, tệp ở Ổ đĩa và Công văn với quyền từng tệp, là việc sau.

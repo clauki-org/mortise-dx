@@ -101,7 +101,9 @@ của tenant trong token. Mỗi lúc chỉ trả lời một câu (đang bận t
 cầu mỗi phút cho mỗi token, tính chung mọi API dưới `/v1/assistant`, thì cổng trả 429. `model` ghi
 mô hình đã được hỏi (`name`, `provider`, `location` là `local` hay `api`, `host` là tên máy của API), null khi từ chối
 mà không gọi mô hình. Trợ lý cấu hình gọi API mà thiếu biến hay khóa bị từ chối thì 503 chỉ biến cần sửa; API giới
-hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút.
+hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút. `documents` là danh sách mã văn bản của gói `app`, hay
+`unit`: mọi văn bản đã nạp cho đơn vị của người hỏi, của các gói đang bật, trừ văn bản mẫu của lõi khi `app` không
+phải `core` (kho tài liệu chung, ADR 0021).
 
 Câu hỏi về ảnh hay PDF scan đã tải lên ([ADR 0092](adr/0092-ocr-for-scanned-uploads.md)) gửi `app` là `files` và
 `documents` là mã tệp của `/v1/files`, kèm `source` là bảng nối của gói chứa tệp (`source` của phần tài liệu đính kèm,
