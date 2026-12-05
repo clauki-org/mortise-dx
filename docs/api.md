@@ -630,7 +630,21 @@ curl -sS -X POST http://localhost:9080/v1/demo-accounts -H 'Content-Type: applic
 | `502` / `503` | Không đọc được Keycloak hay CSDL |
 
 `POST /v1/demo-accounts/otp` trả `code`, mã OTP hiện tại của tài khoản demo (tính từ `DEMO_OTP_SECRET`), để trang nhập
-OTP điền sẵn. Chỉ bản cài chỉ chạy trên máy này không đặt mã PIN mới trả; nơi khác `404`.
+OTP điền sẵn. Bản cài có mã PIN đòi thân `{"pin": "<mã>"}` như danh sách; lần sai tính chung một bộ đếm khóa tạm với
+danh sách. Bản cài chỉ chạy trên máy này không đặt mã thì trả luôn (thân `{}` hay không có thân). Phản hồi không được
+lưu đệm.
+
+```bash
+curl -sS -X POST http://localhost:9080/v1/demo-accounts/otp -H 'Content-Type: application/json' -d "{\"pin\":\"$PIN\"}"
+```
+
+| Mã trả về | Khi nào |
+|---|---|
+| `200` | Mã PIN đúng, hay bản cài cục bộ không đặt mã |
+| `403` | Mã sai (tốn một lượt chung với danh sách), hay thiếu mã ở bản cài có mã (không tốn lượt) |
+| `404` | Bản cài không đặt mã PIN và không chạy riêng trên máy này, hay thiếu `DEMO_OTP_SECRET` |
+| `422` | Mã không đúng 4 chữ số (không tốn lượt) |
+| `429` | Đang tạm khóa vì sai nhiều lần, chung với danh sách; quá 20 lần mỗi phút từ một địa chỉ (cổng) |
 
 ## Tệp: `/v1/files`
 

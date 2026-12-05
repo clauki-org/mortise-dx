@@ -46,7 +46,8 @@ thật có lỗ hổng. Hiện sẵn danh sách và mật khẩu trên trang th�
   trong mạng vẫn gọi được cổng dù URL công khai là localhost. Đặt mã thì bản cài cục bộ vẫn hỏi mã.
 - Cùng điều kiện đó, trang nhập OTP của Keycloak điền sẵn mã OTP hiện tại của tài khoản demo
   (`POST /v1/demo-accounts/otp`, tính từ `DEMO_OTP_SECRET` như `make otp`): bước OTP vẫn hiện để thấy người duyệt
-  phải nhập mã, người dùng chỉ bấm "Đăng nhập". Bản cài khác nhận 404 và nhập mã từ ứng dụng OTP.
+  phải nhập mã, người dùng chỉ bấm "Đăng nhập". Bản cài khác nhận 404 và nhập mã từ ứng dụng OTP; từ 2026-12-05 bản
+  cài có mã PIN cũng điền sẵn sau khi nhập đúng mã (mục cập nhật cuối bài).
 
 ## Hệ quả
 
@@ -58,3 +59,24 @@ thật có lỗ hổng. Hiện sẵn danh sách và mật khẩu trên trang th�
 - workflow-api nhận thêm `DEMO_USER_PASSWORD`; khi không có mã PIN thì biến đó không được dùng.
 - Đổi thương hiệu, tên đơn vị trên Keycloak hay tài khoản demo không cần sửa khung: danh sách đọc từ Keycloak và danh
   bạ `core.users` mỗi lần mở.
+
+## Cập nhật 2026-12-05: điền sẵn OTP sau khi nhập đúng mã PIN
+
+Bản cài có `MORTISE_DEMO_PIN` (cục bộ hay không) cũng điền sẵn mã OTP demo ở trang nhập OTP, khi người xem đã nhập
+đúng mã PIN ở khung "Tài khoản demo".
+
+- Lý do: người có mã đã nhận mật khẩu chung của tài khoản demo, nên mã OTP hiện tại của cùng tài khoản không lộ thêm
+  gì. Bước OTP vẫn hiện, người xem thấy người duyệt phải qua OTP. Người không có mã vẫn không nhận được gì.
+- `POST /v1/demo-accounts/otp` nhận thân `{"pin": "<mã>"}` như `POST /v1/demo-accounts` và kiểm bằng cùng bộ đếm: lần
+  sai ở đường nào cũng tính chung, cùng khóa tạm 1, 2, 4... phút, nên đường OTP không cho thêm lượt dò mã. Thiếu mã
+  thì 403, không tốn lượt. Thiếu `DEMO_OTP_SECRET` thì 404 trước khi kiểm mã. Mã OTP tính từ khóa chung của mọi tài
+  khoản demo, nên không nhận tên tài khoản; tài khoản tự tạo không mang khóa này, mã trả về không dùng được cho chúng.
+- Trang đăng nhập và trang nhập OTP là hai lần tải trang của Keycloak. Mã PIN đúng được giữ trong `sessionStorage`
+  của thẻ, không vào URL, cookie hay log. Mã mất khi đóng thẻ, và trang đăng nhập xóa mã mỗi lần mở (khung hỏi lại mã
+  ở mỗi lần đăng nhập). Trang OTP gửi kèm mã, bị từ chối 403 (đã đổi mã) thì bỏ mã đã giữ để không tốn lượt sai
+  chung mỗi lần mở trang. Mã không bị xóa ngay sau khi điền OTP: Keycloak từ chối mã OTP thì trang OTP mở lại và cần
+  mã PIN để điền lần nữa.
+- Cổng giới hạn 20 lần mỗi phút theo địa chỉ riêng cho từng đường; giới hạn thật cho việc dò mã là bộ đếm chung trong
+  workflow-api.
+- Không đổi: bản cài chỉ chạy trên máy này không đặt mã vẫn điền sẵn không cần mã; bản cài thật (không đặt mã, không
+  chạy riêng trên máy này) vẫn nhận 404.
