@@ -355,7 +355,13 @@ free_row() {
       [.tenant_id, .item, .model != null, (if .attempts == null then null else (.attempts | IN(1, 2)) end),
       (.outcome | IN("answered", "refused"))]]'
 }
-if [[ $model_ready == yes ]]; then
+# Chế độ hiểu ý câu hỏi (ASSISTANT_DATA_MODE=intents, ADR 0084) chỉ hỏi được mục có lớp ngữ nghĩa; mục mẫu của lõi
+# không có lớp đó, nên là 404 trước khi gọi mô hình và không có dòng nhật ký. Chỉ đọc đúng một biến của container.
+data_mode=$(docker compose exec -T assistant printenv ASSISTANT_DATA_MODE 2>/dev/null || true)
+if [[ $data_mode == intents ]]; then
+  check "Trợ lý dữ liệu, câu gõ tự do, chế độ hiểu ý: mục mẫu không có lớp ngữ nghĩa là 404" "$(tail -1 <<<"$reply")" 404
+  check "Nhật ký câu hỏi: câu gõ tự do vào mục không có lớp ngữ nghĩa không có dòng" "$(free_row)" '[]'
+elif [[ $model_ready == yes ]]; then
   check "Trợ lý dữ liệu, câu gõ tự do: mô hình viết câu, trả kết quả hay lời từ chối kèm mô hình và số lượt" \
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '[(.outcome | IN("data", "refused")), .model != null,
       (.attempts | IN(1, 2))] | all')" "200 true"
