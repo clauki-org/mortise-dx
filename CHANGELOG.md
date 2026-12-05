@@ -28,6 +28,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Fixed
 
+- Trợ lý: câu hỏi về cả xã ("Xã mình có những cơ sở nào?") trả mọi cơ sở của xã cho lãnh đạo, kể cả khi chưa được
+  giao cơ sở nào; đường mô hình chọn không có căn cứ thì trợ lý hỏi thêm đường kia một lần
+  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
+- Thẻ số của bảng điều hành cao theo nội dung, không còn cao tới 320px ([ADR 0049](docs/adr/0049-bento-dashboard.md)).
+
 - Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
   "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Mục của gói không còn trùng biểu tượng với mục của nhóm "Chung" trên cùng thanh bên: "Tổng quan" của cơ sở vật chất

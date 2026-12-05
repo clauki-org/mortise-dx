@@ -137,8 +137,12 @@ export function CardsView({
   }
   const grid = (
     // Lưới thẻ cần ít nhất 20rem cạnh vòng đo, không đủ thì xuống dưới vòng đo: hai cột thẻ hẹp hơn thì số lớn như
-    // "1.000 m²" không vừa một dòng.
-    <SimpleGrid cols={{ base: 1, xs: Math.min(columns, 2), lg: columns }} style={{ flex: "1 1 20rem", minWidth: 0 }}>
+    // "1.000 m²" không vừa một dòng. Chỉ đặt `flex` trong hàng của vòng đo: trong cột của khối, 20rem thành chiều cao
+    // của lưới, và thẻ chỉ có nhãn với một số cao tới 320px.
+    <SimpleGrid
+      cols={{ base: 1, xs: Math.min(columns, 2), lg: columns }}
+      style={gauge ? { flex: "1 1 20rem", minWidth: 0 } : undefined}
+    >
       {cards.map((card) => (
         <CardBox key={card.column + card.label} card={card} row={row} large={large} to={cardLink?.(card)} />
       ))}
