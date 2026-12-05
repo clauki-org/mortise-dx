@@ -83,7 +83,8 @@ chạy sau HTTPS bằng Caddy.
 
 Mô hình ngôn ngữ của trợ lý hỏi văn bản chạy tại chỗ bằng Ollama, tách khỏi lõi trong profile `ai`: `make ai-up` chạy
 Ollama, tải mô hình đã ghim (lần đầu cần mạng) và dừng nếu trọng số khác digest đã ghim
-([ADR 0021](adr/0021-document-assistant.md)). Trợ lý chạy cùng lõi; chưa bật profile thì câu hỏi cần mô hình
+([ADR 0021](adr/0021-document-assistant.md)). `make install` chạy sẵn bước này trước khi cài gói; máy ít RAM hay bản cài
+dùng API mô hình bên ngoài thì thêm `AI=off`. Trợ lý chạy cùng lõi; chưa bật profile thì câu hỏi cần mô hình
 nhận 503 kèm cách bật. Muốn gọi một API tương thích OpenAI thay cho Ollama, khai
 `ASSISTANT_LLM_PROVIDER=openai-compatible` cùng `ASSISTANT_LLM_BASE_URL`, `ASSISTANT_LLM_MODEL`, `ASSISTANT_LLM_API_KEY`
 trong `.env` rồi chạy `make up`; câu hỏi và các câu đã tìm khi đó rời máy chủ ([ADR 0021](adr/0021-document-assistant.md)). Tìm đoạn theo
@@ -109,7 +110,7 @@ hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune`, `supplies
 Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune`,
 `field-ops`; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người duyệt). Cả hai mẫu cài thêm ba gói văn
 phòng `tasks`, `bulletin`, `drive` và gói Công văn `correspondence`; danh sách đủ ở `packages` của `preset.yaml`. Tài
-khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi` trên máy trắng, xuất lại cấu hình và đòi
+khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi AI=off` trên máy trắng, xuất lại cấu hình và đòi
 `git diff` rỗng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.
 
 Bản cài trắng cho một org mới, không viết `preset.yaml`: `make install PRESET=blank` dựng tenant gốc `org` không tài
