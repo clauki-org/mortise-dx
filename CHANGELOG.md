@@ -10,6 +10,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-06
+
 ### Added
 
 - Cơ sở vật chất xã: quản trị xã thêm cơ sở bằng nút "Thêm cơ sở" và sửa mọi cơ sở của xã. Cơ sở hết dùng chuyển sang
@@ -740,7 +742,8 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - API quy trình trả 422 khi thân request có khóa ngoài `variables`, thay vì bỏ qua khóa đó và rẽ sang nhánh mặc định.
 - Flowable không còn tự deploy các quy trình minh họa của image `flowable-rest`.
 
-[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/clauki-org/mortise-dx/compare/v1.2.2...v1.3.0
 [1.2.2]: https://github.com/clauki-org/mortise-dx/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...v1.2.1
 [1.1.0]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...v1.1.0
