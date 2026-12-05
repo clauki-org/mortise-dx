@@ -331,13 +331,20 @@ unit_rows() {
 }
 check "Văn bản đơn vị: GraphQL trả đoạn cho cán bộ xã Thanh Đông, không cho xã Thanh Tây" \
   "$(unit_rows "$unit_user_a") $(unit_rows "$unit_user_b")" '["xa-a"] []'
-unit_ask() {
-  jq -nc --arg id "$unit_id" '{question: "Bộ phận một cửa nhận hồ sơ từ mấy giờ?", app: "unit", documents: [$id]}' |
-    curl -s -X POST "$base/v1/assistant/questions" -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \
-      -d @- | jq -r --arg p "$no_evidence" '(.reason // "") | startswith($p)'
+unit_ask() { # TOKEN: "found" khi có đoạn (200 trả lời hay từ chối vì lý do khác, 503 vì cần mô hình), "none" khi không
+  local reply
+  reply=$(jq -nc --arg id "$unit_id" '{question: "Bộ phận một cửa nhận hồ sơ từ mấy giờ?", app: "unit",
+    documents: [$id]}' | curl -s -w '\n%{http_code}' -X POST "$base/v1/assistant/questions" \
+    -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d @-)
+  case "$(tail -1 <<<"$reply")" in
+    200) sed '$d' <<<"$reply" | jq -r --arg p "$no_evidence" 'if (.reason // "") | startswith($p) then "none"
+      else "found" end' ;;
+    503) echo found ;;
+    *) tail -1 <<<"$reply" ;;
+  esac
 }
 check "Văn bản đơn vị: tìm được đoạn theo từ khóa cho xã Thanh Đông, xã Thanh Tây không tìm thấy" \
-  "$(unit_ask "$unit_user_a") $(unit_ask "$unit_user_b")" "false true"
+  "$(unit_ask "$unit_user_a") $(unit_ask "$unit_user_b")" "found none"
 check "Văn bản đơn vị: quản trị xã Thanh Đông xóa được" \
   "$(unit_post "$unit_admin_a" /delete "{\"document_id\":\"$unit_id\"}")" 204
 rm -f "$unit_docx" "$unit_macro"

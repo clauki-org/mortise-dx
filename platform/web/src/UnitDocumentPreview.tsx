@@ -39,13 +39,20 @@ async function readOriginal(token: string | undefined, fileId: string): Promise<
 }
 
 function WordView({ fileId }: { fileId: string }) {
+  // Làm mới token đổi phiên (getToken mới) mà tệp vẫn là tệp đó: đọc token qua ref để hộp xem không tải và vẽ lại
+  // giữa lúc người dùng đang đọc.
   const { getToken } = useSession();
+  const token = useRef(getToken);
+  token.current = getToken;
   const target = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "done" | Error>("loading");
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [{ renderAsync }, original] = await Promise.all([import("docx-preview"), readOriginal(getToken(), fileId)]);
+      const [{ renderAsync }, original] = await Promise.all([
+        import("docx-preview"),
+        readOriginal(token.current(), fileId),
+      ]);
       if (cancelled || !target.current) return;
       // Ảnh thành data: URL vì CSP không mở blob:; bỏ phông nhúng (font-src chỉ cùng origin) và khối HTML nhúng
       // (altChunk), là nội dung ngoài Word mà trang không kiểm được.
@@ -67,7 +74,7 @@ function WordView({ fileId }: { fileId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [fileId, getToken]);
+  }, [fileId]);
   return (
     <Stack gap="xs">
       {state === "loading" && <Loading what="bản gốc" />}
