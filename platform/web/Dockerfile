@@ -10,7 +10,10 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM nginx:1.30.6-alpine
+FROM nginx:1.30.8-alpine
+# Bản dựng hiện có của image gốc còn busybox, openssl, libxml2 có lỗ hổng HIGH đã có bản vá Alpine; release.yml dừng
+# khi Trivy thấy lỗ hổng như vậy (ADR 0098), nên nâng đúng các gói đó, không nâng cả image để nginx giữ bản đã ghim.
+RUN apk upgrade --no-cache busybox ssl_client libcrypto3 libssl3 libxml2
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 # Module njs có sẵn trong image nginx:*-alpine nhưng chưa nạp; load_module chỉ hợp lệ ở đầu nginx.conf chính, không ở

@@ -18,13 +18,18 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
 
 FROM python:3.13.18-slim-trixie
+# Bản dựng hiện có của image gốc còn openssl, libzstd1 có lỗ hổng HIGH đã có bản vá Debian, và pip kèm msgpack,
+# urllib3, setuptools cũ. release.yml dừng khi Trivy thấy lỗ hổng như vậy (ADR 0098), nên tầng chạy nâng đúng các gói
+# đó và gỡ pip: dịch vụ chạy từ môi trường ảo của uv, không cần pip.
 RUN apt-get update \
+  && apt-get install -y --no-install-recommends --only-upgrade libssl3t64 openssl openssl-provider-legacy libzstd1 \
   && apt-get install -y --no-install-recommends \
     tesseract-ocr=5.5.0-1+b1 \
     tesseract-ocr-vie=1:4.1.0-2 \
     poppler-utils=25.03.0-5+deb13u4 \
     fonts-liberation=1:2.1.5-3 \
   && rm -rf /var/lib/apt/lists/* \
+  && python -m pip uninstall -y pip \
   && useradd --system --uid 10001 mortise
 WORKDIR /srv
 COPY --from=build /srv /srv

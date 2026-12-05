@@ -15,7 +15,14 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
 
 FROM python:3.13.18-slim-trixie
-RUN useradd --system --uid 10001 mortise
+# Bản dựng hiện có của image gốc còn openssl, libzstd1 có lỗ hổng HIGH đã có bản vá Debian, và pip kèm msgpack,
+# urllib3, setuptools cũ. release.yml dừng khi Trivy thấy lỗ hổng như vậy (ADR 0098), nên tầng chạy nâng đúng các gói
+# đó và gỡ pip: dịch vụ chạy từ môi trường ảo của uv, không cần pip.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends --only-upgrade libssl3t64 openssl openssl-provider-legacy libzstd1 \
+  && rm -rf /var/lib/apt/lists/* \
+  && python -m pip uninstall -y pip \
+  && useradd --system --uid 10001 mortise
 WORKDIR /srv
 COPY --from=build /srv /srv
 ENV PATH="/srv/.venv/bin:$PATH"

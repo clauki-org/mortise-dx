@@ -434,7 +434,7 @@ mở cổng, và chỉ ở `127.0.0.1`.
     đồ kèm bảng số liệu.
   - REST tới `/v1/workflow` bằng TanStack Query (bộ nhớ đệm, tự tải lại khi quay lại tab); điều hướng giữa các màn
     hình bằng React Router, nginx trả `index.html` cho mọi đường nên tải lại trang vẫn đúng màn hình.
-  - nginx 1.30.6 phục vụ tệp tĩnh sau cổng tại `/`, trả `index.html` cho đường không phải tệp, gắn
+  - nginx 1.30.8 phục vụ tệp tĩnh sau cổng tại `/`, trả `index.html` cho đường không phải tệp, gắn
     `Content-Security-Policy` và các header bảo mật (`platform/web/security-headers.conf`). Chạy bằng người dùng
     `nginx` có sẵn trong image, không root, nghe cổng 8080 trong container
     ([ADR 0098](adr/0098-secret-and-vulnerability-scanning.md)).

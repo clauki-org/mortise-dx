@@ -10,6 +10,16 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-05
+
+Bản 1.2 đầu tiên có trang GitHub Release và image trên GHCR: tag `v1.2.0` và `v1.2.1` dừng trước khi đẩy image.
+Bản 1.2.2 gồm toàn bộ nội dung của mục 1.2.1 (tổ chức mới tự dựng hệ thống, quản trị tự cấu hình trên giao diện, gói
+Công văn, trợ lý, bản đồ 3D) cùng các thay đổi dưới đây: trợ lý soạn `model.yaml` cài được, bản demo chính quyền còn
+một tỉnh hai xã, image của các dịch vụ tự viết vá những lỗ hổng mà bước quét phát hành đã chặn.
+
+Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make up`, `make app-install APP=<gói>` cho từng gói
+đã cài, rồi `make seed`. Thiếu bước cài lại gói thì `make seed` dừng vì chưa có hàm, bảng mới của gói.
+
 ### Changed
 
 - Trang "Tạo ứng dụng bằng trợ lý" có thêm thẻ gợi ý "Quản lý xe công": bấm vào là điền sẵn một mô tả đầy đủ, gửi
@@ -25,6 +35,18 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Lãnh đạo và quản trị xã thấy mọi cơ sở của xã trên "Cơ sở nhà, đất" và "Bản đồ trụ sở", cán bộ vẫn chỉ thấy cơ sở
   được phân công: danh mục và lớp bản đồ khai được `role` là danh sách vai trò theo thứ tự ưu tiên
   ([ADR 0023](docs/adr/0023-package-pages-in-the-web-shell.md), [ADR 0024](docs/adr/0024-map-component.md)).
+- Trang "Tạo ứng dụng bằng trợ lý" soạn một tệp `model.yaml` cài được bằng `make model-gen` rồi `make app-install`,
+  thay cho `app.yaml` và cấu hình thành phần chưa cài được; trang ghi mã gói, cách cài và phần nhu cầu còn phải bổ
+  sung ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)).
+- Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
+  tên tiếng Anh thiết bị gửi, đầu trang nói rõ mỗi dòng là gì ([ADR 0105](docs/adr/0105-devices-screen.md)).
+- Bản demo chính quyền chỉ còn Tỉnh Thanh Lam với hai xã Thanh Đông, Thanh Tây: bỏ xã thứ ba và tỉnh thứ hai cùng tài
+  khoản `.c`, `.k`; xã Thanh Tây cho đăng nhập bằng Passkey. Bản cài đã dựng giữ dữ liệu cũ cho tới khi `make reset`
+  ([ADR 0116](docs/adr/0116-demo-one-province-two-communes.md)).
+- Hai trợ lý ("Trợ lý" và "Tạo ứng dụng bằng trợ lý") có cùng khung chat chiếm cả màn hình, lịch sử ở khung bên phải;
+  "Tạo ứng dụng bằng trợ lý" mở lại được cuộc trò chuyện cũ kèm bản nháp
+  ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)). Mỗi mục trên thanh bên có biểu tượng riêng
+  ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
 
 ### Fixed
 
@@ -44,24 +66,17 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   quyền, "Nhân viên" ở mẫu công ty, "Thành viên" khi không ghi. Danh sách tài khoản demo chỉ có tài khoản của org chạy
   bản cài ([ADR 0117](docs/adr/0117-role-labels-per-org.md)).
 
-### Changed
-
-- Trang "Tạo ứng dụng bằng trợ lý" soạn một tệp `model.yaml` cài được bằng `make model-gen` rồi `make app-install`,
-  thay cho `app.yaml` và cấu hình thành phần chưa cài được; trang ghi mã gói, cách cài và phần nhu cầu còn phải bổ
-  sung ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)).
-- Màn hình "Số đo thiết bị" và khối thiết bị của phòng hiện nhãn tiếng Việt kèm đơn vị ("Độ ẩm", 52,8%) thay cho
-  tên tiếng Anh thiết bị gửi, đầu trang nói rõ mỗi dòng là gì ([ADR 0105](docs/adr/0105-devices-screen.md)).
-- Bản demo chính quyền chỉ còn Tỉnh Thanh Lam với hai xã Thanh Đông, Thanh Tây: bỏ xã thứ ba và tỉnh thứ hai cùng tài
-  khoản `.c`, `.k`; xã Thanh Tây cho đăng nhập bằng Passkey. Bản cài đã dựng giữ dữ liệu cũ cho tới khi `make reset`
-  ([ADR 0116](docs/adr/0116-demo-one-province-two-communes.md)).
-- Hai trợ lý ("Trợ lý" và "Tạo ứng dụng bằng trợ lý") có cùng khung chat chiếm cả màn hình, lịch sử ở khung bên phải;
-  "Tạo ứng dụng bằng trợ lý" mở lại được cuộc trò chuyện cũ kèm bản nháp
-  ([ADR 0115](docs/adr/0115-package-drafts-write-data-model.md)). Mỗi mục trên thanh bên có biểu tượng riêng
-  ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
-
 ### Removed
 
 - Kịch bản trình diễn `docs/demo.md` không còn nằm trong kho mã.
+
+### Security
+
+- Image của các dịch vụ Python tự viết (workflow-api, files-api, context-api, iot-bridge, cold-archive, lake-api,
+  assistant, ocr, bộ giả lập) nâng openssl lên 3.5.10 và libzstd1 lên bản vá Debian, gỡ pip của image gốc vì dịch vụ
+  không dùng (pip kèm msgpack, urllib3, setuptools cũ). Image giao diện dùng nginx 1.30.8, nâng busybox, openssl,
+  libxml2 của image gốc. Bước quét của bản phát hành không còn thấy lỗ hổng HIGH, CRITICAL đã có bản sửa
+  ([ADR 0098](docs/adr/0098-secret-and-vulnerability-scanning.md)).
 
 ## [1.2.1] - 2026-12-04
 
@@ -72,6 +87,9 @@ chạy theo lịch và kho dữ liệu; trợ lý hỏi chung, nhớ câu hỏi,
 
 Tag `v1.2.0` không thành bản phát hành: bài e2e trên máy trắng trượt trước khi dựng image. Bản 1.2.1 gồm toàn bộ
 nội dung của nó cùng bản sửa đó.
+
+Tag `v1.2.1` cũng không thành bản phát hành: bước quét lỗ hổng dừng ở image iot-bridge, không có trang Release
+và image nào được đẩy. Nội dung của mục này phát hành ở bản 1.2.2.
 
 - **Tổ chức mới:** `make install PRESET=blank` và trang `/setup` (mã dùng một lần, tên org, gói, quản trị đầu tiên);
   trang "Thương hiệu"; trang "Người dùng" cho quản trị đơn vị.
@@ -681,7 +699,8 @@ Chạy từ mã nguồn: `make up && make seed && make smoke` (README). Máy ch�
 - API quy trình trả 422 khi thân request có khóa ngoài `variables`, thay vì bỏ qua khóa đó và rẽ sang nhánh mặc định.
 - Flowable không còn tự deploy các quy trình minh họa của image `flowable-rest`.
 
-[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/clauki-org/mortise-dx/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/clauki-org/mortise-dx/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/clauki-org/mortise-dx/compare/v1.1.0...v1.2.1
 [1.1.0]: https://github.com/clauki-org/mortise-dx/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/clauki-org/mortise-dx/compare/v0.1.0...v1.0.0

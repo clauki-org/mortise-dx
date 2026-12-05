@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 Nền tảng chuyển đổi số nguồn mở theo kiến trúc DX-OS Open-Core, giấy phép Apache-2.0. Mỗi tổ chức tự cài trên máy chủ
 của mình, dùng chung một mã nguồn, chọn gói nghiệp vụ và thương hiệu riêng.
 
-Bản phát hành mới nhất: [`v1.2.1`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.1). Đối chiếu yêu cầu
+Bản phát hành mới nhất: [`v1.2.2`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.2). Đối chiếu yêu cầu
 của đề thi: [docs/requirements.md](docs/requirements.md). Trạng thái từng năng lực kèm lệnh kiểm chứng:
 [docs/status.md](docs/status.md).
 
@@ -271,7 +271,7 @@ image trong `compose.yaml`. Thành phần bên thứ ba dùng bản phát hành 
 | Phông chữ vẽ ảnh mẫu cho bước smoke của OCR, profile `ocr` | Liberation Sans (gói Debian `fonts-liberation`) | 1:2.1.5-3 | OFL-1.1 |
 | Dịch vụ nhận dạng chữ (tự viết), profile `ocr` | Python 3.13, boto3, pg8000 | khóa trong `platform/services/ocr/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 |
 | Hộp thư giả cho demo, tùy chọn: profile `mail` ([ADR 0085](docs/adr/0085-email-and-web-push-notifications.md)) | Mailpit | 1.33.1 | MIT |
-| Phục vụ giao diện; dựng manifest bằng module njs có sẵn trong image ([ADR 0090](docs/adr/0090-installable-web-app.md)) | nginx | 1.30.6 | BSD-2-Clause |
+| Phục vụ giao diện; dựng manifest bằng module njs có sẵn trong image ([ADR 0090](docs/adr/0090-installable-web-app.md)) | nginx | 1.30.8 | BSD-2-Clause |
 | Giao diện Tầng 2 (tự viết) | React, Mantine, oidc-client-ts, urql, React Router, TanStack Query, rjsf, Tabler Icons (`@tabler/icons-react`) ([ADR 0006](docs/adr/0006-frontend-stack.md)) | khóa trong `platform/web/package-lock.json` | MIT / Apache-2.0 |
 | Vẽ bản đồ trong giao diện ([ADR 0024](docs/adr/0024-map-component.md)) | MapLibre GL JS | 6.18.0 | BSD-3-Clause |
 | Đọc nền bản đồ PMTiles trong giao diện ([ADR 0056](docs/adr/0056-self-hosted-osm-basemap.md)) | pmtiles | 4.5.0 | BSD-3-Clause |
