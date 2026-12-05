@@ -3,11 +3,11 @@
 //
 // Phần vẽ của bảng điều hành, nhận dòng đã đọc làm tham số, không gọi mạng: thẻ số (cỡ lớn ở khối chính, màu và chữ
 // mức độ theo khai báo của gói, vòng đo ở DashboardGauge.tsx), biểu đồ cột ngang có số trên từng thanh và thang chung,
-// bảng số liệu thu gọn, và mục "Xem cách tính" gồm cách tính cùng nguyên văn câu truy vấn đã gửi (ADR 0033, 0045,
-// 0049). Tách khỏi DashboardPanel.tsx (đọc dữ liệu) để kiểm thử được
-// cách vẽ bằng react-dom/server. Ở đây không có tên bảng hay chữ của một lĩnh vực nào.
+// và bảng số liệu thu gọn (ADR 0033, 0045, 0049). Khối không hiện cách tính, tên bảng, cột hay câu truy vấn: đó là cấu
+// trúc bên trong, không phải số liệu. Tách khỏi DashboardPanel.tsx (đọc dữ liệu) để kiểm thử được cách vẽ bằng
+// react-dom/server. Ở đây không có tên bảng hay chữ của một lĩnh vực nào.
 
-import { Alert, Anchor, Box, Code, Flex, Group, Paper, SimpleGrid, Stack, Table, Text } from "@mantine/core";
+import { Alert, Anchor, Box, Flex, Group, Paper, SimpleGrid, Stack, Table, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { GaugeView } from "./DashboardGauge";
@@ -17,18 +17,12 @@ import {
   type Card,
   type Chart,
   categoryText,
-  columnsOf,
   type Gauge,
   NO_DATA,
   nothingToDraw,
   numberText,
-  type Panel,
-  type PanelQuery,
-  panelRole,
   type Row,
   scaleTop,
-  sentText,
-  sourceKind,
 } from "./dashboardConfig";
 import { StatusBadge } from "./StatusBadge";
 import { TONE_COLOR } from "./tones";
@@ -301,65 +295,5 @@ export function ChartView({
         </Box>
       </Disclosure>
     </Stack>
-  );
-}
-
-const KIND_LABEL: Record<string, string> = {
-  graphql: "GraphQL (Hasura), bằng token của người xem",
-  workflow: "API quy trình (workflow-api), bằng token của người xem",
-  context: "API dữ liệu thiết bị (context-api, NGSI-LD), bằng token của người xem",
-};
-
-/** Yêu cầu REST của khối: đường dẫn đã gửi qua cổng và các dòng giải thích thêm, ví dụ phần đếm trên trình duyệt. */
-export type RestSent = { path: string; notes: string[] };
-
-/**
- * Mục "Xem cách tính", một mục cho mỗi khối: cách tính của khối (method) và của từng thẻ, rồi phần "Nguồn" đủ để
- * người xem chạy lại đúng câu truy vấn hay yêu cầu và đối chiếu từng số. Tên bảng, cột, vai trò chỉ hiện ở đây.
- */
-export function MethodDetails({ panel, request, rest }: { panel: Panel; request?: PanelQuery; rest?: RestSent }) {
-  return (
-    <Disclosure label="Xem cách tính">
-      {panel.method && <Text size="sm">{panel.method}</Text>}
-      {(panel.cards ?? []).map((card) => (
-        <Text size="sm" key={card.column + card.label}>
-          <Text span size="sm" fw={500}>
-            {card.label}:
-          </Text>{" "}
-          {card.description}
-        </Text>
-      ))}
-      <Text size="sm" fw={600} mt="xs">
-        Nguồn
-      </Text>
-      <Text size="sm">Loại nguồn: {KIND_LABEL[sourceKind(panel)]}</Text>
-      {panel.graphql && <Text size="sm">Bảng: {panel.graphql.field}</Text>}
-      <Text size="sm">
-        {panel.graphql ? "Cột" : "Giá trị"}: {columnsOf(panel).join(", ")}
-      </Text>
-      {/* Nguồn REST không gửi vai trò: workflow-api, context-api đọc vai trò và tenant từ token. */}
-      <Text size="sm">
-        {panel.graphql ? "Vai trò" : "Khối chỉ hiện với vai trò"}: {panelRole(panel)}
-      </Text>
-      {rest && (
-        <>
-          <Text size="sm">Yêu cầu đã gửi:</Text>
-          <Code block>GET {rest.path}</Code>
-          {rest.notes.map((note) => (
-            <Text size="sm" key={note}>
-              {note}
-            </Text>
-          ))}
-        </>
-      )}
-      {request && (
-        <>
-          <Text size="sm">Câu truy vấn đã gửi:</Text>
-          <Code block>{sentText(request.query)}</Code>
-          <Text size="sm">Biến:</Text>
-          <Code block>{JSON.stringify(request.variables)}</Code>
-        </>
-      )}
-    </Disclosure>
   );
 }

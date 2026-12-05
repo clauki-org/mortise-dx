@@ -10,7 +10,7 @@
 title: Bảng điều hành giao việc
 description: >-
   Việc của cả đơn vị theo trạng thái, và bao nhiêu việc đã quá hạn. Bấm một con số để mở đúng các việc tạo nên số
-  đó; mở "Xem cách tính" để biết số được tính thế nào.
+  đó.
 panels:
   - id: tasks
     title: Việc của đơn vị

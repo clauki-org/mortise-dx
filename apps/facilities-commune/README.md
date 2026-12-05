@@ -134,8 +134,8 @@ hiện diện tích được phép, đang dùng, phần vượt và dôi dư c�
 (`facility_status_counts`), diện tích theo loại (`area_by_type`), biên chế và diện tích chuyên dùng. Khối diện tích là
 khối chính, số lớn trên cùng, có vòng đo phần trăm đang dùng so với được phép (cột `in_use_percent` của
 `area_summary`); thẻ phần vượt lớn hơn 0 tô đỏ kèm chữ "Vượt định mức", thẻ chưa phân công, bước hay việc quá hạn lớn
-hơn 0 cũng có màu và chữ; biểu đồ độ ẩm có thang tới 100 ([ADR 0049](../../docs/adr/0049-bento-dashboard.md)). Cách
-tính và câu truy vấn đã gửi của mỗi khối nằm trong "Xem cách tính"
+hơn 0 cũng có màu và chữ; biểu đồ độ ẩm có thang tới 100 ([ADR 0049](../../docs/adr/0049-bento-dashboard.md)). Khối
+chỉ hiện số liệu; cách tính ghi ở `method` cho người viết gói, không hiện trên trang
 ([ADR 0045](../../docs/adr/0045-readable-dashboard.md)). Số tính cho cả xã, kể cả với cán bộ chỉ được phân công một phần cơ sở. Lãnh đạo xã
 (`manager`) thấy thêm số cơ sở chưa có người phụ trách, chưa có người duyệt (`facility_coverage`). Tỉnh
 (`rollup_reader`) thấy biểu đồ và bảng số của từng xã con (`area_rollup`); các xã không được cộng lại.

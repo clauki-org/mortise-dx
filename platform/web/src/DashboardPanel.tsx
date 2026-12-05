@@ -5,8 +5,8 @@
 // bằng token của người xem, qua GraphQL ở đây hay qua REST ở DashboardRest.tsx (ADR 0035), rồi vẽ bằng
 // DashboardView.tsx. Khối khai vai trò chỉ được truy vấn khi token có vai trò đó (ADR 0033). Các khối xếp theo lưới
 // bốn cột trên màn hình rộng, hai cột trên màn hình vừa, đúng thứ tự khai; khối chính luôn là khối đầu (ADR 0049).
-// Khối graphql có thêm mục "Nguồn dữ liệu" dưới "Xem cách tính" (LineageDetails.tsx, ADR 0081). Ở đây không có tên
-// bảng hay chữ của một lĩnh vực nào.
+// Khối chỉ hiện số liệu, không hiện cách tính, tên bảng, cột hay câu truy vấn. Ở đây không có tên bảng hay chữ của
+// một lĩnh vực nào.
 
 import { Alert, Anchor, Grid, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { type ReactNode, useMemo } from "react";
@@ -15,7 +15,7 @@ import { type CombinedError, useQuery } from "urql";
 import { recordWhere, useBlock } from "./blockContext";
 import { presetPath } from "./catalogPresets";
 import { RestBody } from "./DashboardRest";
-import { CardsView, ChartView, MethodDetails } from "./DashboardView";
+import { CardsView, ChartView } from "./DashboardView";
 import { panelSpans } from "./dashboardBento";
 import {
   type Card,
@@ -30,7 +30,6 @@ import {
   type Row,
   visiblePanels,
 } from "./dashboardConfig";
-import { LineageDetails } from "./LineageDetails";
 import { findItem, itemPath, recordPath, rolesOf } from "./menu";
 import { usePackageMenu } from "./PackagePage";
 import { PageHeader } from "./PageHeader";
@@ -115,9 +114,6 @@ function GraphqlBody({ panel, app, link, columns }: BodyProps) {
         </Text>
       )}
       {link}
-      <MethodDetails panel={panel} request={request} />
-      {/* Cây từ view của khối xuống tới bảng gốc (ADR 0081); chỉ nguồn graphql có view của gói để lần theo. */}
-      <LineageDetails app={app} root={panel.graphql.field} />
     </>
   );
 }
@@ -139,7 +135,7 @@ function PanelSection({ panel, app, columns, compact }: SectionProps) {
         <Title order={2} size={panel.primary ? "h3" : "h4"}>
           {panel.title}
         </Title>
-        {/* Kiểu gọn (ADR 0061) bỏ lời mô tả, giữ con số và mục "Xem cách tính" để số vẫn giải thích được. */}
+        {/* Kiểu gọn (ADR 0061) bỏ lời mô tả, chỉ giữ tên khối và con số. */}
         {!compact && <Text size="sm">{panel.description}</Text>}
         {panel.graphql ? (
           <GraphqlBody panel={panel as GraphqlPanel} app={app} link={link} columns={columns} />

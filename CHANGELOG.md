@@ -19,6 +19,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Mục menu của trợ lý hỏi đáp (văn bản và số liệu) đổi tên thành "Trợ lý" ở mọi gói, thay cho "Hỏi chung" và "Hỏi
   dữ liệu".
+- Bảng điều hành bỏ mục "Xem cách tính", bảng điều hành và danh mục bỏ mục "Nguồn dữ liệu": hai mục này cho mọi người
+  xem thấy tên bảng, cột và câu truy vấn. Khối chỉ hiện số liệu; lời giải thích kèm nguồn nằm ở "Chi tiết" của trợ lý
+  ([ADR 0045](docs/adr/0045-readable-dashboard.md), [ADR 0081](docs/adr/0081-data-lineage-from-catalog.md)).
 
 ### Fixed
 

@@ -6,13 +6,13 @@
 # trò từng khối ở hasura/tables.yaml; quy trình có trong bpmn/). Số diện tích, cơ sở là cột của view do migration của
 # gói tính (ADR 0033), mô tả cách tính chép theo chú thích của view trong schema/migrations/. Số hồ sơ do workflow-api
 # đếm, số đo thiết bị do context-api trả; riêng việc đang chờ người xem đếm trên trình duyệt (ADR 0035). description
-# và nhãn là lời của người xem; tên view, cột, giá trị mã và căn cứ chi tiết nằm ở method, chỉ hiện trong mục "Xem cách
-# tính" (ADR 0045). Khối xếp trên lưới bốn cột đúng thứ tự dưới đây, khối chính đầu tiên; ngưỡng và chữ mức độ của thẻ
+# và nhãn là lời của người xem; tên view, cột, giá trị mã và căn cứ chi tiết nằm ở method, ghi chú cho người viết gói,
+# không hiện trên trang (ADR 0045). Khối xếp trên lưới bốn cột đúng thứ tự dưới đây, khối chính đầu tiên; ngưỡng và chữ mức độ của thẻ
 # (tone), vòng đo (gauge) và trần của biểu đồ (max) là của gói, thành phần chỉ so và vẽ (ADR 0049).
 
 title: Bảng điều hành cơ sở vật chất xã
 description: >-
-  Số liệu của cả xã. Mở "Xem cách tính" dưới mỗi khối để biết số được tính thế nào và lấy từ đâu.
+  Số liệu của cả xã. Mục "Trợ lý" trả lời câu hỏi về số liệu, kèm nguồn của câu trả lời.
 panels:
   - id: area
     title: Diện tích nhà làm việc của xã

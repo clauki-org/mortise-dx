@@ -5,9 +5,9 @@
 # schema và với một bảng quyền mẫu (scripts/check-dashboard-config.py). Khối đầu là thẻ số trên một view mỗi đơn vị
 # một dòng, là khối chính nửa hàng với số lớn và vòng đo (phần trăm là cột của view); thẻ điểm có mức độ theo hằng số
 # của gói (ADR 0049). Khối sau là biểu đồ của đơn vị con có trần thang, chỉ truy vấn khi token có vai trò
-# rollup_reader. description là lời của người xem; tên view, cột nằm ở method, chỉ hiện trong mục "Xem cách tính"
-# (ADR 0045). Thẻ ngừng dùng dẫn tới các dòng tạo nên số (ADR 0072). Gói thật đặt tệp trong thư mục của gói
-# (dashboards/).
+# rollup_reader. description là lời của người xem; tên view, cột nằm ở method, ghi chú cho người viết gói, không hiện
+# trên bảng điều hành (ADR 0045). Thẻ ngừng dùng dẫn tới các dòng tạo nên số (ADR 0072). Gói thật đặt tệp trong thư
+# mục của gói (dashboards/).
 
 title: Tổng quan
 description: Số liệu của cả đơn vị.

@@ -144,12 +144,8 @@ nên số đó.
 
 ![Bảng điều hành của xã Thanh Đông: diện tích được phép, đang dùng, phần vượt](../assets/screens/bang-dieu-hanh.png)
 
-Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào, câu truy vấn đã gửi) và "Nguồn dữ liệu": sơ đồ từ view tính
-số xuống tới các bảng gốc, ví dụ từ diện tích của xã xuống cơ sở, tòa nhà, phòng và bảng biên chế. Sơ đồ đọc từ cấu
-trúc của cơ sở dữ liệu lúc mở, nên gói đổi cách tính thì sơ đồ đổi theo. Cuối mỗi danh mục cũng có mục "Nguồn dữ liệu"
-như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
-
-![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](../assets/screens/nguon-du-lieu.png)
+Khối chỉ hiện số liệu. Biểu đồ có "Xem bảng số liệu" để đọc từng số bằng bảng. Muốn biết một số được tính thế nào,
+hỏi "Trợ lý" của ứng dụng: câu trả lời có mục "Chi tiết" ghi nguồn đã dùng.
 
 ## Báo cáo theo mẫu
 

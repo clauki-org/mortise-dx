@@ -94,7 +94,7 @@ menu:
     config: cases/reviews.yaml
     icon: folder
   # Số của cả xã và tổng hợp của tỉnh (ADR 0033): số diện tích, cơ sở là cột của view do migration của gói tính; số hồ
-  # sơ do workflow-api đếm, số đo thiết bị do context-api trả (ADR 0035). Mỗi số kèm cách tính và nguồn đã gửi.
+  # sơ do workflow-api đếm, số đo thiết bị do context-api trả (ADR 0035). Khối chỉ hiện số, không hiện cách tính.
   - id: dashboard
     label: Bảng điều hành
     component: dashboard

@@ -8,8 +8,7 @@
 
 title: Bảng điều hành vận hành
 description: >-
-  Phiếu công việc, công suất phát của các điểm lắp đặt và hồ sơ sửa chữa tự mở. Mở "Xem cách tính" dưới mỗi khối để
-  biết số được tính thế nào và lấy từ đâu.
+  Phiếu công việc, công suất phát của các điểm lắp đặt và hồ sơ sửa chữa tự mở.
 panels:
   - id: orders
     title: Phiếu công việc

@@ -82,3 +82,10 @@ bật. `lineage.spec.ts` mở mục trên trình duyệt.
   tới khi cài lại gói.
 - Mọi người đăng nhập thấy tên mọi bảng, view của gói đang bật. Muốn ẩn theo vai trò thì phải đưa quyền của Hasura vào
   CSDL hay đọc metadata của Hasura, là việc riêng.
+
+## Cập nhật 2026-12-05
+
+Giao diện không còn mục "Nguồn dữ liệu", cả ở khối của bảng điều hành lẫn cuối danh sách của danh mục: mục đó cho mọi
+người xem thấy tên bảng, view và cột của gói. `LineageDetails.tsx`, `lineage.ts` và `lineage.spec.ts` đã bỏ. View
+`platform.relation_lineage`, quyền của nó trong Hasura và các bài kiểm `lineage.sql`, `tests/lineage.sh` giữ nguyên.
+Lời giải thích kèm nguồn chỉ còn ở câu trả lời của trợ lý, trong mục "Chi tiết".

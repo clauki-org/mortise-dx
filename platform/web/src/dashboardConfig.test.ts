@@ -6,7 +6,7 @@
 // token, cách viết số, độ dài và chữ số của thanh, đầu mút của thang. Cấu hình mẫu
 // cùng dạng với contracts/examples/dashboard.example.yaml.
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   barMarks,
   barPercents,
@@ -21,10 +21,8 @@ import {
   panelRole,
   queryErrorText,
   scaleTop,
-  sentText,
   visiblePanels,
 } from "./dashboardConfig";
-import { createGraphqlClient } from "./graphql";
 
 const totals: Panel & { graphql: GraphqlSource } = {
   id: "totals",
@@ -288,20 +286,6 @@ describe("barPercents và categoryText", () => {
       ]),
     ).toBe(true);
     expect(nothingToDraw(capped, [{ score: 0, target: 3 }])).toBe(false);
-  });
-});
-
-describe("sentText", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  it("đúng từng ký tự với câu mà client thật gửi đi, để mục Nguồn không ghi một câu khác", async () => {
-    const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({ data: { rows: [] } }));
-    vi.stubGlobal("fetch", fetch);
-    const { query, variables } = panelQuery(children);
-    await createGraphqlClient(() => "t")
-      .query(query, variables, { role: "rollup_reader", requestPolicy: "network-only" })
-      .toPromise();
-    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).query).toBe(sentText(query));
   });
 });
 
