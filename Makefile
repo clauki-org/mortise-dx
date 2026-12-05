@@ -38,8 +38,8 @@ ps: ## Trạng thái các dịch vụ
 logs: ## Theo dõi log
 	docker compose logs -f --tail=100
 
-install: ## Dựng bản cài theo mẫu presets/<mẫu>: env, up, seed, cài gói, dữ liệu demo, thương hiệu: make install PRESET=<mẫu> [CONFIRM=yes]
-	@CONFIRM="$(CONFIRM)" DEMO_ACCOUNTS="$(DEMO_ACCOUNTS)" scripts/install.sh "$(PRESET)"
+install: ## Dựng bản cài theo mẫu presets/<mẫu>: env, up, seed, cài gói, dữ liệu demo, thương hiệu: make install PRESET=<mẫu> [CONFIRM=yes] [AI=off]
+	@CONFIRM="$(CONFIRM)" DEMO_ACCOUNTS="$(DEMO_ACCOUNTS)" AI="$(AI)" scripts/install.sh "$(PRESET)"
 
 # Mã thiết lập mới cho trang /setup của bản cài chờ thiết lập (mẫu `blank`, ADR 0109), khi mã cũ hết hạn hay bị
 # mất; mã cũ hết dùng được. Nhập sai nhiều lần chỉ khóa tạm vài phút, không cần mã mới.

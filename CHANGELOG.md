@@ -18,6 +18,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Changed
 
+- `make install` chạy Ollama và tải mô hình của trợ lý (khoảng 4,6 GB lần đầu) trước khi cài gói, nên văn bản có
+  véc-tơ ngay khi nạp; `AI=off` bỏ qua bước này cho máy ít RAM hay bản cài dùng API mô hình bên ngoài
+  ([ADR 0021](docs/adr/0021-document-assistant.md)).
 - Trợ lý của gói sinh từ `model.yaml` mang tên "Trợ lý" như mục menu, nhớ câu trước (kể cả câu mẫu đã bấm) nên hỏi
   tiếp "xe đó" được, bảng kết quả hiện nhãn ("Sẵn sàng") thay cho mã, và lời hỏi lại phạm vi kèm câu ví dụ để hỏi lại
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).

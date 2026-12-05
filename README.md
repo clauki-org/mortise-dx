@@ -85,8 +85,9 @@ Chi tiết từng bước trên `/setup`: [hướng dẫn quản trị tổ ch�
 
 ### Mẫu cài và hai bản cài trên một máy
 
-`make install PRESET=<mẫu>` dựng cả một tổ chức bằng một lệnh: tạo `.env`, dựng lõi, cài gói, nạp dữ liệu demo, đặt
-thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)).
+`make install PRESET=<mẫu>` dựng cả một tổ chức bằng một lệnh: tạo `.env`, dựng lõi, chạy Ollama và tải mô hình của
+trợ lý (khoảng 4,6 GB lần đầu; `AI=off` bỏ qua), cài gói, nạp dữ liệu demo, đặt thương hiệu theo
+`presets/<mẫu>/preset.yaml` ([ADR 0058](docs/adr/0058-two-installs-and-install-presets.md)).
 
 | Mẫu | Tổ chức | Gói |
 |---|---|---|
@@ -201,7 +202,7 @@ Mọi việc đều chạy qua `make`. Danh sách đủ kèm tham số: `make he
 | Dữ liệu | `make archive`, `make cold-run` | Xuất dữ liệu cũ sang kho lạnh (Parquet) |
 | | `make cold-query SQL="..."` | Truy vấn gộp kho lạnh và CSDL bằng DuckDB |
 | | `make audit-verify`, `make seal-verify`, `make cold-verify` | Kiểm nhật ký, hồ sơ niêm phong và kho lạnh không bị sửa |
-| Tùy chọn | `make ai-up` | Chạy Ollama, tải mô hình đã ghim |
+| Tùy chọn | `make ai-up` | Chạy Ollama, tải mô hình đã ghim; `make install` đã chạy sẵn, trừ khi `AI=off` |
 | | `make ocr-up` | Nhận dạng chữ ảnh và PDF scan (Tesseract tiếng Việt) |
 | | `make obs-up`, `make obs-down` | Giám sát vận hành: Prometheus, Grafana, Loki |
 | | `make mail-up` | Hộp thư thử nghiệm Mailpit |

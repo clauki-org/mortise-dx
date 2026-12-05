@@ -227,7 +227,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Install the solar company preset
-        run: make install PRESET=dien-mat-troi
+        # AI=off: không tải khoảng 4,6 GB mô hình mỗi lượt; smoke kiểm trợ lý trả 503 kèm cách bật khi thiếu Ollama.
+        run: make install PRESET=dien-mat-troi AI=off
       - name: Smoke test through the gateway
         run: make smoke
       - name: Export the org configuration, it matches the committed preset

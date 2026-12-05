@@ -667,8 +667,8 @@ services:
       retries: 20
 
   ollama:
-    # Chạy mô hình ngôn ngữ tại chỗ cho trợ lý hỏi văn bản (ADR 0021). Chỉ chạy khi bật profile `ai` bằng `make ai-up`,
-    # vì cần nhiều RAM; lõi chạy đủ khi không có nó. Không mở cổng ra máy chủ hay qua APISIX: chỉ dịch vụ trong mạng
+    # Chạy mô hình ngôn ngữ tại chỗ cho trợ lý hỏi văn bản (ADR 0021). Profile `ai`: `make install` bật mặc định,
+    # `AI=off` bỏ qua cho máy ít RAM, bật sau bằng `make ai-up`; lõi chạy đủ khi không có nó. Không mở cổng ra máy chủ hay qua APISIX: chỉ dịch vụ trong mạng
     # nội bộ gọi. Trọng số nằm trong volume `ollama`, tải lại được nên không nằm trong bản sao lưu.
     image: ollama/ollama:0.40.16
     profiles: [ai]

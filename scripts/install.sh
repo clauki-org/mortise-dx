@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Dựng một bản cài theo mẫu presets/<mẫu>/preset.yaml bằng một lệnh (ADR 0058): kiểm mẫu, tạo .env, ghi mẫu và thư mục
-# thương hiệu vào .env, dựng lõi, chạy migration của gói đã cài (khi nâng cấp bản cài cũ), seed (gồm tenant và tài
+# thương hiệu vào .env, dựng lõi, chạy Ollama và tải mô hình của trợ lý (trừ khi AI=off), chạy migration của gói đã cài (khi nâng cấp bản cài cũ), seed (gồm tenant và tài
 # khoản của mẫu), cài các gói, nạp dữ liệu demo, áp cấu hình giao diện của org (ADR 0075), cấp mã thiết lập khi mẫu
 # chờ thiết lập trên /setup (ADR 0109; mẫu đó mặc định tắt tài khoản demo của lõi). Mọi bước đều chạy lại được, nên lỗi giữa chừng thì sửa rồi chạy lại cả lệnh. Tên dự
 # án compose, cổng và URL công khai không do mẫu quyết định mà nằm trong .env, đặt trước lần cài đầu (README, mục chạy
@@ -20,6 +20,13 @@ if [[ ! "$preset" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ || ! -f "presets/$preset/preset.ya
   exit 1
 fi
 py=(uv run --quiet --no-project --with pyyaml==6.0.3 python)
+# Trợ lý tại chỗ (ADR 0021): AI=on (mặc định) chạy Ollama và tải mô hình ghim; AI=off cho máy ít RAM hay bản cài dùng
+# API mô hình bên ngoài, bật sau bằng make ai-up. Kiểm giá trị trước khi đụng tới .env.
+ai="${AI:-on}"
+if [[ "$ai" != on && "$ai" != off ]]; then
+  echo "AI phải là on hay off, đang là '$ai'" >&2
+  exit 1
+fi
 
 # set_env TÊN GIÁ_TRỊ: thay dòng của biến trong .env. Makefile và các script đọc .env bằng `sed -n 's/^TÊN=//p'`, nên
 # ghi thêm một dòng trùng tên thay vì thay sẽ để hai giá trị cùng sống.
@@ -113,6 +120,13 @@ fi
 load_env
 
 scripts/compose.sh up -d --wait
+# Mô hình sẵn sàng trước seed và cài gói, để véc-tơ của văn bản tính ngay khi nạp, không phải chạy make
+# assistant-embed sau. Lần đầu tải khoảng 4,6 GB; lần sau Ollama chỉ kiểm digest.
+if [[ "$ai" == on ]]; then
+  scripts/ai.sh
+else
+  echo "AI=off: bỏ qua Ollama; trợ lý cần mô hình thì bật bằng make ai-up hay khai API trong .env"
+fi
 # Seed áp lại quyền Hasura của mọi gói đã cài theo tệp khai báo hiện tại. Bản cài cũ chạy code mới thì tệp có thể khai
 # bảng mà migration mới của gói chưa tạo, và Hasura từ chối cả lô. Nên chạy migration của các gói đó trước. Bản cài
 # mới chưa có gói nào đăng ký nên bước này không làm gì.
