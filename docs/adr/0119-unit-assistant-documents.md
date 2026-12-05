@@ -57,8 +57,8 @@ Các lựa chọn đã xét:
 ## Hệ quả
 
 - Quản trị xã tự đưa văn bản của xã cho trợ lý, không cần người vận hành; mọi lần tải và xóa có trong nhật ký.
-- Trợ lý chỉ hỏi văn bản `unit` khi đường hỏi nhắm tới chúng: cấu hình `documents` của mục trợ lý vẫn liệt kê văn bản
-  của gói, phạm vi "mọi văn bản đã nạp cho đơn vị" là việc riêng của đường hỏi.
+- Mục trợ lý khai `documents: unit` ([ADR 0021](0021-document-assistant.md)) hỏi cả văn bản `unit` cùng văn bản của các
+  gói đang bật; mục khai danh sách văn bản cụ thể thì chỉ hỏi đúng danh sách đó.
 - Vai trò CSDL `assistant` có thêm quyền ghi; cách ly đơn vị dựa vào việc dịch vụ luôn lọc theo tenant trong token,
   `make smoke` và kiểm thử của dịch vụ kiểm xã khác không thấy, không xóa được.
 - Xóa văn bản không xóa bản gốc trong kho tệp: `/v1/files` chưa có đường xóa. Bản gốc vẫn tải được bằng mã tệp, trong
