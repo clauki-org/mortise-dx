@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Dựng tệp .docx nhỏ trong bộ nhớ cho kiểm thử văn bản đơn vị (ADR 0118), để repo không phải chứa tệp nhị
+# Dựng tệp .docx nhỏ trong bộ nhớ cho kiểm thử văn bản đơn vị (ADR 0119), để repo không phải chứa tệp nhị
 # phân. Chỉ có các phần mà docx_text.py đọc: danh mục kiểu nội dung, thân văn bản, kiểu đoạn và số thứ tự tự
 # động.
 

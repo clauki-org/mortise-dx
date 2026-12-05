@@ -278,7 +278,7 @@ curl -fsS -X POST http://localhost:9080/v1/graphql \
   -d '{"query":"{ platform_knowledge_passages(order_by: [{document_id: asc}, {position: asc}]) { document_id label text superseded_by_passage document { title } } }"}'
 ```
 
-Văn bản đơn vị tự tải lên ([ADR 0118](adr/0118-unit-assistant-documents.md)) nằm ở cùng hai bảng với `app` là `unit`;
+Văn bản đơn vị tự tải lên ([ADR 0119](adr/0119-unit-assistant-documents.md)) nằm ở cùng hai bảng với `app` là `unit`;
 `platform_knowledge_documents` có thêm `file_id` (bản gốc trong `/v1/files`, null với văn bản của gói) và `created_at`.
 Các đường dưới `/v1/assistant/documents` chỉ cho `tenant_admin` (người khác nhận 403), đơn vị luôn lấy từ token:
 

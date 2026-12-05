@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Kiểm trang "Văn bản của trợ lý" (unitDocuments.ts, UnitDocumentsParts.tsx, ADR 0118): tệp không phải .docx hay quá
+// Kiểm trang "Văn bản của trợ lý" (unitDocuments.ts, UnitDocumentsParts.tsx, ADR 0119): tệp không phải .docx hay quá
 // cỡ bị chặn trước khi gửi; lời gọi tải lên gửi nguyên tệp, tên văn bản trong địa chỉ và không gửi đơn vị; lời nhắc về
 // API mô hình ngoài chỉ hiện khi bản cài dùng API đó; chỉ văn bản đơn vị tải lên có nút xóa; nút tính lại chỉ hiện khi
 // còn đoạn thiếu véc-tơ. Dựng ra HTML bằng react-dom/server.

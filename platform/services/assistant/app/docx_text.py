@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Kiểm và đọc chữ của tệp Word (.docx) mà quản trị đơn vị tải lên làm văn bản của trợ lý (ADR 0118). Kiểm theo
+# Kiểm và đọc chữ của tệp Word (.docx) mà quản trị đơn vị tải lên làm văn bản của trợ lý (ADR 0119). Kiểm theo
 # nội dung, không theo đuôi tệp: phải là gói ZIP của Office Open XML với phần chính là văn bản Word thường;
 # tệp có macro, ActiveX, đối tượng nhúng, tệp có mật khẩu (định dạng OLE), tệp .doc cũ và XML có DOCTYPE bị từ
 # chối. Đọc bằng zipfile và ElementTree của Python, không thêm thư viện: mỗi đoạn Word một khối chữ, giữ số

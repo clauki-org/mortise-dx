@@ -685,7 +685,7 @@ services:
   assistant:
     # Trợ lý hỏi văn bản và hỏi dữ liệu (ADR 0021, ADR 0027, ADR 0034), sau cổng tại /v1/assistant. Đọc văn bản và dữ
     # liệu qua cổng bằng token của người hỏi; tài khoản CSDL `assistant` thêm dòng vào nhật ký câu hỏi, và ghi văn bản
-    # quản trị đơn vị tải lên cùng véc-tơ của đoạn, theo đơn vị trong token (ADR 0118). Mặc
+    # quản trị đơn vị tải lên cùng véc-tơ của đoạn, theo đơn vị trong token (ADR 0119). Mặc
     # định gọi Ollama trong mạng nội bộ; chạy cùng lõi; Ollama ở profile `ai` (`make ai-up`), chưa bật thì dịch vụ trả
     # 503 kèm cách bật cho câu hỏi cần mô hình.
     build: platform/services/assistant
@@ -777,7 +777,7 @@ services:
       # model.yaml mẫu docs/examples/meeting-rooms/model.yaml. Gắn cả thư mục docs/ như contracts/, không gắn riêng
       # tệp: trình soạn thảo lưu tệp mới thay tệp cũ, tệp gắn riêng trong container vẫn là bản cũ.
       ASSISTANT_PACKAGE_GUIDE: /srv/docs/packages.md
-      # Văn bản Word của đơn vị (ADR 0118): bản gốc lưu qua API tệp bằng token người tải, nên quét mã độc và gán đơn vị
+      # Văn bản Word của đơn vị (ADR 0119): bản gốc lưu qua API tệp bằng token người tải, nên quét mã độc và gán đơn vị
       # như mọi tệp; cỡ tối đa của một tệp, byte, không lớn hơn FILES_MAX_BYTES của files-api.
       ASSISTANT_FILES_URL: http://apisix:9080/v1/files
       ASSISTANT_DOCUMENT_MAX_BYTES: "10485760"
@@ -786,7 +786,7 @@ services:
       - ./contracts:/srv/contracts:ro
       - ./docs:/srv/docs:ro
       # Bộ tách đoạn theo điều, khoản của `make knowledge-fetch` (ADR 0082), dùng lại cho văn bản đơn vị tải lên (ADR
-      # 0118); gắn chứ không chép vào image để hai đường tách cùng một cách.
+      # 0119); gắn chứ không chép vào image để hai đường tách cùng một cách.
       - ./scripts/knowledge_split.py:/srv/knowledge_split.py:ro
     # Không chờ Ollama: lõi phải khởi động được khi không bật profile `ai`. Không phụ thuộc apisix: cổng chỉ cần lúc có
     # câu hỏi, và apisix đã chờ dịch vụ này.

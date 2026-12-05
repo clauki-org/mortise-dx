@@ -18,7 +18,7 @@ import yaml
 # Mục của app.yaml chứa danh sách đường dẫn tương đối tới thư mục gói.
 PATH_LISTS = ("workflows", "rules", "knowledge", "authorities")
 # Chủ văn bản của trợ lý không thuộc gói nào: `core` cho văn bản mẫu, `files` cho chữ nhận dạng của tệp tải
-# lên (ADR 0092), `unit` cho văn bản quản trị đơn vị tải lên (ADR 0118). Gói mang một trong các mã đó thì câu
+# lên (ADR 0092), `unit` cho văn bản quản trị đơn vị tải lên (ADR 0119). Gói mang một trong các mã đó thì câu
 # hỏi về văn bản của gói đi nhầm sang nguồn kia, và gỡ gói xóa luôn văn bản của đơn vị.
 RESERVED_IDS = ("core", "files", "unit")
 

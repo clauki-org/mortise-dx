@@ -17,7 +17,7 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   được ([ADR 0118](docs/adr/0118-facility-lifecycle.md)).
 - Trang "Văn bản của trợ lý" cho quản trị đơn vị: xem mọi văn bản trợ lý dùng làm căn cứ, tải tệp Word .docx của đơn
   vị lên, xem bản gốc ngay trên trang, xóa văn bản đã tải, tính lại véc-tơ còn thiếu
-  ([ADR 0118](docs/adr/0118-unit-assistant-documents.md)).
+  ([ADR 0119](docs/adr/0119-unit-assistant-documents.md)).
 
 ### Changed
 

@@ -85,7 +85,7 @@ const createRouter = () =>
             { path: "audit", element: <AuditPage /> },
             // Giám sát trợ lý của đơn vị (ADR 0091).
             { path: "assistant-runs", element: <AssistantRunsPage /> },
-            // Văn bản của trợ lý do quản trị đơn vị tải lên và quản lý (ADR 0118).
+            // Văn bản của trợ lý do quản trị đơn vị tải lên và quản lý (ADR 0119).
             { path: "assistant-documents", element: <UnitDocumentsPage /> },
             // Kho dữ liệu: bảng tổng hợp và dòng gốc đã lưu trữ (ADR 0095).
             { path: "lake", element: <LakePage /> },

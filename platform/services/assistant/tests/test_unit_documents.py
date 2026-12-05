@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Các đường văn bản đơn vị (ADR 0118) qua route, với CSDL, API tệp và bộ tính véc-tơ thay bằng bản giả: chỉ
+# Các đường văn bản đơn vị (ADR 0119) qua route, với CSDL, API tệp và bộ tính véc-tơ thay bằng bản giả: chỉ
 # quản trị đơn vị gọi được; đơn vị luôn lấy từ token, nên quản trị xã khác không thấy, không xóa được văn bản
 # của xã này; tệp bị từ chối thì không lưu gì; tải lên xong thì có đoạn để trợ lý tìm theo từ khóa, chưa cần
 # véc-tơ.

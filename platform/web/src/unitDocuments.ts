@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần không có React của trang "Văn bản của trợ lý" (ADR 0118): gọi các đường /v1/assistant/documents của dịch vụ
+// Phần không có React của trang "Văn bản của trợ lý" (ADR 0119): gọi các đường /v1/assistant/documents của dịch vụ
 // trợ lý (contracts/assistant.openapi.json), nhãn nguồn và trạng thái, kiểm tệp trước khi gửi. Dịch vụ kiểm lại mọi
 // thứ theo nội dung tệp và lấy đơn vị từ token; kiểm ở đây chỉ để người dùng biết lỗi trước khi chờ tải lên.
 

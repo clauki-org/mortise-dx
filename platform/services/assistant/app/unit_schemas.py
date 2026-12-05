@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Hình dạng yêu cầu và phản hồi của các đường văn bản đơn vị (ADR 0118, unit_documents.py), vào
+# Hình dạng yêu cầu và phản hồi của các đường văn bản đơn vị (ADR 0119, unit_documents.py), vào
 # contracts/assistant.openapi.json qua `make contracts`.
 
 from datetime import datetime

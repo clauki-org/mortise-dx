@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Tách khối chữ của tệp Word (docx_text.py) thành đoạn cho trợ lý (ADR 0118). Văn bản có "Điều N." đi qua đúng
+# Tách khối chữ của tệp Word (docx_text.py) thành đoạn cho trợ lý (ADR 0119). Văn bản có "Điều N." đi qua đúng
 # bộ tách mà `make knowledge-fetch` dùng cho văn bản của gói (scripts/knowledge_split.py, ADR 0082), nên đoạn
 # có mã và nhãn như văn bản đã soát: art-5-cl-1, "Điều 5 khoản 1". Văn bản không theo điều, khoản (quy chế
 # dạng mục, kế hoạch, hướng dẫn) tách theo tiêu đề của Word rồi theo độ dài, nhãn là tiêu đề hay "Đoạn N", để

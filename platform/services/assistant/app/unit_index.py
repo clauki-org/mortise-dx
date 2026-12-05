@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Tính véc-tơ còn thiếu cho đoạn văn bản của một đơn vị (ADR 0118), chạy nền sau khi tải lên hay khi quản trị
+# Tính véc-tơ còn thiếu cho đoạn văn bản của một đơn vị (ADR 0119), chạy nền sau khi tải lên hay khi quản trị
 # bấm "Tính lại chỉ mục tìm kiếm". Cùng nhà cung cấp embedding với câu hỏi (embedding.py) và cùng phép thử lỗi
 # thời với bộ cài gói, nên véc-tơ tính ở đây và véc-tơ của `make assistant-embed` thay được cho nhau. Trạng
 # thái (đang tính, lỗi lần trước) chỉ sống trong tiến trình: dịch vụ khởi động lại giữa chừng thì đoạn còn
@@ -23,7 +23,7 @@ MAX_PER_RUN = 20_000
 # Lý do chi tiết (tên máy, mã lỗi mạng) chỉ vào log; trang quản trị hiện câu chung kèm việc cần làm.
 UNAVAILABLE = (
     "Chưa tính được véc-tơ vì mô hình nhúng chưa sẵn sàng; người vận hành bật bằng make ai-up rồi bấm "
-    "tính lại. Trợ lý vẫn tìm các đoạn này theo từ khóa."
+    "tính lại."
 )
 
 # Một lượt tính mỗi lúc trong cả tiến trình: Ollama trên CPU chạy hai lượt song song chỉ chậm cả hai.

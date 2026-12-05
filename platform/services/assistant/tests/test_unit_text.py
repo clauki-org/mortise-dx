@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Đọc và tách tệp Word của đơn vị (ADR 0118): văn bản theo điều, khoản ra mã và nhãn như văn bản của gói, kể
+# Đọc và tách tệp Word của đơn vị (ADR 0119): văn bản theo điều, khoản ra mã và nhãn như văn bản của gói, kể
 # cả khi số khoản là số tự động của Word; văn bản không theo điều, khoản tách theo tiêu đề và giữ bảng; tệp
 # không phải .docx thường (macro, ActiveX, .doc cũ, DOCTYPE, ZIP lạ) bị từ chối theo nội dung, không theo đuôi
 # tệp.

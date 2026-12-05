@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Trang "Văn bản của trợ lý" của quản trị đơn vị (ADR 0118): mọi văn bản trợ lý dùng làm căn cứ cho đơn vị, gồm văn
+// Trang "Văn bản của trợ lý" của quản trị đơn vị (ADR 0119): mọi văn bản trợ lý dùng làm căn cứ cho đơn vị, gồm văn
 // bản cài sẵn theo gói và văn bản đơn vị tự tải lên; tải tệp Word lên, xem bản gốc, xóa văn bản đơn vị đã tải, tính lại
 // véc-tơ còn thiếu. Dịch vụ trợ lý kiểm quyền và lấy đơn vị từ token; Shell.tsx chỉ đặt trang lên menu cho
 // tenant_admin. Các phần ở UnitDocumentsParts.tsx, hộp xem ở UnitDocumentPreview.tsx.

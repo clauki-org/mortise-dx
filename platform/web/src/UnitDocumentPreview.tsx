@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Hộp xem một văn bản của trang "Văn bản của trợ lý" (ADR 0118). Văn bản đơn vị tải lên: đọc bản gốc .docx qua
+// Hộp xem một văn bản của trang "Văn bản của trợ lý" (ADR 0119). Văn bản đơn vị tải lên: đọc bản gốc .docx qua
 // /v1/files bằng token người xem rồi vẽ ngay trong trình duyệt bằng docx-preview (Apache-2.0), kèm nút "Tải bản gốc".
 // Thư viện chỉ nạp khi mở hộp, nên trang khác không tải thêm byte nào. Văn bản cài theo gói không có tệp Word: hộp
 // hiện nguồn công bố của văn bản. Không hiện từng đoạn đã tách.

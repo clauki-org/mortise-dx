@@ -165,7 +165,7 @@ class Settings:
     contracts_dir: str
     # docs/packages.md gắn chỉ đọc: tài liệu nền tảng về cách các tệp của một gói nối với nhau, vào prompt.
     package_guide: str
-    # Văn bản đơn vị tải lên (ADR 0118): địa chỉ API tệp mà bản gốc được lưu qua đó, bằng token người tải; cỡ
+    # Văn bản đơn vị tải lên (ADR 0119): địa chỉ API tệp mà bản gốc được lưu qua đó, bằng token người tải; cỡ
     # tối đa của một tệp Word, byte, không lớn hơn FILES_MAX_BYTES của files-api.
     files_url: str
     document_max_bytes: int

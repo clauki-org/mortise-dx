@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Mortise DX contributors
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# 0118. Quản trị đơn vị tải văn bản Word lên cho trợ lý
+# 0119. Quản trị đơn vị tải văn bản Word lên cho trợ lý
 
 - Trạng thái: Chấp nhận
 - Ngày: 2026-12-05

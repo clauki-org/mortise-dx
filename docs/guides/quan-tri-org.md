@@ -377,7 +377,7 @@ assistant), `make web-check` (`src/assistantRuns.test.ts`).
 ## Văn bản của trợ lý
 
 Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy và chỉ sửa văn bản của đơn vị mình
-([ADR 0118](../adr/0118-unit-assistant-documents.md)). Trang liệt kê mọi văn bản trợ lý dùng làm căn cứ cho đơn vị:
+([ADR 0119](../adr/0119-unit-assistant-documents.md)). Trang liệt kê mọi văn bản trợ lý dùng làm căn cứ cho đơn vị:
 văn bản cài sẵn theo gói, văn bản mẫu và văn bản đơn vị tự tải lên.
 
 1. Trên menu bên, nhóm "Chung", bấm "Văn bản của trợ lý".

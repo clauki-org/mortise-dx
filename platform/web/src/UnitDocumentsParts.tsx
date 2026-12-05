@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Các phần của trang "Văn bản của trợ lý" (ADR 0118): lời nhắc khi bản cài trả lời bằng mô hình qua API ngoài, ô tải
+// Các phần của trang "Văn bản của trợ lý" (ADR 0119): lời nhắc khi bản cài trả lời bằng mô hình qua API ngoài, ô tải
 // tệp Word lên, dòng trạng thái chỉ mục tìm kiếm, bảng văn bản và hộp xác nhận xóa. Trang ghép ở UnitDocumentsPage.tsx.
 
 import {

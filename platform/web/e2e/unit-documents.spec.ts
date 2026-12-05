@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Trang "Văn bản của trợ lý" (ADR 0118): admin.a tải một tệp Word lên, văn bản hiện trong danh sách với nguồn "Đơn vị
+// Trang "Văn bản của trợ lý" (ADR 0119): admin.a tải một tệp Word lên, văn bản hiện trong danh sách với nguồn "Đơn vị
 // tải lên", bấm tên thì thấy nội dung tệp vẽ ngay trên trang và tải được bản gốc; admin.b không thấy văn bản đó qua
 // API; xóa có hộp xác nhận và văn bản mất khỏi danh sách. Cán bộ không có mục này trên menu. Bài tự xóa văn bản đã tải;
 // bản gốc ở lại kho tệp vì API tệp chưa có đường xóa.

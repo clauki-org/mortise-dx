@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Văn bản của đơn vị trong CSDL (ADR 0118), bằng vai trò CSDL `assistant`. Mọi câu lọc theo tenant trong token
+# Văn bản của đơn vị trong CSDL (ADR 0119), bằng vai trò CSDL `assistant`. Mọi câu lọc theo tenant trong token
 # người gọi, do unit_documents.py truyền vào; câu ghi và xóa văn bản còn ghim `app = 'unit'`, nên dịch vụ
 # không sửa được văn bản do bộ cài gói nạp. Ghi văn bản trong một giao dịch có `mortise.actor` là `sub` của
 # người tải, để nhật ký thay đổi (core.audit_attach của hai bảng, ADR 0009) ghi đúng người. Véc-tơ (ADR 0080)

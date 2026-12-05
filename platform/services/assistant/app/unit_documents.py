@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Văn bản của trợ lý do quản trị đơn vị tự quản lý (ADR 0118), trang "Văn bản của trợ lý": xem mọi văn bản đã
+# Văn bản của trợ lý do quản trị đơn vị tự quản lý (ADR 0119), trang "Văn bản của trợ lý": xem mọi văn bản đã
 # nạp cho đơn vị kèm trạng thái véc-tơ, tải lên tệp Word, xóa văn bản đơn vị đã tải lên, tính véc-tơ còn
 # thiếu. Chỉ `tenant_admin`; đơn vị luôn lấy từ token, thân yêu cầu không có trường đơn vị. Tải lên theo thứ
 # tự: kiểm và tách đoạn trước (không ghi gì), lưu bản gốc qua /v1/files bằng token người tải (quét mã độc, gán
@@ -112,7 +112,7 @@ async def upload(
     try:
         await run_in_threadpool(unit_store.save, caller.tenant, caller.sub, document, passages)
     except Denied:
-        # files-api không có đường xóa: bản gốc vừa lưu ở lại mà không văn bản nào trỏ tới (ADR 0118).
+        # files-api không có đường xóa: bản gốc vừa lưu ở lại mà không văn bản nào trỏ tới (ADR 0119).
         log.error("Không ghi được văn bản; bản gốc %s ở lại trong kho tệp của %s", file_id, caller.tenant)
         raise
     if unit_index.claim(caller.tenant):

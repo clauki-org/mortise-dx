@@ -10,7 +10,7 @@
 # (semantic_view.py, ADR 0084); xem, xóa lịch sử hội thoại, và viết lại câu hỏi tiếp thành câu đầy đủ trước
 # khi hỏi văn bản hay hỏi dữ liệu (conversations.py, ADR 0101); hỏi chung văn bản và dữ liệu ở một màn hình,
 # dịch vụ chọn đường (routed.py gắn vào đây, ADR 0099); quản trị đơn vị tải lên, xóa văn bản Word của đơn vị
-# làm căn cứ (unit_documents.py gắn vào đây, ADR 0118). Mô hình là Ollama ở profile `ai` hay một API tương
+# làm căn cứ (unit_documents.py gắn vào đây, ADR 0119). Mô hình là Ollama ở profile `ai` hay một API tương
 # thích OpenAI theo cấu hình (providers.py).
 
 import logging
