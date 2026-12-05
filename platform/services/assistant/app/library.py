@@ -15,7 +15,8 @@ from .retrieval import Caller
 
 UNIT = "unit"
 CORE = "core"
-# Mã gói của văn bản quản trị đơn vị tự tải lên (ADR 0119); không là gói nào nên không có trong danh sách gói bật.
+# Mã gói của văn bản quản trị đơn vị tự tải lên (ADR 0119); không là gói nào nên không có trong danh sách
+# gói bật.
 UPLOADED = "unit"
 
 APPS = "query Apps { platform_apps_by_tenant { tenant_id app } }"

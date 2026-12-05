@@ -71,8 +71,8 @@ def test_unit_scope_is_every_enabled_package_without_core_samples(hasura):
         ("supplies-commune", "kho-quy-che", STORE.title),
         ("unit", "quy-che-mot-cua", "Quy chế một cửa"),
     ]
-    # Gói đang bật đọc bằng token người hỏi, cộng văn bản đơn vị tự tải lên (ADR 0119); lõi không nằm trong danh
-    # sách hỏi, gói tenant khác bị bỏ.
+    # Gói đang bật đọc bằng token người hỏi, cộng văn bản đơn vị tự tải lên (ADR 0119); lõi không nằm trong
+    # danh sách hỏi, gói tenant khác bị bỏ.
     asked = hasura[-1]["variables"]["apps"]
     assert asked == ["facilities-commune", "supplies-commune", "unit"]
     assert library.groups(USER_A, "facilities-commune", "unit") == {
