@@ -59,3 +59,10 @@ giữ Tab theo đúng thứ tự trên màn hình. Chọn danh sách trong thanh
   thấy đổi vì hai mục ở hai nhóm. Thứ tự trong nhóm vẫn đúng.
 - Mục org ẩn khỏi menu cũng ẩn nút tạo mới trỏ tới nó.
 - Bài e2e mở mục menu qua ô chuyển app (`openMenuItem` thử lần lượt từng app), biểu mẫu ngoài menu mở bằng nút.
+
+## Cập nhật 2026-12-05
+
+Ô chuyển app hiện biểu tượng của gói (`icon` trong app.yaml, cùng bộ hình với trang chào), không còn biểu tượng của
+mục đầu: mục đầu của nhiều gói cùng là trang tổng quan hay danh sách, nên nhiều app trông như nhau. Giao diện đọc
+view `platform.app_icons` (chỉ mã gói và biểu tượng của gói đang bật ở tenant); gói không khai biểu tượng dùng hình
+chung.

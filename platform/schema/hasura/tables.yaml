@@ -240,6 +240,14 @@
 
 - table: { schema: platform, name: disabled_apps }
 
+# Biểu tượng của gói đang bật cho ô chuyển app (ADR 0078); chỉ mã gói và ý nghĩa biểu tượng, như trang chào công khai.
+- table: { schema: platform, name: app_icons }
+  select_permissions:
+    - role: user
+      permission:
+        columns: [tenant_id, app, icon]
+        filter: { tenant_id: { _eq: X-Hasura-Tenant-Id } }
+
 # Chỉ tenant_admin của tenant không có cha ghi; insert kèm on_conflict sửa enabled. Không có quyền xóa: bật lại là ghi
 # enabled = true, để nhật ký luôn có một dòng nói ai bật, ai tắt. Gói cần nhau do trigger của bảng kiểm.
 - table: { schema: platform, name: app_states }

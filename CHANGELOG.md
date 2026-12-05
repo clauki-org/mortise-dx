@@ -25,6 +25,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Fixed
 
+- Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
+  "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - `make smoke` không còn báo trượt câu hỏi dữ liệu gõ tự do khi bật chế độ hiểu ý câu hỏi
   (`ASSISTANT_DATA_MODE=intents`): mục mẫu của lõi không có lớp ngữ nghĩa nên được kiểm là 404, không ghi nhật ký.
 - Gói sinh từ `model.yaml` hiện "Thêm ...", nút "Sửa" và khối số của bảng điều hành cho quản trị đơn vị; biểu mẫu và

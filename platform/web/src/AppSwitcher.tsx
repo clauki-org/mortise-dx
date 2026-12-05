@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Ô chuyển app ở đầu thanh bên (ADR 0078): một nút mở, đóng danh sách các app đang bật (tên và biểu tượng của mục đầu),
+// Ô chuyển app ở đầu thanh bên (ADR 0078): một nút mở, đóng danh sách các app đang bật (tên và biểu tượng của gói),
 // app đang hiện được đánh dấu. Không có mô tả: mô tả cắt còn một dòng ở bề ngang thanh bên đứt giữa câu, đọc không ra ý
 // mà làm danh sách rối; mô tả đủ có ở Trang chủ và trang "Ứng dụng". Mỗi app là một liên kết tới mục đầu của nó, nên
 // app hiện tại luôn suy từ đường dẫn. Danh sách nằm ngay trong thanh bên chứ không trong lớp nổi: trên điện thoại nó
@@ -14,8 +14,8 @@ import { useDisclosure } from "@mantine/hooks";
 import { IconChevronDown } from "@tabler/icons-react";
 import { type KeyboardEvent, useId, useRef } from "react";
 import { Link } from "react-router";
+import { AppIconShape } from "./appIcons";
 import type { AppEntry } from "./appNav";
-import { MenuIconShape } from "./menuIcons";
 
 type Props = { apps: AppEntry[]; current: string | null };
 
@@ -58,7 +58,7 @@ export function AppSwitcher({ apps, current }: Props) {
         py={8}
         style={{ display: "flex", alignItems: "center", gap: 8 }}
       >
-        <MenuIconShape icon={shown?.icon ?? null} />
+        <AppIconShape icon={shown?.icon} size={18} />
         <Box style={{ flex: 1, minWidth: 0 }}>
           <Text component="span" size="xs" c="gray.7" display="block">
             Chọn ứng dụng
@@ -88,7 +88,7 @@ export function AppSwitcher({ apps, current }: Props) {
                 component={Link}
                 to={entry.to}
                 label={entry.name}
-                leftSection={<MenuIconShape icon={entry.icon} />}
+                leftSection={<AppIconShape icon={entry.icon} size={18} />}
                 active={entry.app === current}
                 aria-current={entry.app === current ? "true" : undefined}
                 onClick={done}
