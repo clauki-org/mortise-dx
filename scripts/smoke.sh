@@ -281,7 +281,7 @@ else
     "$(tail -1 <<<"$reply") $(sed '$d' <<<"$reply" | jq -r '.error | contains("make ai-up")')" "503 true"
 fi
 
-# Văn bản của trợ lý do quản trị đơn vị tải lên (ADR 0118): quản trị xã Thanh Đông tải một tệp Word; cán bộ không tải
+# Văn bản của trợ lý do quản trị đơn vị tải lên (ADR 0119): quản trị xã Thanh Đông tải một tệp Word; cán bộ không tải
 # được; quản trị xã Thanh Tây không thấy và không xóa được văn bản đó, kể cả qua GraphQL; tệp có macro bị từ chối. Câu
 # hỏi trúng nội dung tệp tìm được đoạn theo từ khóa cho người của xã Thanh Đông (không còn "Không tìm thấy đoạn", có
 # mô hình thì trả lời, không thì 503), còn người của xã Thanh Tây hỏi đúng mã văn bản đó thì không tìm thấy đoạn nào.
