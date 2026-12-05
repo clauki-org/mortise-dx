@@ -282,6 +282,22 @@ routes:
         key: http_authorization
         rejected_code: 429
 
+  # Văn bản của trợ lý do quản trị đơn vị quản lý (ADR 0119): danh sách, tải lên, xóa, tính lại véc-tơ. Tách khỏi route
+  # assistant vì không chiếm mô hình, và trang đọc lại danh sách trong lúc tính véc-tơ; dùng chung giới hạn 20 lượt một
+  # phút với câu hỏi thì quản trị bị 429 sau vài lần bấm. Cổng chọn đường dài nhất khớp, nên câu hỏi vẫn đi route trên.
+  - id: assistant-documents
+    uris: ["/v1/assistant/documents", "/v1/assistant/documents/*"]
+    methods: ["POST"]
+    upstream_id: assistant
+    plugin_config_id: bearer-token
+    plugins:
+      limit-count:
+        count: 120
+        time_window: 60
+        key_type: var
+        key: http_authorization
+        rejected_code: 429
+
   # Điều khiển bộ giả lập thiết bị cho bản demo (ADR 0104). Cấu hình standalone không có điều kiện, nên route luôn
   # được khai mà tắt theo mặc định (status 0): scripts/compose.sh đặt SIMULATOR_ROUTE_STATUS=1 chỉ khi
   # SIMULATOR_CONTROL=on. Tắt thì đường này rơi xuống route api-unknown bên dưới và nhận 404. Dịch vụ tự kiểm lại

@@ -278,6 +278,31 @@ curl -fsS -X POST http://localhost:9080/v1/graphql \
   -d '{"query":"{ platform_knowledge_passages(order_by: [{document_id: asc}, {position: asc}]) { document_id label text superseded_by_passage document { title } } }"}'
 ```
 
+Văn bản đơn vị tự tải lên ([ADR 0119](adr/0119-unit-assistant-documents.md)) nằm ở cùng hai bảng với `app` là `unit`;
+`platform_knowledge_documents` có thêm `file_id` (bản gốc trong `/v1/files`, null với văn bản của gói) và `created_at`.
+Các đường dưới `/v1/assistant/documents` chỉ cho `tenant_admin` (người khác nhận 403), đơn vị luôn lấy từ token:
+
+- `POST /v1/assistant/documents/list`, không thân: mọi văn bản của đơn vị (`source` là `unit`, `package` hay `sample`),
+  số đoạn, số đoạn có véc-tơ còn dùng được, `status` (`ready` hay `missing_vectors`); thêm `missing_vectors`,
+  `indexing`, `index_error`, `max_bytes` và `external_model` (tên máy của API mô hình khi bản cài không dùng Ollama).
+- `POST /v1/assistant/documents?title=<tên>&name=<tệp.docx>`, thân là nội dung tệp nguyên văn: nhận tệp Word .docx
+  tới `ASSISTANT_DOCUMENT_MAX_BYTES` (mặc định 10 MB, quá thì 413), kiểm theo nội dung; tệp .doc cũ, có mật khẩu, macro,
+  ActiveX, đối tượng nhúng hay không có chữ là 422. Bản gốc lưu qua `/v1/files` bằng token người tải (quét mã độc),
+  đoạn ghi ngay, véc-tơ tính ở nền; trả 201 kèm văn bản vừa ghi.
+- `POST /v1/assistant/documents/delete`, thân `{"document_id": "unit-..."}`: xóa văn bản đơn vị đã tải cùng đoạn và
+  véc-tơ, 204; văn bản của gói, của đơn vị khác hay mã không có là 404. Bản gốc ở lại `/v1/files`.
+- `POST /v1/assistant/documents/reindex`, không thân: tính ở nền véc-tơ còn thiếu của các đoạn của đơn vị, 202 kèm
+  `pending`.
+
+Tải lên và xóa có dòng trong nhật ký thay đổi với người làm là người tải. Cổng giới hạn 120 yêu cầu mỗi phút cho mỗi
+token trên các đường này, riêng với giới hạn của câu hỏi.
+
+```bash
+curl -fsS -X POST "http://localhost:9080/v1/assistant/documents?title=Quy%20ch%E1%BA%BF%20l%C3%A0m%20vi%E1%BB%87c&name=quy-che.docx" \
+  -H "Authorization: Bearer $ADMIN_TOKEN" \
+  -H 'Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document' --data-binary @quy-che.docx
+```
+
 Tìm theo nghĩa ([ADR 0080](adr/0080-semantic-retrieval-pgvector.md)): `platform_search_passages` trả tối đa `k` (trần
 100) đoạn của tenant trong token gần véc-tơ hỏi nhất, chưa bị thay, kèm `similarity` (1 trừ khoảng cách cosine).
 `query_vector` là véc-tơ dạng chữ của pgvector, tính bằng đúng mô hình `model` và digest `model_digest` đã tính đoạn

@@ -15,6 +15,9 @@ from .retrieval import Caller
 
 UNIT = "unit"
 CORE = "core"
+# Mã gói của văn bản quản trị đơn vị tự tải lên (ADR 0119); không là gói nào nên không có trong danh sách
+# gói bật.
+UPLOADED = "unit"
 
 APPS = "query Apps { platform_apps_by_tenant { tenant_id app } }"
 DOCUMENTS = """
@@ -40,11 +43,11 @@ def is_unit(documents: object) -> bool:
 def shelf(caller: Caller, app: str, documents: list[str] | str) -> list[Document]:
     """Văn bản được tìm cho mục trợ lý của gói `app`. Danh sách khai sẵn giữ nguyên thứ tự khai, tên đọc từ
     CSDL (văn bản chưa nạp thì dùng mã); `unit` là mọi văn bản của các gói đang bật ở đơn vị, cộng văn bản của
-    chính gói `app`, trừ văn bản mẫu của lõi khi mục không phải của lõi."""
+    chính gói `app` và văn bản đơn vị tự tải lên, trừ văn bản mẫu của lõi khi mục không phải của lõi."""
     if not is_unit(documents):
         titles = retrieval.titles(caller, app, list(documents))
         return [Document(app, document, title) for document, title in zip(documents, titles, strict=True)]
-    apps = {row["app"] for row in _rows(caller, APPS, {}, "platform_apps_by_tenant")} | {app}
+    apps = {row["app"] for row in _rows(caller, APPS, {}, "platform_apps_by_tenant")} | {app, UPLOADED}
     if app != CORE:
         apps.discard(CORE)
     rows = _rows(caller, DOCUMENTS, {"apps": sorted(apps)}, "platform_knowledge_documents")

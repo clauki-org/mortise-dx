@@ -705,6 +705,22 @@
         "title": "DataTable",
         "type": "object"
       },
+      "DeleteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Document Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "title": "DeleteRequest",
+        "type": "object"
+      },
       "DraftConcern": {
         "properties": {
           "explanation": {
@@ -1007,6 +1023,32 @@
           "names"
         ],
         "title": "Explanation",
+        "type": "object"
+      },
+      "ExternalModel": {
+        "properties": {
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tên máy của API mô hình; câu trích từ văn bản được gửi tới đây khi trả lời",
+            "title": "Host"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          }
+        },
+        "required": [
+          "host",
+          "model"
+        ],
+        "title": "ExternalModel",
         "type": "object"
       },
       "ForgetRequest": {
@@ -1457,6 +1499,20 @@
         "title": "Question",
         "type": "object"
       },
+      "Reindex": {
+        "properties": {
+          "pending": {
+            "description": "Số đoạn chưa có véc-tơ khi bắt đầu tính",
+            "title": "Pending",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pending"
+        ],
+        "title": "Reindex",
+        "type": "object"
+      },
       "RoutedAnswer": {
         "properties": {
           "data": {
@@ -1636,6 +1692,159 @@
           }
         },
         "title": "SemanticsQuery",
+        "type": "object"
+      },
+      "UnitDocument": {
+        "properties": {
+          "app": {
+            "description": "Chủ sở hữu: `unit` là đơn vị tải lên, `core` là văn bản mẫu, còn lại là mã gói",
+            "title": "App",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "document_id": {
+            "title": "Document Id",
+            "type": "string"
+          },
+          "embedded": {
+            "description": "Số đoạn có véc-tơ còn dùng được của mô hình embedding đang cấu hình",
+            "title": "Embedded",
+            "type": "integer"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bản gốc .docx trong /v1/files; chỉ văn bản đơn vị tải lên mới có",
+            "title": "File Id"
+          },
+          "passages": {
+            "description": "Số đoạn đã tách",
+            "title": "Passages",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "unit",
+              "package",
+              "sample"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "source_url": {
+            "description": "Nơi lấy bản gốc: địa chỉ công bố với văn bản của gói, đường /v1/files với văn bản tải lên",
+            "title": "Source Url",
+            "type": "string"
+          },
+          "status": {
+            "description": "`ready` khi mọi đoạn có véc-tơ; `missing_vectors` khi còn đoạn chưa tính, trợ lý vẫn tìm đoạn đó theo từ khóa",
+            "enum": [
+              "ready",
+              "missing_vectors"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "uploaded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`sub` của người tải lên; null với văn bản của gói",
+            "title": "Uploaded By"
+          }
+        },
+        "required": [
+          "document_id",
+          "title",
+          "app",
+          "source",
+          "created_at",
+          "passages",
+          "embedded",
+          "status",
+          "file_id",
+          "source_url",
+          "uploaded_by"
+        ],
+        "title": "UnitDocument",
+        "type": "object"
+      },
+      "UnitDocuments": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/UnitDocument"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "external_model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExternalModel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Có khi bản cài trả lời bằng mô hình qua API ngoài (ADR 0021); null khi mô hình chạy tại chỗ"
+          },
+          "index_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lý do lần tính véc-tơ gần nhất của đơn vị không xong; null khi xong",
+            "title": "Index Error"
+          },
+          "indexing": {
+            "description": "Dịch vụ đang tính véc-tơ cho đơn vị này",
+            "title": "Indexing",
+            "type": "boolean"
+          },
+          "max_bytes": {
+            "description": "Cỡ tối đa của một tệp tải lên, byte",
+            "title": "Max Bytes",
+            "type": "integer"
+          },
+          "missing_vectors": {
+            "description": "Tổng số đoạn của đơn vị chưa có véc-tơ còn dùng được",
+            "title": "Missing Vectors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "documents",
+          "missing_vectors",
+          "indexing",
+          "index_error",
+          "external_model",
+          "max_bytes"
+        ],
+        "title": "UnitDocuments",
         "type": "object"
       },
       "ValidationError": {
@@ -2122,6 +2331,421 @@
           }
         },
         "summary": "Data Questions"
+      }
+    },
+    "/v1/assistant/documents": {
+      "post": {
+        "description": "Nhận một tệp Word của đơn vị, tách đoạn, lưu bản gốc và văn bản; véc-tơ tính ở nền sau khi trả lời.\n\nKiểm loại tệp theo nội dung; tệp có macro, ActiveX, đối tượng nhúng, mật khẩu hay không đọc được chữ\nnào bị từ chối (422).",
+        "operationId": "upload_v1_assistant_documents_post",
+        "parameters": [
+          {
+            "description": "Tên văn bản hiện trong danh sách và trong câu trích",
+            "in": "query",
+            "name": "title",
+            "required": true,
+            "schema": {
+              "description": "Tên văn bản hiện trong danh sách và trong câu trích",
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tên tệp gốc, ví dụ quy-che.docx",
+            "in": "query",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Tên tệp gốc, ví dụ quy-che.docx",
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "Nội dung tệp .docx, gửi nguyên văn (không multipart)",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Upload"
+      }
+    },
+    "/v1/assistant/documents/delete": {
+      "post": {
+        "description": "Xóa một văn bản đơn vị đã tải lên, kèm đoạn và véc-tơ. Văn bản của gói không xóa được ở đây (404).",
+        "operationId": "delete_document_v1_assistant_documents_delete_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Delete Document"
+      }
+    },
+    "/v1/assistant/documents/list": {
+      "post": {
+        "description": "Mọi văn bản đã nạp cho đơn vị trong token: của gói, văn bản mẫu và văn bản đơn vị tải lên.",
+        "operationId": "list_documents_v1_assistant_documents_list_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitDocuments"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Documents"
+      }
+    },
+    "/v1/assistant/documents/reindex": {
+      "post": {
+        "description": "Tính ở nền véc-tơ cho các đoạn của đơn vị còn thiếu; đoạn đã có véc-tơ còn dùng được thì giữ nguyên.",
+        "operationId": "reindex_v1_assistant_documents_reindex_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reindex"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Reindex"
       }
     },
     "/v1/assistant/package-drafts": {

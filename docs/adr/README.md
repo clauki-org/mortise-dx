@@ -141,6 +141,7 @@ Trạng thái, Bối cảnh, Quyết định, Hệ quả. Chúng giải thích v
 | [0116](0116-demo-one-province-two-communes.md) | Bản demo chính quyền chỉ còn một tỉnh và hai xã | Chấp nhận |
 | [0117](0117-role-labels-per-org.md) | Tên gọi vai trò theo org, và danh sách tài khoản demo chỉ có tài khoản của org | Chấp nhận |
 | [0118](0118-facility-lifecycle.md) | Vòng đời cơ sở: quản trị xã thêm, sửa và thanh lý thay cho xóa | Chấp nhận |
+| [0119](0119-unit-assistant-documents.md) | Quản trị đơn vị tải văn bản Word lên cho trợ lý | Chấp nhận |
 
 ## Quyết định còn mở
 

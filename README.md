@@ -287,6 +287,7 @@ image trong `compose.yaml`. Thành phần bên thứ ba dùng bản phát hành 
 | Vẽ sơ đồ chỉ xem trong trình thiết kế quy trình ([ADR 0102](docs/adr/0102-process-designer.md)) | `@xyflow/react` | 12.12.1 | MIT (`@xyflow/system`, `classcat`, `zustand`: MIT; `d3-*`: ISC, riêng `d3-ease`: BSD-3-Clause) |
 | Đọc, ghi tệp YAML khi xuất, nhập cấu hình giao diện của org ([ADR 0075](docs/adr/0075-preset-carries-org-ui-config.md)) | yaml | 2.8.4 | ISC |
 | Dựng tệp PDF khi xuất danh sách, kèm font Roboto ([ADR 0052](docs/adr/0052-catalog-export.md)) | pdfmake | 0.3.14 | MIT (font Roboto: Apache-2.0; sax: BlueOak-1.0.0) |
+| Xem bản gốc tệp Word trong trang "Văn bản của trợ lý" ([ADR 0119](docs/adr/0119-unit-assistant-documents.md)) | docx-preview | 0.4.1 | Apache-2.0 (jszip: MIT hay GPL-3.0-or-later, dùng theo MIT; pako: MIT và Zlib; lie, immediate, setimmediate, readable-stream và phụ thuộc: MIT, ISC) |
 
 </details>
 

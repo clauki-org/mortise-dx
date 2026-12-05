@@ -39,7 +39,8 @@ dev = ["pytest>=8.3"]
 package = false
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+# ../../../scripts: bộ tách đoạn scripts/knowledge_split.py, trong container gắn ở /srv (compose.yaml, ADR 0118).
+pythonpath = [".", "../../../scripts"]
 
 [tool.ruff]
 line-length = 110

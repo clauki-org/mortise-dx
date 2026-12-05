@@ -40,8 +40,9 @@ DOCUMENTS = [
     {"tenant_id": "xa-a", "app": "facilities-commune", "document_id": "co-so-mau", "title": AREA.title},
     {"tenant_id": "xa-a", "app": "supplies-commune", "document_id": "kho-quy-che", "title": STORE.title},
     {"tenant_id": "xa-b", "app": "supplies-commune", "document_id": "khac", "title": "Của tenant khác"},
+    {"tenant_id": "xa-a", "app": "unit", "document_id": "quy-che-mot-cua", "title": "Quy chế một cửa"},
 ]
-BY_APP = {"facilities-commune": [AREA], "supplies-commune": [STORE], "core": [BOOKING]}
+BY_APP = {"facilities-commune": [AREA], "supplies-commune": [STORE], "core": [BOOKING], "unit": []}
 
 
 @pytest.fixture
@@ -68,13 +69,16 @@ def test_unit_scope_is_every_enabled_package_without_core_samples(hasura):
     assert [(d.app, d.document_id, d.title) for d in found] == [
         ("facilities-commune", "co-so-mau", AREA.title),
         ("supplies-commune", "kho-quy-che", STORE.title),
+        ("unit", "quy-che-mot-cua", "Quy chế một cửa"),
     ]
-    # Gói đang bật đọc bằng token người hỏi; lõi không nằm trong danh sách hỏi, gói tenant khác bị bỏ.
+    # Gói đang bật đọc bằng token người hỏi, cộng văn bản đơn vị tự tải lên (ADR 0119); lõi không nằm trong
+    # danh sách hỏi, gói tenant khác bị bỏ.
     asked = hasura[-1]["variables"]["apps"]
-    assert asked == ["facilities-commune", "supplies-commune"]
+    assert asked == ["facilities-commune", "supplies-commune", "unit"]
     assert library.groups(USER_A, "facilities-commune", "unit") == {
         "facilities-commune": ["co-so-mau"],
         "supplies-commune": ["kho-quy-che"],
+        "unit": ["quy-che-mot-cua"],
     }
 
 
@@ -108,7 +112,11 @@ def test_keyword_top_passages_span_two_packages(hasura, monkeypatch):
     text = "Phiếu xuất kho được lập trong bao nhiêu ngày?"
     sentences = pipeline._evidence(USER_A, unit_question(text), text)
     assert len(retrieval.rank(text, [AREA, STORE])) == 2
-    assert fetched == [("facilities-commune", ["co-so-mau"]), ("supplies-commune", ["kho-quy-che"])]
+    assert fetched == [
+        ("facilities-commune", ["co-so-mau"]),
+        ("supplies-commune", ["kho-quy-che"]),
+        ("unit", ["quy-che-mot-cua"]),
+    ]
     # Đoạn gần nhất là của gói kho, dù mục là của gói cơ sở: trần một đoạn áp trên cả kho.
     assert {s.passage for s in sentences} == {STORE}
     assert {s.passage.title for s in sentences} == {STORE.title}

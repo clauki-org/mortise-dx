@@ -26,7 +26,7 @@ Ai thấy mục nào trong nhóm "Chung" của menu bên:
 | "Ứng dụng", "Đăng nhập", "Thiết kế quy trình", nút "Chỉnh sửa" và "Thiết kế biểu mẫu" | Quản trị org (`tenant_admin` của đơn vị gốc) |
 | "Thương hiệu" | Quản trị org; chỉ quản trị của đơn vị gốc chạy bản cài (`MORTISE_ORG_TENANT`) lưu được |
 | "Phân cấp thẩm quyền" | Quản trị của đơn vị có đơn vị con |
-| "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
+| "Người dùng", "Nhật ký thay đổi", "Giám sát trợ lý", "Văn bản của trợ lý", "Tạo ứng dụng bằng trợ lý" | Mọi quản trị đơn vị, kể cả quản trị xã |
 | "Kho dữ liệu" | Mọi người; quản trị đơn vị thấy thêm phần dữ liệu gốc đã lưu trữ |
 | "Giả lập thiết bị" | Mọi quản trị đơn vị, chỉ trên bản cài bật `SIMULATOR_CONTROL=on` (bản demo) |
 
@@ -373,6 +373,32 @@ mà tài khoản không đọc được) nằm trong phản hồi API và nhật
 
 Kiểm chứng: `make e2e` (`platform/web/e2e/assistant-runs.spec.ts`), `make test` (`tests/test_runs.py` của
 assistant), `make web-check` (`src/assistantRuns.test.ts`).
+
+## Văn bản của trợ lý
+
+Mọi quản trị đơn vị (kể cả quản trị xã) mở được trang này; mỗi người chỉ thấy và chỉ sửa văn bản của đơn vị mình
+([ADR 0119](../adr/0119-unit-assistant-documents.md)). Trang liệt kê mọi văn bản trợ lý dùng làm căn cứ cho đơn vị:
+văn bản cài sẵn theo gói, văn bản mẫu và văn bản đơn vị tự tải lên.
+
+1. Trên menu bên, nhóm "Chung", bấm "Văn bản của trợ lý".
+2. Tải văn bản lên: ở ô "Tải văn bản lên", chọn tệp Word .docx (tối đa 10 MB), sửa "Tên văn bản" nếu cần (tên này hiện
+   trong câu trích của trợ lý), bấm "Tải lên". Tệp .doc cũ hay PDF thì mở bằng Word, lưu thành .docx trước. Tệp có
+   macro, đối tượng nhúng hay mật khẩu bị từ chối kèm lý do. Văn bản chia theo "Điều", "khoản" thì mỗi khoản là một
+   đoạn; văn bản khác chia theo tiêu đề của Word.
+3. Bấm tên một văn bản để xem. Văn bản đơn vị tải lên hiện nguyên bản Word ngay trên trang, nút "Tải bản gốc" tải tệp
+   về máy. Văn bản của gói không có tệp Word, hộp xem có liên kết tới nguồn công bố.
+4. Cột "Trạng thái": "Sẵn sàng" là mọi đoạn đã có véc-tơ, trợ lý tìm được theo nghĩa; "Chưa tính véc-tơ" là trợ lý mới
+   tìm được theo từ khóa. Véc-tơ tự tính sau khi tải lên khi bản cài bật mô hình nhúng (`make ai-up`). Còn đoạn thiếu
+   véc-tơ thì trang có nút "Tính lại chỉ mục tìm kiếm", chỉ tính phần còn thiếu.
+5. Nút "Xóa" chỉ có ở văn bản đơn vị tải lên; bấm rồi xác nhận. Văn bản của gói gỡ cùng gói.
+
+Bản cài trả lời bằng mô hình qua API bên ngoài (ví dụ Gemini) thì trang có lời nhắc: khi trả lời, các đoạn trích từ văn
+bản được gửi tới nhà cung cấp đó, nên không tải lên văn bản mật hay có thông tin cá nhân cần bảo vệ. Mỗi lần tải lên và
+xóa có dòng trong "Nhật ký thay đổi". Xóa văn bản không xóa bản gốc trong kho tệp của đơn vị.
+
+Kiểm chứng: `make e2e` (`platform/web/e2e/unit-documents.spec.ts`), `make test` (`tests/test_unit_documents.py`,
+`tests/test_unit_text.py` của assistant), `make smoke` (mục "Văn bản đơn vị"), `make web-check`
+(`src/unitDocuments.test.tsx`).
 
 ## Tạo ứng dụng bằng trợ lý
 

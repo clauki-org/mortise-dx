@@ -309,10 +309,11 @@ vuln-scan: ## Quét Dockerfile tìm cấu hình sai và image đã dựng tìm l
 #   OFL-1.1 (OSI)        tệp phông Be Vietnam Pro (ADR 0048), đóng gói nguyên bản; điều kiện chỉ áp cho chính tệp
 #                        phông (không bán riêng, bản sửa vẫn theo OFL), không ràng buộc mã dùng phông.
 #   BlueOak-1.0.0 (OSI)  sax, thư viện pdfmake dùng để đọc SVG khi xuất PDF (ADR 0052); OSI duyệt 19/01/2024.
+#   Zlib (OSI)           pako, bộ giải nén mà docx-preview đọc tệp Word qua jszip (ADR 0118), mang MIT và Zlib.
 # Công cụ chỉ chạy lúc phát triển và build, không đóng gói vào sản phẩm, được thêm:
 #   MPL-2.0 (OSI)        lightningcss mà Vite dùng để xử lý CSS.
 #   CC0-1.0, CC-BY-3.0   dữ liệu danh sách giấy phép SPDX mà chính công cụ kiểm giấy phép đọc.
-WEB_LICENSES_SHIPPED := MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;OFL-1.1;BlueOak-1.0.0
+WEB_LICENSES_SHIPPED := MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;OFL-1.1;BlueOak-1.0.0;Zlib
 WEB_LICENSES_TOOLING := $(WEB_LICENSES_SHIPPED);MPL-2.0;CC0-1.0;CC-BY-3.0
 
 # Bài kiểm chỉ nhận mật khẩu demo, mật khẩu quản trị Flowable và Keycloak, cùng địa chỉ và cổng; không nhận
