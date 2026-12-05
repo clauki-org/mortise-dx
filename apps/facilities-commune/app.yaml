@@ -51,7 +51,7 @@ menu:
     label: Tổng quan
     component: page
     config: pages/overview.yaml
-    icon: home
+    icon: building
   - id: facilities
     label: Cơ sở nhà, đất
     component: catalog

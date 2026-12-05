@@ -30,7 +30,7 @@ menu:
     label: Văn bản đến
     component: catalog
     config: catalog/incoming.yaml
-    icon: inbox
+    icon: import
   - id: incoming-new
     label: Vào sổ văn bản đến
     component: form

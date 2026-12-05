@@ -22,7 +22,7 @@ menu:
     label: Tin cần đọc
     component: catalog
     config: catalog/pending.yaml
-    icon: inbox
+    icon: document
   - id: posts
     label: Bảng tin
     component: catalog

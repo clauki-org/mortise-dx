@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Biểu tượng không lặp trong một nhóm của thanh bên: nhóm "Chung" của lõi khi mọi mục cùng hiện (sharedMenu.ts), và
-// menu của từng gói trong apps/ cùng mục mẫu của lõi (scripts/core-menu.yaml). Mục `on_menu: false` không lên thanh
-// bên nên không tính. Hai mục cùng hình thì người dùng phải đọc nhãn mới phân biệt được; bài này chặn trước khi gói
-// lên bản cài. Gói mới thêm vào apps/ được kiểm mà không phải sửa bài.
+// Biểu tượng không lặp trên thanh bên: nhóm "Chung" của lõi khi mọi mục cùng hiện (sharedMenu.ts), và menu của từng
+// gói trong apps/ cùng mục mẫu của lõi (scripts/core-menu.yaml), tính cả nhóm "Chung" vì thanh bên hiện nhóm đó ngay
+// dưới mục của app đang mở (ADR 0078). Mục `on_menu: false` không lên thanh bên nên không tính. Hai mục cùng hình thì
+// người dùng phải đọc nhãn mới phân biệt được; bài này chặn trước khi gói lên bản cài. Gói mới thêm vào apps/ được
+// kiểm mà không phải sửa bài.
 
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -30,16 +31,20 @@ function repeated(entries: { id: string; icon?: string | null }[]): string[] {
   return [...byIcon.entries()].filter(([, ids]) => ids.length > 1).map(([icon, ids]) => `${icon}: ${ids.join(", ")}`);
 }
 
-describe("biểu tượng không lặp trong một nhóm", () => {
+// Nhóm Chung với mọi mục cùng hiện: quản trị org thấy đủ, nên đó là trường hợp dễ trùng nhất.
+const SHARED = sharedGroup({ orgAdmin: true, tenantAdmin: true, authorities: true, simulator: true }).links.map(
+  (link) => ({ id: `Chung: ${link.label}`, icon: link.icon }),
+);
+
+describe("biểu tượng không lặp trên thanh bên", () => {
   it("nhóm Chung khi mọi mục cùng hiện", () => {
-    const group = sharedGroup({ orgAdmin: true, tenantAdmin: true, authorities: true, simulator: true });
-    expect(group.links.every((link) => link.icon)).toBe(true);
-    expect(repeated(group.links.map((link) => ({ id: link.label, icon: link.icon })))).toEqual([]);
+    expect(SHARED.every((link) => link.icon)).toBe(true);
+    expect(repeated(SHARED)).toEqual([]);
   });
 
-  it.each(Object.keys(MENUS))("%s", (path) => {
+  it.each(Object.keys(MENUS))("%s, kể cả với nhóm Chung", (path) => {
     const menu = (parseYaml(MENUS[path] ?? "") as { menu?: Entry[] }).menu ?? [];
-    expect(repeated(menu.filter((entry) => entry.on_menu !== false))).toEqual([]);
+    expect(repeated([...menu.filter((entry) => entry.on_menu !== false), ...SHARED])).toEqual([]);
   });
 
   it("tìm thấy menu của các gói", () => {
