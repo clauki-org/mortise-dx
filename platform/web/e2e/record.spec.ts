@@ -8,7 +8,7 @@
 // Nhánh của hồ sơ (báo cáo hay công khai) tùy phần vượt của xã Thanh Đông lúc chạy, nên bài không khẳng định bước nào.
 
 import { type APIRequestContext, expect, type Request, test } from "@playwright/test";
-import { complete, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { complete, dropFacilities, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -145,13 +145,7 @@ async function cleanUp(request: APIRequestContext, facilityId: string): Promise<
     problems.push(`tìm hồ sơ của cơ sở ${facilityId}: ${error instanceof Error ? error.message : String(error)}`);
   }
   try {
-    await graphql(
-      request,
-      "admin.a",
-      `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-      { id: facilityId },
-      ADMIN,
-    );
+    await dropFacilities(facilityId);
   } catch (error) {
     problems.push(`xóa cơ sở ${facilityId}: ${error instanceof Error ? error.message : String(error)}`);
   }

@@ -13,7 +13,7 @@
 // và tự dọn dữ liệu nên không cần `make seed-demo`.
 
 import { type APIRequestContext, type Browser, expect, type Page, type TestInfo, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, token, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -220,18 +220,11 @@ test("số trên bảng điều hành bằng số Hasura trả cho người xem;
   } finally {
     for (const page of pages) await page.close();
     const problems: string[] = [];
-    const steps: [string, string, string | undefined][] = [
-      ["rooms", `delete_${PREFIX}_rooms(where: {building_id: {_eq: $id}}) { affected_rows }`, buildingId],
-      ["buildings", `delete_${PREFIX}_buildings_by_pk(id: $id) { id }`, buildingId],
-      ["facilities", `delete_${PREFIX}_facilities_by_pk(id: $id) { id }`, facilityId],
-    ];
-    for (const [table, mutation, id] of steps) {
-      if (!id) continue;
-      try {
-        await graphql(request, "admin.a", `mutation($id: uuid!) { ${mutation} }`, { id }, ADMIN);
-      } catch (error) {
-        problems.push(`xóa ${table} ${id}: ${error instanceof Error ? error.message : String(error)}`);
-      }
+    // Xóa cơ sở thử cùng tòa, phòng của nó.
+    try {
+      await dropFacilities(facilityId);
+    } catch (error) {
+      problems.push(`xóa cơ sở ${facilityId}: ${error instanceof Error ? error.message : String(error)}`);
     }
     // Bài đã hỏng thì lỗi gốc là lỗi cần đọc: ném lỗi dọn ở đây sẽ thay mất nó, nên chỉ in ra.
     if (passed) expect(problems, "dọn dữ liệu kiểm thử").toEqual([]);

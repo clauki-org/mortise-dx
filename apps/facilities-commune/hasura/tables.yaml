@@ -8,9 +8,9 @@
 # Luật quyền nằm ở đây và chỉ đổi qua pull request; ai phụ trách cơ sở nào là dữ liệu trong bảng
 # facility_assignments, xã tự sửa (ADR 0015). Mọi quyền lọc theo tenant trong token trước, rồi mới xét phân công:
 #   user          thấy cơ sở có phân công của mình (custodian hay approver), cùng tòa, phòng của cơ sở đó;
-#                 custodian sửa cơ sở, thêm, sửa, xóa tòa và phòng; không tạo hay xóa cơ sở
+#                 custodian sửa cơ sở, thêm, sửa, xóa tòa và phòng; không tạo, thanh lý hay xóa cơ sở
 #   manager       chỉ đọc toàn xã (lãnh đạo xã, người duyệt)
-#   tenant_admin  đọc, ghi toàn xã và ghi bảng phân công
+#   tenant_admin  đọc, ghi toàn xã, thêm và thanh lý cơ sở (không xóa), ghi bảng phân công
 # Vai trò khác user phải gửi kèm header X-Hasura-Role; Hasura chỉ nhận vai trò có trong realm_access.roles của
 # token. Khi thêm, tenant_id gán từ token (set), không nhận từ dữ liệu gửi lên.
 # Quan hệ khai tay (manual_configuration) theo cặp (tenant_id, khóa) cho khớp khóa ngoại ghép; quyền của tòa và
@@ -75,20 +75,25 @@
         columns: &facility_input [code, name, address, status, latitude, longitude, custom, contact_phone]
         check: *tenant
         set: &tenant_from_token { tenant_id: X-Hasura-Tenant-Id }
+  # Thanh lý (status disposed, ADR 0118) là việc của quản trị xã: cán bộ phụ trách không đặt được disposed (check), và
+  # không sửa được cơ sở đã thanh lý (filter), kể cả để đưa nó về đang dùng. Tòa, phòng, giấy tờ vẫn dùng
+  # &facility_custodian gốc, nên đổi ở đây không đụng tới chúng.
   update_permissions:
     - role: user
       permission:
         columns: [code, name, address, status, latitude, longitude, custom]
-        filter: &facility_custodian
+        filter: &facility_custodian_active
           _and:
-            - *tenant
-            - assignments: { _and: [{ user_id: { _eq: X-Hasura-User-Id } }, { duty: { _eq: custodian } }] }
-        check: *facility_custodian
+            - &facility_custodian
+              _and:
+                - *tenant
+                - assignments: { _and: [{ user_id: { _eq: X-Hasura-User-Id } }, { duty: { _eq: custodian } }] }
+            - { status: { _neq: disposed } }
+        check: *facility_custodian_active
     - role: tenant_admin
       permission: { columns: *facility_input, filter: *tenant, check: *tenant }
-  delete_permissions:
-    - role: tenant_admin
-      permission: { filter: *tenant }
+  # Không vai trò nào xóa cơ sở (ADR 0118): cơ sở hết dùng thì thanh lý, để tòa, phòng, giấy tờ, tin công khai và
+  # nhật ký của nó còn nguyên. Bài kiểm thử dọn cơ sở thử bằng psql.
 
 - table: { schema: app_facilities_commune, name: buildings }
   # Bản đồ cơ sở liệt kê phòng của từng tòa khi chọn một cơ sở (parts, ADR 0114). Dòng phòng vẫn đi qua quyền của bảng

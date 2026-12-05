@@ -109,13 +109,13 @@ panels:
       Cơ sở nào chưa có người phụ trách hay người duyệt; bấm vào số để xem đúng các cơ sở đó. Chỉ lãnh đạo và quản
       trị xã thấy khối này.
     method: >-
-      View facility_coverage: đếm cơ sở của xã, cả đang dùng và dôi dư, theo bảng phân công. Danh sách mở từ số dùng
-      điều kiện có tên của danh mục cơ sở, đọc bằng vai trò manager.
+      View facility_coverage: đếm cơ sở của xã, cả đang dùng và dôi dư, không tính cơ sở đã thanh lý, theo bảng phân
+      công. Danh sách mở từ số dùng điều kiện có tên của danh mục cơ sở, đọc bằng vai trò manager.
     size: half
     role: manager
     graphql: { field: app_facilities_commune_facility_coverage }
     cards:
-      - { column: facility_count, label: Số cơ sở, format: integer, description: Đếm mọi cơ sở của xã. }
+      - { column: facility_count, label: Số cơ sở, format: integer, description: Đếm mọi cơ sở chưa thanh lý của xã. }
       - column: without_custodian
         label: Chưa có người phụ trách
         format: integer
@@ -136,8 +136,8 @@ panels:
       Cơ sở còn thiếu địa chỉ, tọa độ hay tòa nhà. Bấm vào một số để xem đúng các cơ sở đó. Chỉ lãnh đạo và quản trị
       xã thấy khối này.
     method: >-
-      View data_quality, mỗi xã một dòng, đếm mọi cơ sở của xã. Danh sách mở từ mỗi số dùng điều kiện có tên của danh
-      mục cơ sở (presets), viết lại đúng điều kiện mà view đếm, đọc bằng vai trò manager.
+      View data_quality, mỗi xã một dòng, đếm mọi cơ sở chưa thanh lý của xã. Danh sách mở từ mỗi số dùng điều kiện có
+      tên của danh mục cơ sở (presets), viết lại đúng điều kiện mà view đếm, đọc bằng vai trò manager.
     size: half
     role: manager
     graphql: { field: app_facilities_commune_data_quality }

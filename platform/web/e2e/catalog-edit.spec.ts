@@ -8,7 +8,7 @@
 // thấy cơ sở. Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -127,16 +127,7 @@ test("cán bộ xã Thanh Đông sửa cơ sở, sửa đồng thời bị báo 
       "xã Thanh Tây không thấy cơ sở của xã Thanh Đông",
     ).toBeUndefined();
   } finally {
-    // Tòa giữ cơ sở bằng khóa ngoại RESTRICT, nên xóa tòa trước rồi mới xóa cơ sở (kéo theo phân công).
-    if (facilityId) {
-      const id = facilityId;
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_buildings(where: {facility_id: {_eq: $id}}) { affected_rows } delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
-    }
+    // Xóa cơ sở thử cùng tòa của nó; phân công đi theo.
+    await dropFacilities(facilityId).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
   }
 });

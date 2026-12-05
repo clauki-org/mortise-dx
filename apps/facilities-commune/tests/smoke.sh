@@ -252,8 +252,8 @@ check "Trợ lý dữ liệu: phần vượt chỉ là dòng của xã mình, đ
     jq -c "[.outcome, (.tables[0].rows | $numbers)]")" \
   "$(gql "$token_a" '{ app_facilities_commune_area_summary { allowed_m2 in_use_m2 excess_m2 } }' |
     jq -c "[\"data\", (.data.app_facilities_commune_area_summary | $numbers)]")"
-out=$(gql "$admin_b" "$insert_facility" "{\"code\":\"$code-b\"}" "$admin")
-fac_b2=$(created "$out" insert_app_facilities_commune_facilities_one)
+# Cơ sở thứ hai của xã Thanh Tây; dọn cùng các cơ sở thử khác ở cuối bài.
+gql "$admin_b" "$insert_facility" "{\"code\":\"$code-b\"}" "$admin" >/dev/null
 check "Trợ lý dữ liệu: $user_a hỏi đúng mã cơ sở của xã Thanh Tây không nhận dòng nào" \
   "$(ask_data "{ app_facilities_commune_facilities(where: {code: {_eq: \"$code-b\"}}, limit: 10) { code name } }" |
     jq -c '[.outcome, (.tables[0].rows | length)]')" '["data",0]'
@@ -285,24 +285,82 @@ SELECT (SELECT count(*) FROM platform.assistant_questions q
         WHERE a.table_name = 'platform.assistant_questions' AND strpos(a.after::text, :'name') > 0);
 SQL
 )" 0
-gql "$admin_b" 'mutation($id: uuid!) { delete_app_facilities_commune_facilities_by_pk(id: $id) { id } }' \
-  "{\"id\":\"$fac_b2\"}" "$admin" >/dev/null
+
+# Vòng đời cơ sở (ADR 0118): quản trị xã sửa mọi cơ sở của xã kể cả cơ sở không ai phân công cho mình; chỉ quản trị
+# xã thanh lý (status disposed). Cơ sở đã thanh lý rời bản đồ, mọi số và phần tính diện tích của xã, nhưng vẫn đọc
+# được trong danh mục cùng nhật ký; không vai trò nào xóa được cơ sở qua API.
+set_facility='mutation($id: uuid!, $set: app_facilities_commune_facilities_set_input!) {
+  update_app_facilities_commune_facilities_by_pk(pk_columns: {id: $id}, _set: $set) { id status } }'
+set_status() { gql "$1" "$set_facility" "{\"id\":\"$2\",\"set\":{\"status\":\"$3\"}}" "${4:-user}"; }
+check "admin.a sửa được cơ sở không phân công cho mình" \
+  "$(gql "$admin_a" "$set_facility" "{\"id\":\"$fac_a2\",\"set\":{\"name\":\"Trụ sở kiểm thử, đã sửa\"}}" "$admin" |
+    jq -r '.data.update_app_facilities_commune_facilities_by_pk.id')" "$fac_a2"
+check "$user_a phụ trách cơ sở nhưng không thanh lý được" \
+  "$(set_status "$token_a" "$fac_a" disposed | jq -r '.errors[0].message // "không lỗi"')" \
+  "check constraint of an insert/update permission has failed"
+check "admin.b không thanh lý được cơ sở của xã Thanh Đông" \
+  "$(set_status "$admin_b" "$fac_a" disposed "$admin" | jq -r '.data.update_app_facilities_commune_facilities_by_pk')" null
+# Số của xã Thanh Đông trước và sau khi thanh lý: số cơ sở đang dùng, diện tích đang dùng, số cơ sở trên khối phân
+# công và chất lượng dữ liệu, cơ sở trên lớp "Trụ sở đang dùng" của bản đồ (cùng điều kiện status in_use của
+# map-layers/facilities.yaml) và trên view tổng hợp của tỉnh.
+numbers_a() {
+  gql "$admin_a" 'query($code: String!) {
+    app_facilities_commune_facility_status_counts(where: {status: {_eq: "in_use"}}) { facility_count clear_area_m2 }
+    app_facilities_commune_area_summary { in_use_m2 }
+    app_facilities_commune_facility_coverage { facility_count }
+    app_facilities_commune_data_quality { facility_count }
+    map: app_facilities_commune_facilities(where: {status: {_eq: "in_use"}, code: {_like: $code}}) { id } }' \
+    "{\"code\":\"$code%\"}" "$admin" | jq -c '.data | [.app_facilities_commune_facility_status_counts[0].facility_count,
+      (.app_facilities_commune_facility_status_counts[0].clear_area_m2 | tonumber + 0),
+      (.app_facilities_commune_area_summary[0].in_use_m2 | tonumber + 0),
+      .app_facilities_commune_facility_coverage[0].facility_count, .app_facilities_commune_data_quality[0].facility_count,
+      (.map | length)]'
+}
+before=$(numbers_a)
+check "admin.a thanh lý được cơ sở" \
+  "$(set_status "$admin_a" "$fac_a" disposed "$admin" | jq -r '.data.update_app_facilities_commune_facilities_by_pk.status')" \
+  disposed
+# fac_a có hai phòng: 20 m² do admin.a thêm và 18,5 m² do user.a thêm, đều là phòng làm việc.
+check "Cơ sở đã thanh lý rời số cơ sở đang dùng, diện tích đang dùng, khối phân công, chất lượng dữ liệu và bản đồ" \
+  "$(numbers_a)" "$(jq -c '[.[0] - 1, .[1] - 38.5, .[2] - 38.5, .[3] - 1, .[4] - 1, .[5] - 1]' <<<"$before")"
+check "Cơ sở đã thanh lý rời view tổng hợp của tỉnh" \
+  "$(gql "$leader" "$facility_rollup" "{\"code\":\"$code\"}" rollup_reader |
+    jq -c '[.data.app_facilities_commune_facility_rollup[].tenant_id]')" '["xa-b"]'
+check "Cơ sở đã thanh lý vẫn trong danh mục: quản trị xã và cán bộ phụ trách đều thấy" \
+  "$(gql "$admin_a" "$list" "{\"code\":\"$code\"}" "$admin" | jq -r '.data.app_facilities_commune_facilities[0].id')" \
+  "$fac_a"
+check "$user_a vẫn thấy cơ sở đã thanh lý mình từng phụ trách" \
+  "$(ids "$token_a" | jq --arg f "$fac_a" 'index($f) != null')" true
+check "Nhật ký giữ lần thanh lý với đúng người làm" \
+  "$(docker compose exec -T postgres psql -qXAt --username hasura --dbname mortise -v id="$fac_a" <<'SQL'
+SELECT op || ' ' || (after ->> 'status') || ' ' || actor_role FROM core.audit_log
+WHERE table_name = 'app_facilities_commune.facilities' AND row_key ->> 'id' = :'id' ORDER BY id DESC LIMIT 1
+SQL
+)" "UPDATE disposed $admin"
+check "$user_a không đưa cơ sở đã thanh lý về đang dùng" \
+  "$(set_status "$token_a" "$fac_a" in_use | jq -r '.data.update_app_facilities_commune_facilities_by_pk')" null
+check "$user_a không sửa được tên cơ sở đã thanh lý" \
+  "$(gql "$token_a" "$set_facility" "{\"id\":\"$fac_a\",\"set\":{\"name\":\"bị sửa\"}}" |
+    jq -r '.data.update_app_facilities_commune_facilities_by_pk')" null
 
 delete_facility='mutation($id: uuid!) { delete_app_facilities_commune_facilities_by_pk(id: $id) { id } }'
 check "$user_a không xóa được cơ sở" "$(errors "$(gql "$token_a" "$delete_facility" "{\"id\":\"$fac_a\"}")")" true
-out=$(gql "$admin_b" "$delete_facility" "{\"id\":\"$fac_a\"}" "$admin")
-check "admin.b không xóa được cơ sở của xã Thanh Đông" "$(jq -r '.data.delete_app_facilities_commune_facilities_by_pk' <<<"$out")" null
-out=$(gql "$admin_a" "$delete_facility" "{\"id\":\"$fac_a\"}" "$admin")
-check "ON DELETE RESTRICT: không xóa được cơ sở còn tòa" "$(errors "$out")" true
+check "admin.a không xóa được cơ sở: không vai trò nào có quyền xóa" \
+  "$(gql "$admin_a" "$delete_facility" "{\"id\":\"$fac_a2\"}" "$admin" | error_code)" validation-failed
+check "ON DELETE RESTRICT: CSDL không xóa cơ sở còn tòa" \
+  "$(docker compose exec -T postgres psql -qXAt --username hasura --dbname mortise -v id="$fac_a" 2>&1 <<'SQL' |
+DELETE FROM app_facilities_commune.facilities WHERE id = :'id';
+SQL
+    grep -c 'violates foreign key constraint' || true)" 1
 
-# Dọn: con trước, cha sau; phân công đi theo cơ sở (ON DELETE CASCADE).
-gql "$admin_a" 'mutation($code: String!) {
-  delete_app_facilities_commune_rooms(where: {code: {_like: $code}}) { affected_rows }
-  delete_app_facilities_commune_buildings(where: {code: {_like: $code}}) { affected_rows }
-  delete_app_facilities_commune_facilities(where: {code: {_like: $code}}) { affected_rows } }' \
-  "{\"code\":\"$code%\"}" "$admin" >/dev/null
-gql "$admin_b" "$delete_facility" "{\"id\":\"$fac_b\"}" "$admin" >/dev/null
-check "Dọn dữ liệu kiểm thử" "$(ids "$admin_a" "$admin")" "[]"
+# Dọn bằng psql vì API không xóa cơ sở: con trước, cha sau; phân công đi theo cơ sở (ON DELETE CASCADE).
+docker compose exec -T postgres psql -qXAt -v ON_ERROR_STOP=1 --username hasura --dbname mortise -v code="$code%" \
+  >/dev/null <<'SQL'
+DELETE FROM app_facilities_commune.rooms WHERE code LIKE :'code';
+DELETE FROM app_facilities_commune.buildings WHERE code LIKE :'code';
+DELETE FROM app_facilities_commune.facilities WHERE code LIKE :'code';
+SQL
+check "Dọn dữ liệu kiểm thử" "$(ids "$admin_a" "$admin") $(ids "$admin_b" "$admin")" "[] []"
 left='query($f: [uuid!]!) { app_facilities_commune_facility_assignments(where: {facility_id: {_in: $f}}) { id } }'
 check "Xóa cơ sở thì phân công của nó đi theo" "$(gql "$admin_a" "$left" "{\"f\":[\"$fac_a\",\"$fac_a2\"]}" "$admin" |
   jq '.data.app_facilities_commune_facility_assignments | length')" 0
@@ -310,13 +368,13 @@ check "Xóa cơ sở thì phân công của nó đi theo" "$(gql "$admin_a" "$le
 
 # Menu của gói (app.yaml, nạp khi cài): mỗi tenant thấy mục của mình kèm nội dung cấu hình danh mục, không thấy dòng
 # của tenant khác. Khối `summary`, `location` (mục `blocks`, ADR 0061, 0068) nằm cùng bảng, đứng sau mục menu, on_menu
-# false; biểu mẫu đăng tin cũng false vì nó mở bằng nút trên danh sách tin công khai (ADR 0078).
+# false; biểu mẫu thêm cơ sở và đăng tin cũng false vì chúng mở bằng nút trên danh sách (ADR 0078).
 menu='{ platform_menu_items(where: {app: {_eq: "facilities-commune"}}, order_by: {position: asc}) {
   tenant_id item component config on_menu } }'
-check "Menu của gói: user.a thấy trang tổng quan, danh mục, bản đồ, trợ lý hỏi chung, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, báo cáo rà soát diện tích, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
+check "Menu của gói: user.a thấy trang tổng quan, danh mục, thêm cơ sở, bản đồ, trợ lý hỏi chung, tin công khai, đăng tin, hồ sơ rà soát, bảng điều hành, báo cáo rà soát diện tích, khối số chính và khối vị trí cơ sở kèm cấu hình, chỉ của xã mình" \
   "$(gql "$token_a" "$menu" | jq -c '[.data.platform_menu_items[] | [.tenant_id, .item, .component, .config.title, .on_menu]]')" \
   '[["xa-a","overview","page","Tổng quan cơ sở vật chất",true],["xa-a","facilities","catalog","Cơ sở nhà, đất",true],'\
-'["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask","assistant",null,true],'\
+'["xa-a","facility-new","form","Thêm cơ sở",false],["xa-a","map","map","Bản đồ trụ sở",true],["xa-a","ask","assistant",null,true],'\
 '["xa-a","notices","catalog","Tin công khai",true],'\
 '["xa-a","notice-new","form","Đăng tin công khai",false],["xa-a","reviews","cases","Hồ sơ rà soát đã lập",true],'\
 '["xa-a","dashboard","dashboard","Bảng điều hành cơ sở vật chất xã",true],'\

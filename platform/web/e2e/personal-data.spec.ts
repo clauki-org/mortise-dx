@@ -8,7 +8,7 @@
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { readSheet } from "read-excel-file/node";
-import { graphql, openMenuItem, signIn, subOf, token } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, token } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -102,13 +102,7 @@ test("manager.a thấy đủ số liên hệ, user.a chỉ thấy bản đã che
     if (facilityId) {
       const id = facilityId;
       // Xóa cơ sở kéo theo phân công (khóa ngoại CASCADE).
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
+      await dropFacilities(id).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
     }
   }
 });

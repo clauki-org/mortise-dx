@@ -27,6 +27,7 @@ entities:
         values:
           - { value: in_use, label: Đang sử dụng, synonyms: [đang dùng] }
           - { value: surplus, label: Dôi dư, synonyms: [bỏ không, không dùng tới, để trống] }
+          - { value: disposed, label: Đã thanh lý }
       - { id: name, label: Tên, column: name, match: contains }
     measures:
       - { id: facility-count, label: Số cơ sở, kind: rows }

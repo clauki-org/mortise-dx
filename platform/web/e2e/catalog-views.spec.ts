@@ -10,7 +10,7 @@
 
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -129,13 +129,7 @@ test("cán bộ xã Thanh Đông chuyển thẻ bằng bàn phím và kéo thả
   } finally {
     if (facilityId) {
       const id = facilityId;
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
+      await dropFacilities(id).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
     }
   }
 });

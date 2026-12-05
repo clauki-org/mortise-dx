@@ -13,7 +13,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
 import { readSheet } from "read-excel-file/node";
 import writeExcelFile from "write-excel-file/node";
-import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -157,16 +157,7 @@ test("cán bộ xã Thanh Đông nạp phòng từ tệp Excel: xem trước bá
     expect(await rooms(request, buildingId)).toEqual([{ code: "P101" }, { code: "P102" }, { code: "P103" }]);
     expect(violations, "đọc tệp Excel không vi phạm CSP").toEqual([]);
   } finally {
-    // Phòng giữ tòa, tòa giữ cơ sở bằng khóa ngoại RESTRICT: xóa từ dưới lên (cơ sở kéo theo phân công).
-    if (facilityId) {
-      const id = facilityId;
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_rooms(where: {building: {facility_id: {_eq: $id}}}) { affected_rows } delete_${PREFIX}_buildings(where: {facility_id: {_eq: $id}}) { affected_rows } delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
-    }
+    // Xóa cơ sở thử cùng tòa, phòng của nó; phân công đi theo.
+    await dropFacilities(facilityId).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
   }
 });

@@ -9,7 +9,7 @@
 // (`make app-install APP=facilities-commune`).
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -118,13 +118,7 @@ test("quản trị tỉnh thêm trường lựa chọn, CSDL từ chối giá tr
   } finally {
     await dropFields(request).catch((error) => console.warn(`Dọn trường thử chưa xong: ${error}`));
     if (facilityId) {
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id: facilityId },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
+      await dropFacilities(facilityId).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
     }
   }
 });

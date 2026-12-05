@@ -157,6 +157,43 @@ export async function dropInstance(request: APIRequestContext, instance: string)
   expect(response.status(), `xóa quy trình thử ${instance} ở Flowable`).toBe(204);
 }
 
+/**
+ * Xóa cơ sở thử cùng phòng, tòa của nó thẳng trong CSDL. API không cho vai trò nào xóa cơ sở: cơ sở hết dùng thì thanh
+ * lý (ADR 0118). Phân công và giấy tờ đi theo cơ sở (ON DELETE CASCADE); cơ sở còn tin công khai thì vẫn không xóa được.
+ */
+export async function dropFacilities(...ids: (string | undefined)[]) {
+  const list = ids.filter((id): id is string => Boolean(id));
+  if (list.length === 0) return;
+  const schema = "app_facilities_commune";
+  execFileSync(
+    "docker",
+    [
+      "compose",
+      "exec",
+      "-T",
+      "postgres",
+      "psql",
+      "-qXAt1",
+      "-v",
+      "ON_ERROR_STOP=1",
+      "-U",
+      "hasura",
+      "-d",
+      "mortise",
+      "-v",
+      `ids={${list.join(",")}}`,
+    ],
+    {
+      cwd: repoRoot,
+      encoding: "utf8",
+      input: `DELETE FROM ${schema}.rooms r USING ${schema}.buildings b
+                WHERE r.tenant_id = b.tenant_id AND r.building_id = b.id AND b.facility_id = ANY (:'ids'::uuid[]);
+              DELETE FROM ${schema}.buildings WHERE facility_id = ANY (:'ids'::uuid[]);
+              DELETE FROM ${schema}.facilities WHERE id = ANY (:'ids'::uuid[]);`,
+    },
+  );
+}
+
 export async function outcome(request: APIRequestContext, username: string, instance: string) {
   return workflow(request, username, "GET", `/instances/${instance}`);
 }

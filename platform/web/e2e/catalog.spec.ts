@@ -9,7 +9,7 @@
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import { readSheet } from "read-excel-file/node";
-import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -30,26 +30,17 @@ async function facility(request: APIRequestContext, admin: string, code: string,
 }
 
 /**
- * Xóa các cơ sở bài đã tạo: tòa trước, cơ sở sau (RESTRICT); phân công đi theo cơ sở (CASCADE). Mỗi bước tự bắt lỗi
- * để một bước hỏng không chặn các bước sau; trả danh sách lỗi để nơi gọi quyết định có báo hay không.
+ * Xóa các cơ sở bài đã tạo cùng tòa của chúng; phân công đi theo cơ sở (CASCADE). Mỗi cơ sở tự bắt lỗi để một lần
+ * hỏng không chặn các lần sau; trả danh sách lỗi để nơi gọi quyết định có báo hay không.
  */
-async function cleanUp(request: APIRequestContext, created: Facility[]): Promise<string[]> {
+async function cleanUp(created: Facility[]): Promise<string[]> {
   const problems: string[] = [];
-  const attempt = async (label: string, admin: string, query: string, id: string) => {
+  for (const { id } of created) {
     try {
-      await graphql(request, admin, query, { id }, ADMIN);
+      await dropFacilities(id);
     } catch (error) {
-      problems.push(`${label} ${id}: ${error instanceof Error ? error.message : String(error)}`);
+      problems.push(`xóa cơ sở ${id}: ${error instanceof Error ? error.message : String(error)}`);
     }
-  };
-  for (const { admin, id } of created) {
-    await attempt(
-      "xóa tòa của cơ sở",
-      admin,
-      `mutation($id: uuid!) { delete_${PREFIX}_buildings(where: {facility_id: {_eq: $id}}) { affected_rows } }`,
-      id,
-    );
-    await attempt("xóa cơ sở", admin, `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`, id);
   }
   return problems;
 }
@@ -115,7 +106,7 @@ test("cán bộ xã Thanh Đông mở danh mục cơ sở từ menu của gói, 
     expect(page.url()).toBe(detail);
     passed = true;
   } finally {
-    const problems = await cleanUp(request, created);
+    const problems = await cleanUp(created);
     // Bài đã hỏng thì lỗi gốc là lỗi cần đọc: ném lỗi dọn ở đây sẽ thay mất nó, nên chỉ in ra.
     if (passed) {
       expect(problems, "dọn dữ liệu kiểm thử").toEqual([]);
@@ -266,7 +257,7 @@ test("cán bộ xã Thanh Đông xuất danh mục cơ sở ra CSV, Excel và PD
     await expect(page.getByText("Không xuất được tệp")).toHaveCount(0);
     passed = true;
   } finally {
-    const problems = await cleanUp(request, created);
+    const problems = await cleanUp(created);
     if (passed) {
       expect(problems, "dọn dữ liệu kiểm thử").toEqual([]);
     } else if (problems.length > 0) {

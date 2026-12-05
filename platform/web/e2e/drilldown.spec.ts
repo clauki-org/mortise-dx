@@ -9,7 +9,7 @@
 // (`make app-install APP=facilities-commune`); bài tự tạo và tự xóa cơ sở thử.
 
 import { type APIRequestContext, type Browser, expect, type Page, type TestInfo, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, uniqueTitle } from "./support.ts";
 
 const PREFIX = "app_facilities_commune";
 const LIST = "/apps/facilities-commune/facilities";
@@ -136,13 +136,7 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
   } finally {
     for (const page of pages) await page.close();
     if (facilityId) {
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id: facilityId },
-        "tenant_admin",
-      );
+      await dropFacilities(facilityId);
     }
   }
 });

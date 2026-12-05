@@ -8,8 +8,9 @@
 # một org); xã Thanh Tây đăng ký nhận, xã Thanh Đông đăng ký cho một đơn vị thuộc xã (phải ghi tên đơn vị); xã Thanh Tây
 # không thấy đăng ký của đơn vị khác hay thứ tự; xã Thanh Đông và tỉnh thấy danh sách xếp đơn vị thuộc xã Thanh Đông
 # trước xã Thanh Tây; chỉ xã Thanh Đông ghi được tiêu chí phù hợp. Hết hạn thì đăng ký bị CSDL từ chối, bước trình chọn
-# đăng ký đứng đầu, bước quyết định ghi nhận và hồ sơ được niêm phong. Chỉ chạy khi gói cài với thời hạn công khai ngắn,
-# ví dụ make app-install APP=facilities-commune SETTINGS=publication_period=PT20S; thời hạn khác thì SKIP. smoke.sh của
+# đăng ký đứng đầu, bước quyết định ghi nhận và hồ sơ được niêm phong. Không đăng tin cho cơ sở đã thanh lý, và không
+# thanh lý cơ sở đang có tin còn hạn (ADR 0118). Chỉ chạy khi gói cài với thời hạn công khai ngắn, ví dụ
+# make app-install APP=facilities-commune SETTINGS=publication_period=PT20S; thời hạn khác thì SKIP. smoke.sh của
 # gói gọi tệp này; cần lõi đang chạy, đã `make seed`, `make seed-demo` và đã cài gói.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -75,6 +76,8 @@ user_b=$(token user.b)
 manager_a=$(otp_token manager.a)
 manager_b=$(otp_token manager.b)
 manager_tinh=$(otp_token manager.tinh)
+admin_a=$(token admin.a)
+disposed_code="smoke-notice-disposed-$(date +%s)-$RANDOM"
 
 facility=$(gql "$manager_a" manager '{ app_facilities_commune_facilities(limit: 1, order_by: {code: asc}) { id } }' |
   jq -r '.data.app_facilities_commune_facilities[0].id // empty')
@@ -101,6 +104,10 @@ DELETE FROM app_facilities_commune.request_assessments a USING app_facilities_co
 DELETE FROM app_facilities_commune.receive_requests WHERE case_id = :'id';
 DELETE FROM app_facilities_commune.notices WHERE case_id = :'id';
 SQL
+  docker compose exec -T postgres psql -qXAt --username hasura --dbname mortise -v code="$disposed_code" \
+    >/dev/null <<'SQL'
+DELETE FROM app_facilities_commune.facilities WHERE code = :'code';
+SQL
   [[ "$(api "$manager_a" GET "/instances/$case_id" | sed '$d' | jq -r .ended)" == true ]] ||
     flowable DELETE "/runtime/process-instances/$case_id" >/dev/null
 }
@@ -118,8 +125,28 @@ vars=$(jq -cn --arg c "$case_id" --arg f "$facility" '{c: $c, f: $f}')
 check "Người duyệt xã Thanh Tây không đăng tin cho hồ sơ của xã Thanh Đông" \
   "$(gql "$manager_b" manager "$post_notice" "$vars" | outcome)" \
   "Check constraint violation. Hồ sơ này chưa vào bước công khai của xã bạn: chỉ đăng tin cho hồ sơ đang công khai."
+# Cơ sở đã thanh lý (ADR 0118) không có tin: CSDL chặn trước cả bước kiểm hồ sơ.
+# shellcheck disable=SC2016
+disposed=$(gql "$admin_a" tenant_admin 'mutation($c: String!) { row: insert_app_facilities_commune_facilities_one(
+  object: {code: $c, name: "Cơ sở kiểm thử đã thanh lý", status: "disposed"}) { id } }' \
+  "{\"c\": \"$disposed_code\"}" | jq -r '.data.row.id')
+check "Không đăng tin cho cơ sở đã thanh lý" \
+  "$(gql "$manager_a" manager "$post_notice" "$(jq -cn --arg c "$case_id" --arg f "$disposed" '{c: $c, f: $f}')" |
+    outcome)" "Check constraint violation. Cơ sở này đã thanh lý: không đăng tin công khai."
 check "Người duyệt xã Thanh Đông đăng tin cho hồ sơ đang công khai" "$(gql "$manager_a" manager "$post_notice" "$vars" |
   jq -r '.data.insert_app_facilities_commune_notices.affected_rows // .errors[0].message')" 1
+# Cơ sở đang có tin còn hạn không thanh lý được. Cơ sở là dữ liệu demo: nếu lệnh lọt, đặt lại tình trạng cũ ngay.
+# shellcheck disable=SC2016
+set_status='mutation($f: uuid!, $s: String!) { update_app_facilities_commune_facilities_by_pk(pk_columns: {id: $f},
+  _set: {status: $s}) { status } }'
+was=$(gql "$admin_a" tenant_admin "{ app_facilities_commune_facilities_by_pk(id: \"$facility\") { status } }" |
+  jq -r '.data.app_facilities_commune_facilities_by_pk.status')
+out=$(gql "$admin_a" tenant_admin "$set_status" "{\"f\": \"$facility\", \"s\": \"disposed\"}")
+if [[ "$(outcome <<<"$out")" == ok ]]; then
+  gql "$admin_a" tenant_admin "$set_status" "{\"f\": \"$facility\", \"s\": \"$was\"}" >/dev/null
+fi
+check "Quản trị xã không thanh lý được cơ sở đang có tin công khai còn hạn" "$(outcome <<<"$out")" \
+  "Check constraint violation. Cơ sở đang có tin công khai còn hạn nhận đăng ký: chỉ thanh lý sau khi hết hạn."
 
 # shellcheck disable=SC2016
 board='query($c: String!) { app_facilities_commune_notice_board(where: {case_id: {_eq: $c}}) { tenant_id status
