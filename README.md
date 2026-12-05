@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 Nền tảng chuyển đổi số nguồn mở theo kiến trúc DX-OS Open-Core, giấy phép Apache-2.0. Mỗi tổ chức tự cài trên máy chủ
 của mình, dùng chung một mã nguồn, chọn gói nghiệp vụ và thương hiệu riêng.
 
-Bản phát hành mới nhất: [`v1.2.2`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.2.2). Đối chiếu yêu cầu
+Bản phát hành mới nhất: [`v1.3.0`](https://github.com/clauki-org/mortise-dx/releases/tag/v1.3.0). Đối chiếu yêu cầu
 của đề thi: [docs/requirements.md](docs/requirements.md). Trạng thái từng năng lực kèm lệnh kiểm chứng:
 [docs/status.md](docs/status.md).
 

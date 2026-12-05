@@ -9,7 +9,7 @@ Mortise DX giữ định danh người dùng, token truy cập và dữ liệu c
 
 ## Phiên bản được hỗ trợ
 
-Bản phát hành mới nhất (hiện là `v1.2.2`) và nhánh `main`.
+Bản phát hành mới nhất (hiện là `v1.3.0`) và nhánh `main`.
 
 ## Báo cáo lỗ hổng
 
