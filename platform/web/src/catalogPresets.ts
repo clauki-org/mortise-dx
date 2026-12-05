@@ -9,6 +9,7 @@
 
 import type { CatalogConfig } from "./catalog";
 import type { ListState } from "./catalogQuery";
+import { heldRole, roleList } from "./menu";
 
 export type Preset = { label: string; role?: string; where: Record<string, unknown> };
 
@@ -37,9 +38,28 @@ export function activePreset(config: CatalogConfig, state: ListState): Drill | u
   return { id, label: preset.label, role: preset.role ?? DEFAULT_ROLE, where: preset.where };
 }
 
+/**
+ * Vai trò đọc danh sách, màn hình chi tiết và bảng con: vai trò đầu tiên trong `role` của danh mục mà token có, như
+ * khối của bảng điều hành. Gói khai [manager, tenant_admin, user] thì lãnh đạo và quản trị đơn vị thấy mọi dòng mà
+ * quyền của vai trò đó cho, cán bộ chỉ thấy dòng của mình. Không có vai trò nào thì undefined và danh mục không đọc.
+ * Danh mục không khai role đọc bằng vai trò mặc định như trước, không đòi token mang vai trò user.
+ */
+export const readRole = (config: CatalogConfig, roles: readonly string[]): string | undefined =>
+  config.role === undefined ? DEFAULT_ROLE : heldRole(config.role, roles);
+
+/**
+ * Ngữ cảnh urql cho vai trò đọc: vai trò mặc định không gửi header, như danh mục không khai role; vai trò khác gửi
+ * header, và bộ nhớ đệm của urql không phân biệt vai trò nên cùng câu đọc bằng hai vai trò không lẫn kết quả.
+ */
+export const readContext = (role: string | undefined) => (role && role !== DEFAULT_ROLE ? { role } : undefined);
+
 /** Lỗi của presets mà giao diện phải biết trước khi gửi: tên, nhãn, vai trò, where là một bảng khóa. */
 export function presetProblems(config: CatalogConfig): string[] {
   const problems: string[] = [];
+  // Vai trò đọc đi vào header của yêu cầu; một giá trị lạ có thể là header khác.
+  for (const role of config.role === undefined ? [] : roleList(config.role)) {
+    if (!ROLE.test(role)) problems.push(`vai trò đọc "${role}" không hợp lệ`);
+  }
   for (const [id, preset] of Object.entries(config.presets ?? {})) {
     if (!SLUG.test(id)) problems.push(`"${id}" không dùng làm tên của điều kiện được (chữ thường, số, gạch ngang)`);
     if (!isObject(preset) || typeof preset.label !== "string" || preset.label.trim() === "") {

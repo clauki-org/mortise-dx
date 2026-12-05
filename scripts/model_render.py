@@ -186,9 +186,10 @@ def catalog(model: dict, entity: dict) -> dict:
 
 
 # Biểu tượng của danh mục thực thể theo thứ tự khai trong mô hình: mỗi mục trên thanh bên một hình, không
-# trùng `chart` của bảng điều hành hay `chat` của trợ lý. Bộ sinh không biết nghĩa của thực thể nên chỉ lấy
-# lần lượt; mô hình nhiều thực thể hơn danh sách thì mục sau không có biểu tượng, vẫn hơn hai mục cùng hình.
-ENTITY_ICONS = ("list", "document", "folder", "clipboard", "tag", "calendar", "building", "users")
+# trùng `chart` của bảng điều hành, `chat` của trợ lý hay mục của nhóm "Chung" hiện cùng thanh bên
+# (menuIcons.test.ts). Bộ sinh không biết nghĩa của thực thể nên chỉ lấy lần lượt; mô hình nhiều thực thể
+# hơn danh sách thì mục sau không có biểu tượng, vẫn hơn hai mục cùng hình.
+ENTITY_ICONS = ("list", "document", "folder", "clipboard", "tag", "calendar", "building", "user-check")
 
 
 def menu(model: dict) -> list[dict]:

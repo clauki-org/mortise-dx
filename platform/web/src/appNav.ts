@@ -6,10 +6,29 @@
 // AppSwitcher.tsx, Shell.tsx và CreateActions.tsx. Không có React và không có tên gói hay chữ của lĩnh vực nào: tên
 // app đọc từ bảng, tên nhóm là tên loại thành phần của Tầng 2.
 
-import { itemPath, type MenuGroup, type MenuIcon, type MenuItem, type MenuLink, menuIcon, packageGroups } from "./menu";
+import { itemPath, type MenuGroup, type MenuItem, type MenuLink, menuIcon, packageGroups } from "./menu";
+import { APP_ICONS, type AppIcon } from "./welcome";
 
-/** Một app trên ô chuyển app: mở app là mở mục đầu tiên trên menu của nó. */
-export type AppEntry = { app: string; name: string; to: string; icon: MenuIcon | null };
+/**
+ * Một app trên ô chuyển app: mở app là mở mục đầu tiên trên menu của nó. Biểu tượng là của gói (`icon` trong
+ * app.yaml), không phải của mục đầu: mục đầu của nhiều gói cùng là trang tổng quan hay danh sách, nên các app trông
+ * giống nhau.
+ */
+export type AppEntry = { app: string; name: string; to: string; icon?: AppIcon };
+
+/** Biểu tượng của các gói đang bật ở tenant của người xem (platform.app_icons). */
+export const APP_ICONS_QUERY = "query { platform_app_icons { app icon } }";
+export type AppIconsData = { platform_app_icons: { app: string; icon: string }[] };
+
+/** Mã gói theo biểu tượng; giá trị ngoài danh mục (gói cũ hơn giao diện) bị bỏ, app đó dùng hình chung. */
+export function appIcons(data: AppIconsData | undefined): Map<string, AppIcon> {
+  const icons = new Map<string, AppIcon>();
+  for (const row of data?.platform_app_icons ?? []) {
+    const icon = APP_ICONS.find((known) => known === row.icon);
+    if (icon) icons.set(row.app, icon);
+  }
+  return icons;
+}
 
 // Loại thành phần thành nhóm trên thanh bên, theo thứ tự hiện. Trang tổng quan đứng đầu vì là lối vào của app; loại
 // không có ở đây (biểu mẫu còn trên menu, bảng việc, luật) vào nhóm cuối để không mục nào biến mất khỏi menu.
@@ -67,13 +86,14 @@ export function kindPositions(components: string[], index: number): number[] {
  * App trên ô chuyển app: gói có ít nhất một mục lên menu, theo thứ tự của menu (nhóm mẫu của lõi đứng cuối). Mở app là
  * mở mục đầu tiên theo thứ tự trên thanh bên.
  */
-export function appEntries(items: MenuItem[]): AppEntry[] {
+export function appEntries(items: MenuItem[], icons: Map<string, AppIcon> = new Map()): AppEntry[] {
   const groups = packageGroups(items);
   const ordered = [...groups.filter((g) => !g.collapsible), ...groups.filter((g) => g.collapsible)];
   return ordered.flatMap((group) => {
     const first = kindGroups(items, group.id)[0]?.links[0];
     if (!first) return [];
-    return [{ app: group.id, name: group.label, to: first.to, icon: first.icon }];
+    const icon = icons.get(group.id);
+    return [{ app: group.id, name: group.label, to: first.to, ...(icon ? { icon } : {}) }];
   });
 }
 

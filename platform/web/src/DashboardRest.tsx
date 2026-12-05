@@ -10,7 +10,7 @@ import { Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { callApi } from "./api";
-import { CardsView, ChartView, MethodDetails, type RestSent } from "./DashboardView";
+import { CardsView, ChartView } from "./DashboardView";
 import type { Panel, Row } from "./dashboardConfig";
 import {
   type ContextSource,
@@ -23,12 +23,11 @@ import {
   restPath,
   type WorkflowSource,
 } from "./dashboardSources";
-import { dateTime } from "./format";
 import { ErrorNotice } from "./States";
 import { useSession } from "./session";
 import type { Task } from "./workflow";
 
-type Loaded = { rows: Row[]; notes: string[]; more?: boolean };
+type Loaded = { rows: Row[]; more?: boolean };
 
 const MINE = "Số việc đang chờ bạn: chỉ việc trên bảng việc của tài khoản đang đăng nhập, không phải của cả đơn vị.";
 
@@ -36,30 +35,17 @@ async function loadWorkflow(token: string | undefined, panel: Panel, source: Wor
   const path = restPath(panel);
   if (source.counts === "mine") {
     const tasks = await callApi<Task[]>(path, token);
-    const now = Date.now();
-    const at = dateTime.format(now);
-    return {
-      rows: myTaskRows(tasks, source.process, now, Boolean(panel.chart)),
-      notes: [
-        `Đếm trên trình duyệt: việc của quy trình ${source.process} trong danh sách trả về; quá hạn là việc có hạn trước ${at}.`,
-      ],
-    };
+    return { rows: myTaskRows(tasks, source.process, Date.now(), Boolean(panel.chart)) };
   }
   const counts = await callApi<ProcessCounts>(path, token);
-  const notes = [
-    `workflow-api đếm lúc ${dateTime.format(new Date(counts.counted_at))}; quá hạn là số bước, không phải số hồ sơ.`,
-  ];
-  return { rows: countRows(counts, Boolean(panel.chart)), notes };
+  return { rows: countRows(counts, Boolean(panel.chart)) };
 }
 
 async function loadContext(token: string | undefined, panel: Panel, source: ContextSource): Promise<Loaded> {
   const entities = await callApi<Entity[]>(restPath(panel), token);
   const limit = contextLimit(source);
   const rows = contextRows(entities.slice(0, limit), source.attribute);
-  const notes = [
-    "Thiết bị không có số đo này không thành dòng; observedAt là lúc thiết bị đo, ghi nguyên văn như context-api trả (ISO 8601).",
-  ];
-  return { rows, notes, more: entities.length > limit };
+  return { rows, more: entities.length > limit };
 }
 
 export function RestBody({ panel, link, columns }: { panel: Panel; link: ReactNode; columns?: number }) {
@@ -76,7 +62,6 @@ export function RestBody({ panel, link, columns }: { panel: Panel; link: ReactNo
         : loadWorkflow(getToken(), panel, panel.workflow as WorkflowSource),
   });
   const empty = panel.context ? "Chưa có số đo" : "Không có việc nào đang chờ bạn";
-  const sent: RestSent = { path, notes: result.data?.notes ?? [] };
   const data = result.data;
   return (
     <>
@@ -107,7 +92,6 @@ export function RestBody({ panel, link, columns }: { panel: Panel; link: ReactNo
         </Text>
       )}
       {link}
-      <MethodDetails panel={panel} rest={sent} />
     </>
   );
 }

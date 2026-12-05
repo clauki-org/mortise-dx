@@ -56,18 +56,35 @@ async function open(browser: Browser, testInfo: TestInfo, username: string, path
   return { context, page };
 }
 
-/** Bấm con số của thẻ trên bảng điều hành; trả các dòng của bảng danh sách vừa mở. */
-async function drill(page: Page, card: (typeof CARDS)[number], value: number) {
+// Cỡ một trang của danh mục cơ sở (page_size mặc định của danh mục).
+const PAGE = 20;
+
+/**
+ * Bấm con số của thẻ trên bảng điều hành, đọc hết các trang của danh sách vừa mở; trả chữ của từng dòng. Bài khác chạy
+ * trước có thể đã thêm cơ sở vào xã, nên số có thể lớn hơn một trang: đếm qua mọi trang mới so được với con số.
+ */
+async function drill(page: Page, card: (typeof CARDS)[number], value: number): Promise<string[]> {
   await openMenuItem(page, "Bảng điều hành");
   const region = page.getByRole("region", { name: card.region, exact: true });
   await region.getByRole("link", { name: `${card.label}: ${value}, xem danh sách`, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${LIST}\\?preset=`));
   await expect(page.getByRole("group", { name: "Điều kiện đang áp" })).toContainText(`Đang xem: ${card.preset}`);
-  // Một trang có 20 dòng; số lớn hơn thì so số dòng của một trang không còn nói gì.
-  expect(value, "số nhỏ hơn cỡ một trang của danh sách").toBeLessThanOrEqual(20);
   const rows = page.getByRole("table").locator("tbody tr");
-  await expect(rows).toHaveCount(value);
-  return rows;
+  const next = page.getByRole("button", { name: "Trang sau", exact: true });
+  const seen: string[] = [];
+  for (;;) {
+    const count = Math.min(PAGE, value - seen.length);
+    await expect(rows).toHaveCount(count);
+    // Dòng ghi khoảng đang xem chỉ hiện khi có hơn một trang; nó cho biết bảng đã sang trang mới chứ chưa còn dòng cũ.
+    if (value > PAGE) await expect(page.getByText(`Dòng ${seen.length + 1}–${seen.length + count}`)).toBeVisible();
+    seen.push(...(await rows.allInnerTexts()));
+    if (seen.length >= value) break;
+    await next.click();
+  }
+  // Hết số mà còn trang sau thì danh sách nhiều dòng hơn con số.
+  if (value > PAGE) await expect(next).toBeDisabled();
+  else await expect(next).toHaveCount(0);
+  return seen;
 }
 
 test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; xã Thanh Tây chỉ thấy cơ sở của xã Thanh Tây", async ({
@@ -95,9 +112,12 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
       const value = await numberOf(request, "manager.a", card.view, card.column);
       expect(value, `${card.column} của xã Thanh Đông tính cả cơ sở vừa thêm`).toBeGreaterThan(0);
       const rows = await drill(head.page, card, value);
-      await expect(rows.filter({ hasText: code })).toHaveCount(1);
-      // Danh sách đọc mọi cơ sở của xã bằng vai trò manager, nên không dẫn tới chi tiết đọc bằng vai trò user.
-      await expect(rows.getByRole("link")).toHaveCount(0);
+      expect(rows.filter((row) => row.includes(code))).toHaveLength(1);
+      // Danh mục cơ sở đọc bằng manager khi người xem có vai trò đó (role của catalog/facilities.yaml), cùng vai trò
+      // với điều kiện, nên dòng dẫn tới chi tiết. Cơ sở vừa thêm nằm ở trang đang mở chỉ khi số không quá một trang.
+      const table = head.page.getByRole("table");
+      await expect(table.locator("tbody tr").first().getByRole("link")).toHaveCount(1);
+      if (value <= PAGE) await expect(table.getByRole("link", { name: code, exact: true })).toHaveCount(1);
     }
 
     const other = await open(browser, testInfo, "manager.b");
@@ -106,7 +126,7 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
       const value = await numberOf(request, "manager.b", card.view, card.column);
       if (value === 0) continue;
       const rows = await drill(other.page, card, value);
-      await expect(rows.filter({ hasText: code })).toHaveCount(0);
+      expect(rows.filter((row) => row.includes(code))).toEqual([]);
     }
 
     const clerk = await open(browser, testInfo, "user.a", `${LIST}?preset=without-approver`);

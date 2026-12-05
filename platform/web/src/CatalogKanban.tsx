@@ -15,6 +15,7 @@ import { useBlock } from "./blockContext";
 import { CellValue, linkText } from "./CatalogRows";
 import { type CatalogNode, type Field, fieldOf, fieldValue, keyOf, pageSize, type Row } from "./catalog";
 import { emptyListTitle } from "./catalogEmpty";
+import { readContext } from "./catalogPresets";
 import type { ListState } from "./catalogQuery";
 import {
   type BoardColumn,
@@ -45,18 +46,22 @@ type Props = {
   fixed?: Record<string, unknown>;
   path: string;
   label: string;
+  /** Vai trò đọc của danh mục; bỏ trống là vai trò mặc định */
+  role?: string;
   onClear: () => void;
 };
 
 type Notice = { text: string };
 type Moving = { row: Row; from: BoardColumn };
 
-export function CatalogKanban({ config, kanban, columns, state, fixed, path, label, onClear }: Props) {
+export function CatalogKanban({ config, kanban, columns, state, fixed, path, label, role: read, onClear }: Props) {
   const field = fieldOf(config, kanban.field);
   const board = useMemo(() => (field ? boardColumns(field, kanban) : []), [field, kanban]);
+  const readWith = useMemo(() => readContext(read), [read]);
   const [{ data, fetching, error }, reload] = useQuery<Record<string, Row[]>>({
     query: boardQuery(config, kanban, board),
     variables: boardVariables(config, kanban, board, state, fixed),
+    context: readWith,
     requestPolicy: "cache-and-network",
   });
   const client = useClient();

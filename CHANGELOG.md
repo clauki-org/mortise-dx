@@ -19,9 +19,21 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Mục menu của trợ lý hỏi đáp (văn bản và số liệu) đổi tên thành "Trợ lý" ở mọi gói, thay cho "Hỏi chung" và "Hỏi
   dữ liệu".
+- Bảng điều hành bỏ mục "Xem cách tính", bảng điều hành và danh mục bỏ mục "Nguồn dữ liệu": hai mục này cho mọi người
+  xem thấy tên bảng, cột và câu truy vấn. Khối chỉ hiện số liệu; lời giải thích kèm nguồn nằm ở "Chi tiết" của trợ lý
+  ([ADR 0045](docs/adr/0045-readable-dashboard.md), [ADR 0081](docs/adr/0081-data-lineage-from-catalog.md)).
+- Lãnh đạo và quản trị xã thấy mọi cơ sở của xã trên "Cơ sở nhà, đất" và "Bản đồ trụ sở", cán bộ vẫn chỉ thấy cơ sở
+  được phân công: danh mục và lớp bản đồ khai được `role` là danh sách vai trò theo thứ tự ưu tiên
+  ([ADR 0023](docs/adr/0023-package-pages-in-the-web-shell.md), [ADR 0024](docs/adr/0024-map-component.md)).
 
 ### Fixed
 
+- Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
+  "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
+- Mục của gói không còn trùng biểu tượng với mục của nhóm "Chung" trên cùng thanh bên: "Tổng quan" của cơ sở vật chất
+  xã, "Tin cần đọc", "Văn bản đến" và "Khách hàng" đổi hình ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
+- "Sổ thiết bị" dùng biểu tượng biểu đồ, không còn trùng hình hộp của "Kho" trên ô chuyển app và trang chào (mô hình
+  4 của gói, chỉ đổi biểu tượng).
 - `make smoke` không còn báo trượt câu hỏi dữ liệu gõ tự do khi bật chế độ hiểu ý câu hỏi
   (`ASSISTANT_DATA_MODE=intents`): mục mẫu của lõi không có lớp ngữ nghĩa nên được kiểm là 404, không ghi nhật ký.
 - Gói sinh từ `model.yaml` hiện "Thêm ...", nút "Sửa" và khối số của bảng điều hành cho quản trị đơn vị; biểu mẫu và

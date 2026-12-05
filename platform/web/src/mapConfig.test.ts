@@ -13,6 +13,7 @@ import {
   fieldText,
   type Layer,
   layerQuery,
+  layerRole,
   type MapConfig,
   mapProblems,
   pointsOf,
@@ -132,6 +133,23 @@ describe("visibleLayers", () => {
   it("lớp có vai trò chỉ được truy vấn khi token có vai trò đó", () => {
     expect(visibleLayers(config, ["user"]).map((layer) => layer.id)).toEqual(["sites"]);
     expect(visibleLayers(config, ["user", "rollup_reader"]).map((layer) => layer.id)).toEqual(["sites", "summary"]);
+  });
+
+  it("lớp khai danh sách vai trò ghim vào vai trò đầu tiên token có; không có vai trò nào thì lớp không hiện", () => {
+    const listed: MapConfig = { title: "x", layers: [{ ...sites, role: ["manager", "tenant_admin", "user"] }] };
+    const pinned = (roles: string[]) => visibleLayers(listed, roles).map(layerRole);
+    expect(pinned(["user", "manager"])).toEqual(["manager"]);
+    expect(pinned(["user", "tenant_admin"])).toEqual(["tenant_admin"]);
+    expect(pinned(["user"])).toEqual(["user"]);
+    expect(pinned(["rollup_reader"])).toEqual([]);
+    // Lớp không khai vai trò không gửi header, như trước.
+    expect(visibleLayers(config, ["user"]).map(layerRole)).toEqual([undefined]);
+  });
+
+  it("vai trò lạ trong danh sách là cấu hình sai", () => {
+    expect(mapProblems({ title: "x", layers: [{ ...sites, role: ["manager", "Admin X"] }] })).toEqual([
+      'Điểm đang dùng: vai trò "Admin X" không hợp lệ',
+    ]);
   });
 });
 

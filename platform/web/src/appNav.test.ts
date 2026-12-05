@@ -5,7 +5,16 @@
 // đường dẫn hay app mở gần nhất, nhóm theo loại thành phần giữ thứ tự sau phần chỉnh, và nút tạo mới theo vai trò.
 
 import { describe, expect, it } from "vitest";
-import { appEntries, appFromPath, createLinks, kindGroups, kindPositions, shownApp, sidebarGroups } from "./appNav";
+import {
+  appEntries,
+  appFromPath,
+  appIcons,
+  createLinks,
+  kindGroups,
+  kindPositions,
+  shownApp,
+  sidebarGroups,
+} from "./appNav";
 import { type MenuGroup, type MenuItem, SAMPLE_OWNER } from "./menu";
 
 const entry = (app: string, item: string, component: string, more: Partial<MenuItem> = {}): MenuItem => ({
@@ -82,10 +91,26 @@ describe("ô chuyển app", () => {
   it("mỗi gói có mục trên menu một ô, nhóm mẫu của lõi cuối; mở app là mở mục đầu trên thanh bên", () => {
     const apps = appEntries(items);
     expect(apps.map((a) => [a.app, a.name, a.to, a.icon])).toEqual([
-      ["kho", "Tên kho", "/apps/kho/overview", "home"],
-      ["zeta", "zeta", "/apps/zeta/z", null],
-      [SAMPLE_OWNER, "Tên core", "/apps/core/ask-example", null],
+      ["kho", "Tên kho", "/apps/kho/overview", undefined],
+      ["zeta", "zeta", "/apps/zeta/z", undefined],
+      [SAMPLE_OWNER, "Tên core", "/apps/core/ask-example", undefined],
     ]);
+  });
+
+  it("biểu tượng là của gói, không phải của mục đầu; giá trị ngoài danh mục bị bỏ", () => {
+    const icons = appIcons({
+      platform_app_icons: [
+        { app: "kho", icon: "box" },
+        { app: "zeta", icon: "rocket" },
+      ],
+    });
+    expect([...icons]).toEqual([["kho", "box"]]);
+    expect(appEntries(items, icons).map((a) => [a.app, a.icon])).toEqual([
+      ["kho", "box"],
+      ["zeta", undefined],
+      [SAMPLE_OWNER, undefined],
+    ]);
+    expect(appIcons(undefined).size).toBe(0);
   });
 
   it("app hiện tại lấy từ đường dẫn; trang dùng chung lấy app mở gần nhất nếu còn trên ô chuyển app", () => {

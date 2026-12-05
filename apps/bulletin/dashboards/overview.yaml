@@ -8,7 +8,7 @@
 
 title: Bảng điều hành bảng tin
 description: >-
-  Số tin của đơn vị và số lượt xác nhận đã đọc. Mở "Xem cách tính" dưới mỗi khối để biết số được tính thế nào.
+  Số tin của đơn vị và số lượt xác nhận đã đọc.
 panels:
   - id: summary
     title: Tin và lượt xác nhận

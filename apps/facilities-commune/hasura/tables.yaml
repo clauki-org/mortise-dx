@@ -113,10 +113,12 @@
         # Bản đồ cơ sở đọc số tầng cao nhất qua buildings_aggregate (khối 3D, ADR 0114); tổng hợp chỉ gộp các tòa
         # mà filter trên đã cho đọc, nên không lộ thêm dòng nào.
         allow_aggregations: true
+    # Bản đồ và danh mục cơ sở đọc bằng manager, tenant_admin khi người xem có (ADR 0023), nên hai vai trò này cũng
+    # cần số tầng cao nhất; tổng hợp chỉ gộp dòng của xã mà filter đã cho đọc.
     - role: manager
-      permission: { columns: *building_columns, filter: *tenant }
+      permission: { columns: *building_columns, filter: *tenant, allow_aggregations: true }
     - role: tenant_admin
-      permission: { columns: *building_columns, filter: *tenant }
+      permission: { columns: *building_columns, filter: *tenant, allow_aggregations: true }
   insert_permissions:
     - role: user
       permission:

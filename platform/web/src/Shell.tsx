@@ -11,11 +11,21 @@ import { AppShell, Box, Burger, Container, Group, ScrollArea, Text, useMatches }
 import { useDisclosure } from "@mantine/hooks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router";
+import { useQuery } from "urql";
 import { AccountActions, AccountMenu } from "./AccountMenu";
 import { AppSwitcher } from "./AppSwitcher";
 import { useOrgAdmin } from "./AppsPage";
 import { useAuthorityEditor } from "./AuthoritiesPage";
-import { appEntries, appFromPath, shownApp, sidebarGroups } from "./appNav";
+import {
+  APP_ICONS_QUERY,
+  type AppIconsData,
+  appEntries,
+  appFromPath,
+  appIcons,
+  shownApp,
+  sidebarGroups,
+} from "./appNav";
+import { PACKAGE_STATE_TYPENAME } from "./apps";
 
 import { Brand } from "./Brand";
 import { MenuNav } from "./MenuNav";
@@ -33,6 +43,9 @@ import { TenantInfo } from "./TenantInfo";
 
 // App mở gần nhất, để trang dùng chung (trang chủ, việc của tôi) vẫn hiện menu của app người dùng đang làm. Chỉ là
 // tiện lợi của trình duyệt này: bộ nhớ bị chặn (cửa sổ riêng tư) thì trang dùng chung không có menu app, không lỗi.
+// Bật, tắt gói ở trang "Ứng dụng" đổi danh sách gói đang bật; đọc lại biểu tượng ngay sau lần ghi đó như menu.
+const ICONS_CONTEXT = { additionalTypenames: [PACKAGE_STATE_TYPENAME] };
+
 const LAST_APP_KEY = "mortise.last-app";
 const readLastApp = () => {
   try {
@@ -66,7 +79,9 @@ export function Shell() {
   const orgAdmin = admin === true;
   const authorities = useAuthorityEditor() === true;
   const simulator = useSimulatorEnabled(user.access_token);
-  const apps = useMemo(() => appEntries(packages.items), [packages.items]);
+  // Không đọc được biểu tượng của gói thì ô chuyển app vẫn đủ, mỗi app dùng hình chung.
+  const [icons] = useQuery<AppIconsData>({ query: APP_ICONS_QUERY, context: ICONS_CONTEXT });
+  const apps = useMemo(() => appEntries(packages.items, appIcons(icons.data)), [packages.items, icons.data]);
   const [lastApp, setLastApp] = useState(readLastApp);
   const [navWidth, setNavWidth] = useState(readWidth);
   const [resizing, setResizing] = useState(false);

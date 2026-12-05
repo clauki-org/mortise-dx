@@ -3,7 +3,7 @@
 #
 # Cấu hình thành phần danh mục cho cơ sở → tòa → phòng, theo contracts/catalog.schema.json; app.yaml trỏ tới tệp
 # này ở mục menu `facilities` và `make check-fast` kiểm. Tên bảng là tên GraphQL mà Hasura sinh từ
-# hasura/tables.yaml (<lược đồ>_<bảng>); cột khai ở đây phải nằm trong quyền đọc của vai trò `user` ở tệp đó.
+# hasura/tables.yaml (<lược đồ>_<bảng>); cột khai ở đây phải nằm trong quyền đọc của mọi vai trò trong `role` ở tệp đó.
 # Khóa của cơ sở và tòa là id vì bảng con nối về cha bằng uuid (facility_id, building_id). Nút "Lập hồ sơ rà soát"
 # mở quy trình bpmn/facilities-review.bpmn20.xml cho cơ sở đang xem (ADR 0026).
 # Nút "Sửa" và "Thêm tòa", "Thêm phòng", "Nạp từ tệp" mở biểu mẫu khai ngay trong tệp này (ADR 0054, 0064), gửi bằng
@@ -13,6 +13,10 @@
 
 title: Cơ sở nhà, đất
 source: app_facilities_commune_facilities
+# Danh sách, chi tiết, tòa và phòng đọc bằng vai trò đầu tiên mà token có: lãnh đạo (manager) và quản trị xã
+# (tenant_admin) thấy mọi cơ sở của xã, cán bộ (user) chỉ thấy cơ sở mình được phân công. Nút sửa, thêm vẫn gửi bằng
+# vai trò của biểu mẫu, nên lãnh đạo không có thêm quyền ghi nào.
+role: [manager, tenant_admin, user]
 fields:
   - { name: code, label: Mã }
   - { name: name, label: Tên cơ sở }

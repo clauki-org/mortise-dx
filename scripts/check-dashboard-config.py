@@ -8,8 +8,8 @@
 # trỏ tới mục menu khác của gói; không trùng tên khối, không trùng cột số của biểu đồ; value, limit của vòng
 # đo là cột của một thẻ trong khối (ADR 0049); chữ người xem thấy (tiêu đề, mô tả, nhãn, chữ mức độ, nhãn
 # vòng đo) không chứa tên bảng, view, cột, vai trò, giá trị mã mà cấu hình dùng hay tên dạng snake_case, vì
-# những tên đó chỉ thuộc về method và mục "Xem cách tính" (ADR 0045). Thiếu bước này, lỗi chỉ
-# lộ ra khi người xem mở trang. Thành phần kiểm lại luật tên lúc chạy (dashboardConfig.ts,
+# những tên đó chỉ thuộc về method, ghi chú cho người viết gói không hiện trên trang (ADR 0045). Thiếu bước
+# này, lỗi chỉ lộ ra khi người xem mở trang. Thành phần kiểm lại luật tên lúc chạy (dashboardConfig.ts,
 # dashboardSources.ts). Gọi từ scripts/contracts.sh: --app <app.yaml>; mặc định đọc quyền Hasura, BPMN và mọi
 # bảng điều hành trên menu theo app.yaml, còn --hasura, --bpmn, --dashboard thay từng phần để kiểm một cấu
 # hình với tệp mẫu.
@@ -143,7 +143,7 @@ def technical_names(panel: dict, tables: dict) -> set[str]:
 
 
 def shown_texts(panel: dict) -> list[tuple[str, object]]:
-    """Chữ của khối người xem thấy ngay, không cần mở "Xem cách tính", kèm chỗ của nó trong cấu hình."""
+    """Chữ của khối người xem thấy trên trang, kèm chỗ của nó trong cấu hình."""
     texts = [("title", panel.get("title")), ("description", panel.get("description"))]
     for i, card in enumerate(panel.get("cards", [])):
         texts.append((f"cards[{i}].label", card.get("label")))

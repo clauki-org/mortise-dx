@@ -5,8 +5,8 @@
 // gì; điều kiện cộng vào tìm, lọc và vào lần xuất; thẻ số có source thành liên kết tới danh sách với điều kiện đó, chữ
 // của thẻ không đổi, không có liên kết khi mục danh mục không trên menu hay khi khối nằm trong chi tiết một dòng; danh
 // sách mở bằng điều kiện hiện nhãn, gửi đúng vai trò của điều kiện, không dẫn tới chi tiết khi vai trò khác vai trò
-// mặc định, và không đọc khi token thiếu vai trò; phần chỉnh của org giữ nguyên source và presets. Dựng ra HTML
-// bằng react-dom/server với client urql giả.
+// mặc định, và không đọc khi token thiếu vai trò; phần chỉnh của org giữ nguyên source và presets; danh mục khai role
+// đọc danh sách và chi tiết bằng vai trò đầu tiên token có. Dựng ra HTML bằng react-dom/server với client urql giả.
 
 import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ import { filter, fromValue, mergeMap, pipe } from "wonka";
 import { BlockContext, type BlockPlace } from "./blockContext";
 import type { CatalogConfig } from "./catalog";
 import { describeConditions, exportVariables } from "./catalogExport";
-import { activePreset, presetPath, presetProblems } from "./catalogPresets";
+import { activePreset, presetPath, presetProblems, readRole } from "./catalogPresets";
 import { emptyState, listVariables, readState, writeState } from "./catalogQuery";
 import { mergeConfig } from "./configOverrides";
 import { DashboardPanel } from "./DashboardPanel";
@@ -251,5 +251,50 @@ describe("danh sách mở bằng điều kiện", () => {
     expect(html).toContain("Bỏ điều kiện, xem cả danh sách");
     expect(html).not.toContain("A-7");
     expect(sent.filter((entry) => entry.role === "manager")).toEqual([]);
+  });
+});
+
+describe("vai trò đọc của danh mục", () => {
+  const ranked: CatalogConfig = { ...catalog, role: ["manager", "tenant_admin", "user"] };
+  const menu = [item("items", "catalog", ranked)];
+  // Câu đọc dòng của danh mục có biến; câu đọc tên đơn vị của đầu trang thì không, và không thuộc danh mục.
+  const reads = (sent: Sent[]) => sent.filter((entry) => Object.keys(entry.variables as object).length > 0);
+
+  it("vai trò đầu tiên token có; danh mục không khai role đọc bằng vai trò mặc định như trước", () => {
+    expect(readRole(ranked, ["user", "manager"])).toBe("manager");
+    expect(readRole(ranked, ["user", "tenant_admin"])).toBe("tenant_admin");
+    expect(readRole(ranked, ["user"])).toBe("user");
+    expect(readRole(ranked, ["rollup_reader"])).toBeUndefined();
+    expect(readRole(catalog, [])).toBe("user");
+    expect(presetProblems({ ...catalog, role: ["manager", "X-1"] })).toEqual(['vai trò đọc "X-1" không hợp lệ']);
+  });
+
+  it("lãnh đạo đọc danh sách và chi tiết bằng manager, dòng vẫn dẫn tới chi tiết; cán bộ không gửi header vai trò", () => {
+    const head: Sent[] = [];
+    const list = render(<PackagePage />, "/apps/example/items", ["user", "manager"], head, menu);
+    expect(head.map((entry) => entry.role)).toContain("manager");
+    expect(list).toContain('href="/apps/example/items/7"');
+    const detail: Sent[] = [];
+    render(<PackagePage />, "/apps/example/items/7", ["user", "manager"], detail, menu);
+    expect(reads(detail).length).toBeGreaterThan(0);
+    expect(reads(detail).every((entry) => entry.role === "manager")).toBe(true);
+    const clerk: Sent[] = [];
+    render(<PackagePage />, "/apps/example/items", ["user"], clerk, menu);
+    expect(reads(clerk).length).toBeGreaterThan(0);
+    expect(reads(clerk).every((entry) => entry.role === undefined)).toBe(true);
+  });
+
+  it("điều kiện có tên cùng vai trò đọc của danh mục thì dòng dẫn tới chi tiết", () => {
+    const html = render(<PackagePage />, "/apps/example/items?preset=orphan", ["user", "manager"], [], menu);
+    expect(html).toContain('href="/apps/example/items/7"');
+    expect(html).not.toContain("không mở chi tiết từ đây");
+  });
+
+  it("token không có vai trò nào trong danh sách: không đọc, báo vì sao", () => {
+    const sent: Sent[] = [];
+    const html = render(<PackagePage />, "/apps/example/items", ["rollup_reader"], sent, menu);
+    expect(html).toContain("không có vai trò được đọc danh mục này");
+    expect(html).not.toContain("A-7");
+    expect(reads(sent)).toEqual([]);
   });
 });

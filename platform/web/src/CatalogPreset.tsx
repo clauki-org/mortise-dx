@@ -17,6 +17,15 @@ type Props = {
   onClear: () => void;
 };
 
+/** Token không có vai trò nào trong `role` của danh mục: không đọc bằng vai trò khác thay thế, báo vì sao. */
+export function NoReadRole({ title }: { title: string }) {
+  return (
+    <Alert color="yellow" title={`Không mở được "${title}"`}>
+      <Text size="sm">Tài khoản đang đăng nhập không có vai trò được đọc danh mục này.</Text>
+    </Alert>
+  );
+}
+
 export function CatalogPreset({ drill, allowed, unlinked, onClear }: Props) {
   const clear = (
     <Button variant="light" size="xs" onClick={onClear}>

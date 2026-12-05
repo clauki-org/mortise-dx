@@ -72,7 +72,7 @@ menu:
     label: Khách hàng
     component: catalog
     config: catalog/customers.yaml
-    icon: users
+    icon: user-check
   - id: customer
     label: Thêm khách hàng
     component: form

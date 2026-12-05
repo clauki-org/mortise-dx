@@ -110,9 +110,9 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
   tệp.
 - Nút "Xuất" tải danh sách đang lọc ra CSV, Excel hay PDF, chỉ gồm các dòng bạn được xem.
 
-Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công. Cột chứa dữ liệu cá nhân, ví dụ điện
-thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò không được đọc bản gốc; bản che có cả trên chi
-tiết và tệp xuất.
+Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công, lãnh đạo và quản trị xã thấy mọi cơ sở
+của xã. Cột chứa dữ liệu cá nhân, ví dụ điện thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò
+không được đọc bản gốc; bản che có cả trên chi tiết và tệp xuất.
 
 ![Danh mục "Cơ sở nhà, đất" của `user.a`](../assets/screens/danh-muc.png)
 
@@ -144,12 +144,8 @@ nên số đó.
 
 ![Bảng điều hành của xã Thanh Đông: diện tích được phép, đang dùng, phần vượt](../assets/screens/bang-dieu-hanh.png)
 
-Dưới mỗi khối số có "Xem cách tính" (số được tính thế nào, câu truy vấn đã gửi) và "Nguồn dữ liệu": sơ đồ từ view tính
-số xuống tới các bảng gốc, ví dụ từ diện tích của xã xuống cơ sở, tòa nhà, phòng và bảng biên chế. Sơ đồ đọc từ cấu
-trúc của cơ sở dữ liệu lúc mở, nên gói đổi cách tính thì sơ đồ đổi theo. Cuối mỗi danh mục cũng có mục "Nguồn dữ liệu"
-như vậy. Mục chỉ ghi tên bảng và cột, không có dữ liệu.
-
-![Mục "Nguồn dữ liệu" đang mở dưới khối "Diện tích nhà làm việc của xã": view tính số và các bảng gốc](../assets/screens/nguon-du-lieu.png)
+Khối chỉ hiện số liệu. Biểu đồ có "Xem bảng số liệu" để đọc từng số bằng bảng. Muốn biết một số được tính thế nào,
+hỏi "Trợ lý" của ứng dụng: câu trả lời có mục "Chi tiết" ghi nguồn đã dùng.
 
 ## Báo cáo theo mẫu
 

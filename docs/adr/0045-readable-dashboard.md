@@ -76,3 +76,11 @@ thông điệp lỗi đúng từng ký tự, và thông điệp có cả khối 
   thứ tự, nên thứ tự đổi khi có thiết bị mới. Nhãn thiết bị lấy từ nguồn (thuộc tính tên của entity) là việc sau.
 - e2e bảng điều hành mở "Xem cách tính" và "Xem bảng số liệu" trước khi đọc câu truy vấn hay dòng của bảng, và so cả
   chữ của thẻ thay vì một đoạn.
+
+## Cập nhật 2026-12-05
+
+Bảng điều hành không còn mục "Xem cách tính". Mục đó cho mọi người xem thấy tên view, cột, vai trò và nguyên văn câu
+truy vấn, tức cấu trúc bên trong của gói. Khối nay chỉ hiện tiêu đề, mô tả, con số và "Xem bảng số liệu". `method` và
+`description` của thẻ vẫn hợp lệ trong cấu hình, là ghi chú cho người viết gói, không hiện trên trang; luật của
+`make check-fast` về chữ người xem thấy giữ nguyên. Lời giải thích kèm nguồn chỉ còn ở câu trả lời của trợ lý, trong
+mục "Chi tiết".

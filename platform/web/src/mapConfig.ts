@@ -8,6 +8,7 @@
 import { display } from "./catalog";
 import { type Extrude, heightOf } from "./mapBlocks";
 import { type Part, type Parts, partsOf } from "./mapBuildings";
+import { heldRole, roleList } from "./menu";
 
 /** Tên màu trong bảng màu của Mantine; điểm và chú giải dùng biến CSS của theme theo tên này. */
 export type Swatch = string;
@@ -22,7 +23,8 @@ export type Layer = {
   id: string;
   label: string;
   source: string;
-  role?: string;
+  /** Một vai trò, hay danh sách theo thứ tự ưu tiên; visibleLayers ghim một vai trò mà token có */
+  role?: string | string[];
   latitude: string;
   longitude: string;
   title: string;
@@ -138,8 +140,8 @@ export function mapProblems(config: MapConfig): string[] {
       }
     }
     // Vai trò đi vào header của yêu cầu; một giá trị lạ có thể là header khác.
-    if (layer.role !== undefined && !ROLE.test(layer.role)) {
-      problems.push(`${layer.label}: vai trò "${layer.role}" không hợp lệ`);
+    for (const role of layer.role === undefined ? [] : roleList(layer.role)) {
+      if (!ROLE.test(role)) problems.push(`${layer.label}: vai trò "${role}" không hợp lệ`);
     }
     // Bậc được xét từ trên xuống; ngưỡng không tăng dần thì một bậc không bao giờ được chọn mà không ai biết.
     if ("by" in layer.color && !ascending(layer.color.steps)) {
@@ -149,9 +151,21 @@ export function mapProblems(config: MapConfig): string[] {
   return problems;
 }
 
-/** Lớp người xem được truy vấn: lớp không khai vai trò, hoặc lớp có vai trò nằm trong token. */
-export const visibleLayers = (config: MapConfig, roles: string[]) =>
-  config.layers.filter((layer) => layer.role === undefined || roles.includes(layer.role));
+/**
+ * Lớp người xem được truy vấn: lớp không khai vai trò (đọc bằng vai trò mặc định), hoặc lớp có một vai trò trong
+ * token. Lớp khai danh sách được ghim vào vai trò đầu tiên mà token có, như khối của bảng điều hành, nên lãnh đạo đọc
+ * bằng manager còn cán bộ đọc bằng user; không có vai trò nào thì lớp không hiện.
+ */
+export const visibleLayers = (config: MapConfig, roles: readonly string[]): Layer[] =>
+  config.layers.flatMap((layer) => {
+    if (layer.role === undefined) return [layer];
+    const role = heldRole(layer.role, roles);
+    return role === undefined ? [] : [{ ...layer, role }];
+  });
+
+/** Vai trò gửi kèm truy vấn của lớp đã qua visibleLayers; lớp không khai vai trò không gửi. */
+export const layerRole = (layer: Layer): string | undefined =>
+  layer.role === undefined ? undefined : roleList(layer.role)[0];
 
 type Tree = Map<string, Tree>;
 

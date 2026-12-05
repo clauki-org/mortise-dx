@@ -7,7 +7,6 @@
 // DashboardPanel.tsx. Không có React ở đây để kiểm thử được bằng hàm thuần. Thành phần không cộng hay đếm gì: mọi số là
 // cột mà nguồn trả (ADR 0033), trừ số việc đang chờ chính người xem (ADR 0035, dashboardSources.ts).
 
-import { createRequest, formatDocument, stringifyDocument } from "urql";
 import { type ContextSource, restProblems, type WorkflowSource } from "./dashboardSources";
 import { heldRole, roleList } from "./menu";
 
@@ -19,6 +18,7 @@ export type Card = {
   label: string;
   unit?: string;
   format?: "number" | "integer";
+  /** Cách tính của số này cho người viết gói; bảng điều hành không hiện */
   description: string;
   tone?: { warn_when?: Level; bad_when?: Level };
   /** Bản ghi tạo nên số (ADR 0072): danh sách của mục danh mục `item` với điều kiện có tên `preset` */
@@ -52,7 +52,7 @@ export type Panel = {
   id: string;
   title: string;
   description: string;
-  /** Cách tính và ghi chú kỹ thuật; chỉ hiện trong mục "Xem cách tính" (ADR 0045) */
+  /** Cách tính và ghi chú kỹ thuật cho người viết gói; bảng điều hành không hiện */
   method?: string;
   primary?: boolean;
   size?: "quarter" | "half" | "full";
@@ -71,7 +71,7 @@ export type DashboardConfig = { title: string; description?: string; variant?: s
 
 export type Row = Record<string, unknown>;
 
-export type PanelQuery = { query: string; variables: { where: Row; order_by: Row[]; limit: number } };
+type PanelQuery = { query: string; variables: { where: Row; order_by: Row[]; limit: number } };
 
 /** Tên màu của bảng màu Mantine mà schema cho phép; màu đi vào tên biến CSS nên được kiểm lại lúc chạy. */
 export const PALETTE = [
@@ -104,11 +104,8 @@ export const panelRole = (panel: Panel) => roleList(panel.role)[0] ?? "user";
 
 export const limitOf = (panel: Panel) => panel.graphql?.limit ?? 50;
 
-/** Loại nguồn của khối. */
-export const sourceKind = (panel: Panel) => (panel.workflow ? "workflow" : panel.context ? "context" : "graphql");
-
 /** Các cột mà khối đọc ra để hiện (thẻ, vòng đo, biểu đồ), theo thứ tự khai, không trùng. */
-export function columnsOf(panel: Panel): string[] {
+function columnsOf(panel: Panel): string[] {
   const chart = panel.chart;
   const gauge = panel.gauge ? [panel.gauge.value, panel.gauge.limit, panel.gauge.percent] : [];
   const names = chart
@@ -209,7 +206,7 @@ export function dashboardProblems(config: DashboardConfig): string[] {
 
 /**
  * Khối người xem được truy vấn: token có một vai trò trong role của khối (bỏ trống là user). Mỗi khối được ghim vào
- * vai trò đầu tiên mà token có, nên truy vấn và mục "Xem cách tính" của khối dùng đúng một vai trò.
+ * vai trò đầu tiên mà token có, nên truy vấn của khối dùng đúng một vai trò.
  */
 export const visiblePanels = (config: DashboardConfig, roles: readonly string[]) =>
   config.panels.flatMap((panel) => {
@@ -226,7 +223,7 @@ const orderEntry = (column: string, direction: "asc" | "desc" = "asc"): Row => (
  */
 /**
  * Câu truy vấn của một khối nguồn graphql. `fixed` là điều kiện của dòng đang xem khi bảng điều hành là khối trong chi
- * tiết một dòng (ADR 0068): nó nằm trong chính biến gửi đi, nên "Xem cách tính" hiện đúng điều kiện đã lọc.
+ * tiết một dòng (ADR 0068): nó nằm trong chính biến gửi đi, không ghép vào chuỗi truy vấn.
  */
 export function panelQuery(panel: Panel & { graphql: GraphqlSource }, fixed?: Row): PanelQuery {
   const { field, where, order_by } = panel.graphql;
@@ -249,12 +246,6 @@ export function panelQuery(panel: Panel & { graphql: GraphqlSource }, fixed?: Ro
     },
   };
 }
-
-/**
- * Nguyên văn câu mà client gửi đi: cacheExchange của urql thêm __typename vào mỗi lựa chọn rồi in lại câu. Hiện câu
- * gốc thay vì câu này thì người xem chép về chạy lại sẽ không khớp từng ký tự với yêu cầu thật.
- */
-export const sentText = (query: string) => stringifyDocument(formatDocument(createRequest(query, {}).query));
 
 // Mã lỗi của Hasura khi câu hay biến không hợp với lược đồ, hay khi CSDL không đọc được giá trị theo kiểu của cột.
 const CONFIG_ERRORS = ["validation-failed", "data-exception"];

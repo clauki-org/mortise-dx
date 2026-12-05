@@ -3,23 +3,22 @@
 //
 // Thành phần danh mục: danh sách và màn hình chi tiết của một loại đối tượng, hiển thị hoàn toàn theo cấu hình
 // của gói (contracts/catalog.schema.json). Thành phần không biết nó nằm ở trang nào: nơi gọi đưa cấu hình và địa
-// chỉ gốc, mọi đường dẫn bên dưới địa chỉ gốc do thành phần tự đọc. Danh sách ngoài cùng kết thúc bằng mục "Nguồn dữ
-// liệu" (LineageDetails.tsx, ADR 0081). Ở đây không có tên bảng, tên cột hay chữ của một lĩnh vực nào.
+// chỉ gốc, mọi đường dẫn bên dưới địa chỉ gốc do thành phần tự đọc. Ở đây không có tên bảng, tên cột hay chữ của một
+// lĩnh vực nào.
 
 import { Alert, Group, Stack } from "@mantine/core";
 import { useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { recordWhere, useBlock } from "./blockContext";
 import { CatalogExport } from "./CatalogExport";
-import { CatalogPreset } from "./CatalogPreset";
+import { CatalogPreset, NoReadRole } from "./CatalogPreset";
 import { CatalogRecord } from "./CatalogRecord";
 import { CatalogTable } from "./CatalogTable";
 import { CreateActions } from "./CreateActions";
 import { type CatalogConfig, configProblems, resolvePath } from "./catalog";
-import { activePreset, DEFAULT_ROLE, presetProblems } from "./catalogPresets";
+import { activePreset, DEFAULT_ROLE, presetProblems, readRole } from "./catalogPresets";
 import { emptyState, type ListState, readState, writeState } from "./catalogQuery";
 import { viewOf, viewProblems, viewsOf } from "./catalogViews";
-import { LineageDetails } from "./LineageDetails";
 import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { ConfigProblems } from "./States";
@@ -53,6 +52,9 @@ type Props = {
 function BlockList({ config, basePath }: Pick<Props, "config" | "basePath">) {
   const [state, setState] = useState(emptyState);
   const fixed = recordWhere(useBlock(), config.source);
+  const { getToken } = useSession();
+  const role = readRole(config, rolesOf(getToken()));
+  if (role === undefined) return <NoReadRole title={config.title} />;
   return (
     <Stack>
       <PageHeader title={config.title} />
@@ -64,6 +66,7 @@ function BlockList({ config, basePath }: Pick<Props, "config" | "basePath">) {
         onChange={setState}
         {...listViews(config)}
         fixed={fixed}
+        role={role}
       />
     </Stack>
   );
@@ -71,16 +74,19 @@ function BlockList({ config, basePath }: Pick<Props, "config" | "basePath">) {
 
 /**
  * Danh sách ngoài cùng, trạng thái trên thanh địa chỉ. Có điều kiện có tên (?preset=, ADR 0072) thì điều kiện của nó
- * thành điều kiện cố định và vai trò của nó đi kèm mọi lần đọc, kể cả khi xuất. Vai trò khác vai trò mặc định thì chỉ
- * dạng bảng, không dẫn tới chi tiết: Kanban, Lịch và màn hình chi tiết đọc bằng vai trò mặc định, sẽ thấy ít dòng hơn.
+ * thành điều kiện cố định và vai trò của nó đi kèm mọi lần đọc, kể cả khi xuất. Vai trò của điều kiện khác vai trò
+ * đọc của danh mục thì chỉ dạng bảng, không dẫn tới chi tiết: Kanban, Lịch và màn hình chi tiết đọc bằng vai trò đọc
+ * của danh mục, có thể thấy ít dòng hơn.
  */
 function RootList({ config, basePath, app }: Pick<Props, "config" | "basePath" | "app">) {
   const [params, setParams] = useSearchParams();
   const { getToken } = useSession();
   const state = readState(params);
   const drill = activePreset(config, state);
-  const allowed = !drill || rolesOf(getToken()).includes(drill.role);
-  const special = drill !== undefined && drill.role !== DEFAULT_ROLE;
+  const roles = rolesOf(getToken());
+  const role = readRole(config, roles);
+  const allowed = drill ? roles.includes(drill.role) : role !== undefined;
+  const special = drill !== undefined && drill.role !== (role ?? DEFAULT_ROLE);
   const change = (next: ListState) => setParams(writeState(next));
   return (
     <Stack>
@@ -91,10 +97,11 @@ function RootList({ config, basePath, app }: Pick<Props, "config" | "basePath" |
         action={
           <Group gap="xs">
             <CreateActions app={app} actions={config.list.actions} />
-            {allowed && <CatalogExport config={config} state={state} drill={drill} />}
+            {allowed && <CatalogExport config={config} state={state} drill={drill} role={role} />}
           </Group>
         }
       />
+      {!drill && !allowed && <NoReadRole title={config.title} />}
       {drill && (
         <CatalogPreset
           drill={drill}
@@ -112,11 +119,10 @@ function RootList({ config, basePath, app }: Pick<Props, "config" | "basePath" |
           onChange={change}
           {...(special ? {} : listViews(config))}
           fixed={drill?.where}
+          role={role}
           drill={drill && { role: drill.role, linked: !special }}
         />
       )}
-      {/* Bảng hay view mà danh mục đọc, xuống tới bảng gốc (ADR 0081); cùng điều kiện hiện với danh sách. */}
-      {allowed && <LineageDetails app={app} root={config.source} />}
     </Stack>
   );
 }

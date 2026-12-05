@@ -3,8 +3,8 @@
 //
 // Bảng điều hành của gói cơ sở vật chất xã trên trình duyệt (ADR 0033): sau khi quản trị xã Thanh Đông thêm một phòng
 // có diện tích lẻ, cán bộ xã Thanh Đông thấy thẻ số đúng bằng số Hasura trả cho chính tài khoản đó, viết kiểu Việt Nam,
-// mục "Xem cách tính" ghi đúng câu truy vấn trang đã gửi, vòng đo đọc đúng phần trăm Hasura trả, thẻ phần vượt có chữ
-// mức độ khi lớn hơn 0 (ADR 0049), và trang không truy vấn khối của tỉnh; cán bộ xã Thanh Tây thấy số của xã Thanh Tây,
+// trang truy vấn view diện tích với vai trò user, vòng đo đọc đúng phần trăm Hasura trả, thẻ phần vượt có chữ mức độ
+// khi lớn hơn 0 (ADR 0049), khối không hiện cách tính hay câu truy vấn, và trang không truy vấn khối của tỉnh; cán bộ xã Thanh Tây thấy số của xã Thanh Tây,
 // không thấy số của xã Thanh Đông; tỉnh thấy dòng của xã Thanh Đông trong bảng số liệu bằng đúng số xã Thanh Đông thấy,
 // truy vấn với vai trò rollup_reader; lãnh đạo xã Thanh Đông thấy khối phân công mà cán bộ không thấy. Nguồn REST (ADR
 // 0035): lãnh đạo xã Thanh Đông thấy số hồ sơ rà soát bằng đúng số workflow-api trả cho chính tài khoản đó và số việc
@@ -82,7 +82,7 @@ async function open(browser: Browser, testInfo: TestInfo, username: string) {
   return { context, page, seen };
 }
 
-// Chữ của thẻ chỉ gồm nhãn, số và đơn vị, rồi chữ mức độ nếu có (cách tính nằm trong "Xem cách tính"): so cả chữ của
+// Chữ của thẻ chỉ gồm nhãn, số và đơn vị, rồi chữ mức độ nếu có, không có cách tính: so cả chữ của
 // thẻ để "0 m²" không khớp nhầm "1.000 m²" và "1" không khớp nhầm "12". Vòng đo có tên gồm phần trăm của view và hai
 // số gốc.
 async function expectCards(page: Page, numbers: Summary) {
@@ -148,12 +148,15 @@ test("số trên bảng điều hành bằng số Hasura trả cho người xem;
     await expectCards(commune.page, numbersA);
     await expect(commune.page.getByRole("region", { name: COMMUNES })).toHaveCount(0);
     await expect(commune.page.getByRole("region", { name: COVERAGE })).toHaveCount(0);
-    // Mục "Xem cách tính" ghi nguyên văn câu mà trang đã gửi, với vai trò user.
+    // Trang đọc view diện tích với vai trò user; khối chỉ hiện số, không hiện cách tính, tên view hay câu truy vấn.
+    expect(
+      commune.seen.sent.some((sent) => sent.role === "user" && sent.query.includes(`${PREFIX}_area_summary`)),
+      "truy vấn area_summary với vai trò user",
+    ).toBe(true);
     const area = commune.page.getByRole("region", { name: AREA });
-    await area.getByText("Xem cách tính", { exact: true }).click();
-    const shown = (await area.locator("pre").first().textContent()) ?? "";
-    expect(shown).toContain(`${PREFIX}_area_summary`);
-    expect(commune.seen.sent).toContainEqual({ role: "user", query: shown });
+    await expect(area.getByText("Xem cách tính")).toHaveCount(0);
+    await expect(area.getByText("Nguồn dữ liệu")).toHaveCount(0);
+    await expect(area.getByText(`${PREFIX}_area_summary`)).toHaveCount(0);
     expect(
       commune.seen.sent.map((sent) => sent.role),
       "user.a không gửi vai trò rollup_reader",
@@ -273,8 +276,7 @@ test("lãnh đạo xã thấy số hồ sơ và việc đang chờ mình đúng 
         `${label}${number(counts[column])}${level(counts[column], text)}`,
       );
     }
-    await reviews.getByText("Xem cách tính", { exact: true }).click();
-    await expect(reviews).toContainText("GET /v1/workflow/processes/facilities-review/counts");
+    await expect(reviews).not.toContainText("/v1/workflow/");
     const mine = head.page.getByRole("region", { name: MINE, exact: true });
     await expect(mine).toContainText("Số việc đang chờ bạn");
     await expect(mine.getByRole("group", { name: "Đang chờ bạn", exact: true })).toHaveText(

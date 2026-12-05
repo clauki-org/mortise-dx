@@ -78,9 +78,16 @@
           "$ref": "#/$defs/identifier"
         },
         "role": {
-          "description": "Vai trò Hasura gửi kèm truy vấn của lớp (header X-Hasura-Role). Token của người xem không có vai trò này thì lớp không được truy vấn và không hiện. Khai vai trò không cấp quyền gì: Hasura vẫn kiểm vai trò với token. Bỏ trống là vai trò mặc định.",
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$"
+          "description": "Vai trò Hasura gửi kèm truy vấn của lớp (header X-Hasura-Role). Một tên, hoặc danh sách theo thứ tự ưu tiên: lớp dùng vai trò đầu tiên trong danh sách mà token có. Token của người xem không có vai trò nào trong đó thì lớp không được truy vấn và không hiện. Khai vai trò không cấp quyền gì: Hasura vẫn kiểm vai trò với token. Bỏ trống là vai trò mặc định.",
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+            }
+          ]
         },
         "latitude": { "description": "Cột vĩ độ (WGS 84, độ thập phân)", "$ref": "#/$defs/path" },
         "longitude": { "description": "Cột kinh độ (WGS 84, độ thập phân)", "$ref": "#/$defs/path" },

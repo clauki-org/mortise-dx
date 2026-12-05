@@ -70,16 +70,6 @@ const SHOTS: Shot[] = [
   { name: "chi-tiet-co-so", user: "user.a", path: (request) => facilityPath(request, "TS-A1") },
   { name: "tim-kiem", user: "user.a", path: "/search?q=tru%20so" },
   { name: "bang-dieu-hanh", user: "user.a", path: "/apps/facilities-commune/dashboard" },
-  {
-    name: "nguon-du-lieu",
-    user: "user.a",
-    path: "/apps/facilities-commune/dashboard",
-    prepare: async (page) => {
-      const area = page.getByRole("region", { name: "Diện tích nhà làm việc của xã" });
-      await area.locator("summary", { hasText: "Nguồn dữ liệu" }).click();
-      await expect(area.getByRole("list", { name: /^Nguồn dữ liệu của / })).toBeVisible();
-    },
-  },
   { name: "kho-du-lieu", user: "admin.a", path: "/lake" },
   { name: "theo-doi-ho-so", user: "user.a", path: "/apps/facilities-commune/reviews" },
   { name: "cai-dat-thong-bao", user: "user.a", path: "/notification-settings" },

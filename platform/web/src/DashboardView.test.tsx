@@ -3,11 +3,10 @@
 //
 // Kiểm cách bảng điều hành vẽ dòng đã đọc (DashboardView.tsx): thẻ số có nhãn, số viết kiểu Việt Nam và đơn vị, cách
 // tính không nằm trên thẻ; nguồn trả nhiều dòng cho thẻ số thì báo cấu hình sai; biểu đồ ẩn phần thanh khỏi trình đọc
-// màn hình, ghi số trên từng thanh kể cả số 0, có thang, và luôn kèm bảng số liệu có chú thích; mục "Xem cách tính"
-// ghi cách tính của khối và thẻ, nguyên văn câu truy vấn và biến, hay đường dẫn REST đã gửi; thẻ có mức độ mang màu
-// và chữ của mức; vòng đo có tên đọc được gồm phần trăm và hai số gốc; biểu đồ có trần; khối xếp đúng thứ tự khai
-// trên lưới bốn cột; khối việc đang chờ người xem nói rõ là của người xem; khối của vai trò khác không hiện; khối
-// graphql có mục "Nguồn dữ liệu" đóng sẵn (ADR 0081). Dựng ra HTML bằng
+// màn hình, ghi số trên từng thanh kể cả số 0, có thang, và luôn kèm bảng số liệu có chú thích; thẻ có mức độ mang
+// màu và chữ của mức; vòng đo có tên đọc được gồm phần trăm và hai số gốc; biểu đồ có trần; khối xếp đúng thứ tự khai
+// trên lưới bốn cột; khối việc đang chờ người xem nói rõ là của người xem; khối của vai trò khác không hiện; khối không
+// hiện cách tính, tên bảng, cột, câu truy vấn, đường dẫn đã gửi hay nguồn dữ liệu. Dựng ra HTML bằng
 // react-dom/server, không cần trình duyệt hay máy chủ.
 
 import { MantineProvider } from "@mantine/core";
@@ -19,8 +18,8 @@ import { MemoryRouter } from "react-router";
 import { Client, Provider } from "urql";
 import { describe, expect, it } from "vitest";
 import { DashboardPanel } from "./DashboardPanel";
-import { CardsView, ChartView, MethodDetails } from "./DashboardView";
-import { type Card, type Chart, type DashboardConfig, type Panel, panelQuery } from "./dashboardConfig";
+import { CardsView, ChartView } from "./DashboardView";
+import type { Card, Chart, DashboardConfig, Panel } from "./dashboardConfig";
 import { SessionContext } from "./session";
 
 // Client không có exchange nào gửi yêu cầu: bài chỉ xem cách vẽ, không gọi mạng.
@@ -217,48 +216,7 @@ describe("ChartView", () => {
   });
 });
 
-describe("MethodDetails", () => {
-  it("một mục thu gọn ghi cách tính, loại nguồn, bảng, cột, vai trò, nguyên văn câu truy vấn và biến đã gửi", () => {
-    const request = panelQuery(panel);
-    const out = html(<MethodDetails panel={panel} request={request} />);
-    expect(out.match(/<details/g)).toHaveLength(1);
-    expect(out).toContain("Xem cách tính");
-    expect(out).toContain("View tổng hợp, mỗi đơn vị một dòng.");
-    expect(out).toContain("app_example_rollup");
-    expect(out).toContain("Cột: name, value, basis, rate");
-    expect(out).toContain("Vai trò: rollup_reader");
-    // Câu như urql gửi: in lại nhiều dòng, có thêm __typename của cacheExchange.
-    expect(out).toContain("rows: app_example_rollup(where: $where, order_by: $order_by, limit: $limit) {");
-    expect(out).toContain("__typename");
-    expect(out).toContain("&quot;limit&quot;:51");
-  });
-});
-
-describe("MethodDetails của nguồn REST", () => {
-  it("ghi loại nguồn, đường dẫn và các dòng giải thích, không ghi câu GraphQL", () => {
-    const counts: Panel = {
-      id: "c",
-      title: "Hồ sơ",
-      description: "Số hồ sơ.",
-      role: "manager",
-      workflow: { process: "review", counts: "tenant" },
-      cards: [{ column: "open", label: "Còn mở", description: "Hồ sơ còn mở." }],
-    };
-    const out = html(
-      <MethodDetails
-        panel={counts}
-        rest={{ path: "/v1/workflow/processes/review/counts", notes: ["Đếm lúc 9:00."] }}
-      />,
-    );
-    expect(out).toContain("workflow-api");
-    expect(out).toContain("GET /v1/workflow/processes/review/counts");
-    expect(out).toContain("Đếm lúc 9:00.");
-    expect(out).toContain("Khối chỉ hiện với vai trò: manager");
-    expect(out).not.toContain("Câu truy vấn");
-    // Cách tính của từng thẻ nằm trong mục này, kèm nhãn của thẻ.
-    expect(out).toContain("Còn mở:</span> Hồ sơ còn mở.");
-  });
-
+describe("CardsView và ChartView không có dòng", () => {
   it("thẻ và biểu đồ không có dòng thì ghi lời của nguồn", () => {
     expect(html(<CardsView cards={cards} rows={[]} empty="Chưa có số đo" />)).toContain("Chưa có số đo.");
     expect(html(<ChartView chart={chart} rows={[]} title="T" empty="Không có việc nào" />)).toContain(
@@ -294,28 +252,38 @@ describe("DashboardPanel", () => {
     ],
   };
 
-  it("khối REST ghi đường dẫn đã gửi, khối việc của người xem nói rõ; khối của vai trò khác không hiện", () => {
+  it("khối việc của người xem nói rõ; khối của vai trò khác không hiện", () => {
     const out = html(<DashboardPanel config={config} app="example" />);
     expect(out).toContain("Số việc đang chờ bạn");
-    expect(out).toContain("GET /v1/workflow/tasks");
-    expect(out).toContain("GET /v1/context/entities?type=Device&amp;attrs=level&amp;limit=51");
-    expect(out).toContain("Khối chỉ hiện với vai trò: user");
-    expect(out).toContain("Giá trị: id, value");
     expect(out).toContain("Của tôi");
     expect(out).not.toContain("rollup_reader");
   });
 
-  it("khối graphql có mục Nguồn dữ liệu thu gọn cạnh Xem cách tính, chưa đọc gì khi chưa mở", () => {
+  it("khối không hiện cách tính, tên bảng, cột, câu truy vấn, đường dẫn đã gửi hay nguồn dữ liệu", () => {
     const graphqlPanel: Panel = {
       id: "g",
       title: "Tổng",
       description: "Số.",
+      method: "View tổng hợp của gói.",
       graphql: { field: "app_example_totals" },
       cards,
     };
-    const out = html(<DashboardPanel config={{ ...config, panels: [graphqlPanel] }} app="example" />);
-    expect(out).toMatch(/Xem cách tính.*<summary[^>]*><span[^>]*>Nguồn dữ liệu<\/span>/s);
-    expect(out).not.toContain("Đang tải nguồn dữ liệu");
+    const out = html(<DashboardPanel config={{ ...config, panels: [...config.panels, graphqlPanel] }} app="example" />);
+    for (const hidden of [
+      "Xem cách tính",
+      "Nguồn dữ liệu",
+      "View tổng hợp của gói.",
+      "Tổng cột area.",
+      "app_example_totals",
+      "GET /v1/",
+      "Câu truy vấn",
+    ]) {
+      expect(out).not.toContain(hidden);
+    }
+    // Bảng số liệu của biểu đồ là số liệu, không phải cấu trúc: vẫn có.
+    expect(html(<ChartView chart={chart} rows={[{ name: "A", value: 1 }]} title="Khối" />)).toContain(
+      "Xem bảng số liệu",
+    );
   });
 
   it("khối xếp đúng thứ tự khai; bề rộng tính trên khối người xem thấy, khối bị ẩn không để ô trống", () => {

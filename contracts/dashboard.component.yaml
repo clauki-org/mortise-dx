@@ -7,11 +7,11 @@
 # ở scripts/check-drilldown.py. Đổi hành vi của thành phần thì sửa tệp này trong cùng pull request.
 
 component: dashboard
-summary: Các khối thẻ số và biểu đồ cột ngang theo cấu hình của gói, đọc qua GraphQL, API quy trình hay API dữ liệu thiết bị bằng token người xem, xếp trên lưới bốn cột theo thứ tự khai; khối chính hiện số lớn ở đầu trang, có thể kèm vòng đo; thẻ số có màu và chữ mức độ theo hằng số của gói; mỗi khối có mục "Xem cách tính" thu gọn ghi cách tính và nguồn để người xem đối chiếu.
+summary: Các khối thẻ số và biểu đồ cột ngang theo cấu hình của gói, đọc qua GraphQL, API quy trình hay API dữ liệu thiết bị bằng token người xem, xếp trên lưới bốn cột theo thứ tự khai; khối chính hiện số lớn ở đầu trang, có thể kèm vòng đo; thẻ số có màu và chữ mức độ theo hằng số của gói; khối chỉ hiện số liệu, không hiện cách tính, tên bảng, cột hay câu truy vấn.
 config_schema: dashboard.schema.json
 example: examples/dashboard.example.yaml
 capabilities:
-  - Kiểu trình bày chọn bằng variant (ADR 0061), full (mặc định) có đoạn giới thiệu và lời mô tả của khối; compact chỉ có tên khối, con số và mục "Xem cách tính".
+  - Kiểu trình bày chọn bằng variant (ADR 0061), full (mặc định) có đoạn giới thiệu và lời mô tả của khối; compact chỉ có tên khối và con số.
   - Mỗi khối đọc một bảng hay view qua Hasura (graphql.field) bằng token của người xem, lọc được theo một cột bằng một giá trị (graphql.where).
   - Nguồn workflow với counts tenant hiện số hồ sơ của một quy trình trong đơn vị của người xem do workflow-api đếm (GET /v1/workflow/processes/{process}/counts) - còn mở, đã kết thúc, bước quá hạn, và theo từng bước - không có biến, mã hồ sơ hay tên người; chỉ người có vai trò của một bước của quy trình nhận được số, nên khối thường khai role (ADR 0035).
   - Nguồn workflow với counts mine hiện số việc đang chờ chính người xem của một quy trình, đếm trên trình duyệt từ GET /v1/workflow/tasks, tổng hay theo bước, quá hạn là việc có hạn trước lúc tải; khối tự ghi "Số việc đang chờ bạn" để người xem không nhầm với số của cả đơn vị.
@@ -24,20 +24,19 @@ capabilities:
   - Thẻ số (cards) hiện từng cột của đúng một dòng mà nguồn trả, kèm nhãn và đơn vị; nguồn không trả dòng nào thì báo "Chưa có số liệu", trả nhiều hơn một dòng thì báo cấu hình sai thay vì chọn đại một dòng.
   - Biểu đồ cột ngang (chart, type bar) vẽ mỗi dòng một nhóm, tối đa bốn cột số chung một thang, màu theo bảng màu của theme; mỗi thanh ghi số của nó, giá trị 0 vẫn có vạch ngắn và số 0 (mọi giá trị đều 0 thì thay biểu đồ bằng câu "Chưa có số liệu.", bảng số liệu vẫn còn), dưới các thanh có thang từ 0 tới chart.max của gói hay, nếu không khai, tới số lớn nhất; giá trị trên chart.max thành thanh đầy, số vẫn ghi đúng. Luôn kèm bảng số liệu có chú thích trong mục "Xem bảng số liệu" mở ra được, đủ cho người dùng trình đọc màn hình và để đối chiếu, gồm cả các cột chỉ để đọc (chart.details); bảng rộng thì cuộn ngang trong khung nhận focus. Với nguồn context, thanh ghi nhãn trong chart.x.choices hay nhãn trục kèm số thứ tự thay cho mã entity; mã gốc nằm trong bảng.
   - Số, dù đến dạng số hay chuỗi thập phân, viết theo kiểu Việt Nam (dấu chấm ngăn hàng nghìn, dấu phẩy thập phân); format integer làm tròn tới hàng đơn vị.
-  - Mỗi khối có một mục "Xem cách tính" mở ra được, gồm method của khối, cách tính của từng thẻ (description của thẻ) và phần "Nguồn" gồm loại nguồn, bảng, các cột, vai trò đã dùng và nguyên văn câu truy vấn cùng biến đã gửi; khối nguồn REST ghi đường dẫn đã gửi và cách đếm (thời điểm đếm, phần đếm trên trình duyệt).
+  - method của khối và description của thẻ là ghi chú cho người viết gói, không hiện cho người xem. Khối không hiện cách tính, bảng, cột, vai trò, câu truy vấn hay đường dẫn đã gửi, vì đó là cấu trúc bên trong; lời giải thích kèm nguồn nằm ở câu trả lời của trợ lý.
   - Khối khai role chỉ được truy vấn và chỉ hiện khi token của người xem có vai trò đó; role là danh sách thì khối dùng vai trò đầu tiên trong danh sách mà token có. Truy vấn luôn gửi kèm header X-Hasura-Role (bỏ trống là user) và luôn đọc lại từ máy chủ.
   - Hasura từ chối câu truy vấn vì cấu hình (validation-failed, data-exception) thì khối báo bằng tiếng Việt, nêu vai trò đã dùng, cột của where và dẫn tới người quản trị sửa cấu hình của gói.
   - link dẫn tới một mục menu khác của cùng gói; mục dành cho vai trò khác thì đường dẫn không hiện.
   - Biểu đồ của nguồn graphql khai chart.record thì tên nhóm ở mỗi dòng của bảng số liệu là liên kết tới chi tiết dòng
     của mục danh mục record.item, khóa ở cột record.column (ADR 0068).
   - Đặt trong chi tiết một dòng của danh mục với attach (ADR 0068) thì khối graphql đọc bảng attach.source chỉ đọc dòng có
-    attach.column bằng khóa của dòng đang xem; điều kiện nằm trong biến gửi đi nên "Xem cách tính" hiện đúng nó. Khối
+    attach.column bằng khóa của dòng đang xem; điều kiện nằm trong biến gửi đi, không ghép vào câu truy vấn. Khối
     đọc nguồn khác chạy như đứng riêng. Hai dòng về chi tiết dòng này chưa chạy trên trình duyệt.
   - Thẻ số của nguồn graphql khai source (ADR 0072) thì con số là liên kết tới danh sách của mục danh mục source.item
     với điều kiện source.preset, tên liên kết gồm nhãn và số; chữ của thẻ không đổi. Liên kết không hiện khi mục đó
     không trên menu của người xem, khi số chưa có, hay khi khối nằm trong chi tiết một dòng với attach. make check-fast
     kiểm vai trò của điều kiện bằng vai trò của khối và vai trò đó thấy mọi dòng của đơn vị ở cả view và danh mục.
-  - 'Khối của nguồn graphql có mục "Nguồn dữ liệu" thu gọn ngay dưới "Xem cách tính" (ADR 0081), chỉ đọc khi người xem mở: cây từ bảng hay view của graphql.field xuống tới bảng gốc, mỗi mục ghi nhãn (tiêu đề hay nhãn loại con của danh mục cùng gói đọc bảng đó, không có thì tên kỹ thuật), loại, tên kỹ thuật và các cột; đọc platform_relation_lineage bằng vai trò user, do catalog của PostgreSQL sinh, không cấu hình được. Quan hệ mà hai nhánh cùng đọc chỉ mở nhánh con một lần.'
 limits:
   - Chỉ đọc; không lọc, không chọn kỳ, không tải xuống.
   - Với nguồn graphql, không cộng, đếm hay tính trên trình duyệt và không dùng truy vấn _aggregate của Hasura; mọi con số phải là một cột do gói tính sẵn, thường là view trong migration của gói. Chỉ việc đang chờ chính người xem (workflow counts mine) được đếm trên trình duyệt.
@@ -47,4 +46,3 @@ limits:
   - Biểu đồ hiện tối đa graphql.limit dòng (mặc định 50, trần 200); nhiều hơn thì chỉ hiện các dòng đầu và báo ra.
   - where.equals luôn gửi dạng chữ và make check-fast không kiểm nó với kiểu của cột (tệp quyền Hasura không ghi kiểu, cột của view không khai kiểu trong migration); giá trị không hợp kiểu chỉ lộ ra khi mở trang, thành lời báo nêu cột và dẫn tới người quản trị. Nên chỉ lọc theo cột kiểu chữ.
   - Cấu hình không cấp và không giới hạn quyền; người xem thấy số nào do quyền Hasura của bảng và vai trò quyết định.
-  - Nguồn dữ liệu chỉ lần theo bảng, view của gói và của core, platform; phụ thuộc qua hàm SQL, sang gói khác và cột cụ thể mà view dùng không hiện. Khối nguồn workflow, context không có mục này.
