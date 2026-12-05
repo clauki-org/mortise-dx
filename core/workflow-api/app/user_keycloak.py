@@ -154,9 +154,8 @@ def demo_subs() -> set[str]:
 
 def shares_demo_otp(username: str) -> bool:
     """`username` là tài khoản demo đang bật và còn khóa OTP chung mà `make seed` gắn (nhãn DEMO_OTP_LABEL).
-    API quản trị không trả khóa, nên nhãn là dấu duy nhất đọc được: tài khoản demo đã cài lại OTP bằng ứng
-    dụng của mình mang nhãn người đó đặt. Tìm theo `exact`, vì không kèm exact thì Keycloak tìm theo một phần
-    tên."""
+    Không đọc khóa, chỉ so nhãn: tài khoản demo đã cài lại OTP bằng ứng dụng của mình mang nhãn người đó đặt.
+    Tìm theo `exact`, vì không kèm exact thì Keycloak tìm theo một phần tên."""
     users = _call(
         "GET", f"{_BASE}/users", params={"username": username, "exact": "true", "briefRepresentation": "true"}
     )

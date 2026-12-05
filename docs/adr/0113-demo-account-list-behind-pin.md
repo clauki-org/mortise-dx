@@ -92,8 +92,8 @@ không đúng. Từ nay đường OTP chỉ trả mã cho tài khoản demo còn
   gọi, ô để trống.
 - Máy chủ quyết định, không tin trang: sau khi qua mã PIN như cũ, workflow-api tìm tài khoản trên Keycloak theo tên
   đúng (`exact`), đòi tài khoản đang bật, email `@demo.invalid` (chỉ `make seed` đặt được) và có khóa OTP nhãn `demo`.
-  API quản trị của Keycloak không trả khóa, nên nhãn mà `scripts/seed.sh` đặt khi gắn khóa chung là dấu duy nhất đọc
-  được. Tài khoản demo đã cài lại OTP bằng ứng dụng riêng mang nhãn người đó đặt và không nhận mã.
+  workflow-api không đọc khóa, chỉ so nhãn mà `scripts/seed.sh` đặt khi gắn khóa chung. Tài khoản demo đã cài lại OTP
+  bằng ứng dụng riêng mang nhãn người đó đặt và không nhận mã.
 - Tên được kiểm sau mã PIN, nên người không có mã không dò được tên nào là tài khoản demo. Tài khoản không đạt nhận 404
   chứ không 403, vì trang OTP bỏ mã PIN đã giữ khi gặp 403. Mã PIN đúng xóa đếm như cũ, nên tên không đạt không tốn
   lượt sai.
