@@ -17,6 +17,8 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ### Fixed
 
+- `make smoke` không còn báo trượt câu hỏi dữ liệu gõ tự do khi bật chế độ hiểu ý câu hỏi
+  (`ASSISTANT_DATA_MODE=intents`): mục mẫu của lõi không có lớp ngữ nghĩa nên được kiểm là 404, không ghi nhật ký.
 - Gói sinh từ `model.yaml` hiện "Thêm ...", nút "Sửa" và khối số của bảng điều hành cho quản trị đơn vị; biểu mẫu và
   khối nhận `role` là danh sách vai trò ([ADR 0030](docs/adr/0030-form-component.md)).
 - Trang nhập OTP của bản demo chạy trên máy này lại điền sẵn mã OTP demo; bản 1.2.1 bỏ sót vì ô OTP tự có con
