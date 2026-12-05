@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Mortise DX contributors
 // SPDX-License-Identifier: Apache-2.0
 //
-// Phần mở đầu trong luồng tin của khung chat soạn bản nháp ứng dụng (ADR 0071, ADR 0115) khi chưa có tin nào: câu hỏi và ba
+// Phần mở đầu trong luồng tin của khung chat soạn bản nháp ứng dụng (ADR 0071, ADR 0115) khi chưa có tin nào: câu hỏi và bốn
 // thẻ gợi ý, kèm dòng ba bước. PackageDraftPage.tsx ghép; có tin đầu tiên thì phần này mất.
 
 import { SimpleGrid, Stack, Text, ThemeIcon, Title, UnstyledButton } from "@mantine/core";
-import { IconArrowRight, IconChartBar, IconChecklist, IconListDetails } from "@tabler/icons-react";
+import { IconArrowRight, IconCar, IconChartBar, IconChecklist, IconListDetails } from "@tabler/icons-react";
 import { useBranding } from "./branding";
 import classes from "./PackageDraft.module.css";
 
@@ -14,6 +14,8 @@ import classes from "./PackageDraft.module.css";
 // lại cả khi đã điền lẫn khi để nguyên "...". Ngày 2026-11-29 cả ba câu đã điền đều ra bản nháp qua bước kiểm, khi bản
 // nháp còn là app.yaml và cấu hình thành phần (ADR 0071); với bản nháp model.yaml (ADR 0115) chưa thử lại. Phần duyệt
 // của câu đầu nằm ngoài model.yaml: bản nháp có trường trạng thái, quy trình duyệt vào danh sách phần còn thiếu.
+// Thẻ cuối là một ví dụ đã điền đủ, gửi được ngay để xem một bản nháp trọn vẹn; ngày 2026-12-05 câu này ra bản nháp
+// model.yaml qua bước kiểm, phần duyệt phiếu nhiều bước vào danh sách phần còn thiếu.
 const STARTERS = [
   {
     icon: IconListDetails,
@@ -35,6 +37,15 @@ const STARTERS = [
       "Tôi cần một danh sách ... có trạng thái, và một bảng điều hành đếm số ... theo từng trạng thái; bấm vào một số " +
       "thì mở đúng các dòng đó",
   },
+  {
+    icon: IconCar,
+    title: "Quản lý xe công",
+    hint: "Ví dụ đầy đủ, gửi được ngay",
+    text:
+      "Quản lý xe công của đơn vị: danh sách xe có biển số, loại xe, số chỗ, trạng thái (sẵn sàng, đang dùng, đang " +
+      "sửa). Cán bộ lập phiếu đề nghị sử dụng xe ghi xe, ngày đi, ngày về, nơi đến, mục đích; người duyệt duyệt hay " +
+      "từ chối phiếu. Bảng điều hành đếm số xe theo trạng thái và số phiếu theo tháng.",
+  },
 ];
 
 type WelcomeProps = { current: string; onPick: (text: string) => void };
@@ -52,7 +63,7 @@ export function Welcome({ current, onPick }: WelcomeProps) {
         </Text>
         <Steps />
       </Stack>
-      <SimpleGrid cols={{ base: 1, md: 3 }} spacing="sm">
+      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="sm">
         {STARTERS.map((starter) => (
           <UnstyledButton
             key={starter.title}
