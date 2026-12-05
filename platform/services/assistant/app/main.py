@@ -121,7 +121,7 @@ def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
     kèm câu truy vấn và số dòng, không kèm dòng; không ghi được thì trả 503 thay cho bảng.
     """
     started = time.monotonic()
-    question_text(request.question)
+    typed = question_text(request.question)
     try:
         answer = data_run.answer(caller, request, data_run.data_config(caller, request.app, request.item))
     except Denied as error:
@@ -133,6 +133,9 @@ def data_queries(request: DataQuery, caller: CallerDep) -> DataAnswer:
         journal.record_data(caller, request, elapsed_ms(started), None, UNEXPECTED)
         raise Denied(500, UNEXPECTED) from error
     journal.record_data(caller, request, elapsed_ms(started), answer)
+    # Câu mẫu đã chạy là một câu đã hỏi của cuộc hội thoại (ADR 0101): "xe đó sẵn sàng chưa" sau câu mẫu "Có
+    # những xe nào?" cần câu mẫu đó làm ngữ cảnh. Câu bị từ chối cũng nhớ, như câu gõ tự do.
+    conversations.remember(caller, request, typed, None)
     return answer
 
 

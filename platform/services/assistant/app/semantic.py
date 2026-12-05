@@ -100,13 +100,19 @@ def combine(
 
 
 def ranked(
-    caller: Caller, app: str, documents: list[str], question: str
+    caller: Caller, shelves: dict[str, list[str]], question: str
 ) -> list[tuple[float, Passage]] | None:
-    """Đoạn xếp theo điểm trộn, hay None khi phải quay về tìm theo từ khóa (đã ghi log lý do)."""
+    """Đoạn xếp theo điểm trộn, hay None khi phải quay về tìm theo từ khóa (đã ghi log lý do). `shelves`: mã
+    văn bản theo gói; hàm tìm của CSDL nhận một gói mỗi lần, nên kho chung tìm từng gói rồi trộn chung một
+    thang (cùng mô hình, cùng độ tương đồng cosine)."""
     try:
         model = embedding.embedder()
         vector = model.embed([question], "query")[0]
-        matches = search(caller, app, documents, vector, model.info)
+        matches = [
+            match
+            for app, documents in shelves.items()
+            for match in search(caller, app, documents, vector, model.info)
+        ]
     except (EmbeddingUnavailable, SearchFailed) as problem:
         log.warning("Tìm theo nghĩa không dùng được, tìm theo từ khóa: %s", problem)
         return None

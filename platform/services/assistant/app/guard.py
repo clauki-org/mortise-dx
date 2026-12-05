@@ -70,6 +70,9 @@ class Cell:
     key: str
     label: str
     path: tuple[str, ...]
+    # Nguồn chứa cột, kể cả khi cột nằm sau một quan hệ: data_run.py tra nhãn giá trị theo nguồn này. Ô
+    # tổng hợp (đếm, cộng) để trống.
+    source: str = ""
 
 
 @dataclass(frozen=True)
@@ -358,7 +361,7 @@ def _cells(
             raise Refused(f"Trường {name} không nhận tham số.")
         if name in source.columns and field.selection_set is None:
             text = f"{label}: {source.columns[name]}" if label else source.columns[name]
-            cells.append(Cell(".".join((*path, name)), text, (*path, name)))
+            cells.append(Cell(".".join((*path, name)), text, (*path, name), source.field))
         elif name in source.relations:
             relation = source.relations[name]
             inner = _selection(field, f"quan hệ {name}")

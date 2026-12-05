@@ -4,7 +4,7 @@
 # Đường ống cố định của ADR 0021: kiểm đầu vào, tìm, phân loại bằng điểm tìm, sinh, kiểm, trả. Thứ tự không
 # đổi theo câu hỏi và mô hình không gọi công cụ nào, để mọi câu trả lời đi qua cùng các bước kiểm.
 
-from . import file_texts, retrieval, semantic
+from . import file_texts, library, retrieval, semantic
 from .config import settings
 from .errors import Denied
 from .model import Model, one_turn
@@ -24,17 +24,23 @@ def _evidence(caller: Caller, question: Question, text: str) -> list[retrieval.S
     # Chữ nhận dạng của tệp tải lên (ADR 0092) không có véc-tơ, nên luôn tìm theo từ khóa; rẽ trước nhánh tìm
     # kết hợp, nếu không hàm tìm theo nghĩa chỉ tìm trong văn bản của gói và trả rỗng.
     if question.app == file_texts.FILES:
+        if library.is_unit(question.documents):
+            raise Denied(400, "Với app files, documents là danh sách mã tệp, không phải unit.")
         return retrieval.evidence(text, file_texts.fetch(caller, question.documents, question.source))
     if question.source is not None:
         raise Denied(400, "source chỉ dùng cho câu hỏi về tệp tải lên (app là files).")
+    # Kho tài liệu chung (`documents: unit`) gồm văn bản của nhiều gói: tìm từng gói rồi xếp chung, nên trần
+    # số đoạn (top_passages) áp trên cả kho, không trên từng gói.
+    shelves = library.groups(caller, question.app, question.documents)
     # Tìm kết hợp chỉ khi bật (ADR 0080); không dùng được thì semantic.ranked trả None và câu hỏi đi đúng
     # đường từ khóa của ADR 0021, nên mặc định và lúc thiếu mô hình cho cùng kết quả như trước.
     if settings.retrieval == "hybrid":
-        scored = semantic.ranked(caller, question.app, question.documents, text)
+        scored = semantic.ranked(caller, shelves, text)
         if scored is not None:
             passing = [passage for score, passage in scored if score >= settings.hybrid_min_score]
             return retrieval.sentences(passing[: settings.top_passages])
-    return retrieval.evidence(text, retrieval.fetch(caller, question.app, question.documents))
+    passages = [p for app, documents in shelves.items() for p in retrieval.fetch(caller, app, documents)]
+    return retrieval.evidence(text, passages)
 
 
 def ask(caller: Caller, question: Question, model: Model, timeout: float | None = None) -> Answer:

@@ -11,7 +11,7 @@ import itertools
 import pytest
 
 from app.intent_fit import fold
-from app.intent_rules import Pin, asks_whole_unit, broadening, decide, differs
+from app.intent_rules import Pin, asks_whole_unit, broadening, decide, differs, preferred
 from app.semantic_view import ROWSETS, UNKNOWN_ROWSET
 from tests.intent_cases import EXAMPLE, FACILITIES, NO_TIME, PROVINCE, ROLES, UNITS, intent
 
@@ -203,8 +203,73 @@ def test_t1_disagreement_is_k1_only_when_on():
 def test_a1_runs_with_role_serving_rowset():
     plan = run(MANAGER, intent(entity="facilities", form="list", rowset="whole_unit")).plan
     assert (plan.role, plan.rowset) == ("manager", "whole_unit")
-    plan = run(MANAGER, intent(entity="facilities", form="list", rowset="assigned_to_me")).plan
+    mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
+    plan = run(MANAGER, mine, "Liệt kê cơ sở tôi phụ trách").plan
     assert (plan.role, plan.rowset) == ("user", "assigned_to_me")
+    # Nhiều vai trò cùng nhận cả xã: chạy bằng manager, rồi tenant_admin, rồi user, không theo thứ tự chữ cái.
+    assert preferred(("user", "tenant_admin", "rollup_reader", "manager")) == [
+        "manager",
+        "tenant_admin",
+        "user",
+        "rollup_reader",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("question", "rowset"),
+    [
+        # Lãnh đạo xã chưa được giao cơ sở nào (manager.b): "mình" đi sau từ gọi đơn vị là cả xã.
+        ("Xã mình có những cơ sở nào?", "assigned_to_me"),
+        ("Liệt kê các cơ sở nhà đất của xã", "assigned_to_me"),
+        ("Có những cơ sở nào?", UNKNOWN_ROWSET),
+        ("Cơ sở của toàn xã", "assigned_to_me"),
+    ],
+)
+def test_question_without_owner_is_whole_unit_with_broadest_role(question, rowset):
+    asked = intent(entity="facilities", form="list", rowset=rowset)
+    decision = run(MANAGER, asked, question)
+    assert (decision.kind, decision.plan.role, decision.plan.rowset) == ("answer", "manager", "whole_unit")
+    admin = run(("tenant_admin", "user"), asked, question).plan
+    assert (admin.role, admin.rowset) == ("tenant_admin", "whole_unit")
+    # Cán bộ không có cả xã ở thực thể này: giữ phần được giao, W1 vẫn hỏi lại câu nói cả xã.
+    kept = run(USER, asked, question)
+    assert kept.plan is None or kept.plan.rowset == "assigned_to_me"
+    assert kept.codes == (("W1",) if question == "Cơ sở của toàn xã" else ("A1",))
+
+
+@pytest.mark.parametrize(
+    "question", ["Mình phụ trách những cơ sở nào?", "Cơ sở giao cho tôi", "Liệt kê cơ sở của tôi"]
+)
+def test_question_narrowed_to_asker_stays_assigned_for_manager(question):
+    for rowset in (UNKNOWN_ROWSET, "assigned_to_me"):
+        plan = run(MANAGER, intent(entity="facilities", form="list", rowset=rowset), question).plan
+        assert (plan.role, plan.rowset) == ("user", "assigned_to_me"), rowset
+    # Tập dòng cả đơn vị mô hình đã chọn thì giữ: chữ chỉ điền chỗ trống hay mở rộng, không thu hẹp.
+    kept = run(MANAGER, intent(entity="facilities", form="list", rowset="whole_unit"), question).plan
+    assert (kept.role, kept.rowset) == ("manager", "whole_unit")
+
+
+@pytest.mark.parametrize(
+    "question", ["Xã mình quản lý những cơ sở nào?", "Đơn vị của tôi có những cơ sở nào?"]
+)
+def test_unit_word_before_me_is_the_whole_unit(question):
+    for rowset in ("whole_unit", "assigned_to_me", UNKNOWN_ROWSET):
+        plan = run(MANAGER, intent(entity="facilities", form="list", rowset=rowset), question).plan
+        assert (plan.role, plan.rowset) == ("manager", "whole_unit"), rowset
+
+
+def test_wording_never_skips_r2_when_child_units_are_offered():
+    # Lãnh đạo tỉnh: "area" và ứng viên A2 "child-units-area" cùng số đo, hai tập dòng; vẫn hỏi lại (R2).
+    asked = intent(entity="area", form="value", measure="allowed")
+    decision = run(LEADER, asked, "Diện tích được phép là bao nhiêu?", units=PROVINCE)
+    assert (decision.kind, decision.codes) == ("K1", ("R2",))
+
+
+def test_wording_never_overrides_pinned_rowset():
+    # Nút "Chỉ các cơ sở giao cho bạn" của lời hỏi lại phải trả đúng phần được giao, cả với lãnh đạo.
+    asked = intent(entity="facilities", form="list", rowset="whole_unit")
+    pinned = run(MANAGER, asked, "Xã mình có những cơ sở nào?", pin=Pin(rowset="assigned_to_me"))
+    assert (pinned.codes, pinned.plan.role, pinned.plan.rowset) == (("A1", "A3"), "user", "assigned_to_me")
 
 
 def test_a2_switches_to_entity_with_same_measure_and_filters():
@@ -252,7 +317,10 @@ def test_answered_scope_always_matches_role_in_token(roles):
             plan = decision.plan
             assert plan.role in roles
             assert plan.fitted.entity.rowsets[plan.role] == plan.rowset
-            assert rowset in (UNKNOWN_ROWSET, plan.rowset)
+            # Tập dòng của mô hình chỉ đổi khi nó để trống, hay khi câu không nói phần của ai và chính thực
+            # thể đó cho vai trò trong token cả đơn vị (by_wording).
+            widened = rowset == "assigned_to_me" and plan.rowset == "whole_unit"
+            assert rowset in (UNKNOWN_ROWSET, plan.rowset) or (widened and plan.fitted.entity is entity)
             if plan.fitted.entity is not entity:
                 assert plan.fitted.measure.id == measure and decision.codes == ("A2",)
 

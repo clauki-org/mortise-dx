@@ -32,6 +32,21 @@ export const GENERAL_RULE = "Đây là quy định chung, không phải số li�
 
 export const NO_BASIS = "Trợ lý không tìm thấy căn cứ để trả lời câu này.";
 
+/**
+ * Dòng nói đường nào đã trả lời khi dịch vụ hỏi thêm đường kia vì đường mô hình chọn không có căn cứ (ADR 0099, bổ sung
+ * 2026-12-05). Phần hỏi thêm có thể là lời hỏi lại hay lời từ chối theo quyền, không phải câu trả lời.
+ */
+export function fallbackLine(answer: RoutedAnswer): string | null {
+  const from = answer.fallback_from;
+  if (!from || answer.route === from) return null;
+  const [missing, asked] = from === "documents" ? ["văn bản", "số liệu"] : ["số liệu", "văn bản"];
+  const part = from === "documents" ? answer.data : answer.documents;
+  const answered = part !== null && part.outcome !== "refused";
+  return answered
+    ? `Không có trong ${missing}; trả lời từ ${asked}.`
+    : `Không có trong ${missing}; đã hỏi trong ${asked}.`;
+}
+
 export type Arrangement = {
   /** Phần hiện trong bong bóng, theo thứ tự dữ liệu rồi văn bản. */
   shown: Part[];
@@ -68,11 +83,17 @@ export function RoutedResult({ answer, question, offered, onAsk, busy }: Props) 
   const pin = (chosen: IntentPin) => onAsk(reask(answer, question, { pin: chosen }));
   const { shown, folded, noBasis } = arrange(answer);
   const switches = offered.filter((route) => route !== answer.route);
+  const fellBack = fallbackLine(answer);
   return (
     <Stack gap="sm">
       {answer.understood_as && (
         <Text size="sm" c="dimmed">
           Hiểu là: {answer.understood_as}
+        </Text>
+      )}
+      {fellBack && (
+        <Text size="sm" c="dimmed">
+          {fellBack}
         </Text>
       )}
       {noBasis && <Text>{NO_BASIS}</Text>}
@@ -83,7 +104,7 @@ export function RoutedResult({ answer, question, offered, onAsk, busy }: Props) 
       )}
       {answer.documents && shown.includes("documents") && (
         <Section title="Văn bản">
-          {answer.data && (
+          {shown.includes("data") && (
             <Text size="sm" fw={600}>
               {GENERAL_RULE}
             </Text>

@@ -101,7 +101,9 @@ của tenant trong token. Mỗi lúc chỉ trả lời một câu (đang bận t
 cầu mỗi phút cho mỗi token, tính chung mọi API dưới `/v1/assistant`, thì cổng trả 429. `model` ghi
 mô hình đã được hỏi (`name`, `provider`, `location` là `local` hay `api`, `host` là tên máy của API), null khi từ chối
 mà không gọi mô hình. Trợ lý cấu hình gọi API mà thiếu biến hay khóa bị từ chối thì 503 chỉ biến cần sửa; API giới
-hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút.
+hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút. `documents` là danh sách mã văn bản của gói `app`, hay
+`unit`: mọi văn bản đã nạp cho đơn vị của người hỏi, của các gói đang bật, trừ văn bản mẫu của lõi khi `app` không
+phải `core` (kho tài liệu chung, ADR 0021).
 
 Câu hỏi về ảnh hay PDF scan đã tải lên ([ADR 0092](adr/0092-ocr-for-scanned-uploads.md)) gửi `app` là `files` và
 `documents` là mã tệp của `/v1/files`, kèm `source` là bảng nối của gói chứa tệp (`source` của phần tài liệu đính kèm,
@@ -134,7 +136,9 @@ chạy một câu GraphQL chỉ đọc tại `POST /v1/assistant/data-queries`, 
 bằng token người hỏi, không nhận từ thân yêu cầu. Câu qua bộ kiểm câu truy vấn (guard: một thao tác `query`, chỉ bảng, cột mục khai, mỗi danh
 sách có `limit` không quá `max_rows`, không introspection, biến, bí danh, fragment hay directive) được chạy đúng chữ qua
 Hasura bằng token người hỏi với vai trò `user`. Phản hồi có `outcome` `data` kèm `tables` (tiêu đề, cột kèm nhãn của gói,
-dòng), hoặc `refused` kèm `reason`; cả hai kèm `query` là câu đã chạy hay bị từ chối. Mục menu không có trong tenant
+dòng), hoặc `refused` kèm `reason`; cả hai kèm `query` là câu đã chạy hay bị từ chối. Cột chọn từ danh sách giá trị
+của lớp ngữ nghĩa hiện nhãn ("Sẵn sàng"), không hiện mã đã lưu. Gửi kèm `conversation_id` thì câu mẫu được nhớ trong
+cuộc hội thoại như một câu đã hỏi (ADR 0101). Mục menu không có trong tenant
 của token, hay khai `roles` mà token không có vai trò nào trong đó, là 404.
 
 ```bash
@@ -173,7 +177,8 @@ câu hỏi thành ý định, bộ luật trong mã quyết định và mã dự
 đã chọn. Mặc định (`graphql`) vẫn như trên. Ở chế độ này phản hồi thêm `answer` (câu theo mẫu, dòng phạm vi đứng đầu),
 `scope`, `decision` (`kind`: `answer`, `K1` hỏi lại, `K2` ngoài phạm vi tài khoản, `K3` chưa hỗ trợ; `codes`: mã luật
 của ADR 0084; `choices`: nút hỏi lại, mỗi nút một `pin`; `askable` với K3) và `evidence` (thực thể, tập dòng, số đo,
-điều kiện lọc). Từ chối của bộ luật có `refused_by` là `rules` và `reason` là một trong ba lời cố định. Gửi lại câu hỏi
+điều kiện lọc). Từ chối của bộ luật có `refused_by` là `rules` và `reason` là một trong ba lời cố định; lời K1 kèm
+cách hỏi lại với câu ví dụ dựng từ nhãn của lớp ngữ nghĩa. Gửi lại câu hỏi
 kèm `pin` của nút đã bấm là hỏi lại với lựa chọn đó; bộ luật vẫn xét quyền. Mô hình trả sai dạng là K3, không phải 502.
 Dòng trả về lệch tenant của token, hay Hasura từ chối câu đã dựng, là 502 và không hiện dòng nào. Dòng nhật ký ghi
 thêm `intent`, `rule_codes` và `decision`, kể cả khi từ chối vì quyền.
@@ -214,8 +219,9 @@ chọn `route` (`documents`, `data`, `both`) và `pin` (nút hỏi lại K1). V�
 yêu cầu. Không gửi `route` thì dịch vụ chọn: theo `kind` của ý định khi `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ
 nghĩa, không thì văn bản trước. Phản hồi có `route` (`documents`, `data`, `both`, `unclear`), `routed_by` (`intent`,
 `fallback`, `user`, `item`), `documents` (cùng dạng phản hồi của `/questions`) và `data` (cùng dạng của
-`/data-questions`, kể cả `explanation`), null khi đường không gồm phần đó. `route` mà mục không có là 400; mục không
-có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở đường dẫn riêng. Đường dẫn này
+`/data-questions`, kể cả `explanation`), null khi đường không gồm phần đó. Đường ý định chọn không có căn cứ thì dịch
+vụ hỏi thêm đường kia một lần: phản hồi có cả hai phần, `fallback_from` là đường đã thử trước. `route` mà mục không
+có là 400; mục không có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở đường dẫn riêng. Đường dẫn này
 cũng nhận `conversation_id` như `/data-questions`: câu hỏi tiếp được viết lại thành câu đầy đủ trước khi chọn đường, cả
 hai phần hỏi bằng câu đó, phản hồi có `understood_as`; lịch sử nằm ở loại `data` của gói. Câu kèm `pin` (nút hỏi lại)
 không được viết lại hay nhớ thêm; giao diện gửi lại câu đầy đủ của lượt trước.

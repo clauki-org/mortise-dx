@@ -122,3 +122,10 @@ câu đầy đủ đúng qua được bước kiểm câu viết lại.
 - Thêm một chỗ chứa câu hỏi: bảng hội thoại vào bản sao lưu cùng CSDL; kho lạnh (ADR 0087) không xuất nó.
 - Vai trò CSDL `assistant` có thêm SELECT, DELETE trên một bảng.
 - Mục hỏi dữ liệu cũ (`AssistantData.tsx`) chưa gửi `conversation_id`; API đã nhận.
+
+## Bổ sung 2026-12-05: mục chỉ hỏi dữ liệu và câu mẫu có trí nhớ
+
+Mục chỉ hỏi dữ liệu (`AssistantData.tsx`, gồm mục "Trợ lý" của gói sinh từ `model.yaml`) nay gửi `conversation_id` như
+màn hình hỏi chung, có "Xem lịch sử", và tiêu đề là "Trợ lý" như mục menu. Câu mẫu đã bấm (`/data-queries`) cũng được
+nhớ như một câu đã hỏi, ở loại `data` của gói: "xe đó sẵn sàng chưa" sau câu mẫu "Có những xe nào?" được viết lại theo
+câu mẫu đó. Dòng hệ quả "Mục hỏi dữ liệu cũ chưa gửi `conversation_id`" ở trên không còn đúng.

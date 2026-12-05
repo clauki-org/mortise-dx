@@ -79,7 +79,8 @@ questions:
     codes: [A1]
     rowset: whole_unit
     rows: []
-  # Câu không nói phạm vi: mô hình dịch đúng là `unknown`, ra K1 (R2) như count-unclear-scope, nên không hỏi thật.
+  # Câu không nói phạm vi: mô hình dịch đúng là `unknown`; câu không nói phần của ai nên mã chọn cả xã như
+  # count-unclear-scope. Không hỏi thật.
   - id: address-by-name
     question: Địa chỉ của Trụ sở UBND xã Thanh Đông ở đâu?
     intent:
@@ -159,9 +160,10 @@ questions:
   - id: count-unclear-scope
     question: Có mấy cơ sở?
     intent: { entity: facilities, form: value, measure: facility-count }
-    decision: K1
-    codes: [R2]
-    choices: [assigned_to_me, whole_unit]
+    # Không nói phần của ai: cả xã, bằng vai trò manager (ADR 0084, bổ sung 2026-12-05).
+    decision: answer
+    codes: [A1]
+    rowset: whole_unit
   - id: child-units
     live: true
     category: child-units

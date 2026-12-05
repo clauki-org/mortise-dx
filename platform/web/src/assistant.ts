@@ -12,7 +12,8 @@ import { callApi } from "./api";
 export type AssistantConfig = {
   intro: string;
   examples?: string[];
-  documents: string[];
+  /** Mã văn bản của gói, hay `unit`: kho tài liệu chung của đơn vị (ADR 0021, bổ sung 2026-12-05). */
+  documents: string[] | "unit";
   /** Chỉ khi hỏi chữ nhận dạng của tệp (fileTexts.askFileConfig): bảng nối chứa tệp, không có trong cấu hình gói. */
   source?: string;
 };
@@ -114,7 +115,9 @@ export function configProblems(config: unknown): string[] {
       return problems;
     }
   }
-  if (!Array.isArray(value.documents) || value.documents.length === 0)
+  if (value.documents === "unit") {
+    // Kho chung: văn bản đọc lúc hỏi, theo đơn vị của người hỏi, không có gì để kiểm ở đây.
+  } else if (!Array.isArray(value.documents) || value.documents.length === 0)
     problems.push("thiếu danh sách văn bản được hỏi (documents)");
   else if (value.documents.length > MAX_DOCUMENTS)
     problems.push(`documents có tối đa ${MAX_DOCUMENTS} văn bản cho mỗi câu hỏi`);
@@ -176,6 +179,11 @@ export type RoutedAnswer = {
   data: DataAnswer | null;
   /** Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101), cho cả hai phần; null khi hỏi nguyên văn. */
   understood_as: string | null;
+  /**
+   * Đường mô hình chọn trước mà không có căn cứ; `route` khi đó là đường dịch vụ hỏi thêm (ADR 0099, bổ sung
+   * 2026-12-05). Không bắt buộc: lượt đã lưu trước bản này không có trường đó.
+   */
+  fallback_from?: Route | "unclear" | null;
 };
 
 /** Một lần hỏi ở màn hình hỏi chung: câu hỏi, đường đã bấm (nếu có) và lựa chọn đã bấm ở lời hỏi lại K1 (nếu có). */
@@ -209,21 +217,41 @@ export function askRouted(
  * Chạy câu truy vấn của một câu mẫu. Gửi gói và mục menu, không gửi bảng hay cột được phép: dịch vụ đọc chúng từ mục
  * menu bằng token người hỏi, nên giao diện không mở rộng được danh sách cho phép.
  */
-export function runDataQuery(token: string | undefined, app: string, item: string, example: DataExample) {
+export function runDataQuery(
+  token: string | undefined,
+  app: string,
+  item: string,
+  example: DataExample,
+  conversationId?: string,
+) {
+  // Câu mẫu đã chạy được nhớ trong cuộc hội thoại (ADR 0101), để câu hỏi tiếp như "xe đó" hiểu theo nó.
   return callApi<DataAnswer>("/v1/assistant/data-queries", token, {
     method: "POST",
-    body: JSON.stringify({ question: example.question, app, item, query: example.query }),
+    body: JSON.stringify({
+      question: example.question,
+      app,
+      item,
+      query: example.query,
+      conversation_id: conversationId,
+    }),
   });
 }
 
 /**
  * Hỏi dữ liệu bằng câu gõ tự do: mô hình viết câu truy vấn, dịch vụ cho câu qua guard rồi chạy bằng token người hỏi.
- * Như câu mẫu, chỉ gửi gói và mục menu; bảng, cột được phép do dịch vụ đọc từ mục menu.
+ * Như câu mẫu, chỉ gửi gói và mục menu; bảng, cột được phép do dịch vụ đọc từ mục menu. `conversationId` cho dịch vụ
+ * hiểu câu hỏi tiếp theo các câu trước của chính người hỏi (ADR 0101).
  */
-export function askData(token: string | undefined, app: string, item: string, question: string) {
+export function askData(
+  token: string | undefined,
+  app: string,
+  item: string,
+  question: string,
+  conversationId?: string,
+) {
   return callApi<DataAnswer>("/v1/assistant/data-questions", token, {
     method: "POST",
-    body: JSON.stringify({ question, app, item }),
+    body: JSON.stringify({ question, app, item, conversation_id: conversationId }),
   });
 }
 

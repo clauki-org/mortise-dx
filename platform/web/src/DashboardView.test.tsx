@@ -110,6 +110,14 @@ describe("CardsView", () => {
     expect(empty).not.toContain("stroke-dasharray");
   });
 
+  it("lưới thẻ chỉ co giãn trong hàng của vòng đo, không cao thêm trong cột của khối", () => {
+    // Trong cột (Stack) của khối, flex-basis 20rem là chiều cao: thẻ chỉ có nhãn và một số cao tới 320px.
+    expect(html(<CardsView cards={cards} rows={[{ area: 1, count: 2 }]} />)).not.toContain("flex:1 1 20rem");
+    const gauge = { value: "area", limit: "count", percent: "pct", label: "Đang dùng" };
+    const beside = html(<CardsView cards={cards} rows={[{ area: 1, count: 2, pct: 50 }]} gauge={gauge} />);
+    expect(beside).toContain("flex:1 1 20rem");
+  });
+
   it("không dòng là chưa có số liệu; nhiều dòng là cấu hình sai, không chọn đại một dòng", () => {
     expect(html(<CardsView cards={cards} rows={[]} />)).toContain("Chưa có số liệu");
     const out = html(<CardsView cards={cards} rows={[{ area: 1 }, { area: 2 }]} />);

@@ -18,6 +18,11 @@ _SLUG = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 _IDENTIFIER = r"^[A-Za-z_][A-Za-z0-9_]*$"
 
 
+_DocumentIds = Annotated[
+    list[Annotated[str, Field(pattern=_SLUG, max_length=64)]], Field(min_length=1, max_length=50)
+]
+
+
 class Question(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -30,11 +35,13 @@ class Question(BaseModel):
         description="Gói sở hữu văn bản, `core` cho văn bản mẫu, hay `files` cho chữ nhận dạng của tệp tải "
         "lên (ADR 0092); với `files`, `documents` là mã tệp của /v1/files",
     )
-    # Mã văn bản cùng dạng với `documents` của cấu hình trợ lý: chỉ chữ thường, số, gạch ngang.
-    documents: list[Annotated[str, Field(pattern=_SLUG, max_length=64)]] = Field(
-        min_length=1,
-        max_length=50,
-        description="Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json)",
+    # Mã văn bản cùng dạng với `documents` của cấu hình trợ lý: chỉ chữ thường, số, gạch ngang; hay `unit`,
+    # kho tài liệu chung của đơn vị (library.py). `unit` không mở thêm gì: người hỏi vốn đọc được mọi văn bản
+    # của đơn vị mình qua Hasura.
+    documents: _DocumentIds | Literal["unit"] = Field(
+        description="Mã văn bản được hỏi: `documents` của cấu hình trợ lý (contracts/assistant.schema.json); "
+        "`unit` là mọi văn bản đã nạp cho đơn vị của người hỏi, của các gói đang bật, trừ văn bản mẫu của "
+        "lõi khi `app` không phải `core`",
     )
     source: str | None = Field(
         default=None,
@@ -117,6 +124,11 @@ class DataQuery(BaseModel):
     query: str = Field(
         max_length=MAX_QUERY_CHARS,
         description="Câu GraphQL chỉ đọc; phải qua guard (bảng, cột, toán tử, limit theo cấu hình của mục)",
+    )
+    conversation_id: UUID | None = Field(
+        default=None,
+        description="Cuộc hội thoại do giao diện sinh (ADR 0101): câu mẫu đã chạy được nhớ như một câu đã "
+        'hỏi, để câu hỏi tiếp ("xe đó") hiểu theo nó; không gửi thì không nhớ gì',
     )
 
 

@@ -60,7 +60,10 @@ def record(
         "sub": caller.sub,
         "app": question.app,
         # pg8000 đổi list thành mảng PostgreSQL và tự thoát ký tự trong từng phần tử.
-        "documents": list(question.documents),
+        # Kho tài liệu chung ghi đúng chữ `unit` mục đã khai, không ghi danh sách văn bản lúc hỏi.
+        "documents": (
+            [question.documents] if isinstance(question.documents, str) else list(question.documents)
+        ),
         "question": question.question.strip(),
         "outcome": answer.outcome if answer else "failed",
         "answer": answer.answer if answer else None,

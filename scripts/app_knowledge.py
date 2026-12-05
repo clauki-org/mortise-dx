@@ -83,7 +83,8 @@ def menu_problems(directory: str, app: dict, known: set[str]) -> list[str]:
     Mục hỏi dữ liệu (`data`, ADR 0027) không hỏi văn bản nào; scripts/check-assistant-data.py kiểm mục đó."""
     found = []
     for entry in assistant_configs(directory, app):
-        if "documents" not in entry["content"]:
+        # `unit` là kho tài liệu chung của đơn vị (ADR 0021): văn bản nạp lúc chạy, không kiểm lúc cài được.
+        if entry["content"].get("documents", "unit") == "unit":
             continue
         missing = set(entry["content"]["documents"]) - known
         # Thiếu văn bản thì mọi câu hỏi ở mục này đều bị từ chối mà không ai biết vì sao.

@@ -19,7 +19,7 @@ from . import guard
 from .config import settings
 from .errors import Denied
 from .intent_fit import Filter, Span
-from .intent_rules import Plan
+from .intent_rules import Plan, preferred
 from .retrieval import Caller
 from .semantic_layer import Entity, Package
 
@@ -174,7 +174,7 @@ def unit_names(caller: Caller, package: Package) -> tuple[str, ...]:
     """Tên đơn vị ở các chiều `match: unit` mà người hỏi đọc được, bằng token và vai trò của chính họ (U1)."""
     found: list[str] = []
     for entity in package.entities.values():
-        roles = sorted(r for r in caller.roles if r in entity.rowsets)
+        roles = [r for r in preferred(caller.roles) if r in entity.rowsets]
         for dimension in (d for d in entity.dimensions if d.match == "unit" and not d.via):
             if not roles:
                 continue

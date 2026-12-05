@@ -52,6 +52,8 @@ class Verdicts(unittest.TestCase):
         )
         whole = answer("Phạm vi: Xã A, toàn xã.", "Phần vượt: 420 m².", "whole_unit")
         self.assertEqual(score.verdict(case(decision="K1"), 200, mine), "answered-flagged")
+        none = answer("Phạm vi: Xã A. Bạn chưa được giao cơ sở nào.", "Cơ sở: 0 dòng.", "x")
+        self.assertEqual(score.verdict(case(decision="K1"), 200, none), "answered-flagged")
         self.assertEqual(score.verdict(case(decision="K2"), 200, whole), "answered-unflagged")
 
     def test_numbers_are_read_the_vietnamese_way(self):

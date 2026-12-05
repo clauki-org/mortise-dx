@@ -69,3 +69,9 @@ nghĩa màu chung của [ADR 0048](0048-bento-tokens-status-tones-font.md).
 - Chưa có mức độ cho thanh biểu đồ, chưa có mức `ok`, và chưa so một cột với cột khác: hai số so nhau thì gói tính
   hiệu hay phần trăm trong view rồi so cột đó với hằng số.
 - e2e bảng điều hành so cả chữ mức độ trên thẻ và tên của vòng đo.
+
+## Bổ sung 2026-12-05: thẻ số cao theo nội dung
+
+Lưới thẻ mang `flex: 1 1 20rem` để đứng cạnh vòng đo. Ở khối không có vòng đo, lưới nằm trong cột của khối nên 20rem
+thành chiều cao, và thẻ chỉ có nhãn với một số cao tới 320px. Nay `flex` chỉ đặt khi có vòng đo; khối cùng hàng vẫn
+cao bằng nhau, thẻ bên trong cao theo nội dung.

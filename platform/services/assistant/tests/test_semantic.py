@@ -103,7 +103,7 @@ def test_graphql_error_falls_back(monkeypatch, caplog):
     monkeypatch.setattr(semantic.embedding, "embedder", FixedEmbedder)
     hasura(monkeypatch, 200, {"errors": [{"message": "field not found in type: 'query_root'"}]})
     with caplog.at_level(logging.WARNING, logger="assistant.semantic"):
-        assert semantic.ranked(USER_A, "core", ["example-rules"], "câu hỏi") is None
+        assert semantic.ranked(USER_A, {"core": ["example-rules"]}, "câu hỏi") is None
     assert "từ khóa" in caplog.text
 
 
@@ -114,7 +114,7 @@ def test_missing_model_falls_back_without_calling_hasura(monkeypatch, caplog):
     monkeypatch.setattr(semantic.embedding, "embedder", missing)
     seen = hasura(monkeypatch, 200, {"data": {"platform_search_passages": []}})
     with caplog.at_level(logging.WARNING, logger="assistant.semantic"):
-        assert semantic.ranked(USER_A, "core", ["example-rules"], "câu hỏi") is None
+        assert semantic.ranked(USER_A, {"core": ["example-rules"]}, "câu hỏi") is None
     assert seen == []
     assert "make ai-up" in caplog.text
 
@@ -122,7 +122,7 @@ def test_missing_model_falls_back_without_calling_hasura(monkeypatch, caplog):
 def test_no_vectors_yet_falls_back(monkeypatch):
     monkeypatch.setattr(semantic.embedding, "embedder", FixedEmbedder)
     hasura(monkeypatch, 200, {"data": {"platform_search_passages": []}})
-    assert semantic.ranked(USER_A, "core", ["example-rules"], "câu hỏi") is None
+    assert semantic.ranked(USER_A, {"core": ["example-rules"]}, "câu hỏi") is None
 
 
 def question(text: str) -> Question:

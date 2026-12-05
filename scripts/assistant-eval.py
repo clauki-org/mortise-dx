@@ -23,7 +23,8 @@ from assistant_eval_common import ROOT, TokenError, commit, env_value, machine, 
 
 
 def ask(base: str, access: str, question_set: qset.QuestionSet, text: str) -> tuple[int, dict, float]:
-    body = json.dumps({"question": text, "app": question_set.app, "documents": list(question_set.documents)})
+    documents = question_set.documents if question_set.documents == "unit" else list(question_set.documents)
+    body = json.dumps({"question": text, "app": question_set.app, "documents": documents})
     started = time.monotonic()
     try:
         status, payload = post(

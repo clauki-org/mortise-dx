@@ -323,3 +323,30 @@ chiều tên đơn vị, và các nút cũ (`assigned_to_me`, `whole_unit`) tr�
 
 Ý định không được trả trong phản hồi để lượt đo đọc: nó có thể nêu mã thực thể mà vai trò người hỏi không được hỏi.
 Nhật ký đã ghi nó.
+
+## Bổ sung 2026-12-05: tập dòng theo chữ câu hỏi, vai trò ưu tiên
+
+Lãnh đạo xã chưa được giao cơ sở nào (vai trò `manager` và `user`) được báo là hỏi "Xã mình có những cơ sở nào?" và
+nhận "0 cơ sở giao cho bạn". Câu trả lời đó chỉ có khi ý định là `assigned_to_me`, và bộ luật khi đó chạy câu bằng
+`user`. Ngày 2026-12-05 hỏi lại bằng API thì không tái hiện (mô hình dịch `whole_unit`), nhưng không luật nào chặn một
+bản dịch như vậy.
+
+- Mã chọn tập dòng theo chữ câu hỏi (`by_wording` trong `intent_rules.py`), trước R2, chỉ giữa `assigned_to_me` và
+  `whole_unit` của chính thực thể đã chọn: câu tự thu hẹp ("tôi phụ trách", "giao cho tôi") mà ý định để trống tập
+  dòng là phần được giao; câu không nói phần của ai là cả đơn vị khi một vai trò trong token nhận cả đơn vị ở thực
+  thể đó. Không áp dụng khi người hỏi đã bấm nút chọn tập dòng, hay thực thể hoặc ứng viên A2 có tập dòng của đơn vị
+  cấp dưới hay được chia sẻ (R2, W2 xét như cũ).
+  Cán bộ không có cả đơn vị ở thực thể đó thì giữ phần được giao, W1 vẫn hỏi lại câu đòi cả xã.
+- Nhiều vai trò cùng nhận một tập dòng thì câu chạy bằng `manager`, rồi `tenant_admin`, rồi `user`, như bản đồ và danh
+  mục; trước đây theo thứ tự chữ cái. Vai trò luôn có trong token, Hasura vẫn lọc theo vai trò gửi đi.
+- Phần được giao không có dòng nào: dòng phạm vi nói "Bạn chưa được giao cơ sở nào", thêm lời gợi hỏi "toàn xã" khi
+  vai trò trong token đọc được cả xã. Bảng rỗng ghi "Không có dòng nào khớp câu hỏi.", không nói về quyền.
+
+## Bổ sung 2026-12-05: nhãn giá trị trong bảng, lời hỏi lại K1 nói cách hỏi lại
+
+- Bảng kết quả hiện nhãn của giá trị ("Sẵn sàng") thay cho mã đã lưu (`san_sang`) ở mọi cột có danh sách giá trị trong
+  lớp ngữ nghĩa, tra theo nguồn chứa cột nên cột đi qua quan hệ cũng vậy. Áp cho câu theo ý định, câu mẫu và câu do mô
+  hình viết; giá trị chưa khai giữ nguyên chữ đã lưu. Không đọc được lớp ngữ nghĩa thì bảng hiện mã như trước.
+- Lời K1 kèm một câu "Hãy hỏi lại và nêu rõ phạm vi, ví dụ: ..." với câu ví dụ theo tập dòng mà vai trò trong token nhận
+  ở thực thể đó (tên đơn vị của người hỏi, các đơn vị cấp dưới, phần giao cho người hỏi). Không rõ thực thể (V3) thì
+  câu ví dụ là các loại dữ liệu hỏi được. Lời này có cả khi không có nút (T1), nên K1 không còn là ngõ cụt.

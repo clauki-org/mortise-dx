@@ -13,7 +13,7 @@ import logging
 
 import httpx
 
-from . import guard
+from . import guard, semantic_layer
 from .config import settings
 from .errors import Denied
 from .retrieval import Caller
@@ -103,7 +103,11 @@ def run(caller: Caller, checked: guard.Checked) -> list[DataTable] | None:
     """Bảng của câu đã qua guard, hay None khi Hasura từ chối câu (lý do chung: HASURA_REFUSED)."""
     # Không thử lại hay sửa câu: lỗi sau guard thường là quyền hay kiểu dữ liệu, chạy lại cũng vậy.
     try:
-        return _tables(checked, _post(caller, {"query": checked.query}))
+        data = _post(caller, {"query": checked.query})
+    except _HasuraRefused:
+        return None
+    try:
+        return _tables(checked, data, semantic_layer.labels_by_source(caller))
     except _HasuraRefused:
         return None
 
@@ -120,7 +124,11 @@ def answer(caller: Caller, request: DataQuery, data: dict) -> DataAnswer:
     return DataAnswer(outcome="data", reason=None, query=checked.query, tables=tables)
 
 
-def _tables(checked: guard.Checked, data: dict) -> list[DataTable]:
+def _choices(labels: dict, cell: guard.Cell) -> dict[str, str] | None:
+    return labels.get(cell.source, {}).get(cell.path[-1])
+
+
+def _tables(checked: guard.Checked, data: dict, labels: dict | None = None) -> list[DataTable]:
     tables = []
     for table in checked.tables:
         value = data.get(table.field)
@@ -131,7 +139,16 @@ def _tables(checked: guard.Checked, data: dict) -> list[DataTable]:
             log.error("Hasura trả %s không đúng hình dạng của câu đã kiểm", table.field)
             raise _HasuraRefused
         columns = [DataColumn(key=cell.key, label=cell.label) for cell in table.columns]
-        cells = [{cell.key: _cell(_at(row, cell.path)) for cell in table.columns} for row in rows]
+        # Cột chọn từ danh sách hiện nhãn của lớp ngữ nghĩa, tra theo nguồn chứa cột nên cột qua quan hệ cũng
+        # vậy.
+        known = labels or {}
+        cells = [
+            {
+                cell.key: _cell(semantic_layer.labelled(_at(row, cell.path), _choices(known, cell)))
+                for cell in table.columns
+            }
+            for row in rows
+        ]
         tables.append(DataTable(title=table.title, columns=columns, rows=cells))
     return tables
 

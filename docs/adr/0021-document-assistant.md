@@ -167,3 +167,19 @@ Bộ 22 câu của #114 không nằm trong repo và đo cách tìm bằng vector
 hỏi bằng từ thường ngày, câu hỏi điều đã bị thay và câu ngoài phạm vi; `make check-fast` kiểm đáp án còn trỏ tới đoạn
 đang có hiệu lực. Cách chạy, cách chấm và kết quả: [docs/assistant-eval.md](../assistant-eval.md). Số của lượt đo
 2026-11-19 ở trên không so trực tiếp được với số của lệnh này.
+
+## Bổ sung 2026-12-05: kho tài liệu chung của đơn vị, mức 1
+
+Mục trợ lý khai `documents: unit` thay cho danh sách mã thì hỏi mọi văn bản đã nạp cho đơn vị của người hỏi
+(`platform.knowledge_documents`), không chỉ văn bản của gói. Danh sách mã vẫn dùng được như trước.
+
+- Văn bản được tìm: văn bản của các gói đang bật ở đơn vị (đọc `platform_apps_by_tenant` bằng token người hỏi, như ô
+  chuyển app), cộng văn bản của chính gói có mục, trừ văn bản mẫu hư cấu của lõi (`app = core`) khi mục không phải của
+  lõi. Văn bản của gói đã tắt (ADR 0065) vì vậy không được tìm.
+- Đọc đoạn vẫn bằng token người hỏi, Hasura lọc theo tenant; dịch vụ tìm từng gói rồi xếp chung, nên trần số đoạn
+  (`ASSISTANT_TOP_PASSAGES`) áp trên cả kho. Câu trích giữ nguyên văn và tên văn bản của đoạn.
+- Nhật ký câu hỏi ghi `unit` như mục đã khai, không ghi danh sách văn bản lúc hỏi. `make check-fast` và bộ cài gói không
+  kiểm được văn bản nào sẽ có, vì kho đọc lúc chạy.
+- Mục "Trợ lý" của gói cơ sở vật chất xã dùng `documents: unit`.
+
+Kho tài liệu chung mức 1; mức 2, tệp ở Ổ đĩa và Công văn với quyền từng tệp, là việc sau.

@@ -54,8 +54,19 @@ class RoutedAnswer(BaseModel):
         description="Cái đã chọn đường: `kind` của ý định (ASSISTANT_DATA_MODE=intents), cách chọn mặc định "
         "khi không dịch ý định (văn bản trước), nút người hỏi bấm, hay mục chỉ có một đường"
     )
-    documents: Answer | None = Field(description="Phần hỏi văn bản; null khi đường không gồm văn bản")
-    data: DataAnswer | None = Field(description="Phần hỏi dữ liệu; null khi đường không gồm dữ liệu")
+    documents: Answer | None = Field(
+        description="Phần hỏi văn bản; null khi đường không gồm văn bản và văn bản không được hỏi thêm"
+    )
+    data: DataAnswer | None = Field(
+        description="Phần hỏi dữ liệu; null khi đường không gồm dữ liệu và dữ liệu không được hỏi thêm"
+    )
+    fallback_from: Literal["documents", "data", "unclear"] | None = Field(
+        default=None,
+        description="Đường mô hình chọn trước mà không có căn cứ (không có đoạn đủ gần, mô hình nói "
+        "không đủ, hay ý định không khớp thực thể: luật V1, V2, V3); `route` khi đó là đường được hỏi thêm, "
+        "và phản hồi có cả hai phần. Null khi không hỏi thêm. Lời từ chối vì quyền hay phạm vi không bao giờ "
+        "hỏi thêm",
+    )
     understood_as: str | None = Field(
         description="Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101), cho cả hai phần; null khi "
         "hỏi nguyên văn"

@@ -42,11 +42,16 @@ SYSTEM = "\n".join(
 
 # Chỉ ở màn hình hỏi chung (ADR 0099), nơi schema có thêm `documents` và `both`: không nói nghĩa hai giá trị
 # này thì mô hình theo dòng `kind` của SYSTEM, gọi câu hỏi về quy định là `unclear`, và người hỏi nhận lời hỏi
-# lại thay cho câu trích. Đường hỏi dữ liệu riêng giữ nguyên prompt.
+# lại thay cho câu trích. Đường hỏi dữ liệu riêng giữ nguyên prompt. Đường chọn theo điều mỗi bên trả lời được
+# (dữ liệu được mô tả, tên các văn bản trong tin nhắn), không theo từ khóa của câu hỏi: tên văn bản và tên dữ
+# liệu hay trùng chữ ("trụ sở", "cơ sở"), và một danh sách từ khóa chỉ vá từng câu (ADR 0099, bổ sung
+# 2026-12-05).
 DOCUMENTS = (
-    "Ngoài dữ liệu, mục này còn hỏi được các văn bản quy định. kind: documents khi câu hỏi hỏi về quy định, "
-    "điều khoản, thời hạn, tiêu chuẩn trong văn bản mà không hỏi dữ liệu được mô tả; both khi câu hỏi hỏi cả "
-    "dữ liệu được mô tả lẫn quy định. Với documents, các trường khác null hay rỗng, rowset unknown."
+    "Ngoài dữ liệu, mục này còn hỏi được các văn bản được liệt kê. Chọn kind theo nơi có câu trả lời: data "
+    "khi câu trả lời là các bản ghi hay con số của đơn vị trong dữ liệu được mô tả (liệt kê, đếm, cộng, tra "
+    "một giá trị); documents khi câu trả lời là nội dung của các văn bản được liệt kê (quy định, điều khoản, "
+    "thời hạn, tiêu chuẩn) mà không cần dữ liệu; both khi cần cả hai. Câu hỏi và tên văn bản dùng chung một "
+    "từ không đủ để chọn documents. Với documents, các trường khác null hay rỗng, rowset unknown."
 )
 
 
@@ -68,20 +73,29 @@ def _entity(entity: Entity) -> list[str]:
     return lines
 
 
-def messages(package: Package, question: str, documents: bool = False) -> list[dict]:
+def messages(package: Package, question: str, documents: tuple[str, ...] | None = None) -> list[dict]:
+    """`documents`: tên các văn bản của mục hỏi cả văn bản (màn hình hỏi chung); None là chỉ hỏi dữ liệu."""
     parts = [f"Đơn vị của người hỏi gọi là: {package.unit_noun or 'đơn vị'}.", "Dữ liệu được mô tả:"]
     for entity in package.entities.values():
         parts += _entity(entity)
+    if documents is not None:
+        parts += ["Văn bản được liệt kê:", *(f"- {title}" for title in documents)]
     parts += [BEGIN, question_block(question), END]
-    system = f"{SYSTEM}\n{DOCUMENTS}" if documents else SYSTEM
+    system = f"{SYSTEM}\n{DOCUMENTS}" if documents is not None else SYSTEM
     return [{"role": "system", "content": system}, {"role": "user", "content": "\n".join(parts)}]
 
 
 def translate(
-    model: Model, package: Package, question: str, schema: dict, timeout: float, documents: bool = False
+    model: Model,
+    package: Package,
+    question: str,
+    schema: dict,
+    timeout: float,
+    documents: tuple[str, ...] | None = None,
 ) -> dict | None:
     """Ý định đúng schema, hay None khi mô hình trả sai dạng (luật V1). Lỗi của mô hình (chưa chạy, quá giờ)
-    vẫn là Denied như mọi đường khác: đó không phải câu hỏi chưa hỗ trợ. `documents`: mục hỏi cả văn bản."""
+    vẫn là Denied như mọi đường khác: đó không phải câu hỏi chưa hỗ trợ. `documents`: tên văn bản của mục hỏi
+    cả văn bản."""
     content = model.chat(messages(package, question, documents), schema, "intent", timeout)
     return checked(content, schema)
 

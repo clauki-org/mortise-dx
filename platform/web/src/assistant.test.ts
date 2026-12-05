@@ -5,13 +5,14 @@
 // Kiểu Answer, Citation, ModelInfo và các giới hạn viết tay theo contracts/; ở đây đối chiếu với chính tệp hợp đồng để
 // sửa hợp đồng mà quên sửa giao diện thì kiểm thử báo. Dòng ghi mô hình (modelLine) kiểm cả hai nơi chạy.
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 // ?raw: TypeScript chỉ thấy một chuỗi, không đọc tệp, nên `npm run build` trong Dockerfile (chỉ có platform/web) vẫn
 // chạy; Vitest đọc tệp thật trong repo.
 import openapiText from "../../../contracts/assistant.openapi.json?raw";
 import configText from "../../../contracts/assistant.schema.json?raw";
 import {
   type Answer,
+  askData,
   type Citation,
   configProblems,
   type DataAnswer,
@@ -28,6 +29,13 @@ import {
 describe("configProblems", () => {
   it("nhận cấu hình đúng hợp đồng", () => {
     expect(configProblems({ intro: "Hỏi", examples: ["Câu mẫu?"], documents: ["doc-a", "doc-b"] })).toEqual([]);
+  });
+
+  it("nhận kho tài liệu chung của đơn vị, không nhận chữ khác", () => {
+    expect(configProblems({ intro: "Hỏi", documents: "unit" })).toEqual([]);
+    expect(configProblems({ intro: "Hỏi", documents: "all" })).toEqual([
+      "thiếu danh sách văn bản được hỏi (documents)",
+    ]);
   });
 
   it("báo thiếu intro và documents", () => {
@@ -179,7 +187,26 @@ describe("hợp đồng", () => {
   });
 
   it("giới hạn của configProblems khớp hợp đồng", () => {
-    expect(MAX_DOCUMENTS).toBe(schemas.Question.properties.documents?.maxItems);
+    // `documents` là danh sách mã hay `unit` (kho tài liệu chung); trần số văn bản nằm ở nhánh danh sách.
+    const documents = schemas.Question.properties.documents as { anyOf: { type: string; maxItems?: number }[] };
+    expect(MAX_DOCUMENTS).toBe(documents.anyOf.find((branch) => branch.type === "array")?.maxItems);
+    expect(configSchema.properties.documents.maxItems).toBe(MAX_DOCUMENTS);
     expect(MAX_DOCUMENT_ID).toBe(configSchema.properties.documents.items.maxLength);
+  });
+});
+
+describe("askData", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("gửi mã cuộc hội thoại để câu hỏi tiếp hiểu theo câu trước (ADR 0101)", async () => {
+    const fetch = vi.fn(async (_path: string, _init?: RequestInit) => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+    await askData("t", "xe-cong", "ask", "Xe đó sẵn sàng chưa?", "c-1");
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+      question: "Xe đó sẵn sàng chưa?",
+      app: "xe-cong",
+      item: "ask",
+      conversation_id: "c-1",
+    });
   });
 });
