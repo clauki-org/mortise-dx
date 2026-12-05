@@ -39,7 +39,7 @@ dev = ["pytest>=8.3"]
 package = false
 
 [tool.pytest.ini_options]
-# ../../../scripts: bộ tách đoạn scripts/knowledge_split.py, trong container gắn ở /srv (compose.yaml, ADR 0118).
+# ../../../scripts: bộ tách đoạn scripts/knowledge_split.py, trong container gắn ở /srv (compose.yaml, ADR 0119).
 pythonpath = [".", "../../../scripts"]
 
 [tool.ruff]

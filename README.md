@@ -38,7 +38,8 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
   vượt ngưỡng tự khởi tạo hồ sơ BPMN cho đúng đơn vị.
 - Trợ lý chạy bằng quyền người hỏi: hỏi văn bản thì trích nguyên văn và nêu nguồn, hỏi dữ liệu thì chỉ chạy câu đọc
   đã qua kiểm duyệt. Mô hình chạy tại chỗ bằng Ollama hoặc qua API bên ngoài như Gemini.
-- Ollama, Tesseract, Grafana và Mailpit là thành phần tùy chọn, bật bằng một lệnh `make`.
+- `make install` chạy Ollama mặc định (`AI=off` bỏ qua); Tesseract, Grafana và Mailpit là thành phần tùy chọn, bật
+  bằng một lệnh `make`.
 
 Công nghệ theo 7 lớp chức năng của đề: [docs/technology.md](docs/technology.md). Lý do chọn từng thành phần:
 [ADR 0002](docs/adr/0002-core-components.md). Bố cục ba tầng:
@@ -55,6 +56,12 @@ make up      # tạo .env với bí mật ngẫu nhiên, dựng lõi, chờ mọ
 make seed    # tài khoản demo và quyền dữ liệu
 make smoke   # kiểm tra đầu cuối qua cổng
 ```
+
+`make up` dựng 12 image tự viết (dịch vụ Python, giao diện React) từ Dockerfile trong repo; thành phần bên thứ ba
+(Keycloak, PostgreSQL, Flowable...) kéo image chính thức theo phiên bản đã ghim trong `compose.yaml`. Không cần git:
+gói mã nguồn `mortise-dx-<tag>.tar.gz` của mỗi [bản phát hành](https://github.com/clauki-org/mortise-dx/releases)
+chạy được bằng đúng các lệnh trên sau khi kiểm `sha256sum -c SHA256SUMS` và giải nén. Máy chủ chỉ kéo image đã dựng
+sẵn của một bản phát hành, không dựng tại chỗ: [deploy/README.md](deploy/README.md).
 
 Giao diện ở `http://localhost:9080/`. Tài khoản demo: `user.a`, `manager.a`, `admin.a` (Xã Thanh Đông), tương tự `.b`,
 `.c` cho hai xã khác, `admin.tinh` là quản trị tổ chức; mật khẩu là `DEMO_USER_PASSWORD` trong `.env`. Người duyệt nhập
@@ -254,9 +261,9 @@ image trong `compose.yaml`. Thành phần bên thứ ba dùng bản phát hành 
 | Cầu nối MQTT sang NGSI-LD (tự viết) | Python 3.13, paho-mqtt, HTTPX, pg8000 | khóa trong `core/iot-bridge/uv.lock` | Python-2.0.1 / EPL-2.0 / EDL-1.0 (paho-mqtt) / BSD-3-Clause / MIT / MIT-0 / Apache-2.0 / MPL-2.0 (certifi) |
 | Truy vấn kho lạnh ([ADR 0014](docs/adr/0014-cold-audit-archive.md)) | DuckDB | 2.0.0 | MIT |
 | Công cụ kho lạnh và lake-api (tự viết) | Python 3.13, DuckDB, pg8000, boto3, FastAPI, PyJWT | khóa trong `core/cold-archive/uv.lock` | Python-2.0.1 / MIT / BSD-3-Clause / Apache-2.0 / MIT-0 |
-| Chạy mô hình ngôn ngữ tại chỗ, tùy chọn: profile `ai` ([ADR 0021](docs/adr/0021-document-assistant.md)) | Ollama | 0.40.16 | MIT |
-| Mô hình ngôn ngữ, tải khi `make ai-up` | Qwen3.5 4B | digest trọng số ghim trong `core/ollama/models.txt` | Apache-2.0 |
-| Mô hình embedding cho tìm theo nghĩa, tải khi `make ai-up` ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)) | BGE-M3 (`bge-m3:567m`) | digest trọng số ghim trong `core/ollama/models.txt` | MIT |
+| Chạy mô hình ngôn ngữ tại chỗ: profile `ai`, `make install` bật mặc định ([ADR 0021](docs/adr/0021-document-assistant.md)) | Ollama | 0.40.16 | MIT |
+| Mô hình ngôn ngữ, tải khi `make install` hay `make ai-up` | Qwen3.5 4B | digest trọng số ghim trong `core/ollama/models.txt` | Apache-2.0 |
+| Mô hình embedding cho tìm theo nghĩa, tải khi `make install` hay `make ai-up` ([ADR 0080](docs/adr/0080-semantic-retrieval-pgvector.md)) | BGE-M3 (`bge-m3:567m`) | digest trọng số ghim trong `core/ollama/models.txt` | MIT |
 | Lấy và lưu số liệu, tùy chọn: profile `observability` ([ADR 0037](docs/adr/0037-observability-profile.md)) | Prometheus | 3.16.0 | Apache-2.0 |
 | Trang xem số liệu và log, profile `observability` | Grafana | 13.3.1 | AGPL-3.0 (image chính thức, không sửa, tiến trình riêng) |
 | Lưu log, profile `observability` | Grafana Loki | 3.7.10 | AGPL-3.0 (image chính thức, không sửa, tiến trình riêng) |
