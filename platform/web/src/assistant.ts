@@ -176,6 +176,11 @@ export type RoutedAnswer = {
   data: DataAnswer | null;
   /** Câu đầy đủ dịch vụ đã hỏi thay cho câu hỏi tiếp (ADR 0101), cho cả hai phần; null khi hỏi nguyên văn. */
   understood_as: string | null;
+  /**
+   * Đường mô hình chọn trước mà không có căn cứ; `route` khi đó là đường dịch vụ hỏi thêm (ADR 0099, bổ sung
+   * 2026-12-05). Không bắt buộc: lượt đã lưu trước bản này không có trường đó.
+   */
+  fallback_from?: Route | "unclear" | null;
 };
 
 /** Một lần hỏi ở màn hình hỏi chung: câu hỏi, đường đã bấm (nếu có) và lựa chọn đã bấm ở lời hỏi lại K1 (nếu có). */

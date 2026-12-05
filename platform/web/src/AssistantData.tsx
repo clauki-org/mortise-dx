@@ -177,7 +177,7 @@ function ResultTable({ table }: { table: DataTable }) {
         {table.title}
       </Title>
       {table.rows.length === 0 ? (
-        <Text>Không có dòng nào trong phạm vi quyền của tài khoản này.</Text>
+        <Text>Không có dòng nào khớp câu hỏi.</Text>
       ) : (
         <TableScroll label={table.title} minWidth={0}>
           <Table striped withTableBorder>

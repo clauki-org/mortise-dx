@@ -29,6 +29,13 @@ query Passages($app: String!, $documents: [String!]!) {
   ) { tenant_id document_id passage_id label text document { title } }
 }
 """
+TITLES = """
+query Titles($app: String!, $documents: [String!]!) {
+  platform_knowledge_documents(where: {app: {_eq: $app}, document_id: {_in: $documents}}) {
+    tenant_id document_id title
+  }
+}
+"""
 # Ranh câu: sau dấu kết câu có khoảng trắng, hay xuống dòng. Câu là đơn vị mô hình chọn và hệ thống trích.
 _SENTENCE_END = re.compile(r"(?<=[.;:!?])\s+|\n+")
 _WORD = re.compile(r"\w+")
@@ -62,7 +69,29 @@ class Sentence:
 
 
 def fetch(caller: Caller, app: str, documents: list[str]) -> list[Passage]:
-    body = {"query": QUERY, "variables": {"app": app, "documents": documents}}
+    rows = _post(caller, {"query": QUERY, "variables": {"app": app, "documents": documents}})
+    # Hasura đã lọc theo tenant của token; bỏ thêm ở đây để một quyền khai sai không đưa đoạn của tenant khác
+    # vào câu trả lời.
+    return [
+        Passage(row["document_id"], row["document"]["title"], row["passage_id"], row["label"], row["text"])
+        for row in rows.get("platform_knowledge_passages") or []
+        if row["tenant_id"] == caller.tenant
+    ]
+
+
+def titles(caller: Caller, app: str, documents: list[str]) -> tuple[str, ...]:
+    """Tên các văn bản của mục trợ lý, theo thứ tự khai: màn hình hỏi chung (ADR 0099) đưa vào bước chọn
+    đường để mô hình biết văn bản nói về gì. Văn bản chưa nạp thì dùng mã của nó."""
+    rows = _post(caller, {"query": TITLES, "variables": {"app": app, "documents": documents}})
+    found = {
+        row["document_id"]: row["title"]
+        for row in rows.get("platform_knowledge_documents") or []
+        if row["tenant_id"] == caller.tenant
+    }
+    return tuple(found.get(document, document) for document in documents)
+
+
+def _post(caller: Caller, body: dict) -> dict:
     try:
         response = _client.post(
             settings.graphql_url, json=body, headers={"Authorization": f"Bearer {caller.token}"}
@@ -76,14 +105,7 @@ def fetch(caller: Caller, app: str, documents: list[str]) -> list[Passage]:
         raise Denied(
             502, "API dữ liệu từ chối câu truy vấn văn bản; báo người vận hành xem log của assistant."
         )
-    rows = payload["data"].get("platform_knowledge_passages") or []
-    # Hasura đã lọc theo tenant của token; bỏ thêm ở đây để một quyền khai sai không đưa đoạn của tenant khác
-    # vào câu trả lời.
-    return [
-        Passage(row["document_id"], row["document"]["title"], row["passage_id"], row["label"], row["text"])
-        for row in rows
-        if row["tenant_id"] == caller.tenant
-    ]
+    return payload["data"]
 
 
 def words(text: str) -> list[str]:

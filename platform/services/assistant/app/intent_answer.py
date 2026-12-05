@@ -69,10 +69,16 @@ def choice_label(pin: Pin, package: Package, unit: str, entity_label: str) -> st
     }[pin.rowset]
 
 
-def scope_line(plan: Plan, package: Package, unit: str, count: int | None) -> str:
+def scope_line(plan: Plan, package: Package, unit: str, count: int | None, wider: bool = False) -> str:
+    """Dòng phạm vi. `wider`: vai trò trong token nhận cả đơn vị ở thực thể này, nên lời gợi hỏi "toàn ..."
+    dẫn tới câu trả lời thật, không tới lời hỏi lại."""
     name, noun, own = display(unit), _noun(package), own_noun(package, unit)
     label = plan.fitted.entity.label.lower()
     if plan.rowset == "assigned_to_me":
+        # Không dòng nào được giao: "Đây chỉ là 0 cơ sở giao cho bạn" đọc như lỗi quyền, mà câu đã chạy đúng.
+        if count == 0:
+            hint = f'; hỏi "toàn {own}" để xem mọi {label} của {own}' if wider else ""
+            return f"Phạm vi: {name}. Bạn chưa được giao {label} nào{hint}."
         some = f"{count} {label}" if count is not None else f"các {label}"
         return f"Phạm vi: {name}. Đây chỉ là {some} giao cho bạn, không phải toàn {own}."
     return {
@@ -165,7 +171,13 @@ def _sentence(plan: Plan, result: Result) -> tuple[str, bool]:
 
 
 def compose(
-    plan: Plan, result: Result, package: Package, unit: str, info: ModelInfo | None, codes: list
+    plan: Plan,
+    result: Result,
+    package: Package,
+    unit: str,
+    info: ModelInfo | None,
+    codes: list,
+    roles: tuple[str, ...] = (),
 ) -> DataAnswer:
     if _below_threshold(plan, result.rows):
         codes.append("E4")
@@ -176,7 +188,8 @@ def compose(
     sentence, with_rows = _sentence(plan, result)
     if sentence.endswith(EMPTY):
         codes.append("E5")
-    scope = scope_line(plan, package, unit, None if result.capped else len(result.rows))
+    wider = "whole_unit" in plan.fitted.entity.rowsets_for(roles)
+    scope = scope_line(plan, package, unit, None if result.capped else len(result.rows), wider)
     measure = plan.fitted.measure
     return DataAnswer(
         outcome="data",

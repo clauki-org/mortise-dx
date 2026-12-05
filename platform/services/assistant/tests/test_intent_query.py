@@ -99,6 +99,19 @@ def test_assigned_rows_answer_states_narrow_scope_first():
     assert [c.key for c in answer.tables[0].columns] == ["code", "name", "address", "status"]
 
 
+def test_no_assigned_rows_says_so_without_sounding_like_a_permission_error():
+    mine = intent(entity="facilities", form="list", rowset="assigned_to_me")
+    plan = plan_of(mine, ROLES["manager"], question="Cơ sở tôi phụ trách")
+    result = Result("query { x }", [], False)
+    hinted = intent_answer.compose(plan, result, FACILITIES, UNITS.own, None, ["A1"], ROLES["manager"])
+    assert hinted.scope == (
+        'Phạm vi: Xã Thanh Đông. Bạn chưa được giao cơ sở nào; hỏi "toàn xã" để xem mọi cơ sở của xã.'
+    )
+    # Cán bộ không đọc được cả xã ở thực thể này: không gợi một câu hỏi chỉ dẫn tới lời hỏi lại.
+    plain = intent_answer.compose(plan, result, FACILITIES, UNITS.own, None, ["A1"], ROLES["user"])
+    assert plain.scope == "Phạm vi: Xã Thanh Đông. Bạn chưa được giao cơ sở nào."
+
+
 def test_whole_unit_sum_answer():
     asked = intent(entity="facility-status", form="value", measure="clear-area", filters=SURPLUS)
     plan = plan_of({**asked, "rowset": "whole_unit"}, ROLES["user"])
@@ -123,7 +136,8 @@ def test_row_count_measure_counts_rows_read():
 
 def test_capped_rows_give_no_count_e3():
     plan = plan_of(
-        intent(entity="facilities", form="value", measure="facility-count", rowset="assigned_to_me")
+        intent(entity="facilities", form="value", measure="facility-count", rowset="assigned_to_me"),
+        question="Tôi phụ trách mấy cơ sở?",
     )
     codes = ["A1"]
     answer = compose(plan, [{"tenant_id": "xa-a"}] * LIMIT, capped=True, codes=codes)

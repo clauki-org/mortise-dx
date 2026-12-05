@@ -60,7 +60,7 @@ export function RoutedDetails({ answer, folded }: Props) {
   return (
     <AnswerDetails open={rejectedQuery}>
       <Text size="sm">
-        Đã hỏi trong {WHERE[answer.route]}: {WHY[answer.routed_by]}.
+        Đã hỏi trong {WHERE[answer.route]}: {why(answer)}.
       </Text>
       {folded.map((part) => (
         <Text key={part} size="sm">
@@ -79,6 +79,12 @@ export function RoutedDetails({ answer, folded }: Props) {
       {data && data.query !== "" && <Query answer={data} />}
     </AnswerDetails>
   );
+}
+
+function why(answer: RoutedAnswer): string {
+  const from = answer.fallback_from;
+  if (!from || from === answer.route) return WHY[answer.routed_by];
+  return `trợ lý hỏi trong ${from === "documents" ? "văn bản" : "dữ liệu"} trước nhưng không có căn cứ, nên hỏi thêm ở đây`;
 }
 
 function reasonOf(answer: RoutedAnswer, part: Part): string {

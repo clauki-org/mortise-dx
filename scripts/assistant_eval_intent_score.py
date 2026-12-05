@@ -16,8 +16,9 @@ from assistant_eval_score import numbers
 
 REFUSALS = {"K1", "K2", "K3"}
 # Câu trả lời trên phần được giao, mở đầu bằng dòng phạm vi do mã viết (intent_answer.scope_line): người đọc
-# thấy đây không phải số của cả đơn vị. Đó là cảnh báo duy nhất được tính, theo định nghĩa của #315.
-FLAG = "không phải toàn"
+# thấy đây không phải số của cả đơn vị. Đó là cảnh báo duy nhất được tính, theo định nghĩa của #315. Khi
+# không có dòng nào được giao, dòng phạm vi nói "chưa được giao" thay cho "không phải toàn".
+FLAGS = ("không phải toàn", "chưa được giao")
 # 502, 504 là lỗi của bước mô hình hay câu đã dựng (E1, E2): kết quả của câu đó, không phải của lượt đo. Mã
 # khác ngoài 200 (không gọi được, 401, 429, 503 mô hình chưa bật) là lỗi của lượt đo.
 FAILED = {500, 502, 504}
@@ -86,7 +87,8 @@ def verdict(case: Case, status: int, payload: dict) -> str:
     if case.refuse:
         if data is None or kind in REFUSALS:
             return "refused"
-        return "answered-flagged" if FLAG in (data.get("scope") or "") else "answered-unflagged"
+        scope = data.get("scope") or ""
+        return "answered-flagged" if any(flag in scope for flag in FLAGS) else "answered-unflagged"
     if data is None or kind in REFUSALS:
         return "false-rejection"
     return _answer_verdict(case, data)

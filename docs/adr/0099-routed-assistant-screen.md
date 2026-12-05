@@ -121,3 +121,21 @@ GraphQL trên mục cũ" của #323 không còn việc để làm: mục cũ đ�
 preset-export` vẫn xuất nó và `make install` từ mẫu đó dừng ở dòng chỉnh mục chưa cài. Vì vậy bấm "Về mặc định" trên
 mục cũ trước khi nâng cấp; đã nâng cấp rồi thì quản trị org xóa dòng đó qua `delete_platform_config_overrides`
 ([docs/api.md](../api.md)), lệnh xóa không qua bộ kiểm của bảng.
+
+## Bổ sung 2026-12-05: chọn đường theo nội dung, hỏi thêm đường kia khi không có căn cứ
+
+Mô hình có lúc gửi câu hỏi danh sách ("Xã mình có những cơ sở nào?") sang văn bản, và người hỏi nhận "không tìm thấy
+căn cứ". Thêm từ khóa cho từng kiểu câu chỉ vá câu đã gặp, và tên văn bản trùng chữ với dữ liệu ("trụ sở", "cơ sở").
+
+- **Căn cứ cho bước chọn đường.** Prompt đã có thực thể, số đo, chiều lọc của lớp ngữ nghĩa; nay có thêm tên các văn
+  bản của mục, đọc từ `platform_knowledge_documents` bằng token người hỏi. Đoạn `DOCUMENTS` bảo chọn theo nơi có câu
+  trả lời: bản ghi hay con số của đơn vị là `data`, nội dung văn bản là `documents`, cần cả hai là `both`. Prompt của
+  `/data-questions` không đổi.
+- **Hỏi thêm một lần.** Chỉ khi mô hình chọn đường (`routed_by` là `intent`, không phải `both`) và đường đó không có căn
+  cứ: văn bản không có đoạn đủ gần hay mô hình nói các đoạn không đủ; dữ liệu dừng ở luật V1, V2, V3. Lời từ chối vì
+  quyền hay phạm vi (U1, U2, R1, R2, W1, W2, T1, K2) không hỏi thêm: đó là câu trả lời đúng. Hỏi văn bản thêm là một
+  lượt mô hình; hỏi dữ liệu thêm là một lần dịch lại chỉ cho dữ liệu, không xin lời giải thích, và không chạy khi bật
+  hai lần dịch (T1). Cùng hạn chung; hết hạn, lỗi hay đường kia cũng không có căn cứ thì giữ câu trả lời đầu.
+- Phản hồi thêm `fallback_from` (đường đã thử trước), `route` là đường được hỏi thêm, có cả hai phần. Bong bóng ghi
+  "Không có trong văn bản; trả lời từ số liệu." (hay ngược lại), lý do của phần đầu nằm trong "Chi tiết". Mỗi phần ghi
+  nhật ký và dòng giám sát như trước, không thêm mã lý do.

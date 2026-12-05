@@ -1447,7 +1447,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phần hỏi dữ liệu; null khi đường không gồm dữ liệu"
+            "description": "Phần hỏi dữ liệu; null khi đường không gồm dữ liệu và dữ liệu không được hỏi thêm"
           },
           "documents": {
             "anyOf": [
@@ -1458,7 +1458,24 @@
                 "type": "null"
               }
             ],
-            "description": "Phần hỏi văn bản; null khi đường không gồm văn bản"
+            "description": "Phần hỏi văn bản; null khi đường không gồm văn bản và văn bản không được hỏi thêm"
+          },
+          "fallback_from": {
+            "anyOf": [
+              {
+                "enum": [
+                  "documents",
+                  "data",
+                  "unclear"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Đường mô hình chọn trước mà không có căn cứ (không có đoạn đủ gần, mô hình nói không đủ, hay ý định không khớp thực thể: luật V1, V2, V3); `route` khi đó là đường được hỏi thêm, và phản hồi có cả hai phần. Null khi không hỏi thêm. Lời từ chối vì quyền hay phạm vi không bao giờ hỏi thêm",
+            "title": "Fallback From"
           },
           "route": {
             "description": "Đường đã đi: văn bản, dữ liệu, cả hai, hay chưa rõ (phần dữ liệu là lời hỏi lại K1)",

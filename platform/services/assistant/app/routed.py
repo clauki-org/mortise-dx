@@ -20,6 +20,7 @@ from . import (
     intent_flow,
     journal,
     pipeline,
+    retrieval,
     routing,
     runs,
     semantic_layer,
@@ -87,24 +88,74 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     elif (single := routing.only(offer)) is not None:
         route, by = single, "item"
     elif settings.data_mode == "intents" and semantic_layer.load(caller).get(request.app) is not None:
-        translation = _translate(caller, data_request, text, chosen)
+        titles = retrieval.titles(caller, request.app, config["documents"])
+        translation = _translate(caller, data_request, text, chosen, titles)
         route, by = routing.by_intent(translation.first), "intent"
     else:
         route, by = routing.FALLBACK, "fallback"
     # Phần dữ liệu chạy trước: theo ý định nó không gọi mô hình nữa, còn phần văn bản dùng nốt hạn chung.
     data = _data(caller, data_request, text, chosen, translation) if route != "documents" else None
     documents = None
+    question = Question(question=text, app=request.app, documents=config.get("documents") or [])
     if route in ("documents", "both"):
-        question = Question(question=text, app=request.app, documents=config["documents"])
         # Chưa lượt mô hình nào chạy thì phần văn bản nhận hạn đầy đủ như route riêng.
         shared = deadline if translation is not None or data is not None else None
         documents = _documents(caller, question, chosen, shared)
+    answer = RoutedAnswer(route=route, routed_by=by, documents=documents, data=data, understood_as=resolved)
+    # Chỉ khi mô hình chọn đường: đường người hỏi bấm là ý của họ. Không dịch ý định thì hỏi dữ liệu là một
+    # lượt mô hình viết câu (có thể hai), và CI không có mô hình.
+    if by == "intent" and route != "both":
+        answer = _other_route(caller, answer, offer, question, data_request, text, chosen, deadline)
     if request.pin is None:
         conversations.remember(caller, asked, typed, resolved)
-    return RoutedAnswer(route=route, routed_by=by, documents=documents, data=data, understood_as=resolved)
+    return answer
 
 
-def _translate(caller: Caller, request: DataQuestion, text: str, model: Model) -> intent_flow.Translation:
+def _other_route(
+    caller: Caller,
+    answer: RoutedAnswer,
+    offer: routing.Offer,
+    question: Question,
+    request: DataQuestion,
+    text: str,
+    model: Model,
+    deadline: float,
+) -> RoutedAnswer:
+    """Đường đã chọn không có căn cứ (routing.lacks_basis): hỏi đường kia một lần trong cùng hạn chung,
+    với nhiều nhất một lượt mô hình. Đường kia cũng không có căn cứ, lỗi hay hết hạn thì giữ nguyên câu trả
+    lời đầu; có câu trả lời hay lời từ chối theo quyền thì hiện cả hai phần, `fallback_from` nói đường đã thử
+    trước."""
+    first = answer.documents if answer.route == "documents" else answer.data
+    other = "data" if answer.route == "documents" else "documents"
+    if not routing.lacks_basis(first) or not offer.has(other) or deadline - clock() <= 0:
+        return answer
+    try:
+        if other == "documents":
+            found = _documents(caller, question, model, deadline)
+        # Bản dịch đầu theo prompt chọn đường để trống thực thể khi chọn văn bản: dịch lại một lần chỉ cho dữ
+        # liệu. Bật hai lần dịch (T1) thì lượt hỏi thêm cần hai lượt mô hình, nên không hỏi thêm.
+        elif settings.intent_twice:
+            return answer
+        else:
+            translation = _translate(caller, request, text, model, None, deadline)
+            found = _data(caller, request, text, model, translation, explained=False)
+    except Denied:
+        # Lỗi đã có dòng nhật ký và dòng giám sát của chính đường đó (_logged).
+        return answer
+    if routing.lacks_basis(found):
+        return answer
+    return answer.model_copy(update={other: found, "route": other, "fallback_from": answer.route})
+
+
+def _translate(
+    caller: Caller,
+    request: DataQuestion,
+    text: str,
+    model: Model,
+    titles: tuple[str, ...] | None,
+    deadline: float | None = None,
+) -> intent_flow.Translation:
+    """`titles`: tên văn bản của mục, cho bước chọn đường; None là dịch chỉ cho dữ liệu (lượt hỏi thêm)."""
     progress = intent_flow.Progress()
 
     def write(result, ms, failure):
@@ -112,7 +163,9 @@ def _translate(caller: Caller, request: DataQuestion, text: str, model: Model) -
         if result is None:
             journal.record_intent_question(caller, request, ms, None, progress, failure)
 
-    return _logged(caller, "data", lambda: intent_flow.translate(caller, request, text, model, True), write)
+    return _logged(
+        caller, "data", lambda: intent_flow.translate(caller, request, text, model, titles, deadline), write
+    )
 
 
 def _data(
@@ -121,13 +174,14 @@ def _data(
     text: str,
     model: Model,
     translation: intent_flow.Translation | None,
+    explained: bool = True,
 ) -> DataAnswer:
     if settings.data_mode == "intents":
         progress = intent_flow.Progress()
         return _logged(
             caller,
             "data",
-            lambda: intent_flow.ask(caller, request, text, model, progress, translation),
+            lambda: intent_flow.ask(caller, request, text, model, progress, translation, explained),
             lambda result, ms, failure: journal.record_intent_question(
                 caller, request, ms, result, progress, failure
             ),

@@ -10,7 +10,7 @@ import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { withoutScope } from "./AssistantIntent";
-import { arrange, GENERAL_RULE, NO_BASIS, RoutedResult, reask } from "./AssistantRoutedParts";
+import { arrange, fallbackLine, GENERAL_RULE, NO_BASIS, RoutedResult, reask } from "./AssistantRoutedParts";
 import type { Answer, DataAnswer, IntentDecision, RoutedAnswer } from "./assistant";
 
 const SCOPE = "Phạm vi: Đơn vị A, toàn đơn vị.";
@@ -245,6 +245,45 @@ describe("hội thoại và lời giải thích", () => {
       question: "Câu gõ?",
       route: "documents",
     });
+  });
+});
+
+describe("hỏi thêm đường kia khi đường đã chọn không có căn cứ", () => {
+  it("văn bản không có căn cứ, số liệu trả lời: dòng nói đường nào trả lời, lý do văn bản trong Chi tiết", () => {
+    const html = render({
+      route: "data",
+      routed_by: "intent",
+      fallback_from: "documents",
+      data: DATA,
+      documents: NO_DOCUMENT,
+    });
+    expect(html).toContain("Không có trong văn bản; trả lời từ số liệu.");
+    expect(html).toContain("Đã hỏi trong dữ liệu: trợ lý hỏi trong văn bản trước nhưng không có căn cứ");
+    expect(html).toContain("Phần văn bản: trợ lý không trả lời.");
+    expect(html).not.toContain(NO_BASIS);
+    expect(html).not.toContain(GENERAL_RULE);
+  });
+
+  it("số liệu không có căn cứ, văn bản trả lời; phần hỏi thêm chỉ là lời hỏi lại thì không nói đã trả lời", () => {
+    const k1 = { kind: "K1" as const, codes: ["V3"], choices: [], askable: [] };
+    const fromData = {
+      route: "documents",
+      routed_by: "intent",
+      fallback_from: "unclear",
+      understood_as: null,
+    } as const;
+    expect(fallbackLine({ ...fromData, data: refused(k1, "Chưa rõ."), documents: DOCUMENTS })).toBe(
+      "Không có trong số liệu; trả lời từ văn bản.",
+    );
+    const r2 = { kind: "K1" as const, codes: ["R2"], choices: [], askable: [] };
+    const asked = { route: "data", routed_by: "intent", fallback_from: "documents", understood_as: null } as const;
+    expect(fallbackLine({ ...asked, data: refused(r2, "Chưa chắc."), documents: NO_DOCUMENT })).toBe(
+      "Không có trong văn bản; đã hỏi trong số liệu.",
+    );
+    // Không hỏi thêm, hay lượt đã lưu trước khi có trường này: không có dòng.
+    expect(fallbackLine({ route: "data", routed_by: "intent", data: DATA, documents: null, understood_as: null })).toBe(
+      null,
+    );
   });
 });
 

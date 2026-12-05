@@ -323,3 +323,19 @@ chiều tên đơn vị, và các nút cũ (`assigned_to_me`, `whole_unit`) tr�
 
 Ý định không được trả trong phản hồi để lượt đo đọc: nó có thể nêu mã thực thể mà vai trò người hỏi không được hỏi.
 Nhật ký đã ghi nó.
+
+## Bổ sung 2026-12-05: tập dòng theo chữ câu hỏi, vai trò ưu tiên
+
+Lãnh đạo xã chưa được giao cơ sở nào (vai trò `manager` và `user`) hỏi "Xã mình có những cơ sở nào?" và nhận "0 cơ sở
+giao cho bạn": mô hình có lúc đọc "mình" là "của tôi" và dịch `assigned_to_me`, bộ luật chạy câu bằng `user`. Ngày
+2026-12-05 hỏi lại năm lần bằng API thì mô hình dịch đúng `whole_unit`; dịch sai một lần vẫn đủ cho câu trả lời sai.
+
+- Mã chọn tập dòng theo chữ câu hỏi (`by_wording` trong `intent_rules.py`), trước R2, chỉ giữa `assigned_to_me` và
+  `whole_unit` của chính thực thể đã chọn: câu tự thu hẹp ("tôi phụ trách", "giao cho tôi") là phần được giao; câu
+  không nói phần của ai là cả đơn vị khi một vai trò trong token nhận cả đơn vị ở thực thể đó. Không áp dụng khi người
+  hỏi đã bấm nút chọn tập dòng, hay thực thể có tập dòng của đơn vị cấp dưới hay được chia sẻ (R2, W2 xét như cũ).
+  Cán bộ không có cả đơn vị ở thực thể đó thì giữ phần được giao, W1 vẫn hỏi lại câu đòi cả xã.
+- Nhiều vai trò cùng nhận một tập dòng thì câu chạy bằng `manager`, rồi `tenant_admin`, rồi `user`, như bản đồ và danh
+  mục; trước đây theo thứ tự chữ cái. Vai trò luôn có trong token, Hasura vẫn lọc theo vai trò gửi đi.
+- Phần được giao không có dòng nào: dòng phạm vi nói "Bạn chưa được giao cơ sở nào", thêm lời gợi hỏi "toàn xã" khi
+  vai trò trong token đọc được cả xã. Bảng rỗng ghi "Không có dòng nào khớp câu hỏi.", không nói về quyền.

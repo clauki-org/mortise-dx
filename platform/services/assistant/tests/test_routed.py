@@ -20,6 +20,7 @@ from app import (
     intent_flow,
     intent_model,
     intent_query,
+    pipeline,
     retrieval,
     routed,
     routing,
@@ -42,6 +43,7 @@ DOCUMENTS = ["nd-155-2025", "nd-369-2026"]
 BOTH = {"intro": "Hỏi", "documents": DOCUMENTS, "data": {"max_rows": 20, "sources": [], "examples": []}}
 CORE = {**CONFIG, "documents": ["example-rules"]}
 REQUEST = {"question": "Lương cơ sở hiện nay là bao nhiêu?", "app": "facilities-commune", "item": "ask"}
+TITLES = ("Nghị định 155/2025 về tiêu chuẩn trụ sở (hư cấu)", "Nghị định 369/2026 sửa đổi (hư cấu)")
 GROUNDED = {"answerable": True, "answer": "Tối đa 14 ngày.", "sentences": ["p1.s2"]}
 
 
@@ -90,6 +92,7 @@ def setup(monkeypatch):
     monkeypatch.setattr(journal_module, "record", documents)
     monkeypatch.setattr(journal_module, "record_intent_question", data)
     monkeypatch.setattr(retrieval, "fetch", fetch)
+    monkeypatch.setattr(retrieval, "titles", lambda caller, app_id, documents: TITLES)
     monkeypatch.setitem(app.dependency_overrides, caller_from_token, lambda: USER_A)
     # Lời giải thích (ADR 0100) gọi mô hình thêm một lượt; bài riêng bên dưới bật nó.
     monkeypatch.setattr(explain, "settings", replace(explain.settings, explain=False))
@@ -234,14 +237,95 @@ def test_chosen_both_gives_documents_only_what_is_left(setup, monkeypatch):
     assert timeout is not None and timeout <= routed.settings.timeout_seconds
 
 
-def test_routed_prompt_names_documents_and_both_and_data_prompt_does_not(setup):
+def test_routed_prompt_lists_entities_and_document_titles_and_data_prompt_does_not(setup):
     fake, *_ = setup(BOTH, intent(kind="documents"))
-    ask()
+    ask({**REQUEST, "question": FULL})
     (routed_call,) = fake.calls
-    assert intent_model.DOCUMENTS in routed_call["messages"][0]["content"]
+    system, user = (m["content"] for m in routed_call["messages"])
+    assert intent_model.DOCUMENTS in system
+    # Mô hình chọn đường theo điều mỗi bên trả lời được: thực thể, số đo của gói và tên văn bản của mục.
+    assert "entity facilities: Cơ sở (còn gọi: trụ sở, nhà đất, cơ sở nhà đất)" in user
+    assert "measure facility-count: Số cơ sở" in user
+    assert all(f"- {title}" in user for title in TITLES)
     plain = intent_model.messages(FACILITIES, "Câu hỏi?")
     assert intent_model.DOCUMENTS not in plain[0]["content"]
     assert plain[0]["content"] == intent_model.SYSTEM
+    assert "Văn bản được liệt kê" not in plain[1]["content"]
+
+
+def test_documents_without_basis_falls_back_to_data_once(setup, runs_recorded):
+    fake, _, logged, _ = setup(
+        BOTH, intent(kind="documents"), SURPLUS, rows=[{"tenant_id": "xa-a", "facility_count": 2}]
+    )
+    result = ask()
+    assert (result["route"], result["routed_by"], result["fallback_from"]) == ("data", "intent", "documents")
+    assert result["documents"]["reason"] == pipeline.NO_EVIDENCE
+    assert result["data"]["outcome"] == "data"
+    # Một lượt mô hình thêm: dịch lại chỉ cho dữ liệu, vì bản dịch chọn văn bản để trống thực thể.
+    first, second = fake.calls
+    assert intent_model.DOCUMENTS in first["messages"][0]["content"]
+    assert second["schema"] == intent_schema(FACILITIES)
+    assert second["messages"][0]["content"] == intent_model.SYSTEM
+    assert fake.generated == []
+    assert logged == {"documents": [(DOCUMENTS, "refused")], "data": [(["A2"], "data")]}
+    assert runs_recorded == [("documents", "refused", "no_evidence"), ("data", "answered", None)]
+
+
+def test_data_without_basis_falls_back_to_documents(setup, runs_recorded):
+    fake, _, logged, _ = setup(BOTH, intent(kind="unclear"))
+    result = ask({**REQUEST, "question": FULL})
+    assert (result["route"], result["fallback_from"]) == ("documents", "unclear")
+    assert result["data"]["decision"]["codes"] == ["V3"]
+    assert result["documents"]["outcome"] == "answered"
+    # Phần văn bản nhận phần còn lại của hạn chung, không một hạn đầy đủ.
+    (timeout,) = fake.generated
+    assert timeout is not None and timeout <= routed.settings.timeout_seconds
+    assert len(fake.calls) == 1
+    assert sorted(runs_recorded) == [("data", "refused", "rules_k1"), ("documents", "answered", None)]
+
+
+@pytest.mark.parametrize(
+    "translated",
+    [
+        # U1: tên xã khác; R1: cán bộ hỏi cả xã ở thực thể chỉ có phần được giao; W2: các xã cấp dưới.
+        {**SURPLUS, "units": ["Xã Thanh Tây"]},
+        intent(
+            entity="facilities",
+            form="list",
+            filters=[{"dimension": "name", "value": "Trụ sở"}],
+            rowset="whole_unit",
+        ),
+        intent(entity="area", form="value", measure="excess", rowset="whole_unit"),
+    ],
+    ids=["U1", "R1", "W2"],
+)
+def test_data_refused_by_scope_rules_never_falls_back(setup, translated):
+    fake, *_ = setup(BOTH, translated)
+    question = "Các xã cấp dưới vượt bao nhiêu? Phòng họp được đặt trước tối đa bao nhiêu ngày?"
+    result = ask({**REQUEST, "question": question})
+    assert result["data"]["refused_by"] == "rules"
+    assert result["data"]["decision"]["codes"][0] in ("U1", "R1", "W2")
+    assert (result["documents"], result["fallback_from"], fake.generated) == (None, None, [])
+
+
+def test_no_fallback_when_both_routes_lack_basis_or_route_was_chosen(setup, runs_recorded):
+    fake, *_ = setup(BOTH, intent(kind="unclear"))
+    result = ask()
+    # Văn bản cũng không có căn cứ: giữ lời hỏi lại của phần dữ liệu, không thêm phần văn bản.
+    assert (result["route"], result["documents"], result["fallback_from"]) == ("unclear", None, None)
+    assert ("documents", "refused", "no_evidence") in runs_recorded
+    fake, *_ = setup(BOTH)
+    chosen = ask({**REQUEST, "route": "documents"})
+    assert (chosen["data"], chosen["fallback_from"], fake.calls) == (None, None, [])
+
+
+def test_documents_to_data_fallback_is_skipped_when_translating_twice(setup, monkeypatch):
+    fake, *_ = setup(BOTH, intent(kind="documents"), intent(kind="documents"))
+    monkeypatch.setattr(intent_flow, "settings", replace(intent_flow.settings, intent_twice=True))
+    monkeypatch.setattr(routed, "settings", replace(routed.settings, intent_twice=True))
+    result = ask()
+    assert (result["route"], result["data"], result["fallback_from"]) == ("documents", None, None)
+    assert len(fake.calls) == 2
 
 
 def test_default_mode_data_route_writes_graphql_and_logs_it(monkeypatch, runs_recorded):

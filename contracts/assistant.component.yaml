@@ -58,7 +58,9 @@ capabilities:
     từ chối vì thiếu căn cứ (văn bản không có đoạn đủ gần hay câu trả lời không qua bước kiểm, mô hình không viết câu
     truy vấn) thì bong bóng chỉ nói "Trợ lý không tìm thấy căn cứ để trả lời câu này." kèm nút đổi đường, lý do từng
     phần trong "Chi tiết". Từ chối theo bộ luật (K1, K2, K3), của guard hay Hasura vẫn hiện lời từ chối; câu bị guard
-    hay Hasura từ chối thì "Chi tiết" mở sẵn. Văn bản được hỏi đọc từ mục menu, không từ trình duyệt.
+    hay Hasura từ chối thì "Chi tiết" mở sẵn. Văn bản được hỏi đọc từ mục menu, không từ trình duyệt. Đường mô hình
+    chọn không có căn cứ thì dịch vụ hỏi thêm đường kia một lần; bong bóng ghi một dòng như "Không có trong văn bản;
+    trả lời từ số liệu.".
 limits:
   - Các lượt chỉ nằm trên trang đang mở; tải lại trang hay bấm "Cuộc hội thoại mới" là màn hình trống, vì dịch vụ
     không nhớ câu trả lời. Mục hỏi dữ liệu không nhớ câu trước nên vẫn mỗi lần một câu trả lời.

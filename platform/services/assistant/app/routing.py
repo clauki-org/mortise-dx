@@ -8,7 +8,9 @@
 
 from dataclasses import dataclass
 
+from . import pipeline
 from .errors import Denied
+from .schemas import Answer, DataAnswer
 
 NO_ROUTE = "Mục trợ lý này không hỏi được {what}; chọn đường khác."
 _WHAT = {"documents": "văn bản", "data": "dữ liệu", "both": "cả văn bản lẫn dữ liệu"}
@@ -51,3 +53,28 @@ def by_intent(intent: dict | None) -> str:
 # đường một lần. Đoán theo từ khóa ("bao nhiêu", "mấy") thì sai cả hai chiều: văn bản cũng hỏi thời hạn, diện
 # tích.
 FALLBACK = "documents"
+
+
+# Lượt hỏi thêm ở đường kia (ADR 0099, bổ sung 2026-12-05) chỉ khi đường đã chọn không có căn cứ: văn bản
+# không có đoạn đủ gần hay mô hình nói các đoạn không đủ; dữ liệu không có thực thể, số đo hợp câu hỏi (V3), ý
+# định không đặt lên được thực thể (V2) hay sai dạng (V1). Danh sách cho phép, không danh sách cấm: lời từ
+# chối vì quyền hay phạm vi (U1, U2, R1, R2, W1, W2, T1, K2) là câu trả lời đúng, hỏi đường kia thì lách được
+# nó, và luật thêm sau mặc nhiên không hỏi thêm. Câu trả lời không qua bước kiểm cũng không: mô hình đã có căn
+# cứ.
+NO_BASIS_REASONS = (pipeline.NO_EVIDENCE, pipeline.DECLINED)
+NO_BASIS_CODES = frozenset({"V1", "V2", "V3"})
+
+
+def documents_lack_basis(answer: Answer | None) -> bool:
+    return answer is not None and answer.outcome == "refused" and answer.reason in NO_BASIS_REASONS
+
+
+def data_lacks_basis(answer: DataAnswer | None) -> bool:
+    if answer is None or answer.outcome != "refused" or answer.refused_by != "rules" or not answer.decision:
+        return False
+    codes = set(answer.decision.codes)
+    return bool(codes) and codes <= NO_BASIS_CODES
+
+
+def lacks_basis(answer: Answer | DataAnswer | None) -> bool:
+    return documents_lack_basis(answer) if isinstance(answer, Answer) else data_lacks_basis(answer)

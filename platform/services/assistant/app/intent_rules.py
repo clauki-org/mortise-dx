@@ -121,12 +121,18 @@ def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
     noun = re.escape(fold(unit_noun or "đơn vị"))
     if re.search(rf"\b(tat ca|toan bo|toan|ca) (cac )?{noun}\b", text):
         return True
-    own = _OWN_SHARE.format(noun_free=f"(?<!{noun} )")
-    if re.search(rf"\b({own})\b", text):
+    if asks_own_share(question, unit_noun):
         return False
     broad = re.search(r"\b(tat ca|toan bo)\b", text)
     whole = re.search(rf"\b((cua|trong|thuoc) {noun}|{noun} (minh|nay|ta|nha))\b", text)
     return broad is not None and whole is not None
+
+
+def asks_own_share(question: str, unit_noun: str | None) -> bool:
+    """Câu hỏi tự thu hẹp về phần của người hỏi ("tôi phụ trách", "của tôi", "giao cho tôi")."""
+    noun = re.escape(fold(unit_noun or "đơn vị"))
+    own = _OWN_SHARE.format(noun_free=f"(?<!{noun} )")
+    return re.search(rf"\b({own})\b", fold(question)) is not None
 
 
 def sub_units(question: str, unit_noun: str | None, units: Units) -> bool:
@@ -215,9 +221,39 @@ def _fits(entity: Entity, intent: dict, units: Units) -> bool:
     return True
 
 
+# Vai trò chạy câu khi nhiều vai trò trong token cùng nhận một tập dòng: như bản đồ và danh mục của giao diện
+# (lãnh đạo, quản trị đơn vị, rồi cán bộ). Thứ tự không nới quyền: vai trò nào cũng phải có trong token và
+# nhận đúng tập dòng đó; Hasura vẫn lọc theo vai trò gửi đi.
+ROLE_ORDER = ("manager", "tenant_admin", "user")
+
+
+def preferred(roles: tuple[str, ...]) -> list[str]:
+    """Vai trò theo ROLE_ORDER, vai trò khác xếp sau theo tên."""
+    return sorted(roles, key=lambda r: (ROLE_ORDER.index(r) if r in ROLE_ORDER else len(ROLE_ORDER), r))
+
+
+def by_wording(entity: Entity, roles: tuple[str, ...], rowset: str, question: str, noun: str | None) -> str:
+    """Tập dòng theo chữ câu hỏi, giữa phần được giao và cả đơn vị của cùng thực thể.
+
+    Câu tự thu hẹp ("tôi phụ trách", "giao cho tôi") là phần được giao. Câu không nói phần của ai ("xã mình có
+    những cơ sở nào", "liệt kê cơ sở của xã") là cả đơn vị khi một vai trò trong token nhận cả đơn vị ở chính
+    thực thể đó: mô hình hay đọc "mình" là "của tôi", và lãnh đạo xã chưa được giao cơ sở nào thì nhận danh
+    sách rỗng kèm dòng "giao cho bạn". Chỉ đổi giữa hai tập dòng đó; thực thể có tập dòng của đơn vị cấp dưới
+    hay được chia sẻ thì để R2, W2 xét như cũ."""
+    own = entity.rowsets_for(roles)
+    if {"child_units", "shared_with_unit"} & set(own):
+        return rowset
+    if asks_own_share(question, noun):
+        narrow = rowset in (UNKNOWN_ROWSET, "whole_unit") and not asks_whole_unit(question, noun)
+        return "assigned_to_me" if narrow and "assigned_to_me" in own else rowset
+    if rowset in (UNKNOWN_ROWSET, "assigned_to_me") and "whole_unit" in own:
+        return "whole_unit"
+    return rowset
+
+
 def _serve(candidates: list[Fitted], roles: tuple[str, ...], rowset: str) -> Plan | None:
     for fitted in candidates:
-        for role in sorted(roles):
+        for role in preferred(roles):
             if fitted.entity.rowsets.get(role) == rowset:
                 return Plan(fitted, role, rowset)
     return None
@@ -269,7 +305,10 @@ def decide(
         return _stop("K3", "V2")
     candidates = [fitted, *_alternatives(package, fitted, intent, units)]
     offered = sorted({r for c in candidates for r in c.entity.rowsets_for(roles)})
+    pinned_rowset = pin is not None and pin.rowset is not None
     rowset = intent["rowset"]
+    if not pinned_rowset:
+        rowset = by_wording(fitted.entity, roles, rowset, question, package.unit_noun)
     if rowset == UNKNOWN_ROWSET:
         if not offered:
             return _stop("K2", "R1")
@@ -279,7 +318,6 @@ def decide(
     plan = _serve(candidates, roles, rowset)
     if plan is None:
         return _stop("K1", "R1", tuple(Pin(rowset=r) for r in offered)) if offered else _stop("K2", "R1")
-    pinned_rowset = pin is not None and pin.rowset is not None
     if rowset == "assigned_to_me" and not pinned_rowset and asks_whole_unit(question, package.unit_noun):
         return _stop("K1", "W1", tuple(Pin(rowset=r) for r in offered))
     # W2: hỏi các đơn vị cấp dưới mà tập dòng không phải của chúng; không bao giờ trả số của chính đơn vị

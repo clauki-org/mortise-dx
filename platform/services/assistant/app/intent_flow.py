@@ -62,19 +62,25 @@ class Translation:
 
 
 def translate(
-    caller: Caller, request: DataQuestion, text: str, model: Model, documents: bool = False
+    caller: Caller,
+    request: DataQuestion,
+    text: str,
+    model: Model,
+    documents: tuple[str, ...] | None = None,
+    deadline: float | None = None,
 ) -> Translation:
-    """`documents`: mục trợ lý hỏi cả văn bản, nên `kind` của ý định có thêm `documents` và `both`."""
+    """`documents`: tên văn bản của mục trợ lý hỏi cả văn bản, nên `kind` của ý định có thêm `documents` và
+    `both`. `deadline`: hạn chung đã bắt đầu từ trước (lượt hỏi thêm của màn hình hỏi chung)."""
     data_run.data_config(caller, request.app, request.item)
     package = semantic_layer.load(caller).get(request.app)
     if package is None:
         raise Denied(404, NO_LAYER.format(app=request.app))
-    schema = intent_schema(package, documents)
+    schema = intent_schema(package, documents is not None)
     # Hai lần dịch (T1) chung một hạn như lượt viết và lượt sửa của data_question.py: mỗi lần một hạn đầy đủ
     # thì tổng vượt thời gian chờ của cổng.
-    deadline = clock() + settings.timeout_seconds
+    deadline = clock() + settings.timeout_seconds if deadline is None else deadline
     with one_turn():
-        first = intent_model.translate(model, package, text, schema, settings.timeout_seconds, documents)
+        first = intent_model.translate(model, package, text, schema, deadline - clock(), documents)
         second = None
         if settings.intent_twice and first is not None and deadline - clock() > 0:
             second = intent_model.translate(model, package, text, schema, deadline - clock(), documents)
@@ -93,7 +99,10 @@ def ask(
     model: Model,
     progress: Progress,
     translation: Translation | None = None,
+    explained: bool = True,
 ) -> DataAnswer:
+    """`explained`: được xin lời giải thích (ADR 0100); lượt hỏi thêm của màn hình hỏi chung không xin, để mỗi
+    câu hỏi tốn thêm nhiều nhất một lượt mô hình."""
     done = translation or translate(caller, request, text, model)
     package, first, second = done.package, _as_data(done.first), _as_data(done.second)
     progress.intent = done.first
@@ -115,9 +124,11 @@ def ask(
         progress.codes.append("E2")
         raise Denied(502, BREACH) from error
     progress.rows = len(result.rows)
-    answer = intent_answer.compose(decision.plan, result, package, units.own, model.info, progress.codes)
+    answer = intent_answer.compose(
+        decision.plan, result, package, units.own, model.info, progress.codes, caller.roles
+    )
     progress.decision = answer.decision.kind
-    if explain.wanted(package, answer):
+    if explained and explain.wanted(package, answer):
         # Cùng hạn chung với lượt dịch: tổng thời gian chờ mô hình vẫn dưới thời gian chờ của cổng.
         found, code = explain.explain(model, text, answer, package, units.own, done.deadline - clock())
         answer.explanation = found
