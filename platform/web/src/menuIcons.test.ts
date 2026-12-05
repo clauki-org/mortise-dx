@@ -5,7 +5,7 @@
 // gói trong apps/ cùng mục mẫu của lõi (scripts/core-menu.yaml), tính cả nhóm "Chung" vì thanh bên hiện nhóm đó ngay
 // dưới mục của app đang mở (ADR 0078). Mục `on_menu: false` không lên thanh bên nên không tính. Hai mục cùng hình thì
 // người dùng phải đọc nhãn mới phân biệt được; bài này chặn trước khi gói lên bản cài. Gói mới thêm vào apps/ được
-// kiểm mà không phải sửa bài.
+// kiểm mà không phải sửa bài. Biểu tượng của gói (`icon` ở đầu app.yaml) cũng không lặp giữa các gói.
 
 import { describe, expect, it } from "vitest";
 import { parse as parseYaml } from "yaml";
@@ -45,6 +45,18 @@ describe("biểu tượng không lặp trên thanh bên", () => {
   it.each(Object.keys(MENUS))("%s, kể cả với nhóm Chung", (path) => {
     const menu = (parseYaml(MENUS[path] ?? "") as { menu?: Entry[] }).menu ?? [];
     expect(repeated([...menu.filter((entry) => entry.on_menu !== false), ...SHARED])).toEqual([]);
+  });
+
+  // Ô chuyển app và trang chào hiện biểu tượng của gói (`icon` trong app.yaml) cạnh tên: hai gói cùng hình thì danh
+  // sách app trông như có hai mục giống nhau.
+  it("mỗi gói trong apps/ một biểu tượng của gói riêng", () => {
+    const apps = Object.entries(MENUS)
+      .filter(([path]) => path.includes("/apps/"))
+      .map(([path, text]) => ({
+        id: path.split("/").at(-2) ?? path,
+        icon: (parseYaml(text) as { icon?: string }).icon,
+      }));
+    expect(repeated(apps)).toEqual([]);
   });
 
   it("tìm thấy menu của các gói", () => {

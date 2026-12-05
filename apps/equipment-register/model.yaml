@@ -8,9 +8,9 @@
 
 id: equipment-register
 name: Sổ thiết bị
-icon: box
+icon: chart
 description: Phòng, thiết bị trong phòng, phiếu báo hỏng và các lần sửa chữa.
-model_version: 3
+model_version: 4
 entities:
   - id: phong
     label: Phòng
