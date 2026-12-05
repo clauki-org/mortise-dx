@@ -271,11 +271,14 @@ def check_requires(app: dict) -> None:
 
 
 def check_icon(app: dict) -> None:
-    """Ô chọn ứng dụng hiện biểu tượng của gói cạnh tên: gói mới không lấy biểu tượng của một gói khác đã cài,
-    không thì hai mục trông như nhau. Gói không khai icon dùng hình chung nên không kiểm."""
+    """Ô chọn ứng dụng hiện biểu tượng của gói cạnh tên: gói mới không lấy biểu tượng của một gói khác đã
+    cài, không thì hai mục trông như nhau. Chỉ kiểm khi gói chưa cài hay đổi biểu tượng: cài lại gói đã giữ
+    biểu tượng đó (cập nhật bản cài) không bị chặn vì một gói khác cài sau trùng hình. Gói không khai icon
+    dùng hình chung."""
     if not app.get("icon"):
         return
-    sql = "SELECT app FROM platform.apps WHERE icon = :'icon' AND app <> :'app' ORDER BY app;"
+    sql = """SELECT app FROM platform.apps WHERE icon = :'icon' AND app <> :'app'
+        AND NOT EXISTS (SELECT 1 FROM platform.apps WHERE app = :'app' AND icon = :'icon') ORDER BY app;"""
     owners = psql(sql, icon=app["icon"], app=app["id"]).split()
     if owners:
         raise SystemExit(
