@@ -33,17 +33,20 @@ def own_condition(model: dict, entity: dict, permissions: dict) -> dict:
     return fill(permissions["own_parent"], values)
 
 
-def entity_columns(entity: dict) -> dict[str, list[str]]:
+def entity_columns(model: dict, entity: dict, role: str) -> dict[str, list[str]]:
+    """Cột của từng thao tác cho một vai trò: trường có `write` không gồm vai trò này thì vai trò đọc được cột
+    mà không thêm, sửa được (trạng thái duyệt chỉ người duyệt đặt; dòng mới lấy default của CSDL)."""
     relations = entity.get("relations", [])
     fields = [f["id"] for f in entity["fields"]]
+    writable = [f["id"] for f in entity["fields"] if role in model_validate.field_writers(model, entity, f)]
     linked = [r["id"] + "_id" for r in relations]
     # Cột part_of chỉ ghi lúc thêm: chuyển dòng con sang cha khác là đổi quyền của nó theo cha mới.
     movable = [r["id"] + "_id" for r in relations if r["kind"] == "belongs_to"]
     system = ["created_by", "created_by_name", "created_at", "updated_at", "custom"]
     return {
         "select": ["id", "tenant_id"] + linked + fields + system,
-        "insert": linked + fields + ["custom"],
-        "update": movable + fields + ["custom"],
+        "insert": linked + writable + ["custom"],
+        "update": movable + writable + ["custom"],
     }
 
 
@@ -53,7 +56,6 @@ def levels(model: dict, entity: dict) -> dict[str, dict]:
 
 
 def entity_permissions(model: dict, entity: dict, permissions: dict) -> dict:
-    columns = entity_columns(entity)
     base = {
         "TENANT": permissions["tenant"],
         "OWN": own_condition(model, entity, permissions),
@@ -66,7 +68,8 @@ def entity_permissions(model: dict, entity: dict, permissions: dict) -> dict:
             {
                 "role": role,
                 "permission": fill(
-                    permissions[kind][access[role][level_key]], base | {"COLUMNS": columns[kind]}
+                    permissions[kind][access[role][level_key]],
+                    base | {"COLUMNS": entity_columns(model, entity, role)[kind]},
                 ),
             }
             for role in ROLES

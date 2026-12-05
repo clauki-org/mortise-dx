@@ -14,6 +14,7 @@
 
 import argparse
 import glob
+import json
 import os
 import sys
 
@@ -70,6 +71,29 @@ def model_files(model: dict, templates: dict) -> dict[str, str]:
     return files
 
 
+def icon_problems(package: str, model: dict) -> list[str]:
+    """Ô chọn ứng dụng và trang chào hiện biểu tượng của gói cạnh tên: gói sinh không lấy biểu tượng mà gói
+    khác trong cùng thư mục apps/ đã khai. make app-install kiểm thêm với các gói đã cài trên bản cài."""
+    if "icon" not in model:
+        return []
+    used = {}
+    for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.normpath(package)), "*", "app.yaml"))):
+        other = os.path.basename(os.path.dirname(path))
+        if other == model["id"]:
+            continue
+        with open(path, encoding="utf-8") as file:
+            icon = (yaml.safe_load(file) or {}).get("icon")
+        if icon:
+            used.setdefault(icon, other)
+    if model["icon"] not in used:
+        return []
+    with open(os.path.join(HERE, "..", "contracts", "model.schema.json"), encoding="utf-8") as file:
+        known = json.load(file)["properties"]["icon"]["enum"]
+    free = [icon for icon in known if icon not in used]
+    hint = f"chọn một biểu tượng chưa gói nào dùng: {', '.join(free)}" if free else "bỏ icon"
+    return [f"icon '{model['icon']}' đã là biểu tượng của gói {used[model['icon']]}; {hint}"]
+
+
 def read_model(package: str) -> dict:
     path = os.path.join(package, "model.yaml")
     try:
@@ -84,7 +108,7 @@ def build(package: str, timestamp: str | None, checking: bool = False):
     model = read_model(package)
     if model.get("id") != os.path.basename(os.path.normpath(package)):
         sys.exit(f"{package}/model.yaml: id phải trùng tên thư mục gói")
-    if found := model_validate.problems(model):
+    if found := model_validate.problems(model) + icon_problems(package, model):
         sys.exit("\n".join(f"{package}/model.yaml: {p}" for p in found))
     templates, history, pending = load_templates(), model_snapshot.load(package), None
     if not history:

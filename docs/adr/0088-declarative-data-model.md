@@ -155,3 +155,22 @@ thường; số đo khai báo chỉ có đếm, tổng, trung bình trên một 
 mới qua các bước của `make check-fast`; bộ nạp lớp ngữ nghĩa của trợ lý (`semantic_layer.package`,
 `semantic_view.askable`) đã chạy tay trên tệp sinh ra ngày 2026-12-02. Chưa mở trên bản cài thật.
 Soạn mô hình trên giao diện hay qua trợ lý vẫn ngoài phạm vi: chỉ bộ sinh ghi tệp, không đường web nào chạy DDL.
+
+## Bổ sung 2026-12-05: vai trò rộng trước, `write` của trường, biểu tượng riêng
+
+- **Danh mục và biểu mẫu sửa** khai mọi vai trò có quyền, vai trò thấy cả đơn vị trước: `role: [manager,
+  tenant_admin, user]` (chỉ các vai trò đọc được bảng, bảng của cột quan hệ và mọi bảng con). Giao diện chạy bằng vai
+  trò đầu tiên mà token có, nên người duyệt và quản trị đơn vị đọc, sửa mọi dòng của đơn vị; cán bộ chạy bằng `user`,
+  Hasura chỉ trả dòng mình tạo. Trước đó danh mục đọc bằng `user` cho mọi người, nên người duyệt chỉ thấy, sửa phiếu
+  mình lập. Biểu mẫu thêm giữ như cũ: chạy bằng `user` khi `user` ghi được.
+- **`write` của trường** (`write: [manager]`) hẹp lại vai trò được đặt giá trị trường khi thêm và sửa, `tenant_admin`
+  luôn được. Dùng cho trạng thái duyệt: không có nó, cán bộ sửa phiếu của mình thành "Đã duyệt". Bộ sinh bỏ cột khỏi
+  `columns` của quyền thêm và sửa của vai trò ngoài danh sách, biểu mẫu thêm bỏ trường, biểu mẫu sửa ghi `roles` của
+  trường ([ADR 0030](0030-form-component.md)). Dòng cán bộ thêm lấy `default` của CSDL, nên trường bắt buộc phải có
+  `default`; trường `code` không hạn chế được. Bỏ trống là mọi vai trò ghi được thực thể, như trước. Đổi `write` không
+  có SQL. Bộ kiểm độc lập đòi cột không có trong quyền thêm, sửa của vai trò ngoài danh sách.
+- **Biểu tượng của gói** không trùng gói khác: `make model-gen` so với `icon` của các `apps/*/app.yaml` khác, báo các
+  biểu tượng còn trống; `make app-install` so với `platform.apps` của bản cài (`scripts/app-deploy.py`). Danh mục biểu
+  tượng có thêm tám nghĩa ([ADR 0077](0077-public-welcome-page.md)), vì tám gói trong `apps/` đã dùng hết tám nghĩa cũ.
+- `apps/equipment-register` lên mô hình 5: trạng thái phiếu báo hỏng chỉ lãnh đạo đặt. `docs/examples/meeting-rooms`
+  dùng `write: [manager]` cho trạng thái lượt đặt và biểu tượng lịch.

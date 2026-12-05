@@ -14,7 +14,7 @@ import logging
 import time
 from dataclasses import dataclass
 
-from . import draft_contracts, draft_model, draft_prompt, draft_reply, draft_report
+from . import draft_contracts, draft_icons, draft_model, draft_prompt, draft_reply, draft_report
 from .config import settings
 from .draft_schemas import DraftFile, DraftProblem, DraftRequest, PackageDraft
 from .errors import Denied
@@ -62,8 +62,9 @@ def draft(caller: Caller, request: DraftRequest, model: Model, progress: Progres
         raise Denied(403, NOT_ADMIN)
     need = conversation(request.earlier, need_text(request.need))
     contracts = draft_contracts.load()
+    icons = draft_icons.free(contracts, draft_icons.used(caller))
     with one_turn():
-        return _write(model, contracts, need, progress)
+        return _write(model, contracts, need, progress, icons)
 
 
 def need_text(need: str) -> str:
@@ -89,11 +90,13 @@ def conversation(earlier: list[str], latest: str) -> str:
     return "\n\n".join([*kept, latest])
 
 
-def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progress: Progress) -> PackageDraft:
+def _write(
+    model: Model, contracts: draft_contracts.Contracts, need: str, progress: Progress, icons: list[str]
+) -> PackageDraft:
     deadline = clock() + settings.timeout_seconds
-    messages = draft_prompt.messages(contracts, need)
+    messages = draft_prompt.messages(contracts, need, icons)
     content = _chat(model, messages, settings.timeout_seconds)
-    first = _take(content, contracts, progress)
+    first = _take(content, contracts, progress, icons)
     if first.declined or not first.checked.problems:
         return _answer(first, model, need, 1)
     remaining = deadline - clock()
@@ -101,7 +104,7 @@ def _write(model: Model, contracts: draft_contracts.Contracts, need: str, progre
         return _answer(first, model, need, 1, draft_report.NO_TIME)
     try:
         content = _chat(model, draft_prompt.repair(messages, content, first.checked.problems), remaining)
-        second = _take(content, contracts, progress)
+        second = _take(content, contracts, progress, icons)
     except Denied as error:
         # Lượt đầu đã có bản nháp đã kiểm: lượt sửa hỏng vì bất cứ lý do gì (hết hạn chung, bị cắt vì hết
         # token, trả sai dạng, API lỗi) thì người gọi nhận bản nháp đó kèm lỗi và nguyên nhân, thay vì một lỗi
@@ -134,9 +137,14 @@ def _chat(model: Model, messages: list[dict], timeout: float) -> str | None:
         raise
 
 
-def _take(content: str | None, contracts: draft_contracts.Contracts, progress: Progress) -> _Turn:
+def _take(
+    content: str | None, contracts: draft_contracts.Contracts, progress: Progress, icons: list[str]
+) -> _Turn:
     reply = draft_prompt.parse(content)
     progress.attempts = (progress.attempts or 0) + 1
+    # Biểu tượng gói khác đã dùng thì đổi trước khi kiểm, để tệp trả về là tệp đã kiểm.
+    if reply["answerable"]:
+        reply["model"] = draft_icons.choose(reply["model"], icons)
     checked = draft_model.check(reply["model"], contracts) if reply["answerable"] else draft_model.Checked()
     log.info("Bản nháp gói: %s lỗi", len(checked.problems))
     return _Turn(reply, checked)

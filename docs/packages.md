@@ -83,15 +83,24 @@ migration, quyền, danh mục và biểu mẫu:
     làm thay (giữ mã cũ và đổi nhãn, thêm trường mới).
 - Số đo chỉ đếm, cộng, lấy trung bình trên một bảng; công thức nghiệp vụ phức tạp vẫn là view viết tay trong một gói
   thường. Khối và nguồn của trợ lý chỉ dành cho vai trò đọc được view theo mô hình.
-- `tenant_admin` luôn đọc, ghi cả đơn vị. Biểu mẫu, mục menu và khối số sinh ra khai mọi vai trò được ghi hay đọc,
-  ví dụ `role: [manager, tenant_admin]`, để quản trị đơn vị cũng dùng được; `user` được thì không khai vai trò nào
-  ([ADR 0030](adr/0030-form-component.md)).
+- `tenant_admin` luôn đọc, ghi cả đơn vị. Danh mục và biểu mẫu sửa khai mọi vai trò có quyền, vai trò thấy cả đơn vị
+  trước: `role: [manager, tenant_admin, user]`. Giao diện chạy bằng vai trò đầu tiên mà tài khoản có, nên người duyệt
+  và quản trị đơn vị đọc, sửa mọi dòng của đơn vị, cán bộ chỉ dòng của mình. Biểu mẫu thêm, mục menu và khối số khai
+  các vai trò được ghi hay đọc, ví dụ `role: [manager, tenant_admin]`; `user` được thì biểu mẫu thêm không khai vai
+  trò ([ADR 0030](adr/0030-form-component.md)).
+- `write` của một trường hẹp lại quyền ghi trường đó, ví dụ `write: [manager]` cho trạng thái duyệt: cán bộ sửa phiếu
+  của mình mà không tự duyệt. Hasura không cho vai trò ngoài danh sách thêm hay sửa cột đó, biểu mẫu không hiện ô
+  với vai trò đó (`roles` của trường trên biểu mẫu), dòng cán bộ thêm lấy `default`; trường bắt buộc phải có
+  `default`. Bỏ trống `write` là mọi vai trò ghi được thực thể.
+- Mỗi gói một biểu tượng (`icon`): `make model-gen` từ chối biểu tượng mà gói khác trong `apps/` đã khai và nêu các
+  biểu tượng còn trống; `make app-install` từ chối biểu tượng của gói khác đã cài.
 - Mã (`id`) không đổi sau khi cài; nhãn đổi tự do. Gói chưa cài ở đâu muốn bắt đầu lại thì xóa `schema/migrations` và
   `schema/model` rồi sinh lại.
 - `make check-fast` sinh lại cả chuỗi từ bản chụp và so từng byte, chạy bộ kiểm độc lập
   (`scripts/check-model-package.py`, kể cả băm và nội dung từng migration nối tiếp), rồi kiểm gói như mọi gói. Cài và
   nâng cấp vẫn bằng `make app-install APP=<id>`.
 - Trang "Tạo ứng dụng bằng trợ lý" soạn bản nháp `model.yaml` từ nhu cầu gõ tự do và kiểm như `make model-gen`
-  ([ADR 0115](adr/0115-package-drafts-write-data-model.md)); người viết gói soát lại rồi cài như trên.
+  ([ADR 0115](adr/0115-package-drafts-write-data-model.md)); biểu tượng của bản nháp chọn trong các biểu tượng chưa
+  gói nào của đơn vị dùng. Người viết gói soát lại rồi cài như trên.
 - Ví dụ: `apps/equipment-register/model.yaml` (mô hình 2 thêm trường Hạn bảo hành); `make app-smoke
   APP=equipment-register` kiểm cách ly hai tenant trên CSDL thật.

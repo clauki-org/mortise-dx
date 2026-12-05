@@ -16,8 +16,8 @@
     "name": { "description": "Tên gói hiện cho người dùng", "$ref": "#/$defs/text" },
     "description": { "$ref": "#/$defs/text" },
     "icon": {
-      "description": "Biểu tượng của gói trên trang chào, như icon trong contracts/app.schema.json",
-      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+      "description": "Biểu tượng của gói trên trang chào và ô chọn ứng dụng, như icon trong contracts/app.schema.json. Mỗi gói một biểu tượng: make model-gen từ chối biểu tượng mà gói khác trong apps/ đã dùng, make app-install từ chối biểu tượng của gói khác đã cài.",
+      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart", "car", "calendar", "users", "clipboard", "map", "book", "cash", "heart"]
     },
     "model_version": {
       "description": "Tăng một ở mỗi lần đổi mô hình. make model-gen so mô hình với bản chụp cuối (schema/model/v<N>.yaml) và sinh migration nối tiếp cho phần khác.",
@@ -139,7 +139,14 @@
             }
           }
         },
-        "default": { "description": "Mã lựa chọn mặc định (choice)", "$ref": "#/$defs/code" }
+        "default": { "description": "Mã lựa chọn mặc định (choice)", "$ref": "#/$defs/code" },
+        "write": {
+          "description": "Vai trò được đặt giá trị trường này khi thêm và sửa dòng; tenant_admin luôn được. Bỏ trống là mọi vai trò ghi được thực thể. Dùng cho trường mà người nhập không được tự đặt, ví dụ trạng thái duyệt: write: [manager] thì người nhập không tự duyệt phiếu của mình. Vai trò ngoài danh sách không thấy trường trên biểu mẫu, Hasura không cho vai trò đó ghi cột; dòng họ thêm lấy default, nên trường bắt buộc phải có default.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["user", "manager"] }
+        }
       },
       "allOf": [
         {

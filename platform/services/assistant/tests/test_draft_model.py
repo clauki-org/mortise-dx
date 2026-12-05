@@ -150,6 +150,11 @@ def _duplicate_choice(model):
     choices.append({**choices[0]})
 
 
+def _restricted_without_default(model):
+    # Chỉ manager đặt trạng thái, mà trạng thái bắt buộc không có default: lượt đặt của user không thêm được.
+    del _field(model, "luot_dat", "trang_thai")["default"]
+
+
 MUTATIONS = {
     "valid-example": lambda model: None,
     "valid-part-of-child": _attendees,
@@ -178,6 +183,8 @@ MUTATIONS = {
     "long-label": _set(("phong", "ten", "label", "Tên " * 30)),
     "long-identifier": _long_identifier,
     "measure-same-as-entity": _measure(id="phong"),
+    "write-role-cannot-write": _set(("phong", "ten", "write", ["user"])),
+    "write-restricted-without-default": _restricted_without_default,
 }
 
 

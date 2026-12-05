@@ -108,8 +108,9 @@ SYSTEM = "\n".join(
 )
 
 
-def messages(contracts: Contracts, need: str) -> list[dict]:
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_message(contracts, need)}]
+def messages(contracts: Contracts, need: str, icons: list[str] | None = None) -> list[dict]:
+    user = user_message(contracts, need, icons)
+    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
 def repair(previous: list[dict], content: str | None, problems: list[str]) -> list[dict]:
@@ -125,7 +126,13 @@ def repair(previous: list[dict], content: str | None, problems: list[str]) -> li
     return [*previous, {"role": "assistant", "content": content or ""}, {"role": "user", "content": note}]
 
 
-def user_message(contracts: Contracts, need: str) -> str:
+def user_message(contracts: Contracts, need: str, icons: list[str] | None = None) -> str:
+    # Ô chọn ứng dụng hiện biểu tượng cạnh tên gói: nêu biểu tượng còn trống để mô hình chọn cái hợp nhu cầu.
+    choice = (
+        [f"icon chọn một trong các biểu tượng chưa gói nào của đơn vị dùng: {', '.join(icons)}."]
+        if icons
+        else []
+    )
     return "\n".join(
         [
             "Tài liệu nền tảng:",
@@ -134,6 +141,7 @@ def user_message(contracts: Contracts, need: str) -> str:
             contracts.schema.strip(),
             "Ví dụ model.yaml đúng, đã cài được:",
             _strip_header(contracts.example),
+            *choice,
             BEGIN,
             need_block(need),
             END,

@@ -6,12 +6,18 @@
 // vừa đọc; ô nhập dính đáy; lịch sử ở khung bên phải, màn hẹp thì thành ngăn kéo. Các mảnh nhỏ (bong bóng câu hỏi, câu
 // trả lời có biểu tượng, dòng đang trả lời, lời chào có câu gợi ý, ô nhập) cũng ở đây để hai màn hình giống nhau.
 
-import { Drawer, Loader, Text, Textarea, ThemeIcon, Title, UnstyledButton } from "@mantine/core";
+import { Drawer, Group, Loader, Text, Textarea, ThemeIcon, Title, UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { IconArrowUp, IconPlayerStopFilled, IconSparkles } from "@tabler/icons-react";
-import { type FormEvent, type KeyboardEvent, type ReactNode, useId } from "react";
+import { createContext, type FormEvent, type KeyboardEvent, type ReactNode, useContext, useId } from "react";
 import { useBlock } from "./blockContext";
 import classes from "./ChatLayout.module.css";
+
+/**
+ * Nút của trang chứa khung chat, đặt cuối thanh trên cạnh nút của màn hình: nút "Chỉnh sửa" của quản trị org
+ * (EditMode.tsx) nằm trong thanh này thay vì đứng một mình trên một thanh riêng, để lại một khoảng trống trên khung.
+ */
+export const ChatBarExtra = createContext<ReactNode>(null);
 
 type HistoryPanel = { label: string; open: boolean; onClose: () => void; content: ReactNode };
 
@@ -32,6 +38,7 @@ export function ChatLayout({ title, actions, label, children, composer, aside, h
   const inBlock = useBlock() !== null;
   // Cùng mốc với khung đọc tệp (PackageDraftFiles.module.css): hẹp hơn thì khung bên phải không còn chỗ cạnh cột chat.
   const narrow = useMediaQuery("(max-width: 62em)");
+  const extra = useContext(ChatBarExtra);
   return (
     <div className={classes.viewport} data-block={inBlock || undefined}>
       <div className={classes.main}>
@@ -39,7 +46,14 @@ export function ChatLayout({ title, actions, label, children, composer, aside, h
           <Title order={inBlock ? 2 : 1} size="h4">
             {title}
           </Title>
-          {actions}
+          {extra ? (
+            <Group gap="xs">
+              {actions}
+              {extra}
+            </Group>
+          ) : (
+            actions
+          )}
         </div>
         <section className={classes.thread} aria-label={label}>
           <div className={classes.column}>{children}</div>

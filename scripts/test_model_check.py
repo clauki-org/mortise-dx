@@ -107,7 +107,11 @@ class BrokenTemplates(unittest.TestCase):
 
     def test_creator_column_writable_by_client(self):
         columns = model_hasura.entity_columns
-        widened = lambda entity: columns(entity) | {"insert": columns(entity)["insert"] + ["created_by"]}  # noqa: E731
+
+        def widened(model, entity, role):
+            found = columns(model, entity, role)
+            return found | {"insert": found["insert"] + ["created_by"]}
+
         with mock.patch.object(model_hasura, "entity_columns", widened):
             self.caught("client ghi được created_by")
 
@@ -160,6 +164,13 @@ class BrokenTemplates(unittest.TestCase):
             entries["phong"]["update_permissions"][0]["permission"]["columns"] = "*"
 
         self.caught("client ghi được created_by", hasura_edit(widen))
+
+    def test_user_writes_manager_only_status(self):
+        def widen(entries):
+            rule = next(r for r in entries["bao_hong"]["update_permissions"] if r["role"] == "user")
+            rule["permission"]["columns"].append("trang_thai")
+
+        self.caught("quyền update của user ghi được trang_thai; mô hình chỉ cho manager", hasura_edit(widen))
 
     def test_missing_audit(self):
         self.sql["attach"] = self.sql["attach"][1:]
@@ -307,6 +318,19 @@ class RejectedModels(unittest.TestCase):
 
         self.rejected(change, "group_by.field phải là trường bắt buộc")
 
+    def test_write_role_that_cannot_write_entity(self):
+        # Cán bộ không ghi được phòng, nên không thể là người duy nhất đặt tên phòng.
+        self.rejected(
+            lambda m: m["entities"][0]["fields"][1].update(write=["user"]),
+            "write có user nhưng user không ghi được 'phong'",
+        )
+
+    def test_restricted_required_field_needs_default(self):
+        def change(model):
+            del next(f for f in model["entities"][2]["fields"] if f["id"] == "trang_thai")["default"]
+
+        self.rejected(change, "user thêm được 'bao_hong' mà không ghi được trường bắt buộc này; thêm default")
+
     def test_code_reserved_for_menu(self):
         self.rejected(
             lambda m: m["entities"][0].update(id="dashboard"),
@@ -349,6 +373,34 @@ class GeneratedRoles(unittest.TestCase):
         files = self.files()
         self.assertNotIn("role", files["forms/bao_hong.yaml"])
         self.assertNotIn("roles", self.item(files, "bao-hong-new"))
+
+    def test_catalog_and_edit_run_as_the_widest_role_held(self):
+        # Người duyệt, quản trị đơn vị đọc và sửa mọi phiếu của đơn vị; cán bộ chạy bằng user, chỉ phiếu mình.
+        catalog = self.files()["catalog/bao_hong.yaml"]
+        self.assertEqual(catalog["role"], ["manager", "tenant_admin", "user"])
+        self.assertEqual(catalog["detail"]["edit"]["form"]["role"], ["manager", "tenant_admin", "user"])
+
+    def test_status_written_only_by_manager(self):
+        # trang_thai khai write: [manager]: cán bộ không thấy ô và Hasura không cho user ghi cột.
+        files = self.files()
+        names = [f["name"] for f in files["forms/bao_hong.yaml"]["fields"]]
+        self.assertNotIn("trang_thai", names)
+        edit = files["catalog/bao_hong.yaml"]["detail"]["edit"]["form"]["fields"]
+        self.assertEqual(next(f for f in edit if f["name"] == "trang_thai")["roles"], self.MANAGER_UP)
+        tables = files["hasura/tables.yaml"]
+        entry = next(t for t in tables if t["table"]["name"] == "bao_hong")
+        for kind in ("insert_permissions", "update_permissions"):
+            columns = {r["role"]: r["permission"]["columns"] for r in entry[kind]}
+            self.assertNotIn("trang_thai", columns["user"])
+            self.assertIn("trang_thai", columns["manager"])
+            self.assertIn("trang_thai", columns["tenant_admin"])
+
+    def test_icon_of_another_package_is_refused(self):
+        model = read_model() | {"icon": "box"}
+        found = model_gen.icon_problems("apps/equipment-register", model)
+        self.assertEqual(len(found), 1)
+        self.assertIn("icon 'box' đã là biểu tượng của gói supplies-commune", found[0])
+        self.assertEqual(model_gen.icon_problems("apps/equipment-register", read_model()), [])
 
     def test_dashboard_without_user_panel_lists_every_reader(self):
         model = read_model()

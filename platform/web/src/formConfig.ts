@@ -40,6 +40,8 @@ export type FormField = {
   width?: "full" | "half";
   /** Kiểu ô: text, textarea (string), select, radio (choice có choices) */
   widget?: string;
+  /** Vai trò thấy và gửi trường; bỏ trống là mọi vai trò của biểu mẫu. formForRoles bỏ trường với vai trò khác. */
+  roles?: string[];
 };
 
 /** Cách hiện một trường tùy chỉnh trên biểu mẫu này; lớp ghi đè của org đặt (ADR 0096). */
@@ -82,13 +84,19 @@ export const formRole = (config: FormConfig) => roleList(config.role)[0] ?? "use
 
 /**
  * Biểu mẫu ghim vào vai trò đầu tiên trong `role` mà token có; undefined khi token không có vai trò nào, biểu mẫu
- * không hiện. Không có gì để đổi thì trả lại chính đối tượng cũ, để useMemo và truy vấn urql theo cấu hình ở bên trong
- * không chạy lại.
+ * không hiện. Trường khai `roles` không có vai trò đó bị bỏ: không hiện, không đọc, không gửi, ví dụ trạng thái duyệt
+ * trên biểu mẫu cán bộ sửa phiếu của mình. Không có gì để đổi thì trả lại chính đối tượng cũ, để useMemo và truy vấn
+ * urql theo cấu hình ở bên trong không chạy lại.
  */
 export function formForRoles(config: FormConfig, roles: readonly string[]): FormConfig | undefined {
   const role = heldRole(config.role, roles);
   if (role === undefined) return undefined;
-  return config.role === undefined || config.role === role ? config : { ...config, role };
+  // Cấu hình hỏng (fields không là danh sách) để nguyên cho formProblems báo.
+  const all = Array.isArray(config.fields) ? config.fields : [];
+  const fields = all.filter((field) => !Array.isArray(field.roles) || field.roles.includes(role));
+  const pinned = config.role === undefined || config.role === role;
+  if (pinned && fields.length === all.length) return config;
+  return { ...config, ...(pinned ? {} : { role }), fields: Array.isArray(config.fields) ? fields : config.fields };
 }
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -170,6 +178,12 @@ export function formProblems(config: FormConfig): string[] {
   if (Array.isArray(config.role) && config.role.length === 0) problems.push("role là danh sách rỗng");
   for (const role of config.role === undefined ? [] : roleList(config.role)) {
     if (!ROLE.test(role)) problems.push(`vai trò "${role}" không hợp lệ`);
+  }
+  const declared = roleList(config.role ?? "user");
+  for (const field of config.fields) {
+    for (const role of Array.isArray(field.roles) ? field.roles : []) {
+      if (!declared.includes(role)) problems.push(`trường "${field.label}": vai trò "${role}" không có trong role`);
+    }
   }
   return problems;
 }

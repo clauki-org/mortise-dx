@@ -19,8 +19,8 @@
   color: var(--mantine-color-text);
 }
 
-/* Quản trị org có thanh "Chỉnh sửa" của mục menu (EditMode.tsx) đứng trên: khung không kéo lên đè thanh đó và thấp
-   bớt chừng chiều cao của thanh, để trang không cuộn. */
+/* Có phần đứng trên khung (bảng của chế độ Chỉnh sửa khi quản trị org bật, EditMode.tsx): khung không kéo lên đè phần
+   đó và thấp bớt một chút. Nút "Chỉnh sửa" nằm trên thanh của khung (ChatBarExtra), không chiếm chỗ riêng. */
 .viewport:not(:first-child) {
   margin-top: 0;
   height: calc(100dvh - var(--app-shell-header-offset, 56px) - 60px);

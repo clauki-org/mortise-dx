@@ -30,6 +30,18 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
   giao cơ sở nào; đường mô hình chọn không có căn cứ thì trợ lý hỏi thêm đường kia một lần
   ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
 - Thẻ số của bảng điều hành cao theo nội dung, không còn cao tới 320px ([ADR 0049](docs/adr/0049-bento-dashboard.md)).
+- Trang nhập OTP chỉ điền sẵn mã OTP demo cho tài khoản demo dùng khóa OTP chung; tài khoản có khóa riêng (như người
+  duyệt tạo trên trang "Người dùng") thấy ô trống thay vì một mã sai, và trang cài OTP lần đầu không bao giờ điền sẵn
+  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
+- Gói sinh từ `model.yaml`: người duyệt và quản trị đơn vị thấy và sửa được mọi dòng của đơn vị, không chỉ dòng mình
+  tạo; danh mục và biểu mẫu sửa khai `role: [manager, tenant_admin, user]`. Trường khai `write: [manager]` (ví dụ
+  trạng thái duyệt) thì cán bộ không tự đặt được, cả trên biểu mẫu lẫn qua API; "Sổ thiết bị" dùng cho trạng thái
+  phiếu báo hỏng ([ADR 0088](docs/adr/0088-declarative-data-model.md)).
+- Mỗi gói một biểu tượng: `make model-gen` và `make app-install` từ chối biểu tượng gói khác đã dùng, trợ lý soạn gói
+  chọn biểu tượng còn trống; thêm tám biểu tượng gói (xe, lịch, nhóm người, phiếu, bản đồ, sổ sách, tiền, sức khỏe)
+  ([ADR 0077](docs/adr/0077-public-welcome-page.md)).
+- Trên trang trợ lý của gói, nút "Chỉnh sửa" của quản trị tổ chức nằm trên thanh của khung chat, không còn một thanh
+  riêng để lại khoảng trống phía trên ([ADR 0070](docs/adr/0070-in-page-edit-mode.md)).
 
 ## [1.2.2] - 2026-12-05
 
@@ -71,9 +83,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 
 ### Fixed
 
-- Trang nhập OTP chỉ điền sẵn mã OTP demo cho tài khoản demo dùng khóa OTP chung; tài khoản có khóa riêng (như người
-  duyệt tạo trên trang "Người dùng") thấy ô trống thay vì một mã sai, và trang cài OTP lần đầu không bao giờ điền sẵn
-  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
   "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).
 - Mục của gói không còn trùng biểu tượng với mục của nhóm "Chung" trên cùng thanh bên: "Tổng quan" của cơ sở vật chất

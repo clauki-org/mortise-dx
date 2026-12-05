@@ -9,6 +9,7 @@ import { MantineProvider } from "@mantine/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AssistantChat } from "./AssistantChat";
+import { ChatBarExtra, ChatLayout } from "./ChatLayout";
 import { ChatComposer, ChatThread } from "./ChatThread";
 import { added, nextId, settled, type Turn, waiting } from "./chatThread";
 
@@ -125,5 +126,35 @@ describe("màn hình trợ lý", () => {
     expect(html).toContain('aria-label="Câu hỏi"');
     // Đang chờ câu trả lời thì nút gửi bị khóa.
     expect(html).toMatch(/<button[^>]*aria-label="Hỏi"[^>]*disabled/);
+  });
+});
+
+describe("thanh trên của khung chat", () => {
+  // Nút "Chỉnh sửa" của quản trị org (EditMode.tsx) nằm trên thanh của khung, trước vùng hội thoại, không đứng riêng.
+  const layout = (extra: React.ReactNode) =>
+    renderToStaticMarkup(
+      <MantineProvider>
+        <ChatBarExtra.Provider value={extra}>
+          <ChatLayout
+            title="Trợ lý"
+            label="Hội thoại"
+            actions={<button type="button">Cuộc mới</button>}
+            composer={null}
+          >
+            <p>Lời chào</p>
+          </ChatLayout>
+        </ChatBarExtra.Provider>
+      </MantineProvider>,
+    );
+
+  it("nút của trang đứng sau nút của màn hình, trên cùng thanh với tiêu đề", () => {
+    const out = layout(<button type="button">Chỉnh sửa</button>);
+    const bar = out.slice(0, out.indexOf('aria-label="Hội thoại"'));
+    expect(bar).toContain("Trợ lý");
+    expect(bar.indexOf("Cuộc mới")).toBeLessThan(bar.indexOf("Chỉnh sửa"));
+  });
+
+  it("không có nút của trang thì thanh chỉ có nút của màn hình", () => {
+    expect(layout(null)).not.toContain("Chỉnh sửa");
   });
 });

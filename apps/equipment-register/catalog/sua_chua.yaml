@@ -1,11 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 4.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 5.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 title: Lần sửa chữa
 source: app_equipment_register_sua_chua
+role:
+- manager
+- tenant_admin
+- user
 key: id
 fields:
 - name: noi_dung
@@ -39,6 +43,10 @@ detail:
     label: Sửa
     form:
       title: Sửa lần sửa chữa
+      role:
+      - manager
+      - tenant_admin
+      - user
       fields:
       - name: noi_dung
         label: Nội dung
