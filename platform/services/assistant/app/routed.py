@@ -96,8 +96,10 @@ def routed_questions(request: RoutedQuestion, caller: CallerDep, chosen: ModelDe
     # Phần dữ liệu chạy trước: theo ý định nó không gọi mô hình nữa, còn phần văn bản dùng nốt hạn chung.
     data = _data(caller, data_request, text, chosen, translation) if route != "documents" else None
     documents = None
-    question = Question(question=text, app=request.app, documents=config.get("documents") or [])
-    if route in ("documents", "both"):
+    question = (
+        Question(question=text, app=request.app, documents=config["documents"]) if offer.documents else None
+    )
+    if question is not None and route in ("documents", "both"):
         # Chưa lượt mô hình nào chạy thì phần văn bản nhận hạn đầy đủ như route riêng.
         shared = deadline if translation is not None or data is not None else None
         documents = _documents(caller, question, chosen, shared)
@@ -115,7 +117,7 @@ def _other_route(
     caller: Caller,
     answer: RoutedAnswer,
     offer: routing.Offer,
-    question: Question,
+    question: Question | None,
     request: DataQuestion,
     text: str,
     model: Model,
@@ -130,7 +132,7 @@ def _other_route(
     if not routing.lacks_basis(first) or not offer.has(other) or deadline - clock() <= 0:
         return answer
     try:
-        if other == "documents":
+        if other == "documents" and question is not None:
             found = _documents(caller, question, model, deadline)
         # Bản dịch đầu theo prompt chọn đường để trống thực thể khi chọn văn bản: dịch lại một lần chỉ cho dữ
         # liệu. Bật hai lần dịch (T1) thì lượt hỏi thêm cần hai lượt mô hình, nên không hỏi thêm.

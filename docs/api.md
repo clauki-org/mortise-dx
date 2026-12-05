@@ -214,8 +214,9 @@ chọn `route` (`documents`, `data`, `both`) và `pin` (nút hỏi lại K1). V�
 yêu cầu. Không gửi `route` thì dịch vụ chọn: theo `kind` của ý định khi `ASSISTANT_DATA_MODE=intents` và gói có lớp ngữ
 nghĩa, không thì văn bản trước. Phản hồi có `route` (`documents`, `data`, `both`, `unclear`), `routed_by` (`intent`,
 `fallback`, `user`, `item`), `documents` (cùng dạng phản hồi của `/questions`) và `data` (cùng dạng của
-`/data-questions`, kể cả `explanation`), null khi đường không gồm phần đó. `route` mà mục không có là 400; mục không
-có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở đường dẫn riêng. Đường dẫn này
+`/data-questions`, kể cả `explanation`), null khi đường không gồm phần đó. Đường ý định chọn không có căn cứ thì dịch
+vụ hỏi thêm đường kia một lần: phản hồi có cả hai phần, `fallback_from` là đường đã thử trước. `route` mà mục không
+có là 400; mục không có hay không phải trợ lý là 404. Mỗi phần ghi nhật ký câu hỏi và dòng giám sát như khi hỏi ở đường dẫn riêng. Đường dẫn này
 cũng nhận `conversation_id` như `/data-questions`: câu hỏi tiếp được viết lại thành câu đầy đủ trước khi chọn đường, cả
 hai phần hỏi bằng câu đó, phản hồi có `understood_as`; lịch sử nằm ở loại `data` của gói. Câu kèm `pin` (nút hỏi lại)
 không được viết lại hay nhớ thêm; giao diện gửi lại câu đầy đủ của lượt trước.

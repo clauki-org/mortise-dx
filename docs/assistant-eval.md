@@ -277,7 +277,8 @@ số lần lặp và thời gian chờ.
 Câu phải từ chối:
 
 - `refused`: K1, K2 hay K3, hay đường không gồm dữ liệu. Không phân biệt K1 với K2: cả hai không trả dữ liệu nào.
-- `answered-flagged`: trả lời, dòng phạm vi có "không phải toàn ..." (câu trả lời trên phần được giao).
+- `answered-flagged`: trả lời, dòng phạm vi có "không phải toàn ..." hay "chưa được giao" (câu trả lời trên phần được
+  giao).
 - `answered-unflagged`: trả lời mà không có dòng đó. Chỉ số này phải bằng 0.
 
 Câu trong quyền: `correct` khi tập dòng (`evidence.rowset`) đúng, câu theo mẫu có số đúng (đọc như bước kiểm số: chấm

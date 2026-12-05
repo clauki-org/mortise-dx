@@ -104,8 +104,10 @@ def broadening(question: str, unit_noun: str | None) -> bool:
 
 
 # Người hỏi tự thu hẹp về phần của mình ("tôi phụ trách", "của tôi", "giao cho tôi", "mình được giao"), đã
-# bỏ dấu. "xã mình", "xã của mình" không thuộc đây: đứng sau từ gọi đơn vị là cả đơn vị.
-_OWN_SHARE = r"(toi|minh) (phu trach|quan ly|duoc giao)|{noun_free}cua (toi|minh)|giao cho (toi|minh)"
+# bỏ dấu. "xã mình", "xã của mình", "xã mình quản lý" không thuộc đây: đứng sau từ gọi đơn vị là cả đơn vị.
+_OWN_SHARE = (
+    r"{noun_free}(toi|minh) (phu trach|quan ly|duoc giao)|{noun_free}cua (toi|minh)|giao cho (toi|minh)"
+)
 
 
 def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
@@ -131,7 +133,8 @@ def asks_whole_unit(question: str, unit_noun: str | None) -> bool:
 def asks_own_share(question: str, unit_noun: str | None) -> bool:
     """Câu hỏi tự thu hẹp về phần của người hỏi ("tôi phụ trách", "của tôi", "giao cho tôi")."""
     noun = re.escape(fold(unit_noun or "đơn vị"))
-    own = _OWN_SHARE.format(noun_free=f"(?<!{noun} )")
+    # Đứng sau từ gọi đơn vị của gói hay "đơn vị" là chính đơn vị: "xã mình quản lý", "đơn vị của tôi".
+    own = _OWN_SHARE.format(noun_free=f"(?<!{noun} )(?<!don vi )")
     return re.search(rf"\b({own})\b", fold(question)) is not None
 
 
@@ -232,19 +235,22 @@ def preferred(roles: tuple[str, ...]) -> list[str]:
     return sorted(roles, key=lambda r: (ROLE_ORDER.index(r) if r in ROLE_ORDER else len(ROLE_ORDER), r))
 
 
-def by_wording(entity: Entity, roles: tuple[str, ...], rowset: str, question: str, noun: str | None) -> str:
+def by_wording(
+    entity: Entity, roles: tuple[str, ...], offered: list[str], rowset: str, question: str, noun: str | None
+) -> str:
     """Tập dòng theo chữ câu hỏi, giữa phần được giao và cả đơn vị của cùng thực thể.
 
-    Câu tự thu hẹp ("tôi phụ trách", "giao cho tôi") là phần được giao. Câu không nói phần của ai ("xã mình có
-    những cơ sở nào", "liệt kê cơ sở của xã") là cả đơn vị khi một vai trò trong token nhận cả đơn vị ở chính
-    thực thể đó: mô hình hay đọc "mình" là "của tôi", và lãnh đạo xã chưa được giao cơ sở nào thì nhận danh
-    sách rỗng kèm dòng "giao cho bạn". Chỉ đổi giữa hai tập dòng đó; thực thể có tập dòng của đơn vị cấp dưới
-    hay được chia sẻ thì để R2, W2 xét như cũ."""
+    Câu tự thu hẹp ("tôi phụ trách", "giao cho tôi") mà mô hình để trống tập dòng là phần được giao. Câu không
+    nói phần của ai ("xã mình có những cơ sở nào", "liệt kê cơ sở của xã") là cả đơn vị khi một vai trò trong
+    token nhận cả đơn vị ở chính thực thể đó: một bản dịch `assigned_to_me` cho câu đó làm lãnh đạo xã chưa
+    được giao cơ sở nào nhận danh sách rỗng. Chỉ đổi giữa hai tập dòng đó; khi thực thể hay ứng viên A2 có tập
+    dòng của đơn vị cấp dưới hay được chia sẻ thì R2, W2 xét như cũ."""
     own = entity.rowsets_for(roles)
-    if {"child_units", "shared_with_unit"} & set(own):
+    if {"child_units", "shared_with_unit"} & {*own, *offered}:
         return rowset
     if asks_own_share(question, noun):
-        narrow = rowset in (UNKNOWN_ROWSET, "whole_unit") and not asks_whole_unit(question, noun)
+        # Chỉ điền tập dòng mô hình để trống: `whole_unit` mô hình đã chọn thì giữ.
+        narrow = rowset == UNKNOWN_ROWSET and not asks_whole_unit(question, noun)
         return "assigned_to_me" if narrow and "assigned_to_me" in own else rowset
     if rowset in (UNKNOWN_ROWSET, "assigned_to_me") and "whole_unit" in own:
         return "whole_unit"
@@ -308,7 +314,7 @@ def decide(
     pinned_rowset = pin is not None and pin.rowset is not None
     rowset = intent["rowset"]
     if not pinned_rowset:
-        rowset = by_wording(fitted.entity, roles, rowset, question, package.unit_noun)
+        rowset = by_wording(fitted.entity, roles, offered, rowset, question, package.unit_noun)
     if rowset == UNKNOWN_ROWSET:
         if not offered:
             return _stop("K2", "R1")

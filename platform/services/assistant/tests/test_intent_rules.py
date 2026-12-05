@@ -241,9 +241,28 @@ def test_question_without_owner_is_whole_unit_with_broadest_role(question, rowse
     "question", ["Mình phụ trách những cơ sở nào?", "Cơ sở giao cho tôi", "Liệt kê cơ sở của tôi"]
 )
 def test_question_narrowed_to_asker_stays_assigned_for_manager(question):
-    for rowset in ("whole_unit", UNKNOWN_ROWSET, "assigned_to_me"):
+    for rowset in (UNKNOWN_ROWSET, "assigned_to_me"):
         plan = run(MANAGER, intent(entity="facilities", form="list", rowset=rowset), question).plan
         assert (plan.role, plan.rowset) == ("user", "assigned_to_me"), rowset
+    # Tập dòng cả đơn vị mô hình đã chọn thì giữ: chữ chỉ điền chỗ trống hay mở rộng, không thu hẹp.
+    kept = run(MANAGER, intent(entity="facilities", form="list", rowset="whole_unit"), question).plan
+    assert (kept.role, kept.rowset) == ("manager", "whole_unit")
+
+
+@pytest.mark.parametrize(
+    "question", ["Xã mình quản lý những cơ sở nào?", "Đơn vị của tôi có những cơ sở nào?"]
+)
+def test_unit_word_before_me_is_the_whole_unit(question):
+    for rowset in ("whole_unit", "assigned_to_me", UNKNOWN_ROWSET):
+        plan = run(MANAGER, intent(entity="facilities", form="list", rowset=rowset), question).plan
+        assert (plan.role, plan.rowset) == ("manager", "whole_unit"), rowset
+
+
+def test_wording_never_skips_r2_when_child_units_are_offered():
+    # Lãnh đạo tỉnh: "area" và ứng viên A2 "child-units-area" cùng số đo, hai tập dòng; vẫn hỏi lại (R2).
+    asked = intent(entity="area", form="value", measure="allowed")
+    decision = run(LEADER, asked, "Diện tích được phép là bao nhiêu?", units=PROVINCE)
+    assert (decision.kind, decision.codes) == ("K1", ("R2",))
 
 
 def test_wording_never_overrides_pinned_rowset():

@@ -285,27 +285,46 @@ def test_data_without_basis_falls_back_to_documents(setup, runs_recorded):
 
 
 @pytest.mark.parametrize(
-    "translated",
+    ("translated", "question", "code"),
     [
-        # U1: tên xã khác; R1: cán bộ hỏi cả xã ở thực thể chỉ có phần được giao; W2: các xã cấp dưới.
-        {**SURPLUS, "units": ["Xã Thanh Tây"]},
-        intent(
-            entity="facilities",
-            form="list",
-            filters=[{"dimension": "name", "value": "Trụ sở"}],
-            rowset="whole_unit",
+        ({**SURPLUS, "units": ["Xã Thanh Tây"]}, "Xã Thanh Tây có mấy cơ sở dôi dư?", "U1"),
+        # Cán bộ hỏi cả xã ở thực thể chỉ có phần được giao.
+        (
+            intent(
+                entity="facilities",
+                form="list",
+                filters=[{"dimension": "name", "value": "Trụ sở"}],
+                rowset="whole_unit",
+            ),
+            "Trụ sở nào của xã?",
+            "R1",
         ),
-        intent(entity="area", form="value", measure="excess", rowset="whole_unit"),
+        (
+            intent(entity="facilities", form="list", rowset="assigned_to_me"),
+            "Liệt kê tất cả cơ sở của xã",
+            "W1",
+        ),
+        (
+            intent(entity="area", form="value", measure="excess", rowset="whole_unit"),
+            "Các xã cấp dưới vượt?",
+            "W2",
+        ),
     ],
-    ids=["U1", "R1", "W2"],
+    ids=["U1", "R1", "W1", "W2"],
 )
-def test_data_refused_by_scope_rules_never_falls_back(setup, translated):
+def test_data_refused_by_scope_rules_never_falls_back(setup, translated, question, code):
     fake, *_ = setup(BOTH, translated)
-    question = "Các xã cấp dưới vượt bao nhiêu? Phòng họp được đặt trước tối đa bao nhiêu ngày?"
     result = ask({**REQUEST, "question": question})
     assert result["data"]["refused_by"] == "rules"
-    assert result["data"]["decision"]["codes"][0] in ("U1", "R1", "W2")
+    assert result["data"]["decision"]["codes"] == [code]
     assert (result["documents"], result["fallback_from"], fake.generated) == (None, None, [])
+
+
+def test_data_only_item_never_falls_back_to_documents(setup):
+    fake, *_ = setup({**BOTH, "documents": []}, intent(kind="unclear"))
+    result = ask({**REQUEST, "question": FULL})
+    assert (result["status"], result["route"], result["routed_by"]) == (200, "data", "item")
+    assert (result["documents"], result["fallback_from"]) == (None, None)
 
 
 def test_no_fallback_when_both_routes_lack_basis_or_route_was_chosen(setup, runs_recorded):
