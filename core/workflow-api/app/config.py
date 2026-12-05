@@ -87,7 +87,7 @@ class Settings:
     demo_pin: str
     demo_password: str
     # Khóa OTP chung của tài khoản demo (DEMO_OTP_SECRET, `make seed` gắn): chỉ dùng để điền sẵn mã OTP ở bản
-    # cài chỉ chạy trên máy này.
+    # cài chỉ chạy trên máy này, hay khi trang nhập OTP gửi kèm đúng mã PIN.
     demo_otp_secret: str
     # Bản cài chỉ mở trên máy này: URL công khai là localhost (hay *.localhost, 127.0.0.1) và cổng bind
     # địa chỉ loopback (MORTISE_BIND). Khi đó trang đăng nhập hiện sẵn danh sách tài khoản demo, không hỏi
