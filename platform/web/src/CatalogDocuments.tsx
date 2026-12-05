@@ -8,10 +8,11 @@
 
 import { Alert, Button, FileInput, Group, Paper, Stack, Table, Text, TextInput, Title } from "@mantine/core";
 import { useMutation, useQueries } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useClient, useQuery } from "urql";
 import { ApiError, callApi, downloadFile, uploadFile } from "./api";
 import { display, type Row } from "./catalog";
+import { readContext } from "./catalogPresets";
 import {
   type DocumentsConfig,
   type FileInfo,
@@ -42,7 +43,8 @@ import { Empty, ErrorNotice } from "./States";
 import { useSession } from "./session";
 import { TableScroll } from "./TableScroll";
 
-type Props = { config: DocumentsConfig; recordKey: unknown };
+/** `role` là vai trò đọc của danh mục: ai thấy dòng bằng vai trò đó thì thấy giấy tờ của nó (ADR 0041). */
+type Props = { config: DocumentsConfig; recordKey: unknown; role?: string };
 
 /** Ô tải xuống của một dòng: tên tệp lấy từ /v1/files, tệp không đọc được (404) vẫn hiện thành một dòng báo. */
 type CellProps = { info?: FileInfo; failed: boolean; id: string; text?: FileText; source: string };
@@ -141,11 +143,13 @@ function Upload({ config, recordKey, onDone }: Props & { onDone: () => void }) {
   );
 }
 
-export function CatalogDocuments({ config, recordKey }: Props) {
+export function CatalogDocuments({ config, recordKey, role }: Props) {
   const { getToken } = useSession();
+  const context = useMemo(() => readContext(role), [role]);
   const [{ data, fetching, error }, reload] = useQuery<{ rows: Row[] }>({
     query: listQuery(config),
     variables: listVariables(config, recordKey),
+    context,
     requestPolicy: "cache-and-network",
   });
   const rows = data?.rows ?? [];

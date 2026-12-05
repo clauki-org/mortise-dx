@@ -7,12 +7,13 @@
 // giá trị không đọc được thành ngày hiện ở danh sách riêng thay vì biến mất.
 
 import { Anchor, Box, Button, Group, Paper, SegmentedControl, Stack, Table, Text, Title } from "@mantine/core";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
 import { useBlock } from "./blockContext";
 import { type CatalogNode, display, fieldOf, keyOf, type Row } from "./catalog";
 import { emptyRangeTitle } from "./catalogEmpty";
+import { readContext } from "./catalogPresets";
 import type { ListState } from "./catalogQuery";
 import {
   CALENDAR_LIMIT,
@@ -40,19 +41,24 @@ type Props = {
   fixed?: Record<string, unknown>;
   path: string;
   label: string;
+  /** Vai trò đọc của danh mục; bỏ trống là vai trò mặc định */
+  role?: string;
   onClear: () => void;
   /** Ngày hôm nay; bài kiểm đặt ngày cố định để lịch không đổi theo ngày chạy */
   today?: Date;
 };
 
-export function CatalogCalendar({ config, calendar, state, fixed, path, label, onClear, today = new Date() }: Props) {
+export function CatalogCalendar(props: Props) {
+  const { config, calendar, state, fixed, path, label, role, onClear, today = new Date() } = props;
   const [mode, setMode] = useState<CalendarMode>("month");
   const [cursor, setCursor] = useState(today);
   const field = fieldOf(config, calendar.field) ?? { name: calendar.field, label: calendar.field, type: "date" };
   const days = calendarDays(mode, cursor);
+  const context = useMemo(() => readContext(role), [role]);
   const [{ data, fetching, error }, reload] = useQuery<{ rows: Row[] }>({
     query: calendarQuery(config, calendar),
     variables: calendarVariables(config, calendar, field, state, days, fixed),
+    context,
     requestPolicy: "cache-and-network",
   });
   const rows = data?.rows.slice(0, CALENDAR_LIMIT) ?? [];

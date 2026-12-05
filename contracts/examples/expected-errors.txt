@@ -79,7 +79,7 @@ map.free-color.yaml	$.layers[0].color	{'fixed': '#ff0000'} is not valid under an
 map.limit-too-large.yaml	$.layers[0].limit	1001 is greater than the maximum of 1000
 map.no-layers.yaml	$.layers	[] should be non-empty
 map.path-not-identifier.yaml	$.layers[0].latitude	'lat } secret { id' does not match '^[A-Za-z_][A-Za-z0-9_]*(\\\\.[A-Za-z_][A-Za-z0-9_]*)*$'
-map.role-not-name.yaml	$.layers[0].role	'Rollup Reader' does not match '^[a-z][a-z0-9_]*$'
+map.role-not-name.yaml	$.layers[0].role	'Rollup Reader' is not valid under any of the given schemas
 dashboard.cards-and-chart.yaml	$.panels[0]	{'id': 'totals', 'title': 'Tổng', 'description': 'View tổng của đơn vị.', 'graphql': {'field': 'app_example_totals'}, 'cards': [{'column': 'score', 'label': 'Điểm', 'description': 'Tổng điểm.'}], 'chart': {'type': 'bar', 'x': {'column': 'unit_name', 'label': 'Đơn vị'}, 'y': [{'column': 'score', 'label': 'Điểm', 'color': 'teal'}]}} is valid under each of {'required': ['chart']}, {'required': ['cards']}
 dashboard.card-without-description.yaml	$.panels[0].cards[0]	'description' is a required property
 dashboard.column-not-identifier.yaml	$.panels[0].cards[0].column	'score } secret {' does not match '^[A-Za-z_][A-Za-z0-9_]*$'

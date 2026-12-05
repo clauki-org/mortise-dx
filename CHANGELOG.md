@@ -22,6 +22,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 - Bảng điều hành bỏ mục "Xem cách tính", bảng điều hành và danh mục bỏ mục "Nguồn dữ liệu": hai mục này cho mọi người
   xem thấy tên bảng, cột và câu truy vấn. Khối chỉ hiện số liệu; lời giải thích kèm nguồn nằm ở "Chi tiết" của trợ lý
   ([ADR 0045](docs/adr/0045-readable-dashboard.md), [ADR 0081](docs/adr/0081-data-lineage-from-catalog.md)).
+- Lãnh đạo và quản trị xã thấy mọi cơ sở của xã trên "Cơ sở nhà, đất" và "Bản đồ trụ sở", cán bộ vẫn chỉ thấy cơ sở
+  được phân công: danh mục và lớp bản đồ khai được `role` là danh sách vai trò theo thứ tự ưu tiên
+  ([ADR 0023](docs/adr/0023-package-pages-in-the-web-shell.md), [ADR 0024](docs/adr/0024-map-component.md)).
 
 ### Fixed
 

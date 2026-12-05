@@ -51,10 +51,10 @@ def sources_of(component: str, config: dict) -> dict[str, set[str] | None]:
     """Nguồn của một khối -> vai trò đọc nó; None là nguồn không qua Hasura (khóa quy trình của cases)."""
     found: dict[str, set[str] | None] = {}
     if component == "catalog":
-        found[config["source"]] = {"user"}
+        found[config["source"]] = set(roles_of(config))
     elif component == "map":
         for layer in config.get("layers", []):
-            found.setdefault(layer["source"], set()).add(layer.get("role", "user"))
+            found.setdefault(layer["source"], set()).update(roles_of(layer))
     elif component == "dashboard":
         for panel in config.get("panels", []):
             if "graphql" in panel:
@@ -169,7 +169,7 @@ def links_of(component: str, config: dict):
     if component == "map":
         for layer in config.get("layers", []):
             if "record" in layer:
-                yield f"lớp '{layer['id']}'", layer["record"], {layer.get("role", "user")}, layer["source"]
+                yield f"lớp '{layer['id']}'", layer["record"], set(roles_of(layer)), layer["source"]
     if component == "dashboard":
         for panel in config.get("panels", []):
             record = (panel.get("chart") or {}).get("record")

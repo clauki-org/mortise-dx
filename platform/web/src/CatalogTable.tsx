@@ -16,6 +16,7 @@ import { RowsCards, RowsTable, ViewControls } from "./CatalogRows";
 import { type RowStatus, WithStatus } from "./CatalogStatus";
 import { type CatalogNode, type Field, fieldOf, keyOf, pageSize, type Row } from "./catalog";
 import { emptyListTitle } from "./catalogEmpty";
+import { readContext } from "./catalogPresets";
 import { type ListState, listVariables, rowsQuery, sortOf, type View } from "./catalogQuery";
 import { type CalendarConfig, type KanbanConfig, viewOf } from "./catalogViews";
 import { withCustomColumn } from "./customFields";
@@ -48,10 +49,13 @@ type Props = {
    * Nơi gọi đưa điều kiện của nó vào `fixed`; bỏ trống là danh sách thường.
    */
   drill?: { role: string; linked: boolean };
+  /** Vai trò đọc của danh mục (readRole, catalogPresets.ts); điều kiện có tên đè lên nó. Bỏ trống là vai trò mặc định */
+  role?: string;
 };
 
 export function CatalogTable(props: Props) {
   const { config, label, path, state, onChange, fixed, views = [], defaultView, kanban, calendar, drill } = props;
+  const read = props.role;
   const columns = config.list.columns.map((name) => fieldOf(config, name)).filter((field) => field !== undefined);
   const size = pageSize(config);
   const sort = sortOf(config, state);
@@ -64,8 +68,9 @@ export function CatalogTable(props: Props) {
   const own = view === "kanban" || view === "calendar";
   // Trường tùy chỉnh (ADR 0059) chỉ ở bảng và thẻ; Kanban, Lịch đọc theo câu riêng, không có chúng.
   const custom = useCustomFields(config.source);
+  // Điều kiện có tên luôn gửi vai trò của nó; danh sách thường gửi vai trò đọc khi khác vai trò mặc định.
   const role = drill?.role;
-  const context = useMemo(() => (role ? { role } : undefined), [role]);
+  const context = useMemo(() => (role ? { role } : readContext(read)), [role, read]);
   const [{ data, fetching, error }, reload] = useQuery<{ rows: Row[] }>({
     query: rowsQuery(config, withCustomColumn(config.list.columns, custom.fields)),
     variables: listVariables(config, state, fixed),
@@ -200,6 +205,7 @@ export function CatalogTable(props: Props) {
           fixed={fixed}
           path={path}
           label={label}
+          role={read}
           onClear={() => change({ search: "", filters: {} })}
         />
       )}
@@ -211,6 +217,7 @@ export function CatalogTable(props: Props) {
           fixed={fixed}
           path={path}
           label={label}
+          role={read}
           onClear={() => change({ search: "", filters: {} })}
         />
       )}

@@ -11,7 +11,7 @@
 // (TaskRecord.tsx, ADR 0111).
 
 import { Alert, Anchor, Box, Breadcrumbs, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "urql";
 import { CatalogActions } from "./CatalogActions";
@@ -20,6 +20,7 @@ import { CatalogDocuments } from "./CatalogDocuments";
 import { CatalogEdit } from "./CatalogEdit";
 import { CatalogForm } from "./CatalogForm";
 import { CatalogImport } from "./CatalogImport";
+import { NoReadRole } from "./CatalogPreset";
 import { CellValue } from "./CatalogRows";
 import { CatalogTable } from "./CatalogTable";
 import { CatalogText } from "./CatalogText";
@@ -34,11 +35,14 @@ import {
   type Step,
   titleField,
 } from "./catalog";
+import { readContext, readRole } from "./catalogPresets";
 import { chainQuery, chainVariables, emptyState } from "./catalogQuery";
 import { customValue, displayField, withCustomColumn } from "./customFields";
+import { rolesOf } from "./menu";
 import { PageHeader } from "./PageHeader";
 import { RecordBlocks } from "./RecordBlocks";
 import { ErrorNotice, Loading } from "./States";
+import { useSession } from "./session";
 import { useCustomFields } from "./useCustomFields";
 import { useUnmasked } from "./useUnmasked";
 
@@ -48,7 +52,14 @@ function titleOf(step: Step, row: Row): string {
   return (field && display(field, row[field.name])) || step.key;
 }
 
-type ChildrenProps = { child: Child; path: string; parentKey: unknown; parent: { label: string; text: string } };
+type ChildrenProps = {
+  child: Child;
+  path: string;
+  parentKey: unknown;
+  parent: { label: string; text: string };
+  /** Vai trò đọc của danh mục: bảng con đọc bằng cùng vai trò với dòng cha, không thì thấy ít dòng hơn */
+  role?: string;
+};
 
 /** Ô chỉ đọc của biểu mẫu thêm dòng con: tên bảng cha làm nhãn, giá trị của trường add.parent (bỏ trống là tiêu đề). */
 function parentShown(step: Step, child: Child, row: Row, label: string) {
@@ -58,7 +69,7 @@ function parentShown(step: Step, child: Child, row: Row, label: string) {
   return { label, text: (field ? display(field, value) : String(value ?? "")) || step.key };
 }
 
-function Children({ child, path, parentKey, parent }: ChildrenProps) {
+function Children({ child, path, parentKey, parent, role }: ChildrenProps) {
   const [state, setState] = useState(emptyState);
   // Dựng lại bảng sau khi thêm dòng: bảng đang trống không mang kiểu của bảng con trong kết quả, nên urql không tự
   // biết phải đọc lại, và lời "chưa có dòng nào" sẽ còn đó dù vừa thêm.
@@ -98,6 +109,7 @@ function Children({ child, path, parentKey, parent }: ChildrenProps) {
         state={state}
         onChange={setState}
         fixed={{ [child.via]: { _eq: parentKey } }}
+        role={role}
       />
     </Stack>
   );
@@ -121,13 +133,18 @@ export function CatalogRecord({ config, basePath, steps, app, item, embedded = f
   const current = steps[steps.length - 1];
   if (!current) throw new Error("CatalogRecord cần ít nhất một chặng");
   const custom = useCustomFields(current.node.source);
+  // Đọc dòng bằng vai trò đọc của danh mục, cùng vai trò với danh sách đã dẫn tới đây (catalogPresets.ts).
+  const { getToken } = useSession();
+  const role = readRole(config, rolesOf(getToken()));
+  const context = useMemo(() => readContext(role), [role]);
   const [{ data, fetching, error }, reload] = useQuery<Record<string, Row[]>>({
     query: chainQuery(steps, withCustomColumn([], custom.fields)),
     variables: chainVariables(steps),
+    context,
     // Hiện ngay kết quả đã tải rồi đọc lại từ máy chủ, để dòng vừa đổi ở nơi khác không hiện bản cũ mãi.
     requestPolicy: "cache-and-network",
     // Chờ định nghĩa trường tùy chỉnh để biết có đọc cột `custom` không (ADR 0059).
-    pause: !custom.settled,
+    pause: !custom.settled || role === undefined,
   });
   // Trường dữ liệu cá nhân của dòng đang xem: bản gốc cho người xem được đọc nó (ADR 0094). Gọi trước mọi lần trả
   // sớm vì là hook.
@@ -137,6 +154,7 @@ export function CatalogRecord({ config, basePath, steps, app, item, embedded = f
     found ? [found] : [],
     current.node.fields.map((field) => field.name),
   );
+  if (role === undefined) return <NoReadRole title={config.title} />;
   if (error) {
     return (
       <ErrorNotice
@@ -248,7 +266,9 @@ export function CatalogRecord({ config, basePath, steps, app, item, embedded = f
           record={{ app, item, source: node.source, key: keyOf(node), id: row[keyOf(node)], row }}
         />
       )}
-      {node.detail?.documents && <CatalogDocuments config={node.detail.documents} recordKey={row[keyOf(node)]} />}
+      {node.detail?.documents && (
+        <CatalogDocuments config={node.detail.documents} recordKey={row[keyOf(node)]} role={role} />
+      )}
       {(embedded ? [] : (node.detail?.children ?? [])).map((child) => (
         <Children
           key={child.id}
@@ -256,6 +276,7 @@ export function CatalogRecord({ config, basePath, steps, app, item, embedded = f
           path={`${here}/${child.id}`}
           parentKey={row[keyOf(node)]}
           parent={parentShown(current, child, row, label)}
+          role={role}
         />
       ))}
     </Stack>

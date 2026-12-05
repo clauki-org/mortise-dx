@@ -110,9 +110,9 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
   tệp.
 - Nút "Xuất" tải danh sách đang lọc ra CSV, Excel hay PDF, chỉ gồm các dòng bạn được xem.
 
-Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công. Cột chứa dữ liệu cá nhân, ví dụ điện
-thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò không được đọc bản gốc; bản che có cả trên chi
-tiết và tệp xuất.
+Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công, lãnh đạo và quản trị xã thấy mọi cơ sở
+của xã. Cột chứa dữ liệu cá nhân, ví dụ điện thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò
+không được đọc bản gốc; bản che có cả trên chi tiết và tệp xuất.
 
 ![Danh mục "Cơ sở nhà, đất" của `user.a`](../assets/screens/danh-muc.png)
 

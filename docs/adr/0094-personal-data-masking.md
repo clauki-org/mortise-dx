@@ -87,3 +87,11 @@ lõi và Tầng 2, tìm số điện thoại, số giấy tờ, email, họ tên
 - Che là cố định theo kiểu, không theo từng người: không có quyền xem bản gốc của riêng một dòng.
 - Cột dữ liệu cá nhân không có trong tìm kiếm chung.
 - Gói cài từ bản cũ cần `make app-install` lại để chạy migration và đăng ký computed field.
+
+## Cập nhật 2026-12-05
+
+Danh mục nay có vai trò đọc riêng (`role`, [ADR 0023](0023-package-pages-in-the-web-shell.md)), nên danh mục cơ sở đọc
+bằng `manager` khi lãnh đạo xã mở. Cách che không đổi: câu đọc vẫn chọn bản che dưới bí danh là tên trường, rồi người
+có vai trò trong `roles` của trường đọc thêm bản gốc của các dòng đang hiện. Lãnh đạo, quản trị xã vẫn thấy số gốc như
+trước, cán bộ vẫn thấy bản che. Điều thay đổi là tập dòng: tập dòng theo vai trò đọc của danh mục, không còn luôn là
+tập dòng của `user`.

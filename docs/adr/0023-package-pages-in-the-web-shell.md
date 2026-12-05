@@ -42,3 +42,12 @@ diện và cách cấu hình của gói tới giao diện, quyết định khi r
   trò `user`. Các việc cần quyền của `tenant_admin`, `manager` hay `rollup_reader` trên giao diện, như sửa phân công
   hay đọc tổng hợp của tenant con, cần một quyết định riêng về cách chọn vai trò.
 - `config` của mục menu đọc được bởi mọi người trong tenant, kể cả người không thấy mục trên menu.
+
+## Cập nhật 2026-12-05
+
+Danh mục khai được `role` ở đầu cấu hình: một tên hay danh sách theo thứ tự ưu tiên, như khối của bảng điều hành và
+biểu mẫu. Danh sách, màn hình chi tiết, bảng con, Kanban, Lịch, tệp xuất và giấy tờ đính kèm đọc bằng vai trò đầu tiên
+trong danh sách mà token có; vai trò khác `user` gửi header `X-Hasura-Role`. Danh mục không khai `role` đọc bằng vai
+trò mặc định như trước. Gói cơ sở vật chất xã khai `[manager, tenant_admin, user]` cho danh mục cơ sở: lãnh đạo và
+quản trị xã thấy mọi cơ sở của xã, cán bộ chỉ thấy cơ sở được phân công. Nút sửa, thêm, nạp và chuyển thẻ vẫn gửi bằng
+vai trò của chính chúng, nên đọc bằng `manager` không mở thêm quyền ghi nào.

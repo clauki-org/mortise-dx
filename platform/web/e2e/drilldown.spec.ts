@@ -96,8 +96,9 @@ test("số trên bảng điều hành mở đúng các cơ sở tạo nên nó; 
       expect(value, `${card.column} của xã Thanh Đông tính cả cơ sở vừa thêm`).toBeGreaterThan(0);
       const rows = await drill(head.page, card, value);
       await expect(rows.filter({ hasText: code })).toHaveCount(1);
-      // Danh sách đọc mọi cơ sở của xã bằng vai trò manager, nên không dẫn tới chi tiết đọc bằng vai trò user.
-      await expect(rows.getByRole("link")).toHaveCount(0);
+      // Danh mục cơ sở đọc bằng manager khi người xem có vai trò đó (role của catalog/facilities.yaml), cùng vai trò
+      // với điều kiện, nên dòng dẫn tới chi tiết.
+      await expect(rows.filter({ hasText: code }).getByRole("link", { name: code, exact: true })).toHaveCount(1);
     }
 
     const other = await open(browser, testInfo, "manager.b");

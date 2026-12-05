@@ -15,7 +15,7 @@ capabilities:
   - Lọc dòng của lớp theo một cột bằng một giá trị (where).
   - Tô màu cả lớp một màu (color.fixed), hoặc theo giá trị số của một cột qua các bậc tăng dần (color.by, color.steps); dòng chưa có giá trị hiện màu xám.
   - Cột ở fields, title, tọa độ và color.by đi được qua quan hệ của Hasura bằng dấu chấm, ví dụ summary.excess_m2.
-  - Lớp khai role chỉ được truy vấn khi token của người xem có vai trò đó, và truy vấn gửi kèm header X-Hasura-Role; lớp khác dùng vai trò mặc định.
+  - Lớp khai role chỉ được truy vấn khi token của người xem có vai trò đó, và truy vấn gửi kèm header X-Hasura-Role; role là danh sách thì lớp dùng vai trò đầu tiên trong danh sách mà token có. Lớp khác dùng vai trò mặc định.
   - Mỗi điểm là một nút đọc được bằng trình đọc màn hình (tên và nhãn màu); bấm một điểm thì dòng của nó được tô trong danh sách.
   - Chú giải màu và danh sách điểm của từng lớp với các trường trong fields; số dòng chưa có tọa độ được báo riêng.
   - Vùng cố định của cấu hình (areas), ví dụ ranh giới đơn vị, tô nhạt một màu, viền đậm hơn, tên vùng đặt ở trọng tâm diện tích; chú giải dưới bản đồ liệt kê tên mọi vùng.

@@ -3,8 +3,8 @@
 #
 # Bản đồ một cơ sở, theo contracts/map.schema.json: khối `location` của app.yaml, đặt trong chi tiết cơ sở của
 # catalog/facilities.yaml với attach theo cột id (ADR 0068), nên chỉ hiện chấm của cơ sở đang xem. Một lớp duy nhất
-# đọc bảng cơ sở, để điều kiện của dòng áp lên mọi điểm của bản đồ này. Đứng riêng thì là mọi cơ sở người xem được
-# phân công.
+# đọc bảng cơ sở, để điều kiện của dòng áp lên mọi điểm của bản đồ này. Vai trò như danh mục cơ sở: lãnh đạo và
+# quản trị xã đọc mọi cơ sở của xã, cán bộ chỉ cơ sở mình được phân công.
 
 title: Vị trí trên bản đồ
 note: Vị trí là hư cấu, chỉ để minh họa.
@@ -12,6 +12,7 @@ layers:
   - id: facility
     label: Điểm của cơ sở
     source: app_facilities_commune_facilities
+    role: [manager, tenant_admin, user]
     latitude: latitude
     longitude: longitude
     title: name

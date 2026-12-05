@@ -3,7 +3,8 @@
 //
 // Bản đồ trụ sở trên trình duyệt (ADR 0024): cán bộ xã Thanh Đông mở mục menu do gói cơ sở vật chất xã khai, thấy trụ
 // sở mình phụ trách tô theo phần vượt của xã Thanh Đông và cơ sở dôi dư mình phụ trách ở lớp màu xám, không thấy trụ sở
-// của xã Thanh Tây và không truy vấn lớp của tỉnh; tỉnh thấy trụ sở đang dùng của cả hai xã qua view facility_rollup,
+// của xã Thanh Tây và không truy vấn lớp của tỉnh; lãnh đạo xã Thanh Tây, không được phân công cơ sở nào, thấy trụ sở
+// của xã mình vì lớp đọc bằng vai trò manager; tỉnh thấy trụ sở đang dùng của cả hai xã qua view facility_rollup,
 // truy vấn lớp đó với vai trò rollup_reader. Trang không vi phạm Content-Security-Policy, kể cả worker của MapLibre và
 // nền bản đồ đọc bằng yêu cầu Range; bản cài đã chạy `make basemap` thì bản đồ ghi nguồn OpenStreetMap (ADR 0056). Cần
 // gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không cần `make seed-demo`.
@@ -86,12 +87,15 @@ test("xã Thanh Đông thấy trụ sở của mình tô theo phần vượt; t�
   page,
   request,
 }, testInfo) => {
+  // manager.b đăng nhập kèm OTP: scripts/otp.py có thể phải chờ sang khung 30 giây mới.
+  test.slow();
   const code = uniqueTitle("e2e").replaceAll(" ", "-");
   const nameA = `Trụ sở bản đồ ${code}-a`;
   const nameB = `Trụ sở bản đồ ${code}-b`;
   const nameSurplus = `Cơ sở dôi dư bản đồ ${code}-s`;
   const created: { admin: string; id: string }[] = [];
   let province: BrowserContext | undefined;
+  let head: BrowserContext | undefined;
   let passed = false;
   try {
     const idA = await facility(request, "admin.a", `${code}-a`, nameA, { latitude: 20.44, longitude: 106.39 });
@@ -134,9 +138,19 @@ test("xã Thanh Đông thấy trụ sở của mình tô theo phần vượt; t�
     }
     expect(commune.violations, "vi phạm CSP").toEqual([]);
 
-    // Ngữ cảnh trình duyệt riêng cho tỉnh: cùng ngữ cảnh thì cookie đăng nhập một lần của Keycloak đưa thẳng vào phiên
-    // của user.a.
+    // Ngữ cảnh trình duyệt riêng cho mỗi tài khoản: cùng ngữ cảnh thì cookie đăng nhập một lần của Keycloak đưa thẳng
+    // vào phiên của user.a.
     const { baseURL, locale } = testInfo.project.use;
+    // Lãnh đạo xã Thanh Tây không phụ trách cơ sở vừa thêm; lớp khai [manager, tenant_admin, user] nên vẫn thấy nó.
+    head = await browser.newContext({ baseURL, locale });
+    const managerB = await head.newPage();
+    const headSeen = watch(managerB);
+    await openMap(managerB, "manager.b");
+    await expect(managerB.getByRole("button", { name: `${nameB}: ${labelB}` })).toBeVisible();
+    await expect(managerB.getByText(nameA)).toHaveCount(0);
+    expect(headSeen.roles, "lớp của xã truy vấn với vai trò manager").toContain("manager");
+    expect(headSeen.violations, "vi phạm CSP").toEqual([]);
+
     province = await browser.newContext({ baseURL, locale });
     const leader = await province.newPage();
     const seen = watch(leader);
@@ -150,6 +164,7 @@ test("xã Thanh Đông thấy trụ sở của mình tô theo phần vượt; t�
     passed = true;
   } finally {
     await province?.close();
+    await head?.close();
     const problems: string[] = [];
     for (const { admin, id } of created) {
       try {

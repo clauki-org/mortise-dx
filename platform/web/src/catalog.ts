@@ -109,6 +109,8 @@ export type Child = CatalogNode & { id: string; label: string; via: string; add?
 export type CatalogConfig = CatalogNode & {
   title: string;
   description?: string;
+  /** Vai trò đọc danh mục: một tên hay danh sách theo thứ tự ưu tiên, bỏ trống là user (catalogPresets.ts) */
+  role?: string | string[];
   variant?: string;
   kanban?: KanbanConfig;
   calendar?: CalendarConfig;

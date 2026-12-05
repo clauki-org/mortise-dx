@@ -72,3 +72,11 @@ Nguồn nền đã xét:
 - Gói khai vai trò ở lớp là mở một cách đọc dữ liệu bằng vai trò khác `user` trên giao diện. Review như đổi quyền.
 - Cấu hình bản đồ của gói được `make check-fast` kiểm theo `contracts/map.schema.json`, như cấu hình danh mục.
 - MapLibre làm phần mã của trang bản đồ lớn thêm, nhưng chỉ tải khi mở trang đó.
+
+## Cập nhật 2026-12-05
+
+`role` của lớp nhận thêm danh sách theo thứ tự ưu tiên: lớp đọc bằng vai trò đầu tiên trong danh sách mà token có,
+không có vai trò nào thì lớp không hiện. Lớp không khai `role` vẫn đọc bằng vai trò mặc định. Hai lớp trụ sở của gói
+cơ sở vật chất xã khai `[manager, tenant_admin, user]`, nên lãnh đạo và quản trị xã thấy mọi trụ sở của xã, cán bộ chỉ
+thấy cơ sở được phân công; quyền của `manager`, `tenant_admin` trên bảng tòa nhà thêm `allow_aggregations` để đọc số
+tầng cao nhất như `user`.

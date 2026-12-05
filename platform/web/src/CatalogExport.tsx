@@ -23,7 +23,7 @@ import {
 } from "./catalogExport";
 import { pdfBlob, xlsxBlob } from "./catalogExportOffice";
 import { mergeRaw, rawPlan, rawQuery, rawVariables } from "./catalogMask";
-import type { Drill } from "./catalogPresets";
+import { type Drill, readContext } from "./catalogPresets";
 import { type ListState, rowsQuery } from "./catalogQuery";
 import { withCustomColumn } from "./customFields";
 import { TIME_ZONE } from "./format";
@@ -43,9 +43,10 @@ const FORMATS: Format[] = [
   { label: "PDF", extension: "pdf", write: pdfBlob },
 ];
 
-type Props = { config: CatalogConfig; state: ListState; drill?: Drill };
+/** `role` là vai trò đọc của danh mục; điều kiện có tên đè lên nó, như danh sách đang xem. */
+type Props = { config: CatalogConfig; state: ListState; drill?: Drill; role?: string };
 
-export function CatalogExport({ config, state, drill }: Props) {
+export function CatalogExport({ config, state, drill, role }: Props) {
   const client = useClient();
   const { user, getToken } = useSession();
   const custom = useCustomFields(config.source);
@@ -62,7 +63,7 @@ export function CatalogExport({ config, state, drill }: Props) {
         const result = await client
           .query<{ rows: Row[] }>(query, exportVariables(config, state, limit, drill?.where), {
             requestPolicy: "network-only",
-            ...(drill ? { role: drill.role } : {}),
+            ...(drill ? { role: drill.role } : readContext(role)),
           })
           .toPromise();
         if (result.error || !result.data) throw new Error(result.error?.message ?? "Không đọc được dữ liệu");

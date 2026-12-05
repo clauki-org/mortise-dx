@@ -14,6 +14,18 @@
       "enum": ["table", "cards", "kanban", "calendar"]
     },
     "source": { "$ref": "#/$defs/source" },
+    "role": {
+      "description": "Vai trò Hasura đọc danh sách, màn hình chi tiết và bảng con (header X-Hasura-Role), bỏ trống là user. Một tên, hoặc danh sách theo thứ tự ưu tiên: danh mục dùng vai trò đầu tiên trong danh sách mà token có, ví dụ [manager, tenant_admin, user] để lãnh đạo thấy mọi dòng của đơn vị còn cán bộ chỉ thấy dòng của mình. Token không có vai trò nào trong đó thì danh mục không đọc và báo. Khai vai trò không cấp quyền gì; nút sửa, thêm dùng vai trò của biểu mẫu.",
+      "oneOf": [
+        { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        }
+      ]
+    },
     "key": { "$ref": "#/$defs/key" },
     "writes": { "$ref": "#/$defs/writes" },
     "fields": { "$ref": "#/$defs/fields" },

@@ -20,6 +20,7 @@ import {
   fieldText,
   type Layer,
   layerQuery,
+  layerRole,
   limitOf,
   type MapConfig,
   MISSING_COLOR,
@@ -78,7 +79,8 @@ function useLayer(layer: Layer) {
   const fixed = JSON.stringify(recordWhere(useBlock(), layer.source) ?? null);
   const { query, variables } = useMemo(() => layerQuery(layer, JSON.parse(fixed) ?? undefined), [layer, fixed]);
   // Truy vấn mang vai trò riêng; bộ nhớ đệm của urql không phân biệt vai trò nên luôn đọc lại từ máy chủ.
-  const context = useMemo(() => (layer.role ? { role: layer.role } : {}), [layer.role]);
+  const role = layerRole(layer);
+  const context = useMemo(() => (role ? { role } : {}), [role]);
   const [{ data, fetching, error }, reload] = useQuery<{ rows: Row[] }>({
     query,
     variables,

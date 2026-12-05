@@ -69,7 +69,7 @@ API có lọt. Mọi quyền Hasura lọc theo tenant trong token trước, rồ
 | Vai trò | Được làm |
 |---|---|
 | `user` | Thấy cơ sở có phân công của mình cùng tòa, phòng của nó; nhiệm vụ `custodian` sửa cơ sở, thêm, sửa, xóa tòa và phòng; đọc phân công của chính mình |
-| `manager` | Chỉ đọc toàn xã |
+| `manager` | Chỉ đọc toàn xã; danh mục cơ sở và bản đồ trên giao diện đọc bằng vai trò này khi người xem có nó |
 | `tenant_admin` | Đọc, ghi toàn xã; thêm, xóa phân công |
 
 Vai trò khác `user` gửi kèm header `X-Hasura-Role`. Cột `tenant_id` không nhận từ dữ liệu gửi lên mà gán từ token.
@@ -338,16 +338,18 @@ thật, ở chỗ trống ven đường ([ADR 0020](../../docs/adr/0020-facility
 
 Mục `menu` `facilities` trong `app.yaml` khai cấu hình danh mục, được `make check-fast` kiểm theo schema. Cài gói
 thì mục "Cơ sở nhà, đất" hiện trên menu của giao diện và mở danh sách cơ sở → tòa → phòng dựng từ
-`catalog/facilities.yaml`; gói không có mã giao diện riêng. Cán bộ thấy cơ sở mình được phân công; giao diện chưa
-chọn vai trò khác `user`, nên quản trị xã và lãnh đạo xã trên giao diện cũng chỉ thấy như cán bộ.
+`catalog/facilities.yaml`; gói không có mã giao diện riêng. Danh mục khai `role: [manager, tenant_admin, user]`:
+lãnh đạo xã và quản trị xã đọc danh sách, chi tiết, tòa và phòng bằng vai trò của mình nên thấy mọi cơ sở của xã; cán
+bộ thấy cơ sở mình được phân công. Nút sửa, thêm vẫn gửi bằng vai trò của biểu mẫu, nên lãnh đạo không ghi được.
 
 Mục `menu` `map` mở bản đồ trụ sở dựng từ `map-layers/facilities.yaml` ([ADR 0024](../../docs/adr/0024-map-component.md)),
 trên nền bản đồ của bản cài (`make basemap`, [ADR 0056](../../docs/adr/0056-self-hosted-osm-basemap.md)), chưa có thì
 nền trơn. Ranh giới và tên hai xã tô nhạt dưới các điểm; khung tự căn để thấy trọn xã có trụ sở của người xem. Dưới bản
 đồ luôn có dòng ghi ranh giới, tên xã và vị trí là hư cấu.
 
-- Lớp "Trụ sở đang dùng": cơ sở cán bộ thấy được, tô theo phần vượt của xã (quan hệ `summary`): xanh khi không vượt,
-  đỏ khi vượt.
+- Lớp "Trụ sở đang dùng": cơ sở người xem thấy được, tô theo phần vượt của xã (quan hệ `summary`): xanh khi không
+  vượt, đỏ khi vượt. Hai lớp của xã khai `role: [manager, tenant_admin, user]` như danh mục: lãnh đạo, quản trị xã
+  thấy mọi cơ sở của xã, cán bộ thấy cơ sở mình được phân công.
 - Lớp "Cơ sở dôi dư": màu xám, vì cơ sở dôi dư không tính vào phần vượt.
 - Lớp "Trụ sở đang dùng của các xã": đọc view `facility_rollup` với vai trò `rollup_reader`, nên chỉ hiện cho
   `leader.tinh`.
