@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 4.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 5.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 title: Thêm phiếu báo hỏng
@@ -29,17 +29,6 @@ fields:
   label: Ngày báo
   type: date
   required: true
-- name: trang_thai
-  label: Trạng thái
-  type: choice
-  required: true
-  choices:
-  - value: moi
-    label: Mới báo
-  - value: dang_sua
-    label: Đang sửa
-  - value: xong
-    label: Đã sửa xong
 submit:
   label: Thêm
   insert: app_equipment_register_bao_hong

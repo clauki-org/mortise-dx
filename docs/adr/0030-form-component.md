@@ -82,3 +82,11 @@ tenant_admin]`; dạng một tên giữ nguyên nghĩa. Giao diện chạy bằn
 Hasura cho ghi. `make check-fast` kiểm quyền của từng vai trò trong danh sách, và mục menu của biểu mẫu phải khai đúng
 danh sách đó. Người có cả hai vai trò chạy bằng vai trò đứng trước. Bộ sinh của
 [ADR 0088](0088-declarative-data-model.md) khai mọi vai trò được ghi hay đọc, từ thấp lên.
+
+## Bổ sung 2026-12-05: `roles` của trường
+
+Trường của biểu mẫu khai được `roles`: danh sách vai trò thấy và gửi trường đó, mỗi tên nằm trong `role` của biểu mẫu.
+Biểu mẫu chạy bằng vai trò khác thì trường không hiện, không đọc lại, không gửi (`formForRoles`); dòng mới lấy giá trị
+mặc định của CSDL, dòng đang sửa giữ giá trị cũ. Lý do: biểu mẫu sửa của gói sinh chạy bằng `[manager, tenant_admin,
+user]`, và trạng thái duyệt chỉ người duyệt được đặt ([ADR 0088](0088-declarative-data-model.md)). `roles` chỉ là phần
+giao diện; quyền cột của Hasura mới chặn ghi. `make check-fast` kiểm từng vai trò chỉ với các trường nó thấy.

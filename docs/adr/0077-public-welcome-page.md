@@ -48,9 +48,10 @@ gói nằm trong `platform.app_states` theo từng tenant gốc (ADR 0065). Các
 - Chữ đặt trên nền trang, thẻ trắng, hay nền sắc 0 của màu chính ở phần chào. `themeContrast.ts` đo liên kết và chữ
   phụ trên cả ba nền với mọi thương hiệu được nhận (ADR 0063), nên bộ màu dưới AA trên sắc 0 bị bỏ như cặp sai khác.
 - Gói khai `icon` tùy chọn trong `app.yaml`, một ý nghĩa trong danh mục đóng (tòa nhà, kho hàng, danh sách việc, bảng
-  tin, thư mục, dụng cụ, giấy tờ, biểu đồ), riêng với danh mục icon của menu (ADR 0044). Bộ cài ghi vào cột
-  `platform.apps.icon`, `welcome-apps.sh` đưa vào tệp công khai, giao diện đổi thành hình Tabler nhập tĩnh như
-  `menuIcons.tsx`. Tệp công khai không mang được tên hình tùy ý; giá trị lạ chỉ làm thẻ dùng hình chung.
+  tin, thư mục, dụng cụ, giấy tờ, biểu đồ; từ 2026-12-05 thêm xe, lịch, nhóm người, phiếu, bản đồ, sổ sách, tiền, sức
+  khỏe, mỗi gói một nghĩa, [ADR 0088](0088-declarative-data-model.md)), riêng với danh mục icon của menu (ADR
+  0044). Bộ cài ghi vào cột `platform.apps.icon`, `welcome-apps.sh` đưa vào tệp công khai, giao diện đổi thành hình
+  Tabler nhập tĩnh như `menuIcons.tsx`. Tệp công khai không mang được tên hình tùy ý; giá trị lạ chỉ làm thẻ dùng hình chung.
 - Chân trang ghi "Vận hành trên Mortise DX" và `welcome.note` nếu khai. Dòng ghi chú là của bản cài, không viết cứng
   trong giao diện; không khai thì không có. Hai mẫu cài demo không khai.
 

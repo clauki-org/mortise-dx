@@ -6,14 +6,22 @@
 
 import {
   IconApps,
+  IconBook,
   IconBuilding,
+  IconCalendar,
+  IconCar,
+  IconCash,
   IconChartBar,
   IconChecklist,
+  IconClipboardList,
   IconFileText,
   IconFolder,
+  IconHeartbeat,
+  IconMap2,
   IconNews,
   IconPackage,
   IconTool,
+  IconUsers,
   type TablerIcon,
 } from "@tabler/icons-react";
 import type { AppIcon } from "./welcome";
@@ -28,6 +36,14 @@ const APP_ICON_SHAPES: Record<AppIcon, TablerIcon> = {
   tool: IconTool,
   document: IconFileText,
   chart: IconChartBar,
+  car: IconCar,
+  calendar: IconCalendar,
+  users: IconUsers,
+  clipboard: IconClipboardList,
+  map: IconMap2,
+  book: IconBook,
+  cash: IconCash,
+  heart: IconHeartbeat,
 };
 
 /** Hình của thẻ gói, chỉ để nhìn nhanh: aria-hidden vì tên gói đứng ngay cạnh. Gói không khai thì hình chung. */

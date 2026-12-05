@@ -18,7 +18,7 @@
           "description": { "description": "`description` trong app.yaml; gói không khai thì không có.", "type": "string", "minLength": 1 },
           "icon": {
             "description": "`icon` trong app.yaml, cùng danh mục với contracts/app.schema.json; gói không khai thì không có.",
-            "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+            "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart", "car", "calendar", "users", "clipboard", "map", "book", "cash", "heart"]
           }
         }
       }

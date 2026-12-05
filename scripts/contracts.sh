@@ -632,7 +632,15 @@ fields: [{ name: code, label: Mã, type: string }]
 submit: { label: Thêm, insert: app_example_items }
 done: { message: Đã thêm }
 YAML
-echo "ok -- 10 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
+# roles của trường chỉ thu hẹp role của biểu mẫu: tên ngoài role thì trường không bao giờ hiện với ai.
+form_rejects "trường 'code': roles có manager không nằm trong role của biểu mẫu" <<'YAML'
+title: Thêm
+role: tenant_admin
+fields: [{ name: code, label: Mã, type: string, roles: [manager] }]
+submit: { label: Thêm, insert: app_example_items }
+done: { message: Đã thêm }
+YAML
+echo "ok -- 11 biểu mẫu và tệp quyền sai bị check-form-config.py từ chối đúng luật"
 # Luật của scripts/check-page-config.py (ADR 0061) cũng phải chặn được thật: mỗi trang sai đọc từ stdin, đối chiếu với
 # gói mẫu, phạm đúng một luật và lỗi đúng từng ký tự.
 page_rejects() { # LỖI_MONG_ĐỢI, trang ở stdin; page_app đặt thì đối chiếu với gói đó thay vì gói mẫu

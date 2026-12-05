@@ -112,6 +112,13 @@
           "description": "half: hai trường nửa dòng liền nhau đứng chung một dòng trên màn hình rộng; bỏ trống là cả dòng",
           "enum": ["full", "half"]
         },
+        "roles": {
+          "description": "Vai trò thấy và gửi trường này, mỗi tên phải có trong `role` của biểu mẫu; bỏ trống là mọi vai trò của biểu mẫu. Biểu mẫu chạy bằng vai trò khác thì trường không hiện và không gửi: dòng mới lấy giá trị mặc định của CSDL, dòng đang sửa giữ giá trị cũ. Ví dụ trạng thái duyệt khai [manager, tenant_admin] trên biểu mẫu sửa có role [manager, tenant_admin, user]: cán bộ sửa phiếu của mình mà không tự duyệt. Chỉ là phần giao diện; quyền cột của Hasura mới chặn ghi, và `make check-fast` kiểm từng vai trò chỉ với các trường nó thấy.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/role" }
+        },
         "widget": {
           "description": "Kiểu ô: text, textarea với string (thắng multiline); select, radio với choice có choices",
           "enum": ["text", "textarea", "select", "radio"]

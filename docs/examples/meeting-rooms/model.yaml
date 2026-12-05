@@ -7,7 +7,7 @@
 
 id: meeting-rooms
 name: Đặt phòng họp
-icon: building
+icon: calendar
 description: Phòng họp của đơn vị và các lượt đặt phòng.
 model_version: 1
 entities:
@@ -36,6 +36,8 @@ entities:
         type: choice
         required: true
         default: cho_duyet
+        # Chỉ người duyệt đặt trạng thái: cán bộ sửa lượt đặt của mình mà không tự duyệt.
+        write: [manager]
         choices:
           - { id: cho_duyet, label: Chờ duyệt }
           - { id: da_duyet, label: Đã duyệt }

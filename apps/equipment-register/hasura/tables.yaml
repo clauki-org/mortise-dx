@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Mortise DX contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 4.
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 5.
 # Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
 
 - table:
@@ -370,7 +370,6 @@
       - tieu_de
       - mo_ta
       - ngay_bao
-      - trang_thai
       - custom
       check:
         _and:
@@ -422,7 +421,6 @@
       - tieu_de
       - mo_ta
       - ngay_bao
-      - trang_thai
       - custom
       filter:
         _and:

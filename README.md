@@ -123,7 +123,7 @@ giao diện ([ADR 0088](docs/adr/0088-declarative-data-model.md)). Ví dụ gói
 ```yaml
 id: meeting-rooms
 name: Đặt phòng họp
-icon: building
+icon: calendar                                # mỗi gói một biểu tượng, không trùng gói khác
 description: Phòng họp của đơn vị và các lượt đặt phòng.
 model_version: 1
 entities:
@@ -152,6 +152,7 @@ entities:
         type: choice
         required: true
         default: cho_duyet
+        write: [manager]                      # chỉ lãnh đạo duyệt; lượt mới lấy default
         choices:
           - { id: cho_duyet, label: Chờ duyệt }
           - { id: da_duyet, label: Đã duyệt }

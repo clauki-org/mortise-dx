@@ -58,3 +58,10 @@ Các câu hỏi đã xét:
 - Một mục đặt hai lần trên cùng trang chỉ chỉnh được lần đặt đầu, vì đích của khối là tên mục.
 - `make web-check` chạy `editDraft.test.ts`, `editModel.test.ts`, `EditMode.test.tsx`; `make e2e` chạy
   `e2e/edit-mode.spec.ts`.
+
+## Bổ sung 2026-12-05: nút trên thanh của khung chat
+
+Trên trang trợ lý (thành phần `assistant`), nút "Chỉnh sửa" nằm cuối thanh trên của khung chat (`ChatBarExtra` trong
+`ChatLayout.tsx`), cạnh nút "Cuộc hội thoại mới" và "Xem lịch sử". Một thanh riêng phía trên chỉ có một nút để lại
+khoảng trống trên khung chat. Bật lên thì vùng "Chỉnh sửa trang" vẫn hiện phía trên khung. Thành phần khác giữ thanh
+riêng như cũ.

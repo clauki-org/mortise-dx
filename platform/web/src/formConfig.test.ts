@@ -120,6 +120,29 @@ describe("vai trò theo token", () => {
     const single = { ...config, role: "manager" };
     expect(formForRoles(single, ["manager"])).toBe(single);
   });
+  // Biểu mẫu sửa phiếu của gói sinh: cán bộ sửa phiếu của mình nhưng không thấy ô trạng thái duyệt.
+  const status: FormField = {
+    name: "status",
+    label: "Trạng thái",
+    type: "choice",
+    choices: [{ value: "approved", label: "Đã duyệt" }],
+    roles: ["manager", "tenant_admin"],
+  };
+  const edit: FormConfig = { ...config, role: ["manager", "tenant_admin", "user"], fields: [title, status] };
+
+  it("trường khai roles chỉ còn khi biểu mẫu chạy bằng vai trò trong đó", () => {
+    expect(formForRoles(edit, ["user"])?.fields.map((f) => f.name)).toEqual(["title"]);
+    expect(formForRoles(edit, ["user", "manager"])?.fields.map((f) => f.name)).toEqual(["title", "status"]);
+    expect(formForRoles(edit, ["user", "tenant_admin"])?.fields.map((f) => f.name)).toEqual(["title", "status"]);
+  });
+
+  it("roles của trường phải nằm trong role của biểu mẫu", () => {
+    expect(formProblems(edit)).toEqual([]);
+    expect(formProblems({ ...config, fields: [title, status] })).toEqual([
+      'trường "Trạng thái": vai trò "manager" không có trong role',
+      'trường "Trạng thái": vai trò "tenant_admin" không có trong role',
+    ]);
+  });
 });
 
 describe("schema cho rjsf", () => {

@@ -23,8 +23,8 @@
       "$ref": "#/$defs/text"
     },
     "icon": {
-      "description": "Ý nghĩa của biểu tượng đứng trên thẻ của gói ở trang chào cho khách (ADR 0077): tòa nhà, kho hàng, danh sách việc, bảng tin, thư mục, dụng cụ, giấy tờ, biểu đồ. Khung giao diện chọn hình theo ý nghĩa này; bỏ trống thì thẻ dùng hình chung. Danh mục riêng với icon của mục menu.",
-      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"]
+      "description": "Ý nghĩa của biểu tượng đứng trên thẻ của gói ở trang chào cho khách (ADR 0077): tòa nhà, kho hàng, danh sách việc, bảng tin, thư mục, dụng cụ, giấy tờ, biểu đồ, xe, lịch, nhóm người, phiếu, bản đồ, sổ sách, tiền, sức khỏe. Khung giao diện chọn hình theo ý nghĩa này, ô chọn ứng dụng cũng dùng; bỏ trống thì thẻ dùng hình chung. Mỗi gói một biểu tượng: make app-install từ chối biểu tượng mà gói khác đã cài dùng. Danh mục riêng với icon của mục menu.",
+      "enum": ["building", "box", "checklist", "news", "folder", "tool", "document", "chart", "car", "calendar", "users", "clipboard", "map", "book", "cash", "heart"]
     },
     "protected_data": {
       "description": "Gói giữ dữ liệu cần bảo vệ cao, ví dụ hồ sơ tài sản của cơ quan nhà nước hay dữ liệu cá nhân. Trang \"Đăng nhập\" của quản trị org khuyên bắt OTP cho mọi người khi org đang bật một gói như vậy (ADR 0079). Bỏ trống là false.",

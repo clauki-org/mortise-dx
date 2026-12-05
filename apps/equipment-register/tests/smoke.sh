@@ -135,8 +135,12 @@ check "Cán bộ chỉ thấy phiếu mình lập" \
 check "Quản trị đơn vị thấy cả hai phiếu" \
   "$(gql "$admin_a" "$mine" "$(vars p="$code%")" "$admin" | jq '.data.app_equipment_register_bao_hong | length')" 2
 check "Người khác cùng xã sửa phiếu của cán bộ: 0 dòng" "$(gql "$admin_a" 'mutation($id: uuid!) {
-  update_app_equipment_register_bao_hong(where: {id: {_eq: $id}}, _set: {trang_thai: "xong"}) { affected_rows } }' \
+  update_app_equipment_register_bao_hong(where: {id: {_eq: $id}}, _set: {mo_ta: "Sửa hộ"}) { affected_rows } }' \
   "$(vars id="$report_a")" | jq -r '.data.update_app_equipment_register_bao_hong.affected_rows')" 0
+# Trạng thái phiếu chỉ lãnh đạo đặt (write: [manager] trong model.yaml): cán bộ không tự đặt "Đã sửa xong".
+check "Cán bộ tự đặt trạng thái phiếu mình lập bị từ chối" "$(errors "$(gql "$user_a" 'mutation($id: uuid!) {
+  update_app_equipment_register_bao_hong(where: {id: {_eq: $id}}, _set: {trang_thai: "xong"}) { affected_rows } }' \
+  "$(vars id="$report_a")")")" true
 repair_a=$(gql "$user_a" "$add_repair" "$(vars report="$report_a")" |
   jq -r '.data.insert_app_equipment_register_sua_chua_one.id')
 check "Cán bộ thêm lần sửa vào phiếu của người khác bị từ chối" \

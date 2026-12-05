@@ -140,8 +140,9 @@ export function PackagePage() {
   // thái của mục cũ.
   return (
     <Fragment key={basePath}>
-      <EditMode app={entry.app} item={entry.item} />
-      {render(entry.config, basePath, entry.app, entry.item)}
+      <EditMode app={entry.app} item={entry.item} chat={entry.component === "assistant"}>
+        {render(entry.config, basePath, entry.app, entry.item)}
+      </EditMode>
     </Fragment>
   );
 }

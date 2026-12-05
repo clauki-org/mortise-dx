@@ -3,14 +3,15 @@
 #
 # Mô hình dữ liệu của gói mẫu Sổ thiết bị (contracts/model.schema.json, ADR 0088). Mọi tệp khác của gói
 # do make model-gen APP=equipment-register sinh từ tệp này; make check-fast sinh lại và so từng byte.
-# Phòng và thiết bị: cán bộ xem, lãnh đạo thêm và sửa. Phiếu báo hỏng: cán bộ chỉ thấy, sửa phiếu mình lập. Lần
-# sửa chữa là một phần của phiếu, nên ai thấy phiếu thì thấy lần sửa của nó.
+# Phòng và thiết bị: cán bộ xem, lãnh đạo thêm và sửa. Phiếu báo hỏng: cán bộ chỉ thấy, sửa phiếu mình lập;
+# trạng thái của phiếu do lãnh đạo đặt. Lần sửa chữa là một phần của phiếu, nên ai thấy phiếu thì thấy lần sửa
+# của nó.
 
 id: equipment-register
 name: Sổ thiết bị
 icon: chart
 description: Phòng, thiết bị trong phòng, phiếu báo hỏng và các lần sửa chữa.
-model_version: 4
+model_version: 5
 entities:
   - id: phong
     label: Phòng
@@ -66,6 +67,7 @@ entities:
         type: choice
         required: true
         default: moi
+        write: [manager]
         choices:
           - { id: moi, label: Mới báo }
           - { id: dang_sua, label: Đang sửa }

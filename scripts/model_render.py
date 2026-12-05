@@ -3,15 +3,20 @@
 #
 # Phần giao diện mặc định của bộ sinh mô hình (ADR 0088): app.yaml, danh mục (contracts/catalog.schema.json)
 # và biểu mẫu (contracts/form.schema.json) cho từng thực thể của model.yaml. scripts/model_gen.py gọi
-# configs() rồi ghi tệp; make check-fast đưa kết quả qua đúng các bước kiểm của mọi gói (scripts/contracts.sh
-# package). Vai trò của biểu mẫu là mọi vai trò có quyền ghi, từ thấp lên, như quyền sinh ở
-# scripts/model_hasura.py: giao diện chạy bằng vai trò đầu tiên mà token có, Hasura quyết định dòng nào.
+# configs() rồi ghi tệp; make check-fast đưa kết quả qua đúng các bước kiểm của mọi gói
+# (scripts/contracts.sh package). Danh mục và biểu mẫu sửa khai mọi vai trò có quyền, vai trò thấy cả đơn vị
+# trước ([manager, tenant_admin, user]): giao diện chạy bằng vai trò đầu tiên mà token có, nên người duyệt
+# và quản trị đơn vị đọc, sửa mọi dòng của đơn vị, cán bộ chỉ dòng của mình; Hasura quyết định dòng nào
+# (scripts/model_hasura.py). Biểu mẫu thêm chạy bằng user khi user ghi được. Trường có `write` hẹp hơn vai
+# trò của biểu mẫu mang `roles`: vai trò ngoài danh sách không thấy trường.
 
 import model_assistant
 import model_dashboard
 import model_validate
 
-ROLES = ("user", "manager", "tenant_admin")
+# Vai trò thấy nhiều dòng hơn đứng trước: danh sách chạy bằng vai trò đầu tiên mà token có, mà mọi tài khoản
+# đều có user.
+ROLES = ("manager", "tenant_admin", "user")
 FORM_TYPES = {
     "text": {"type": "string", "max_length": 200},
     "long_text": {"type": "string", "multiline": True, "max_length": 4000},
@@ -35,13 +40,19 @@ def lower_first(text: str) -> str:
 
 
 def writers(model: dict, entity: dict) -> list[str]:
-    """Vai trò ghi được thực thể (thêm và sửa cùng mức), từ thấp lên; tenant_admin luôn được."""
+    """Vai trò ghi được thực thể (thêm và sửa cùng mức) theo thứ tự ROLES; tenant_admin luôn được."""
     access = model_validate.effective_access(model, entity)
     return [r for r in ROLES if r == "tenant_admin" or access[r]["write"] != "none"]
 
 
+def readers(model: dict, entities: list[dict]) -> list[str]:
+    """Vai trò đọc được mọi thực thể trong danh sách (danh mục và các bảng con của nó) theo thứ tự ROLES."""
+    found = [model_validate.readers(model, entity["id"]) for entity in entities]
+    return [r for r in ROLES if all(r in roles for roles in found)]
+
+
 def declared(roles: list[str]) -> list[str] | None:
-    """Vai trò khai cho biểu mẫu, mục menu: None khi user được, vì mọi tài khoản đều có vai trò user.
+    """Vai trò khai cho biểu mẫu thêm, mục menu: None khi user được, vì mọi tài khoản đều có vai trò user.
     Keycloak không gộp manager vào tenant_admin, nên chỉ khai vai trò thấp nhất thì quản trị đơn vị không
     thấy biểu mẫu dù Hasura cho ghi."""
     return None if "user" in roles else roles
@@ -72,25 +83,40 @@ def relation_field(model: dict, relation: dict) -> dict:
     return result
 
 
-def form_fields(model: dict, entity: dict, skip: set[str], movable_only: bool = False) -> list[dict]:
+def form_fields(
+    model: dict, entity: dict, skip: set[str], roles: list[str], movable_only: bool = False
+) -> list[dict]:
+    """Trường của biểu mẫu chạy bằng `roles`. Trường mà không vai trò nào trong đó ghi được (`write` của
+    model.yaml) bị bỏ; ghi được với một phần thì trường mang `roles` của phần đó."""
     fields = [
         relation_field(model, r)
         for r in entity.get("relations", [])
         if r["id"] + "_id" not in skip and not (movable_only and r["kind"] == "part_of")
     ]
-    return fields + [form_field(f) for f in entity["fields"]]
+    for field in entity["fields"]:
+        allowed = model_validate.field_writers(model, entity, field)
+        shown = [r for r in roles if r in allowed]
+        if shown:
+            fields.append(form_field(field) | ({"roles": shown} if shown != roles else {}))
+    return fields
 
 
-def form(entity: dict, fields: list[dict], submit: dict, roles: list[str], done: dict) -> dict:
+def form(entity: dict, fields: list[dict], submit: dict, role: list[str] | None, done: dict) -> dict:
     result = {
         "title": f"Thêm {lower_first(entity['label'])}",
         "fields": fields,
         "submit": submit,
         "done": done,
     }
-    if role := declared(roles):
+    if role:
         result = {"title": result["title"], "role": role} | result
     return result
+
+
+def add_form(model: dict, entity: dict, skip: set[str], submit: dict, done: dict) -> dict:
+    """Biểu mẫu thêm dòng: chạy bằng user khi user ghi được, không thì bằng các vai trò ghi được."""
+    role = declared(writers(model, entity))
+    return form(entity, form_fields(model, entity, skip, role or ["user"]), submit, role, done)
 
 
 def catalog_fields(model: dict, entity: dict) -> list[dict]:
@@ -147,12 +173,10 @@ def children(model: dict, parent: dict) -> list[dict]:
                 "list": {"columns": list_config(entity)["columns"]},
                 "detail": {"title": model_validate.title_field(entity)},
             }
-            roles = writers(model, entity)
             submit = {"label": "Thêm", "insert": child["source"]}
-            fields = form_fields(model, entity, {via})
             child["add"] = {
                 "label": f"Thêm {lower_first(entity['label'])}",
-                "form": form(entity, fields, submit, roles, {"message": "Đã thêm."}),
+                "form": add_form(model, entity, {via}, submit, {"message": "Đã thêm."}),
             }
             result.append(child)
     return result
@@ -164,20 +188,30 @@ def catalog(model: dict, entity: dict) -> dict:
         "actions": [{"form": slug(entity["id"]) + "-new", "label": f"Thêm {lower_first(entity['label'])}"}]
     }
     detail: dict = {"title": model_validate.title_field(entity)}
+    roles = writers(model, entity)
     edit = form(
         entity,
-        form_fields(model, entity, set(), movable_only=True),
+        form_fields(model, entity, set(), roles, movable_only=True),
         {"label": "Lưu", "update": source, "version": "updated_at"},
-        writers(model, entity),
+        roles,
         {"message": "Đã lưu."},
     )
     edit["title"] = f"Sửa {lower_first(entity['label'])}"
     detail["edit"] = {"label": "Sửa", "form": edit}
-    if found := children(model, entity):
+    found = children(model, entity)
+    if found:
         detail["children"] = found
+    # Vai trò của danh mục phải đọc được bảng của nó, bảng của cột quan hệ và mọi bảng con.
+    shown = [entity] + [model_validate.entity_by_id(model, r["entity"]) for r in entity.get("relations", [])]
+    shown += [
+        e for e in model["entities"] if any(r["entity"] == entity["id"] for r in e.get("relations", []))
+    ]
     return {
         "title": entity["label"],
         "source": source,
+        # Danh sách, chi tiết và bảng con đọc bằng vai trò đầu tiên mà token có: người duyệt, quản trị đơn vị
+        # thấy mọi dòng của đơn vị thay vì chỉ dòng mình tạo.
+        "role": readers(model, shown),
         "key": "id",
         "fields": catalog_fields(model, entity),
         "list": listing,
@@ -240,7 +274,5 @@ def configs(model: dict) -> dict[str, dict]:
         files[f"catalog/{entity['id']}.yaml"] = catalog(model, entity)
         submit = {"label": "Thêm", "insert": f"{model_validate.schema_of(model)}_{entity['id']}"}
         done = {"message": f"Đã thêm {lower_first(entity['label'])}.", "menu": slug(entity["id"])}
-        files[f"forms/{entity['id']}.yaml"] = form(
-            entity, form_fields(model, entity, set()), submit, writers(model, entity), done
-        )
+        files[f"forms/{entity['id']}.yaml"] = add_form(model, entity, set(), submit, done)
     return files

@@ -1,0 +1,175 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Sinh bởi scripts/model_gen.py (bộ sinh 1, mẫu 1) từ model.yaml, mô hình 5.
+# Không sửa tay: sửa model.yaml rồi chạy make model-gen APP=equipment-register (ADR 0088).
+# Bản chụp mô hình lúc sinh migration; bộ sinh so bản sau với bản này để sinh migration nối tiếp.
+
+generator: 1
+templates: 1
+migration: null
+model:
+  id: equipment-register
+  name: Sổ thiết bị
+  icon: chart
+  description: Phòng, thiết bị trong phòng, phiếu báo hỏng và các lần sửa chữa.
+  model_version: 5
+  entities:
+  - id: phong
+    label: Phòng
+    access:
+      user:
+        read: unit
+        write: none
+      manager:
+        read: unit
+        write: unit
+    fields:
+    - id: ma
+      label: Mã phòng
+      type: code
+    - id: ten
+      label: Tên phòng
+      type: text
+      required: true
+    - id: tang
+      label: Tầng
+      type: integer
+    - id: dien_tich
+      label: Diện tích (m2)
+      type: decimal
+    - id: ghi_chu
+      label: Ghi chú
+      type: long_text
+  - id: thiet_bi
+    label: Thiết bị
+    access:
+      user:
+        read: unit
+        write: none
+      manager:
+        read: unit
+        write: unit
+    relations:
+    - id: phong
+      label: Phòng
+      kind: belongs_to
+      entity: phong
+      required: true
+    fields:
+    - id: ma
+      label: Mã thiết bị
+      type: code
+    - id: ten
+      label: Tên thiết bị
+      type: text
+      required: true
+    - id: ngay_mua
+      label: Ngày mua
+      type: date
+    - id: gia_tri
+      label: Giá trị (đồng)
+      type: decimal
+    - id: con_bao_hanh
+      label: Còn bảo hành
+      type: boolean
+    - id: han_bao_hanh
+      label: Hạn bảo hành
+      type: date
+    - id: tinh_trang
+      label: Tình trạng
+      type: choice
+      required: true
+      default: dang_dung
+      choices:
+      - id: dang_dung
+        label: Đang dùng
+      - id: hong
+        label: Hỏng
+      - id: thanh_ly
+        label: Đã thanh lý
+  - id: bao_hong
+    label: Phiếu báo hỏng
+    title: tieu_de
+    access:
+      user:
+        read: own
+        write: own
+      manager:
+        read: unit
+        write: unit
+    relations:
+    - id: thiet_bi
+      label: Thiết bị
+      kind: belongs_to
+      entity: thiet_bi
+      required: true
+    fields:
+    - id: tieu_de
+      label: Tiêu đề
+      type: text
+      required: true
+    - id: mo_ta
+      label: Mô tả hỏng hóc
+      type: long_text
+      required: true
+    - id: ngay_bao
+      label: Ngày báo
+      type: date
+      required: true
+    - id: trang_thai
+      label: Trạng thái
+      type: choice
+      required: true
+      default: moi
+      write:
+      - manager
+      choices:
+      - id: moi
+        label: Mới báo
+      - id: dang_sua
+        label: Đang sửa
+      - id: xong
+        label: Đã sửa xong
+  - id: sua_chua
+    label: Lần sửa chữa
+    relations:
+    - id: bao_hong
+      label: Phiếu báo hỏng
+      kind: part_of
+      entity: bao_hong
+    fields:
+    - id: noi_dung
+      label: Nội dung
+      type: text
+      required: true
+    - id: ngay_sua
+      label: Ngày sửa
+      type: date
+      required: true
+    - id: chi_phi
+      label: Chi phí (đồng)
+      type: decimal
+  measures:
+  - id: thiet_bi_theo_tinh_trang
+    label: Thiết bị theo tình trạng
+    entity: thiet_bi
+    kind: count
+    group_by:
+      field: tinh_trang
+  - id: tong_gia_tri_thiet_bi
+    label: Tổng giá trị thiết bị
+    entity: thiet_bi
+    kind: sum
+    field: gia_tri
+  - id: bao_hong_theo_thang
+    label: Phiếu báo hỏng theo tháng
+    entity: bao_hong
+    kind: count
+    group_by:
+      month: ngay_bao
+  - id: chi_phi_sua_trung_binh
+    label: Chi phí sửa trung bình
+    entity: sua_chua
+    kind: avg
+    field: chi_phi

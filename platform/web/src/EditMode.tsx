@@ -8,11 +8,12 @@
 // mỗi lần ghi, nên trang vẽ lại theo cấu hình đã trộn mà không phải tải lại.
 
 import { Alert, Button, Group, List, Paper, Stack, Text } from "@mantine/core";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { useClient } from "urql";
 import { useOrgAdmin } from "./AppsPage";
 import { refusalText } from "./apps";
+import { ChatBarExtra } from "./ChatLayout";
 import { checkedConfig } from "./configEffective";
 import type { ItemOverride } from "./configOverrides";
 import {
@@ -141,8 +142,19 @@ export function EditPanel({ entry, items, saved, draft, setDraft, refusals, busy
   );
 }
 
-/** Nút "Chỉnh sửa" và bảng của nó cho mục `app`/`item`; người không phải quản trị org không thấy gì. */
-export function EditMode({ app, item }: { app: string; item: string }) {
+type EditModeProps = {
+  app: string;
+  item: string;
+  /** Trang là khung chat (trợ lý): nút đặt trên thanh của khung chat thay vì một thanh riêng phía trên. */
+  chat?: boolean;
+  children: ReactNode;
+};
+
+/**
+ * Nút "Chỉnh sửa" và bảng của nó cho mục `app`/`item`, rồi trang của mục (`children`); người không phải quản trị org
+ * chỉ thấy trang.
+ */
+export function EditMode({ app, item, chat = false, children }: EditModeProps) {
   const orgAdmin = useOrgAdmin();
   const { baseItems, overrides } = usePackageMenu();
   const client = useClient();
@@ -152,7 +164,22 @@ export function EditMode({ app, item }: { app: string; item: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const entry = findItem(baseItems, app, item);
-  if (orgAdmin !== true || !entry) return null;
+  // Cùng một khung dù có nút hay không: trang của mục giữ nguyên chỗ trong cây, không dựng lại khi biết là quản trị
+  // org.
+  const frame = (button: ReactNode, bar: ReactNode, panel: ReactNode) =>
+    chat ? (
+      <ChatBarExtra.Provider value={button}>
+        {panel}
+        {children}
+      </ChatBarExtra.Provider>
+    ) : (
+      <>
+        {bar}
+        {panel}
+        {children}
+      </>
+    );
+  if (orgAdmin !== true || !entry) return frame(null, null, null);
 
   const save = async () => {
     setBusy(true);
@@ -185,31 +212,37 @@ export function EditMode({ app, item }: { app: string; item: string }) {
     setNotice("");
   };
 
-  return (
-    <>
-      <Group justify="flex-end" mb="sm">
-        {entry.component === "form" && (
-          <Button component={Link} to={`${itemPath(entry)}/design`} variant="default">
-            Thiết kế biểu mẫu
-          </Button>
-        )}
-        <Button variant={editing ? "filled" : "default"} aria-pressed={editing} onClick={toggle}>
-          {editing && draft.changes.length > 0 ? "Bỏ thay đổi và thoát chỉnh sửa" : "Chỉnh sửa"}
-        </Button>
-      </Group>
-      {editing && (
-        <EditPanel
-          entry={entry}
-          items={baseItems}
-          saved={overrides}
-          draft={draft}
-          setDraft={setDraft}
-          refusals={refusals}
-          busy={busy}
-          notice={notice}
-          onSave={save}
-        />
-      )}
-    </>
+  const label = editing && draft.changes.length > 0 ? "Bỏ thay đổi và thoát chỉnh sửa" : "Chỉnh sửa";
+  const panel = editing && (
+    <EditPanel
+      entry={entry}
+      items={baseItems}
+      saved={overrides}
+      draft={draft}
+      setDraft={setDraft}
+      refusals={refusals}
+      busy={busy}
+      notice={notice}
+      onSave={save}
+    />
   );
+  // Trên trang chat, một thanh riêng chỉ có một nút để lại khoảng trống trên khung chat; nút về thanh của khung.
+  const button = (
+    <Button size="compact-sm" variant={editing ? "filled" : "default"} aria-pressed={editing} onClick={toggle}>
+      {label}
+    </Button>
+  );
+  const bar = (
+    <Group justify="flex-end" mb="sm">
+      {entry.component === "form" && (
+        <Button component={Link} to={`${itemPath(entry)}/design`} variant="default">
+          Thiết kế biểu mẫu
+        </Button>
+      )}
+      <Button variant={editing ? "filled" : "default"} aria-pressed={editing} onClick={toggle}>
+        {label}
+      </Button>
+    </Group>
+  );
+  return frame(button, bar, panel);
 }

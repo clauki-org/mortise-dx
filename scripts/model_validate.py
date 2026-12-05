@@ -2,9 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Luật chéo của model.yaml mà contracts/model.schema.json không diễn đạt được (ADR 0088): mã không trùng,
-# không là từ khóa của PostgreSQL hay cột hệ thống; quan hệ trỏ tới thực thể khai trước; quyền ghi không rộng
-# hơn quyền đọc; số đo trỏ tới trường đúng kiểu. scripts/model_gen.py gọi trước khi sinh; lỗi thì không tệp
-# nào được ghi. Tệp này là một phần của bộ sinh, không phải bộ kiểm độc lập (scripts/check-model-package.py).
+# không là từ khóa của PostgreSQL hay cột hệ thống; quan hệ trỏ tới thực thể khai trước; quyền ghi không
+# rộng hơn quyền đọc, `write` của trường chỉ hẹp lại quyền ghi; số đo trỏ tới trường đúng kiểu.
+# scripts/model_gen.py gọi trước khi sinh; lỗi thì không tệp nào được ghi. Tệp này là một phần của bộ sinh,
+# không phải bộ kiểm độc lập (scripts/check-model-package.py).
 
 LEVELS = ("none", "own", "unit")
 ROLES = ("user", "manager")
@@ -44,6 +45,37 @@ def effective_access(model: dict, entity: dict) -> dict:
     if parent is None:
         return {role: _level(entity["access"], role) for role in ROLES}
     return effective_access(model, entity_by_id(model, parent["entity"]))
+
+
+def field_writers(model: dict, entity: dict, field: dict) -> list[str]:
+    """Vai trò ghi được cột của trường khi thêm và sửa dòng: vai trò ghi được thực thể, cắt theo `write` của
+    trường; tenant_admin luôn được. Thứ tự như ROLES, rồi tenant_admin."""
+    access = effective_access(model, entity)
+    allowed = field.get("write", ROLES)
+    return [r for r in ROLES if access[r]["write"] != "none" and r in allowed] + ["tenant_admin"]
+
+
+def _write_problems(model: dict, entity: dict, where: str) -> list[str]:
+    """`write` của trường chỉ hẹp lại quyền ghi của thực thể. Vai trò ghi được thực thể mà không ghi được
+    trường thì dòng họ thêm lấy giá trị mặc định của CSDL, nên trường bắt buộc phải có default."""
+    problems = []
+    access = effective_access(model, entity)
+    for field in entity["fields"]:
+        if "write" not in field:
+            continue
+        at = f"{where}.fields.{field['id']}"
+        for role in field["write"]:
+            if access[role]["write"] == "none":
+                problems.append(f"{at}: write có {role} nhưng {role} không ghi được '{entity['id']}'")
+        shut = [r for r in ROLES if access[r]["write"] != "none" and r not in field["write"]]
+        if shut and field["type"] == "code":
+            problems.append(f"{at}: trường code không có default nên không hạn chế write được")
+        elif shut and field.get("required") and "default" not in field:
+            problems.append(
+                f"{at}: {', '.join(shut)} thêm được '{entity['id']}' mà không ghi được trường bắt buộc này; "
+                "thêm default"
+            )
+    return problems
 
 
 def readers(model: dict, entity_id: str) -> dict[str, str]:
@@ -116,6 +148,9 @@ def _entity_problems(model: dict, entity: dict, known: dict) -> list[str]:
         if entity["access"]["user"]["read"] == "none":
             problems.append(f"{where}.access.user: danh mục đọc bằng vai trò user, nên user phải đọc được")
     problems += _relation_access_problems(model, entity, known)
+    # Thực thể part_of lấy quyền của cha; cha chưa khai thì lỗi ở trên đã báo, chưa suy được quyền.
+    if part_of(entity) is None or part_of(entity)["entity"] in known:
+        problems += _write_problems(model, entity, where)
     return problems
 
 

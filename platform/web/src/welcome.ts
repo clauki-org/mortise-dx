@@ -24,7 +24,24 @@ export type Welcome = {
   links: WelcomeLink[];
 };
 // Cùng danh mục với `icon` trong contracts/app.schema.json và welcome-apps.schema.json; welcome.test kiểm không lệch.
-export const APP_ICONS = ["building", "box", "checklist", "news", "folder", "tool", "document", "chart"] as const;
+export const APP_ICONS = [
+  "building",
+  "box",
+  "checklist",
+  "news",
+  "folder",
+  "tool",
+  "document",
+  "chart",
+  "car",
+  "calendar",
+  "users",
+  "clipboard",
+  "map",
+  "book",
+  "cash",
+  "heart",
+] as const;
 export type AppIcon = (typeof APP_ICONS)[number];
 export type PublicApp = { name: string; description?: string; icon?: AppIcon };
 

@@ -230,11 +230,18 @@ def form_problems(form: dict, entry: dict | None, context: dict, key: str | None
     errors = [
         f"trường '{name}' được khai hai lần" for name in sorted({n for n in names if names.count(n) > 1})
     ]
+    for field in form["fields"]:
+        if extra := [role for role in field.get("roles", []) if role not in roles]:
+            named = ", ".join(extra)
+            errors.append(f"trường '{field['name']}': roles có {named} không nằm trong role của biểu mẫu")
+    # Trường khai roles chỉ hiện và được gửi khi biểu mẫu chạy bằng vai trò trong đó: mỗi vai trò chỉ cần
+    # quyền với các trường nó thấy.
+    seen = {role: [f["name"] for f in form["fields"] if role in f.get("roles", roles)] for role in roles}
     for index, field in enumerate(form["fields"]):
         if "min" in field and "max" in field and field["min"] > field["max"]:
             errors.append(f"trường '{field['name']}' có min lớn hơn max")
         if "source" in field:
-            for role in roles:
+            for role in [role for role in roles if role in field.get("roles", roles)]:
                 errors += source_problems(
                     field, names[:index], role, {**context["shared"], **context["tables"]}
                 )
@@ -245,10 +252,10 @@ def form_problems(form: dict, entry: dict | None, context: dict, key: str | None
             errors.append("submit.update chỉ dùng cho biểu mẫu mở từ danh mục (detail.edit)")
         else:
             for role in roles:
-                errors += update_problems(form, names, role, context["tables"], key)
+                errors += update_problems(form, seen[role], role, context["tables"], key)
     else:
         for role in roles:
-            errors += insert_problems(form, names, role, context["tables"])
+            errors += insert_problems(form, seen[role], role, context["tables"])
     errors = list(dict.fromkeys(errors))
     menu = form["done"].get("menu")
     if menu and menu not in context["menu"]:

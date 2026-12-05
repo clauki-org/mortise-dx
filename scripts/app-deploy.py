@@ -270,6 +270,23 @@ def check_requires(app: dict) -> None:
         )
 
 
+def check_icon(app: dict) -> None:
+    """Ô chọn ứng dụng hiện biểu tượng của gói cạnh tên: gói mới không lấy biểu tượng của một gói khác đã
+    cài, không thì hai mục trông như nhau. Chỉ kiểm khi gói chưa cài hay đổi biểu tượng: cài lại gói đã giữ
+    biểu tượng đó (cập nhật bản cài) không bị chặn vì một gói khác cài sau trùng hình. Gói không khai icon
+    dùng hình chung."""
+    if not app.get("icon"):
+        return
+    sql = """SELECT app FROM platform.apps WHERE icon = :'icon' AND app <> :'app'
+        AND NOT EXISTS (SELECT 1 FROM platform.apps WHERE app = :'app' AND icon = :'icon') ORDER BY app;"""
+    owners = psql(sql, icon=app["icon"], app=app["id"]).split()
+    if owners:
+        raise SystemExit(
+            f"Gói {app['id']} khai icon {app['icon']}, trùng biểu tượng của gói đã cài {', '.join(owners)}; "
+            "đổi icon trong app.yaml (gói sinh từ mô hình: trong model.yaml rồi chạy make model-gen)."
+        )
+
+
 def load_app(app: dict, directory: str) -> None:
     requires = app.get("requires") or []
     # Dấu phẩy không có trong mã gói (schema: chữ thường, số, gạch ngang), nên ghép bằng dấu phẩy không nhầm.
@@ -574,6 +591,7 @@ def main() -> int:
             ],
         )
         check_requires(app)
+        check_icon(app)
         app_archive.check(psql, app)
         # Bảng phân cấp nạp trước BPMN: quy trình mới đọc bảng ngay khi deploy xong, thiếu dòng thì hồ sơ lập
         # trong khoảng đó bị từ chối.
