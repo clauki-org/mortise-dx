@@ -5,7 +5,8 @@
 // tên org của thương hiệu đang dùng (bản ghi của trang "Thương hiệu" hay /branding.json, ADR 0108), và vừa màn hình
 // điện thoại.
 // Đăng nhập thật qua trang này (mật khẩu, OTP, Passkey) do signIn trong các bài khác đi qua. Bản cài chỉ chạy trên
-// máy này điền sẵn mật khẩu demo (ADR 0113); bài cuối giữ việc điền đó không chen vào ô người dùng đang gõ.
+// máy này điền sẵn mật khẩu demo (ADR 0113); một bài giữ việc điền đó không chen vào ô người dùng đang gõ, bài cuối kiểm
+// bản cài có mã PIN điền sẵn mã OTP demo sau khi người xem nhập đúng mã.
 
 import { expect, test } from "@playwright/test";
 import { effectiveBranding, password } from "./support.ts";
@@ -51,4 +52,25 @@ test("mật khẩu demo không điền vào ô người dùng đã bấm vào", 
   await box.pressSequentially(password());
   // So khớp thay vì toBe: bài trượt thì log CI không in mật khẩu demo.
   expect((await box.inputValue()) === password(), "ô mật khẩu giữ đúng phần đã gõ").toBe(true);
+});
+
+test("bản cài có mã PIN: nhập đúng mã thì trang OTP điền sẵn mã OTP demo", async ({ page }) => {
+  const state: { enabled: boolean; pin?: boolean } = await (await page.request.get("/v1/demo-accounts")).json();
+  const pin = process.env.MORTISE_DEMO_PIN || "";
+  test.skip(!state.enabled || state.pin !== true || !pin, "bản cài này không hỏi mã PIN, hay .env không có mã");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await page.getByRole("button", { name: "Tài khoản demo" }).click();
+  await page.locator("#mortise-demo-pin").fill(pin);
+  await page.getByRole("button", { name: "Mở danh sách" }).click();
+  // Người duyệt demo có khóa OTP do make seed gắn (ADR 0011); người duyệt đầu tiên của org chạy bản cài là đủ.
+  const approver = page
+    .locator(".mortise-demo__account")
+    .filter({ has: page.locator(".mortise-demo__name", { hasText: /^manager\./ }) })
+    .filter({ hasText: "Cần mã OTP" })
+    .first();
+  await approver.click();
+  // Không bấm "Đăng nhập": gửi mã thì Keycloak không nhận lại mã đó nữa, mà scripts/otp.py không biết, nên bài signIn
+  // sau có thể nhận đúng mã đó và bị từ chối.
+  await expect(page.locator("#otp")).toHaveValue(/^[0-9]{6}$/);
 });

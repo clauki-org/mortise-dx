@@ -7,15 +7,20 @@
  * sách không. Bản cài không đặt MORTISE_DEMO_PIN nhận {"enabled": false} và trang giữ nguyên. Danh sách và mật khẩu
  * demo chỉ về sau khi nhập đúng mã PIN; bấm một tài khoản thì điền tên, mật khẩu rồi gửi biểu mẫu của Keycloak như
  * người gõ tay, nên OTP và mọi bước sau vẫn do Keycloak hỏi. Mẫu trang (ftl) và id ô nhập không đổi. Bản cài chỉ chạy
- * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã; trang
- * nhập OTP cũng điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập". Tên vai trò
- * lấy từ role_labels của danh sách, theo thương hiệu của org (ADR 0117), để trang đăng nhập và giao diện gọi một vai trò
- * cùng một tên.
+ * trên máy này nhận {"pin": false}: khung mở sẵn danh sách và ô mật khẩu điền sẵn mật khẩu demo, không hỏi mã. Trang
+ * nhập OTP điền sẵn mã OTP demo hiện tại (/v1/demo-accounts/otp), người dùng chỉ bấm "Đăng nhập": ở bản cài cục bộ
+ * không cần mã; bản cài có mã PIN thì gửi kèm mã người xem đã nhập đúng ở trang trước (giữ trong sessionStorage của
+ * thẻ, không vào URL hay log). Tên vai trò lấy từ role_labels của danh sách, theo thương hiệu của org (ADR 0117), để
+ * trang đăng nhập và giao diện gọi một vai trò cùng một tên.
  */
 (() => {
   "use strict";
 
   const API = "/v1/demo-accounts";
+  // Trang nhập OTP là một lần tải trang khác của Keycloak, nên mã PIN đúng phải được giữ lại cho nó. sessionStorage
+  // chỉ sống trong thẻ đang mở, đóng thẻ là mất, và trang đăng nhập xóa mã mỗi lần mở; mã không vào URL, cookie hay
+  // log. Không xóa ngay sau khi điền OTP: Keycloak từ chối mã thì trang OTP mở lại và cần mã PIN để điền lần nữa.
+  const PIN_KEY = "mortise-demo-pin";
   // Chỉ dùng khi phản hồi không có role_labels; phải trùng tên trung tính của core/workflow-api/app/role_labels.py.
   const ROLES = {
     tenant_admin: "Quản trị đơn vị",
@@ -45,6 +50,8 @@
     }
     const form = document.getElementById("kc-form-login");
     if (!form || !document.getElementById("username") || !document.getElementById("password")) return;
+    // Mã PIN chỉ cần cho trang OTP ngay sau lần đăng nhập này; khung hỏi lại mã ở mỗi lần mở trang đăng nhập.
+    forget();
     fetch(API, { cache: "no-store", credentials: "omit" })
       .then((response) => (response.ok ? response.json() : null))
       .then((state) => {
@@ -129,6 +136,7 @@
     load(
       { pin },
       (data) => {
+        remember(pin);
         parts.form.replaceWith(list(data));
         const first = body.querySelector("button");
         if (first) first.focus();
@@ -214,10 +222,23 @@
     return document.activeElement !== input || input.autofocus;
   }
 
-  // Trang nhập OTP: chỉ bản cài chỉ chạy trên máy này trả mã; nơi khác 404 và ô để trống như thường.
+  // Trang nhập OTP: bản cài cục bộ không đặt mã trả mã OTP ngay; bản cài có mã PIN trả khi kèm đúng mã. Nơi khác 404
+  // và ô để trống như thường.
   function fillOtp(input) {
-    fetch(`${API}/otp`, { method: "POST", cache: "no-store", credentials: "omit" })
-      .then((response) => (response.ok ? response.json() : null))
+    const pin = recall();
+    fetch(`${API}/otp`, {
+      method: "POST",
+      cache: "no-store",
+      credentials: "omit",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(pin ? { pin } : {}),
+    })
+      .then((response) => {
+        // Mã đã giữ mà bị từ chối (đã đổi mã PIN): bỏ đi. Giữ lại thì mỗi lần mở trang OTP tốn một lượt sai chung
+        // của cả bản cài, tới lúc khóa danh sách của mọi người xem.
+        if (response.status === 403) forget();
+        return response.ok ? response.json() : null;
+      })
       .then((data) => {
         if (!data || !data.code || !untouched(input)) return;
         input.value = data.code;
@@ -225,6 +246,30 @@
         if (login) login.focus();
       })
       .catch(() => undefined);
+  }
+
+  function remember(pin) {
+    try {
+      sessionStorage.setItem(PIN_KEY, pin);
+    } catch {
+      // Trình duyệt chặn lưu trữ: trang OTP không điền sẵn, người xem nhập mã từ ứng dụng OTP.
+    }
+  }
+
+  function recall() {
+    try {
+      return sessionStorage.getItem(PIN_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function forget() {
+    try {
+      sessionStorage.removeItem(PIN_KEY);
+    } catch {
+      // Không đọc được thì cũng không có gì để xóa.
+    }
   }
 
   // Quản trị đơn vị gốc là quản trị cả org: tên riêng giúp người xem chọn đúng tài khoản để mở các trang của org.

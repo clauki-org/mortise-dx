@@ -326,6 +326,7 @@ E2E_ENV = DEMO_USER_PASSWORD="$$(sed -n 's/^DEMO_USER_PASSWORD=//p' ../../.env)"
 	  KEYCLOAK_ADMIN_PASSWORD="$$(sed -n 's/^KEYCLOAK_ADMIN_PASSWORD=//p' ../../.env)" \
 	  KEYCLOAK_ADMIN_PORT="$$(sed -n 's/^KEYCLOAK_ADMIN_PORT=//p' ../../.env)" \
 	  MORTISE_SAMPLE_MENU="$$(sed -n 's/^MORTISE_SAMPLE_MENU=//p' ../../.env)" \
+	  MORTISE_DEMO_PIN="$$(sed -n 's/^MORTISE_DEMO_PIN=//p' ../../.env)" \
 	  SCORPIO_PORT="$$(sed -n 's/^SCORPIO_PORT=//p' ../../.env)"
 
 e2e: ## Kiểm thử trên trình duyệt qua cổng (Playwright); cần lõi đang chạy, đã seed và cài gói facilities-commune, supplies-commune (cần Node)

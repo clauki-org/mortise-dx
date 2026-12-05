@@ -4,7 +4,8 @@
 # Kiểm thử danh sách tài khoản demo mở bằng mã PIN (ADR 0113): tắt khi không có mã, mã sai được tính và báo số
 # lượt còn, đủ lượt thì khóa tạm kể cả mã đúng, khóa tăng dần tới trần, mã đúng xóa đếm, phản hồi không được
 # lưu đệm, danh sách chỉ gồm tài khoản demo đang bật của org chạy bản cài kèm vai trò cao nhất, nhãn OTP
-# và tên vai trò theo thương hiệu của org. CSDL và Keycloak thay bằng bản giả.
+# và tên vai trò theo thương hiệu của org; mã OTP demo chỉ trả khi kèm đúng mã PIN (lần sai tính chung với
+# danh sách) hay ở bản cài cục bộ không đặt mã. CSDL và Keycloak thay bằng bản giả.
 
 import dataclasses
 import time
@@ -237,19 +238,75 @@ def test_otp_code_matches_rfc_6238():
     assert demo_otp.code("12345678901234567890", 1111111109) == "081804"
 
 
-def test_otp_only_on_local_install_without_pin(clock, monkeypatch):
+@pytest.fixture
+def otp_secret(clock, monkeypatch) -> str:
     secret = "khoa-otp-demo"  # noqa: S105 (khóa giả)
-    with_secret = dataclasses.replace(demo_routes.settings, demo_otp_secret=secret)
-    monkeypatch.setattr(demo_routes, "settings", with_secret)
-    # Bản cài có mã PIN (clock đặt mã 2468) hay không chạy riêng trên máy này: không điền OTP.
-    assert client.post("/v1/demo-accounts/otp").status_code == 404
+    monkeypatch.setattr(
+        demo_routes, "settings", dataclasses.replace(demo_routes.settings, demo_otp_secret=secret)
+    )
+    return secret
+
+
+def _otp(pin: str | None = None):
+    return client.post("/v1/demo-accounts/otp", json={} if pin is None else {"pin": pin})
+
+
+def _current(secret: str) -> set[str]:
+    return {demo_otp.code(secret), demo_otp.code(secret, time.time() - 1)}
+
+
+def test_otp_after_right_pin(otp_secret):
+    # Bản cài có mã PIN (clock đặt 2468), không chạy riêng trên máy này: mã đúng mới có OTP.
+    response = _otp("2468")
+    assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+    assert response.json()["code"] in _current(otp_secret)
+
+
+def test_otp_needs_pin_and_missing_pin_costs_nothing(otp_secret):
+    for missing in (_otp(), client.post("/v1/demo-accounts/otp")):
+        assert missing.status_code == 403 and "code" not in missing.json()
+    for pin in ("123", "abcd"):
+        assert _otp(pin).status_code == 422
+    assert demo_routes.gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+
+
+def test_otp_wrong_pin_shares_the_list_lock(otp_secret, clock):
+    # Lần sai ở hai đường cộng vào một bộ đếm: đường OTP không cho thêm lượt dò mã.
+    for attempt in range(ATTEMPTS_PER_LOCK - 1):
+        wrong = _otp("0000") if attempt % 2 else _post("0000")
+        assert wrong.status_code == 403 and "code" not in wrong.json()
+    assert _otp("0000").status_code == 429
+    # Đang khóa thì mã đúng cũng chờ, ở cả hai đường.
+    assert _otp("2468").status_code == 429
+    assert _post("2468").status_code == 429
+    clock.now += 61
+    assert _otp("2468").json()["code"] in _current(otp_secret)
+
+
+def test_otp_off_without_pin_or_secret(otp_secret, monkeypatch):
+    # Bản cài không đặt mã PIN, không chạy riêng trên máy này: không điền OTP, mã nào cũng 404.
     monkeypatch.setattr(demo_routes, "gate", PinGate(""))
-    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(with_secret, demo_local=True))
+    assert _otp("2468").status_code == 404
+    assert client.post("/v1/demo-accounts/otp").status_code == 404
+    # Thiếu khóa OTP thì 404 trước khi kiểm mã: mã sai không tốn lượt.
+    gate = PinGate("2468")
+    monkeypatch.setattr(demo_routes, "gate", gate)
+    no_secret = dataclasses.replace(demo_routes.settings, demo_otp_secret="")
+    monkeypatch.setattr(demo_routes, "settings", no_secret)
+    assert _otp("0000").status_code == 404
+    assert gate.check("0000")[1] == ATTEMPTS_PER_LOCK - 1
+
+
+def test_otp_on_local_install(otp_secret, monkeypatch):
+    local = dataclasses.replace(demo_routes.settings, demo_local=True)
+    monkeypatch.setattr(demo_routes, "settings", local)
+    # Bản cài cục bộ có đặt mã PIN vẫn đòi mã, như danh sách.
+    assert _otp().status_code == 403
+    assert _otp("2468").json()["code"] in _current(otp_secret)
+    # Không đặt mã: trả luôn, kể cả lời gọi không có thân.
+    monkeypatch.setattr(demo_routes, "gate", PinGate(""))
     response = client.post("/v1/demo-accounts/otp")
     assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
-    assert response.json()["code"] in {demo_otp.code(secret), demo_otp.code(secret, time.time() - 1)}
-    # Thiếu khóa OTP thì không có gì để điền.
-    monkeypatch.setattr(
-        demo_routes, "settings", dataclasses.replace(with_secret, demo_local=True, demo_otp_secret="")
-    )
+    assert response.json()["code"] in _current(otp_secret)
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(local, demo_otp_secret=""))
     assert client.post("/v1/demo-accounts/otp").status_code == 404

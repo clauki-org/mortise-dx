@@ -3125,8 +3125,25 @@
     },
     "/v1/demo-accounts/otp": {
       "post": {
-        "description": "Mã OTP hiện tại của tài khoản demo, chỉ ở bản cài chỉ chạy trên máy này không đặt mã PIN; nơi khác\n404, người đăng nhập nhập mã từ ứng dụng OTP như thường.",
+        "description": "Mã OTP hiện tại của tài khoản demo, để trang nhập OTP điền sẵn. Bản cài có mã PIN đòi đúng mã đó, như\ndanh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài khoản không lộ thêm gì.\nBản cài chỉ chạy trên máy này không đặt mã thì trả luôn. Bản cài khác 404, người đăng nhập nhập mã từ\nứng dụng OTP như thường.",
         "operationId": "demo_otp_code_v1_demo_accounts_otp_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/DemoPin"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "content": {
@@ -3158,6 +3175,16 @@
             },
             "description": "Unauthorized"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -3177,6 +3204,16 @@
               }
             },
             "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
           }
         },
         "summary": "Demo Otp Code"

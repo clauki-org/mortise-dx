@@ -14,6 +14,9 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 - Trang "Tạo ứng dụng bằng trợ lý" có thêm thẻ gợi ý "Quản lý xe công": bấm vào là điền sẵn một mô tả đầy đủ, gửi
   được ngay để xem một bản nháp trọn vẹn.
+- Bản demo có mã PIN (`MORTISE_DEMO_PIN`): nhập đúng mã ở khung "Tài khoản demo" thì trang nhập OTP điền sẵn mã OTP
+  demo, người xem chỉ bấm "Đăng nhập"; chưa nhập mã thì vẫn nhập từ ứng dụng OTP
+  ([ADR 0113](docs/adr/0113-demo-account-list-behind-pin.md)).
 - Mục menu của trợ lý hỏi đáp (văn bản và số liệu) đổi tên thành "Trợ lý" ở mọi gói, thay cho "Hỏi chung" và "Hỏi
   dữ liệu".
 

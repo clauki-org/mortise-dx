@@ -6,8 +6,10 @@
 # MORTISE_DEMO_PIN; danh sách và mật khẩu demo chỉ trả sau khi mã đúng (demo_pin.py khóa tạm khi sai nhiều
 # lần). Bản cài chỉ chạy trên máy này (settings.demo_local) không đặt mã thì danh sách mở luôn, không hỏi mã:
 # người duy nhất mở được trang là người ngồi ở máy đó. Bấm một tài khoản vẫn đăng nhập qua Keycloak như
-# thường, người duyệt vẫn nhập OTP. Tài khoản demo là tài khoản `make seed` tạo (email <tên>@demo.invalid);
-# tài khoản tạo trên trang "Người dùng" không bao giờ vào danh sách. PIN và mật khẩu không vào log.
+# thường, người duyệt vẫn qua bước OTP; trang nhập OTP điền sẵn mã OTP demo khi gửi kèm đúng mã PIN (hay ở
+# bản cài cục bộ không đặt mã), lần sai tính chung với lần sai của danh sách. Tài khoản demo là tài khoản
+# `make seed` tạo (email <tên>@demo.invalid); tài khoản tạo trên trang "Người dùng" không bao giờ vào danh
+# sách. PIN, mật khẩu và mã OTP không vào log.
 # Bản cài có org (MORTISE_ORG_TENANT) chỉ liệt kê tài khoản của org đó và các đơn vị con: tài khoản
 # demo của lõi (Tỉnh Thanh Lam) có ở mọi bản cài vì smoke, e2e cần, nhưng hiện trên trang đăng nhập
 # của công ty thì người xem tưởng hai org dùng chung một bản cài. Tên vai trò theo thương hiệu của org
@@ -100,20 +102,25 @@ def demo_accounts(body: Annotated[DemoPin, Body()], response: Response) -> dict:
     """Kiểm mã (lần sai được tính) rồi trả tài khoản demo đang bật, theo đơn vị. Bản cài chỉ chạy trên máy
     này và không đặt mã thì trả luôn, không cần mã."""
     response.headers["Cache-Control"] = "no-store"
-    if _open():
-        return _listing()
-    if gate.enabled and body.pin is None:
+    if not _open():
+        _require_pin(body.pin, "Bản cài này không mở danh sách tài khoản demo.")
+    return _listing()
+
+
+def _require_pin(pin: str | None, off: str) -> None:
+    """Kiểm mã PIN qua `gate` chung, báo lỗi nếu không qua. Danh sách và mã OTP dùng chung hàm này: lần sai ở
+    đường nào cũng vào một bộ đếm, không có đường thứ hai để dò mã. Thiếu mã thì không tốn lượt."""
+    if gate.enabled and pin is None:
         raise Denied(403, "Cần mã PIN 4 số để mở danh sách tài khoản demo.")
-    outcome, left, wait = gate.check(body.pin or "")
+    outcome, left, wait = gate.check(pin or "")
     if outcome == "off":
-        raise Denied(404, "Bản cài này không mở danh sách tài khoản demo.")
+        raise Denied(404, off)
     if outcome == "wrong":
         raise Denied(403, f"Mã PIN không đúng; còn {left} lần thử trước khi tạm khóa.")
     if outcome == "locked":
         raise Denied(
             429, f"Nhập sai mã nhiều lần nên danh sách tạm khóa; thử lại sau {math.ceil(wait / 60)} phút."
         )
-    return _listing()
 
 
 def _listing() -> dict:
@@ -161,11 +168,17 @@ def _otp_for_all(tenants: set[str]) -> set[str]:
     return found
 
 
-@router.post("/v1/demo-accounts/otp", response_model=DemoOtp, responses=error_responses(404))
-def demo_otp_code(response: Response) -> dict:
-    """Mã OTP hiện tại của tài khoản demo, chỉ ở bản cài chỉ chạy trên máy này không đặt mã PIN; nơi khác
-    404, người đăng nhập nhập mã từ ứng dụng OTP như thường."""
+@router.post("/v1/demo-accounts/otp", response_model=DemoOtp, responses=error_responses(403, 404, 429))
+def demo_otp_code(response: Response, body: Annotated[DemoPin | None, Body()] = None) -> dict:
+    """Mã OTP hiện tại của tài khoản demo, để trang nhập OTP điền sẵn. Bản cài có mã PIN đòi đúng mã đó, như
+    danh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài khoản không lộ thêm gì.
+    Bản cài chỉ chạy trên máy này không đặt mã thì trả luôn. Bản cài khác 404, người đăng nhập nhập mã từ
+    ứng dụng OTP như thường."""
     response.headers["Cache-Control"] = "no-store"
-    if not (_open() and settings.demo_otp_secret):
-        raise Denied(404, "Bản cài này không điền sẵn mã OTP demo.")
+    off = "Bản cài này không điền sẵn mã OTP demo."
+    # Thiếu khóa thì không có gì để trả: 404 trước khi kiểm mã, không tốn lượt.
+    if not settings.demo_otp_secret:
+        raise Denied(404, off)
+    if not _open():
+        _require_pin(body.pin if body else None, off)
     return {"code": demo_otp.code(settings.demo_otp_secret)}
