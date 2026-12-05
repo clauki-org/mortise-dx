@@ -10,7 +10,7 @@
 // gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn dữ liệu nên không cần `make seed-demo`.
 
 import { type APIRequestContext, type BrowserContext, expect, type Page, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -166,15 +166,9 @@ test("xã Thanh Đông thấy trụ sở của mình tô theo phần vượt; t�
     await province?.close();
     await head?.close();
     const problems: string[] = [];
-    for (const { admin, id } of created) {
+    for (const { id } of created) {
       try {
-        await graphql(
-          request,
-          admin,
-          `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-          { id },
-          ADMIN,
-        );
+        await dropFacilities(id);
       } catch (error) {
         problems.push(`xóa cơ sở ${id}: ${error instanceof Error ? error.message : String(error)}`);
       }

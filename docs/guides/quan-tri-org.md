@@ -470,6 +470,9 @@ tệp có dòng sai thì dừng đúng dòng đó), `make web-check` (`src/confi
 - Đổi cột nào là dữ liệu cá nhân hay vai trò nào thấy đủ số: sửa `personal_data` và quyền trong tệp của gói, rồi cài lại
   gói ([ADR 0094](../adr/0094-personal-data-masking.md)). Ở gói cơ sở vật chất xã, lãnh đạo và quản trị xã thấy đủ điện
   thoại liên hệ, cán bộ chỉ thấy dạng `09** *** 678`.
+- Phân công cán bộ phụ trách hay người duyệt một cơ sở ở gói cơ sở vật chất xã: ghi bảng `facility_assignments` qua
+  API (GraphQL, vai trò `tenant_admin`). Cơ sở mới thêm trên giao diện chưa có ai phụ trách, nên cán bộ chưa thấy nó
+  ([ADR 0118](../adr/0118-facility-lifecycle.md)).
 - Thêm, cập nhật văn bản cho trợ lý: người vận hành chạy lệnh trên máy chủ, mục dưới.
 
 ## Máy chủ (người vận hành)

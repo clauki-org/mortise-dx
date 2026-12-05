@@ -9,7 +9,18 @@
 // theo cơ sở, trên trụ sở dùng chung sẽ trả lại cả hồ sơ của bài khác. Bài thứ hai kiểm menu gập trên màn hình hẹp.
 
 import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
-import { appList, appSwitcher, complete, graphql, sidebar, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import {
+  appList,
+  appSwitcher,
+  complete,
+  dropFacilities,
+  graphql,
+  sidebar,
+  signIn,
+  subOf,
+  token,
+  uniqueTitle,
+} from "./support.ts";
 
 const PREFIX = "app_facilities_commune";
 // Đủ để đi qua thanh trên, cả menu và các ô lọc của danh mục; quá số này thì coi như không tới được.
@@ -136,13 +147,7 @@ test("cán bộ xã Thanh Đông lập hồ sơ rà soát từ cơ sở chỉ b�
     } catch (error) {
       console.warn(`Trả lại hồ sơ của cơ sở ${id} chưa xong: ${error instanceof Error ? error.message : error}`);
     }
-    await graphql(
-      request,
-      "admin.a",
-      `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-      { id },
-      "tenant_admin",
-    );
+    await dropFacilities(id);
   }
 });
 

@@ -6,8 +6,9 @@
 # số của view bằng số cơ sở khớp where của điều kiện cùng tên trong catalog/facilities.yaml, đọc qua cổng bằng vai trò
 # manager như trang. Cặp thẻ, điều kiện đọc thẳng từ hai tệp đó, nên thêm một chỉ số là thêm một lần so mà không sửa bài
 # này. Một cơ sở thử thiếu mọi thứ (không địa chỉ, tọa độ, tòa nhà, phân công) được thêm ở xã Thanh Đông để mọi số khác
-# 0; xã Thanh Tây không thấy cơ sở đó trong số hay danh sách của mình. Cơ sở thử bị xóa khi thoát, kể cả khi bài dừng
-# giữa chừng.
+# 0; xã Thanh Tây không thấy cơ sở đó trong số hay danh sách của mình. Một cơ sở thử thứ hai cũng thiếu mọi thứ nhưng
+# đã thanh lý (ADR 0118): view và danh sách đều bỏ nó. Cơ sở thử bị xóa bằng psql khi thoát (API không xóa cơ sở), kể
+# cả khi bài dừng giữa chừng.
 #
 # SC2016: biến GraphQL ($w, $code) nằm trong nháy đơn để shell không mở rộng; giá trị đi qua trường variables.
 # shellcheck disable=SC2016
@@ -43,8 +44,9 @@ manager_b=$(token manager.b "$(otp manager.b)")
 code="smoke-dq-$(date +%s)-$RANDOM"
 
 cleanup() {
-  gql "$admin_a" 'mutation { delete_app_facilities_commune_facilities(where: {code: {_like: "smoke-dq-%"}}) {
-    affected_rows } }' '{}' "$admin" >/dev/null || echo "Chưa xóa được cơ sở thử smoke-dq-* của xã Thanh Đông; xóa tay." >&2
+  docker compose exec -T postgres psql -qXAt -v ON_ERROR_STOP=1 --username hasura --dbname mortise -c \
+    "DELETE FROM app_facilities_commune.facilities WHERE code LIKE 'smoke-dq-%'" >/dev/null ||
+    echo "Chưa xóa được cơ sở thử smoke-dq-* của xã Thanh Đông; xóa tay." >&2
 }
 # Dọn cả cơ sở thử do lần chạy trước bỏ dở, để nó không nằm lại trong các số của xã Thanh Đông trên trang demo.
 cleanup
@@ -54,6 +56,10 @@ created=$(gql "$admin_a" 'mutation($code: String!) { row: insert_app_facilities_
   object: {code: $code, name: "Cơ sở kiểm thử chất lượng dữ liệu"}) { id } }' "{\"code\":\"$code\"}" "$admin" |
   jq -r '.data.row.id // empty')
 check "Quản trị xã Thanh Đông thêm được cơ sở thử thiếu dữ liệu" "$([[ -n "$created" ]] && echo yes)" yes
+disposed=$(gql "$admin_a" 'mutation($code: String!) { row: insert_app_facilities_commune_facilities_one(
+  object: {code: $code, name: "Cơ sở kiểm thử đã thanh lý", status: "disposed"}) { id } }' \
+  "{\"code\":\"$code-disposed\"}" "$admin" | jq -r '.data.row.id // empty')
+check "Quản trị xã Thanh Đông thêm được cơ sở thử đã thanh lý" "$([[ -n "$disposed" ]] && echo yes)" yes
 
 # Mỗi dòng một thẻ có source: view, cột, vai trò của khối, bảng của danh mục, where của điều kiện (JSON).
 pairs=$(uv run --quiet --no-project --with pyyaml==6.0.3 python - <<'PY'
@@ -89,6 +95,8 @@ while read -r card; do
   count_a=$(grep -c . <<<"$listed_a" || true)
   check "Xã Thanh Đông, $name: số trên thẻ bằng số dòng của danh sách" "$(number "$manager_a" "$card")" "$count_a"
   check "Xã Thanh Đông, $name: cơ sở thử có trong danh sách" "$(grep -cx -- "$code" <<<"$listed_a" || true)" 1
+  check "Xã Thanh Đông, $name: cơ sở đã thanh lý không có trong danh sách" \
+    "$(grep -cx -- "$code-disposed" <<<"$listed_a" || true)" 0
   listed_b=$(rows "$manager_b" "$card")
   check "Xã Thanh Tây, $name: số trên thẻ bằng số dòng của danh sách" "$(number "$manager_b" "$card")" \
     "$(grep -c . <<<"$listed_b" || true)"

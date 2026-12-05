@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Mortise DX contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Biểu mẫu thêm cơ sở nhà, đất (ADR 0118), theo contracts/form.schema.json; app.yaml trỏ tới tệp này ở mục menu
+# `facility-new`, mở bằng nút "Thêm cơ sở" trên danh mục cơ sở (catalog/facilities.yaml). Gửi bằng vai trò
+# tenant_admin, vai trò duy nhất có quyền insert trên bảng facilities (hasura/tables.yaml); tenant_id lấy từ token.
+# Cơ sở mới chưa có ai phụ trách: cán bộ chỉ thấy nó sau khi quản trị xã phân công (bảng facility_assignments).
+# Không có lựa chọn "Đã thanh lý": thanh lý là bước cuối của cơ sở đã có, làm ở nút "Sửa".
+
+title: Thêm cơ sở
+description: Cơ sở mới hiện ngay trong danh mục, trên bản đồ khi có tọa độ, và được tính vào số của xã.
+role: tenant_admin
+fields:
+  - { name: code, label: Mã, type: string, required: true, max_length: 50 }
+  - { name: name, label: Tên cơ sở, type: string, required: true, max_length: 200 }
+  - { name: address, label: Địa chỉ, type: string, max_length: 500 }
+  - name: status
+    label: Tình trạng
+    type: choice
+    required: true
+    choices:
+      - { value: in_use, label: Đang sử dụng }
+      - { value: surplus, label: Dôi dư }
+  # Bảng buộc tọa độ có đủ cả hai hoặc trống cả hai (facilities_location_pair).
+  - name: latitude
+    label: Vĩ độ
+    type: number
+    min: -90
+    max: 90
+    help: Nhập cả vĩ độ và kinh độ, hoặc để trống cả hai.
+  - { name: longitude, label: Kinh độ, type: number, min: -180, max: 180 }
+submit: { label: Thêm, insert: app_facilities_commune_facilities }
+done: { message: Đã thêm cơ sở., menu: facilities }

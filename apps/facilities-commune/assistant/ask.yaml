@@ -42,7 +42,7 @@ data:
         - { name: code, label: Mã, description: Mã cơ sở trong xã }
         - { name: name, label: Tên, description: Tên cơ sở }
         - { name: address, label: Địa chỉ, description: Địa chỉ cơ sở }
-        - { name: status, label: Trạng thái, description: "in_use là đang dùng, surplus là dôi dư" }
+        - { name: status, label: Trạng thái, description: "in_use là đang dùng, surplus là dôi dư, disposed là đã thanh lý" }
       relations:
         - { name: summary, label: Xã, source: app_facilities_commune_area_summary }
   examples:

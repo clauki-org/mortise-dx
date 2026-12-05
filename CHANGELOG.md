@@ -10,6 +10,27 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+### Added
+
+- Cơ sở vật chất xã: quản trị xã thêm cơ sở bằng nút "Thêm cơ sở" và sửa mọi cơ sở của xã. Cơ sở hết dùng chuyển sang
+  "Đã thanh lý" thay cho xóa: rời bản đồ và số của xã, vẫn còn trong danh mục cùng lịch sử; chỉ quản trị xã thanh lý
+  được ([ADR 0118](docs/adr/0118-facility-lifecycle.md)).
+
+### Changed
+
+- Trợ lý của gói sinh từ `model.yaml` mang tên "Trợ lý" như mục menu, nhớ câu trước (kể cả câu mẫu đã bấm) nên hỏi
+  tiếp "xe đó" được, bảng kết quả hiện nhãn ("Sẵn sàng") thay cho mã, và lời hỏi lại phạm vi kèm câu ví dụ để hỏi lại
+  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
+- Mục trợ lý khai `documents: unit` hỏi mọi văn bản đã nạp cho đơn vị của người hỏi, không chỉ văn bản của gói;
+  "Trợ lý" của gói cơ sở vật chất xã dùng cách này ([ADR 0021](docs/adr/0021-document-assistant.md)).
+
+### Fixed
+
+- Trợ lý: câu hỏi về cả xã ("Xã mình có những cơ sở nào?") trả mọi cơ sở của xã cho lãnh đạo, kể cả khi chưa được
+  giao cơ sở nào; đường mô hình chọn không có căn cứ thì trợ lý hỏi thêm đường kia một lần
+  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
+- Thẻ số của bảng điều hành cao theo nội dung, không còn cao tới 320px ([ADR 0049](docs/adr/0049-bento-dashboard.md)).
+
 ## [1.2.2] - 2026-12-05
 
 Bản 1.2 đầu tiên có trang GitHub Release và image trên GHCR: tag `v1.2.0` và `v1.2.1` dừng trước khi đẩy image.
@@ -22,11 +43,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
 
 ### Changed
 
-- Trợ lý của gói sinh từ `model.yaml` mang tên "Trợ lý" như mục menu, nhớ câu trước (kể cả câu mẫu đã bấm) nên hỏi
-  tiếp "xe đó" được, bảng kết quả hiện nhãn ("Sẵn sàng") thay cho mã, và lời hỏi lại phạm vi kèm câu ví dụ để hỏi lại
-  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0101](docs/adr/0101-assistant-conversation-memory.md)).
-- Mục trợ lý khai `documents: unit` hỏi mọi văn bản đã nạp cho đơn vị của người hỏi, không chỉ văn bản của gói;
-  "Trợ lý" của gói cơ sở vật chất xã dùng cách này ([ADR 0021](docs/adr/0021-document-assistant.md)).
 - Trang "Tạo ứng dụng bằng trợ lý" có thêm thẻ gợi ý "Quản lý xe công": bấm vào là điền sẵn một mô tả đầy đủ, gửi
   được ngay để xem một bản nháp trọn vẹn.
 - Bản demo có mã PIN (`MORTISE_DEMO_PIN`): nhập đúng mã ở khung "Tài khoản demo" thì trang nhập OTP điền sẵn mã OTP
@@ -54,11 +70,6 @@ Nâng cấp từ 1.1.0: chạy `make env` (thêm khóa mới vào `.env`), `make
   ([ADR 0044](docs/adr/0044-menu-groups-and-icons.md)).
 
 ### Fixed
-
-- Trợ lý: câu hỏi về cả xã ("Xã mình có những cơ sở nào?") trả mọi cơ sở của xã cho lãnh đạo, kể cả khi chưa được
-  giao cơ sở nào; đường mô hình chọn không có căn cứ thì trợ lý hỏi thêm đường kia một lần
-  ([ADR 0084](docs/adr/0084-data-assistant-intents.md), [ADR 0099](docs/adr/0099-routed-assistant-screen.md)).
-- Thẻ số của bảng điều hành cao theo nội dung, không còn cao tới 320px ([ADR 0049](docs/adr/0049-bento-dashboard.md)).
 
 - Ô "Chọn ứng dụng" hiện biểu tượng riêng của từng gói thay cho biểu tượng của mục đầu, nên "Bảng tin nội bộ" và
   "Công văn", "Kho" và "Giao việc" không còn trùng hình ([ADR 0078](docs/adr/0078-app-switcher-and-per-app-sidebar.md)).

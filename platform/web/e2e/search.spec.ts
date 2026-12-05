@@ -7,7 +7,7 @@
 // gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử.
 
 import { expect, test } from "@playwright/test";
-import { graphql, signIn, subOf } from "./support.ts";
+import { dropFacilities, graphql, signIn, subOf } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -62,13 +62,7 @@ test("user.a tìm không dấu thấy cơ sở của xã mình và mở được
     if (facilityId) {
       const id = facilityId;
       // Xóa cơ sở kéo theo phân công (khóa ngoại CASCADE).
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
+      await dropFacilities(id).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
     }
   }
 });

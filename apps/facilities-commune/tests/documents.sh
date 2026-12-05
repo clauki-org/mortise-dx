@@ -125,9 +125,12 @@ SQL
 )
 check "Nhật ký ghi việc gắn tệp với đúng người làm" "$audit" "INSERT $(sub_of "$user_a")"
 
-# Dọn: xóa cơ sở thử kéo theo phân công và dòng nối (ON DELETE CASCADE). Tệp vẫn ở core.files: API tệp không xóa.
-gql "$admin_a" 'mutation($id: uuid!) { delete_app_facilities_commune_facilities_by_pk(id: $id) { id } }' \
-  "{\"id\":\"$facility\"}" "$admin" >/dev/null
+# Dọn bằng psql vì API không xóa cơ sở (ADR 0118): xóa cơ sở thử kéo theo phân công và dòng nối (ON DELETE CASCADE).
+# Tệp vẫn ở core.files: API tệp không xóa.
+docker compose exec -T postgres psql -qXAt -v ON_ERROR_STOP=1 --username hasura --dbname mortise -v id="$facility" \
+  >/dev/null <<'SQL'
+DELETE FROM app_facilities_commune.facilities WHERE id = :'id';
+SQL
 check "Xóa cơ sở thử thì dòng nối đi theo" "$(gql "$admin_a" "$listed" "{\"f\":\"$facility\"}" "$admin" |
   jq '.data.rows | length')" 0
 

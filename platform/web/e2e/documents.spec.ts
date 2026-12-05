@@ -8,7 +8,7 @@
 // Cần gói đã cài (`make app-install APP=facilities-commune`); bài tự tạo và tự dọn cơ sở thử, tệp vẫn còn ở core.files.
 
 import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
-import { graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { dropFacilities, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -132,13 +132,7 @@ test("cán bộ xã Thanh Đông đính kèm biên bản, người duyệt xã T
   } finally {
     // Xóa cơ sở thử kéo theo phân công và dòng nối (ON DELETE CASCADE); tệp ở core.files không có lệnh xóa.
     if (facilityId) {
-      await graphql(
-        request,
-        "admin.a",
-        `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-        { id: facilityId },
-        ADMIN,
-      ).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
+      await dropFacilities(facilityId).catch((error) => console.warn(`Dọn cơ sở thử chưa xong: ${error}`));
     }
   }
 });

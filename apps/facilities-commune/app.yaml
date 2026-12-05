@@ -57,6 +57,14 @@ menu:
     component: catalog
     config: catalog/facilities.yaml
     icon: list
+  # Thêm cơ sở (ADR 0118): mở bằng nút trên danh mục cơ sở như biểu mẫu đăng tin (ADR 0078); chỉ quản trị xã thấy nút.
+  - id: facility-new
+    label: Thêm cơ sở
+    component: form
+    config: forms/facility.yaml
+    icon: form
+    roles: [tenant_admin]
+    on_menu: false
   # Trụ sở trên bản đồ, tô theo phần vượt của xã; tỉnh thấy trụ sở của các xã con qua lớp có vai trò rollup_reader
   # (ADR 0020, ADR 0024).
   - id: map

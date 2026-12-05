@@ -111,7 +111,10 @@ Danh mục là danh sách của gói, ví dụ "Cơ sở nhà, đất" hay "Kho"
 - Nút "Xuất" tải danh sách đang lọc ra CSV, Excel hay PDF, chỉ gồm các dòng bạn được xem.
 
 Bạn chỉ thấy dữ liệu của đơn vị mình; cán bộ chỉ thấy cơ sở được phân công, lãnh đạo và quản trị xã thấy mọi cơ sở
-của xã. Cột chứa dữ liệu cá nhân, ví dụ điện thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò
+của xã. Quản trị xã thêm cơ sở bằng nút "Thêm cơ sở" trên đầu danh sách và sửa mọi cơ sở của xã; cán bộ phụ trách
+sửa cơ sở của mình. Cơ sở không còn dùng thì quản trị xã chọn tình trạng "Đã thanh lý" ở nút "Sửa", không xóa: cơ sở
+rời bản đồ trụ sở và các số của xã, vẫn tìm được trong danh mục (lọc theo "Tình trạng") cùng tòa, phòng, giấy tờ. Cơ
+sở đang có tin công khai còn hạn nhận đăng ký thì chưa thanh lý được. Cột chứa dữ liệu cá nhân, ví dụ điện thoại liên hệ của cơ sở, hiện dạng đã che như `09** *** 678` với vai trò
 không được đọc bản gốc; bản che có cả trên chi tiết và tệp xuất.
 
 ![Danh mục "Cơ sở nhà, đất" của `user.a`](../assets/screens/danh-muc.png)

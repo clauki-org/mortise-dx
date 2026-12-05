@@ -13,7 +13,7 @@
 import { writeFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { type APIRequestContext, expect, type Locator, type Page, type TestInfo, test } from "@playwright/test";
-import { complete, graphql, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { complete, dropFacilities, graphql, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const PREFIX = "app_facilities_commune";
 const MOBILE = "mobile";
@@ -250,12 +250,6 @@ test("đếm số lần bấm để cán bộ xã Thanh Đông lập và ngườ
     } catch (error) {
       console.warn(`Trả lại hồ sơ của cơ sở ${id} chưa xong: ${error instanceof Error ? error.message : error}`);
     }
-    await graphql(
-      request,
-      "admin.a",
-      `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-      { id },
-      "tenant_admin",
-    );
+    await dropFacilities(id);
   }
 });

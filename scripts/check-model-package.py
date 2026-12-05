@@ -35,7 +35,8 @@ ROLES = ("user", "manager")
 # Lỗi đã biết của gói viết tay. Khóa ngoại một cột tới core.files: bảng tệp của lõi chưa có UNIQUE (tenant_id,
 # id) nên chưa có khóa ghép để trỏ tới. facilities-commune: bảng định mức và bậc ưu tiên là dữ liệu chung nạp
 # bằng migration, không theo tenant; đăng ký nhận trỏ có chủ đích tới tin của xã khác, trigger của gói kiểm
-# quan hệ.
+# quan hệ. Thanh lý cơ sở (ADR 0118) nới CHECK tình trạng bằng câu thay ràng buộc cùng tên, dạng mà gói sinh
+# được phép; Postgres không nới CHECK được cách khác.
 _CROSS = "thiếu tenant_id ở cả hai phía, dòng có thể trỏ sang tenant khác"
 _FILES = f"khóa ngoại (file_id) tới core.files: {_CROSS}"
 _FAC = "apps/facilities-commune/schema/migrations/"
@@ -53,6 +54,8 @@ KNOWN = {
     f"app_facilities_commune.receive_requests: {_CROSS}",
     f"{_FAC}20261128100000_receive_requests.sql: bảng app_facilities_commune.priority_tiers "
     "không gọi core.audit_attach",
+    f"{_FAC}20261209100000_facility_disposal.sql: phần up có 'DROP'; "
+    "quyền và xóa không đi qua migration của gói",
 }
 
 

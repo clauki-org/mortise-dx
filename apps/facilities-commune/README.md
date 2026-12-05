@@ -42,7 +42,7 @@ Lược đồ `app_facilities_commune`.
 
 | Bảng | Nội dung | Ràng buộc chính |
 |---|---|---|
-| `facilities` | Cơ sở nhà, đất của một xã; `status` là `in_use` (đang dùng) hoặc `surplus` (dôi dư, không còn dùng); `latitude`, `longitude` là tọa độ WGS 84, trống khi chưa đo ([ADR 0020](../../docs/adr/0020-facility-locations.md)) | `UNIQUE (tenant_id, code)`; `tenant_id` tham chiếu `core.tenants`; tọa độ trong miền hợp lệ, có đủ cả hai hoặc trống cả hai |
+| `facilities` | Cơ sở nhà, đất của một xã; `status` là `in_use` (đang dùng), `surplus` (dôi dư, không còn dùng) hoặc `disposed` (đã thanh lý, không tính vào số nào, [ADR 0118](../../docs/adr/0118-facility-lifecycle.md)); `latitude`, `longitude` là tọa độ WGS 84, trống khi chưa đo ([ADR 0020](../../docs/adr/0020-facility-locations.md)) | `UNIQUE (tenant_id, code)`; `tenant_id` tham chiếu `core.tenants`; tọa độ trong miền hợp lệ, có đủ cả hai hoặc trống cả hai; trigger không cho thanh lý cơ sở có tin công khai còn hạn |
 | `buildings` | Tòa trong một cơ sở | Khóa ngoại ghép `(tenant_id, facility_id)`, `ON DELETE RESTRICT` |
 | `rooms` | Phòng, với `clear_area_m2` (thông thủy) và `area_type`: `working`, `shared`, `specialized` | Khóa ngoại ghép `(tenant_id, building_id)`, `ON DELETE RESTRICT` |
 | `working_area_norms` | Phụ lục mức m² theo chức danh của NĐ 369/2026/NĐ-CP, STT 1–10, chép nguyên văn cả ghi chú; dữ liệu chung, không đăng ký trong Hasura | Khóa chính `row_no` (STT) |
@@ -50,12 +50,12 @@ Lược đồ `app_facilities_commune`.
 | `specialized_allowances` | Diện tích chuyên dùng do cấp có thẩm quyền quyết định, kèm căn cứ | `UNIQUE (tenant_id, name)` |
 | `staffing_allowances` (view) | Mỗi dòng biên chế kèm mức m², diện tích được phép và trích dẫn dòng phụ lục | Chỉ đọc |
 | `area_summary` (view) | Mỗi xã một dòng: làm việc, sử dụng chung, chuyên dùng, được phép, đang dùng, dôi dư, phần vượt, phần trăm đang dùng so với được phép (làm tròn, trống khi chưa có diện tích được phép) | Chỉ đọc |
-| `facility_status_counts` (view) | Mỗi xã và trạng thái (`in_use`, `surplus`) một dòng: số cơ sở, tổng diện tích thông thủy | Chỉ đọc; mọi vai trò trong xã |
+| `facility_status_counts` (view) | Mỗi xã và trạng thái (`in_use`, `surplus`; không có `disposed`) một dòng: số cơ sở, tổng diện tích thông thủy | Chỉ đọc; mọi vai trò trong xã |
 | `area_by_type` (view) | Mỗi xã và loại diện tích một dòng: đang dùng, được phép (lấy từ `area_summary`); chỉ để đối chiếu, phần vượt tính trên tổng | Chỉ đọc; mọi vai trò trong xã |
-| `facility_coverage` (view) | Mỗi xã một dòng: số cơ sở, số cơ sở chưa có người phụ trách, chưa có người duyệt | Chỉ đọc; `manager`, `tenant_admin` |
+| `facility_coverage` (view) | Mỗi xã một dòng: số cơ sở chưa thanh lý, số cơ sở chưa có người phụ trách, chưa có người duyệt | Chỉ đọc; `manager`, `tenant_admin` |
 | `facility_assignments` | Phân công: `user_id` (`sub` của cán bộ trong token) phụ trách (`custodian`) hay duyệt (`approver`) một cơ sở | Khóa ngoại ghép `(tenant_id, facility_id)`, `ON DELETE CASCADE`; `UNIQUE (tenant_id, facility_id, user_id, duty)` |
 | `area_rollup` (view) | Mỗi xã có tenant cha một dòng, lấy nguyên số của `area_summary`, kèm `parent_tenant_id` và tên xã | Chỉ đọc; chỉ vai trò `rollup_reader` của tenant cha đọc ([ADR 0016](../../docs/adr/0016-parent-tenant-rollup.md)) |
-| `notices` | Tin công khai của một hồ sơ rà soát đang công khai: cơ sở, địa chỉ (chép lúc đăng), công năng, diện tích dự kiến bố trí, sơ đồ hay tài liệu hiện trạng, thông tin khác, đường dẫn tin trên cổng tỉnh, thời hạn chép từ `core.case_deadlines` ([ADR 0069](../../docs/adr/0069-public-notices-and-receive-requests.md)) | Khóa `case_id`; khóa ngoại ghép `(tenant_id, facility_id)`; trigger chỉ nhận hồ sơ đang ở bước công khai của chính xã, trước hạn |
+| `notices` | Tin công khai của một hồ sơ rà soát đang công khai: cơ sở, địa chỉ (chép lúc đăng), công năng, diện tích dự kiến bố trí, sơ đồ hay tài liệu hiện trạng, thông tin khác, đường dẫn tin trên cổng tỉnh, thời hạn chép từ `core.case_deadlines` ([ADR 0069](../../docs/adr/0069-public-notices-and-receive-requests.md)) | Khóa `case_id`; khóa ngoại ghép `(tenant_id, facility_id)`; trigger chỉ nhận hồ sơ đang ở bước công khai của chính xã, trước hạn, cho cơ sở chưa thanh lý |
 | `receive_requests` | Đăng ký nhận: đơn vị đăng ký (`tenant_id`, từ token), xã đăng tin (`owner_tenant_id`, trigger đặt), tên đơn vị thuộc xã, mục đích, diện tích đề nghị và theo tiêu chuẩn, thuyết minh | Trigger từ chối sau hạn, từ tỉnh khác, và đăng ký từ chính xã đăng tin mà không ghi tên đơn vị; không sửa, không xóa |
 | `request_assessments` | Tiêu chí thứ nhất của điểm c (phù hợp công năng, diện tích) do xã đăng tin ghi | Trigger chỉ nhận xã đăng tin của đăng ký đó |
 | `priority_tiers` | Bậc ưu tiên theo quan hệ với xã đăng tin, kèm trích dẫn; dữ liệu chung, không đăng ký trong Hasura | Khóa `relation` |
@@ -68,9 +68,9 @@ API có lọt. Mọi quyền Hasura lọc theo tenant trong token trước, rồ
 
 | Vai trò | Được làm |
 |---|---|
-| `user` | Thấy cơ sở có phân công của mình cùng tòa, phòng của nó; nhiệm vụ `custodian` sửa cơ sở, thêm, sửa, xóa tòa và phòng; đọc phân công của chính mình |
+| `user` | Thấy cơ sở có phân công của mình cùng tòa, phòng của nó; nhiệm vụ `custodian` sửa cơ sở chưa thanh lý (không đặt được `disposed`), thêm, sửa, xóa tòa và phòng; đọc phân công của chính mình |
 | `manager` | Chỉ đọc toàn xã; danh mục cơ sở và bản đồ trên giao diện đọc bằng vai trò này khi người xem có nó |
-| `tenant_admin` | Đọc, ghi toàn xã; thêm, xóa phân công |
+| `tenant_admin` | Đọc, ghi toàn xã: thêm cơ sở (nút "Thêm cơ sở"), sửa và thanh lý mọi cơ sở; thêm, xóa phân công. Không vai trò nào xóa cơ sở |
 
 Vai trò khác `user` gửi kèm header `X-Hasura-Role`. Cột `tenant_id` không nhận từ dữ liệu gửi lên mà gán từ token.
 Mọi bảng xã nhập gắn nhật ký thay đổi (`core.audit_attach`, ADR 0009): mỗi thao tác qua Hasura ghi lại `sub` của
@@ -166,7 +166,7 @@ Căn cứ: Nghị định 155/2025/NĐ-CP, sửa đổi, bổ sung bởi Nghị 
   tối thiểu của Tiêu chuẩn quốc gia (điểm b) chưa tính.
 - Chuyên dùng: tổng các dòng `specialized_allowances` (Điều 7).
 - Đang dùng: tổng diện tích thông thủy các phòng của mọi cơ sở `in_use` (Điều 3 khoản 3, sửa bởi NĐ 369: tính trên
-  tổng các trụ sở). Cơ sở `surplus` cộng riêng vào `surplus_m2`.
+  tổng các trụ sở). Cơ sở `surplus` cộng riêng vào `surplus_m2`; cơ sở `disposed` không vào số nào.
 - Phần vượt: đang dùng trừ được phép, không âm.
 
 Địa chỉ và SHA-256 của bản gốc hai văn bản ghi ở `source` của `knowledge/nd-155-2025.yaml` và

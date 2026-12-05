@@ -6,10 +6,11 @@
 # hasura/tables.yaml (<lược đồ>_<bảng>); cột khai ở đây phải nằm trong quyền đọc của mọi vai trò trong `role` ở tệp đó.
 # Khóa của cơ sở và tòa là id vì bảng con nối về cha bằng uuid (facility_id, building_id). Nút "Lập hồ sơ rà soát"
 # mở quy trình bpmn/facilities-review.bpmn20.xml cho cơ sở đang xem (ADR 0026).
-# Nút "Sửa" và "Thêm tòa", "Thêm phòng", "Nạp từ tệp" mở biểu mẫu khai ngay trong tệp này (ADR 0054, 0064), gửi bằng
-# vai trò user: quyền insert, update của vai trò đó ở hasura/tables.yaml chỉ cho cán bộ phụ trách (custodian) của cơ
-# sở ghi, nên người duyệt cũng thấy nút nhưng lệnh của họ không khớp dòng nào hay bị từ chối, và được báo. updated_at
-# do trigger của 20261127180000_row_updated_at.sql đặt; biểu mẫu sửa so cột này để không ghi đè lần sửa của người khác.
+# Nút "Thêm tòa", "Thêm phòng", "Nạp từ tệp" mở biểu mẫu khai ngay trong tệp này (ADR 0054, 0064), gửi bằng vai trò
+# user: quyền insert, update của vai trò đó ở hasura/tables.yaml chỉ cho cán bộ phụ trách (custodian) của cơ sở ghi,
+# nên người duyệt cũng thấy nút nhưng lệnh của họ không khớp dòng nào hay bị từ chối, và được báo. Nút "Sửa" cơ sở gửi
+# bằng tenant_admin khi người xem có vai trò đó, không thì user (ADR 0118). updated_at do trigger của
+# 20261127180000_row_updated_at.sql đặt; biểu mẫu sửa so cột này để không ghi đè lần sửa của người khác.
 
 title: Cơ sở nhà, đất
 source: app_facilities_commune_facilities
@@ -29,12 +30,15 @@ fields:
   # Tọa độ khai kiểu text: kiểu number làm tròn còn ba chữ số thập phân, lệch tới khoảng 55 m.
   - { name: latitude, label: Vĩ độ }
   - { name: longitude, label: Kinh độ }
-  # Dôi dư là cơ sở cần phương án xử lý khi sắp xếp, nên nhãn mang mức cần để ý; đang sử dụng là bình thường.
+  # Dôi dư là cơ sở cần phương án xử lý khi sắp xếp, nên nhãn mang mức cần để ý; đang sử dụng là bình thường. Đã thanh
+  # lý (ADR 0118) là hết vòng đời: vẫn tìm, lọc và mở được cùng lịch sử, nhưng không còn trên bản đồ hay trong số của
+  # xã, nên nhãn trung tính.
   - name: status
     label: Tình trạng
     choices:
       - { value: in_use, label: Đang sử dụng, tone: ok }
       - { value: surplus, label: Dôi dư, tone: warn }
+      - { value: disposed, label: Đã thanh lý, tone: neutral }
   - { name: created_at, label: Ngày tạo, type: datetime }
   # Phần vượt tính trên tổng diện tích các trụ sở của cả xã (view area_summary, qua quan hệ summary ở
   # hasura/tables.yaml), không tính riêng từng cơ sở; hồ sơ rà soát của mọi cơ sở trong xã mang cùng số này.
@@ -43,6 +47,8 @@ list:
   columns: [code, name, address, contact_phone, status]
   search: [code, name, address]
   filters: [status]
+  # Biểu mẫu thêm cơ sở đã ra khỏi menu (on_menu: false trong app.yaml); nút chỉ hiện cho quản trị xã (ADR 0118).
+  actions: [{ form: facility-new, label: Thêm cơ sở }]
 # Ô tìm kiếm chung trên thanh trên cùng (ADR 0093): tìm không dấu trong mã, tên, địa chỉ; chỉ mục do migration
 # 20261206130100_facility_search.sql gắn với đúng ba cột này. Người xem chỉ thấy cơ sở mà quyền đọc của mình cho.
 global_search:
@@ -52,10 +58,12 @@ global_search:
 # khóa variant mà cấu hình của gói đã có.
 variant: table
 # Kiểu Kanban và Lịch của danh sách (ADR 0066), chọn bằng nút "Kiểu hiển thị". Tình trạng không do quy trình nào đặt,
-# nên cán bộ phụ trách chuyển được thẻ giữa hai cột; lệnh chuyển dùng cùng quyền update và cột updated_at như nút "Sửa".
+# nên cán bộ phụ trách chuyển được thẻ giữa đang dùng và dôi dư; lệnh chuyển dùng cùng quyền update và cột updated_at
+# như nút "Sửa". Cột "Đã thanh lý" khóa: thanh lý chỉ làm ở nút "Sửa", bằng quyền của quản trị xã (ADR 0118).
 kanban:
   field: status
   move: { role: user, version: updated_at }
+  locked: [disposed]
 calendar:
   field: created_at
   title: name
@@ -63,28 +71,31 @@ calendar:
 # với ?preset=<tên>, chỉ các cơ sở tạo nên số đó. Mỗi where là bản bool_exp của đúng điều kiện mà view đếm
 # (facility_coverage, data_quality trong schema/migrations/); tests/data-quality.sh so số của view với số dòng khớp
 # where. Đọc bằng vai trò manager: vai trò user chỉ thấy cơ sở và dòng phân công của chính mình, nên "không có người
-# phụ trách" sẽ thành "mình không phụ trách", và danh sách lệch với số của cả xã.
+# phụ trách" sẽ thành "mình không phụ trách", và danh sách lệch với số của cả xã. Hai view không đếm cơ sở đã thanh lý
+# (20261209100000_facility_disposal.sql), nên mỗi where cũng bỏ chúng.
 presets:
   without-custodian:
     label: Cơ sở chưa có người phụ trách
     role: manager
-    where: { _not: { assignments: { duty: { _eq: custodian } } } }
+    where: { status: { _neq: disposed }, _not: { assignments: { duty: { _eq: custodian } } } }
   without-approver:
     label: Cơ sở chưa có người duyệt
     role: manager
-    where: { _not: { assignments: { duty: { _eq: approver } } } }
+    where: { status: { _neq: disposed }, _not: { assignments: { duty: { _eq: approver } } } }
   missing-address:
     label: Cơ sở chưa có địa chỉ
     role: manager
-    where: { _or: [{ address: { _is_null: true } }, { address: { _regex: "^[[:space:]]*$" } }] }
+    where:
+      status: { _neq: disposed }
+      _or: [{ address: { _is_null: true } }, { address: { _regex: "^[[:space:]]*$" } }]
   missing-location:
     label: Cơ sở chưa có tọa độ
     role: manager
-    where: { latitude: { _is_null: true } }
+    where: { status: { _neq: disposed }, latitude: { _is_null: true } }
   without-buildings:
     label: Cơ sở chưa có tòa nhà nào
     role: manager
-    where: { _not: { buildings: {} } }
+    where: { status: { _neq: disposed }, _not: { buildings: {} } }
 detail:
   title: name
   # Khối trong chi tiết cơ sở (ADR 0068): bản đồ chỉ có cơ sở này (cột id của bảng cơ sở), và hồ sơ rà soát mà người
@@ -109,7 +120,9 @@ detail:
     label: Sửa
     form:
       title: Sửa cơ sở
-      role: user
+      # Quản trị xã sửa mọi cơ sở của xã; cán bộ phụ trách chỉ cơ sở mình phụ trách và chưa thanh lý. Chỉ quản trị
+      # xã đặt được "Đã thanh lý": quyền update của user ở hasura/tables.yaml từ chối giá trị đó.
+      role: [tenant_admin, user]
       fields:
         - { name: code, label: Mã, type: string, required: true, max_length: 50 }
         - { name: name, label: Tên cơ sở, type: string, required: true, max_length: 200 }
@@ -121,6 +134,11 @@ detail:
           choices:
             - { value: in_use, label: Đang sử dụng }
             - { value: surplus, label: Dôi dư }
+            - { value: disposed, label: Đã thanh lý }
+          help: >-
+            Đã thanh lý: cơ sở rời bản đồ và số của xã, vẫn còn trong danh mục. Chỉ quản trị xã chọn được, và không chọn
+            được khi cơ sở đang có tin công khai còn hạn. Hồ sơ rà soát của cơ sở còn đang xử lý thì kết thúc trước khi
+            thanh lý.
         # Bảng buộc tọa độ có đủ cả hai hoặc trống cả hai (facilities_location_pair).
         - name: latitude
           label: Vĩ độ

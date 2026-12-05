@@ -8,7 +8,7 @@
 // `make seed-demo`.
 
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { dropInstance, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
+import { dropFacilities, dropInstance, graphql, openMenuItem, signIn, subOf, token, uniqueTitle } from "./support.ts";
 
 const ADMIN = "tenant_admin";
 const PREFIX = "app_facilities_commune";
@@ -104,13 +104,7 @@ test("chấm bản đồ mở chi tiết cơ sở; khối trong chi tiết chỉ
     }
     for (const id of facilities) {
       try {
-        await graphql(
-          request,
-          "admin.a",
-          `mutation($id: uuid!) { delete_${PREFIX}_facilities_by_pk(id: $id) { id } }`,
-          { id },
-          ADMIN,
-        );
+        await dropFacilities(id);
       } catch (error) {
         problems.push(`xóa cơ sở ${id}: ${error instanceof Error ? error.message : String(error)}`);
       }
