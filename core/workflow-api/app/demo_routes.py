@@ -7,7 +7,8 @@
 # lần). Bản cài chỉ chạy trên máy này (settings.demo_local) không đặt mã thì danh sách mở luôn, không hỏi mã:
 # người duy nhất mở được trang là người ngồi ở máy đó. Bấm một tài khoản vẫn đăng nhập qua Keycloak như
 # thường, người duyệt vẫn qua bước OTP; trang nhập OTP điền sẵn mã OTP demo khi gửi kèm đúng mã PIN (hay ở
-# bản cài cục bộ không đặt mã), lần sai tính chung với lần sai của danh sách. Tài khoản demo là tài khoản
+# bản cài cục bộ không đặt mã), lần sai tính chung với lần sai của danh sách, và chỉ cho tài khoản demo còn
+# khóa OTP chung (tài khoản khác có khóa riêng, mã chung điền vào là sai). Tài khoản demo là tài khoản
 # `make seed` tạo (email <tên>@demo.invalid); tài khoản tạo trên trang "Người dùng" không bao giờ vào danh
 # sách. PIN, mật khẩu và mã OTP không vào log.
 # Bản cài có org (MORTISE_ORG_TENANT) chỉ liệt kê tài khoản của org đó và các đơn vị con: tài khoản
@@ -60,6 +61,14 @@ class DemoState(BaseModel):
 class DemoPin(Strict):
     pin: str | None = Field(
         default=None, pattern=r"^[0-9]{4}$", description="Mã PIN 4 số của bản demo; bỏ trống khi không cần mã"
+    )
+
+
+class DemoOtpAsk(DemoPin):
+    username: str | None = Field(
+        default=None,
+        max_length=255,
+        description="Tên đăng nhập đang ở trang nhập OTP; chỉ tài khoản demo còn khóa OTP chung nhận mã",
     )
 
 
@@ -168,12 +177,14 @@ def _otp_for_all(tenants: set[str]) -> set[str]:
     return found
 
 
-@router.post("/v1/demo-accounts/otp", response_model=DemoOtp, responses=error_responses(403, 404, 429))
-def demo_otp_code(response: Response, body: Annotated[DemoPin | None, Body()] = None) -> dict:
-    """Mã OTP hiện tại của tài khoản demo, để trang nhập OTP điền sẵn. Bản cài có mã PIN đòi đúng mã đó, như
-    danh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài khoản không lộ thêm gì.
-    Bản cài chỉ chạy trên máy này không đặt mã thì trả luôn. Bản cài khác 404, người đăng nhập nhập mã từ
-    ứng dụng OTP như thường."""
+@router.post(
+    "/v1/demo-accounts/otp", response_model=DemoOtp, responses=error_responses(403, 404, 429, 502, 503)
+)
+def demo_otp_code(response: Response, body: Annotated[DemoOtpAsk | None, Body()] = None) -> dict:
+    """Mã OTP hiện tại của khóa chung, để trang nhập OTP của tài khoản demo `username` điền sẵn. Bản cài có mã
+    PIN đòi đúng mã đó, như danh sách: ai có mã đã nhận mật khẩu chung của tài khoản demo, mã OTP của cùng tài
+    khoản không lộ thêm gì. Bản cài chỉ chạy trên máy này không đặt mã thì không cần mã. Bản cài khác 404,
+    người đăng nhập nhập mã từ ứng dụng OTP như thường."""
     response.headers["Cache-Control"] = "no-store"
     off = "Bản cài này không điền sẵn mã OTP demo."
     # Thiếu khóa thì không có gì để trả: 404 trước khi kiểm mã, không tốn lượt.
@@ -181,4 +192,9 @@ def demo_otp_code(response: Response, body: Annotated[DemoPin | None, Body()] = 
         raise Denied(404, off)
     if not _open():
         _require_pin(body.pin if body else None, off)
+    # Kiểm tên sau mã PIN: kiểm trước thì người không có mã dò được tên nào là tài khoản demo mà không tốn
+    # lượt. Tài khoản khác 404 chứ không 403, vì trang OTP bỏ mã PIN đã giữ khi nhận 403.
+    username = (body.username or "").strip().lower() if body else ""
+    if not username or not user_keycloak.configured() or not user_keycloak.shares_demo_otp(username):
+        raise Denied(404, "Tài khoản này không dùng khóa OTP demo; nhập mã từ ứng dụng OTP.")
     return {"code": demo_otp.code(settings.demo_otp_secret)}

@@ -931,8 +931,9 @@ check "Sau khi mở /v1/setup, /v1/graphql không token vẫn bị chặn" \
 # mã. Tắt thì gửi mã nào cũng 404; bật thì mã của .env (hay không mã, ở bản cài cục bộ) mở danh sách (mã đúng xóa đếm
 # lần sai, nên smoke không đẩy bản demo tới khóa tạm). Danh sách chỉ có tài khoản của org chạy bản cài: user.a (xã con
 # của tinh-mau) có mặt khi org là tinh-mau hay chưa khai org, vắng mặt ở bản cài của org khác. Mã OTP demo cho trang
-# nhập OTP theo cùng điều kiện: kèm mã PIN đúng, hay bản cài cục bộ không đặt mã. Smoke không gửi mã sai vì lần sai
-# tính chung cho cả bản cài; mã sai và khóa tạm kiểm ở make test (test_demo_accounts.py).
+# nhập OTP theo cùng điều kiện: kèm mã PIN đúng, hay bản cài cục bộ không đặt mã, và chỉ cho tài khoản demo còn khóa
+# OTP chung (manager.a có, user.a không có khóa OTP nên 404). Smoke không gửi mã sai vì lần sai tính chung cho cả bản
+# cài; mã sai và khóa tạm kiểm ở make test (test_demo_accounts.py).
 demo_pin="${MORTISE_DEMO_PIN:-}"
 demo_local=false
 if [[ -z "$demo_pin" && -n "${DEMO_USER_PASSWORD:-}" &&
@@ -951,12 +952,15 @@ if [[ -n "$demo_pin" ]]; then
     "$(curl -s -H 'Content-Type: application/json' -d "{\"pin\":\"$demo_pin\"}" "$base/v1/demo-accounts" |
       jq -r '[.accounts[].username] | index("user.a") != null')" "$demo_core_listed"
   check "Mã OTP demo: bản cài có mã PIN không trả mã khi thiếu mã PIN" \
-    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' \
+    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"manager.a"}' \
       "$base/v1/demo-accounts/otp")" "$([[ -n "${DEMO_OTP_SECRET:-}" ]] && echo 403 || echo 404)"
   if [[ -n "${DEMO_OTP_SECRET:-}" ]]; then
-    check "Mã OTP demo: mã PIN của .env mở mã 6 số cho trang nhập OTP" \
-      "$(curl -s -H 'Content-Type: application/json' -d "{\"pin\":\"$demo_pin\"}" "$base/v1/demo-accounts/otp" |
-        jq -r '.code | test("^[0-9]{6}$")')" true
+    check "Mã OTP demo: mã PIN của .env mở mã 6 số cho trang nhập OTP của người duyệt demo" \
+      "$(curl -s -H 'Content-Type: application/json' -d "{\"pin\":\"$demo_pin\",\"username\":\"manager.a\"}" \
+        "$base/v1/demo-accounts/otp" | jq -r '.code | test("^[0-9]{6}$")')" true
+    check "Mã OTP demo: tài khoản không có khóa OTP chung không nhận mã, kể cả kèm mã PIN đúng" \
+      "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' \
+        -d "{\"pin\":\"$demo_pin\",\"username\":\"user.a\"}" "$base/v1/demo-accounts/otp")" 404
   fi
 elif [[ "$demo_local" == true ]]; then
   check "Danh sách tài khoản demo: bản cài chỉ chạy trên máy này mở danh sách không cần mã, kèm tên vai trò" \
@@ -964,12 +968,19 @@ elif [[ "$demo_local" == true ]]; then
       jq -r --arg core "$demo_core_listed" \
         '([.accounts[].username] | index("user.a") != null) == ($core == "true") and (.role_labels.user | type) == "string"')" \
     true
-  check "Mã OTP demo: bản cài chỉ chạy trên máy này trả mã 6 số cho trang nhập OTP" \
-    "$(curl -s -X POST "$base/v1/demo-accounts/otp" | jq -r '.code | test("^[0-9]{6}$")')" true
+  if [[ -n "${DEMO_OTP_SECRET:-}" ]]; then
+    check "Mã OTP demo: bản cài chỉ chạy trên máy này trả mã 6 số cho trang nhập OTP của người duyệt demo" \
+      "$(curl -s -H 'Content-Type: application/json' -d '{"username":"manager.a"}' "$base/v1/demo-accounts/otp" |
+        jq -r '.code | test("^[0-9]{6}$")')" true
+  fi
+  check "Mã OTP demo: bản cài chỉ chạy trên máy này không trả mã cho tài khoản không có khóa OTP chung" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"user.a"}' \
+      "$base/v1/demo-accounts/otp")" 404
 fi
 if [[ -z "$demo_pin" && "$demo_local" != true ]]; then
   check "Mã OTP demo: bản cài không đặt mã PIN, không chạy riêng trên máy này thì không trả mã" \
-    "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/v1/demo-accounts/otp")" 404
+    "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"username":"manager.a"}' \
+      "$base/v1/demo-accounts/otp")" 404
 fi
 if [[ -z "$demo_pin" && "$demo_local" != true ]]; then
   check "Danh sách tài khoản demo: bản cài không đặt mã PIN thì gửi mã nào cũng 404" \

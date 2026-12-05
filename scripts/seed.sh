@@ -353,7 +353,8 @@ for i in "${!users[@]}"; do
   fi
   # Người có otp_required, riêng hay qua tenant, phải nhập mã OTP khi đăng nhập (ADR 0011, ADR 0040). Gắn sẵn khóa từ
   # .env để demo và kiểm thử không phải quét mã QR; xóa khóa cũ trước để chạy lại seed không tích nhiều khóa. Người
-  # dùng thật tự cài khi đăng nhập lần đầu.
+  # dùng thật tự cài khi đăng nhập lần đầu. Nhãn "demo" là dấu để workflow-api chỉ điền sẵn mã OTP cho tài khoản
+  # còn khóa chung này (user_keycloak.DEMO_OTP_LABEL, ADR 0113).
   if [[ "$role" == manager || "$otp" == otp || "$otp" == key ]]; then
     : "${DEMO_OTP_SECRET:?Thiếu DEMO_OTP_SECRET trong .env; chạy make env}"
     kc get "users/$user_id/credentials" -r mortise | jq -r '.[] | select(.type == "otp") | .id' |

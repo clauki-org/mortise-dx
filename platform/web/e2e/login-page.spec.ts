@@ -5,8 +5,9 @@
 // tên org của thương hiệu đang dùng (bản ghi của trang "Thương hiệu" hay /branding.json, ADR 0108), và vừa màn hình
 // điện thoại.
 // Đăng nhập thật qua trang này (mật khẩu, OTP, Passkey) do signIn trong các bài khác đi qua. Bản cài chỉ chạy trên
-// máy này điền sẵn mật khẩu demo (ADR 0113); một bài giữ việc điền đó không chen vào ô người dùng đang gõ, bài cuối kiểm
-// bản cài có mã PIN điền sẵn mã OTP demo sau khi người xem nhập đúng mã.
+// máy này điền sẵn mật khẩu demo (ADR 0113); một bài giữ việc điền đó không chen vào ô người dùng đang gõ, hai bài cuối
+// kiểm trang OTP của người duyệt demo điền sẵn mã OTP demo: ở bản cài có mã PIN sau khi nhập đúng mã, ở bản cài cục bộ
+// không cần mã, và lời gọi kèm tên tài khoản.
 
 import { expect, test } from "@playwright/test";
 import { effectiveBranding, password } from "./support.ts";
@@ -72,5 +73,25 @@ test("bản cài có mã PIN: nhập đúng mã thì trang OTP điền sẵn mã
   await approver.click();
   // Không bấm "Đăng nhập": gửi mã thì Keycloak không nhận lại mã đó nữa, mà scripts/otp.py không biết, nên bài signIn
   // sau có thể nhận đúng mã đó và bị từ chối.
+  await expect(page.locator("#otp")).toHaveValue(/^[0-9]{6}$/);
+});
+
+test("bản cài cục bộ: trang OTP của người duyệt demo điền sẵn mã, lời gọi kèm tên tài khoản", async ({ page }) => {
+  const state: { enabled: boolean; pin?: boolean } = await (await page.request.get("/v1/demo-accounts")).json();
+  test.skip(!state.enabled || state.pin !== false, "bản cài này không mở danh sách demo không cần mã");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  const approver = page
+    .locator(".mortise-demo__account")
+    .filter({ has: page.locator(".mortise-demo__name", { hasText: /^manager\./ }) })
+    .filter({ hasText: "Cần mã OTP" })
+    .first();
+  const username = (await approver.locator(".mortise-demo__name").textContent()) ?? "";
+  const asked = page.waitForRequest((r) => r.url().endsWith("/v1/demo-accounts/otp"));
+  await approver.click();
+  // Máy chủ chỉ trả mã cho tài khoản demo còn khóa OTP chung, nên trang OTP phải gửi tên đang đăng nhập; tài khoản
+  // khác (người duyệt tạo trên trang "Người dùng") nhận 404 và ô để trống, kiểm ở test_demo_accounts.py.
+  expect((await asked).postDataJSON()).toMatchObject({ username });
+  // Không bấm "Đăng nhập", cùng lý do bài trên.
   await expect(page.locator("#otp")).toHaveValue(/^[0-9]{6}$/);
 });
