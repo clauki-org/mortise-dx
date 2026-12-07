@@ -4,8 +4,9 @@
 # Biểu mẫu đăng tin công khai cho hồ sơ rà soát đang ở bước công khai (ADR 0069), theo contracts/form.schema.json;
 # app.yaml trỏ tới tệp này ở mục menu `notice-new`. Gửi thì thêm một dòng vào bảng notices bằng vai trò manager:
 # tenant_id và người đăng lấy từ token, trigger của gói (schema/migrations/20261128100000_receive_requests.sql) từ chối
-# hồ sơ không ở bước công khai của xã hay đã quá hạn, và chép địa chỉ của cơ sở. Các trường là nội dung tin mà NĐ
-# 155/2025/NĐ-CP Điều 3a khoản 3 điểm a đòi; tin chính thức đăng trên Cổng thông tin điện tử của UBND tỉnh.
+# hồ sơ không ở bước công khai của xã hay đã quá hạn, lấy cơ sở từ hồ sơ (20261211090100_notice_facility_from_case.sql)
+# và chép địa chỉ của cơ sở, nên biểu mẫu không có ô chọn cơ sở. Các trường là nội dung tin mà NĐ 155/2025/NĐ-CP Điều
+# 3a khoản 3 điểm a đòi; tin chính thức đăng trên Cổng thông tin điện tử của UBND tỉnh.
 
 title: Đăng tin công khai
 description: >-
@@ -18,11 +19,7 @@ fields:
     type: choice
     required: true
     source: { table: app_facilities_commune_publication_cases, value: case_id, label: label }
-  - name: facility_id
-    label: Cơ sở
-    type: choice
-    required: true
-    source: { table: app_facilities_commune_facilities, value: id, label: name }
+    help: Cơ sở của tin là cơ sở của hồ sơ đã chọn.
   - { name: usage, label: Công năng sử dụng, type: string, required: true, max_length: 500 }
   - name: offered_m2
     label: Phần diện tích dự kiến bố trí (m²)

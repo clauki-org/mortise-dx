@@ -377,8 +377,9 @@
         filter: { parent_tenant_id: { _eq: X-Hasura-Tenant-Id } }
 
 # Tin công khai và đăng ký nhận (ADR 0069). Người duyệt của xã (manager) đăng tin cho hồ sơ đang công khai và sửa
-# tin của xã mình; trigger trong migration từ chối hồ sơ không ở bước công khai của xã, hay đã quá hạn. Đọc chéo xã
-# chỉ qua hai view có cột reader_tenant_id; bảng gốc chỉ cho tenant sở hữu dòng.
+# tin của xã mình; trigger trong migration từ chối hồ sơ không ở bước công khai của xã, hay đã quá hạn, và điền cơ sở
+# theo hồ sơ (facility_id gửi lên phải trùng cơ sở của hồ sơ). Đọc chéo xã chỉ qua hai view có cột reader_tenant_id;
+# bảng gốc chỉ cho tenant sở hữu dòng.
 - table: { schema: app_facilities_commune, name: notices }
   select_permissions:
     - role: manager

@@ -10,6 +10,7 @@
 
 import hashlib
 import json
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable
 from datetime import datetime
@@ -20,6 +21,12 @@ BPMN = "{http://www.omg.org/spec/BPMN/20100524/MODEL}"
 # Dùng tiền tố flowable: thì người đọc tưởng đó là tính năng của Flowable.
 MORTISE = "https://mortise-dx/bpmn"
 SEAL_ATTRIBUTE = f"{{{MORTISE}}}seal"
+# Bước chờ khai `mortise:record="<biến>"`: khi ghi hạn của bước, workflow-api ghi kèm giá trị biến đó (mã
+# dòng mà hồ sơ nói về, ví dụ cơ sở của hồ sơ rà soát) vào core.case_deadlines.record_id, để gói đọc được hồ
+# sơ thuộc dòng nào mà không phải hỏi Flowable. Trình thiết kế không biểu diễn thuộc tính này: quy trình có nó
+# chỉ xem được (design_parse.py).
+RECORD_ATTRIBUTE = f"{{{MORTISE}}}record"
+_VARIABLE = re.compile(r"[A-Za-z_]\w{0,63}")
 # Đổi cách dựng bản JSON thì tăng số này và giữ cách cũ cho các băm cũ; không sửa phiên bản đã dùng.
 VERSION = 1
 
@@ -36,9 +43,20 @@ def seal_flag(process: ET.Element) -> bool:
     )
 
 
-def seal_of(bpmn: bytes, key: str) -> bool:
-    """Cờ niêm phong của quy trình `key` trong BPMN đã deploy. Ném ValueError như seal_flag, hay khi không đọc
-    được tệp."""
+def wait_records(process: ET.Element) -> dict[str, str]:
+    """id bước chờ -> tên biến khai ở `mortise:record`. Ném ValueError nếu giá trị không phải tên biến."""
+    found = {}
+    for node in process.iter(f"{BPMN}intermediateCatchEvent"):
+        value = node.get(RECORD_ATTRIBUTE)
+        if value is None:
+            continue
+        if not _VARIABLE.fullmatch(value):
+            raise ValueError(f'mortise:record của bước "{node.get("id")}" là "{value}", phải là tên một biến')
+        found[node.get("id", "")] = value
+    return found
+
+
+def _process(bpmn: bytes, key: str) -> ET.Element:
     try:
         # BPMN không do người dùng gửi, như decisions.py.
         root = ET.fromstring(bpmn)  # noqa: S314
@@ -47,7 +65,18 @@ def seal_of(bpmn: bytes, key: str) -> bool:
     process = next((p for p in root.iter(f"{BPMN}process") if p.get("id") == key), None)
     if process is None:
         raise ValueError(f'không có <process id="{key}">')
-    return seal_flag(process)
+    return process
+
+
+def seal_of(bpmn: bytes, key: str) -> bool:
+    """Cờ niêm phong của quy trình `key` trong BPMN đã deploy. Ném ValueError như seal_flag, hay khi không đọc
+    được tệp."""
+    return seal_flag(_process(bpmn, key))
+
+
+def records_of(bpmn: bytes, key: str) -> dict[str, str]:
+    """mortise:record của các bước chờ của quy trình `key`. Ném ValueError như wait_records và seal_of."""
+    return wait_records(_process(bpmn, key))
 
 
 def document(

@@ -205,6 +205,7 @@ lập hồ sơ ─┬─ vượt ≤ ngưỡng ─ review_report ─┬─ duy�
 
 Trong thời hạn công khai ([ADR 0069](../../docs/adr/0069-public-notices-and-receive-requests.md)), người duyệt của xã
 đăng tin ở mục "Đăng tin công khai" (`forms/notice.yaml`) với các nội dung của NĐ 155/2025/NĐ-CP Điều 3a khoản 3 điểm a.
+Người đăng chỉ chọn hồ sơ; cơ sở của tin là cơ sở của hồ sơ, do CSDL điền.
 Mục "Tin công khai" (`catalog/notices.yaml`) là bản sao của tin trên Cổng thông tin điện tử của UBND tỉnh, nơi công
 khai theo luật: xã đăng tin, các xã cùng tỉnh và tỉnh thấy tin; mẫu tin sinh từ dữ liệu, tải về được thành tệp `.txt`.
 Đơn vị cùng tỉnh đăng ký nhận trên tin; đơn vị thuộc chính xã đăng tin đăng ký từ tenant của xã, ghi tên đơn vị. CSDL

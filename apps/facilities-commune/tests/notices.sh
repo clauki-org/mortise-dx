@@ -79,10 +79,13 @@ manager_tinh=$(otp_token manager.tinh)
 admin_a=$(token admin.a)
 disposed_code="smoke-notice-disposed-$(date +%s)-$RANDOM"
 
-facility=$(gql "$manager_a" manager '{ app_facilities_commune_facilities(limit: 1, order_by: {code: asc}) { id } }' |
-  jq -r '.data.app_facilities_commune_facilities[0].id // empty')
-if [[ -z "$facility" ]]; then
-  echo "FAIL  Xã Thanh Đông chưa có cơ sở nào: make seed-demo"
+facility_rows=$(gql "$manager_a" manager \
+  '{ app_facilities_commune_facilities(limit: 2, order_by: {code: asc}) { id code } }')
+facility=$(jq -r '.data.app_facilities_commune_facilities[0].id // empty' <<<"$facility_rows")
+facility_code=$(jq -r '.data.app_facilities_commune_facilities[0].code // empty' <<<"$facility_rows")
+other_facility=$(jq -r '.data.app_facilities_commune_facilities[1].id // empty' <<<"$facility_rows")
+if [[ -z "$other_facility" ]]; then
+  echo "FAIL  Xã Thanh Đông cần ít nhất hai cơ sở: make seed-demo"
   exit 1
 fi
 
@@ -133,8 +136,22 @@ disposed=$(gql "$admin_a" tenant_admin 'mutation($c: String!) { row: insert_app_
 check "Không đăng tin cho cơ sở đã thanh lý" \
   "$(gql "$manager_a" manager "$post_notice" "$(jq -cn --arg c "$case_id" --arg f "$disposed" '{c: $c, f: $f}')" |
     outcome)" "Check constraint violation. Cơ sở này đã thanh lý: không đăng tin công khai."
-check "Người duyệt xã Thanh Đông đăng tin cho hồ sơ đang công khai" "$(gql "$manager_a" manager "$post_notice" "$vars" |
-  jq -r '.data.insert_app_facilities_commune_notices.affected_rows // .errors[0].message')" 1
+check "Không đăng tin cho cơ sở khác với cơ sở của hồ sơ" \
+  "$(gql "$manager_a" manager "$post_notice" "$(jq -cn --arg c "$case_id" --arg f "$other_facility" '{c: $c, f: $f}')" |
+    outcome)" \
+  "Check constraint violation. Tin phải nói về đúng cơ sở của hồ sơ rà soát: bỏ trống cơ sở để lấy theo hồ sơ."
+check "Hồ sơ đang công khai hiện mã cơ sở trong danh sách chọn" \
+  "$(gql "$manager_a" manager '{ app_facilities_commune_publication_cases { case_id label } }' |
+    jq -r --arg i "$case_id" '.data.app_facilities_commune_publication_cases[] | select(.case_id == $i) | .label' |
+    grep -c "^$facility_code ")" 1
+# Biểu mẫu không gửi cơ sở: trigger lấy cơ sở của hồ sơ.
+# shellcheck disable=SC2016 # biến GraphQL, không phải biến shell
+post_from_case='mutation($c: String!) { insert_app_facilities_commune_notices(objects: {case_id: $c, usage: "Làm việc",
+  offered_m2: 420, layout: "Sơ đồ tầng 2 ở giấy tờ của cơ sở", portal_url: "https://example.invalid/tin/1"}) {
+  returning { facility_id } } }'
+check "Người duyệt xã Thanh Đông đăng tin cho hồ sơ đang công khai, cơ sở lấy theo hồ sơ" \
+  "$(gql "$manager_a" manager "$post_from_case" "{\"c\": \"$case_id\"}" |
+    jq -r '.data.insert_app_facilities_commune_notices.returning[0].facility_id // .errors[0].message')" "$facility"
 # Cơ sở đang có tin còn hạn không thanh lý được. Cơ sở là dữ liệu demo: nếu lệnh lọt, đặt lại tình trạng cũ ngay.
 # shellcheck disable=SC2016
 set_status='mutation($f: uuid!, $s: String!) { update_app_facilities_commune_facilities_by_pk(pk_columns: {id: $f},

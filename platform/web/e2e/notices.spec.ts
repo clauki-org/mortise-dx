@@ -78,9 +78,10 @@ test("xã Thanh Tây đăng ký nhận trong thời hạn công khai; người t
   await graphql(
     request,
     "manager.a",
-    `mutation($c: String!, $f: uuid!) { insert_${PREFIX}_notices(objects: {case_id: $c, facility_id: $f,
+    // Không gửi cơ sở: trigger lấy cơ sở của hồ sơ, như biểu mẫu "Đăng tin công khai".
+    `mutation($c: String!) { insert_${PREFIX}_notices(objects: {case_id: $c,
       usage: "Làm việc", offered_m2: 420, layout: "Sơ đồ tầng 2 ở giấy tờ của cơ sở"}) { affected_rows } }`,
-    { c: instance, f: facility.id },
+    { c: instance },
     "manager",
   );
 

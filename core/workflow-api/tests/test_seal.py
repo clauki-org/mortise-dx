@@ -7,6 +7,7 @@
 # hồ sơ. Flowable và CSDL được thay bằng bản giả; dạng dữ liệu theo flowable-rest 7.2.0 (đã chạy thử, ADR
 # 0053).
 
+import dataclasses
 import logging
 
 import httpx
@@ -18,7 +19,7 @@ from app.auth import caller_from_token
 from app.flowable import Definition
 from app.main import app
 from app.policy import Caller, Denied
-from app.seal import VERSION, digest, document, seal_of
+from app.seal import VERSION, digest, document, records_of, seal_of
 
 MANAGER_A = Caller(
     sub="m-a",
@@ -179,8 +180,50 @@ def test_deadlines_are_recorded_only_for_wait_nodes_of_this_case(fake):
             "process": "core-sealed",
             "activity": "hold",
             "due": "2026-11-27T13:50:05.033Z",
+            "record": None,
         }
     ]
+
+
+def test_wait_with_record_writes_the_variable_next_to_the_deadline(fake, monkeypatch):
+    fake["jobs"] = [
+        {
+            "processInstanceId": "p1",
+            "processDefinitionId": "core-sealed:1:d1",
+            "tenantId": "xa-a",
+            "elementId": "hold",
+            "dueDate": "2026-11-27T13:50:05.033Z",
+        }
+    ]
+    asked = []
+
+    def variables(instance_id):
+        asked.append(instance_id)
+        return {"facilityId": "f-1", "title": "Trụ sở"}
+
+    monkeypatch.setattr(flowable, "instance_variables", variables)
+    recorded = dataclasses.replace(SEALED, seal=False, records={"hold": "facilityId"})
+    sealing.after_step("p1", recorded, "u-a")
+    assert [row["record"] for row in fake["deadlines"]] == ["f-1"]
+    assert asked == ["p1"]
+    # Không khai mortise:record thì không hỏi biến của hồ sơ.
+    sealing.after_step("p1", dataclasses.replace(SEALED, seal=False), "u-a")
+    assert asked == ["p1"]
+
+
+@pytest.mark.parametrize("value", [None, "", "   ", True, 1.5, {"id": 1}, "x" * 201])
+def test_unusable_record_value_is_left_empty(value):
+    assert sealing._record(value) is None
+
+
+def test_record_attribute_must_name_a_variable():
+    bpmn = (
+        '<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:mortise="https://mortise-dx/bpmn">'
+        '<process id="p"><intermediateCatchEvent id="hold" mortise:record="{}"/></process></definitions>'
+    )
+    assert records_of(bpmn.format("facilityId").encode(), "p") == {"hold": "facilityId"}
+    with pytest.raises(ValueError, match="tên một biến"):
+        records_of(bpmn.format("${x}").encode(), "p")
 
 
 def test_timer_jobs_of_other_cases_are_dropped(monkeypatch):

@@ -66,7 +66,10 @@ bộ nhớ, không chung với lõi:
 - **Hạn của bước chờ, bảng `core.case_deadlines`:** mã hồ sơ, tenant, quy trình, id bước chờ, `due_at`, lúc ghi. Sau
   khi khởi tạo hay hoàn thành một bước của quy trình có bước chờ, workflow-api đọc việc hẹn giờ của hồ sơ và ghi các
   việc ở nút `intermediateCatchEvent`; hẹn giờ của sự kiện biên gắn vào bước người làm thì bỏ. Chỉ thêm, gắn nhật ký:
-  sửa `due_at` là kéo dài thời hạn. Quyền đọc cho gói (view hay trigger) thuộc #221.
+  sửa `due_at` là kéo dài thời hạn. Quyền đọc cho gói (view hay trigger) thuộc #221. Bước chờ khai
+  `mortise:record="<biến>"` thì dòng hạn mang thêm `record_id`: giá trị biến đó, tức dòng mà hồ sơ nói về (ví dụ cơ sở
+  của hồ sơ rà soát), để gói biết hồ sơ thuộc dòng nào mà không hỏi Flowable. Giá trị do người lập gửi, nên gói phải
+  tự kiểm dòng đó thuộc tenant của hồ sơ.
 - **Quyền:** `workflow_api` có `SELECT, INSERT` trên hai bảng, cấp trong migration. `core/postgres/roles.sh` chỉ tạo
   vai trò: nó chạy trước migration, khi bảng chưa có.
 - **API:** `seal` (`hash`, `sealed_at`, `version`, hay `null`) trên `GET /v1/workflow/instances/{id}` (mọi người
