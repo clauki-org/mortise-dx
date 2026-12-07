@@ -65,7 +65,8 @@ theo vai trò.
 
 **Phát hiện: lựa chọn 3.** Một luồng nền trong workflow-api, bật trong lifespan của ứng dụng, cứ
 `NOTIFY_INTERVAL_SECONDS` (mặc định 10) lại hỏi Flowable task tạo sau mốc, hồ sơ kết thúc sau mốc và task có hạn
-trong `NOTIFY_DUE_WITHIN_SECONDS` (mặc định một ngày); route lập hồ sơ và hoàn thành bước đánh thức luồng để quét ngay.
+trong `NOTIFY_DUE_WITHIN_SECONDS` (mặc định một ngày) và đã qua nửa thời hạn (bước P1D không báo "Sắp đến hạn"
+ngay lúc tạo, cùng lúc với "Việc mới"); route lập hồ sơ và hoàn thành bước đánh thức luồng để quét ngay.
 Mốc lùi hai phút mỗi lần hỏi để task ghi muộn không lọt; lần đầu sau khi khởi động chỉ nhìn lại
 `NOTIFY_LOOKBACK_SECONDS` (mặc định một giờ), để bật tính năng không gửi thông báo cho mọi việc cũ. Mọi dòng có
 `event_key` (ví dụ `task:<mã task>:<sub>`, `due:<mã task>:<hạn>:<sub>`), ghi bằng `ON CONFLICT DO NOTHING`: quét

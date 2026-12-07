@@ -40,7 +40,9 @@ Các lựa chọn đã xét:
 
 ## Hệ quả
 
-- Đóng hồ sơ khi số đo vẫn vượt ngưỡng thì lần đo vượt kế tiếp mở hồ sơ mới.
+- Một đợt vượt ngưỡng chỉ mở một hồ sơ. Đóng hồ sơ khi số đo vẫn vượt thì không mở lại ngay: phải có một lần đo
+  bình thường, rồi số đo vượt lại đủ lâu, mới mở hồ sơ mới. Cầu nối nhớ đợt đã có hồ sơ trong bộ nhớ, nên khởi động
+  lại giữa một đợt mà hồ sơ đã đóng thì có thể mở thêm một hồ sơ cho đợt đó.
 - Luật giữ lâu hơn khoảng thời gian `RULE_HISTORY` lần đo phủ được thì không bao giờ mở hồ sơ; cầu nối ghi cảnh báo
   khi gặp trường hợp này.
 - Mỗi lần đo vượt ngưỡng gây một lần hỏi lịch sử của Scorpio và, khi đủ lâu, một lần gọi workflow-api, chạy lần lượt

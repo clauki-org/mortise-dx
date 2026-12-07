@@ -57,17 +57,27 @@ class Watcher:
         self._cases = cases
         self._history = history
         self._recent: dict[tuple[str, str, str], deque[Sample]] = {}
+        # Đợt vượt ngưỡng đã có hồ sơ, theo (tenant, gói, luật, thiết bị). Một đợt chỉ mở một hồ sơ: người
+        # xử lý đóng hồ sơ khi số đo vẫn vượt thì không mở lại ngay, phải có một lần đo bình thường rồi vượt
+        # lại đủ lâu. Chỉ nhớ trong bộ nhớ: cầu nối khởi động lại giữa một đợt thì có thể mở thêm một hồ sơ
+        # cho đợt đó.
+        self._handled: set[tuple[str, str, str, str]] = set()
 
     def check(self, reading: Reading) -> list[str]:
-        """Id các hồ sơ đã mở hay còn mở cho tin này. Lỗi chỉ ghi log: số đo đã được ghi trước đó."""
+        """Id các hồ sơ vừa mở cho tin này. Lỗi chỉ ghi log: số đo đã được ghi trước đó."""
         opened = []
         for rule in self._rules.of(reading.tenant):
             attribute = reading.entity.get(rule.measurement)
             if rule.entity_type != reading.entity["type"] or attribute is None:
                 continue
             self._remember(reading, rule.measurement, attribute)
-            # Số đo mới nhất không vượt thì chắc chắn chưa đủ, khỏi hỏi lịch sử.
+            episode = (reading.tenant, rule.app, rule.id, reading.entity["id"])
+            # Số đo mới nhất không vượt thì chắc chắn chưa đủ, khỏi hỏi lịch sử; đợt vượt trước (nếu có) đã
+            # hết.
             if not breaches(rule, attribute["value"]):
+                self._handled.discard(episode)
+                continue
+            if episode in self._handled:
                 continue
             try:
                 case = self._check_rule(reading, rule, attribute)
@@ -75,6 +85,7 @@ class Watcher:
                 log.error("Không xét được luật %s/%s cho %s: %s", rule.app, rule.id, reading.device, error)
                 continue
             if case:
+                self._handled.add(episode)
                 opened.append(case)
         return opened
 
