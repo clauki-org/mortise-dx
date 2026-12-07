@@ -45,7 +45,9 @@ bước mà workflow-api gán cho `tenant_admin` theo bảng phân cấp. Ngư�
 OTP: `make otp` in mã hiện tại và khóa để nhập vào ứng dụng OTP trên điện thoại ([ADR 0011](adr/0011-approver-mfa.md)).
 Xã Thanh Tây cho đăng nhập bằng Passkey ([ADR 0042](adr/0042-passkey-login.md)); không đơn vị demo nào bắt mọi tài
 khoản nhập OTP, `make smoke` đặt tạm chính sách đó cho xã Thanh Tây rồi trả lại
-([ADR 0040](adr/0040-tenant-login-policy.md), [ADR 0116](adr/0116-demo-one-province-two-communes.md)). Thiết bị demo nằm
+([ADR 0040](adr/0040-tenant-login-policy.md), [ADR 0116](adr/0116-demo-one-province-two-communes.md)). Tài khoản demo
+mang họ tên hư cấu (`scripts/seed.sh`, `name` của tài khoản trong `preset.yaml`), hiện ở chuông, người nhận việc và người
+thực hiện; đăng nhập vẫn bằng tên đăng nhập. Thiết bị demo nằm
 trong `devices/simulator/devices.yaml`, mật khẩu MQTT `DEMO_DEVICE_PASSWORD`; `make simulate` gửi số đo giả cho chúng.
 Thiết bị khác cấp tài khoản bằng `make device-add TENANT=<tenant> DEVICE=<thiết bị>`. Mọi lệnh khác: `make help`.
 
@@ -107,8 +109,9 @@ profile này cần chưa được đo. Truy vết phân tán mặc định tắt
 `make install PRESET=<mẫu>` dựng một org bằng một lệnh: tạo `.env`, dựng lõi, seed, cài các gói, nạp dữ liệu demo và
 đặt thương hiệu theo `presets/<mẫu>/preset.yaml` ([ADR 0058](adr/0058-two-installs-and-install-presets.md)). Có
 hai mẫu: `chinh-quyen` (Tỉnh Thanh Lam, gói `facilities-commune`, `supplies-commune`) và `dien-mat-troi` ("Công ty
-Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt`, `user.dmt`, gói `supplies-commune`,
-`field-ops`; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi người duyệt). Cả hai mẫu cài thêm ba gói văn
+Điện mặt trời Lục Nguyên", hư cấu: tenant `dmt` với `admin.dmt`, `manager.dmt` và ba kỹ thuật viên `user.dmt`,
+`ktv.a`, `ktv.b`, gói `supplies-commune`, `field-ops`; quản trị org là `admin.dmt`, `manager.dmt` nhập OTP như mọi
+người duyệt). Cả hai mẫu cài thêm ba gói văn
 phòng `tasks`, `bulletin`, `drive` và gói Công văn `correspondence`; danh sách đủ ở `packages` của `preset.yaml`. Tài
 khoản demo của lõi có ở mọi bản cài vì `make smoke` dùng chúng. CI chạy `make install PRESET=dien-mat-troi AI=off` trên máy trắng, xuất lại cấu hình và đòi
 `git diff` rỗng; mẫu `chinh-quyen` và hai bản cài cạnh nhau được kiểm tay.

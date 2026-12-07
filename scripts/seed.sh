@@ -281,6 +281,21 @@ users=(
   "admin.tinh  tinh-mau  tenant_admin"
   "manager.tinh  tinh-mau  manager"
 )
+# Họ tên hiển thị của tài khoản demo (hư cấu): ghi vào firstName, lastName để trống, nên danh bạ core.users, chuông
+# thông báo, người nhận việc hiện họ tên thay cho tên đăng nhập. Tên đăng nhập trong token (preferred_username) không
+# đổi. Tài khoản không có ở đây (kể cả của mẫu cài không khai `name`) giữ tên "<tên đăng nhập> Demo".
+declare -A display_names=(
+  [user.a]="Trần Thị Mai"
+  [manager.a]="Nguyễn Văn Hùng"
+  [admin.a]="Lê Minh Quân"
+  [admin2.a]="Phạm Thu Hà"
+  [user.b]="Hoàng Văn Nam"
+  [manager.b]="Đỗ Thị Lan"
+  [admin.b]="Vũ Đức Anh"
+  [leader.tinh]="Bùi Quang Huy"
+  [admin.tinh]="Ngô Thanh Tùng"
+  [manager.tinh]="Đặng Thị Hương"
+)
 # Tenant demo cho đăng nhập bằng Passkey (ADR 0042: user.b đăng nhập bằng Passkey, manager.b đăng nhập bằng Passkey rồi
 # vẫn nhập OTP); tenant khác giữ chính sách mặc định. Không tenant demo nào bắt mọi tài khoản nhập OTP: make smoke đặt
 # tạm chính sách đó cho xa-b rồi trả lại (ADR 0040, ADR 0116).
@@ -297,6 +312,9 @@ if [[ -n "${MORTISE_PRESET:-}" ]]; then
   tenants=$("${preset_py[@]}" tenants "$MORTISE_PRESET")
   [[ -z "$accounts" ]] || mapfile -t -O "${#users[@]}" users <<<"$accounts"
   [[ -z "$tenants" ]] || mapfile -t preset_tenants <<<"$tenants"
+  while IFS=$'\t' read -r username name; do
+    [[ -z "$username" ]] || display_names[$username]=$name
+  done < <("${preset_py[@]}" names "$MORTISE_PRESET")
 fi
 
 # Tệp realm chỉ được nạp khi Keycloak khởi động lần đầu. Bản cài dựng trước khi có vai trò rollup_reader và tenant
@@ -342,6 +360,12 @@ for i in "${!users[@]}"; do
   fi
   kc set-password -r mortise --username "$username" --new-password "$DEMO_USER_PASSWORD" >/dev/null
   user_id=$(kc get users -r mortise -q "username=$username" -q exact=true --fields id --format csv --noquotes)
+  # Ghi cả với tài khoản đã có, để bản cài dựng trước có họ tên mà không phải tạo lại tài khoản.
+  if [[ -n "${display_names[$username]:-}" ]]; then
+    # Qua JSON: kcadm bỏ qua `-s lastName=` rỗng, nên đuôi "Demo" của tài khoản cũ còn nguyên.
+    kc update "users/$user_id" -r mortise \
+      -b "$(jq -cn --arg name "${display_names[$username]}" '{firstName: $name, lastName: ""}')" >/dev/null
+  fi
   group_id=$(kc get groups -r mortise -q "search=$tenant" --fields id,name --format csv --noquotes | awk -F, -v n="$tenant" '$2==n{print $1}')
   [[ -n "$group_id" ]] || group_id=$(kc create groups -r mortise -s "name=$tenant" -i)
   kc update "users/$user_id/groups/$group_id" -r mortise -s realm=mortise -s "userId=$user_id" -s "groupId=$group_id" -n >/dev/null

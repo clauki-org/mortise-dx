@@ -92,6 +92,13 @@
       "required": ["username"],
       "properties": {
         "username": { "type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$" },
+        "name": {
+          "description": "Họ tên hiển thị (hư cấu); bỏ trống là \"<tên đăng nhập> Demo\"",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[^\\t\\n]+$"
+        },
         "role": {
           "description": "Vai trò thêm ngoài user; bỏ trống là người dùng thường",
           "enum": ["tenant_admin", "manager", "rollup_reader"]
