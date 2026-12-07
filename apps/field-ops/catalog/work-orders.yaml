@@ -67,7 +67,10 @@ detail:
             - { value: in_progress, label: Đang làm }
             - { value: done, label: Đã xong }
             - { value: cancelled, label: Đã hủy }
-        - { name: assignee, label: Người thực hiện, type: string, max_length: 200 }
+        - name: assignee
+          label: Người thực hiện
+          type: choice
+          source: { table: core_users, value: display_name, label: display_name }
         - { name: due_on, label: Hạn, type: date }
         - { name: note, label: Ghi chú, type: string, multiline: true, max_length: 2000 }
       submit: { label: Lưu, update: app_field_ops_work_orders, version: updated_at }
