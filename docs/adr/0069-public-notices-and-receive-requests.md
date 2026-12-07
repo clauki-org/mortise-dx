@@ -46,6 +46,9 @@ Cách tạo tin đã xét:
   - lấy tenant của hồ sơ từ dòng hạn mới nhất của bước `publication` trong `core.case_deadlines`; `tenant_id` do quyền
     đặt từ token, khác nhau thì từ chối;
   - từ chối khi đã quá hạn;
+  - lấy cơ sở từ `record_id` của dòng hạn (bước `publication` khai `mortise:record="facilityId"`); tin gửi kèm cơ sở
+    khác thì từ chối. Biểu mẫu không có ô chọn cơ sở, ô chọn hồ sơ hiện mã và tên cơ sở. Hồ sơ vào bước công khai
+    trước khi lõi có cột này thì người đăng phải gửi cơ sở;
   - chép thời hạn và địa chỉ cơ sở vào tin.
 
   Địa chỉ được chép, không đọc mỗi lần, vì tin đã đăng không đổi theo khi sửa cơ sở. Khóa ngoại ghép

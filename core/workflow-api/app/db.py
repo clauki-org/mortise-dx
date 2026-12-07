@@ -83,8 +83,8 @@ ON CONFLICT (case_id) DO NOTHING
 """
 
 INSERT_DEADLINE = """
-INSERT INTO core.case_deadlines (case_id, tenant_id, process, activity_id, due_at)
-VALUES (:case, :tenant, :process, :activity, CAST(:due AS timestamptz))
+INSERT INTO core.case_deadlines (case_id, tenant_id, process, activity_id, due_at, record_id)
+VALUES (:case, :tenant, :process, :activity, CAST(:due AS timestamptz), :record)
 ON CONFLICT DO NOTHING
 """
 
@@ -115,7 +115,7 @@ def insert_seal(case: str, tenant: str, process: str, version: int, digest: str,
 
 
 def insert_deadlines(rows: list[dict[str, str]]) -> None:
-    """Thêm hạn của bước chờ (case, tenant, process, activity, due); dòng đã có thì bỏ qua."""
+    """Thêm hạn của bước chờ (case, tenant, process, activity, due, record); dòng đã có thì bỏ qua."""
     _write([(INSERT_DEADLINE, row) for row in rows], None, "hạn của bước chờ")
 
 

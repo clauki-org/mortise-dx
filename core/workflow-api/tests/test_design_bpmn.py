@@ -46,8 +46,8 @@ def readings(bpmn: bytes, key: str) -> list:
 
 
 # Quy trình có cổng rẽ theo điều kiện tự viết (không phải Duyệt, Trả lại) nằm ngoài tập con:
-# trình thiết kế chỉ xem.
-READ_ONLY = {"facilities-review", "incoming-handling"}
+# trình thiết kế chỉ xem. Kèm phần đầu tiên bị từ chối: rà soát trụ sở có mortise:record ở bước chờ.
+READ_ONLY = {"facilities-review": "record", "incoming-handling": "route"}
 
 
 @pytest.mark.parametrize(("key", "bpmn"), [p for p in shipped() if p[0] not in READ_ONLY])
@@ -58,9 +58,9 @@ def test_hand_written_round_trip(key, bpmn):
     assert readings(generated, key) == readings(bpmn, key)
 
 
-@pytest.mark.parametrize("key", sorted(READ_ONLY))
-def test_hand_written_with_free_condition_is_read_only(key):
-    with pytest.raises(OutsideSubset, match="route"):
+@pytest.mark.parametrize(("key", "reason"), sorted(READ_ONLY.items()))
+def test_hand_written_with_free_condition_is_read_only(key, reason):
+    with pytest.raises(OutsideSubset, match=reason):
         parse(dict(shipped())[key], key)
 
 

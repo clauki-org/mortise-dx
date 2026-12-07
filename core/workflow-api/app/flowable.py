@@ -17,7 +17,7 @@ from .fields import step_fields
 from .names import node_names
 from .notice import texts_of
 from .policy import IDEMPOTENCY_VARIABLE, RESERVED_PREFIX, Denied, TaskView
-from .seal import seal_of
+from .seal import records_of, seal_of
 
 log = logging.getLogger("workflow-api.flowable")
 
@@ -218,6 +218,15 @@ def instance(instance_id: str) -> dict | None:
     return response.json()
 
 
+def instance_variables(instance_id: str) -> dict[str, object]:
+    """Biến của hồ sơ đang chạy; hồ sơ đã kết thúc hay bị xóa thì rỗng."""
+    response = _call("GET", f"/runtime/process-instances/{instance_id}/variables")
+    if response.status_code == 404:
+        return {}
+    _ensure_ok(response, "đọc biến của hồ sơ")
+    return {v["name"]: v.get("value") for v in response.json()}
+
+
 @dataclass(frozen=True)
 class Definition:
     # Biến quyết định (ADR 0025): người lập không được đặt sẵn.
@@ -234,6 +243,8 @@ class Definition:
     seal: bool = False
     # Câu thông báo gói khai trong BPMN, theo id nút (ADR 0073); thiếu thì notify.py dùng câu mặc định.
     texts: Mapping[str, Mapping[str, str]] = field(default_factory=dict)
+    # id bước chờ -> biến mà mortise:record khai; giá trị biến ghi kèm hạn của bước (seal.py).
+    records: Mapping[str, str] = field(default_factory=dict)
 
     @property
     def waits(self) -> frozenset[str]:
@@ -286,6 +297,7 @@ def _load(definition_id: str, key: str) -> Definition:
                 static_groups(response.content, key),
                 seal_of(response.content, key),
                 texts_of(response.content, key),
+                records_of(response.content, key),
             )
         except ValueError as error:
             reason = f"Không đọc được BPMN của quy trình '{key}' ({error}); deploy lại quy trình."

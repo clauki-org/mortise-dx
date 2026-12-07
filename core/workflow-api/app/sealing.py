@@ -41,6 +41,8 @@ def record_deadlines(instance_id: str, definition: flowable.Definition) -> None:
     if not jobs:
         return
     process = flowable.process_key(jobs[0]["processDefinitionId"])
+    wanted = any(job["elementId"] in definition.records for job in jobs)
+    variables = flowable.instance_variables(instance_id) if wanted else {}
     db.insert_deadlines(
         [
             {
@@ -49,10 +51,19 @@ def record_deadlines(instance_id: str, definition: flowable.Definition) -> None:
                 "process": process,
                 "activity": job["elementId"],
                 "due": job["dueDate"],
+                "record": _record(variables.get(definition.records.get(job["elementId"], ""))),
             }
             for job in jobs
         ]
     )
+
+
+def _record(value: object) -> str | None:
+    """Mã dòng ghi kèm hạn: chữ hay số không rỗng, tối đa 200 ký tự; khác thì không ghi (NULL)."""
+    if isinstance(value, bool) or not isinstance(value, str | int):
+        return None
+    text = str(value).strip()
+    return text if 0 < len(text) <= 200 else None
 
 
 def status(raw: dict, definition: flowable.Definition) -> dict | None:

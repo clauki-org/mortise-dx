@@ -74,8 +74,9 @@ ghi khi hồ sơ vào bước đó, như mọi bước chờ hẹn giờ, không
 
     <!-- Thời gian công khai: không có việc nào cho người dùng, hết hạn thì Flowable tự chuyển sang bước trình. Trong
          thời hạn này người duyệt của xã đăng tin, đơn vị cùng tỉnh đăng ký nhận qua Hasura; trigger của gói so now()
-         với hạn mà workflow-api ghi cho bước này (id publication, ADR 0069), nên đổi id bước là phải sửa migration. -->
-    <intermediateCatchEvent id="publication" name="Công khai">
+         với hạn mà workflow-api ghi cho bước này (id publication, ADR 0069), nên đổi id bước là phải sửa migration.
+         mortise:record: workflow-api ghi kèm hạn mã cơ sở của hồ sơ, để tin công khai lấy đúng cơ sở đó. -->
+    <intermediateCatchEvent id="publication" name="Công khai" mortise:record="facilityId">
       <timerEventDefinition>
         <timeDuration>{{publication_period}}</timeDuration>
       </timerEventDefinition>

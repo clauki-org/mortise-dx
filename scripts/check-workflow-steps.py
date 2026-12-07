@@ -10,9 +10,9 @@
 # (scripts/workflow_authorities.py, ADR 0028). Trường mà khai báo của một bước gửi phải khớp formProperty của
 # userTask đó (scripts/workflow_fields.py), và biến mà iot-bridge hay nút danh mục gửi lúc khởi tạo không được
 # trùng trường của bước (scripts/workflow_starts.py, ADR 0031). Cờ niêm phong `mortise:seal` chỉ là true hay
-# false (ADR 0053), câu thông báo `mortise:notify` có độ dài hợp lệ (ADR 0073); cả hai đọc bằng chính mã của
-# workflow-api. `record` của bước trỏ tới một danh mục trong menu của gói (scripts/workflow_records.py,
-# ADR 0111).
+# false (ADR 0053), `mortise:record` của bước chờ là tên biến, câu thông báo `mortise:notify` có độ dài hợp lệ
+# (ADR 0073); các thuộc tính này đọc bằng chính mã của workflow-api. `record` của bước trỏ tới một danh mục
+# trong menu của gói (scripts/workflow_records.py, ADR 0111).
 # Gọi từ scripts/contracts.sh:
 # --bpmn <tệp BPMN...> --steps <tệp khai báo...> [--authorities <bảng phân cấp của lõi...>]
 # [--rules <luật ngưỡng của lõi...>] [--catalogs <cấu hình danh mục...>] [--packages <thư mục gói...>]; bảng,
@@ -162,6 +162,7 @@ def attribute_problems(roots: dict[str, ET.Element]) -> list[str]:
         for process in root.iter(f"{BPMN}process"):
             try:
                 seal_api.seal_flag(process)
+                seal_api.wait_records(process)
                 notice_api.process_texts(process)
             except ValueError as error:
                 errors.append(f"{path}: {error}")
