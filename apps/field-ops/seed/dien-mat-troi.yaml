@@ -43,7 +43,7 @@ dmt:
         - { code: PCV-001, site_code: D04, kind: survey, title: Khảo sát mái nhà xưởng B, assignee: user.dmt Demo,
             due_on: "2026-12-10", status: open }
         - { code: PCV-002, site_code: D02, kind: acceptance, title: Nghiệm thu với nhà trường,
-            assignee: manager.dmt Demo, due_on: "2026-11-25", status: done }
+            assignee: user.dmt Demo, due_on: "2026-11-25", status: done }
         - { code: PCV-003, site_code: D03, kind: repair, title: Kiểm tra dãy tấm pin, assignee: user.dmt Demo,
             due_on: "2026-11-20", status: in_progress, note: Khách hàng báo sản lượng giảm }
         - { code: PCV-004, site_code: D01, kind: install, title: Lắp thêm công tơ dự phòng, due_on: "2026-12-20",
