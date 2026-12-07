@@ -166,6 +166,19 @@
     - role: tenant_admin
       permission: { columns: *summary_columns, filter: *tenant }
 
+# Cán bộ nhận được phiếu công việc (view, chỉ đọc): danh bạ của đơn vị trừ lãnh đạo và quản trị, cho ô "Người thực
+# hiện". Không có sub hay vai trò, chỉ tên hiển thị mà cột assignee lưu.
+- table: { schema: app_field_ops, name: work_order_assignees }
+  select_permissions:
+    - role: user
+      permission:
+        columns: &assignee_columns [tenant_id, display_name]
+        filter: *tenant
+    - role: manager
+      permission: { columns: *assignee_columns, filter: *tenant }
+    - role: tenant_admin
+      permission: { columns: *assignee_columns, filter: *tenant }
+
 - table: { schema: app_field_ops, name: work_orders_by_kind }
   select_permissions:
     - role: user

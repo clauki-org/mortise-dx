@@ -66,7 +66,7 @@ test("nhân viên cập nhật phiếu và đính kèm ảnh trên điện tho�
       request,
       user,
       `mutation($code: String!, $title: String!) { insert_${PREFIX}_work_orders_one(object: {code: $code,
-        site_code: $code, kind: "repair", title: $title, assignee: "Kỹ thuật viên thử"}) { id } }`,
+        site_code: $code, kind: "repair", title: $title}) { id } }`,
       { code, title },
     );
 
