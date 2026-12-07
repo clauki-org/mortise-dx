@@ -16,9 +16,12 @@ tenants:
   - id: dmt
     name: Công ty Điện mặt trời Lục Nguyên
     accounts:
-      - { username: admin.dmt, role: tenant_admin }
-      - { username: manager.dmt, role: manager }
-      - { username: user.dmt }
+      - { username: admin.dmt, role: tenant_admin, name: Lý Hoàng Phúc }
+      - { username: manager.dmt, role: manager, name: Trịnh Văn Khải }
+      # Kỹ thuật viên hiện trường: nhận phiếu công việc (người thực hiện là cán bộ, không phải lãnh đạo hay quản trị).
+      - { username: user.dmt, name: Mai Văn Tâm }
+      - { username: ktv.a, name: Phan Văn Đức }
+      - { username: ktv.b, name: Cao Minh Tuấn }
 packages:
   - supplies-commune
   - field-ops

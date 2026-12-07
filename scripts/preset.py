@@ -80,8 +80,8 @@ def problems(name: str, preset: dict) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) < 3 or sys.argv[1] not in {"check", "tenants", "accounts", "plan"}:
-        raise SystemExit("Cách dùng: preset.py check|tenants|accounts|plan <mẫu>...")
+    if len(sys.argv) < 3 or sys.argv[1] not in {"check", "tenants", "accounts", "names", "plan"}:
+        raise SystemExit("Cách dùng: preset.py check|tenants|accounts|names|plan <mẫu>...")
     command, names = sys.argv[1], sys.argv[2:]
     if command == "check":
         failed = [f"presets/{n}/preset.yaml: {p}" for n in names for p in problems(n, load(n))]
@@ -96,6 +96,11 @@ def main() -> int:
         for tenant in preset.get("tenants", []):
             for account in tenant.get("accounts", []):
                 print(account["username"], tenant["id"], account.get("role", "-"), "-")
+    elif command == "names":
+        for tenant in preset.get("tenants", []):
+            for account in tenant.get("accounts", []):
+                if account.get("name"):
+                    print(f"{account['username']}\t{account['name']}")
     else:
         print("branding", f"./presets/{names[0]}/{preset['branding']}")
         print("sample_menu", "shown" if preset.get("sample_menu", True) else "hidden")
