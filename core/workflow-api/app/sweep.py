@@ -90,6 +90,11 @@ class Sweep:
             due = _instant(task.get("dueDate"))
             if due is None or not now <= due <= until:
                 continue
+            # Việc có thời hạn ngắn hơn cửa sổ (bước P1D với cửa sổ một ngày) nằm trong cửa sổ ngay lúc tạo;
+            # báo luôn thì "Sắp đến hạn" đi cùng "Việc mới". Chỉ báo khi đã qua nửa thời hạn.
+            created = _instant(task.get("createTime"))
+            if created is not None and due - now > (due - created) / 2:
+                continue
             key = f"{task['id']}:{task['dueDate']}"
             if key not in self.due_done and self._save(notify.due_task, task):
                 self.due_done[key] = due

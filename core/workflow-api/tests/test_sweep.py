@@ -95,6 +95,24 @@ def test_due_window_is_filtered_again_and_not_repeated(world):
     assert world["built"] == [("due", "soon")]
 
 
+def test_short_deadline_is_not_due_soon_right_after_creation(world):
+    # Bước P1D vừa tạo đã nằm trong cửa sổ một ngày: chưa báo, tới nửa thời hạn mới báo, và chỉ một lần.
+    world["due"] = [{"id": "fresh", "createTime": at(-1), "dueDate": at(60 * 24 - 1)}]
+    run = sweep.Sweep(NOW)
+    run.run(NOW)
+    assert world["built"] == []
+    later = NOW + timedelta(hours=12)
+    run.run(later)
+    run.run(later + timedelta(seconds=10))
+    assert world["built"] == [("due", "fresh")]
+
+
+def test_long_deadline_is_due_soon_when_it_enters_the_window(world):
+    world["due"] = [{"id": "old", "createTime": at(-60 * 24 * 9), "dueDate": at(60 * 23)}]
+    sweep.Sweep(NOW).run(NOW)
+    assert world["built"] == [("due", "old")]
+
+
 def test_one_failing_query_does_not_stop_the_others(world, monkeypatch):
     original = flowable.read_all
 

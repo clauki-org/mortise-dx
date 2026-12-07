@@ -52,7 +52,7 @@ class FakeCases:
         if self.fail:
             raise CaseError("giả lập lỗi")
         self.opened.append((tenant, process, key, variables))
-        return "p1"
+        return f"p{len(self.opened)}"
 
 
 def message(value: float, at: datetime) -> bytes:
@@ -184,6 +184,39 @@ def test_recent_normal_reading_breaks_the_run():
     b.handle("mortise/xa-a/archive-01", message(50, T0 + timedelta(seconds=60)))
     b.handle("mortise/xa-a/archive-01", message(160, T0 + timedelta(seconds=90)))
     assert cases.opened == []
+
+
+def test_one_breach_episode_opens_one_case_even_after_it_is_closed():
+    # Người xử lý đóng hồ sơ trong khi số đo vẫn vượt: các lần đo vượt tiếp theo không mở hồ sơ mới. Có một
+    # lần đo bình thường rồi vượt lại đủ lâu thì là đợt mới, mở hồ sơ mới.
+    cases = FakeCases()
+    b, _ = bridge([], cases)
+    for seconds in (0, 60, 120, 180):
+        b.handle("mortise/xa-a/archive-01", message(150, T0 + timedelta(seconds=seconds)))
+    assert len(cases.opened) == 1
+    b.handle("mortise/xa-a/archive-01", message(50, T0 + timedelta(seconds=240)))
+    b.handle("mortise/xa-a/archive-01", message(150, T0 + timedelta(seconds=300)))
+    b.handle("mortise/xa-a/archive-01", message(150, T0 + timedelta(seconds=360)))
+    assert len(cases.opened) == 2
+
+
+def test_failed_open_is_retried_on_the_next_reading():
+    cases = FakeCases(fail=True)
+    b, _ = bridge([], cases)
+    b.handle("mortise/xa-a/archive-01", message(150, T0))
+    b.handle("mortise/xa-a/archive-01", message(150, T0 + timedelta(seconds=60)))
+    cases.fail = False
+    b.handle("mortise/xa-a/archive-01", message(150, T0 + timedelta(seconds=120)))
+    assert len(cases.opened) == 1
+
+
+def test_episodes_are_kept_apart_per_device():
+    cases = FakeCases()
+    b, _ = bridge([], cases)
+    for device in ("archive-01", "archive-02"):
+        b.handle(f"mortise/xa-a/{device}", message(150, T0))
+        b.handle(f"mortise/xa-a/{device}", message(150, T0 + timedelta(seconds=60)))
+    assert [variables["device"] for *_, variables in cases.opened] == ["archive-01", "archive-02"]
 
 
 def test_demo_hold_cap_shortens_only_longer_rules():
