@@ -10,6 +10,11 @@ phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Unreleased]
 
+### Added
+
+- Tài khoản demo: `MORTISE_DEMO_OPEN=on` mở sẵn danh sách tài khoản demo trên trang đăng nhập của bản cài công khai,
+  không cần mã PIN; mặc định tắt (ADR 0113).
+
 ## [1.3.0] - 2026-12-06
 
 ### Added

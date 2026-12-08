@@ -1009,6 +1009,10 @@ if [[ -z "$demo_pin" && -n "${DEMO_USER_PASSWORD:-}" &&
   "${MORTISE_BIND:-127.0.0.1}" =~ ^(127\.0\.0\.1|::1|\[::1\]|localhost)$ ]]; then
   demo_local=true
 fi
+# MORTISE_DEMO_OPEN=on mở danh sách không cần mã cả ở bản cài công khai (cập nhật 2026-12-08 của ADR 0113).
+if [[ -z "$demo_pin" && -n "${DEMO_USER_PASSWORD:-}" && "${MORTISE_DEMO_OPEN:-}" == on ]]; then
+  demo_local=true
+fi
 demo_wanted=$([[ -n "$demo_pin" || "$demo_local" == true ]] && echo true || echo false)
 demo_core_listed=$([[ -z "${MORTISE_ORG_TENANT:-}" || "$MORTISE_ORG_TENANT" == tinh-mau ]] && echo true || echo false)
 check "Danh sách tài khoản demo qua cổng không cần token, bật đúng theo .env" \

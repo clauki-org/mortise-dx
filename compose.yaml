@@ -281,6 +281,9 @@ services:
       # Danh sách tài khoản demo trên trang đăng nhập, mở bằng mã PIN 4 số (ADR 0113). Mã trống là tắt, trừ bản cài
       # chỉ chạy trên máy này (URL công khai localhost, cổng bind loopback): danh sách hiện sẵn, không hỏi mã.
       MORTISE_DEMO_PIN: ${MORTISE_DEMO_PIN:-}
+      # on: bản cài công khai cũng mở danh sách không cần mã khi mã trống; ai mở được địa chỉ là vào được mọi tài khoản
+      # demo. Chỉ bật cho buổi trình bày rồi tắt.
+      MORTISE_DEMO_OPEN: ${MORTISE_DEMO_OPEN:-}
       DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
       # Khóa OTP chung của tài khoản demo: bản cài chỉ chạy trên máy này điền sẵn mã OTP ở trang đăng nhập.
       DEMO_OTP_SECRET: ${DEMO_OTP_SECRET:-}

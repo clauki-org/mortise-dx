@@ -209,6 +209,26 @@ def test_local_install_opens_without_pin(clock, monkeypatch):
     assert client.post("/v1/demo-accounts", json={}).status_code == 404
 
 
+def test_public_install_opens_only_when_asked(clock, monkeypatch):
+    monkeypatch.setattr(demo_routes, "gate", PinGate(""))
+    public = dataclasses.replace(demo_routes.settings, demo_local=False, demo_open=False)
+    monkeypatch.setattr(demo_routes, "settings", public)
+    assert client.get("/v1/demo-accounts").json() == {"enabled": False, "pin": False}
+    assert client.post("/v1/demo-accounts", json={}).status_code == 404
+    monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(public, demo_open=True))
+    assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": False}
+    response = client.post("/v1/demo-accounts", json={})
+    assert response.status_code == 200
+    assert "user.a" in [a["username"] for a in response.json()["accounts"]]
+
+
+def test_open_install_with_pin_still_asks_for_it(clock, monkeypatch):
+    opened = dataclasses.replace(demo_routes.settings, demo_local=False, demo_open=True)
+    monkeypatch.setattr(demo_routes, "settings", opened)
+    assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": True}
+    assert client.post("/v1/demo-accounts", json={}).status_code == 403
+
+
 def test_local_install_with_pin_still_asks_for_it(clock, monkeypatch):
     monkeypatch.setattr(demo_routes, "settings", dataclasses.replace(demo_routes.settings, demo_local=True))
     assert client.get("/v1/demo-accounts").json() == {"enabled": True, "pin": True}
