@@ -30,7 +30,7 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
 
 ## Kiến trúc
 
-![Kiến trúc Mortise DX: ba tầng trên máy chủ của tổ chức, mọi yêu cầu qua cổng APISIX](docs/assets/architecture.png)
+![Kiến trúc Mortise DX: ba tầng trên máy chủ của tổ chức, mọi yêu cầu qua cổng APISIX, thành phần tùy chọn ở bên phải](docs/assets/architecture.png)
 
 - Mọi yêu cầu của người dùng và gói đi qua APISIX. Mã truy cập do Keycloak cấp ghi đơn vị của người dùng; Hasura,
   workflow-api, files-api, context-api và lake-api chỉ trả dữ liệu của đơn vị đó.
@@ -40,6 +40,76 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
   đã qua kiểm duyệt. Mô hình chạy tại chỗ bằng Ollama hoặc qua API bên ngoài như Gemini.
 - `make install` chạy Ollama mặc định (`AI=off` bỏ qua); Tesseract, Grafana và Mailpit là thành phần tùy chọn, bật
   bằng một lệnh `make`.
+
+### Luồng xử lý
+
+Bốn luồng chính: số đo thiết bị khởi tạo hồ sơ BPMN, trợ lý trả lời câu hỏi, tệp tải lên được quét và lưu, dữ liệu được
+ghi nhật ký và chuyển sang kho lạnh. Mọi yêu cầu đi qua một cổng; mỗi dịch vụ chỉ trả dữ liệu của đơn vị người gọi.
+
+![Luồng xử lý: số đo thiết bị, trợ lý, tệp tải lên, dữ liệu và kho lạnh](docs/assets/flows.png)
+
+### Trợ lý hỏi dữ liệu
+
+Mô hình chỉ chuyển câu hỏi thành ý định: hỏi bảng nào, đếm hay liệt kê, lọc theo điều kiện gì. Mô hình không đọc dòng
+dữ liệu và không viết truy vấn. Bộ quy tắc viết bằng mã xét ý định theo thứ tự cố định, dừng ở quy tắc đầu tiên khớp,
+và cho một trong bốn kết quả: hỏi lại, từ chối vì ngoài quyền, từ chối vì chưa hỗ trợ, hoặc trả lời. Chỉ khi trả lời,
+mã mới dựng câu GraphQL chỉ đọc và chạy bằng token của người hỏi ([ADR 0084](docs/adr/0084-data-assistant-intents.md)).
+
+![Trợ lý hỏi dữ liệu: mô hình chuyển câu hỏi thành ý định, bộ quy tắc quyết định, mã chạy truy vấn bằng quyền người hỏi](docs/assets/assistant-intents.png)
+
+### Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| **Tầng 1: lõi hạ tầng** | **Chạy ngầm, không giao diện, không chứa nghiệp vụ** |
+| `core/apisix/` | Cổng API duy nhất: tuyến, kiểm mã truy cập, giới hạn tần suất |
+| `core/keycloak/` | Realm đăng nhập, theme đăng nhập tiếng Việt |
+| `core/postgres/` | Khởi tạo CSDL, vai trò, migration lược đồ của lõi |
+| `core/hasura/` | Bảng đăng ký và quyền theo vai trò của lõi |
+| `core/workflow-api/` | Kiểm quyền trước Flowable, gửi thông báo |
+| `core/files-api/` | Tải lên, tải xuống tệp theo đơn vị, quét mã độc |
+| `core/context-api/` | Đọc dữ liệu thiết bị NGSI-LD theo đơn vị |
+| `core/iot-bridge/` | Nhận số đo MQTT, ghi vào Scorpio, xét luật ngưỡng |
+| `core/cold-archive/` | Kho lạnh Parquet, lake-api, truy vấn DuckDB |
+| `core/mosquitto/`, `core/ollama/` | MQTT trong mạng thiết bị riêng; mô hình ngôn ngữ ghim theo digest |
+| `core/observability/` | Prometheus, Grafana, Loki, Jaeger (tùy chọn) |
+| **Tầng 2: thành phần dùng chung** | **Không chứa từ ngữ của ngành nào, cấu hình bằng tệp khai báo** |
+| `platform/web/` | Giao diện React: danh mục, biểu mẫu, hồ sơ, bản đồ, bảng điều hành, báo cáo |
+| `platform/services/assistant/` | Trợ lý hỏi văn bản, hỏi dữ liệu, soạn bản nháp gói |
+| `platform/services/ocr/` | Nhận dạng chữ ảnh và PDF quét (tùy chọn) |
+| `platform/schema/` | Lược đồ CSDL và quyền Hasura của Tầng 2 |
+| **Tầng 3: gói nghiệp vụ** | **Cài và gỡ độc lập, mỗi thư mục một gói** |
+| `apps/facilities-commune/` | Cơ sở vật chất xã |
+| `apps/supplies-commune/` | Kho |
+| `apps/equipment-register/` | Sổ thiết bị, chỉ viết `model.yaml` |
+| `apps/field-ops/` | Vận hành hiện trường |
+| `apps/correspondence/` | Công văn |
+| `apps/tasks/`, `apps/bulletin/`, `apps/drive/` | Giao việc, Bảng tin nội bộ, Ổ đĩa đơn vị |
+| **Cài đặt và vận hành** |  |
+| `presets/` | Mẫu cài: `chinh-quyen`, `dien-mat-troi`, `blank` |
+| `contracts/` | JSON Schema của cấu hình, OpenAPI của dịch vụ; CI kiểm tra |
+| `devices/simulator/` | Bộ giả lập thiết bị và danh sách thiết bị demo |
+| `deploy/` | Triển khai lên máy chủ: kéo bản phát hành, unit systemd, cấu hình Caddy mẫu |
+| `scripts/` | Lệnh hỗ trợ, gọi từ `Makefile` |
+| `docs/` | ADR, API, vận hành, hướng dẫn sử dụng, đối chiếu yêu cầu của đề |
+| `compose.yaml`, `Makefile` | Khai báo mọi dịch vụ; lối vào duy nhất cho mọi lệnh |
+
+Bên trong một gói (`apps/<gói>/`), ví dụ `apps/facilities-commune/`:
+
+| Thư mục | Nội dung |
+|---|---|
+| `app.yaml` | Khai báo gói: menu, thành phần dùng, luật, văn bản, lớp ngữ nghĩa |
+| `model.yaml` | Mô hình dữ liệu; gói đơn giản chỉ cần tệp này, bộ sinh tạo phần còn lại |
+| `schema/migrations/` | Lược đồ CSDL của gói |
+| `hasura/` | Quyền đọc, ghi theo vai trò, lọc theo đơn vị |
+| `bpmn/`, `workflows/` | Quy trình BPMN và khai báo từng bước |
+| `catalog/`, `forms/`, `cases/` | Danh mục, biểu mẫu, theo dõi hồ sơ |
+| `dashboards/`, `reports/`, `map-layers/`, `pages/` | Bảng điều hành, mẫu báo cáo, lớp bản đồ, trang tổng quan |
+| `rules/`, `authorities/` | Luật ngưỡng cho số đo thiết bị; bảng phân cấp người duyệt |
+| `assistant/`, `knowledge/` | Cấu hình trợ lý; văn bản để trợ lý trích dẫn |
+| `seed/`, `tests/` | Dữ liệu demo; kiểm thử của gói |
+
+Chi tiết từng thư mục và ranh giới giữa các tầng: [AGENTS.md](AGENTS.md#2-bố-cục).
 
 Công nghệ theo 7 lớp chức năng của đề: [docs/technology.md](docs/technology.md). Lý do chọn từng thành phần:
 [ADR 0002](docs/adr/0002-core-components.md). Bố cục ba tầng:
@@ -67,6 +137,37 @@ Giao diện ở `http://localhost:9080/`. Tài khoản demo: `user.a`, `manager.
 `.c` cho hai xã khác, `admin.tinh` là quản trị tổ chức; mật khẩu là `DEMO_USER_PASSWORD` trong `.env`. Người duyệt nhập
 thêm mã OTP, `make otp` in mã hiện tại. Danh sách đủ, các địa chỉ API và trang quản trị chỉ mở trong máy chủ:
 [docs/operations.md](docs/operations.md).
+
+### Xem và thao tác trên từng thành phần
+
+Các lệnh chạy trong thư mục của bản cài; `docker compose` đọc tên dự án từ `.env`.
+
+| Việc | Lệnh |
+|---|---|
+| Trạng thái các dịch vụ | `make ps` |
+| Nhật ký của mọi dịch vụ, của một dịch vụ | `make logs`, `docker compose logs -f <dịch vụ>` |
+| Mở dòng lệnh trong container | `docker compose exec <dịch vụ> sh` |
+| Khởi động lại một dịch vụ | `docker compose restart <dịch vụ>` |
+| Dựng lại dịch vụ tự viết sau khi sửa mã | `scripts/compose.sh up -d --build --no-deps <dịch vụ>` |
+
+Tên dịch vụ: `apisix`, `keycloak`, `postgres`, `hasura`, `flowable`, `seaweedfs`, `clamav`, `scorpio`, `mosquitto`,
+`iot-bridge`, `workflow-api`, `files-api`, `context-api`, `lake-api`, `assistant`, `ollama`, `ocr`, `web`; danh sách đủ
+trong `compose.yaml`.
+
+| Thành phần | Cách truy cập |
+|---|---|
+| PostgreSQL | `docker compose exec postgres psql -U postgres -d mortise`; `\dn` liệt kê lược đồ |
+| Hasura | `http://127.0.0.1:8082/console`, mã quản trị là `HASURA_ADMIN_SECRET` trong `.env` |
+| Keycloak | `http://127.0.0.1:8081/auth/admin`, tài khoản `admin`, mật khẩu là `KEYCLOAK_ADMIN_PASSWORD` trong `.env` |
+| Flowable | Tài liệu REST API tại `http://127.0.0.1:8083/flowable-rest/docs` |
+| Scorpio | API NGSI-LD tại `http://127.0.0.1:9090/ngsi-ld/v1/`, không xác thực |
+| Ollama | `docker compose exec ollama ollama list` liệt kê mô hình đã tải |
+| Kho lạnh | `make cold-query SQL="SELECT count(*) FROM audit_all"` |
+| Thiết bị giả lập | `make simulate` |
+| Mailpit, Grafana | `make mail-up`, `make obs-up`, rồi mở `http://127.0.0.1:8025`, `http://127.0.0.1:3000` |
+
+Trang quản trị chỉ mở trên máy chủ (cổng gắn vào `127.0.0.1`); cổng ở trên là mặc định, bản cài thứ hai dùng cổng khai
+trong `.env` của nó. Địa chỉ API qua cổng: [docs/operations.md](docs/operations.md#địa-chỉ-dịch-vụ).
 
 ### Cài đặt cho một tổ chức mới
 
