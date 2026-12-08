@@ -100,3 +100,15 @@ không đúng. Từ nay đường OTP chỉ trả mã cho tài khoản demo còn
 - Chỉ ô `#otp` trong biểu mẫu `#kc-otp-login-form` được điền. Trang cài OTP lần đầu (mã QR, ô `#totp` trong
   `#kc-totp-settings-form`) không bao giờ điền sẵn: mã ở đó phải tính từ khóa mới hiện trên trang, mã của khóa chung
   chỉ làm Keycloak báo sai mã.
+
+## Cập nhật 2026-12-08: mở danh sách ở bản cài công khai bằng `MORTISE_DEMO_OPEN`
+
+`MORTISE_DEMO_OPEN=on` cho bản cài công khai (URL không phải localhost) mở danh sách tài khoản demo như bản cài cục bộ
+khi `MORTISE_DEMO_PIN` trống: `GET` trả `{"enabled": true, "pin": false}`, khung hiện sẵn danh sách, mật khẩu chung
+và điền sẵn mã OTP demo. Mặc định trống, hành vi cũ giữ nguyên; đặt mã PIN thì vẫn hỏi mã.
+
+- Lý do: buổi trình bày trên máy chủ công khai cần người xem vào thẳng từng vai trò, không phải nhập mã.
+- Hệ quả: trong lúc bật, ai mở được địa chỉ của bản cài cũng đăng nhập được mọi tài khoản demo, kể cả quản trị, và
+  sửa được dữ liệu demo. Chỉ bật trên bản cài có dữ liệu hư cấu, trong thời gian trình bày, rồi để trống và khởi động
+  lại workflow-api.
+

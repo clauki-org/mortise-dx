@@ -93,6 +93,10 @@ class Settings:
     # địa chỉ loopback (MORTISE_BIND). Khi đó trang đăng nhập hiện sẵn danh sách tài khoản demo, không hỏi
     # mã PIN.
     demo_local: bool
+    # MORTISE_DEMO_OPEN=on: bản cài công khai cũng mở danh sách không cần mã, như bản cài cục bộ.
+    # Ai mở được địa chỉ là đăng nhập được mọi tài khoản demo, kể cả quản trị; chỉ bật cho buổi
+    # trình bày có dữ liệu hư cấu rồi tắt.
+    demo_open: bool
 
 
 def _seconds(name: str, default: str) -> float:
@@ -183,4 +187,5 @@ settings = Settings(
     demo_local=_local_only(
         os.environ.get("MORTISE_PUBLIC_URL", "http://localhost:9080"), os.environ.get("MORTISE_BIND", "")
     ),
+    demo_open=os.environ.get("MORTISE_DEMO_OPEN", "").strip().lower() == "on",
 )

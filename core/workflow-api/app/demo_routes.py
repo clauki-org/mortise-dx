@@ -5,16 +5,17 @@
 # Keycloak (resources/js/demo-accounts.js) gọi qua cổng trước khi có ai đăng nhập. Chỉ bật khi .env có
 # MORTISE_DEMO_PIN; danh sách và mật khẩu demo chỉ trả sau khi mã đúng (demo_pin.py khóa tạm khi sai nhiều
 # lần). Bản cài chỉ chạy trên máy này (settings.demo_local) không đặt mã thì danh sách mở luôn, không hỏi mã:
-# người duy nhất mở được trang là người ngồi ở máy đó. Bấm một tài khoản vẫn đăng nhập qua Keycloak như
-# thường, người duyệt vẫn qua bước OTP; trang nhập OTP điền sẵn mã OTP demo khi gửi kèm đúng mã PIN (hay ở
-# bản cài cục bộ không đặt mã), lần sai tính chung với lần sai của danh sách, và chỉ cho tài khoản demo còn
-# khóa OTP chung (tài khoản khác có khóa riêng, mã chung điền vào là sai). Tài khoản demo là tài khoản
-# `make seed` tạo (email <tên>@demo.invalid); tài khoản tạo trên trang "Người dùng" không bao giờ vào danh
-# sách. PIN, mật khẩu và mã OTP không vào log.
-# Bản cài có org (MORTISE_ORG_TENANT) chỉ liệt kê tài khoản của org đó và các đơn vị con: tài khoản
-# demo của lõi (Tỉnh Thanh Lam) có ở mọi bản cài vì smoke, e2e cần, nhưng hiện trên trang đăng nhập
-# của công ty thì người xem tưởng hai org dùng chung một bản cài. Tên vai trò theo thương hiệu của org
-# (role_labels.py, ADR 0117).
+# người duy nhất mở được trang là người ngồi ở máy đó. MORTISE_DEMO_OPEN=on mở danh sách như vậy cả ở bản cài
+# công khai, cho buổi trình bày có dữ liệu hư cấu (cập nhật 2026-12-08 của ADR 0113). Bấm một tài khoản vẫn
+# đăng nhập qua Keycloak như thường, người duyệt vẫn qua bước OTP; trang nhập OTP điền sẵn mã OTP demo khi gửi
+# kèm đúng mã PIN (hay ở bản cài cục bộ không đặt mã), lần sai tính chung với lần sai của danh sách, và chỉ
+# cho tài khoản demo còn khóa OTP chung (tài khoản khác có khóa riêng, mã chung điền vào là sai). Tài khoản
+# demo là tài khoản `make seed` tạo (email <tên>@demo.invalid); tài khoản tạo trên trang "Người dùng" không
+# bao giờ vào danh sách. PIN, mật khẩu và mã OTP không vào log.
+# Bản cài có org (MORTISE_ORG_TENANT) chỉ liệt kê tài khoản của org đó và các đơn vị con: tài khoản demo của
+# lõi (Tỉnh Thanh Lam) có ở mọi bản cài vì smoke, e2e cần, nhưng hiện trên trang đăng nhập của công ty thì
+# người xem tưởng hai org dùng chung một bản cài. Tên vai trò theo thương hiệu của org (role_labels.py, ADR
+# 0117).
 
 import math
 from typing import Annotated, Literal
@@ -93,8 +94,9 @@ class DemoAccounts(BaseModel):
 
 
 def _open() -> bool:
-    """Không cần mã: bản cài chỉ chạy trên máy này, không đặt mã PIN và có mật khẩu demo để điền."""
-    return settings.demo_local and bool(settings.demo_password) and not gate.enabled
+    """Không cần mã: bản cài chỉ chạy trên máy này hay đã bật MORTISE_DEMO_OPEN, không đặt mã PIN và có mật
+    khẩu demo để điền. Đặt mã PIN thì vẫn hỏi mã."""
+    return (settings.demo_local or settings.demo_open) and bool(settings.demo_password) and not gate.enabled
 
 
 @router.get("/v1/demo-accounts", response_model=DemoState)
