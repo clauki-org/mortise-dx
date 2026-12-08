@@ -70,6 +70,14 @@ def test_request_carries_schema_key_and_limits(base):
     }
 
 
+@pytest.fixture(autouse=True)
+def waits(monkeypatch) -> list[float]:
+    """Các lần chờ trước khi hỏi lại API quá tải, ghi lại thay vì ngủ thật."""
+    seen: list[float] = []
+    monkeypatch.setattr(providers, "_sleep", seen.append)
+    return seen
+
+
 def status(code: int):
     return lambda request: httpx.Response(code, json={"error": {"message": f"lỗi, khóa {KEY[:6]}...{KEY}"}})
 
@@ -102,6 +110,49 @@ def test_failures_have_a_status_and_a_fix(handler, code, hint, caplog):
     assert hint in raised.value.reason
     assert KEY not in raised.value.reason
     assert KEY not in caplog.text
+
+
+def counted(*responses: int):
+    """Máy chủ giả trả lần lượt các mã trong `responses`, mã cuối lặp lại; 200 là câu trả lời đúng dạng."""
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        code = responses[min(len(calls), len(responses) - 1)]
+        calls.append(code)
+        return completion(json.dumps(REPLY)) if code == 200 else status(code)(request)
+
+    return handler, calls
+
+
+def test_brief_overload_is_retried_and_answered(waits, caplog):
+    handler, calls = counted(503, 200)
+    with caplog.at_level(logging.WARNING):
+        assert api(handler).generate("Đặt trước bao lâu?", SENTENCES, timeout=60) == REPLY
+    assert (calls, waits) == ([503, 200], [2.0])
+    assert "hỏi lại sau 2 giây" in caplog.text
+
+
+def test_lasting_overload_gives_up_after_two_retries(waits):
+    handler, calls = counted(503)
+    with pytest.raises(Denied) as raised:
+        api(handler).generate("Đặt trước bao lâu?", SENTENCES, timeout=60)
+    assert (raised.value.status, calls, waits) == (503, [503, 503, 503], [2.0, 4.0])
+    assert "quá tải" in raised.value.reason
+
+
+@pytest.mark.parametrize("code", [429, 500, 401])
+def test_only_overload_is_retried(waits, code):
+    handler, calls = counted(code, 200)
+    with pytest.raises(Denied):
+        generate(handler)
+    assert (calls, waits) == ([code], [])
+
+
+def test_retry_stays_inside_the_callers_timeout(waits):
+    handler, calls = counted(503, 200)
+    with pytest.raises(Denied) as raised:
+        api(handler).chat([{"role": "user", "content": "?"}], QUERY_SCHEMA, "query", timeout=11)
+    assert (raised.value.status, calls, waits) == (503, [503], [])
 
 
 @pytest.mark.parametrize(

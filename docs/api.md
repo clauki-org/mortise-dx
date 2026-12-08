@@ -101,7 +101,8 @@ của tenant trong token. Mỗi lúc chỉ trả lời một câu (đang bận t
 cầu mỗi phút cho mỗi token, tính chung mọi API dưới `/v1/assistant`, thì cổng trả 429. `model` ghi
 mô hình đã được hỏi (`name`, `provider`, `location` là `local` hay `api`, `host` là tên máy của API), null khi từ chối
 mà không gọi mô hình. Trợ lý cấu hình gọi API mà thiếu biến hay khóa bị từ chối thì 503 chỉ biến cần sửa; API giới
-hạn tần suất hay quá tải thì 503 kèm lời thử lại sau ít phút. `documents` là danh sách mã văn bản của gói `app`, hay
+hạn tần suất thì 503 kèm lời thử lại sau ít phút; API quá tải (503) thì trợ lý tự hỏi lại tối đa hai lần, cách 2 rồi
+4 giây, trong hạn chờ, vẫn quá tải mới trả 503 như trên. `documents` là danh sách mã văn bản của gói `app`, hay
 `unit`: mọi văn bản đã nạp cho đơn vị của người hỏi, của các gói đang bật, trừ văn bản mẫu của lõi khi `app` không
 phải `core` (kho tài liệu chung, ADR 0021).
 

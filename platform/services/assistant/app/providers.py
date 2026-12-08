@@ -32,6 +32,12 @@ log = logging.getLogger("assistant.model")
 
 API = "openai-compatible"
 API_VARIABLES = ("ASSISTANT_LLM_BASE_URL", "ASSISTANT_LLM_MODEL", "ASSISTANT_LLM_API_KEY")
+# API quá tải (503) thường chỉ kéo dài từng đợt ngắn, lượt gọi ngay sau đó hay qua; hỏi lại sau các khoảng chờ
+# này trước khi báo người hỏi. Chỉ hỏi lại khi phần hạn còn lại đủ cho một lượt gọi, nên tổng thời gian không
+# vượt hạn người gọi truyền vào. 429 không hỏi lại: hết hạn mức thì hỏi lại chỉ tốn thêm hạn mức.
+OVERLOAD_RETRY_DELAYS = (2.0, 4.0)
+OVERLOAD_RETRY_MIN_SECONDS = 10.0
+_sleep = time.sleep
 
 
 class OpenAICompatible:
@@ -96,8 +102,24 @@ class OpenAICompatible:
     def _post(self, body: dict, timeout: float) -> httpx.Response:
         # Khóa chỉ nằm ở header của từng yêu cầu, không ở client: log hay lỗi in client ra cũng không lộ khóa.
         headers = {"Authorization": f"Bearer {self._key}"}
+        deadline = time.monotonic() + timeout
+        remaining = timeout
+        for delay in (*OVERLOAD_RETRY_DELAYS, None):
+            response = self._send(body, headers, remaining)
+            if response.status_code != 503 or delay is None:
+                break
+            if deadline - time.monotonic() - delay < OVERLOAD_RETRY_MIN_SECONDS:
+                break
+            log.warning("API mô hình quá tải (503); hỏi lại sau %.0f giây", delay)
+            _sleep(delay)
+            remaining = deadline - time.monotonic()
+        if not response.is_success:
+            raise self._refused(response)
+        return response
+
+    def _send(self, body: dict, headers: dict, timeout: float) -> httpx.Response:
         try:
-            response = self._client.post("chat/completions", json=body, headers=headers, timeout=timeout)
+            return self._client.post("chat/completions", json=body, headers=headers, timeout=timeout)
         except (httpx.ConnectError, httpx.ConnectTimeout) as error:
             log.warning("Không kết nối được API mô hình: %s", self._scrub(str(error)))
             raise Denied(503, self._unreachable) from error
@@ -106,9 +128,6 @@ class OpenAICompatible:
         except httpx.HTTPError as error:
             log.error("Không gọi được API mô hình: %s", self._scrub(str(error)))
             raise Denied(503, self._unreachable) from error
-        if not response.is_success:
-            raise self._refused(response)
-        return response
 
     def _refused(self, response: httpx.Response) -> Denied:
         status = response.status_code
