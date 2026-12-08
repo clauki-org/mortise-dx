@@ -30,7 +30,7 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
 
 ## Kiến trúc
 
-![Kiến trúc Mortise DX: ba tầng trên máy chủ của tổ chức, mọi yêu cầu qua cổng APISIX](docs/assets/architecture.png)
+![Kiến trúc Mortise DX: ba tầng trên máy chủ của tổ chức, mọi yêu cầu qua cổng APISIX, thành phần tùy chọn ở bên phải](docs/assets/architecture.png)
 
 - Mọi yêu cầu của người dùng và gói đi qua APISIX. Mã truy cập do Keycloak cấp ghi đơn vị của người dùng; Hasura,
   workflow-api, files-api, context-api và lake-api chỉ trả dữ liệu của đơn vị đó.
@@ -40,6 +40,41 @@ Hướng dẫn: [quản trị tổ chức](docs/guides/quan-tri-org.md), [ngư�
   đã qua kiểm duyệt. Mô hình chạy tại chỗ bằng Ollama hoặc qua API bên ngoài như Gemini.
 - `make install` chạy Ollama mặc định (`AI=off` bỏ qua); Tesseract, Grafana và Mailpit là thành phần tùy chọn, bật
   bằng một lệnh `make`.
+
+### Luồng xử lý
+
+Bốn luồng chính: số đo thiết bị tới hồ sơ BPMN, trợ lý trả lời, tệp tải lên, dữ liệu và nhật ký. Mọi yêu cầu qua một
+cổng; mỗi dịch vụ chỉ trả dữ liệu của đơn vị người gọi.
+
+![Luồng xử lý: số đo thiết bị, trợ lý, tệp tải lên, dữ liệu và kho lạnh](docs/assets/flows.png)
+
+### Trợ lý hỏi dữ liệu
+
+Mô hình chỉ dịch câu hỏi thành ý định (hỏi bảng nào, đếm hay liệt kê, lọc theo gì), không thấy dòng dữ liệu và không
+viết truy vấn. Bộ luật bằng mã xét ý định theo thứ tự, dừng ở luật đầu tiên khớp: hỏi lại, từ chối vì ngoài quyền, từ
+chối vì chưa hỗ trợ, hay trả lời. Chỉ khi trả lời, mã mới dựng câu GraphQL chỉ đọc và chạy bằng token người hỏi
+([ADR 0084](docs/adr/0084-data-assistant-intents.md)).
+
+![Trợ lý hỏi dữ liệu: mô hình dịch ý định, bộ luật quyết định, mã chạy truy vấn bằng quyền người hỏi](docs/assets/assistant-intents.png)
+
+### Cấu trúc thư mục
+
+```
+core/        Tầng 1, lõi không giao diện: cấu hình Keycloak, APISIX, PostgreSQL, Hasura, Mosquitto, Ollama, giám sát;
+             dịch vụ tự viết workflow-api, files-api, context-api, iot-bridge, cold-archive (lake-api)
+platform/    Tầng 2, thành phần dùng chung: web/ (giao diện React), services/assistant và services/ocr,
+             schema/ (lược đồ và quyền Hasura của Tầng 2)
+apps/        Tầng 3, mỗi thư mục một gói: app.yaml hay model.yaml, schema/, hasura/, bpmn/, forms/, rules/, seed/...
+presets/     Mẫu cài: chinh-quyen, dien-mat-troi, blank (gói, thương hiệu, đơn vị, dữ liệu demo)
+contracts/   Hợp đồng giữa các tầng: JSON Schema của cấu hình, OpenAPI của dịch vụ; CI kiểm
+devices/     Bộ giả lập thiết bị và danh sách thiết bị demo
+deploy/      Triển khai lên máy chủ: kéo bản phát hành, unit systemd, mẫu Caddy
+scripts/     Lệnh hỗ trợ, gọi từ Makefile
+docs/        ADR, tài liệu API, vận hành, hướng dẫn, đối chiếu đề thi
+Makefile     Lối vào duy nhất cho mọi lệnh; compose.yaml khai mọi dịch vụ
+```
+
+Chi tiết từng thư mục và ranh giới giữa các tầng: [AGENTS.md](AGENTS.md#2-bố-cục).
 
 Công nghệ theo 7 lớp chức năng của đề: [docs/technology.md](docs/technology.md). Lý do chọn từng thành phần:
 [ADR 0002](docs/adr/0002-core-components.md). Bố cục ba tầng:

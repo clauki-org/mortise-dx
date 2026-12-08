@@ -32,13 +32,20 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Mortise DX contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Sơ đồ kiến trúc trong README, vẽ bằng HTML rồi chụp thành PNG. Biểu tượng lấy từ Tabler Icons (MIT) và Simple Icons
+# Sơ đồ kiến trúc và luồng xử lý trong README, vẽ bằng HTML rồi chụp thành PNG. Biểu tượng lấy từ Simple Icons
 # (CC0-1.0); logo thuộc chủ sở hữu thương hiệu tương ứng. Tệp PNG không chứa được chú thích.
 [[annotations]]
-path = ["docs/assets/architecture.png"]
+path = ["docs/assets/architecture.png", "docs/assets/flows.png"]
 precedence = "aggregate"
-SPDX-FileCopyrightText = ["2026 Mortise DX contributors", "2020-2026 Paweł Kuna"]
-SPDX-License-Identifier = "Apache-2.0 AND MIT AND CC0-1.0"
+SPDX-FileCopyrightText = "2026 Mortise DX contributors"
+SPDX-License-Identifier = "Apache-2.0 AND CC0-1.0"
+
+# Sơ đồ bộ luật của trợ lý hỏi dữ liệu trong README, vẽ bằng HTML rồi chụp thành PNG; không dùng biểu tượng bên ngoài.
+[[annotations]]
+path = ["docs/assets/assistant-intents.png"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Mortise DX contributors"
+SPDX-License-Identifier = "Apache-2.0"
 
 # Phông Be Vietnam Pro của trang đăng nhập (ADR 0076): chép nguyên từ @fontsource/be-vietnam-pro 5.3.0, cùng tệp mà
 # giao diện đóng gói (ADR 0048). Tệp woff2 không chứa được chú thích.
