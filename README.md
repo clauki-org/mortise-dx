@@ -60,18 +60,61 @@ mã mới dựng câu GraphQL chỉ đọc và chạy bằng token của ngườ
 ### Cấu trúc thư mục
 
 ```
-core/        Tầng 1, lõi không giao diện: cấu hình Keycloak, APISIX, PostgreSQL, Hasura, Mosquitto, Ollama, giám sát;
-             dịch vụ tự viết workflow-api, files-api, context-api, iot-bridge, cold-archive (gồm lake-api)
-platform/    Tầng 2, thành phần dùng chung: web/ (giao diện React), services/assistant, services/ocr,
-             schema/ (lược đồ CSDL và quyền Hasura của Tầng 2)
-apps/        Tầng 3, mỗi thư mục một gói: app.yaml hoặc model.yaml, schema/, hasura/, bpmn/, forms/, rules/, seed/
-presets/     Mẫu cài chinh-quyen, dien-mat-troi, blank: gói, thương hiệu, đơn vị, dữ liệu demo
-contracts/   Hợp đồng giữa các tầng: JSON Schema của cấu hình, OpenAPI của dịch vụ; CI kiểm tra
-devices/     Bộ giả lập thiết bị và danh sách thiết bị demo
-deploy/      Triển khai lên máy chủ: kéo bản phát hành, unit systemd, cấu hình Caddy mẫu
-scripts/     Lệnh hỗ trợ, gọi từ Makefile
-docs/        ADR, tài liệu API, vận hành, hướng dẫn sử dụng, đối chiếu yêu cầu của đề
-Makefile     Lối vào duy nhất cho mọi lệnh; compose.yaml khai báo mọi dịch vụ
+mortise-dx/
+├── core/                      Tầng 1: lõi hạ tầng, không giao diện, không chứa nghiệp vụ
+│   ├── apisix/                cổng API duy nhất: tuyến, kiểm mã truy cập, giới hạn tần suất
+│   ├── keycloak/              realm, theme đăng nhập tiếng Việt
+│   ├── postgres/              khởi tạo CSDL, vai trò, migration lược đồ của lõi
+│   ├── hasura/                bảng đăng ký và quyền theo vai trò của lõi
+│   ├── workflow-api/          kiểm quyền trước Flowable, thông báo (Python)
+│   ├── files-api/             tải lên, tải xuống tệp theo đơn vị, quét mã độc (Python)
+│   ├── context-api/           đọc dữ liệu thiết bị NGSI-LD theo đơn vị (Python)
+│   ├── iot-bridge/            nhận số đo MQTT, ghi vào Scorpio, xét luật ngưỡng (Python)
+│   ├── cold-archive/          kho lạnh Parquet, lake-api, truy vấn DuckDB (Python)
+│   ├── mosquitto/             MQTT trong mạng thiết bị riêng
+│   ├── ollama/                mô hình ngôn ngữ ghim theo digest trọng số
+│   ├── observability/         Prometheus, Grafana, Loki, Jaeger (tùy chọn)
+│   └── workflow/fixtures/     quy trình mẫu để kiểm thử lõi
+├── platform/                  Tầng 2: thành phần dùng chung, không chứa từ ngữ của ngành nào
+│   ├── web/                   giao diện React: danh mục, biểu mẫu, hồ sơ, bản đồ, bảng điều hành, báo cáo
+│   ├── services/assistant/    trợ lý hỏi văn bản, hỏi dữ liệu, soạn bản nháp gói
+│   ├── services/ocr/          nhận dạng chữ ảnh và PDF quét (tùy chọn)
+│   └── schema/                lược đồ CSDL và quyền Hasura của Tầng 2
+├── apps/                      Tầng 3: gói nghiệp vụ, cài và gỡ độc lập
+│   ├── facilities-commune/    Cơ sở vật chất xã
+│   ├── supplies-commune/      Kho
+│   ├── equipment-register/    Sổ thiết bị, chỉ viết model.yaml
+│   ├── field-ops/             Vận hành hiện trường
+│   ├── correspondence/        Công văn
+│   ├── tasks/                 Giao việc
+│   ├── bulletin/              Bảng tin nội bộ
+│   └── drive/                 Ổ đĩa đơn vị
+├── presets/                   mẫu cài: chinh-quyen, dien-mat-troi, blank
+├── contracts/                 JSON Schema của cấu hình, OpenAPI của dịch vụ; CI kiểm tra
+├── devices/simulator/         bộ giả lập thiết bị và danh sách thiết bị demo
+├── deploy/                    triển khai lên máy chủ: kéo bản phát hành, unit systemd, cấu hình Caddy mẫu
+├── scripts/                   lệnh hỗ trợ, gọi từ Makefile
+├── docs/                      ADR, API, vận hành, hướng dẫn sử dụng, đối chiếu yêu cầu của đề
+├── compose.yaml               khai báo mọi dịch vụ; dịch vụ tùy chọn tách theo profile
+└── Makefile                   lối vào duy nhất cho mọi lệnh
+```
+
+Bên trong một gói, ví dụ `apps/facilities-commune/`. Gói đơn giản chỉ cần `model.yaml`, bộ sinh tạo phần còn lại.
+
+```
+apps/facilities-commune/
+├── app.yaml                   khai báo gói: menu, thành phần dùng, luật, văn bản, lớp ngữ nghĩa
+├── schema/migrations/         lược đồ CSDL của gói
+├── hasura/                    quyền đọc, ghi theo vai trò, lọc theo đơn vị
+├── bpmn/, workflows/          quy trình BPMN và khai báo từng bước
+├── catalog/, forms/, cases/   cấu hình danh mục, biểu mẫu, theo dõi hồ sơ
+├── dashboards/, reports/      bảng điều hành, mẫu báo cáo
+├── map-layers/, pages/        lớp bản đồ, trang tổng quan
+├── rules/                     luật ngưỡng cho số đo thiết bị
+├── authorities/               bảng phân cấp người duyệt
+├── assistant/, knowledge/     cấu hình trợ lý, văn bản cho trợ lý trích dẫn
+├── seed/                      dữ liệu demo
+└── tests/                     kiểm thử của gói
 ```
 
 Chi tiết từng thư mục và ranh giới giữa các tầng: [AGENTS.md](AGENTS.md#2-bố-cục).
