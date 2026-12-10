@@ -53,6 +53,9 @@ class RealPackagesTest(unittest.TestCase):
     def test_every_package_passes(self):
         for name in sorted(os.listdir(os.path.join(HERE, "..", "apps"))):
             directory = os.path.join(HERE, "..", "apps", name)
+            # apps/ còn có README.md: chỉ thư mục mới là gói.
+            if not os.path.isdir(directory):
+                continue
             app = check.read_yaml(os.path.join(directory, "app.yaml"))
             self.assertEqual(check.problems(app, directory, directory), [], name)
 
