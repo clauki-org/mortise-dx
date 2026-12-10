@@ -340,6 +340,13 @@ image trong `compose.yaml`. Thành phần bên thứ ba dùng bản phát hành 
 Giao diện đã dựng kèm giấy phép và lời ghi bản quyền của từng thư viện nằm trong nó, ở `/licenses/third-party.txt` của
 bản cài.
 
+| Lệnh | Kiểm gì |
+|---|---|
+| `make lint` | Mọi tệp có bản quyền và giấy phép theo REUSE; tệp chứa được chú thích phải ghi ngay trong tệp |
+| `make check-fast` | Chạy `make lint`, rồi kiểm giấy phép của image và thư viện Python theo danh sách cho phép và bảng dưới |
+| `make deps-check` | Phần phụ thuộc của `make check-fast`, thêm báo bản mới của image, thư viện, mô hình |
+| `make web-check` | Giấy phép thư viện npm của giao diện theo danh sách cho phép trong `Makefile` (cần Node) |
+
 ### Thành phần đang chạy
 
 <details>
